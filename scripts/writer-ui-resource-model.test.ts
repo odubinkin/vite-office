@@ -9,6 +9,8 @@ import {
   validateRegisteredCommandClosure,
 } from "./writer-ui-resource-model";
 
+import { findArgumentSchema } from "./office-ui-slot-catalog";
+
 const resource = `<menu:menubar menu:id="menubar">
   <menu:menu menu:id=".uno:FileMenu"><menu:menupopup>
     <menu:menuitem menu:id=".uno:Open"/>
@@ -21,6 +23,27 @@ const resource = `<menu:menubar menu:id="menubar">
 </menu:menubar>`;
 
 describe("Writer UI resource model", /** Defines generator contract tests. @returns Nothing. */ () => {
+  it("reads the source multiline SplitCell argument declaration", /** Verifies native dispatch resources retain all typed parameters. @returns Nothing. */ () => {
+    expect(
+      findArgumentSchema(".uno:SplitCell", [
+        "SfxVoidItem SplitCell FN_TABLE_SPLIT_CELLS\n" +
+          "(SfxInt32Item Amount FN_TABLE_SPLIT_CELLS,SfxBoolItem Horizontal FN_PARAM_1,\n" +
+          " SfxBoolItem Proportional FN_PARAM_2)\n[",
+      ]),
+    ).toEqual(["Amount:SfxInt32Item", "Horizontal:SfxBoolItem", "Proportional:SfxBoolItem"]);
+  });
+
+  it("reads the source conversion declaration with its omitted comma", /** Verifies native typed dispatch metadata can read whitespace-separated parameters. @returns Nothing. */ () => {
+    const declaration =
+      "SfxVoidItem ConvertTextToTable FN_CONVERT_TEXT_TO_TABLE\n" +
+      "(SfxStringItem Delimiter FN_PARAM_1\n SfxStringItem AutoFormat FN_PARAM_2,\n SfxBoolItem WithHeader FN_PARAM_3)";
+    expect(findArgumentSchema(".uno:ConvertTextToTable", [declaration])).toEqual([
+      "Delimiter:SfxStringItem",
+      "AutoFormat:SfxStringItem",
+      "WithHeader:SfxBoolItem",
+    ]);
+  });
+
   it("preserves nested supported order and classifies every filtered entry as X", /** Verifies graph projection and exclusions. @returns Nothing. */ () => {
     const graph = buildResourceGraph(
       resource,
@@ -49,6 +72,25 @@ describe("Writer UI resource model", /** Defines generator contract tests. @retu
         ) => entry.classification === "X",
       ),
     ).toBe(true);
+  });
+
+  it("retains supported status placements and classifies the other fields", /** Exercises the source statusbar XLink shape. @returns Nothing. */ () => {
+    const graph = buildResourceGraph(
+      '<statusbar:statusbar><statusbar:statusbaritem xlink:href=".uno:StatePageNumber"/><statusbar:statusbaritem xlink:href=".uno:StateWordCount"/></statusbar:statusbar>',
+      new Map([[".uno:StatePageNumber", ".uno:StatePageNumber"]]),
+      /** Returns the original identity for this unlabelled control. @param url - Resource URL. @returns Label. */ (
+        url,
+      ) => url,
+    );
+    expect(collectResourceCommands(graph.nodes)).toEqual([".uno:StatePageNumber"]);
+    expect(graph.exclusions).toEqual([
+      {
+        classification: "X",
+        context: [],
+        entryKind: "command",
+        sourceUrl: ".uno:StateWordCount",
+      },
+    ]);
   });
 
   it("rejects stale output, manifest mismatches, and incomplete displayed metadata", /** Verifies all failure gates. @returns Nothing. */ () => {

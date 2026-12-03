@@ -4,7 +4,7 @@ import { WriterDialogHeader } from "./WriterDialogHeader";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { CreateWriterMetricItemSet } from "../../source/uibase/app/appopt";
 import { SwLoadOptPage } from "../../source/ui/config/optload";
-import { SwContentOptPage } from "../../source/ui/config/optpage";
+import { SwContentOptPage, SwTableOptionsTabPage } from "../../source/ui/config/optpage";
 import { SfxItemSet } from "../../../svl/source/items/itemset";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 /** Browser OfaTreeOptionsDialog subset;actual native pages retain all metric draft decisions. @param props - Actual current view and application boundary. @returns Options dialog. */
@@ -24,14 +24,20 @@ export function WriterOptionsDialog({
           view.GetDocShell().GetDoc().GetAttrPool(),
           view,
         );
-        return { input, general: new SwLoadOptPage(input), content: new SwContentOptPage(input) };
+        return {
+          input,
+          general: new SwLoadOptPage(input),
+          content: new SwContentOptPage(input),
+          table: new SwTableOptionsTabPage(view.GetWrtShell().GetDoc().GetTableConfig()),
+        };
       },
     ),
-    [active, setActive] = useState<"general" | "view">("general"),
+    [active, setActive] = useState<"general" | "view" | "table">("general"),
     [, refresh] = useState(0),
     [error, setError] = useState<string>();
   const generalButton = useRef<HTMLButtonElement>(null),
-    viewButton = useRef<HTMLButtonElement>(null);
+    viewButton = useRef<HTMLButtonElement>(null),
+    tableButton = useRef<HTMLButtonElement>(null);
   /** Refreshes only browser projections of the actual page models. @returns Nothing. */
   function changed(): void {
     refresh(
@@ -49,6 +55,7 @@ export function WriterOptionsDialog({
       pages.general.FillItemSet(changedItems);
       pages.content.FillItemSet(changedItems);
       onApply(changedItems);
+      pages.table.FillItemSet();
       const input = CreateWriterMetricItemSet(
         view.GetModule(),
         view.GetDocShell().GetDoc().GetAttrPool(),
@@ -67,11 +74,21 @@ export function WriterOptionsDialog({
   function navigate(event: KeyboardEvent<HTMLButtonElement>): void {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      const next = event.key === "Home" || event.key === "ArrowUp" ? "general" : "view";
-      setActive(next);
-      (next === "general" ? generalButton.current : viewButton.current)?.focus();
+      const candidates = ["general", "view", "table"] as const;
+      const index = candidates.indexOf(active);
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? 2
+            : event.key === "ArrowUp"
+              ? Math.max(index - 1, 0)
+              : Math.min(index + 1, 2);
+      setActive(candidates[next] ?? "general");
+      [generalButton, viewButton, tableButton][next]?.current?.focus();
     }
   }
+  const pageName = active === "general" ? "General" : active === "view" ? "View" : "Table";
   return (
     <div
       role="dialog"
@@ -139,14 +156,26 @@ export function WriterOptionsDialog({
                 >
                   View
                 </button>
+                <button
+                  ref={tableButton}
+                  role="treeitem"
+                  aria-selected={active === "table"}
+                  tabIndex={active === "table" ? 0 : -1}
+                  onKeyDown={navigate}
+                  type="button"
+                  onClick={
+                    /** Selects Table without applying the draft. @returns Nothing. */ () =>
+                      setActive("table")
+                  }
+                  className="rounded border px-2 py-1 text-left aria-selected:bg-indigo-100 aria-selected:font-semibold"
+                >
+                  Table
+                </button>
               </div>
             </div>
           </nav>
-          <section
-            aria-label={active === "general" ? "Writer General options" : "Writer View options"}
-            className="grid content-start gap-4"
-          >
-            <h2 className="font-semibold">{active === "general" ? "General" : "View"}</h2>
+          <section aria-label={`Writer ${pageName} options`} className="grid content-start gap-4">
+            <h2 className="font-semibold">{pageName}</h2>
             {active === "general" ? (
               <fieldset className="rounded border p-3">
                 <legend className="px-1 font-semibold">Settings</legend>
@@ -178,6 +207,39 @@ export function WriterOptionsDialog({
                     )}
                   </select>
                 </label>
+              </fieldset>
+            ) : active === "table" ? (
+              <fieldset className="grid gap-3 rounded border p-3">
+                <legend className="px-1 font-semibold">Input in tables</legend>
+                {(
+                  [
+                    ["recognition", "Number recognition"],
+                    ["format", "Number format recognition"],
+                    ["alignment", "Alignment"],
+                  ] as const
+                ).map(
+                  /** Binds a native numeric input checkbox. @param option - Source identity and caption. @returns Checkbox. */ ([
+                    key,
+                    label,
+                  ]) => (
+                    <label key={key} className="flex gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={pages.table.GetOption(key)}
+                        disabled={key !== "recognition" && !pages.table.GetOption("recognition")}
+                        onChange={
+                          /** Updates the native page draft. @param event - Checkbox event. @returns Nothing. */ (
+                            event,
+                          ) => {
+                            pages.table.SetOption(key, event.currentTarget.checked);
+                            changed();
+                          }
+                        }
+                      />
+                      {label}
+                    </label>
+                  ),
+                )}
               </fieldset>
             ) : (
               <fieldset className="grid gap-3 rounded border p-3">
@@ -237,7 +299,8 @@ export function WriterOptionsDialog({
             onClick={
               /** Original Reset restores only the current page since last successful Apply. @returns Nothing. */ () => {
                 if (active === "general") pages.general.Reset(pages.input);
-                else pages.content.Reset(pages.input);
+                else if (active === "view") pages.content.Reset(pages.input);
+                else pages.table.Reset();
                 changed();
               }
             }

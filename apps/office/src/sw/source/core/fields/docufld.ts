@@ -3,43 +3,19 @@ import type { SwFormatField } from "../../../inc/fmtfld";
 import { RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
 import { isAnnotationTextField } from "../../../inc/txtfld";
 import type { SwDoc } from "../doc/doc";
-import type { SwRootFrame } from "../layout/newfrm";
+import type { SwPageFrame, SwRootFrame } from "../layout/newfrm";
 import type { EditTextObject } from "../../../../editeng/source/editeng/editobj";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
-import { Date as ToolsDate } from "../../../../tools/source/datetime/tdate";
-import { Time } from "../../../../tools/source/datetime/ttime";
-import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
-import { LANGUAGE_SYSTEM } from "../../../../i18nlangtag/inc/lang";
-import { convertLanguageToLocale } from "../../../../i18nlangtag/source/isolang/mslangid";
-import { LocaleDataWrapper } from "../../../../unotools/source/i18n/localedatawrapper";
-import { getProcessComponentContext } from "../../../../comphelper/inc/processfactory";
-import { Exception } from "../../../../cppu/inc/com/sun/star/uno/Exception";
-import { Reference, UNO_QUERY_THROW } from "../../../../cppu/inc/com/sun/star/uno/Reference";
-import type { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
-import { XPropertySet } from "../../../../udkapi/com/sun/star/beans/XPropertySet";
-import { Converter } from "../../../../udkapi/com/sun/star/script/Converter";
-import { TypeClass } from "../../../../udkapi/com/sun/star/uno/TypeClass";
-import type { XComponentContext } from "../../../../udkapi/com/sun/star/uno/XComponentContext";
-import {
-  Date as UnoDate,
-  cppu_detail_getUnoType_Date,
-} from "../../../../offapi/com/sun/star/util/Date";
-import {
-  DateTime as UnoDateTime,
-  cppu_detail_getUnoType_DateTime,
-} from "../../../../offapi/com/sun/star/util/DateTime";
-import {
-  Duration,
-  cppu_detail_getUnoType_Duration,
-} from "../../../../offapi/com/sun/star/util/Duration";
-import { OUString } from "../../../../sal/inc/rtl/ustring";
-import type { rtl_uStringSlot } from "../../../../sal/inc/rtl/ustring.h";
 import type { SwField } from "../../../inc/fldbas";
-import { STR_DURATION_FORMAT } from "../../../inc/strings";
-import { SwDateTimeField } from "./flddat";
-import { SwValueFieldType } from "./fldbas";
 import { SvxNumberType } from "../../../../editeng/source/items/numitem";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
+
+export {
+  SwDocInfoField,
+  SwDocInfoFieldType,
+  SwDocInfoSubType,
+  docInfoServiceSubTypes,
+} from "./docufld.docinfo";
 
 /** Original document statistic subtype order. */
 export enum SwDocStatSubType {
@@ -67,6 +43,8 @@ export const docStatServiceSubTypes = {
 
 /** Document-owned type for all count fields. */
 export class SwDocStatFieldType {
+  private numbering = SvxNumType.SVX_NUM_ARABIC;
+
   /** Binds the original statistic owner. @param document - Actual Writer document. @returns The initialized SwDocStatFieldType instance. */
   public constructor(private readonly document: SwDoc) {}
 
@@ -75,23 +53,48 @@ export class SwDocStatFieldType {
     return this.document;
   }
 
-  /** Updates range fields from the first body frame of each anchor. @param layout - Newly formatted Writer root. @returns Nothing. */
-  public UpdateRangeFields(layout: SwRootFrame): void {
+  /** Updates page counts and range fields from their body frames. @param layout - Newly formatted Writer root. @returns Nothing. */
+  public UpdateFields(layout: SwRootFrame): void {
     for (const node of this.document.GetNodes().entries()) {
       const paragraph = node.GetTextNode();
       const fields = paragraph?.GetpSwpHints()?.GetDocStatFields();
       if (!paragraph || !fields?.length) continue;
       for (const hint of fields) {
         const field = hint.GetAttr().GetField();
-        if (field.GetSubType() !== SwDocStatSubType.PageRange) continue;
-        const count = layout.GetVirtPageCount(paragraph);
-        if (count !== undefined) field.ChangeExpansion(count);
+        if (field.GetSubType() === SwDocStatSubType.PageRange)
+          field.ChangeExpansion(layout.GetVirtPageCount(paragraph, hint.GetStart()) ?? 0);
+        else if (
+          field.GetSubType() === SwDocStatSubType.Page &&
+          field.GetFormat() === SvxNumType.SVX_NUM_PAGEDESC
+        ) {
+          const page =
+            layout.GetFormattedPages()[layout.FindPageIndexAt(paragraph, hint.GetStart())];
+          if (page) field.ChangeExpansion(0, this.GetPageNumbering(page));
+        }
       }
     }
   }
 
-  /** Reads the statistic or page range and applies the original signed-short formatting limit. @param subtype - Native count kind. @param format - Native numbering type. @param virtualPages - Count in the anchor range. @returns Current expansion. */
-  public Expand(subtype: SwDocStatSubType, format: SvxNumType, virtualPages: number): string {
+  /** Reads the original numbering format of a formatted page. @param page - Physical occurrence. @returns Page style numbering. */
+  public GetPageNumbering(page: SwPageFrame): SvxNumType {
+    return (
+      this.document.FindPageDesc(page.descriptor.name)?.GetNumType().GetNumberingType() ??
+      SvxNumType.SVX_NUM_ARABIC
+    );
+  }
+
+  /** Updates the shared type format when a native Page count is formatted. @param numbering - Page style numbering. @returns Nothing. */
+  public SetNumFormat(numbering: SvxNumType): void {
+    this.numbering = numbering;
+  }
+
+  /** Reads the statistic or page range and applies the original signed-short formatting limit. @param subtype - Native count kind. @param format - Native numbering type. @param virtualPages - Count in the anchor range. @param numbering - Page occurrence or shared numbering. @returns Current expansion. */
+  public Expand(
+    subtype: SwDocStatSubType,
+    format: SvxNumType,
+    virtualPages: number,
+    numbering = this.numbering,
+  ): string {
     const statistics = this.document.getIDocumentStatistics();
     const stats = statistics.GetDocStat();
     const count =
@@ -105,7 +108,13 @@ export class SwDocStatFieldType {
         stats.nGrf,
         stats.nOLE,
       ][subtype] ?? 0;
-    return count > 0x7fff || format === SvxNumType.SVX_NUM_PAGEDESC
+    if (count > 0x7fff) return String(count);
+    if (
+      format === SvxNumType.SVX_NUM_PAGEDESC &&
+      (subtype === SwDocStatSubType.Page || subtype === SwDocStatSubType.PageRange)
+    )
+      format = numbering;
+    return format === SvxNumType.SVX_NUM_PAGEDESC
       ? String(count)
       : new SvxNumberType(format).GetNumStr(count);
   }
@@ -113,6 +122,8 @@ export class SwDocStatFieldType {
 
 /** Native count field and the layout-supplied state for a virtual page range. */
 export class SwDocStatField implements SwField<SwDocStatField> {
+  private pageNumbering: SvxNumType | undefined;
+
   /** Initializes the count or virtual page field. @param type - Original system type. @param subtype - Statistic kind. @param format - Numbering type. @param virtualPages - Last calculated range count. @returns The initialized SwDocStatField instance. */
   public constructor(
     private readonly type: SwDocStatFieldType,
@@ -141,14 +152,50 @@ export class SwDocStatField implements SwField<SwDocStatField> {
     return this.virtualPages;
   }
 
-  /** Receives the actual first body frame’s count. @param count - Layout count. @returns Nothing. */
-  public ChangeExpansion(count: number): void {
-    this.virtualPages = count;
+  /** Receives native current-layout state. @param count - Layout range size. @param numbering - Page style of a Page count occurrence. @returns Nothing. */
+  public ChangeExpansion(count: number, numbering?: SvxNumType): void {
+    if (
+      this.subtype === SwDocStatSubType.Page &&
+      this.format === SvxNumType.SVX_NUM_PAGEDESC &&
+      numbering !== undefined
+    ) {
+      this.type.SetNumFormat(numbering);
+      this.pageNumbering = numbering;
+    } else if (this.subtype === SwDocStatSubType.PageRange && count !== 0) {
+      this.virtualPages = count;
+    }
   }
 
   /** Expands the active native count. @returns Readable field value. */
   public Expand(): string {
-    return this.type.Expand(this.subtype, this.format, this.virtualPages);
+    return this.type.Expand(this.subtype, this.format, this.virtualPages, this.pageNumbering);
+  }
+
+  /** Projects a repeated story without mutating its document-shared field during render. @param page - Current occurrence. @param layout - Formatted root. @returns Text for this page. */
+  public ExpandAtPage(page: SwPageFrame, layout: SwRootFrame): string {
+    const count =
+      this.subtype === SwDocStatSubType.PageRange
+        ? (layout.GetVirtPageCountAtPage(layout.GetFormattedPages().indexOf(page)) ??
+          this.virtualPages)
+        : this.virtualPages;
+    const numbering =
+      this.subtype === SwDocStatSubType.Page ? this.type.GetPageNumbering(page) : undefined;
+    return this.type.Expand(this.subtype, this.format, count, numbering);
+  }
+
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    const subtype = [
+      "Pages",
+      "Pages in page numbering range",
+      "Paragraphs",
+      "Words",
+      "Characters",
+      "Tables",
+      "Image",
+      "OLE objects",
+    ][this.subtype];
+    return subtype === undefined ? "Statistics" : `Statistics: ${subtype}`;
   }
 
   /** Copies the original values. @returns Independent field. */
@@ -168,367 +215,6 @@ export class SwDocStatField implements SwField<SwDocStatField> {
 
   /** Releases field-specific state. @returns Nothing. */
   public Dispose(): void {}
-}
-
-/** Original document information subtype and flag values. */
-export enum SwDocInfoSubType {
-  Title = 0,
-  Subject = 1,
-  Keys = 2,
-  Comment = 3,
-  Create = 4,
-  Change = 5,
-  Print = 6,
-  DocNo = 7,
-  Edit = 8,
-  Custom = 9,
-  LowerMask = 0x00ff,
-  SubMask = 0x0f00,
-  SubAuthor = 0x0100,
-  SubTime = 0x0200,
-  SubDate = 0x0300,
-  SubFixed = 0x1000,
-}
-
-/** Native DocInfo subtypes admitted from the represented UNO services. */
-export const docInfoServiceSubTypes = {
-  "DocInfo.Title": SwDocInfoSubType.Title,
-  "DocInfo.Subject": SwDocInfoSubType.Subject,
-  "DocInfo.KeyWords": SwDocInfoSubType.Keys,
-  "DocInfo.Description": SwDocInfoSubType.Comment,
-  "DocInfo.CreateAuthor": SwDocInfoSubType.Create | SwDocInfoSubType.SubAuthor,
-  "DocInfo.ChangeAuthor": SwDocInfoSubType.Change | SwDocInfoSubType.SubAuthor,
-  "DocInfo.PrintAuthor": SwDocInfoSubType.Print | SwDocInfoSubType.SubAuthor,
-  "DocInfo.Revision": SwDocInfoSubType.DocNo,
-  "DocInfo.CreateDateTime": SwDocInfoSubType.Create | SwDocInfoSubType.SubDate,
-  "DocInfo.ChangeDateTime": SwDocInfoSubType.Change | SwDocInfoSubType.SubDate,
-  "DocInfo.PrintDateTime": SwDocInfoSubType.Print | SwDocInfoSubType.SubDate,
-  "DocInfo.EditTime": SwDocInfoSubType.Edit | SwDocInfoSubType.SubTime,
-  "DocInfo.Custom": SwDocInfoSubType.Custom,
-} as const;
-
-/** Converts an owned string from the native document properties service. @param value - Owned result. @returns Text. */
-function readDocInfoString(value: OUString): string {
-  try {
-    return text(value);
-  } finally {
-    value.dispose();
-  }
-}
-
-/** Converts the custom property through Writer's original UNO service. @param value - Borrowed value. @returns Presentation text. */
-function convertCustomProperty(value: Any): string {
-  const converter = Converter.create(getProcessComponentContext() as Reference<XComponentContext>);
-  try {
-    const converted = converter.operatorStar().convertToSimpleType(value, TypeClass.STRING);
-    const string = new OUString();
-    try {
-      converted.extract(string, "OUString");
-      return text(string);
-    } finally {
-      string.dispose();
-      converted.dispose();
-    }
-  } finally {
-    converter.dispose();
-  }
-}
-
-/** System field type that expands metadata through its actual document owner. */
-export class SwDocInfoFieldType extends SwValueFieldType {
-  /** Expands the original property identified by the subtype. @param subtype - Native subtype and flags. @param format - Document number format. @param language - Field language. @param name - Custom property name. @returns Property presentation. */
-  public Expand(subtype: number, format = 0, language = LANGUAGE_SYSTEM, name = ""): string {
-    const properties = this.GetDoc().documentProperties.GetDocumentProperties();
-    switch (subtype & SwDocInfoSubType.LowerMask) {
-      case SwDocInfoSubType.Title:
-        return readDocInfoString(properties.getTitle());
-      case SwDocInfoSubType.Subject:
-        return readDocInfoString(properties.getSubject());
-      case SwDocInfoSubType.Comment:
-        return readDocInfoString(properties.getDescription());
-      case SwDocInfoSubType.DocNo:
-        return String(properties.getEditingCycles());
-      case SwDocInfoSubType.Edit: {
-        const duration = properties.getEditingDuration();
-        if (format) return this.ExpandValue(duration / Number(Time.secondPerDay), format, language);
-        const seconds = duration % 60;
-        return this.FormatClock(
-          new Time(Math.trunc(duration / 3600), Math.trunc((duration % 3600) / 60), seconds),
-          false,
-          seconds > 0,
-          language,
-        );
-      }
-      case SwDocInfoSubType.Custom:
-        return this.ReadCustomProperty(name, convertCustomProperty) ?? "";
-      case SwDocInfoSubType.Keys: {
-        const keywords = properties.getKeywords();
-        try {
-          const values: string[] = [];
-          for (let index = 0; index < keywords.getLength(); index++) {
-            const value = OUString.unacquired(
-              keywords.operatorIndex(index) as unknown as rtl_uStringSlot,
-            );
-            values.push(text(value));
-          }
-          return values.join(", ");
-        } finally {
-          keywords.dispose();
-        }
-      }
-      case SwDocInfoSubType.Create:
-        return this.ExpandStamp(
-          subtype,
-          new DateTime(properties.getCreationDate()),
-          format,
-          language,
-          /** Reads the author stored in document properties. @returns Author text. */ () =>
-            properties.getAuthor(),
-        );
-      case SwDocInfoSubType.Change:
-        return this.ExpandStamp(
-          subtype,
-          new DateTime(properties.getModificationDate()),
-          format,
-          language,
-          /** Reads the last editor stored in document properties. @returns Last editor text. */ () =>
-            properties.getModifiedBy(),
-        );
-      case SwDocInfoSubType.Print:
-        return this.ExpandStamp(
-          subtype,
-          new DateTime(properties.getPrintDate()),
-          format,
-          language,
-          /** Reads the last print operator stored in document properties. @returns Print operator text. */ () =>
-            properties.getPrintedBy(),
-        );
-      default:
-        return "";
-    }
-  }
-
-  /** Updates a live field from its typed property. @param name - Custom property name. @param format - Document format. @param language - Field language. @returns Updated presentation when a value is available. */
-  public ExpandCustom(
-    name: string,
-    format: number,
-    language = LANGUAGE_SYSTEM,
-  ): string | undefined {
-    return this.ReadCustomProperty(
-      name,
-      /** Expands a UNO date or time from the custom document property. @param value - UNO property value. @returns Formatted field text. */ (
-        value,
-      ) => {
-        const date = new UnoDate();
-        if (value.extract(date, cppu_detail_getUnoType_Date))
-          return this.ExpandValue(this.DateToDays(date), format, language);
-        const stamp = new UnoDateTime();
-        if (value.extract(stamp, cppu_detail_getUnoType_DateTime))
-          return this.ExpandValue(
-            this.DateToDays(stamp) + new Time(stamp).GetTimeInDays(),
-            format,
-            language,
-          );
-        const duration = new Duration();
-        if (value.extract(duration, cppu_detail_getUnoType_Duration)) {
-          const components = [
-            duration.Years,
-            duration.Months,
-            duration.Days,
-            duration.Hours,
-            duration.Minutes,
-            duration.Seconds,
-          ];
-          return (
-            (duration.Negative ? "-" : "+") +
-            STR_DURATION_FORMAT.replace(
-              /%([1-6])/gu,
-              /** Substitutes an indexed date component into the field pattern. @param _ - Matched placeholder. @param index - One-based component index. @returns Formatted component text. */ (
-                _,
-                index: string,
-              ) => String(components[Number(index) - 1]),
-            )
-          );
-        }
-        return convertCustomProperty(value);
-      },
-    );
-  }
-
-  /** Resolves the actual UNO document property, retaining the caller's cache on a missing or unavailable value. @param name - Authored field name. @param present - Property conversion. @returns Presentation, if available. */
-  private ReadCustomProperty(name: string, present: (value: Any) => string): string | undefined {
-    const key = unicode(name);
-    try {
-      const bag = this.GetDoc()
-        .documentProperties.GetDocumentProperties()
-        .getUserDefinedProperties();
-      try {
-        const set = new Reference<XPropertySet>(bag, UNO_QUERY_THROW, XPropertySet.static_type);
-        try {
-          const info = set.operatorStar().getPropertySetInfo();
-          try {
-            if (!info.operatorStar().hasPropertyByName(key)) return undefined;
-          } finally {
-            info.dispose();
-          }
-          const value = set.operatorStar().getPropertyValue(key);
-          try {
-            return value.hasValue() ? present(value) : undefined;
-          } finally {
-            value.dispose();
-          }
-        } finally {
-          set.dispose();
-        }
-      } finally {
-        bag.dispose();
-      }
-    } catch (error) {
-      if (!(error instanceof Exception)) throw error;
-      return undefined;
-    } finally {
-      key.dispose();
-    }
-  }
-
-  /** Returns the native day count relative to the document formatter's null date. @param value - UNO calendar fields. @returns Serial day. */
-  private DateToDays(value: UnoDate | UnoDateTime): number {
-    return (
-      new ToolsDate(value.Day, value.Month, value.Year).GetAsNormalizedDays() -
-      this.GetDoc().GetNumberFormatter().GetNullDate().GetAsNormalizedDays()
-    );
-  }
-
-  /** Expands a valid timestamp or its author according to the original subtype. @param subtype - Native flags. @param stamp - Calendar value. @param format - Number format. @param language - Field language. @param author - Owned author property. @returns Field text. */
-  private ExpandStamp(
-    subtype: number,
-    stamp: DateTime,
-    format: number,
-    language: number,
-    author: () => OUString,
-  ): string {
-    if (!stamp.IsValidAndGregorian()) return "";
-    const display = subtype & SwDocInfoSubType.SubMask;
-    if (display === SwDocInfoSubType.SubAuthor) return readDocInfoString(author());
-    if (!display) return "";
-    if (format)
-      return this.ExpandValue(SwDateTimeField.GetDateTime(this.GetDoc(), stamp), format, language);
-    return this.FormatClock(stamp, display === SwDocInfoSubType.SubDate, false, language);
-  }
-
-  /** Formats a date or a clock with the original locale owner. @param time - Native calendar or clock. @param date - Whether to show the date. @param seconds - Whether to include clock seconds. @param language - Field language. @returns Date or time presentation. */
-  private FormatClock(
-    time: DateTime | Time,
-    date: boolean,
-    seconds: boolean,
-    language: number,
-  ): string {
-    const locale = convertLanguageToLocale(language, false);
-    try {
-      const data = new LocaleDataWrapper(locale);
-      try {
-        return readDocInfoString(
-          date && time instanceof DateTime ? data.getDate(time) : data.getTime(time, seconds),
-        );
-      } finally {
-        data.dispose();
-      }
-    } finally {
-      locale.dispose();
-    }
-  }
-}
-
-/** Native text document-information field and its expansion state. */
-export class SwDocInfoField implements SwField<SwDocInfoField> {
-  private content: string;
-  private automaticLanguage = true;
-
-  /** Initializes the original expansion from document properties. @param type - System field type. @param subtype - Native subtype and flags. @param content - Stored presentation. @param format - Document number-format key. @param name - Custom property name. @returns The initialized SwDocInfoField instance. */
-  public constructor(
-    private readonly type: SwDocInfoFieldType,
-    private readonly subtype: number,
-    content?: string,
-    private readonly format = 0,
-    private readonly name = "",
-  ) {
-    this.content = content ?? type.Expand(subtype, format, LANGUAGE_SYSTEM, name);
-  }
-
-  /** Borrows the original system field type. @returns Field type. */
-  public GetTyp(): SwDocInfoFieldType {
-    return this.type;
-  }
-
-  /** Reads the original subtype including its fixed flag. @returns Native subtype and flags. */
-  public GetSubType(): number {
-    return this.subtype;
-  }
-
-  /** Reads whether the native field retains its authored presentation. @returns Fixed flag. */
-  public IsFixed(): boolean {
-    return Boolean(this.subtype & SwDocInfoSubType.SubFixed);
-  }
-
-  /** Reads the original number-format key. @returns Document format. */
-  public GetFormat(): number {
-    return this.format;
-  }
-
-  /** Returns the native custom property name. @returns Name. */
-  public GetName(): string {
-    return this.name;
-  }
-
-  /** Reads whether the field follows automatic language selection. @returns Native flag. */
-  public IsAutomaticLanguage(): boolean {
-    return this.automaticLanguage;
-  }
-
-  /** Sets the native automatic language flag. @param automatic - Whether language follows the field context. @returns Nothing. */
-  public SetAutomaticLanguage(automatic: boolean): void {
-    this.automaticLanguage = automatic;
-  }
-
-  /** Updates the native stored presentation. @param content - Current presentation. @returns Nothing. */
-  public SetExpansion(content: string): void {
-    this.content = content;
-  }
-
-  /** Expands live metadata and retains the presentation of fixed fields. @returns Current text. */
-  public Expand(): string {
-    if (!this.IsFixed() && this.type.GetDoc().documentProperties.GetPendingXml() === undefined) {
-      this.content =
-        (this.subtype & SwDocInfoSubType.LowerMask) === SwDocInfoSubType.Custom
-          ? (this.type.ExpandCustom(this.name, this.format) ?? this.content)
-          : this.type.Expand(this.subtype, this.format);
-    }
-    return this.content;
-  }
-
-  /** Copies field and stored expansion. @returns Copy for the same owner. */
-  public Copy(): SwDocInfoField {
-    return this.CopyWithType(this.type, this.format);
-  }
-
-  /** Copies the field into its destination's original system field type. @param document - Destination model. @returns Detached copy. */
-  public CopyToDocument(document: SwDoc): SwDocInfoField {
-    if (document === this.type.GetDoc()) return this.Copy();
-    return this.CopyWithType(
-      document.getIDocumentFieldsAccess().GetDocInfoFieldType(),
-      this.type.CopyFormatToDocument(this.format, document),
-    );
-  }
-
-  /** Releases field-specific state. @returns Nothing. */
-  public Dispose(): void {}
-
-  /** Copies native state after choosing the destination type and format. @param type - Destination system type. @param format - Destination format. @returns Detached field. */
-  private CopyWithType(type: SwDocInfoFieldType, format: number): SwDocInfoField {
-    const result = new SwDocInfoField(type, this.subtype, this.content, format, this.name);
-    result.SetAutomaticLanguage(this.automaticLanguage);
-    return result;
-  }
 }
 
 let nextPostItId = 1;
@@ -618,6 +304,11 @@ export class SwPostItField {
       parentName: data.parentName ?? "",
     };
     this.textObject = textObject?.Clone();
+  }
+
+  /** Returns the native annotation field type name. @returns Field name. */
+  public GetFieldName(): string {
+    return "Note";
   }
 
   /** Reads the original owner type. @returns Document field type. */
@@ -760,6 +451,14 @@ export class SwHiddenTextField implements SwField<SwHiddenTextField> {
     return this.data.condition;
   }
 
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    const { conditional, condition, trueContent, falseContent } = this.data;
+    return conditional
+      ? `Conditional text ${condition} ${trueContent} : ${falseContent}`
+      : `Hidden text ${condition} ${trueContent}`;
+  }
+
   /** Stores the original inverse of the calculated boolean. @param hidden - Native field flag. @returns Nothing. */
   public SetValue(hidden: boolean): void {
     this.hidden = hidden;
@@ -858,6 +557,11 @@ export class SwHiddenParaField implements SwField<SwHiddenParaField> {
   /** Updates the original cached visibility. @param hidden - Calculated state. @returns Nothing. */
   public SetHidden(hidden: boolean): void {
     this.hidden = hidden;
+  }
+
+  /** Returns the native field name for field-code display. @returns Display name. */
+  public GetFieldName(): string {
+    return "Hidden Paragraph";
   }
 
   /** Hidden paragraph fields always have an empty presentation. @returns Empty text. */

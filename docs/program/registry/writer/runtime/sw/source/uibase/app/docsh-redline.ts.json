@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/app/docsh-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/app/docsh-redline.ts",
+        "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/app/docsh2.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_accept_all_deletes_all_redlines",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_reject_all_deletes_all_redlines",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344",
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+      ],
+      "justification": "Dispatches native whole-document review through the document shell, temporarily exposes hidden structural deletions, and restores visibility after the original undo transaction. Structural nontext saved ranges, moved changes and recording protection remain open. Shows stored text ranges before capturing the whole-document review group.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createWriterDocRedlineSlots",
+        "AcceptAllRedline"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/app/docsh2.cxx",
+      "upstreamSymbols": [
+        "FN_REDLINE_ACCEPT_ALL",
+        "FN_REDLINE_REJECT_ALL",
+        "AcceptAllRedline"
+      ]
+    }
+  }
+}

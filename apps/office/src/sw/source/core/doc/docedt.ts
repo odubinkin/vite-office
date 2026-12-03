@@ -1,5 +1,7 @@
 /** @fileoverview Ports registered body-text join flags and preparation from pinned sw/source/core/doc/docedt.cxx. */
-import type { SwPaM } from "../crsr/pam";
+import type { SwDocStat } from "./docstat";
+import { CountWords } from "../txtnode/txtedt";
+import type { SwPaM, SwPosition } from "../crsr/pam";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RES_BREAK, RES_CHRATR_BEGIN, RES_CHRATR_END, RES_PAGEDESC } from "../../../inc/hintids";
@@ -61,5 +63,20 @@ export function PrepareJoinNext(first: SwTextNode, last: SwTextNode): void {
     first.SetAttr(items);
   } finally {
     items.Dispose();
+  }
+}
+
+/** Accumulates the original document range into native statistics, clipping the outer text nodes. @param start - Ordered leading position. @param end - Ordered trailing position. @param stat - Native counter accumulator. @returns Nothing. */
+export function CountWordsInRange(start: SwPosition, end: SwPosition, stat: SwDocStat): void {
+  if (start.compare(end) >= 0) return;
+  const first = start.GetNodeIndex();
+  const last = end.GetNodeIndex();
+  const nodes = start.GetNode().GetNodes();
+  for (let index = first; index <= last; ++index) {
+    const node = nodes.at(index).GetTextNode();
+    if (!node) continue;
+    const from = index === first ? start.GetContentIndex() : 0;
+    const to = index === last ? end.GetContentIndex() : node.Len();
+    if (index !== last || to > from) CountWords(node, stat, from, to);
   }
 }

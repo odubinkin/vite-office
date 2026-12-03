@@ -179,3 +179,19 @@ it("retains top gutter settings and CJK grid property order across ODT", /** Che
     settings.Dispose();
   }
 });
+
+it("keeps the native signed-byte limit of the ODF footnote separator length", /** Exercises the original separator property narrowing during import. @returns Nothing. */ () => {
+  const xml = styles("", "").replace(
+    'fo:page-height="11in" />',
+    'fo:page-height="11in"><style:footnote-sep style:rel-width="128%" style:adjustment="right"/></style:page-layout-properties>',
+  );
+  const { document } = importWriterXml(xml, undefined, metadata);
+  try {
+    expect(document.GetPageDesc().GetFootnoteInfo()).toMatchObject({
+      adjustment: 2,
+      relativeWidth: 0.25,
+    });
+  } finally {
+    document.Dispose();
+  }
+});

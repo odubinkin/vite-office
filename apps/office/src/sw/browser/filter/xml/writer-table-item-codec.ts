@@ -272,6 +272,8 @@ export function encodeRowFormat(value: SwTableLineFormatValue): WriterRowFormatR
 /** Restores the complete native item at the existing graph boundary. @param value - Primitive row record. @returns Native row format. */
 export function decodeRowFormat(value: WriterRowFormatRecord): SwTableLineFormatValue {
   const { frameSize, minHeight, rowSplit, keepTogether, ...format } = value;
+  if (format.hasTextChangesOnly !== undefined && typeof format.hasTextChangesOnly !== "boolean")
+    throw new Error("Stored Writer row text-changes-only item is invalid.");
   if (
     (rowSplit !== undefined && typeof rowSplit !== "boolean") ||
     (keepTogether !== undefined && typeof keepTogether !== "boolean")

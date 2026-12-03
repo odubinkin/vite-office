@@ -1,6 +1,8 @@
 /** @fileoverview Native document ownership of Writer system field types. */
 import {
+  SwDocInfoField,
   SwDocInfoFieldType,
+  SwDocInfoSubType,
   SwDocStatFieldType,
   SwHiddenParaField,
   SwHiddenParaFieldType,
@@ -20,7 +22,7 @@ import { SwJumpEditFieldType } from "../fields/docufld.jumpedit";
 import { SwDropDownFieldType } from "../fields/flddropdown";
 import { SwChapterFieldType } from "../fields/chpfld";
 import { SwPageNumberFieldType } from "../fields/docufld.pagenumber";
-import { SwGetRefFieldType } from "../fields/reffld";
+import { SwGetRefField, SwGetRefFieldType } from "../fields/reffld";
 import { SwDateTimeFieldType } from "../fields/flddat";
 import { SwCalc } from "../bastyp/calc";
 import { SwTableCalcPara } from "../fields/cellfml";
@@ -31,6 +33,8 @@ import { RES_BOXATR_FORMULA } from "../../../inc/hintids";
 import type { SwRootFrame } from "../layout/newfrm";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
+import type { SwTextField, SwTextFieldValue } from "../../../inc/txtfld";
+import { SwUndoFieldFromDoc } from "../undo/SwUndoField";
 
 /** Document-owned system fields for the represented Writer field families. */
 export class DocumentFieldsManager {
@@ -48,6 +52,7 @@ export class DocumentFieldsManager {
   private readonly getRef: SwGetRefFieldType;
   private readonly docInfo: SwDocInfoFieldType;
   private readonly dateTime: SwDateTimeFieldType;
+  private expFieldsLock = 0;
 
   /** Creates the system field types for this document. @param document - Actual Writer model. @returns The initialized DocumentFieldsManager instance. */
   public constructor(private readonly document: SwDoc) {
@@ -178,8 +183,70 @@ export class DocumentFieldsManager {
     return this.getRef;
   }
 
-  /** Updates the native expression fields in document order. @param layout - Current Writer layout. @returns Nothing. */
-  public UpdateExpFields(layout?: SwRootFrame): void {
+  /** Releases DocInfo fields held temporarily at their imported value. @returns Nothing. */
+  public UnlockSoftFixed(): void {
+    for (const node of this.document.GetNodes().entries())
+      for (const hint of node.GetTextNode()?.GetpSwpHints()?.GetDocInfoFields() ?? []) {
+        const field = hint.GetAttr().GetField();
+        field.SetSubType(field.GetSubType() & ~SwDocInfoSubType.SubSoftFixed);
+      }
+  }
+
+  /** Updates the represented document field families in native order. @param layout - Current native root. @param setModified - Whether to mark a complete update as an edit. @returns Nothing. */
+  public UpdateFields(layout?: SwRootFrame, setModified = true): void {
+    this.UpdateExpFields(layout);
+    this.UpdateTableFields();
+    this.getRef.UpdateGetReferences();
+    if (setModified) this.document.GetDocumentStateManager().SetModified();
+  }
+
+  /** Replaces the value of one attached field, retaining its text anchor and undo. @param hint - Original field attribute. @param source - Borrowed field value. @param layout - Current native root. @returns Whether the field was updated. */
+  public UpdateField(
+    hint: SwTextField<SwTextFieldValue>,
+    source: SwTextFieldValue,
+    layout?: SwRootFrame,
+  ): boolean {
+    const node = hint.GetTextNode();
+    const format = hint.GetAttr();
+    const old = format.GetField();
+    if (
+      !node ||
+      node.GetDoc() !== this.document ||
+      old.GetTyp().constructor !== source.GetTyp().constructor
+    )
+      return false;
+    const undo = this.document.GetUndoManager();
+    if (undo.DoesUndo())
+      undo.AddUndoAction(new SwUndoFieldFromDoc(node.GetIndex(), hint.GetStart(), old, source));
+    format.SetField(source);
+    const field = format.GetField();
+    if (
+      field instanceof SwSetExpField ||
+      field instanceof SwGetExpField ||
+      field instanceof SwHiddenTextField ||
+      field instanceof SwHiddenParaField
+    )
+      this.UpdateExpFields(layout, field);
+    if (field instanceof SwDocInfoField) field.Expand();
+    if (field instanceof SwGetRefField) field.UpdateField(layout, node.GetLang(hint.GetStart()));
+    layout?.Invalidate(node.GetIndex());
+    this.document.NotifyModelChange({ kind: "node-content-changed", nodeIndex: node.GetIndex() });
+    return true;
+  }
+
+  /** Suspends expression updates during one document operation. @returns Nothing. */
+  public LockExpFields(): void {
+    this.expFieldsLock++;
+  }
+
+  /** Releases one nested expression field lock. @returns Nothing. */
+  public UnlockExpFields(): void {
+    if (this.expFieldsLock !== 0) this.expFieldsLock--;
+  }
+
+  /** Updates the native expression fields in document order. @param layout - Current Writer layout. @param selected - Optional single field requested by the edit shell. @returns Nothing. */
+  public UpdateExpFields(layout?: SwRootFrame, selected?: SwTextFieldValue): void {
+    if (this.expFieldsLock !== 0) return;
     const calculator = new SwCalc();
     const strings = new Map<string, string>();
     for (const type of this.users.values()) {
@@ -195,22 +262,25 @@ export class DocumentFieldsManager {
             field.subtype === SwGetSetExpType.Formula
               ? calculator.Calculate(field.formula)
               : (strings.get(field.formula) ?? calculator.GetVariable(field.formula));
-          if (value !== undefined) field.SetValue(value);
+          if (value !== undefined && (!selected || field === selected)) field.SetValue(value);
+          if (field === selected) return;
           continue;
         }
         if (field instanceof SwHiddenParaField || field instanceof SwHiddenTextField) {
           const condition = field.GetPar1();
           const value = condition === "" ? false : calculator.CalculateCondition(condition);
-          if (value !== undefined) {
+          if (value !== undefined && (!selected || field === selected)) {
             if (field instanceof SwHiddenParaField) field.SetHidden(value);
             else {
               field.SetValue(!value);
               field.Evaluate();
             }
           }
+          if (field === selected) return;
           continue;
         }
         if (!(field instanceof SwSetExpField)) continue;
+        if (field === selected) selected = undefined;
         const master = field.GetTyp();
         const name = master.GetName();
         if (master.GetType() === SwGetSetExpType.String) {
@@ -218,7 +288,7 @@ export class DocumentFieldsManager {
           const value = strings.get(formula) || formula;
           strings.set(name, value);
           calculator.VarChange(name, value);
-          field.ChgExpStr(value);
+          if (!selected) field.ChgExpStr(value);
           continue;
         }
         let heading: SwTextNode | undefined;
@@ -232,9 +302,11 @@ export class DocumentFieldsManager {
         const value = calculator.Calculate(field.GetFormula());
         if (value === undefined) continue;
         calculator.VarChange(name, value);
-        field.SetValue(value);
-        const chapter = heading?.GetNumString(false);
-        if (chapter) field.ChgExpStr(chapter + master.GetDelimiter() + field.GetExpStr());
+        if (!selected) {
+          field.SetValue(value);
+          const chapter = heading?.GetNumString(false);
+          if (chapter) field.ChgExpStr(chapter + master.GetDelimiter() + field.GetExpStr());
+        }
       }
     }
   }

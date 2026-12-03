@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
+        "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+      ],
+      "justification": "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation. Review of unsupported layers and moved changes and structural and unsupported stored-section overlap resolution remain open. Admits cell selections and groups existing structural changes when the caret is outside the changed text. Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection. Admits native formatting review and distinguishes a direct outer-layer decision, displayed-list inner-layer review, and whole-document traversal. Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CollectRedlineReview"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/doc/DocumentRedlineManager.cxx",
+      "upstreamSymbols": [
+        "lcl_AcceptRedline",
+        "lcl_RejectRedline"
+      ]
+    }
+  }
+}

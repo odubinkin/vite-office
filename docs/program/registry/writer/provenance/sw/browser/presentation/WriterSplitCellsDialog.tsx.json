@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterSplitCellsDialog.tsx",
+    "rationale": "Presents the native Split and Direction groups, count bounds, swapped vertical-text labels and proportional-height control using standard HTML controls.",
+    "responsibilities": [
+      "Presents the native Split and Direction groups, count bounds, swapped vertical-text labels and proportional-height control using standard HTML controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React binds the native spin field, radio group and checkbox to HTML form controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSplitCellsDialog.tsx",
+          "marker": "WriterSplitCellsDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ]
+    }
+  }
+}

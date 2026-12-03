@@ -72,3 +72,7 @@ export const SID_ATTR_ALIGN_ASIANVERTICAL = 10949 as const;
 
 /** Original shrink to fit slot. */
 export const SID_ATTR_ALIGN_SHRINKTOFIT = 11015 as const;
+
+/** Native returned search and replacement attribute-set identities. */
+export const SID_SEARCH_SEARCHSET = 10292 as const;
+export const SID_SEARCH_REPLACESET = 10293 as const;

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0111",
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterFormatNumberDialog.tsx#WriterFormatNumberDialog",
+        "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/chrdlg/tblnumfm.cxx#SwNumFormatDlg::SwNumFormatDlg",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
+      ],
+      "justification": "Hosts the shared Numbers page for Writer fields and table cells and forwards the accepted number-format and locale output.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterFormatNumberDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

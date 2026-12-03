@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFormulaToolbar.tsx",
+    "rationale": "Maps the native modeless formula toolbar to standard browser controls while retaining the Writer view owner for target selection and formula dispatch.",
+    "responsibilities": [
+      "Presents the native formula text, initial position, function menu, Apply and Cancel through standard browser widgets."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React renders the toolbar with HTML input and disclosure controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFormulaToolbar.tsx",
+          "marker": "WriterFormulaToolbar"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFormulaToolbar.test.tsx",
+          "marker": "function menu"
+        }
+      ]
+    }
+  }
+}

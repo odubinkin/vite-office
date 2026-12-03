@@ -1,0 +1,70 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
+    "upstreamPath": "sw/source/core/doc/DocumentRedlineManager.cxx",
+    "localSymbols": [
+      "CollectRedlineReview"
+    ],
+    "upstreamSymbols": [
+      "lcl_AcceptRedline",
+      "lcl_RejectRedline"
+    ],
+    "preservedResponsibilities": [
+      "Resolves the native selection or explicit change ID, clips selected text-boundary ranges, and chooses the retention or deletion operation.",
+      "Admits cell selections and groups existing structural changes when the caret is outside the changed text.",
+      "Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
+      "Admits native formatting review and distinguishes a direct outer-layer decision, displayed-list inner-layer review, and whole-document traversal.",
+      "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action."
+    ],
+    "omittedResponsibilities": [
+      "Review of unsupported layers and moved changes and structural and unsupported stored-section overlap resolution remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
+          "marker": "CollectRedlineReview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-review.ts",
+      "rationale": "Separates native direct review from the neighboring redline table and history operations in a TypeScript module to preserve the authored source file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

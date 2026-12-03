@@ -2,6 +2,9 @@
 
 import { SwPosition, SwPaM, type WriterTextRange } from "../../core/crsr/pam";
 import type { SwFormatField } from "../../../inc/fmtfld";
+import { SwGetRefField } from "../../core/fields/reffld";
+import type { SwTextOrdinaryField } from "../../../inc/txtfld";
+import { SwpHints } from "../../core/txtnode/ndhints";
 import type { SwPostItField } from "../../core/fields/docufld";
 import { SwUndoInsAnnotation } from "../../core/undo/unattr-field";
 import {
@@ -16,6 +19,7 @@ import {
   type SwUndoDeleteDirection,
 } from "../../core/undo/undel";
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
+import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
 import { createWriterDeleteSelectionOperation } from "../../core/edit/eddel";
 import {
   createWriterReadFragmentAction,
@@ -29,12 +33,18 @@ import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import type { SwUndoRedoContext } from "../../core/undo/undobj";
 import { SwUndoSplitNode } from "../../core/undo/unspnd";
+import { RecordDeletionAtCursor } from "./delete-redline";
 import { getWriterTypingCharacterClass } from "./delete";
 import type { SwWrtShell } from "./wrtsh1";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwUndoDeleteTable } from "../../core/undo/undel-table";
 import { SvxFirstLineIndentItem } from "../../../../editeng/inc/lrspitem";
-import { RES_FRAMEDIR, RES_MARGIN_FIRSTLINE, RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
+import {
+  CH_TXTATR_BREAKWORD,
+  RES_FRAMEDIR,
+  RES_MARGIN_FIRSTLINE,
+  RES_TXTATR_ANNOTATION,
+} from "../../../inc/hintids";
 
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 
@@ -68,6 +78,8 @@ export function DeleteCurrentTable(shell: SwWrtShell): boolean {
   const table = shell.IsCursorInTable();
   if (!table || shell.GetViewOptions().IsReadonly() || !GetTableCursorStart(table, false))
     return false;
+  if (table.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
+    return DeleteTableSelection(shell, false, true);
   const before = shell.CaptureCursorState();
   try {
     return shell.ApplyAction(new SwUndoDeleteTable(table, before));
@@ -168,7 +180,11 @@ function applyTextAndDirection(
   execute?: (context: SwUndoRedoContext) => void,
 ): boolean {
   const item = GetAutoParagraphDirectionItem(node, text);
-  if (item === undefined) return shell.ApplyAction(action, tryMerge, execute);
+  if (item === undefined) {
+    const changed = shell.ApplyAction(action, tryMerge, execute);
+    if (changed) shell.SaveTableBoxContent();
+    return changed;
+  }
   return shell.RunNotificationTransaction(
     /** Groups direction with the text edit so undo restores both. @returns Whether changed. */
     () => {
@@ -190,6 +206,7 @@ function applyTextAndDirection(
         } finally {
           state.pendingCharacterItems.Dispose();
         }
+        if (changed) shell.SaveTableBoxContent();
         return changed;
       } finally {
         manager.EndUndo();
@@ -202,7 +219,6 @@ function applyTextAndDirection(
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
   if (shell.HasReadonlyTableSelection()) return false;
-  const before = shell.CaptureCursorState();
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
@@ -210,10 +226,20 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
   if (mark !== undefined) {
     return shell.RunNotificationTransaction(
       /** Brackets native deletion and forced insertion as one shell action. @returns Whether inserted. */ () => {
-        const manager = shell.GetDoc().GetUndoManager();
+        const manager = shell.GetDoc().GetUndoManager(),
+          recording = shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn(),
+          replacementEnd = recording ? cursor.End().clone() : undefined;
         manager.StartUndo("Replace");
         try {
           const deleted = DeleteAtCursor(shell, "delete");
+          if (
+            !deleted &&
+            recording &&
+            shell.GetCursor().Start().compare(shell.GetCursor().End()) !== 0
+          )
+            return false;
+          // The native shell restores the marked range and inserts after its tracked deletion.
+          if (replacementEnd?.GetNode().GetTextNode()) shell.SetCursor(replacementEnd);
           const position = shell.GetCursor().GetPoint();
           const target = position.GetNode() as WriterParagraph,
             start = position.GetContentIndex();
@@ -233,12 +259,14 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
             target.GetText().slice(0, start) + text + target.GetText().slice(start),
           );
         } finally {
+          replacementEnd?.Dispose();
           manager.EndUndo();
         }
       },
     );
   }
-  const offset = point.GetContentIndex();
+  const offset = point.GetContentIndex(),
+    before = shell.CaptureCursorState();
   const group = allowGrouping ? getWriterTypingCharacterClass(text) : undefined;
   return applyTextAndDirection(
     shell,
@@ -259,6 +287,12 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
 
 /** Deletes the active selection or one adjacent grapheme. @param direction - Logical direction. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirection): boolean {
+  if (shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
+    return RecordDeletionAtCursor(
+      shell,
+      direction,
+      direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
+    );
   const before = shell.CaptureCursorState();
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
@@ -302,7 +336,9 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
           selection.Dispose();
         }
       }
-      return shell.ApplyAction(operation.action, false, operation.execute);
+      const changed = shell.ApplyAction(operation.action, false, operation.execute);
+      if (changed) shell.SaveTableBoxContent();
+      return changed;
     }
     if (target === undefined && (mark === undefined || point.compare(mark) === 0)) return false;
     const endpoint = direction === "backspace" ? cursor.Start() : cursor.End();
@@ -365,7 +401,13 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
     const manager = shell.GetDoc().GetUndoManager();
     manager.EnterListAction("Split Paragraph");
     try {
-      DeleteAtCursor(shell, "delete");
+      const selected = cursor.Start().compare(cursor.End()) !== 0;
+      if (
+        !DeleteAtCursor(shell, "delete") &&
+        selected &&
+        shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn()
+      )
+        return false;
       SplitParagraph(shell, cursor.GetPoint());
     } finally {
       manager.LeaveListAction();
@@ -374,6 +416,48 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
   }
   SplitParagraph(shell, cursor.GetPoint());
   return true;
+}
+
+/** Inserts an ordinary field, replacing any current text selection as one command. @param shell - Current Writer shell. @param field - Detached field hint at offset zero. @returns Whether inserted. */
+export function InsertField(shell: SwWrtShell, field: SwTextOrdinaryField): boolean {
+  if (shell.HasReadonlyTableSelection()) return false;
+  const doc = shell.GetDoc();
+  const cursor = shell.GetCursor();
+  const selection =
+    cursor.IsMultiSelection() || (cursor.HasMark() && cursor.Start().compare(cursor.End()) !== 0);
+  const undo = doc.GetUndoManager();
+  return shell.RunNotificationTransaction(
+    /** Uses the native selection deletion before inserting a single field item. @returns Whether inserted. */ () => {
+      const record = undo.DoesUndo();
+      if (record) undo.StartUndo("Insert field");
+      try {
+        if (selection && !shell.DelRight()) return false;
+        const point = shell.GetCursor().GetPoint();
+        const node = point.GetNode().GetTextNode();
+        if (!node) return false;
+        const offset = point.GetContentIndex();
+        const value = field.GetAttr().GetField();
+        if (value instanceof SwGetRefField)
+          value.UpdateField(shell.GetLayout(), node.GetLang(offset === 0 ? 0 : offset - 1));
+        const pending = shell.GetPendingCharacterItems();
+        const hints = new SwpHints(doc.GetAttrPool());
+        const owner = hints.createItemHints(1, pending, node.GetSwAttrSet());
+        try {
+          owner.Insert(field);
+          return shell.ReplaceRange(
+            { node, start: offset, end: offset },
+            { text: CH_TXTATR_BREAKWORD, hints: owner },
+          );
+        } finally {
+          owner.Dispose();
+          hints.Dispose();
+          pending.Dispose();
+        }
+      } finally {
+        if (record) undo.EndUndo();
+      }
+    },
+  );
 }
 
 /** Replaces one same-paragraph range with a native Writer text fragment. @param range - Target range. @param replacement - Inserted native fragment. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
@@ -460,9 +544,10 @@ export function PasteAtCursor(shell: SwWrtShell, paste: WriterPasteDocument): bo
 export function PastePlainText(shell: SwWrtShell, text: string): boolean {
   const before = shell.CaptureCursorState();
   const operation = createWriterReadTextOperation(shell.GetCursor(), text, before);
-  return operation === undefined
-    ? false
-    : shell.ApplyAction(operation.action, false, operation.execute);
+  if (operation === undefined) return false;
+  const changed = shell.ApplyAction(operation.action, false, operation.execute);
+  if (changed) shell.SaveTableBoxContent();
+  return changed;
 }
 
 /** Splits one paragraph at a canonical position. @param position - Split point. @param shell - Actual native cursor, document and history owner. @returns New trailing paragraph. */

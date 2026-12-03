@@ -238,16 +238,18 @@ export function WriterNavigator({
   );
 
   const trackDocumentCursor = useEffectEvent(
-    /** Follows the native document cursor while the tree is unfocused. @returns Nothing. */
-    () => {
+    /** Follows the native document cursor while the tree is unfocused. @param fromSearch - Whether the Search slot requested explicit tracking. @returns Nothing. */
+    (fromSearch = false) => {
       const contents = treeRef.current;
       if (
         !visible ||
         !view.IsNavigatorVisible() ||
         headingCommandActive.current ||
         !contents ||
-        (!editingHost.current?.contains(contents.ownerDocument.activeElement) &&
-          !view.GetPostItMgr().GetActiveSidebarWin()?.HasFocus?.())
+        (fromSearch
+          ? contents.contains(contents.ownerDocument.activeElement) || popup !== undefined
+          : !editingHost.current?.contains(contents.ownerDocument.activeElement) &&
+            !view.GetPostItMgr().GetActiveSidebarWin()?.HasFocus?.())
       )
         return;
       const id = tree.UpdateTracking(root);
@@ -297,21 +299,49 @@ export function WriterNavigator({
     },
     [view, visible],
   );
+  const trackSearch = useEffectEvent(
+    /** Projects Find All's marked ranges onto the native Outline root. @param findAll - Whether the search selected all matches. @returns Nothing. */ (
+      findAll: boolean,
+    ) => {
+      trackDocumentCursor(true);
+      if (!findAll) return;
+      if (root === undefined) setSelected(null);
+      if (root !== "outline") return;
+      const matches = tree.GetOutlinesWithSelection();
+      if (matches === undefined) return;
+      const entries = getRows(tree.GetContents(), new Set(), root, label);
+      const ids: string[] = [];
+      for (const row of entries) if (matches.has(row.id)) ids.push(row.id);
+      setExtended(ids);
+      setSelected(ids[0] ?? null);
+      selectionAnchor.current = ids[0] ?? "";
+      trackedScroll.current = ids[0];
+      setCollapsed(expandAncestors(entries, ids, collapsed));
+    },
+  );
+  useEffect(
+    /** Subscribes to native Navigator search notifications even when labels are quiet. @returns Listener cleanup. */ () =>
+      visible ? view.GetSearch().SubscribeNavigator(trackSearch) : undefined,
+    [view, visible],
+  );
+
   useEffect(
     /** Resumes tracking when focus returns to the document even without moving its cursor. @returns Listener cleanup. */
     () => {
       if (!visible) return;
       const owner = editingHost.current?.ownerDocument;
-      /** Tracks the document or its native annotation window after leaving the tree. @returns Nothing. */
+      const lifetime = new AbortController();
+      /** Checks settled focus after browser selection projection can briefly focus the editor. @returns Nothing. */
       function onFocus(): void {
-        trackDocumentCursor();
+        queueMicrotask(
+          /** Tracks the final focus owner only while this view is mounted. @returns Nothing. */ () => {
+            if (!lifetime.signal.aborted) trackDocumentCursor();
+          },
+        );
       }
-      owner?.addEventListener("focusin", onFocus);
-      /** Releases the document focus listener. @returns Nothing. */
-      function releaseFocusListener(): void {
-        owner?.removeEventListener("focusin", onFocus);
-      }
-      return releaseFocusListener;
+      owner?.addEventListener("focusin", onFocus, { signal: lifetime.signal });
+      return /** Releases the document focus listener and pending tracking. @returns Nothing. */ () =>
+        lifetime.abort();
     },
     [editingHost, visible],
   );
@@ -701,7 +731,6 @@ export function WriterNavigator({
         <WriterNavigatorNavigation
           view={view}
           editingHost={editingHost}
-          visible={visible}
           label={label}
           selectType={
             /** Selects the matching native category without altering document selection. @param type - Navigation element. @returns Nothing. */

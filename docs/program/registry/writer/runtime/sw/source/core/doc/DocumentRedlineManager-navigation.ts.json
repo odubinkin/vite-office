@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "odf-filter",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts#FindAtPosition",
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts#SelectRedline",
+        "apps/office/src/sw/source/core/doc/DocumentRedlineManager-navigation.ts#GotoRedline",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::SelNextRedline",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::SelPrevRedline",
+        "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#SwCursorShell::GotoRedline_",
+        "apps/office/src/sw/browser/presentation/WriterTrackedChangeNavigation.test.tsx"
+      ],
+      "justification": "Selects native tracked ranges by direction, joining adjacent records and projecting endpoints onto text.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FindAtPosition",
+        "SelectRedline",
+        "GotoRedline"
+      ],
+      "upstreamSymbols": [
+        "DocumentRedlineManager::SelNextRedline",
+        "DocumentRedlineManager::SelPrevRedline"
+      ],
+      "upstreamFile": "sw/source/core/doc/DocumentRedlineManager.cxx",
+      "sourceResponsibility": "unverified"
+    }
+  }
+}

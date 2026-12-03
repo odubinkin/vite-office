@@ -1,5 +1,6 @@
 /** @fileoverview Ports the ordinary exact/selective whole-paragraph RstTextAttr branches from pinned sw/source/core/txtnode/txtedt.cxx. */
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { LANGUAGE_KOREAN } from "../../../../i18nlangtag/inc/lang";
 import { ASIAN } from "../../../../offapi/com/sun/star/i18n/ScriptType";
 import { WORD_COUNT } from "../../../../offapi/com/sun/star/i18n/WordType";
@@ -83,27 +84,75 @@ function ResetTextHintItem(
   }
 }
 
-/** Counts one native paragraph for document statistics after the export redline visibility transition. @param node - Original text owner. @param stat - Current document accumulator. @returns Nothing. */
-export function CountWords(node: SwTextNode, stat: SwDocStat): void {
+/** Counts one native paragraph or range using expanded and visible text. @param node - Original text owner. @param stat - Current document accumulator. @param start - Native leading UTF-16 offset. @param end - Native trailing offset. @returns Nothing. */
+export function CountWords(node: SwTextNode, stat: SwDocStat, start = 0, end = node.Len()): void {
+  const index = node.GetIndex();
+  const redlines = node.GetNodes().GetEndOfRedlines();
+  if (
+    start > end ||
+    (index > redlines.StartOfSectionNode().GetIndex() && index < redlines.GetIndex())
+  )
+    return;
   ++stat.nAllPara;
-  for (let section = node.FindSectionNode(); section;) {
-    const data = section.GetSection().GetSectionData();
-    if (data.hidden && data.condHidden) return;
-    section = section.StartOfSectionNode().FindSectionNode();
-  }
-  const numbering = node.GetNumString();
-  const bullet = !numbering.length && node.HasBullet();
-  if (!node.Len() && !numbering.length && !bullet) return;
+  if (node.IsInHiddenSection()) return;
+  const numbering = start === 0 ? node.GetNumString() : "";
+  const bullet = start === 0 && !numbering.length && node.HasBullet();
+  if (start === end && !numbering.length && !bullet) return;
   const expanded = GetCountedText(node);
   if (!expanded) return;
   ++stat.nPara;
-  if (expanded.text.length) CountText(node, expanded.text, stat, undefined, expanded.model);
+  const model = expanded.model;
+  const begin = model ? FirstViewOffset(model, start) : start;
+  const finish = model ? FirstViewOffset(model, end) : end;
+  if (begin < finish) CountText(node, expanded.text, stat, undefined, model, begin, finish);
   if (numbering.length) CountText(node, numbering, stat, node.GetLang(0));
   else if (bullet) {
     ++stat.nWord;
     ++stat.nChar;
     ++stat.nCharExcludingSpaces;
   }
+}
+
+/** Maps an original offset to the first expanded unit belonging to it or succeeding it. @param model - Sorted original offsets of emitted code units. @param position - Original model offset. @returns Expanded UTF-16 offset. */
+function FirstViewOffset(model: readonly number[], position: number): number {
+  let first = 0;
+  let last = model.length;
+  while (first < last) {
+    const middle = Math.floor((first + last) / 2);
+    if ((model[middle] as number) < position) first = middle + 1;
+    else last = middle;
+  }
+  return first;
+}
+
+/** Selects original intervals of tracked deleted text still present in this node. @param node - Native text owner. @returns Ordered model ranges. */
+function GetDeletedTextRanges(node: SwTextNode): readonly (readonly [number, number])[] {
+  const access = node.GetDoc().GetIDocumentRedlineAccess();
+  const first = access.GetRedlinePos(node, RedlineType.Delete);
+  if (first === undefined) return [];
+  const ranges = access.GetRedlineTable().entries();
+  const index = node.GetIndex();
+  const result: [number, number][] = [];
+  for (let cursor = first; cursor < ranges.length; ++cursor) {
+    const range = ranges[cursor];
+    if (!range) break;
+    const start = range.Start();
+    const end = range.End();
+    if (start.GetNodeIndex() > index) break;
+    if (
+      !range.HasMark() ||
+      end.GetNodeIndex() < index ||
+      range.GetRedlineData().GetType() !== RedlineType.Delete
+    )
+      continue;
+    const from = start.GetNodeIndex() === index ? start.GetContentIndex() : 0;
+    const to = end.GetNodeIndex() === index ? end.GetContentIndex() : node.Len();
+    if (from >= to) continue;
+    const previous = result.at(-1);
+    if (previous && previous[1] >= from) previous[1] = Math.max(previous[1], to);
+    else result.push([from, to]);
+  }
+  return result;
 }
 
 /** Projects visible text and retains the source position of every expanded code unit. @param node - Text owner. @returns Text and language mapping, or no value for a wholly hidden paragraph. */
@@ -113,12 +162,14 @@ function GetCountedText(
   const source = node.GetText();
   const hints = node.GetpSwpHints();
   const defaultHidden = (node.GetAttr(RES_CHRATR_HIDDEN) as SvxCharHiddenItem).GetValue();
-  if (!hints) return defaultHidden ? undefined : { text: source };
+  const deleted = GetDeletedTextRanges(node);
+  if (!hints && !deleted.length) return defaultHidden ? undefined : { text: source };
   const iterator = new SwAttrIter(node);
   const attrs = iterator.GetAttrHandler();
   const model: number[] = [];
   const parts: string[] = [];
   let hasVisibleText = false;
+  let deletion = 0;
   for (let start = 0; start < source.length;) {
     iterator.Seek(start);
     const end = Math.max(start + 1, iterator.GetNextAttr());
@@ -126,8 +177,10 @@ function GetCountedText(
     if (!hidden) {
       hasVisibleText = true;
       for (let offset = start; offset < end; ++offset) {
+        while ((deleted[deletion]?.[1] ?? Infinity) <= offset) ++deletion;
+        if ((deleted[deletion]?.[0] ?? Infinity) <= offset) continue;
         const code = source[offset];
-        if (code === CH_TXTATR_INWORD && hints.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION))
+        if (code === CH_TXTATR_INWORD && hints?.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION))
           continue;
         switch (code) {
           case CH_TXT_ATR_FIELDSTART:
@@ -137,7 +190,7 @@ function GetCountedText(
           case CH_TXT_ATR_INPUTFIELDEND:
             break;
           case CH_TXTATR_BREAKWORD: {
-            const field = hints.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD);
+            const field = hints?.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD);
             const expansion = field?.GetAttr().GetField().Expand() ?? code;
             parts.push(expansion);
             for (let index = 0; index < expansion.length; ++index) model.push(offset);
@@ -155,21 +208,25 @@ function GetCountedText(
   return { text: parts.join(""), model };
 }
 
-/** Runs the original WORD_COUNT scanner over the represented text or numbering label. @param node - Language owner. @param original - Text before dash replacement. @param stat - Original accumulator. @param language - Fixed numbering language, when present. @param model - View-to-model positions. @returns Nothing. */
+/** Runs the original WORD_COUNT scanner over the represented text or numbering label. @param node - Language owner. @param original - Text before dash replacement. @param stat - Original accumulator. @param language - Fixed numbering language, when present. @param model - View-to-model positions. @param begin - Native scanner start after expansion. @param limit - Native scanner end after expansion. @returns Nothing. */
 function CountText(
   node: SwTextNode,
   original: string,
   stat: SwDocStat,
   language?: number,
   model?: readonly number[],
+  begin = 0,
+  limit = original.length,
 ): void {
-  const masked = original.replaceAll(/[\u2013\u2014]/gu, " ");
+  const selected = original.slice(begin, limit);
+  const masked =
+    original.slice(0, begin) + selected.replaceAll(/[\u2013\u2014]/gu, " ") + original.slice(limit);
   const value = unicode(masked);
   const units = GetWriterTextUnits(masked);
   const breaks = g_pBreakIt.GetBreakIter();
   const words = g_pBreakIt.GetWordBreakIter();
   try {
-    for (let offset = 0; offset < masked.length;) {
+    for (let offset = begin; offset < limit;) {
       const character = masked.charCodeAt(offset);
       if (u_isUWhiteSpace(character) || (character >= 0x1c && character <= 0x1f)) {
         ++offset;
@@ -186,7 +243,8 @@ function CountText(
         continue;
       }
       const start = Math.max(offset, word.startPos);
-      let end = word.endPos;
+      if (start >= limit) break;
+      let end = Math.min(limit, word.endPos);
       if (end - start > 1) {
         for (let position = start; position < end;) {
           const point = position;
@@ -213,7 +271,7 @@ function CountText(
   } finally {
     value.dispose();
   }
-  for (let index = 0; index < original.length; ++index)
+  for (let index = begin; index < limit; ++index)
     if (original[index] !== masked[index]) ++stat.nCharExcludingSpaces;
-  stat.nChar += g_pBreakIt.getGraphemeCount(original);
+  stat.nChar += g_pBreakIt.getGraphemeCount(selected);
 }

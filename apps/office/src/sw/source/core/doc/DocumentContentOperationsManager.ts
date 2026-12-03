@@ -3,21 +3,28 @@
  * LibreOffice `sw/source/core/doc/DocumentContentOperationsManager.cxx` ownership boundary.
  */
 
+import { SwUndoDelete } from "../undo/undel";
+import type { SwUndoCursorState } from "../undo/undobj";
+import { SwStartNodeType } from "../../../inc/ndtyp";
+import { SwChapterField } from "../fields/chpfld";
+import { SwPageNumberField } from "../fields/docufld.pagenumber";
+import { SwGetExpField, SwSetExpField } from "../fields/expfld";
+import type { SwRootFrame } from "../layout/newfrm";
 import { InsertItemSet } from "./DocumentContentOperationsManager.attr";
 import { SetAttrMode } from "../../../inc/swtypes";
-import { SwUndoReplace } from "../undo/unins";
-import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
+import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
+import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { SwFormatField } from "../../../inc/fmtfld";
-import { SwTextField } from "../../../inc/txtfld";
+import { SwTextField, isOrdinaryTextField, type SwTextFieldValue } from "../../../inc/txtfld";
 import { SwTextAnnotationField } from "../../../inc/txtannotationfld";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
 import type { SwPostItField } from "../fields/docufld";
 import type { SwNode } from "../docnode/node";
-import type { SwNodeRange } from "../../../inc/ndindex";
+import { SwNodeRange } from "../../../inc/ndindex";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwContentNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
@@ -30,9 +37,11 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { MakeFlySection_ } from "./doclay";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import {
+  CH_TXTATR_BREAKWORD,
   RES_ANCHOR,
   RES_PARATR_LIST_ID,
   RES_PARATR_LIST_ISCOUNTED,
+  WRITER_CHARACTER_WHICH_RANGES,
   WRITER_TEXT_NODE_WHICH_RANGES,
   RES_PAGEDESC,
   RES_BREAK,
@@ -114,9 +123,14 @@ export class DocumentContentOperationsManager {
     }
   }
 
-  /** Native InsertItemSet boundary for selected character formatting and the HTML filter. @param range - Actual model range. @param set - Native target items. @param mode - Native flags. @returns Nothing. */
-  public InsertItemSet(range: SwPaM, set: SfxItemSet, mode = SetAttrMode.DEFAULT): void {
-    InsertItemSet(this.document, range, set, mode);
+  /** Native InsertItemSet boundary for selected character formatting and the HTML filter. @param range - Actual model range. @param set - Native target items. @param mode - Native flags. @param layout - Optional Writer layout. @returns Nothing. */
+  public InsertItemSet(
+    range: SwPaM,
+    set: SfxItemSet,
+    mode = SetAttrMode.DEFAULT,
+    layout?: SwRootFrame,
+  ): void {
+    InsertItemSet(this.document, range, set, mode, layout);
   }
   /** Replaces a native marked string range, or applies an already formatted fragment through the existing fragment adapter. Supports regex paragraph breaks and selected boundaries between adjacent text nodes. @param range - Original native range. @param replacement - Literal string or formatted fragment. @param regExp - Native regex replacement policy. @returns Native success for strings, content-change result for fragment adaptation. */
   public ReplaceRange(range: SwPaM, replacement: string | SwTextFragment, regExp = false): boolean {
@@ -218,6 +232,122 @@ export class DocumentContentOperationsManager {
     const node = this.GetTextNode(position, "insertion");
     node.InsertText(text, position.GetContentIndex(), mode);
     return true;
+  }
+
+  /** Implements SwDoc::ConvertFieldToText with the registered field marker and native content undo. @param hint - Attached text field. @param captureCursor - Snapshot of the active shell boundaries. @returns Whether content changed. */
+  public ConvertFieldToText(
+    hint: SwTextField<SwTextFieldValue>,
+    captureCursor: () => SwUndoCursorState,
+  ): boolean {
+    if (!isOrdinaryTextField(hint)) return false;
+    const node = hint.GetTextNode();
+    if (!node || node.GetDoc() !== this.document) return false;
+    const field = hint.GetAttr().GetField();
+    const inHeaderFooter =
+      node.FindStartNodeByType(SwStartNodeType.SwHeaderStartNode) !== null ||
+      node.FindStartNodeByType(SwStartNodeType.SwFooterStartNode) !== null;
+    if (
+      inHeaderFooter &&
+      (field instanceof SwPageNumberField ||
+        field instanceof SwChapterField ||
+        field instanceof SwGetExpField ||
+        field instanceof SwSetExpField)
+    )
+      return false;
+
+    const offset = hint.GetStart();
+    const fields = this.document.getIDocumentFieldsAccess();
+    const undo = this.document.GetUndoManager();
+    const record = undo.DoesUndo();
+    return this.document.RunModelTransaction(
+      /** Keeps expansion insertion and marker deletion in one document action. @returns Whether converted. */ () => {
+        fields.LockExpFields();
+        if (record) undo.StartUndo("Convert field to text");
+        const end = new SwPosition(node, offset + 1);
+        try {
+          const expansion = field.Expand();
+          if (expansion.length !== 0) {
+            const before = record ? captureCursor() : undefined;
+            try {
+              this.InsertString(end, expansion);
+              if (before) {
+                const after = captureCursor();
+                const items = new SfxItemSet(
+                  this.document.GetAttrPool(),
+                  WRITER_CHARACTER_WHICH_RANGES,
+                );
+                const fragment = node.CaptureTextFragment(
+                  offset + 1,
+                  offset + 1 + expansion.length,
+                );
+                try {
+                  undo.AddUndoAction(
+                    new SwUndoInsert(
+                      node,
+                      offset + 1,
+                      fragment,
+                      undefined,
+                      before,
+                      after,
+                      SwInsertFlags.EMPTYEXPAND,
+                      items,
+                    ),
+                  );
+                } finally {
+                  fragment.hints.Dispose();
+                  items.Dispose();
+                  after.pendingCharacterItems.Dispose();
+                }
+              }
+            } finally {
+              before?.pendingCharacterItems.Dispose();
+            }
+          }
+
+          const start = new SwPosition(node, offset);
+          const markerEnd = new SwPosition(node, offset + 1);
+          const marker = new SwPaM(markerEnd, start);
+          const before = record ? captureCursor() : undefined;
+          const deletion =
+            before &&
+            new SwUndoDelete(
+              node,
+              offset,
+              CH_TXTATR_BREAKWORD,
+              "delete",
+              undefined,
+              before,
+              before,
+            );
+          try {
+            if (!this.DeleteAndJoin(marker)) {
+              deletion?.Dispose();
+              return false;
+            }
+            if (deletion) {
+              const after = captureCursor();
+              try {
+                deletion.SetAfterDelete(after);
+                undo.AddUndoAction(deletion);
+              } finally {
+                after.pendingCharacterItems.Dispose();
+              }
+            }
+            this.document.GetDocumentStateManager().SetModified();
+            return true;
+          } finally {
+            before?.pendingCharacterItems.Dispose();
+            marker.Dispose();
+            markerEnd.Dispose();
+            start.Dispose();
+          }
+        } finally {
+          end.Dispose();
+          if (record) undo.EndUndo();
+          fields.UnlockExpFields();
+        }
+      },
+    );
   }
 
   /** Appends an empty paragraph with the source AppendNode successor policy; import callers retain the same style and no text hints. @param position - Current text position, updated to the new paragraph. @returns Success. */
@@ -429,8 +559,9 @@ export class DocumentContentOperationsManager {
     return fragment.text.length;
   }
 
-  /** Moves a supported same-node range to a position in the same document. @param source - Source range. @param target - Destination before removal. @returns Destination after the move. */
-  public MoveRange(source: SwPaM, target: SwPosition): SwPosition {
+  /** Moves native text while retaining owned attributes. ALLFLYS also moves complete saved redline paragraphs and their paragraph anchors. @param source - Source range. @param target - Destination before removal. @param flags - Native movement flags. @returns Destination after the move. */
+  public MoveRange(source: SwPaM, target: SwPosition, flags = SwMoveFlags.DEFAULT): SwPosition {
+    if (flags & SwMoveFlags.ALLFLYS) return this.MoveWholeTextRange(source, target);
     const { end, node, start } = this.GetSameTextNodeRange(source, "move");
     const targetNode = this.GetTextNode(target, "move destination");
     const targetOffset = target.GetContentIndex();
@@ -447,6 +578,118 @@ export class DocumentContentOperationsManager {
       targetNode === node && targetOffset > end ? targetOffset - (end - start) : targetOffset;
     targetNode.ReplaceRange(adjustedOffset, adjustedOffset, fragment);
     return new SwPosition(targetNode, adjustedOffset + fragment.text.length);
+  }
+
+  /** Moves whole text nodes of a saved range, joining its text endpoints with the split destination. @param range - Complete text interval. @param position - Destination before insertion. @returns End of the inserted range. */
+  private MoveWholeTextRange(range: SwPaM, position: SwPosition): SwPosition {
+    const start = range.Start(),
+      end = range.End();
+    const first = this.GetTextNode(start, "move"),
+      last = this.GetTextNode(end, "move");
+    const target = this.GetTextNode(position, "move destination");
+    const nodes = first.GetNodes();
+    if (
+      start.GetContentIndex() !== 0 ||
+      end.GetContentIndex() !== last.Len() ||
+      first.StartOfSectionNode() !== last.StartOfSectionNode() ||
+      (first.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
+      nodes
+        .entries()
+        .slice(first.GetIndex(), last.GetIndex() + 1)
+        .some(
+          /** Validates connected text before taking apart the destination. @param node - Original interval node. @returns Whether structural movement is required. */
+          (node) => !node.IsTextNode() || node.StartOfSectionNode() !== first.StartOfSectionNode(),
+        )
+    )
+      throw new Error("Writer ALLFLYS move requires complete text nodes within one section.");
+    const offset = position.GetContentIndex();
+    const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);
+    const firstStyle = copyFirstStyle ? first.GetTextFormatColl() : undefined;
+    if (first === last) {
+      const inserted = this.MoveTextBoundary(first, target, offset);
+      if (firstStyle) target.ChgFormatColl(firstStyle, false);
+      return inserted;
+    }
+    const split = position.clone();
+    try {
+      const trailing = this.SplitNode(split);
+      if (first.GetIndex() + 1 < last.GetIndex()) {
+        const interior = new SwNodeRange(first, 1, last);
+        try {
+          if (!this.MoveNodeRange(interior, trailing))
+            throw new Error("Writer could not relocate the saved paragraphs.");
+        } finally {
+          interior.Dispose();
+        }
+      }
+      this.MoveTextBoundary(first, target, offset).Dispose();
+      if (firstStyle) target.ChgFormatColl(firstStyle, false);
+      const lastStyle = last.Len() ? last.GetTextFormatColl() : undefined;
+      const inserted = this.MoveTextBoundary(last, trailing, 0);
+      if (lastStyle) trailing.ChgFormatColl(lastStyle, false);
+      return inserted;
+    } finally {
+      split.Dispose();
+    }
+  }
+
+  /** Transfers one consumed boundary paragraph and reattaches its node-only anchors. @param source - Saved endpoint paragraph. @param target - Connected destination. @param offset - Insertion offset. @returns Position after inserted text. */
+  private MoveTextBoundary(source: SwTextNode, target: SwTextNode, offset: number): SwPosition {
+    const length = source.Len();
+    if (length) this.TransferCutAttributes(source, target);
+    const restore = source.SaveRedlineContentIndices(0, length, true);
+    const paragraphAnchors = [...this.document.GetSpzFrameFormats()].filter(
+      /** Captures native paragraph anchors which have no registered character index. @param format - Original floating format. @returns Whether it belongs to the consumed node. */
+      (format) =>
+        format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_PARA &&
+        format.GetAnchor().GetAnchorNode() === source,
+    );
+    const fragment = source.CutTextFragment(0, length);
+    target.ReplaceRange(offset, offset, fragment, true);
+    restore(target, offset);
+    const attachment = new SwPosition(target);
+    try {
+      for (const format of paragraphAnchors) {
+        const anchor = format.GetAnchor().Clone();
+        try {
+          anchor.SetAnchor(attachment);
+          format.SetFormatAttr(anchor);
+        } finally {
+          anchor.Dispose();
+        }
+      }
+    } finally {
+      attachment.Dispose();
+    }
+    return new SwPosition(target, offset + length);
+  }
+
+  /** Applies CutImpl's whole-paragraph or character-only hard attribute transfer. @param source - Consumed saved paragraph. @param target - Existing destination paragraph. @returns Nothing. */
+  private TransferCutAttributes(source: SwTextNode, target: SwTextNode): void {
+    const direct = source.GetpSwAttrSet();
+    if (!direct?.Count()) return;
+
+    const targetDirect = target.GetpSwAttrSet();
+    const parent = targetDirect?.GetParent();
+    const hasDirect = targetDirect?.entries().some(
+      /** Checks for a substantive hard attribute other than the page break or page style. @param item - Direct item. @returns Whether it limits the cut to character formatting. */
+      (item) =>
+        item.Which() !== RES_PAGEDESC &&
+        item.Which() !== RES_BREAK &&
+        parent?.Get(item.Which(), true) !== item,
+    );
+    if (target.Len() || hasDirect) {
+      // Existing range hints take priority over converted paragraph-wide character items.
+      source.FormatToTextAttr(source);
+      return;
+    }
+    const attributes = direct.Clone();
+    try {
+      attributes.ClearItem(RES_PARATR_LIST_LEVEL);
+      target.SetAttr(attributes);
+    } finally {
+      attributes.Dispose();
+    }
   }
 
   /** Resolves and validates one same-node text range. @param range - Candidate range. @param operation - Error context. @returns Ordered text range. */

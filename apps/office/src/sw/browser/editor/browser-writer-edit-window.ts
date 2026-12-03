@@ -1,5 +1,8 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { RES_TXTATR_FIELD } from "../../inc/hintids";
+import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
 
@@ -96,6 +99,17 @@ export class BrowserWriterEditWindow {
     const frameCreation = new BrowserWriterFrameCreation(root, this.editWindow);
     this.frameCreation = frameCreation;
     const detachFrameCreation = this.editWindow.BindFrameCreationDevice(frameCreation);
+    const detachDocumentPoint = this.editWindow.BindDocumentPointDevice(
+      /** Maps Writer document twips to the browser's client coordinate space. @param point - Layout position. @returns Model position under the point. */ (
+        point,
+      ) => {
+        const bounds = root.getBoundingClientRect();
+        return this.GetEditPositionAtPoint(
+          bounds.left + point.X() / 15,
+          bounds.top + point.Y() / 15,
+        );
+      },
+    );
     const handleBeforeInput =
       /** Routes one cancelable pre-mutation input event. @param event - Native input event. @returns Nothing. */ (
         event: Event,
@@ -179,6 +193,7 @@ export class BrowserWriterEditWindow {
       cancel();
       this.suppressBorderClick = false;
       detachFrameCreation();
+      detachDocumentPoint();
       this.frameCreation = undefined;
       this.root = undefined;
       this.editWindow.SetTableMouseFrames([]);
@@ -186,6 +201,25 @@ export class BrowserWriterEditWindow {
       this.tableFrames.clear();
       unsubscribeSelection();
     };
+  }
+
+  /** Refreshes the snapshot when layout expanded fields after the last projection. @param paragraphs - Current projected text nodes. @returns Nothing. */
+  public RefreshFieldPortions(paragraphs: readonly WriterParagraphProjection[]): void {
+    const nodes = this.editWindow.GetDoc().GetNodes();
+    for (const paragraph of paragraphs) {
+      for (const { field } of paragraph.runs) {
+        if (!field || field.named) continue;
+        const hint = nodes
+          .at(field.nodeIndex)
+          ?.GetTextNode()
+          ?.GetpSwpHints()
+          ?.GetTextAttrForCharAt(field.offset, RES_TXTATR_FIELD);
+        if (hint && hint.GetAttr().GetField().Expand() !== field.expansion) {
+          this.editWindow.GetView().GetViewFrame().GetDispatcher().Invalidate("view");
+          return;
+        }
+      }
+    }
   }
 
   /** Restores shell-owned cursor state into the DOM projection. @param selection - Current cursor projection. @returns Whether restoration succeeded. */
@@ -255,6 +289,10 @@ export class BrowserWriterEditWindow {
     /** Translates selection, deletion and table traversal keys to the platform-neutral edit-window owner. @param event - React keyboard event. @returns Nothing. */ (
       event: React.KeyboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
         if (event.key === "Escape") {
@@ -350,6 +388,7 @@ export class BrowserWriterEditWindow {
 
   public readonly HandleCompositionStart =
     /** Starts extended-text input at the synchronized Writer selection. @returns Nothing. */ (): void => {
+      if (this.editWindow.IsKeyInputLocked()) return;
       this.SynchronizeSelection();
       this.suppressNextCommittedInput = false;
       this.editWindow.StartExtTextInput();
@@ -358,12 +397,15 @@ export class BrowserWriterEditWindow {
   public readonly HandleCompositionUpdate =
     /** Updates transient extended text. @param event - React composition event. @returns Nothing. */ (
       event: React.CompositionEvent<HTMLElement>,
-    ): void => this.editWindow.UpdateExtTextInput(event.data);
+    ): void => {
+      if (!this.editWindow.IsKeyInputLocked()) this.editWindow.UpdateExtTextInput(event.data);
+    };
 
   public readonly HandleCompositionEnd =
     /** Commits one extended-text-input action. @param event - React composition event. @returns Nothing. */ (
       event: React.CompositionEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) return;
       this.suppressNextCommittedInput = true;
       this.editWindow.UpdateExtTextInput(event.data);
       this.editWindow.EndExtTextInput();
@@ -380,6 +422,10 @@ export class BrowserWriterEditWindow {
     /** Writes and deletes the current Writer selection. @param event - React clipboard event. @returns Nothing. */ (
       event: React.ClipboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       this.WriteTransfer(event, true);
     };
 
@@ -387,6 +433,10 @@ export class BrowserWriterEditWindow {
     /** Inserts a sanitized native paste at the canonical Writer PaM. @param event - React clipboard event. @returns Nothing. */ (
       event: React.ClipboardEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       if (!this.SynchronizeSelection()) return;
       const paste = readBrowserWriterClipboardPaste(event.clipboardData, this.environment.document);
       event.preventDefault();
@@ -415,6 +465,10 @@ export class BrowserWriterEditWindow {
     /** Places the Writer cursor and inserts sanitized drop data. @param event - React drag event. @returns Nothing. */ (
       event: React.DragEvent<HTMLElement>,
     ): void => {
+      if (this.editWindow.IsKeyInputLocked()) {
+        event.preventDefault();
+        return;
+      }
       this.pointerSelection.Place(event.clientX, event.clientY);
       if (!this.SynchronizeSelection()) return;
       const paste = readBrowserWriterClipboardPaste(event.dataTransfer, this.environment.document);
@@ -449,22 +503,7 @@ export class BrowserWriterEditWindow {
       if (handled) event.preventDefault();
       return handled;
     }
-    const doc = this.environment.document;
-    const caret = getBrowserWriterCaretFromPoint(
-      {
-        ...(doc.caretRangeFromPoint === undefined
-          ? {}
-          : { caretRangeFromPoint: doc.caretRangeFromPoint.bind(doc) }),
-        ...(doc.elementFromPoint === undefined
-          ? {}
-          : { elementFromPoint: doc.elementFromPoint.bind(doc) }),
-      },
-      event.clientX,
-      event.clientY,
-    );
-    if (caret === undefined) return false;
-    const point = getWriterDomPosition(caret.node, caret.offset);
-    const hit = point === undefined ? undefined : this.ToEditPosition(point);
+    const hit = this.GetEditPositionAtPoint(event.clientX, event.clientY);
     if (hit === undefined) return false;
     this.SynchronizeSelection();
     const handled = this.editWindow.ContextMenu(
@@ -734,7 +773,10 @@ export class BrowserWriterEditWindow {
 
   /** Routes one native input intent before browser DOM mutation. @param input - Native input event. @returns Nothing. */
   private HandleBeforeInput(input: InputEvent): void {
-    if (this.editWindow.GetView().GetWrtShell().GetSelectedFlyFrame()) {
+    if (
+      this.editWindow.IsKeyInputLocked() ||
+      this.editWindow.GetView().GetWrtShell().GetSelectedFlyFrame()
+    ) {
       input.preventDefault();
       return;
     }
@@ -820,22 +862,44 @@ export class BrowserWriterEditWindow {
     return this.editWindow.SetSelection({ ...(mark === undefined ? {} : { mark }), point });
   }
 
+  /** Uses the active device's caret hit testing for document positions. @param x - Client x. @param y - Client y. @returns Current Writer model endpoint. */
+  private GetEditPositionAtPoint(x: number, y: number): SwEditWindowSelection["point"] | undefined {
+    const doc = this.environment.document;
+    const caret = getBrowserWriterCaretFromPoint(
+      {
+        ...(doc.caretRangeFromPoint === undefined
+          ? {}
+          : { caretRangeFromPoint: doc.caretRangeFromPoint.bind(doc) }),
+        ...(doc.elementFromPoint === undefined
+          ? {}
+          : { elementFromPoint: doc.elementFromPoint.bind(doc) }),
+      },
+      x,
+      y,
+    );
+    if (!caret || !this.root?.contains(caret.paragraph)) return undefined;
+    const point = getWriterDomPosition(caret.node, caret.offset);
+    return point === undefined ? undefined : this.ToEditPosition(point);
+  }
+
   /** Converts one DOM endpoint to current SwNodes coordinates. @param position - Browser endpoint. @returns Edit-window endpoint or undefined. */
   private ToEditPosition(
     position: WriterCursorSelection["point"],
   ): SwEditWindowSelection["point"] | undefined {
-    return position.nodeIndex === undefined
-      ? undefined
-      : {
-          contentIndex: position.offset,
-          nodeIndex: position.nodeIndex,
-          ...(position.inFrontOfLabel === undefined
-            ? {}
-            : { inFrontOfLabel: position.inFrontOfLabel }),
-          ...(position.inRepeatedHeadline === undefined
-            ? {}
-            : { inRepeatedHeadline: position.inRepeatedHeadline }),
-        };
+    if (position.nodeIndex === undefined) return undefined;
+    const document = this.editWindow.GetDoc();
+    const node = document.GetNodes().entries()[position.nodeIndex]?.GetTextNode();
+    const merge = node ? GetRedlineMerge(node) : undefined;
+    const mapped =
+      merge && merge.first === node ? merge.MapViewToModel(position.offset) : undefined;
+    return {
+      contentIndex: mapped?.[1] ?? position.offset,
+      nodeIndex: mapped?.[0].GetIndex() ?? position.nodeIndex,
+      ...(position.inFrontOfLabel === undefined ? {} : { inFrontOfLabel: position.inFrontOfLabel }),
+      ...(position.inRepeatedHeadline === undefined
+        ? {}
+        : { inRepeatedHeadline: position.inRepeatedHeadline }),
+    };
   }
 
   /** Writes a Writer selection into a clipboard event. @param event - React clipboard event. @param cut - Whether to remove the selection after writing. @returns Nothing. */

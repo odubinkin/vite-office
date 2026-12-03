@@ -1,10 +1,14 @@
-/** @fileoverview Browser persistence boundary for represented Office.Writer/Layout properties;no ConfigItem/UNO provider facade. */
+/** @fileoverview Browser persistence boundary for represented Office.Writer view preferences. */
 import type { SwMasterUsrPref, SwMetricConfigValues } from "../../source/uibase/config/usrpref";
 /** Source ConfigItem subtree identity,qualified for the browser key namespace. */
 export const WRITER_LAYOUT_PREFERENCES_KEY = "org.openoffice.Office.Writer/Layout";
 /** Original separate Writer BaselineGrid configuration subtree. */
 export const WRITER_BASELINE_GRID_PREFERENCES_KEY = "org.openoffice.Office.Writer/BaselineGrid";
-/** Only ordinary int32 metric properties cross this platform boundary. */
+/** Original Writer content configuration subtree. */
+export const WRITER_CONTENT_PREFERENCES_KEY = "org.openoffice.Office.Writer/Content";
+const hiddenParagraphProperty = "NonprintingCharacter/HiddenParagraph";
+const fieldCodeProperty = "Display/FieldCode";
+/** Native int32 metric properties of the layout subtree. */
 const propertyNames = [
   "Other/MeasureUnit",
   "Window/HorizontalRulerUnit",
@@ -42,11 +46,23 @@ export class WriterLayoutPreferenceStore {
         values[key] = value;
     }
     preferences.LoadMetricProperties(values);
+    const content = this.ReadRecord(WRITER_CONTENT_PREFERENCES_KEY);
+    const showHiddenPara = content[hiddenParagraphProperty];
+    const fieldCode = content[fieldCodeProperty];
+    if (typeof showHiddenPara === "boolean") preferences.SetShowHiddenPara(showHiddenPara, true);
+    if (typeof fieldCode === "boolean") preferences.SetFieldName(fieldCode, true);
     const baseline = this.ReadRecord(WRITER_BASELINE_GRID_PREFERENCES_KEY).VisibleGrid;
     if (typeof baseline === "boolean") preferences.SetBaselineGridVisible(baseline, true);
   }
   /** Persists only modified properties,retaining unrelated future layout fields and dirty state on write failure. @param preferences - Actual native owner. @returns Nothing. */
   Save(preferences: SwMasterUsrPref): void {
+    if (preferences.IsContentModified()) {
+      const record = this.ReadRecord(WRITER_CONTENT_PREFERENCES_KEY);
+      record[hiddenParagraphProperty] = preferences.IsShowHiddenPara();
+      record[fieldCodeProperty] = preferences.IsFieldName();
+      this.storage.setItem(WRITER_CONTENT_PREFERENCES_KEY, JSON.stringify(record));
+      preferences.ClearContentModified();
+    }
     if (preferences.IsBaselineGridModified()) {
       const record = this.ReadRecord(WRITER_BASELINE_GRID_PREFERENCES_KEY);
       record.VisibleGrid = preferences.IsBaselineGridVisible();

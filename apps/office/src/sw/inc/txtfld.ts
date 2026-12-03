@@ -19,7 +19,7 @@ import type { SwTextNode } from "../source/core/txtnode/ndtxt";
 import type { SwDoc } from "../source/core/doc/doc";
 import type { SwFormatField } from "./fmtfld";
 import type { SwField } from "./fldbas";
-import { RES_TXTATR_ANNOTATION } from "./hintids";
+import { RES_TXTATR_ANNOTATION, RES_TXTATR_FIELD } from "./hintids";
 
 /** Owns a field format over the original single dummy character. */
 export class SwTextField<Field extends SwField<Field> = SwPostItField> extends SwTextAttr<
@@ -108,7 +108,28 @@ export type SwTextOrdinaryField =
   | SwTextGetExpField
   | SwTextUserField;
 
+/** Field values addressed by the document field-update owner. */
+export type SwTextFieldValue =
+  ReturnType<ReturnType<SwTextOrdinaryField["GetAttr"]>["GetField"]> | SwPostItField;
+
+/** Looks up the field or annotation at its native marker. @param node - Original text owner. @param offset - UTF-16 marker position. @returns Attached text field. */
+export function GetTextFieldAtPos(
+  node: SwTextNode,
+  offset: number,
+): SwTextField<SwTextFieldValue> | undefined {
+  const hints = node.GetpSwpHints();
+  return (
+    hints?.GetTextAttrForCharAt(offset, RES_TXTATR_FIELD) ??
+    hints?.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION)
+  );
+}
+
 /** Identifies the original annotation subclass contract without treating other fields as comments. @param hint - Indexed hint. @returns Whether this is an attached annotation attribute. */
 export function isAnnotationTextField(hint: unknown): hint is SwTextField {
   return hint instanceof SwTextField && hint.Which() === RES_TXTATR_ANNOTATION;
+}
+
+/** Identifies an ordinary field at its dummy character. @param hint - Indexed hint. @returns Whether this is an ordinary text field. */
+export function isOrdinaryTextField(hint: unknown): hint is SwTextOrdinaryField {
+  return hint instanceof SwTextField && hint.Which() === RES_TXTATR_FIELD;
 }

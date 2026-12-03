@@ -1,4 +1,24 @@
 /** @fileoverview Compatibility exports for the Writer generator over shared office resource helpers. */
+
+/** One supported command and any explicit browser-bound divergence. */
+export interface CommandSpec {
+  readonly acceleratorOnly?: boolean;
+  readonly declarationOnly?: boolean;
+  readonly sidebarOnly?: boolean;
+  readonly inlineLabelId?: string;
+  readonly browserArguments?: readonly string[];
+  readonly browserControlLabel?: string;
+  readonly browserLabel?: string;
+  readonly browserSlotId?: number;
+  readonly commandUrl: string;
+  readonly internalLabel?: string;
+  readonly popupLabelProperty?: "ContextLabel";
+  readonly showsDialog?: boolean;
+  readonly preferWriterCatalog?: boolean;
+  readonly semantics?: "action" | "check" | "radio";
+  readonly sourceUrl?: string;
+}
+
 export * from "./office-ui-resource-model";
 
 import type { ResourceNode } from "./office-ui-resource-model";
@@ -18,3 +38,180 @@ export function expandWriterPopupController(
     },
   );
 }
+
+/** Original Writer update commands represented by the current field and page-formatting owners. */
+export const writerUpdateCommands = {
+  convertSelectedField: ".uno:ConvertSelectedField",
+  insertField: ".uno:InsertField",
+  insertReferenceField: ".uno:InsertReferenceField",
+  editField: ".uno:FieldDialog",
+  insertFieldCtrl: ".uno:InsertFieldCtrl",
+  insertPageNumberField: ".uno:InsertPageNumberField",
+  insertPageCountField: ".uno:InsertPageCountField",
+  insertPageCountInRangeField: ".uno:InsertPageCountInRangeField",
+  insertTitleField: ".uno:InsertTitleField",
+  insertAuthorField: ".uno:InsertAuthorField",
+  insertTopicField: ".uno:InsertTopicField",
+  insertDateField: ".uno:InsertDateField",
+  insertDateFieldVar: ".uno:InsertDateFieldVar",
+  insertTimeField: ".uno:InsertTimeField",
+  insertTimeFieldVar: ".uno:InsertTimeFieldVar",
+  repaginate: ".uno:Repaginate",
+  updateSelectedField: ".uno:UpdateSelectedField",
+  updateFields: ".uno:UpdateFields",
+} as const;
+
+/** Original catalogs supplying the generated SDI slot declarations. */
+export const sdiPaths = ["sw/sdi/swriter.sdi", "sfx2/sdi/sfx.sdi", "svx/sdi/svx.sdi"] as const;
+/** Original headers supplying the HRC slot identities. */
+export const macroPaths = [
+  "include/svl/solar.hrc",
+  "include/sfx2/sfxsids.hrc",
+  "include/svx/svxids.hrc",
+  "include/editeng/editids.hrc",
+  "sw/inc/cmdid.h",
+] as const;
+
+/** Pinned menu and accelerator URLs for the supported Writer update commands. */
+export const writerUpdateSpecs = [
+  { commandUrl: writerUpdateCommands.insertFieldCtrl },
+  {
+    commandUrl: writerUpdateCommands.insertField,
+    preferWriterCatalog: true,
+    showsDialog: true,
+    semantics: "check",
+  },
+  {
+    commandUrl: writerUpdateCommands.insertReferenceField,
+    preferWriterCatalog: true,
+    showsDialog: true,
+  },
+  { commandUrl: writerUpdateCommands.editField, preferWriterCatalog: true, showsDialog: true },
+  { commandUrl: writerUpdateCommands.convertSelectedField },
+  { commandUrl: writerUpdateCommands.insertPageNumberField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertPageCountField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertPageCountInRangeField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertTitleField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertAuthorField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertTopicField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertDateField },
+  { commandUrl: writerUpdateCommands.insertDateFieldVar },
+  { commandUrl: writerUpdateCommands.insertTimeField, preferWriterCatalog: true },
+  { commandUrl: writerUpdateCommands.insertTimeFieldVar },
+  { commandUrl: writerUpdateCommands.repaginate },
+  { commandUrl: writerUpdateCommands.updateSelectedField },
+  {
+    commandUrl: writerUpdateCommands.updateFields,
+    sourceUrl: ".uno:UpdateFields?UnlockSoftFixed:bool=1",
+    browserArguments: ["UnlockSoftFixed:SfxBoolItem"],
+  },
+] as const;
+
+/** Capability owners for the supported field and page commands. */
+export const writerUpdateCapabilities = {
+  [writerUpdateCommands.insertField]: "CAP-0111",
+  [writerUpdateCommands.insertReferenceField]: "CAP-0111",
+  [writerUpdateCommands.editField]: "CAP-0111",
+  [writerUpdateCommands.insertFieldCtrl]: "CAP-0111",
+  [writerUpdateCommands.convertSelectedField]: "CAP-0111",
+  [writerUpdateCommands.insertPageNumberField]: "CAP-0111",
+  [writerUpdateCommands.insertPageCountField]: "CAP-0111",
+  [writerUpdateCommands.insertPageCountInRangeField]: "CAP-0111",
+  [writerUpdateCommands.insertTitleField]: "CAP-0111",
+  [writerUpdateCommands.insertAuthorField]: "CAP-0111",
+  [writerUpdateCommands.insertTopicField]: "CAP-0111",
+  [writerUpdateCommands.insertDateField]: "CAP-0111",
+  [writerUpdateCommands.insertDateFieldVar]: "CAP-0111",
+  [writerUpdateCommands.insertTimeField]: "CAP-0111",
+  [writerUpdateCommands.insertTimeFieldVar]: "CAP-0111",
+  [writerUpdateCommands.repaginate]: "CAP-0104",
+  [writerUpdateCommands.updateSelectedField]: "CAP-0111",
+  [writerUpdateCommands.updateFields]: "CAP-0111",
+} as const;
+
+/** Menu generated by the pinned Insert Field controller. @param nodes - Parsed supported commands from insertfield.xml. @param label - Label of InsertFieldCtrl. @returns The projected menu. */
+export function writerInsertFieldPopup(nodes: readonly ResourceNode[], label: string) {
+  return { id: ".uno:InsertFieldCtrl", kind: "menu", label, items: nodes } as const;
+}
+
+/** Original resources supplying Writer menu and toolbar placement. */
+export const resourcePaths = [
+  "sw/uiconfig/swriter/menubar/menubar.xml",
+  "sw/uiconfig/swriter/toolbar/standardbar.xml",
+  "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
+  "sw/uiconfig/swriter/toolbar/numobjectbar.xml",
+  "sw/uiconfig/swriter/popupmenu/text.xml",
+  "sw/uiconfig/swriter/popupmenu/table.xml",
+  "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+  "sw/uiconfig/swriter/popupmenu/frame.xml",
+  "sw/uiconfig/swriter/popupmenu/graphic.xml",
+  "sw/uiconfig/swriter/popupmenu/anchor.xml",
+  "sw/uiconfig/swriter/statusbar/statusbar.xml",
+  "sw/uiconfig/swriter/popupmenu/insertfield.xml",
+] as const;
+
+/** Adds explicitly browser-owned commands and the bounded style collection without changing upstream command identity. @param nodes - Generated upstream menu nodes. @returns Extended menu nodes. */
+export function addBrowserMenuExtensions(nodes: readonly ResourceNode[]): readonly ResourceNode[] {
+  /** Applies browser extensions recursively while retaining generated order. @param node - Generated node. @returns Extended node. */
+  function extend(node: ResourceNode): ResourceNode {
+    if (node.kind !== "menu") return node;
+    let items: readonly ResourceNode[] = node.items.map(extend);
+    if (node.id === ".uno:FormatStylesMenu")
+      items = [
+        { commandUrl: ".uno:StyleApply", kind: "command", visible: true },
+        { kind: "separator" },
+        ...items,
+      ];
+    return { ...node, items };
+  }
+  return nodes.map(extend);
+}
+
+export const writerTrackedChangesSpecs = [
+  {
+    browserArguments: ["TrackChanges:boolean"],
+    commandUrl: ".uno:TrackChanges",
+    semantics: "check",
+  },
+  { commandUrl: ".uno:ShowTrackedChanges", semantics: "check" },
+  { commandUrl: ".uno:AcceptTrackedChanges", semantics: "check", showsDialog: true },
+  { commandUrl: ".uno:AcceptTrackedChange" },
+  { commandUrl: ".uno:RejectTrackedChange" },
+  { commandUrl: ".uno:AcceptAllTrackedChanges" },
+  { commandUrl: ".uno:RejectAllTrackedChanges" },
+  { commandUrl: ".uno:AcceptTrackedChangeToNext" },
+  { commandUrl: ".uno:RejectTrackedChangeToNext" },
+  { commandUrl: ".uno:NextTrackedChange" },
+  { commandUrl: ".uno:PreviousTrackedChange" },
+  { commandUrl: ".uno:CommentChangeTracking", showsDialog: true },
+] as const;
+
+export const writerTrackedChangesCommands = {
+  trackChanges: ".uno:TrackChanges",
+  showTrackedChanges: ".uno:ShowTrackedChanges",
+  acceptTrackedChanges: ".uno:AcceptTrackedChanges",
+  acceptTrackedChange: ".uno:AcceptTrackedChange",
+  rejectTrackedChange: ".uno:RejectTrackedChange",
+  acceptAllTrackedChanges: ".uno:AcceptAllTrackedChanges",
+  rejectAllTrackedChanges: ".uno:RejectAllTrackedChanges",
+  acceptTrackedChangeToNext: ".uno:AcceptTrackedChangeToNext",
+  rejectTrackedChangeToNext: ".uno:RejectTrackedChangeToNext",
+  nextTrackedChange: ".uno:NextTrackedChange",
+  previousTrackedChange: ".uno:PreviousTrackedChange",
+  commentChangeTracking: ".uno:CommentChangeTracking",
+} as const;
+
+export const writerTrackedChangesCapabilities = {
+  ".uno:TrackChanges": "CAP-0104",
+  ".uno:ShowTrackedChanges": "CAP-0104",
+  ".uno:AcceptTrackedChanges": "CAP-0104",
+  ".uno:AcceptTrackedChange": "CAP-0104",
+  ".uno:RejectTrackedChange": "CAP-0104",
+  ".uno:AcceptAllTrackedChanges": "CAP-0104",
+  ".uno:RejectAllTrackedChanges": "CAP-0104",
+  ".uno:AcceptTrackedChangeToNext": "CAP-0104",
+  ".uno:RejectTrackedChangeToNext": "CAP-0104",
+  ".uno:NextTrackedChange": "CAP-0104",
+  ".uno:PreviousTrackedChange": "CAP-0104",
+  ".uno:CommentChangeTracking": "CAP-0104",
+} as const;

@@ -1,5 +1,7 @@
 /** @fileoverview Implements bounded Writer delete and join undo payloads from pinned undel.cxx. */
 
+import type { SwRangeRedline } from "../doc/docredln";
+import { sw_GetJoinFlags } from "../doc/docedt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./undobj1";
@@ -17,6 +19,8 @@ import {
   DeleteUndoRange,
   GetUndoTextNode,
   SwUndo,
+  SwRedlineSaveData,
+  createWriterUndoCursorState,
   type SwUndoCursorState,
   type SwUndoRedoContext,
 } from "./undobj";
@@ -38,6 +42,7 @@ export class SwUndoDelete extends SwUndo {
   private m_aSelectedNodes: readonly SwTextNode[] | undefined;
   private readonly m_aUndoNodeIds: number[] = [];
   private afterRecorded = false;
+  private redline: SwRedlineSaveData | undefined;
 
   /** Creates one delete action. @param paragraph - First boundary. @param start - Deleted range start. @param deletedText - Removed native start string. @param direction - Backspace or forward delete. @param group - Optional character grouping class. @param before - Normalized cursor before deletion. @param after - Cursor after deletion. @param selection - Optional cross-node selection with native join direction. @returns Nothing. */
   public constructor(
@@ -90,6 +95,60 @@ export class SwUndoDelete extends SwUndo {
     this.m_pHistory = history.Count() === 0 ? undefined : history;
   }
 
+  /** Deletes a whole tracked deletion through the native delete action. @param range - Exact tracked span. @returns Whether text was deleted. */
+  public static DeleteRedline(range: SwRangeRedline): boolean {
+    const doc = range.GetPoint().GetNode().GetDoc();
+    const undo = doc.GetUndoManager();
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    const deletion = new SwPaM(range.GetPoint(), range.GetMark());
+    try {
+      if (!undo.DoesUndo()) {
+        if (!doc.GetDocumentContentOperationsManager().DeleteAndJoin(deletion)) return false;
+        if (table.Remove(range)) range.Dispose();
+        return true;
+      }
+      sw_GetJoinFlags(deletion);
+      const start = deletion.Start(),
+        end = deletion.End();
+      const first = start.GetNode() as SwTextNode,
+        last = end.GetNode() as SwTextNode;
+      const offset = start.GetContentIndex();
+      const pending = first.GetCharacterItemsAt(offset);
+      const before = createWriterUndoCursorState(
+        first,
+        offset,
+        last,
+        end.GetContentIndex(),
+        first,
+        pending,
+      );
+      pending.Dispose();
+      const action = new SwUndoDelete(
+        first,
+        offset,
+        first.GetText().slice(offset, first === last ? end.GetContentIndex() : undefined),
+        "delete",
+        undefined,
+        before,
+        before,
+        first === last ? undefined : deletion,
+      );
+      before.pendingCharacterItems.Dispose();
+      action.redline = new SwRedlineSaveData(range, table);
+      action.redline.Remove();
+      if (!action.DeleteSelection(deletion)) {
+        action.redline.Restore();
+        action.Dispose();
+        return false;
+      }
+      action.SetAfterDelete(deletion.GetPoint());
+      undo.AddUndoAction(action);
+      return true;
+    } finally {
+      deletion.Dispose();
+    }
+  }
+
   /** Absorbs adjacent same-direction single-character deletions. @param nextAction - Newer action candidate. @returns True when grouped. */
   public override Merge(nextAction: SfxUndoAction<SwUndoRedoContext>): boolean {
     if (
@@ -113,9 +172,10 @@ export class SwUndoDelete extends SwUndo {
     return true;
   }
 
-  /** Records the actual completed delete point, including the outer sequential cell command's final caret. @param position - Current native point after deletion. @returns Nothing. */
-  public SetAfterDelete(position: SwPosition): void {
-    this.SetAfterCursorPosition(position);
+  /** Records the completed deletion cursor. @param position - Current native point or full shell cursor after deletion. @returns Nothing. */
+  public SetAfterDelete(position: SwPosition | SwUndoCursorState): void {
+    if (position instanceof SwPosition) this.SetAfterCursorPosition(position);
+    else this.SetAfterCursor(position);
     this.afterRecorded = true;
   }
 
@@ -143,6 +203,7 @@ export class SwUndoDelete extends SwUndo {
     this.m_pFlyHistory?.Dispose();
     this.m_pFlyHistory = undefined;
     this.m_aSttStr = "";
+    this.redline?.Dispose();
     super.Dispose();
   }
 
@@ -150,12 +211,13 @@ export class SwUndoDelete extends SwUndo {
   protected override UndoImpl(context: SwUndoRedoContext): void {
     if (this.m_aSelectedNodes !== undefined) {
       this.UndoSelectedNodes(context);
-      return;
+    } else {
+      const node = GetUndoTextNode(context.GetDoc(), this.paragraph);
+      node.ClearSwpHintsArr(true);
+      node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
+      this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);
     }
-    const node = GetUndoTextNode(context.GetDoc(), this.paragraph);
-    node.ClearSwpHintsArr(true);
-    node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
-    this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);
+    this.redline?.Restore();
   }
 
   /** Removes floating frames anchored in fully selected middle paragraphs before joining. @param range - Live selection. @returns Whether the selection was deleted. */
@@ -186,6 +248,7 @@ export class SwUndoDelete extends SwUndo {
 
   /** Deletes the retained range again. @param context - Active Writer context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
+    this.redline?.Remove();
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
     if (this.m_aSelectedNodes !== undefined) {
       const last = this.m_aSelectedNodes[this.m_aSelectedNodes.length - 1] as SwTextNode;
@@ -221,9 +284,9 @@ export class SwUndoDelete extends SwUndo {
       node.ResetAttr([RES_BREAK, RES_PAGEDESC]);
     }
     if (this.m_bJoinNext) {
-      const suffix = first.GetText().slice(this.start);
+      last.SetText(first.GetText().slice(this.start));
+      first.MoveContentIndicesFrom(last, this.start);
       first.EraseText(this.start);
-      last.SetText(suffix);
     }
     first.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
     last.InsertText(this.m_aEndStr as string, 0, SwInsertFlags.NOHINTEXPAND);

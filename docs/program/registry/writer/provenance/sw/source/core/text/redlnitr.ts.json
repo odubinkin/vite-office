@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/text/redlnitr.ts",
+    "localSymbols": [
+      "CheckParaRedlineMerge",
+      "MergedPara"
+    ],
+    "upstreamPath": "sw/source/core/text/redlnitr.cxx",
+    "upstreamSymbols": [
+      "CheckParaRedlineMerge"
+    ],
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/text/redlnitr.ts",
+          "marker": "CheckParaRedlineMerge"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/crsr/findtxt.test.ts",
+          "marker": "searches merged layout text"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx",
+          "marker": "CheckParaRedlineMerge"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx",
+          "marker": "MapViewToModel(MergedPara"
+        }
+      ]
+    },
+    "preservedResponsibilities": [
+      "Visible text extents and bidirectional UTF-16 mapping for hidden deletion ranges."
+    ],
+    "omittedResponsibilities": [
+      "Merged frame reformatting, fieldmark display options and structural deletion endpoints."
+    ]
+  }
+}

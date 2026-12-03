@@ -45,12 +45,14 @@ export interface SwTableFormat {
 
 /** Bounded row geometry owned by SwTableLine. */
 export interface SwTableLineFormatValue {
+  readonly hasTextChangesOnly?: boolean | undefined;
   readonly frameSize?: SwFormatFrameSize | undefined;
   readonly rowSplit?: SwFormatRowSplit | undefined;
 }
 
 /** Explicit construction/transport values; canonical cells own native SwTableBoxFormat item sets. */
 export interface SwTableBoxFormat {
+  readonly hasTextChangesOnly?: boolean | undefined;
   readonly box?: SvxBoxItem | undefined;
   readonly vertOrient?: SwFormatVertOrient | undefined;
   readonly frameSize?: SwFormatFrameSize | undefined;

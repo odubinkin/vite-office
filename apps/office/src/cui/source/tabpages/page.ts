@@ -1,4 +1,8 @@
 /** @fileoverview Consumed paper geometry handlers of SvxPageDescPage from page.cxx over original paper list, physical values and metric limits. Header/footer/border/printer services remain unrepresented. */
+import { SvxNumType as N } from "../../../editeng/inc/svxenum";
+import { SvxPageItem } from "../../../svx/inc/pageitem";
+import { SID_ATTR_PAGE } from "../../../svx/inc/svxids";
+import type { SfxItemSet } from "../../../svl/inc/itemset";
 import { Paper } from "../../../i18nutil/inc/paper";
 import { SvxPaperInfo } from "../../../editeng/inc/paperinf";
 import { Size } from "../../../tools/inc/gen";
@@ -25,12 +29,37 @@ export interface PageFormatLimits {
 }
 /** Original source MINBODY is1mm rounded to twips. */
 export const MINBODY = Number(convert(1n, Length.mm, Length.twip));
+/** Page numbering choices backed by the represented i18npool formats, in native resource and extended-provider order. */
+export const pageNumberingOptions: readonly (readonly [N, string])[] = [
+  [N.SVX_NUM_NUMBER_NONE, "None"],
+  [N.SVX_NUM_ARABIC, "1, 2, 3, ..."],
+  [N.SVX_NUM_CHARS_UPPER_LETTER, "A, B, C, ..."],
+  [N.SVX_NUM_CHARS_LOWER_LETTER, "a, b, c, ..."],
+  [N.SVX_NUM_ROMAN_UPPER, "I, II, III, ..."],
+  [N.SVX_NUM_ROMAN_LOWER, "i, ii, iii, ..."],
+  [N.SVX_NUM_TEXT_NUMBER, "1st, 2nd, 3rd, ..."],
+  [N.SVX_NUM_TEXT_CARDINAL, "One, Two, Three, ..."],
+  [N.SVX_NUM_TEXT_ORDINAL, "First, Second, Third, ..."],
+  [N.SVX_NUM_CHARS_UPPER_LETTER_N, "A, .., AA, .., AAA, ..."],
+  [N.SVX_NUM_CHARS_LOWER_LETTER_N, "a, .., aa, .., aaa, ..."],
+  [N.SVX_NUM_NUMBER_ARABIC_INDIC, "١, ٢, ٣, ٤, ... (Arabic)"],
+  [N.SVX_NUM_NUMBER_EAST_ARABIC_INDIC, "۱, ۲, ۳, ۴, ... (Farsi)"],
+  [N.SVX_NUM_NUMBER_INDIC_DEVANAGARI, "१, २, ३, ..."],
+  [N.SVX_NUM_CHARS_NEPALI, "क, ख, ग, ..."],
+  [N.SVX_NUM_ARABIC_ZERO, "01, 02, 03, ..."],
+  [N.SVX_NUM_ARABIC_ZERO3, "001, 002, 003, ..."],
+  [N.SVX_NUM_ARABIC_ZERO4, "0001, 0002, 0003, ..."],
+  [N.SVX_NUM_ARABIC_ZERO5, "00001, 00002, 00003, ..."],
+];
+
 /** Native Page tab consumed geometry owner; browser events delegate to the same source handlers. */
 export class SvxPageDescPage {
   private value: SvxPageGeometry;
   private readonly original: SvxPageGeometry;
   private readonly saved: SvxPageGeometry;
   private readonly savedPaper: Paper;
+  private readonly originalPage: SvxPageItem | undefined;
+  private numbering: N;
   private readonly paperBox = new SvxPaperSizeListBox();
   private ranges!: Readonly<
     Record<
@@ -38,12 +67,16 @@ export class SvxPageDescPage {
       Readonly<{ minimum: number; maximum: number }>
     >
   >;
-  /** Resets original oriented paper recognition and exact source Std list. @param value - Actual input geometry. @param limits - Actual configuration defaults/limits. @param translate - Resource translation port. @returns Page tab owner. */
+  /** Resets original oriented paper recognition and exact source Std list. @param value - Actual input geometry. @param limits - Actual configuration defaults/limits. @param translate - Resource translation port. @param items - Original Page tab item set. @returns Page tab owner. */
   constructor(
     value: SvxPageGeometry,
     private readonly limits: PageFormatLimits,
     translate?: (context: string, text: string) => string,
+    items?: SfxItemSet,
   ) {
+    const page = items?.GetItemIfSet(SID_ATTR_PAGE, false);
+    this.originalPage = page instanceof SvxPageItem ? page : undefined;
+    this.numbering = this.originalPage?.GetNumType() ?? N.SVX_NUM_ARABIC;
     this.original = Object.freeze({
       width: value.width,
       height: value.height,
@@ -86,6 +119,28 @@ export class SvxPageDescPage {
     this.saved = this.value;
     this.savedPaper = this.paperBox.get_active_id();
   }
+  /** Reads the originally selected or newly selected numbering type. @returns Native numbering identity. */
+  GetNumberingType(): N {
+    return this.numbering;
+  }
+
+  /** Updates the native Page numbers selection. @param type - Selected numbering identity. @returns Nothing. */
+  SetNumberingType(type: N): void {
+    this.numbering = type;
+  }
+
+  /** Exchanges the original combined page item when a page-number selection or orientation changes. @param output - Accepted Page tab output. @returns Nothing. */
+  FillPageItemSet(output: SfxItemSet): void {
+    const original = this.originalPage;
+    if (!original) return;
+    const landscape = this.GetAcceptedGeometry().landscape;
+    if (original.IsLandscape() === landscape && original.GetNumType() === this.numbering) return;
+    const page = original.Clone();
+    page.SetLandscape(landscape);
+    page.SetNumType(this.numbering);
+    output.Put(page, true);
+  }
+
   /** Borrows the original paper list owner. @returns List. */
   GetPaperSizeBox(): SvxPaperSizeListBox {
     return this.paperBox;

@@ -1,7 +1,5 @@
 /** @fileoverview Generates the supported Writer UI resource subset from the pinned LibreOffice checkout. */
-
 import { readFile, readdir, writeFile } from "node:fs/promises";
-
 import { format } from "prettier";
 import {
   findEnglishLabel,
@@ -21,31 +19,30 @@ import {
   collectResourceCommands,
   expandWriterPopupController,
   validateGeneratedClosure,
-  type ResourceNode,
+  addBrowserMenuExtensions,
+  macroPaths,
+  resourcePaths,
+  sdiPaths,
+  writerInsertFieldPopup,
+  writerUpdateCapabilities,
+  writerUpdateCommands,
+  writerUpdateSpecs,
+  writerTrackedChangesSpecs,
+  writerTrackedChangesCommands,
+  writerTrackedChangesCapabilities,
+  type CommandSpec,
 } from "./writer-ui-resource-model";
-
-/** One supported command and any explicit browser-bound divergence. */
-interface CommandSpec {
-  readonly acceleratorOnly?: boolean;
-  readonly declarationOnly?: boolean;
-  readonly sidebarOnly?: boolean;
-  readonly inlineLabelId?: string;
-  readonly browserArguments?: readonly string[];
-  readonly browserControlLabel?: string;
-  readonly browserLabel?: string;
-  readonly browserSlotId?: number;
-  readonly commandUrl: string;
-  readonly internalLabel?: string;
-  readonly popupLabelProperty?: "ContextLabel";
-  readonly showsDialog?: boolean;
-  readonly semantics?: "action" | "check" | "radio";
-  readonly sourceUrl?: string;
-}
-
+import {
+  writerTableNumberCapabilities,
+  writerTableNumberCommands,
+  writerTableNumberSpecs,
+} from "./writer-table-number-resources";
 const upstreamRoot = "vendor/libreoffice-reference";
 const acceleratorPath = "officecfg/registry/data/org/openoffice/Office/Accelerators.xcu";
 const outputPath = "apps/office/src/sw/uiconfig/swriter/writer-ui.generated.json";
 const specs: readonly CommandSpec[] = [
+  ...writerUpdateSpecs,
+  ...writerTableNumberSpecs,
   { commandUrl: ".uno:OptionsTreeDialog", showsDialog: true },
   { commandUrl: ".uno:LeftRightParaMargin", browserLabel: "Paragraph Indent" },
   { commandUrl: ".uno:ULSpacing", browserLabel: "Paragraph Spacing" },
@@ -89,7 +86,14 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:EntireRow", showsDialog: false },
   { commandUrl: ".uno:EntireColumn", showsDialog: false },
   { commandUrl: ".uno:SelectTable", showsDialog: false },
+  { commandUrl: ".uno:MergeCells" },
+  { commandUrl: ".uno:SplitCell", showsDialog: true },
+  { commandUrl: ".uno:ConvertTextToTable", showsDialog: true },
+  { commandUrl: ".uno:ConvertTableToText", showsDialog: true },
+  { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
+  { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
+  { commandUrl: ".uno:InsertColumnDialog", showsDialog: true },
   { commandUrl: ".uno:InsertRowsBefore", showsDialog: false },
   { commandUrl: ".uno:InsertRowsAfter", showsDialog: false },
   { commandUrl: ".uno:InsertColumnsBefore", showsDialog: false },
@@ -120,15 +124,26 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:SearchOptions", internalLabel: "Search Options" },
   { commandUrl: ".uno:SearchOn", internalLabel: "Search On" },
   { commandUrl: ".uno:SearchOff", internalLabel: "Search Off" },
+  { commandUrl: ".uno:SearchSet", internalLabel: "Search Attribute Set" },
+  { commandUrl: ".uno:ReplaceSet", internalLabel: "Replacement Attribute Set" },
   { commandUrl: ".uno:RepeatSearch", acceleratorOnly: true },
   { commandUrl: ".uno:Ruler", semantics: "check" },
   { commandUrl: ".uno:BaselineGridVisible", semantics: "check" },
   { commandUrl: ".uno:Navigator", semantics: "check" },
+  { commandUrl: ".uno:GotoPage", showsDialog: true },
+  { commandUrl: ".uno:GoToPrevPage", acceleratorOnly: true },
+  { commandUrl: ".uno:GoToNextPage", acceleratorOnly: true },
+  { commandUrl: ".uno:StatePageNumber" },
+  { commandUrl: ".uno:StateWordCount", internalLabel: "Word Count" },
+  { commandUrl: ".uno:WordCountDialog" },
   { commandUrl: ".uno:NavElement", internalLabel: "Navigate By" },
   { commandUrl: ".uno:ScrollToPrevious", internalLabel: "Previous" },
   { commandUrl: ".uno:ScrollToNext", internalLabel: "Next" },
   { commandUrl: ".uno:VRuler", semantics: "check" },
   { commandUrl: ".uno:Sidebar", semantics: "check" },
+  { browserArguments: ["Fieldnames:boolean"], commandUrl: ".uno:Fieldnames", semantics: "check" },
+  { commandUrl: ".uno:ShowHiddenParagraphs", semantics: "check" },
+  ...writerTrackedChangesSpecs,
   { commandUrl: ".uno:ShowAnnotations", semantics: "check" },
   { commandUrl: ".uno:ShowResolvedAnnotations", semantics: "check" },
   { commandUrl: ".uno:ResolveComment", semantics: "check" },
@@ -206,10 +221,13 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:AlignRowBottom", declarationOnly: true },
   { commandUrl: ".uno:ObjectAlign" },
   { commandUrl: ".uno:DeleteTable" },
+  { commandUrl: ".uno:DeleteRows" },
+  { commandUrl: ".uno:DeleteColumns" },
   { commandUrl: ".uno:Protect" },
   { commandUrl: ".uno:UnsetCellsReadOnly" },
   { commandUrl: ".uno:SetRowHeight", showsDialog: true },
   { commandUrl: ".uno:SetColumnWidth", showsDialog: true },
+  { commandUrl: ".uno:TableNumberFormatDialog", showsDialog: true },
   { commandUrl: ".uno:CellVertTop", semantics: "check" },
   { commandUrl: ".uno:CellVertCenter", semantics: "check" },
   { commandUrl: ".uno:CellVertBottom", semantics: "check" },
@@ -226,8 +244,9 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:Undo" },
   { commandUrl: ".uno:DefaultBullet", semantics: "radio" },
 ];
-
 const commandAliases = {
+  ...writerUpdateCommands,
+  ...writerTableNumberCommands,
   paragraphMargins: ".uno:LeftRightParaMargin",
   paragraphSpacing: ".uno:ULSpacing",
   optionsDialog: ".uno:OptionsTreeDialog",
@@ -278,8 +297,17 @@ const commandAliases = {
   searchOptions: ".uno:SearchOptions",
   searchOn: ".uno:SearchOn",
   searchOff: ".uno:SearchOff",
+  searchSet: ".uno:SearchSet",
+  replaceSet: ".uno:ReplaceSet",
   repeatSearch: ".uno:RepeatSearch",
+  mergeCells: ".uno:MergeCells",
+  splitCell: ".uno:SplitCell",
+  convertTextToTable: ".uno:ConvertTextToTable",
+  convertTableToText: ".uno:ConvertTableToText",
+  insertFormula: ".uno:InsertFormula",
   insertTable: ".uno:InsertTable",
+  insertRowDialog: ".uno:InsertRowDialog",
+  insertColumnDialog: ".uno:InsertColumnDialog",
   insertRowsBefore: ".uno:InsertRowsBefore",
   insertRowsAfter: ".uno:InsertRowsAfter",
   insertColumnsBefore: ".uno:InsertColumnsBefore",
@@ -353,14 +381,16 @@ const commandAliases = {
   frameAlignRowBottom: ".uno:AlignRowBottom",
   objectAlign: ".uno:ObjectAlign",
   deleteTable: ".uno:DeleteTable",
+  deleteRows: ".uno:DeleteRows",
+  deleteColumns: ".uno:DeleteColumns",
   protectCells: ".uno:Protect",
   unprotectCells: ".uno:UnsetCellsReadOnly",
   tableRowHeight: ".uno:TableRowHeight",
   tableColumnWidth: ".uno:TableColumWidth",
   tableAlignment: ".uno:TableAlignment",
+  tableNumberFormatDialog: ".uno:TableNumberFormatDialog",
   tableLeftSpace: ".uno:TableLeftSpace",
   tableRightSpace: ".uno:TableRightSpace",
-
   setRowHeight: ".uno:SetRowHeight",
   setColumnWidth: ".uno:SetColumnWidth",
   cellVertTop: ".uno:CellVertTop",
@@ -371,15 +401,23 @@ const commandAliases = {
   setMinimalRowHeight: ".uno:SetMinimalRowHeight",
   setOptimalRowHeight: ".uno:SetOptimalRowHeight",
   distributeRows: ".uno:DistributeRows",
-
   toggleHorizontalRuler: ".uno:Ruler",
   toggleBaselineGrid: ".uno:BaselineGridVisible",
   toggleNavigator: ".uno:Navigator",
+  gotoPage: ".uno:GotoPage",
+  goToPrevPage: ".uno:GoToPrevPage",
+  goToNextPage: ".uno:GoToNextPage",
+  statePageNumber: ".uno:StatePageNumber",
+  stateWordCount: ".uno:StateWordCount",
+  wordCountDialog: ".uno:WordCountDialog",
   navElement: ".uno:NavElement",
   scrollToPrevious: ".uno:ScrollToPrevious",
   scrollToNext: ".uno:ScrollToNext",
   toggleVerticalRuler: ".uno:VRuler",
   toggleSidebar: ".uno:Sidebar",
+  fieldNames: ".uno:Fieldnames",
+  showHiddenParagraphs: ".uno:ShowHiddenParagraphs",
+  ...writerTrackedChangesCommands,
   showAnnotations: ".uno:ShowAnnotations",
   showResolvedAnnotations: ".uno:ShowResolvedAnnotations",
   toggleStatusBar: ".uno:StatusBarVisible",
@@ -391,8 +429,9 @@ const commandAliases = {
   undo: ".uno:Undo",
   unorderedList: ".uno:DefaultBullet",
 } as const;
-
 const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
+  ...writerUpdateCapabilities,
+  ...writerTableNumberCapabilities,
   ".uno:AddDirect": "CAP-0114",
   ".uno:Bold": "CAP-0109",
   ".uno:SuperScript": "CAP-0109",
@@ -425,7 +464,14 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:EntireRow": "CAP-0137",
   ".uno:EntireColumn": "CAP-0137",
   ".uno:SelectTable": "CAP-0137",
+  ".uno:MergeCells": "CAP-0137",
+  ".uno:SplitCell": "CAP-0137",
+  ".uno:ConvertTextToTable": "CAP-0137",
+  ".uno:ConvertTableToText": "CAP-0137",
+  ".uno:InsertFormula": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
+  ".uno:InsertRowDialog": "CAP-0137",
+  ".uno:InsertColumnDialog": "CAP-0137",
   ".uno:InsertRowsBefore": "CAP-0137",
   ".uno:InsertRowsAfter": "CAP-0137",
   ".uno:InsertColumnsBefore": "CAP-0137",
@@ -453,18 +499,29 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:NavElement": "CAP-0104",
   ".uno:ScrollToPrevious": "CAP-0104",
   ".uno:ScrollToNext": "CAP-0104",
+  ".uno:GotoPage": "CAP-0104",
+  ".uno:GoToPrevPage": "CAP-0104",
+  ".uno:GoToNextPage": "CAP-0104",
+  ".uno:StatePageNumber": "CAP-0104",
+  ".uno:StateWordCount": "CAP-0104",
+  ".uno:WordCountDialog": "CAP-0104",
   ".uno:VRuler": "CAP-0104",
   ".uno:SaveAs": "CAP-0113",
   ".uno:SelectAll": "CAP-0103",
   ".uno:SearchDialog": "CAP-0111",
   ".uno:ExecuteSearch": "CAP-0111",
   ".uno:SearchProperties": "CAP-0111",
+  ".uno:SearchSet": "CAP-0111",
+  ".uno:ReplaceSet": "CAP-0111",
   ".uno:SearchOptions": "CAP-0111",
   ".uno:SearchOn": "CAP-0111",
   ".uno:SearchOff": "CAP-0111",
   ".uno:RepeatSearch": "CAP-0111",
   "vnd.sun.star.findbar:FocusToFindbar": "CAP-0111",
   ".uno:Sidebar": "CAP-0104",
+  ".uno:Fieldnames": "CAP-0104",
+  ".uno:ShowHiddenParagraphs": "CAP-0104",
+  ...writerTrackedChangesCapabilities,
   ".uno:ShowAnnotations": "CAP-0104",
   ".uno:ShowResolvedAnnotations": "CAP-0104",
   ".uno:ResolveComment": "CAP-0111",
@@ -524,14 +581,16 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:AlignRowBottom": "CAP-0112",
   ".uno:ObjectAlign": "CAP-0112",
   ".uno:DeleteTable": "CAP-0137",
+  ".uno:DeleteRows": "CAP-0137",
+  ".uno:DeleteColumns": "CAP-0137",
   ".uno:Protect": "CAP-0137",
   ".uno:UnsetCellsReadOnly": "CAP-0137",
   ".uno:TableRowHeight": "CAP-0137",
   ".uno:TableColumWidth": "CAP-0137",
   ".uno:TableAlignment": "CAP-0137",
+  ".uno:TableNumberFormatDialog": "CAP-0137",
   ".uno:TableLeftSpace": "CAP-0137",
   ".uno:TableRightSpace": "CAP-0137",
-
   ".uno:SetRowHeight": "CAP-0137",
   ".uno:SetColumnWidth": "CAP-0137",
   ".uno:CellVertTop": "CAP-0137",
@@ -597,6 +656,12 @@ const inventoryAliasNames = [
   "openOdt",
   "optionsDialog",
   "pageDialog",
+  "gotoPage",
+  "goToPrevPage",
+  "goToNextPage",
+  "statePageNumber",
+  "stateWordCount",
+  "wordCountDialog",
   "paragraphDialog",
   "paragraphMargins",
   "paragraphSpacing",
@@ -616,6 +681,13 @@ const inventoryAliasNames = [
   "toggleVerticalRuler",
   "toggleSidebar",
   "manageStyles",
+  ...(Object.keys(writerUpdateCommands) as (keyof typeof writerUpdateCommands)[]),
+  "fieldNames",
+  "showHiddenParagraphs",
+  "showTrackedChanges",
+  "nextTrackedChange",
+  "previousTrackedChange",
+  "commentChangeTracking",
   "showAnnotations",
   "showResolvedAnnotations",
   "toggleStatusBar",
@@ -628,28 +700,6 @@ const inventoryAliasNames = [
   "setRowHeight",
   "undo",
   "unorderedList",
-] as const;
-
-const resourcePaths = [
-  "sw/uiconfig/swriter/menubar/menubar.xml",
-  "sw/uiconfig/swriter/toolbar/standardbar.xml",
-  "sw/uiconfig/swriter/toolbar/textobjectbar.xml",
-  "sw/uiconfig/swriter/toolbar/numobjectbar.xml",
-  "sw/uiconfig/swriter/popupmenu/text.xml",
-  "sw/uiconfig/swriter/popupmenu/table.xml",
-  "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
-  "sw/uiconfig/swriter/popupmenu/frame.xml",
-  "sw/uiconfig/swriter/popupmenu/graphic.xml",
-  "sw/uiconfig/swriter/popupmenu/anchor.xml",
-] as const;
-
-const sdiPaths = ["sw/sdi/swriter.sdi", "sfx2/sdi/sfx.sdi", "svx/sdi/svx.sdi"] as const;
-const macroPaths = [
-  "include/svl/solar.hrc",
-  "include/sfx2/sfxsids.hrc",
-  "include/svx/svxids.hrc",
-  "include/editeng/editids.hrc",
-  "sw/inc/cmdid.h",
 ] as const;
 const [genericCommands, writerCommands, accelerators, writerStrings, ...remainingTexts] =
   await Promise.all([
@@ -684,29 +734,30 @@ const sdiTexts = remainingTexts.slice(resourcePaths.length, resourcePaths.length
 const macroTexts = remainingTexts.slice(resourcePaths.length + sdiPaths.length);
 const macros = parseMacros(macroTexts);
 const upstreamIconFiles = new Set(await readdir(`${upstreamRoot}/icon-themes/sifr_dark_svg/cmd`));
-
 const commands = Object.fromEntries(
   specs.map(
     /** Generates one supported command resource. @param spec - Supported command specification. @returns URL and resource pair. */ (
       spec,
     ) => {
       const sourceUrl = spec.sourceUrl ?? spec.commandUrl;
+      const labelCatalogs = spec.preferWriterCatalog
+        ? [writerCommands, genericCommands]
+        : [genericCommands, writerCommands];
       const label =
         spec.browserLabel ??
         spec.internalLabel ??
-        findEnglishLabel(spec.commandUrl, genericCommands, writerCommands);
+        findEnglishLabel(spec.commandUrl, ...labelCatalogs);
       const popupLabel =
         spec.browserLabel === undefined
           ? findEnglishLabelProperty(
               spec.commandUrl,
               spec.popupLabelProperty ?? "PopupLabel",
-              genericCommands,
-              writerCommands,
+              ...labelCatalogs,
             )
           : undefined;
       const shortcuts =
         spec.browserLabel === undefined
-          ? findShortcuts(spec.commandUrl, accelerators, "com.sun.star.text.TextDocument")
+          ? findShortcuts(sourceUrl, accelerators, "com.sun.star.text.TextDocument")
           : [];
       const placements: string[] = resourcePaths.filter(
         /** Detects a command placement in an upstream resource. @param _path - Resource path. @param index - Resource index. @returns Whether placed. */ (
@@ -761,7 +812,6 @@ const commands = Object.fromEntries(
     },
   ),
 );
-
 const sourceToCommand = new Map(
   specs
     .filter(
@@ -793,7 +843,6 @@ const resourceGraphs = Object.fromEntries(
     ],
   ),
 );
-
 const menuPath = resourcePaths[0];
 const menuGraph = resourceGraphs[menuPath];
 if (menuGraph === undefined) throw new Error("Generated Writer menubar graph is missing.");
@@ -810,12 +859,20 @@ const anchorPopup = {
   ),
   items: resourceGraphs[resourcePaths[9]]?.nodes ?? [],
 } as const;
+const insertField = writerInsertFieldPopup(
+  resourceGraphs[resourcePaths[11]]?.nodes ?? [],
+  stripMnemonic(findEnglishLabel(".uno:InsertFieldCtrl", genericCommands, writerCommands)),
+);
 const augmentedMenu = addBrowserMenuExtensions(
-  expandWriterPopupController(menuGraph.nodes, anchorPopup),
+  expandWriterPopupController(
+    expandWriterPopupController(menuGraph.nodes, anchorPopup),
+    insertField,
+  ),
 );
 const surfaces = {
   menubar: augmentedMenu,
   numobjectbar: resourceGraphs[resourcePaths[3]]?.nodes ?? [],
+  popupInsertField: insertField.items,
   popupText: resourceGraphs[resourcePaths[4]]?.nodes ?? [],
   popupTable: resourceGraphs[resourcePaths[5]]?.nodes ?? [],
   popupFrame: expandWriterPopupController(
@@ -827,6 +884,7 @@ const surfaces = {
     anchorPopup,
   ),
   standardbar: resourceGraphs[resourcePaths[1]]?.nodes ?? [],
+  statusbar: resourceGraphs[resourcePaths[10]]?.nodes ?? [],
   textobjectbar: resourceGraphs[resourcePaths[2]]?.nodes ?? [],
   tableobjectbar: resourceGraphs[resourcePaths[6]]?.nodes ?? [],
 };
@@ -895,7 +953,6 @@ const generated = await format(
   }),
   { parser: "json", printWidth: 100 },
 );
-
 const runtimeResourcePaths = [
   "apps/office/src/sw/uiconfig/swriter/menubar/menubar-commands.ts",
   "apps/office/src/sw/uiconfig/swriter/toolbar/standardbar.ts",
@@ -921,20 +978,3 @@ for (const [index, text] of (
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);
-
-/** Adds explicitly browser-owned commands and the bounded style collection without changing upstream command identity. @param nodes - Generated upstream menu nodes. @returns Extended menu nodes. */
-function addBrowserMenuExtensions(nodes: readonly ResourceNode[]): readonly ResourceNode[] {
-  /** Applies browser extensions recursively while retaining generated order. @param node - Generated node. @returns Extended node. */
-  function extend(node: ResourceNode): ResourceNode {
-    if (node.kind !== "menu") return node;
-    let items: readonly ResourceNode[] = node.items.map(extend);
-    if (node.id === ".uno:FormatStylesMenu")
-      items = [
-        { commandUrl: ".uno:StyleApply", kind: "command", visible: true },
-        { kind: "separator" },
-        ...items,
-      ];
-    return { ...node, items };
-  }
-  return nodes.map(extend);
-}

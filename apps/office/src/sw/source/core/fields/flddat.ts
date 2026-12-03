@@ -115,6 +115,12 @@ export class SwDateTimeField implements SwField<SwDateTimeField> {
     return new DateTime(date, time).GetUNODateTime();
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    const kind = this.subtype & SwDateTimeSubType.Date ? "Date" : "Time";
+    return this.IsFixed() ? `${kind} (fixed)` : kind;
+  }
+
   /** Expands the original value plus its minute offset in its native number format. @returns Field text. */
   public Expand(): string {
     const value = this.GetValue() + this.offset * (60 / 86400);

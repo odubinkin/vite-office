@@ -23,3 +23,8 @@ export function exportStyleNameAttributes(programmaticName: string, encodedName:
 export function exportStyleHidden(hidden: boolean): string {
   return hidden ? ' loext:hidden="true" style:hidden="true"' : "";
 }
+
+/** Emits the named style automatic-update flag only when enabled. @param enabled - Original independent format flag. @returns Leading-space attribute. */
+export function exportStyleAutoUpdate(enabled: boolean): string {
+  return enabled ? ' style:auto-update="true"' : "";
+}

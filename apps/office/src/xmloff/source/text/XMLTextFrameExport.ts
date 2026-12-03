@@ -1,5 +1,5 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
-import { exportStyleHidden } from "../style/styleexp";
+import { exportStyleAutoUpdate, exportStyleHidden } from "../style/styleexp";
 import { exportBitmapFillProperties, exportFillProperties } from "../draw/fill-properties";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
@@ -157,7 +157,7 @@ export function exportTextFrameStyle(
     "style:display-name",
     displayName !== styleName ? displayName : undefined,
   );
-  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}${exportStyleHidden(hidden)}>${properties}</style:style>`;
+  return `<style:style style:name="${escapeXml(styleName)}" style:family="graphic"${parent}${display}${exportStyleHidden(hidden)}${exportStyleAutoUpdate(style.autoUpdate ?? false)}>${properties}</style:style>`;
 }
 
 /** Emits the original text frame and text box with already-exported native text and tables. @param frame - Actual frame properties. @param styleName - Automatic style name. @param content - Ordered text-box XML. @returns ODF frame element. */

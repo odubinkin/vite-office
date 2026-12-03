@@ -13,7 +13,9 @@
       "importPageUsage",
       "pagePrintTokens",
       "importPagePrint",
-      "XMLPagePropertySetContext"
+      "XMLPagePropertySetContext",
+      "importFootnoteSeparator",
+      "exportFootnoteSeparator"
     ],
     "upstreamPath": "xmloff/source/style/PageMasterStyleMap.cxx",
     "upstreamSymbols": [
@@ -31,7 +33,8 @@
       "Maps page usage, independent margins and shorthand fallback in UNO units, and Writer text grid properties. Keeps explicit margin presence for gutter adjustment.",
       "Shares the original print token order and space-delimited parsing with the Calc page-layout filter.",
       "Reads modern solid and bitmap page and story fills plus legacy brush color, embedded image, repeat mode and opacity.",
-      "Uses the shared bitmap property handlers for signed dimensions, independent offsets and ODF serialization for page and story fills."
+      "Uses the shared bitmap property handlers for signed dimensions, independent offsets and ODF serialization for page and story fills.",
+      "Imports native footnote separator values and exports geometry, position, length, line style and color through the shared page style element."
     ],
     "omittedResponsibilities": [
       "Full native story layout, overlapping text frames, and complete DOCX/ODF parity remain unverified."
@@ -61,6 +64,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-page-background.test.ts",
           "marker": "preserves page and story bitmap geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterPageFootnote.test.tsx",
+          "marker": "pinned tdf113289 document"
         }
       ],
       "upstream": [
@@ -91,6 +98,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/style/PageMasterExportPropMapper.cxx",
           "marker": "if(pRepeatOffsetX && pRepeatOffsetY)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorImport.cxx",
+          "marker": "XMLFootnoteSeparatorImport::startFastElement"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorExport.cxx",
+          "marker": "XMLFootnoteSeparatorExport::exportXML"
         }
       ]
     }

@@ -49,6 +49,7 @@ import {
   RES_CHRATR_OVERLINE,
   RES_CHRATR_EMPHASIS_MARK,
   RES_CHRATR_UNDERLINE,
+  RES_TXTATR_FIELD,
   RES_TXTATR_INETFMT,
   RES_CHRATR_COLOR,
   RES_CHRATR_FONT,
@@ -82,6 +83,7 @@ import type { SwDoc } from "../../source/core/doc/doc";
 import type { SwLineNumberInfoValue } from "../../inc/lineinfo";
 import type { SfxObjectShellState } from "../../../sfx2/source/doc/objsh";
 import type { SfxMediumOperationStatus } from "../../../sfx2/source/doc/docfile";
+import type { WriterFieldPortion } from "../editor/writer-page-field-context";
 import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { WriterParagraphAlignment } from "../../source/core/txtnode/ndtxt";
 import { SwTextNode } from "../../source/core/txtnode/ndtxt";
@@ -117,7 +119,13 @@ import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL } from "../../inc/poolfmt";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import { projectWriterParagraphLineLayout } from "../../source/core/text/itrform2";
-import { FindHiddenBodyFallback } from "../../source/core/text/txtfrm";
+import { GetRedlineMerges } from "../../source/core/text/redlnitr";
+import {
+  projectRedlineParagraphs,
+  projectShownRedlines,
+  projectWriterSelection,
+} from "./writer-redline-projection";
+import { FindHiddenBodyFallback, IsHiddenByParaField } from "../../source/core/text/txtfrm";
 import type { SwViewOption } from "../../inc/viewopt";
 import {
   projectWriterListMarker,
@@ -138,6 +146,7 @@ export type WriterParagraphStyleOption = StyleToolboxEntry;
 /** Primitive/resource-ID projection of one text node, owned only by the browser presenter. */
 export interface WriterParagraphProjection extends WriterListMarkerProjection {
   readonly hiddenByParaField?: boolean;
+  readonly mergedContinuation?: boolean;
   /** Device caret painting follows the current native cursor's before-label state. */
   readonly inFrontOfLabel?: boolean;
   /** Minimum occupied label gap, separate from authored list indentation. */
@@ -189,6 +198,7 @@ export interface WriterTextLineProjection {
 
 /** One immutable display portion; no filter or transfer record participates in rendering. */
 export interface WriterTextPortion extends WriterInlineFlyProjection {
+  readonly field?: WriterFieldPortion;
   readonly attributes: Readonly<
     WriterFontPaint & {
       bold: boolean;
@@ -325,16 +335,19 @@ export class WriterViewProjection {
       .get("TABS_RELATIVE_TO_INDENT");
     const bodyNodes = document.paragraphs;
     const bodyNodeSet = new Set(bodyNodes);
-    const hideParagraphs = !viewOptions?.IsShowHiddenPara() && !viewOptions?.IsFieldName();
+    const showFieldNames = viewOptions?.IsFieldName() ?? false;
+    const hideParagraphs = !viewOptions?.IsShowHiddenPara() && !showFieldNames;
     const hiddenBodyFallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
     const nodes = document.nodes.entries().filter(
       /** Selects connected text owners across body and cell sections. @param node - Actual node. @returns Whether text. */
       (node): node is SwTextNode => node instanceof SwTextNode,
     );
+    const merges = GetRedlineMerges(document, nodes);
     const textNodes = nodes.map(
       /** Projects one canonical text node. @param node - Live node. @returns Frozen primitive paragraph. */ (
         node,
       ) => {
+        const merged = merges.get(node);
         const list = projectWriterParagraphList(node);
         const bulletChar =
           list.kind === "bullet"
@@ -525,12 +538,15 @@ export class WriterViewProjection {
           numRuleName: node.GetNumRuleName(),
           nodeIndex: node.GetIndex(),
           ...(hideParagraphs &&
-          node !== hiddenBodyFallback &&
           !bodyNodeSet.has(node) &&
-          node.IsHiddenByParaField()
+          (merged?.first ?? node) !== hiddenBodyFallback &&
+          IsHiddenByParaField(node, merged)
             ? { hiddenByParaField: true }
             : {}),
-          runs: projectTextPortions(node, hyphenation.hyphen),
+          runs: projectShownRedlines(
+            node,
+            projectTextPortions(node, hyphenation.hyphen, showFieldNames),
+          ),
           style: node.GetParagraphStyle(),
           styleDisplayName: node.GetTextFormatColl().GetName(),
           text: node.GetText(),
@@ -541,36 +557,16 @@ export class WriterViewProjection {
         });
       },
     );
+    const projected = projectRedlineParagraphs(nodes, textNodes, merges);
     const paragraphs = bodyNodes.map(
-      /** Keeps body layout separate from cell text owners. @param node - Body node. @returns Immutable display paragraph. */
-      (node) => textNodes[nodes.indexOf(node)] as WriterParagraphProjection,
+      /** Looks up body slots for the native formatter. @param node - Original owner. @returns Display paragraph. */
+      (node) => projected.get(node) as WriterParagraphProjection,
     );
     const activeParagraphIndex = bodyNodes.indexOf(activeParagraph);
     const projectSelection =
-      /** Projects one registered Writer selection. @param range - Model PaM. @param label - Whether the caret precedes a label. @returns Browser coordinates. */ (
-        range: SwPaM,
-        label = false,
-      ): WriterCursorSelection => {
-        const point = range.GetPoint();
-        const mark = range.HasMark() ? range.GetMark() : undefined;
-        return Object.freeze({
-          ...(mark === undefined
-            ? {}
-            : {
-                mark: {
-                  nodeIndex: mark.GetNodeIndex(),
-                  offset: mark.GetContentIndex(),
-                  paragraphId: this.GetNodeId(mark.GetNode() as SwTextNode),
-                },
-              }),
-          point: {
-            ...(label ? { inFrontOfLabel: true } : {}),
-            nodeIndex: point.GetNodeIndex(),
-            offset: point.GetContentIndex(),
-            paragraphId: this.GetNodeId(point.GetNode() as SwTextNode),
-          },
-        });
-      };
+      /** Projects one registered Writer selection. @param range - Model PaM. @param label - Whether the caret precedes a label. @returns Browser coordinates. */
+      (range: SwPaM, label = false): WriterCursorSelection =>
+        projectWriterSelection(range, label, merges, this.GetNodeId.bind(this));
     const additionalSelections: WriterCursorSelection[] = [];
     if (!(cursor instanceof SwTableCursor))
       for (let range = cursor.GetNext(); range !== cursor; range = range.GetNext())
@@ -595,7 +591,7 @@ export class WriterViewProjection {
       lineNumberInfo: Object.freeze(document.GetLineNumberInfo().QueryValue()),
       modelRevision: document.GetDocumentStateManager().GetModelRevision(),
       paragraphs: Object.freeze(paragraphs),
-      textNodes: Object.freeze(textNodes),
+      textNodes: Object.freeze([...projected.values()]),
       paragraphStyleOptions: this.GetStyleOptions(document),
       paragraphStyleNames: [
         ...document.GetTextFormatColls().map(
@@ -646,7 +642,7 @@ export class WriterViewProjection {
         paraSpaceMax: document.GetDocumentSettingManager().get("PARA_SPACE_MAX"),
         paraSpaceMaxAtPages: document.GetDocumentSettingManager().get("PARA_SPACE_MAX_AT_PAGES"),
         ...(viewOptions?.IsShowHiddenPara() ? { showHiddenPara: true } : {}),
-        ...(viewOptions?.IsFieldName() ? { fieldName: true } : {}),
+        ...(showFieldNames ? { fieldName: true } : {}),
       }),
     });
   }
@@ -844,10 +840,11 @@ function getHyphenationLanguage(node: SwTextNode, start: number): string {
   }
 }
 
-/** Projects native item stacks at text boundaries into immutable platform display values. @param node - Actual body or cell owner. @param autoHyphenation - Active paragraph hyphenation. @returns Frozen display portions. */
+/** Projects native item stacks at text boundaries into immutable platform display values. @param node - Actual body or cell owner. @param autoHyphenation - Active paragraph hyphenation. @param showFieldNames - Whether the view displays field codes. @returns Frozen display portions. */
 function projectTextPortions(
   node: SwTextNode,
   autoHyphenation: boolean,
+  showFieldNames: boolean,
 ): readonly WriterTextPortion[] {
   const iterator = new SwAttrIter(node),
     portions: WriterTextPortion[] = [];
@@ -866,7 +863,9 @@ function projectTextPortions(
   for (let start = 0; start < node.Len();) {
     iterator.Seek(start);
     const inlineFly = projectInlineFly(node, start);
-    const end = inlineFly ? start + 1 : iterator.GetNextAttr(),
+    const hint = node.GetpSwpHints()?.GetTextAttrForCharAt(start, RES_TXTATR_FIELD);
+    const field = hint?.GetAttr().GetField();
+    const end = inlineFly || field ? start + 1 : iterator.GetNextAttr(),
       font = handler.ReadItem(RES_CHRATR_FONT) as SvxFontItem;
     const inet = node.GetTextAttrAt(start, RES_TXTATR_INETFMT, GetTextAttrMode.Default)?.GetAttr();
     const link = inet instanceof SwFormatINetFormat ? inet.GetHyperlink() : undefined;
@@ -899,6 +898,14 @@ function projectTextPortions(
         startOffset: start,
         text: node.GetText().slice(start, end),
         ...inlineFly,
+        ...(field && {
+          field: Object.freeze({
+            nodeIndex: node.GetIndex(),
+            offset: start,
+            named: showFieldNames,
+            expansion: showFieldNames ? field.GetFieldName(node) : field.Expand(),
+          }),
+        }),
         attributes: Object.freeze({
           bold: (handler.ReadItem(RES_CHRATR_WEIGHT) as SvxWeightItem).GetBoolValue(),
           italic: (handler.ReadItem(RES_CHRATR_POSTURE) as SvxPostureItem).GetBoolValue(),

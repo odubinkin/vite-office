@@ -6935,3 +6935,499 @@ anchor path still uses ordinary fly attribute history.
 
 - [Original direct update](../../vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#L2086)
 - [Original fly-only item application after automatic update](../../vendor/libreoffice-reference/sw/source/uibase/shells/frmsh.cxx#L559)
+
+### WRITER-815 — UNO style property reset leaves automatic update enabled
+
+`IsAutoUpdate` reads and writes a field directly on the format. The generic
+`setPropertiesToDefault` implementation sends its UNO slot to the format's
+item reset, so the flag retains its explicit value. The paragraph style
+property preserves this behavior. ODF style import assigns the attribute
+value independently of that generic reset.
+
+- [Original style property setter](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L1862)
+- [Original item reset](../../vendor/libreoffice-reference/sw/source/core/unocore/unostyle.cxx#L2752)
+
+### WRITER-816 — Search Format Alignment exposes items outside the Writer search set
+
+The Search Format dialog enables the extended Alignment page. The page can
+produce snap-to-grid, frame direction and automatic frame direction items.
+Writer's Search Format and Replace Format input ranges omit all three. The
+tab dialog also uses those ranges for its output item set, so the controls
+cannot establish criteria through this request. Writer retains the pinned
+search ranges.
+
+- [Original search format Alignment page setup](../../vendor/libreoffice-reference/cui/source/dialogs/srchxtra.cxx#L88)
+- [Original Alignment output](../../vendor/libreoffice-reference/cui/source/tabpages/paragrph.cxx#L1445)
+- [Original search format ranges](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L415)
+- [Original output item set ranges](../../vendor/libreoffice-reference/sfx2/source/dialog/tabdlg.cxx#L160)
+
+### WRITER-817 — Replace can edit the active comment with Comments unchecked
+
+The single Replace command sends non-template replacements to the active
+annotation window before validating a body selection. That path does not
+inspect the Notes flag. The flag controls the subsequent Find operation, so
+clearing Comments while a comment selection is active can still replace the
+selected annotation text once. Writer preserves that ordering.
+
+- [Original single Replace and following Find](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L307)
+- [Original active annotation replacement](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L666)
+
+### WRITER-818 — A reopened search dialog starts with forward replacement despite the saved direction
+
+Closing Find and Replace writes the Replace backwards checkbox to the search
+configuration. Each new dialog initializes its separate replacement direction
+to false and takes the checkbox value from that member. The search item's
+direction still controls Repeat Search. Writer preserves this boundary.
+
+- [Original direction member default](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L245)
+- [Original configuration write](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L517)
+- [Original checkbox initialization](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L786)
+
+### WRITER-819 — The Find Bar can retain more entries than a lowered history limit
+
+The Find Bar manager restores its full application history when the toolbar
+is recreated. If the saved list is already over the new limit, adding a new
+entry removes only the entry at the new limit index before prepending the
+term. Find and Replace truncates its two lists while loading. Writer
+preserves these distinct history-loading paths.
+
+- [Original Find Bar history loading](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L575)
+- [Original Find Bar history update](../../vendor/libreoffice-reference/svx/source/tbxctrls/tbunosearchcontrollers.cxx#L247)
+- [Original dialog history loading](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L151)
+
+### WRITER-820 — ASCII output can keep a paragraph break covered by a hidden deletion
+
+ASCII output skips paragraphs strictly inside a deletion and clips deleted
+characters from the endpoint paragraphs. The endpoint before the original
+end of the selection still emits its paragraph separator. As a result, the
+ASCII selection can contain a newline where the hidden-redline layout has
+merged the two endpoint paragraphs. Writer preserves the exporter behavior.
+
+- [Original suppression of interior paragraphs](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L187)
+- [Original paragraph separator emission](../../vendor/libreoffice-reference/sw/source/filter/ascii/ascatr.cxx#L373)
+
+### WRITER-821 — A match ending at a hidden deletion can select through that deletion
+
+The visible index at the join maps to the beginning of the next extent.
+This mapping applies to both match boundaries. A match whose text ends
+immediately before the hidden deletion can therefore have a model end at
+the far side of the deletion. Writer preserves the native range mapping
+for hidden-redline searches. The replacement path consequently removes a
+tracked deletion fully covered by this mapped range, including one at the
+visible match end. Undo restores the text and tracked deletion.
+
+- [Original boundary mapping to the next extent](../../vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx#L1290)
+- [Original mapping of both match boundaries](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L860)
+- [Original removal of covered tracked deletions](../../vendor/libreoffice-reference/sw/source/core/crsr/findtxt.cxx#L1098)
+
+### WRITER-822 — Paragraph style redo omits the layout that selected the original targets
+
+Style replacement passes the current layout to `SwDoc::SetTextFormatColl`. The
+layout lets it skip hidden nodes and resolve a merged paragraph's properties
+owner. `SwUndoFormatColl::RedoImpl` reapplies the saved range without passing
+a layout. The two paths can therefore target different model nodes while
+tracked deletions are hidden. Writer preserves both call paths. The dialog
+regression verifies the original replacement and the broader redo range.
+
+- [Original style replacement](../../vendor/libreoffice-reference/sw/source/core/crsr/findcoll.cxx#L58)
+- [Original layout-dependent target selection](../../vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx#L996)
+- [Original redo without a layout](../../vendor/libreoffice-reference/sw/source/core/undo/unfmco.cxx#L55)
+
+### WRITER-823 — The first merged paragraph can retain a paragraph anchor with no visible text
+
+For paragraph anchors, `IsShown` compares the addresses of two iterators to
+determine whether the range contains visible text. `AppendObjs` passes distinct
+iterator objects for the first paragraph even when their values are equal. It
+passes the same iterator object for skipped endpoint paragraphs. The first
+paragraph can therefore retain an at-paragraph anchor when its extent range is
+empty and the ordinary deletion predicate would select the anchor. Writer
+preserves the first-paragraph decision for the represented text layout.
+
+- [Original iterator address check](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1113)
+- [Original first paragraph and skipped endpoint traversal](../../vendor/libreoffice-reference/sw/source/core/layout/frmtool.cxx#L1300)
+
+### WRITER-824 — A row deletion can depend on an unrelated later redline
+
+`SwTableLine::UpdateTextChangesOnly` stops visiting cells as soon as its scan
+reaches the end of the sorted redline table. If the final redline deletes all
+text in an early cell of a structurally marked row, subsequent cells may
+contain plain text that is never examined. Adding an unrelated later redline
+allows the same scan to inspect the remaining cells and can change whether
+the row is considered deleted. Writer preserves this scan boundary.
+
+- [Original row redline scan and structural deletion test](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1773)
+
+### WRITER-825 — Reopening an ODF redline comment can append a trailing line break
+
+`XMLRedlineExport::WriteComment` exports each token from a newline-delimited
+note as one `text:p`. The token enumerator also emits an empty token after a
+trailing separator. On import, `XMLStringBufferImportContext::endFastElement`
+appends a newline after every comment paragraph, including the last. Saving
+and reopening the same note can therefore add another trailing newline.
+Writer preserves these paragraph rules. The imported tdf126226 fixture expects
+the trailing newline even though the saved comment contains one paragraph.
+
+- [Original comment export](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L701)
+- [Original token enumerator](../../vendor/libreoffice-reference/xmloff/source/core/xmluconv.cxx#L526)
+- [Original comment paragraph import](../../vendor/libreoffice-reference/xmloff/source/text/XMLStringBufferImportContext.cxx#L51)
+
+### WRITER-826 — Automatic footnote height reserves the disabled maximum in the dialog
+
+`SwFootNotePage::HeightPage` disables the maximum-height spin field while
+retaining its value. `HeightModify` still subtracts that value when computing
+the maximum available space above and below the separator. The saved maximum
+height is zero in automatic mode. The dialog can therefore limit these two
+spaces even though the retained value has no effect on the saved maximum.
+Writer preserves the source bounds and tests the disabled-field case.
+
+- [Original height radio, bounds and default](../../vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#L48)
+- [Original automatic-height item exchange](../../vendor/libreoffice-reference/sw/source/ui/misc/pgfnote.cxx#L242)
+
+### WRITER-827 — An ODF footnote separator length crosses a signed-byte boundary
+
+The ODF importer reads the relative line length as a number, then places it
+in a signed 8-bit page property. The assignment rejects negative property
+values. An authored `128%` is therefore rejected and leaves the existing
+length in place, while the largest positive signed byte passes. Writer
+preserves the original narrowing and property admission.
+
+- [Original ODF percent import](../../vendor/libreoffice-reference/xmloff/source/style/XMLFootnoteSeparatorImport.cxx#L116)
+- [Original signed property assignment](../../vendor/libreoffice-reference/sw/source/uibase/utlui/uiitems.cxx#L149)
+
+### WRITER-828 — Independently created page-status lists compare unequal with identical text
+
+`SfxStringListItem::operator==` compares the identity of the backing vector.
+The status-line state code creates a new two-element list for each query.
+Identical page text and tooltip can therefore produce unequal items, while
+a clone compares equal because it shares the original vector. Writer keeps
+the source equality contract.
+
+- [Original list equality and clone](../../vendor/libreoffice-reference/svl/source/items/slstitm.cxx#L68)
+- [Original page-status item construction](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1907)
+
+### WRITER-829 — A view-area search can skip wrapping despite starting later in the document
+
+`SwView::SearchAndWrap` constructs `SwSearchOptions` with the original shell
+cursor before using `SearchItem.SearchStartPointX` and
+`SearchItem.SearchStartPointY` to position the cursor. A forward search with
+the model caret at the document start therefore keeps `bDontWrap` set even
+when the view coordinates move the actual search start to a later page.
+A match on a preceding page can be missed. The browser port preserves this
+order and checks it with the pinned `search.odt` fixture.
+
+- [Original wrap decision and view start point](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L474)
+- [Original direction flags](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L742)
+
+### WRITER-830 — Opening Find and Replace in protected text can discard saved replacement formatting
+
+`FID_SEARCH_REPLACESET` is disabled for the protected text cursor. The dialog
+opens with its own empty replacement list when that request returns no item.
+On Close, `FID_SEARCH_OFF` discards the view's previously saved list and
+copies the current dialog list only when it contains criteria. Opening and
+closing the dialog in protected text can therefore remove earlier replacement
+formatting. Writer preserves the slot admission and dialog ownership order.
+
+- [Original protected-cursor slot flag](../../vendor/libreoffice-reference/sw/sdi/_viewsh.sdi#L721)
+- [Original replacement list initialization](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L250)
+- [Original dialog set retrieval](../../vendor/libreoffice-reference/svx/source/dialog/srchdlg.cxx#L400)
+- [Original close-time attribute transfer](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewsrch.cxx#L172)
+
+### WRITER-831 — A page-range count can inherit numbering from another page-count field
+
+A Page or PageRange statistic using `SVX_NUM_PAGEDESC` expands with numbering
+held by the document's shared statistic field type. Only formatting a Page
+count updates that format from its page descriptor. Formatting a PageRange
+count updates its virtual count and leaves the shared numbering alone. As a
+result, a range field on a Roman-numbered page can use Arabic digits if the
+shared type still has its default, or inherit the format of an unrelated Page
+count. Writer preserves these separate updates and the shared fallback.
+
+- [Original statistic type default and expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L742)
+- [Original count and number-format updates](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L851)
+
+### WRITER-832 — First Author is blank when only the creation date is missing
+
+The First Author menu command uses the DocInfo creation-author subtype.
+Expansion reads the original author but displays the value only after
+validating the creation timestamp. A document can therefore have a stored
+initial creator and an empty First Author field. Writer preserves this check.
+
+- [Original First Author slot mapping](../../vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx#L827)
+- [Original stamp validation before author expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1003)
+
+### WRITER-833 — Input list entries containing ÿ are split into multiple choices
+
+The Functions page serializes the entries with U+00FF as a delimiter and
+passes the string to SwFieldMgr. Insertion and editing split at every
+occurrence of the delimiter. A single entry containing ÿ therefore becomes
+multiple entries. Writer preserves the original transfer and parsing.
+
+- [Original list serialization](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldfunc.cxx#L556)
+- [Original insertion tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1515)
+- [Original editing tokenization](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1719)
+
+### WRITER-834 — Distinct sequence targets can share one cross-reference list entry
+
+The cross-reference page identifies a sequence list row by the expanded
+paragraph text. If that text compares equal to an earlier entry, the native
+sequence list keeps only the first sequence number. Two different caption
+fields with equivalent displayed captions can therefore appear as one
+target. Writer retains the first matching entry.
+
+- [Original caption list construction](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L619)
+- [Original caption collation and duplicate suppression](../../vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx#L731)
+- [Sequence target selection by caption text](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1179)
+
+### WRITER-835 — Accepting an unchanged sequence reference can add an undo action
+
+The cross-reference page marks an edit as modified when the selected sequence
+has the same sequence number as the attached field. This triggers the field
+manager update even if the reference target and format are unchanged.
+The document field manager records the update in undo. Writer retains this
+behavior when the original sequence is present and selected.
+
+- [Original sequence edit modification condition](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#L1193)
+- [Original document field update and undo](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentFieldsManager.cxx#L513)
+
+### WRITER-836 — Editing page continuation text writes to the field being replaced
+
+The field manager copies the attached field before applying edits. For next
+and previous page fields using the Text format, the new user string is
+written to the current field instead of the copy. Accepting the edit thus
+retains the old text on the replacement, and undo restores the edited text
+from the recorded original. Writer preserves that mutation order.
+
+- [Original field copy](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldpage.cxx#L178)
+- [Original continuation edit branches](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1665)
+- [Original undo snapshot and field replacement](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentFieldsManager.cxx#L513)
+
+### WRITER-837 — Page-number updates interpret the None format ID as Page Style
+
+The page field manager remaps a submitted format when its numeric ID plus
+two equals `SVX_NUM_PAGEDESC`. The matching ID is also the published
+`NUMBER_NONE` type. Consequently, an update that submits that ID produces
+a field that follows the page style. Writer retains the mapping for updates
+that carry this stored format ID.
+
+- [Original page format remapping](../../vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#L1665)
+- [Numbering type identities](../../vendor/libreoffice-reference/offapi/com/sun/star/style/NumberingType.idl)
+
+### WRITER-838 — Editing a fixed custom field keeps its original property name
+
+The DocInformation page considers a custom property name change only when the
+whole subtype equals `Custom`. The fixed-content flag makes that comparison
+false. The field page's update also sets the name only for that exact subtype.
+Selecting a different property with Fixed content checked therefore keeps
+the original name. Writer preserves this behavior.
+
+- [Original change detection](../../vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#L475)
+- [Original update of the custom property name](../../vendor/libreoffice-reference/sw/source/ui/fldui/fldpage.cxx#L252)
+
+### WRITER-839 — A custom UNO Time field offers formats its expansion cannot apply
+
+The DocInformation page offers time formats for a property of UNO type
+`util::Time`. The field expansion handles Date, DateTime and Duration
+explicitly, then sends other values to the simple string converter. A Time
+struct cannot be converted by that branch, so the field retains its cached
+presentation. Writer preserves the format choices and the expansion behavior.
+
+- [Original Time format selection](../../vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#L294)
+- [Original custom field expansion](../../vendor/libreoffice-reference/sw/source/core/fields/docufld.cxx#L1138)
+- [Original simple string conversion](../../vendor/libreoffice-reference/stoc/source/typeconv/convert.cxx#L785)
+
+### WRITER-840 — Accepting the number format dialog unchanged leaves the field format unselected
+
+The field format control clears its selection before opening Format Number.
+The Numbers page omits the output format item when its final key matches
+the initial standard key. The page still emits the automatic-language
+item, so the dialog returns OK. The field format control restores a
+selection only if the format item is present. Writer preserves the empty
+selection in this case and restores the standard format on Cancel.
+
+- [Original field format dialog exchange](../../vendor/libreoffice-reference/sw/source/uibase/utlui/numfmtlb.cxx#L394)
+- [Original Numbers page change test](../../vendor/libreoffice-reference/cui/source/tabpages/numfmt.cxx#L667)
+
+### WRITER-841 — Redoing a format-only table cell edit clears the original formula
+
+The first application of a number-format-only item set keeps the cell formula
+and cached numeric value. The redo action resets each of the formula, format
+and value items that was absent from the submitted set. For a format-only
+edit, the formula is therefore lost on redo, and the format notification can
+parse the displayed number to restore the value. Writer preserves this
+sequence.
+
+- [Original application of the box item set](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4499)
+- [Original table number format redo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2268)
+
+### WRITER-842 — Redo can apply a detected number format with recognition disabled
+
+Leaving an edited table cell with Number recognition disabled preserves the
+typed text. The cell check nevertheless creates an automatic-format undo
+action and records the detected numeric key before choosing the text key.
+Redo uses that recorded key and can convert text such as `009` to `9`.
+Writer preserves this sequence.
+
+- [Original cell check and history capture](../../vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#L4384)
+- [Original automatic number format redo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2319)
+
+### WRITER-843 — Numeric alignment skips the default paragraph-start alignment
+
+Writer's default paragraph adjustment is ParaStart. Automatic numeric
+alignment changes only Left and Block to Right, leaving paragraphs with the
+default adjustment aligned at their start. The cell's vertical alignment can
+still change to Bottom. Writer preserves these checks.
+
+- [Original Writer paragraph default](../../vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#L364)
+- [Original numeric paragraph alignment check](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L2380)
+
+### WRITER-844 — Undo can leave a formula result in a cell that was empty
+
+The table number-format undo restores the original cell attributes. Its text
+rollback only inserts saved text if the saved string is nonempty. Undoing a
+direct formula edit of an empty cell can therefore remove the formula while
+leaving its visible result. Writer preserves this behavior.
+
+- [Original table number-format undo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2198)
+
+### WRITER-845 — Tangent inserts a token the calculator does not recognize
+
+The formula toolbar's Tangent entry has the ID `tag`, which the menu handler
+inserts verbatim. The native calculator recognizes `tan`. Writer preserves
+the menu token and the calculation result for that token.
+
+- [Original Tangent menu item](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/inputwinmenu.ui#L339)
+- [Original formula menu handler](../../vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx#L318)
+- [Original calculator token](../../vendor/libreoffice-reference/sw/inc/calc.hxx#L88)
+
+### WRITER-846 — A split can yield fewer cells when selected spans end on the same row
+
+A horizontal split by count groups selected cells by the row at which their
+spans end. The allocation uses the longest span in the group to determine how
+many rows to insert, then drops all entries with that end row. For a two-row
+cell and an adjacent single-row cell ending together, requesting three parts
+adds one row. The shorter cell has only two rows available when the split
+applies. Writer preserves the source allocation.
+
+- [Original row allocation](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1279)
+- [Original split count clamp](../../vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx#L1134)
+
+### WRITER-847 — Format controls stay visible when converting a table to text
+
+The shared conversion dialog hides the table-insertion options and the equal
+column width control in the Table to Text direction. The separate Format and
+Formatting groups remain visible and can change the selected autoformat. The
+Table to Text command consumes only the delimiter, so these choices have no
+effect on the resulting paragraphs. Writer preserves this behavior for the
+represented format controls.
+
+- [Reverse conversion dialog visibility](../../vendor/libreoffice-reference/sw/source/ui/table/convert.cxx#L147)
+- [Separate Format and Formatting groups](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/converttexttable.ui#L430)
+- [Reverse conversion dispatch](../../vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#L1265)
+
+### WRITER-848 — Accepting an empty tracked cell can remove the entire column
+
+The tracked-column finalization hook calls the document's physical column
+deletion as soon as the cell associated with an accepted deletion becomes
+empty and its `HasTextChangesOnly` flag is false. It returns before checking
+any other row in the column. The view groups matching changes when it
+recognizes a structural column change from the cursor, but an explicit
+change ID takes the direct redline path. The core hook has a TODO for the
+missing check of the other cells.
+
+- [Original structural deletion finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L468)
+- [Original cursor-based grouping and direct acceptance](../../vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#L1017)
+
+### WRITER-849 — Undo can restore deleted text without restoring its row tracking flag
+
+When accepting a tracked deletion leaves plain text in the row, Writer
+rechecks whether the remaining changes describe a structural row change.
+The fallback clears `HasTextChangesOnly=false` when classification finds
+none. That fallback writes the row format directly and deliberately omits
+an undo action. Undo can therefore recover the text and its redline while
+the row remains marked as having only text changes. Writer preserves the
+source fallback.
+
+- [Original structural review finalization](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L510)
+- [Original unrecorded fallback](../../vendor/libreoffice-reference/sw/source/core/table/swtable.cxx#L1903)
+
+### WRITER-850 — Rejecting an empty cell deletion can retain an invisible joiner
+
+Writer inserts U+200D so an empty tracked column cell has a deletion
+range. Rejecting that deletion clears the structural tracking flag and
+removes the redline while retaining its text. The resulting cell looks
+empty but the joiner remains in the text model. Writer preserves this
+sequence.
+
+- [Original empty-cell marker insertion](../../vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx#L334)
+- [Original rejection of a deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L847)
+
+### WRITER-851 — Tracked overwrite can record skipped characters as inserted
+
+The native overwrite branch constructs an insertion redline over the
+entire resulting span. Its source FIXME notes that the span can include
+characters skipped during overwrite and that the action has no
+corresponding deletion redline. This is a source observation about the
+separate overwrite path. Ordinary recorded insertion and selection
+replacement use their original insertion and deletion paths.
+
+- [Original overwrite redline construction](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2890)
+
+### WRITER-852 — Rejecting a format change can discard earlier direct formatting
+
+The native rejection branch for a character formatting redline first
+resets direct attributes over the recorded range. It applies stored
+previous formatting when that payload exists. The source FIXME notes
+that when earlier direct formatting was unavailable from ODF, rejecting
+the change can lose those original attributes. The browser review
+uses the same reset and previous-format application sequence.
+
+- [Original format redline rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L948)
+### WRITER-853 — Reject All in Manage Changes can leave an older stacked change
+
+The dialog collects the currently displayed top-level changes before a
+review action and does not add a layer newly exposed by rejection to
+that batch. The upstream regression test contains a FIXME for the second
+Reject All click needed to clear the resulting insertion. The browser
+dialog preserves the displayed-list snapshot. The document-wide
+Reject All command instead traverses the live table until it is empty.
+
+- [Original dialog review loop](../../vendor/libreoffice-reference/sw/source/uibase/misc/redlndlg.cxx#L1095)
+- [Upstream two-click regression scenario](../../vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#L509)
+
+### WRITER-854 — Since Saving in Manage Changes uses the retained filter date
+
+Writer delegates date filtering to the shared redline table. Selecting
+Since Saving disables both date inputs, but the lower bound remains the
+first input's retained timestamp. That input starts at the time the
+filter page is constructed. Unlike Calc's tracked-action filter, this
+Writer path does not look up a save marker. The browser dialog preserves
+the retained-input comparison.
+
+- [Original date cutoff and filter defaults](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L184)
+- [Original date condition handler](../../vendor/libreoffice-reference/svx/source/dialog/ctredlin.cxx#L785)
+- [Original Calc saved-action check](../../vendor/libreoffice-reference/sc/source/ui/view/viewutil.cxx#L192)
+
+### WRITER-855 — Redline author fallback can loop on a missing table index
+
+An author lookup retries while the requested index is beyond the current
+author table. It inserts the same fallback name, `nn`, at every retry.
+Insertion looks up an existing equal name first, so the table can stop
+growing while the condition remains true. This can occur when a
+redline references a missing author more than one slot beyond the end.
+Writer preserves the source lookup. The review tests register their
+authored changes through the author table.
+
+- [Original fallback lookup](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L425)
+- [Original author interning](../../vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx#L471)
+
+### WRITER-856 — Showing a saved deletion can abort when its destination is full
+
+The native text cut checks the destination node's remaining signed
+length before inserting a saved fragment. If it cannot fit, it calls
+`abort()`. The nearby FIXME identifies `SwRangeRedline::Show` as the
+path expected to encounter that failure. The browser move uses JavaScript
+text storage, and the native oversized-node failure remains outside
+the represented length range.
+
+- [Original text cut and capacity check](../../vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#L2611)
+- [Original saved redline move](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L2155)

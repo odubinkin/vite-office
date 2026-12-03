@@ -7,7 +7,7 @@
     "localPath": "apps/office/src/sc/browser/presentation/attrdlg/NumberFormatTabPage.tsx",
     "rationale": "React and DOM present the original cell formatting commands and notebook while the Calc view and formatter retain the selection and item-set owners.",
     "responsibilities": [
-      "Binds native category, locale, options and format picture controls to the format shell."
+      "Passes the original Calc selection, format and language items to the common CUI Numbers controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

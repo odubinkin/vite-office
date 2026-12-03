@@ -1,4 +1,8 @@
 /** @fileoverview Writer view search dispatch over the native model cursor and replacement history. */
+import { IsTableTextHiddenByRedlines } from "../../core/table/swtable-redline";
+import { FindHiddenBodyFallback, IsHiddenByParaField } from "../../core/text/txtfrm";
+import { GetRedlineMerge } from "../../core/text/redlnitr";
+import { GetLayoutFlyAnchor } from "../../core/layout/frmtool";
 import { SID_ATTR_PARA_KEEP, SID_ATTR_PARA_MODEL } from "../../../../editeng/inc/editids";
 import {
   SvtSearchOptions,
@@ -58,9 +62,8 @@ import {
   RES_UL_SPACE,
 } from "../../../inc/hintids";
 import { SfxItemSet, type WhichRangesContainer } from "../../../../svl/source/items/itemset";
-import type { SearchAttrItemList } from "../../../../svx/source/dialog/srchdlg";
 import { FindAttrs, ReplaceAttrs } from "../../core/crsr/findattr";
-import { ResolveSearchReplacement } from "../../core/crsr/findtxt";
+import { ReplaceImpl, ResolveSearchReplacement } from "../../core/crsr/findtxt";
 import { FindFormat } from "../../core/crsr/findcoll";
 import {
   getWriterMaterializedParagraphStyleDefinition,
@@ -76,14 +79,24 @@ import { setTextFormatCollAtShell } from "../../core/edit/edfcol";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../../core/layout/atrfrm";
-import { isContentProtected, isInProtectedTable } from "../../core/crsr/trvltbl";
+import { IsProtectedContent, IsProtectedRange } from "../../core/crsr/trvltbl";
 import { findParagraphStyle } from "../app/docstyle";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
+import { SvxSetItem } from "../../../../svx/source/items/pageitem";
+import { SID_SEARCH_SEARCHSET, SID_SEARCH_REPLACESET } from "../../../../svx/inc/svxids";
 import { SwASCWriter } from "../../filter/ascii/wrtasc";
 
+import type { WriterSearchItem, WriterSearchSlotItem } from "./search-dispatch";
+export type {
+  WriterExecuteSearchArguments,
+  WriterSearchItem,
+  WriterSearchSlotItem,
+  WriterSimilarityOptions,
+} from "./search-dispatch";
+
 /** FID_SEARCH_SEARCHSET and FID_SEARCH_REPLACESET ranges with the pinned CJK and CTL options enabled. */
-export const WRITER_SEARCH_DIALOG_WHICH_RANGES: WhichRangesContainer = [
+const WRITER_SEARCH_DIALOG_WHICH_RANGES: WhichRangesContainer = [
   [RES_CHRATR_CASEMAP, RES_CHRATR_CASEMAP],
   [RES_CHRATR_COLOR, RES_CHRATR_POSTURE],
   [RES_CHRATR_SHADOWED, RES_CHRATR_WORDLINEMODE],
@@ -111,51 +124,6 @@ const WRITER_SEARCH_ATTR_WHICH_RANGES: WhichRangesContainer = [
   [RES_FRMATR_BEGIN, RES_FRMATR_END - 1],
   [SID_ATTR_PARA_MODEL, SID_ATTR_PARA_KEEP],
 ];
-
-/** Native options accepted by the Similarity Search dialog. */
-export interface WriterSimilarityOptions {
-  readonly changedChars: number;
-  readonly insertedChars: number;
-  readonly deletedChars: number;
-  readonly relaxed: boolean;
-}
-
-/** The browser-supported values carried by the native search item. */
-export interface WriterSearchItem {
-  readonly search: string;
-  readonly replacement: string;
-  readonly matchCase: boolean;
-  readonly matchDiacritics: boolean;
-  readonly matchKashida: boolean;
-  readonly matchCharacterWidth: boolean;
-  readonly useAsianOptions: boolean;
-  readonly japaneseFlags: number;
-  readonly wholeWords: boolean;
-  readonly regularExpression: boolean;
-  readonly similaritySearch: boolean;
-  readonly styleSearch: boolean;
-  readonly searchStyle: string;
-  readonly replaceStyle: string;
-  readonly similarity: WriterSimilarityOptions;
-  readonly selection: boolean;
-  readonly searchOptions?: SearchOptions2;
-  readonly searchInNotes?: boolean;
-  readonly searchAttributes?: SearchAttrItemList | undefined;
-  readonly replaceAttributes?: SearchAttrItemList | undefined;
-}
-
-/** The represented SvxSearchItem value exchanged by Writer search slots. */
-export interface WriterSearchSlotItem extends WriterSearchItem {
-  readonly command: SvxSearchCmd;
-  readonly backward: boolean;
-}
-
-/** Arguments of FID_SEARCH_NOW. */
-export interface WriterExecuteSearchArguments {
-  readonly SearchItem: WriterSearchSlotItem;
-  readonly Quiet?: boolean;
-  readonly UseAttrItemList?: boolean;
-}
 
 /** Search label state returned by SwView search commands. */
 export interface WriterSearchResult {
@@ -189,11 +157,13 @@ function getSearchFlyAnchor(section: SwStartNode): SwNode | undefined {
   switch (anchor.GetAnchorId()) {
     case RndStdIds.FLY_AT_PARA:
     case RndStdIds.FLY_AT_CHAR:
-      return target?.GetTextNode() ?? undefined;
+      return GetLayoutFlyAnchor(anchor)?.node;
     case RndStdIds.FLY_AS_CHAR: {
       const text = target?.GetTextNode();
       const marker = text?.GetpSwpHints()?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());
-      return marker?.GetAttr().GetFrameFormat() === fly ? (text ?? undefined) : undefined;
+      return marker?.GetAttr().GetFrameFormat() === fly
+        ? GetLayoutFlyAnchor(anchor)?.node
+        : undefined;
     }
     case RndStdIds.FLY_AT_FLY:
       return target?.FindFlyStartNode() === target ? (target ?? undefined) : undefined;
@@ -202,11 +172,13 @@ function getSearchFlyAnchor(section: SwStartNode): SwNode | undefined {
   }
 }
 
-/** Admits body paragraphs, connected text frames, and active page stories. @param document - Current native model. @param pageStories - Visible page-story sections. @returns Admission for the represented profile. */
+/** Admits body paragraphs, connected text frames, and active page stories. @param document - Current native model. @param pageStories - Visible page-story sections. @param hideParagraphs - Whether fields can hide text frames in this view. @returns Admission for the represented profile. */
 function createSearchNodeFilter(
   document: SwDoc,
   pageStories: ReadonlySet<SwStartNode>,
+  hideParagraphs: boolean,
 ): SwSearchNodeFilter {
+  const fallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
   const bodyStart = document.nodes.GetEndOfContent().StartOfSectionNode();
   const visibility = new Map<SwStartNode, boolean>();
   return /** Follows native anchor ownership to a visible document story. @param node - Candidate paragraph. @returns Whether the layout represents it. */ (
@@ -215,6 +187,14 @@ function createSearchNodeFilter(
     const visited = new Set<SwStartNode>();
     let visible = false;
     for (let owner: SwNode | undefined = node; owner;) {
+      if (owner.IsInHiddenSection() || IsTableTextHiddenByRedlines(owner)) break;
+      if (hideParagraphs) {
+        const text = owner.GetTextNode();
+        if (text) {
+          const merged = GetRedlineMerge(text);
+          if ((merged?.first ?? text) !== fallback && IsHiddenByParaField(text, merged)) break;
+        }
+      }
       if (owner.GetIndex() > bodyStart.GetIndex()) {
         visible = true;
         break;
@@ -239,19 +219,6 @@ function createSearchNodeFilter(
     for (const section of visited) visibility.set(section, visible);
     return visible;
   };
-}
-
-/** Applies the represented SwFrame::IsProtected owners to an editable search result. @param node - Result endpoint. @returns Whether the content admits replacement. */
-function canReplaceAtNode(node: SwNode): boolean {
-  const seen = new Set<SwNode>();
-  for (let owner: SwNode | undefined = node; owner !== undefined;) {
-    if (seen.has(owner)) return false;
-    seen.add(owner);
-    const fly = owner.GetFlyFormat();
-    if (isInProtectedTable(owner) || isContentProtected(fly)) return false;
-    owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
-  }
-  return true;
 }
 
 /** Drops temporary cursor owners left by a non-selection search. @param cursor - Working search ring. @returns Nothing. */
@@ -292,6 +259,7 @@ export class SwViewSearch {
   private pageStories: ReadonlySet<SwStartNode> = new Set();
   private feedback: WriterSearchFeedback | undefined;
   private readonly feedbackListeners = new Set<() => void>();
+  private readonly navigatorListeners = new Set<(findAll: boolean) => void>();
   private lastCommand: SvxSearchCmd | undefined;
   private searchInOther = false;
   private searchDialogJustOpened = false;
@@ -349,6 +317,14 @@ export class SwViewSearch {
         this.feedbackListeners.delete(listener);
       };
     };
+
+  /** Observes the native tracking and selected-outlines hints after Find. @param listener - Navigator callback. @returns Unsubscribe callback. */
+  public SubscribeNavigator(listener: (findAll: boolean) => void): () => void {
+    this.navigatorListeners.add(listener);
+    return /** Releases the Navigator callback. @returns Nothing. */ () => {
+      this.navigatorListeners.delete(listener);
+    };
+  }
 
   /** Clears the shared search label when the query changes. @returns Nothing. */
   public ClearFeedback(): void {
@@ -422,6 +398,22 @@ export class SwViewSearch {
     return !this.shell.GetViewOptions().IsReadonly();
   }
 
+  /** Returns and consumes one saved native attribute list. @param replace - Whether this is the replacement list. @returns Owned SvxSetItem with the dialog ranges. */
+  public TakeSearchAttributeSet(replace: boolean): SvxSetItem {
+    const key = replace ? "replaceAttributes" : "searchAttributes";
+    const set = new SfxItemSet(
+      this.shell.GetDoc().GetAttrPool(),
+      WRITER_SEARCH_DIALOG_WHICH_RANGES,
+    );
+    try {
+      this.item[key]?.Get(set);
+      this.item = { ...this.item, [key]: undefined };
+      return new SvxSetItem(replace ? SID_SEARCH_REPLACESET : SID_SEARCH_SEARCHSET, set);
+    } finally {
+      set.Dispose();
+    }
+  }
+
   /** Marks the next SID_SEARCH_ITEM state query as initialization of the new dialog. @returns Nothing. */
   public SearchOn(): void {
     this.searchDialogJustOpened = true;
@@ -477,10 +469,12 @@ export class SwViewSearch {
 
   /** Reads the represented UNO view-cursor text using the native selection writer. @param cursor - Native editing ring. @returns Text to seed the Find Bar. */
   private GetFindBarSelection(cursor: SwCursor): string {
-    if (!cursor.HasMark() || this.shell.IsTableMode()) return "";
+    if (!cursor.HasMark() || this.shell.IsTableMode() || this.shell.GetSelectedFlyFrame())
+      return "";
     const writer = new SwASCWriter();
     writer.m_bASCII_NoLastLineEnd = true;
     writer.m_bExportParagraphNumbering = false;
+    writer.m_bHideDeleteRedlines = this.shell.GetLayout().IsHideRedlines();
     let text = "";
     for (const range of cursor.GetRingContainer()) {
       if (range.HasMark() && range.Start().compare(range.End()) !== 0) text += writer.Write(range);
@@ -514,6 +508,9 @@ export class SwViewSearch {
     if (request === undefined) return false;
     if (backwards === undefined)
       return this.DispatchSearch(request.item, request.command, request.backward).matches > 0;
+    const cursor = this.shell.getShellCursor();
+    const order = cursor.GetPoint().compare(cursor.GetMark());
+    if (order !== 0 && order < 0 !== backwards) cursor.Exchange();
     try {
       return this.DispatchSearch(request.item, request.command, backwards).matches > 0;
     } finally {
@@ -583,6 +580,8 @@ export class SwViewSearch {
       });
       throw error;
     }
+    if (command === SvxSearchCmd.FIND || command === SvxSearchCmd.FIND_ALL)
+      for (const listener of this.navigatorListeners) listener(command === SvxSearchCmd.FIND_ALL);
     if (
       quiet &&
       (result.matches === 0 ||
@@ -616,16 +615,27 @@ export class SwViewSearch {
           [false],
           FindRanges.InSel,
           false,
-          undefined,
+          this.shell.GetLayout(),
           acceptsNode,
           this.createRegex,
         ) > 0
       ) {
         const document = this.shell.GetDoc();
-        if (canReplaceAtNode(match.GetPoint().GetNode()))
-          document
-            .GetDocumentContentOperationsManager()
-            .ReplaceRange(match, replacement, options.AlgorithmType2 === REGEXP);
+        if (!IsProtectedRange(match)) {
+          const undo = document.GetUndoManager(),
+            record = undo.DoesUndo();
+          if (record) undo.StartUndo("Replace");
+          try {
+            ReplaceImpl(
+              match,
+              replacement,
+              options.AlgorithmType2 === REGEXP,
+              this.shell.GetLayout(),
+            );
+          } finally {
+            if (record) undo.EndUndo();
+          }
+        }
         this.shell.SetPaM(match.GetPoint(), match.GetMark());
       }
     } finally {
@@ -634,13 +644,14 @@ export class SwViewSearch {
     }
   }
 
-  /** Runs the current-area and wrap passes of the native view search. @param cursor - Working cursor. @param first - Directional beginning of the document. @param inSelection - Whether the live selection ring bounds both passes. @param find - Model search strategy. @returns Match count and wrap state. */
+  /** Runs the current-area and wrap passes of the native view search. @param cursor - Working cursor. @param first - Directional beginning of the document. @param item - Native selection scope and optional layout origin. @param find - Model search strategy. @returns Match count and wrap state. */
   private SearchAndWrap(
     cursor: SwCursor,
     first: SwDocPositions,
-    inSelection: boolean,
+    item: WriterSearchItem,
     find: (from: SwDocPositions, ranges: FindRanges) => number,
   ): WriterSearchResult {
+    const { selection: inSelection, startPoint } = item;
     const saved = this.shell.getShellCursor();
     const origin = saved.GetPoint();
     const boundary = origin.clone();
@@ -654,6 +665,16 @@ export class SwViewSearch {
         cursor.MoveSection(forward);
       }
       cursor.Normalize(!forward);
+      if (
+        startPoint !== undefined &&
+        (this.lastCommand === SvxSearchCmd.FIND_ALL || !this.HasSelection())
+      ) {
+        const start = this.shell.GetView().GetEditWin().ResolveDocumentPoint(startPoint);
+        if (start !== undefined) {
+          cursor.GetPoint().Assign(start.GetNode(), start.GetContentIndex());
+          start.Dispose();
+        }
+      }
       if (!inSelection) cursor.DeleteMark();
 
       const startedInOther = this.searchInOther;
@@ -727,7 +748,9 @@ export class SwViewSearch {
     if (!attributeMode && (item.styleSearch ? !item.searchStyle : item.search.length === 0))
       return { matches: 0, wrapped: false };
     const searchNotes = item.searchInNotes === true && !attributeMode && !item.styleSearch;
-    if (!searchNotes) this.postItMgr?.ClearActiveField();
+    const replaceActiveNote =
+      command === SvxSearchCmd.REPLACE && !item.styleSearch && this.postItMgr?.GetActiveField();
+    if (!searchNotes && !replaceActiveNote) this.postItMgr?.ClearActiveField();
     const inSelection = item.selection;
     if (inSelection && !this.HasSelection()) return { matches: 0, wrapped: false };
     const options = this.CreateSearchOptions(item);
@@ -739,12 +762,18 @@ export class SwViewSearch {
     const cursor = this.shell.GetCursor();
     const first = backward ? SwDocPositions.End : SwDocPositions.Start;
     const last = backward ? SwDocPositions.Start : SwDocPositions.End;
-    const document = this.shell.GetDoc();
+    const document = this.shell.GetDoc(),
+      layout = this.shell.GetLayout();
     const style =
       item.styleSearch && !attributeMode
         ? (this.GetParaStyle(item.searchStyle) ?? document.GetDfltTextFormatColl())
         : undefined;
-    const acceptsNode = createSearchNodeFilter(document, this.pageStories);
+    const viewOptions = this.shell.GetViewOptions();
+    const acceptsNode = createSearchNodeFilter(
+      document,
+      this.pageStories,
+      !viewOptions.IsShowHiddenPara() && !viewOptions.IsFieldName(),
+    );
     const replaceAll = command === SvxSearchCmd.REPLACE_ALL;
     const searchSet = new SfxItemSet(document.GetAttrPool(), WRITER_SEARCH_ATTR_WHICH_RANGES);
     const replaceSet = new SfxItemSet(document.GetAttrPool(), WRITER_SEARCH_ATTR_WHICH_RANGES);
@@ -756,21 +785,19 @@ export class SwViewSearch {
         /** Releases the new cursor and editing notifications together. @returns Search feedback. */ () => {
           const result = document.RunModelTransaction(
             /** Publishes edits only after restoring the view cursor. @returns Search feedback. */ () => {
-              if (
-                command === SvxSearchCmd.REPLACE &&
-                searchNotes &&
-                this.postItMgr?.GetActiveField()
-              ) {
+              if (replaceActiveNote) {
                 const noteOptions = new SearchOptions2(options);
                 const template = toOUString(item.replacement);
                 try {
                   noteOptions.replaceString.assign(template);
-                  this.postItMgr.Replace(noteOptions, backward);
+                  this.postItMgr?.Replace(noteOptions, backward);
                 } finally {
                   template.dispose();
                   noteOptions.replaceString.clear();
                 }
-              } else if (command === SvxSearchCmd.REPLACE) {
+                if (!searchNotes) this.postItMgr?.ClearActiveField();
+              }
+              if (command === SvxSearchCmd.REPLACE) {
                 if (backward) this.shell.Push();
                 try {
                   const regex = options.AlgorithmType2 === REGEXP;
@@ -784,6 +811,7 @@ export class SwViewSearch {
                         source,
                         cursor,
                         new TextSearch(source, this.createRegex),
+                        layout,
                       );
                     } finally {
                       template.dispose();
@@ -805,15 +833,16 @@ export class SwViewSearch {
                           acceptsNode,
                           undefined,
                           this.createRegex,
+                          layout,
                         ) > 0 &&
-                        canReplaceAtNode(match.GetPoint().GetNode())
+                        !IsProtectedRange(match)
                       ) {
                         const undo = document.GetUndoManager();
                         const record = undo.DoesUndo();
                         if (record) undo.StartUndo("Replace");
                         try {
                           const text = replacement || (replaceSet.Count() === 0 ? "" : undefined);
-                          ReplaceAttrs(match, text, replaceSet, regex);
+                          ReplaceAttrs(match, text, replaceSet, regex, layout);
                         } finally {
                           if (record) undo.EndUndo();
                         }
@@ -831,11 +860,8 @@ export class SwViewSearch {
                       this.shell,
                       replacement ?? document.GetDfltTextFormatColl(),
                       false,
-                      /** Rejects a style replacement with a protected selection endpoint. @param range - Shell selection. @returns Whether it admits editing. */ (
-                        range,
-                      ) =>
-                        canReplaceAtNode(range.GetPoint().GetNode()) &&
-                        canReplaceAtNode(range.GetMark().GetNode()),
+                      /** Applies native range protection before style replacement. @param range - Shell selection. @returns Whether the range admits editing. */
+                      (range) => !IsProtectedRange(range),
                     );
                   }
                 } finally {
@@ -866,7 +892,7 @@ export class SwViewSearch {
                 const acceptsResult: SwSearchNodeFilter = replacesMatches
                   ? /** Skips protected results when the model strategy can edit them. @param node - Candidate. @returns Whether the candidate is editable and visible. */ (
                       node,
-                    ) => acceptsNode(node) && canReplaceAtNode(node)
+                    ) => acceptsNode(node) && !IsProtectedContent(node)
                   : acceptsNode;
                 const find =
                   /** Dispatches to the native model strategy in the given area. @param from - Start boundary. @param ranges - Search scope. @returns Match count. */ (
@@ -885,6 +911,7 @@ export class SwViewSearch {
                           acceptsResult,
                           replaceAll ? replaceSet : undefined,
                           this.createRegex,
+                          layout,
                         )
                       : style === undefined
                         ? search.Find_Text(
@@ -895,7 +922,7 @@ export class SwViewSearch {
                             [false],
                             ranges,
                             replaceAll,
-                            undefined,
+                            layout,
                             acceptsResult,
                             this.createRegex,
                             this.postItMgr,
@@ -909,6 +936,7 @@ export class SwViewSearch {
                             ranges,
                             this.shell.CaptureCursorState(),
                             acceptsResult,
+                            layout,
                           );
                     // Native InOther keeps its saved point in the working ring (WRITER-024).
                     // The view publishes only the match for this single-result pass.
@@ -923,7 +951,7 @@ export class SwViewSearch {
                       ),
                       wrapped: false,
                     }
-                  : this.SearchAndWrap(search, first, inSelection, find);
+                  : this.SearchAndWrap(search, first, item, find);
                 const { matches } = result;
                 if (replaceAll) {
                   if (matches > 0 && !this.shell.IsTableMode()) disposeSearchRing(cursor);

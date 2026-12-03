@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterFieldNumberFormatList.tsx",
+    "rationale": "Binds the field's numeric format list and its Additional formats row to a nested modal.",
+    "responsibilities": [
+      "Binds the field's numeric format list and its Additional formats row to a nested modal."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the native format shell to standard browser controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterFieldNumberFormatList.tsx",
+          "marker": "WriterFieldNumberFormatList"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/fldui/flddok.ts",
+    "upstreamPath": "sw/source/ui/fldui/flddok.cxx",
+    "localSymbols": [
+      "GetDocumentFieldEditData",
+      "MakeDocumentFieldEdit"
+    ],
+    "upstreamSymbols": [
+      "SwFieldDokPage::Reset",
+      "SwFieldDokPage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Restores the attached Document field values and applies the original Heading, date/time, statistics and page field edit contracts to the field manager."
+    ],
+    "omittedResponsibilities": [
+      "Document field families without a represented model and the full number-format chooser."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/fldui/flddok.ts",
+          "marker": "GetDocumentFieldEditData"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/fldui/flddok.ts",
+          "marker": "MakeDocumentFieldEdit"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/fldui/flddok.cxx",
+          "marker": "SwFieldDokPage::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/fldui/flddok.cxx",
+          "marker": "SwFieldDokPage::FillItemSet"
+        }
+      ]
+    }
+  }
+}

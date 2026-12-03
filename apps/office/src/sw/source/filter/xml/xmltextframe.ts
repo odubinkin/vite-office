@@ -306,6 +306,7 @@ export function importNamedFrameStyle(
   const poolId = SwStyleNameMapper.GetPoolIdFromUIName(name, SwGetPoolIdFromName.FrmFmt);
   const format = manager.GetFrameFormatFromPool(poolId) ?? manager.MakeFrameFormat(name, parent);
   format.SetDerivedFrom(parent);
+  format.SetAutoUpdateOnDirectFormat(style.autoUpdate ?? false);
   const set = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
   try {
     const size = putGraphicStyle(set, parent, style, bitmap);
@@ -514,9 +515,10 @@ export function exportNamedFrameStyles(
     if (format === document.GetDfltFrameFormat() || format.IsAuto()) continue;
     const name = format.GetName();
     const programmatic = SwStyleNameMapper.FillProgName(name, SwGetPoolIdFromName.FrmFmt);
+    const frame = exportTextFrame(format, [], bitmapStyles, true);
     result.push(
       exportTextFrameStyle(
-        exportTextFrame(format, [], bitmapStyles, true),
+        { ...frame, style: { ...frame.style, autoUpdate: format.IsAutoUpdateOnDirectFormat() } },
         encodeStyleName(programmatic),
         name,
         format.IsHidden(),

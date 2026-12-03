@@ -268,7 +268,14 @@ export function getWriterTextCaretPoint(
   let lastTextNode: Text | undefined;
   for (const textNode of getWriterParagraphTextNodes(paragraph)) {
     lastTextNode = textNode;
-    if (remaining <= textNode.length) return { node: textNode, offset: remaining };
+    if (remaining <= textNode.length) {
+      const field = textNode.parentElement?.closest("[data-writer-field]");
+      if (field?.parentNode) {
+        const index = Array.from(field.parentNode.childNodes).indexOf(field);
+        return { node: field.parentNode, offset: index + Number(remaining > 0) };
+      }
+      return { node: textNode, offset: remaining };
+    }
     remaining -= textNode.length;
   }
   if (lastTextNode !== undefined) return { node: lastTextNode, offset: lastTextNode.length };
@@ -374,7 +381,7 @@ function getWriterRangeOffset(
   try {
     const prefix = paragraphRange.cloneRange();
     prefix.setEnd(node, offset);
-    if (!paragraph.querySelector("[data-writer-inline-fly-content]"))
+    if (!paragraph.querySelector("[data-writer-inline-fly-content], [data-writer-field-expansion]"))
       return prefix.toString().length;
     let length = 0;
     for (const text of getWriterParagraphTextNodes(paragraph)) {

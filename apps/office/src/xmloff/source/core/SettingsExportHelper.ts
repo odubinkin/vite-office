@@ -13,12 +13,19 @@ function exportViewItem(name: string, value: ViewItem[1], numericType?: ViewItem
   return `<config:config-item config:name="${escapeXml(name)}" config:type="${type}">${escapeXml(String(value))}</config:config-item>`;
 }
 
-/** Writes the view group into the existing settings stream. @param views - Ordered view records. @param output - XML writer. @returns Nothing. */
-function exportViewGroup(views: ViewSettings, output: string[]): void {
-  output.push(
-    '<config:config-item-set config:name="ooo:view-settings">',
-    '<config:config-item-map-indexed config:name="Views">',
-  );
+/** Writes the view group into the existing settings stream. @param views - Ordered view records. @param items - Direct view properties. @param output - XML writer. @returns Nothing. */
+function exportViewGroup(
+  views: ViewSettings | undefined,
+  items: readonly ViewItem[] | undefined,
+  output: string[],
+): void {
+  output.push('<config:config-item-set config:name="ooo:view-settings">');
+  for (const [name, value, type] of items ?? []) output.push(exportViewItem(name, value, type));
+  if (views === undefined) {
+    output.push("</config:config-item-set>");
+    return;
+  }
+  output.push('<config:config-item-map-indexed config:name="Views">');
   for (const view of views) {
     output.push("<config:config-item-map-entry>");
     for (const [name, value, numericType] of view) {
@@ -68,10 +75,11 @@ function exportConfigurationGroup(properties: readonly PropertyValue[], output: 
   output.push("</config:config-item-set>");
 }
 
-/** Writes supported groups into one original settings stream. @param views - Optional native view group. @param properties - Optional configuration group. @returns Complete settings XML. */
+/** Writes supported groups into one original settings stream. @param views - Optional native view group. @param properties - Optional configuration group. @param viewItems - Optional direct view properties. @returns Complete settings XML. */
 export function exportDocumentSettings(
   views?: ViewSettings,
   properties?: readonly PropertyValue[],
+  viewItems?: readonly ViewItem[],
 ): string {
   const { office, config, ooo } = ODF_NAMESPACES;
   const output = [
@@ -79,7 +87,7 @@ export function exportDocumentSettings(
     `<office:document-settings xmlns:office="${office}" xmlns:config="${config}" xmlns:ooo="${ooo}" office:version="1.3">`,
     "<office:settings>",
   ];
-  if (views !== undefined) exportViewGroup(views, output);
+  if (views !== undefined || viewItems?.length) exportViewGroup(views, viewItems, output);
   if (properties !== undefined) exportConfigurationGroup(properties, output);
   output.push("</office:settings></office:document-settings>");
   return output.join("");

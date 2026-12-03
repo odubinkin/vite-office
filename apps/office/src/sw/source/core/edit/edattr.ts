@@ -11,6 +11,7 @@ import type { SetAttrMode } from "../../../inc/swtypes";
 import type { SwCharFormat } from "../../../inc/charfmt";
 import { getMoveLeftMarginDistance } from "../doc/docfmt";
 import { SwTextNode } from "../txtnode/ndtxt";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import { GetScalingOfSelectedText } from "../text/itratr";
 import type { SvxLRSpaceItem } from "../../../../editeng/inc/lrspitem";
 import { RES_TXTATR_INETFMT, RES_LR_SPACE, RES_TXTATR_CHARFMT } from "../../../inc/hintids";
@@ -254,11 +255,15 @@ export abstract class SwEditShell extends SwNumberingEditShell {
   /** Implements original first-text lookup with the pre-inspection ten-thousand limit. @param cursor - Original ring head. @returns Borrowed collection. */
   public GetPaMTextFormatColl(cursor: SwPaM): SwTextFormatColl | undefined {
     let lookedUp = 0;
+    const hideRedlines = this.GetLayout().IsHideRedlines();
     for (const range of cursor.GetRingContainer()) {
       for (let index = range.Start().GetNodeIndex(); index <= range.End().GetNodeIndex(); index++) {
         const node = this.GetDoc().GetNodes().at(index);
         if (++lookedUp >= 10000) return undefined;
-        if (node instanceof SwTextNode) return node.GetTextFormatColl();
+        if (node instanceof SwTextNode) {
+          const merge = hideRedlines ? CheckParaRedlineMerge(node) : undefined;
+          return (merge?.paragraphProperties ?? node).GetTextFormatColl();
+        }
       }
     }
     return undefined;

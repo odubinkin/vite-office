@@ -175,6 +175,8 @@ export const CH_TXT_ATR_FORMELEMENT = "\u0006";
 export const CH_TXT_ATR_FIELDSTART = "\u0007";
 export const CH_TXT_ATR_FIELDSEP = "\u0003";
 export const CH_TXT_ATR_FIELDEND = "\u0008";
+/** Native zero-width placeholder for a structural redline with no text. */
+export const CH_TXT_TRACKED_DUMMY_CHAR = "\u200d";
 
 /** Paragraph adjustment item, `RES_PARATR_BEGIN + 1`. */
 export const RES_PARATR_ADJUST = 67 as const;

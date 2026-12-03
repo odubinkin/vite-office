@@ -130,3 +130,23 @@ export function WriterBaselineGrid({
     />
   );
 }
+
+/** Supplies per-page physical dimensions to the native browser print device. @param props - Formatted page frames. @returns Scoped print style. */
+export function WriterPrintPageStyles({
+  pages,
+}: Readonly<{ pages: readonly SwPageFrame[] }>): React.JSX.Element {
+  return (
+    <style media="print">
+      {"[data-writer-fly-no-print] { display: none !important; }"}
+      {pages
+        .map(
+          /** Uses the physical page size from each descriptor. @param page - Formatted page frame. @param index - Physical page index. @returns Print rule. */ (
+            page,
+            index,
+          ) =>
+            `@page writer-page-${index + 1} { size: ${page.descriptor.width / 20}pt ${page.descriptor.height / 20}pt; margin: 0; } [data-writer-page="${index + 1}"] { page: writer-page-${index + 1}; }`,
+        )
+        .join("\n")}
+    </style>
+  );
+}

@@ -3,6 +3,7 @@
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwPosition } from "../crsr/pam";
 import { GetUndoTextNode, SwUndo, type SwUndoCursorState, type SwUndoRedoContext } from "./undobj";
+import { SwInsertRedline } from "./unredln-insert";
 import { SwHistory } from "./rolbck";
 import { resetParagraphTextAttributes } from "../txtnode/txtedt";
 
@@ -16,6 +17,7 @@ export class SwUndoSplitNode extends SwUndo {
     after: SwUndoCursorState,
   ) {
     super("Split Paragraph", before, after);
+    this.redline = SwInsertRedline.Create(sourceParagraph, offset);
     const hints = sourceParagraph.GetpSwpHints();
     if (hints !== undefined) {
       const history = new SwHistory();
@@ -31,6 +33,7 @@ export class SwUndoSplitNode extends SwUndo {
 
   /** Releases native ranged attribute history when the action is discarded. @returns Nothing. */
   public override Dispose(): void {
+    this.redline?.Dispose();
     this.m_pHistory?.Dispose();
     this.m_pHistory = undefined;
     super.Dispose();
@@ -43,7 +46,9 @@ export class SwUndoSplitNode extends SwUndo {
     const trailing = this.trailingParagraph;
     if (trailing === undefined)
       throw new Error("SwUndoSplitNode has not created its trailing node.");
+    this.redline?.BeforeUndo(source);
     document.GetDocumentContentOperationsManager().JoinTextNodes(source, trailing);
+    this.redline?.AfterUndo(source);
     if (this.m_pHistory !== undefined) {
       resetParagraphTextAttributes(source);
       this.m_pHistory.TmpRollback(document, 0, false);
@@ -56,10 +61,12 @@ export class SwUndoSplitNode extends SwUndo {
     const source = GetUndoTextNode(document, this.sourceParagraph);
     const splitPosition = new SwPosition(source, this.offset, "redline");
     const operations = document.GetDocumentContentOperationsManager();
+    this.redline?.BeforeInsert(source, this.offset);
     const provisional = operations.SplitNode(splitPosition);
     splitPosition.Dispose();
     if (this.trailingParagraph === undefined) this.trailingParagraph = provisional;
     else operations.RestoreSplitTextNode(provisional, this.trailingParagraph);
+    this.redline?.AfterInsert(source, this.offset, this.trailingParagraph, 0);
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
     const after = new SwPosition(this.trailingParagraph, 0);
     try {
@@ -69,6 +76,7 @@ export class SwUndoSplitNode extends SwUndo {
     }
   }
 
+  private readonly redline: SwInsertRedline | undefined;
   private trailingParagraph: SwTextNode | undefined;
   private m_pHistory: SwHistory | undefined;
 }

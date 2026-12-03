@@ -19,7 +19,7 @@ it("finds inherited and direct page line-spacing after opening an ODT", /** Exer
     shell.Insert("Inherited participation");
     shell.SplitNode();
     const direct = shell.GetActiveParagraph();
-    shell.Insert("Direct participation");
+    shell.Insert("Direct PARTICIPATION");
     shell.SplitNode();
     const disabled = shell.GetActiveParagraph();
     shell.Insert("Disabled participation");
@@ -73,10 +73,13 @@ it("finds inherited and direct page line-spacing after opening an ODT", /** Exer
       expect([...cursor.GetRingContainer()]).toHaveLength(1);
       expect(cursor.Start().GetNode()).toBe(nodes[1]);
 
+      // The search-side attribute label exposes this option without a text pattern.
+      fireEvent.click(dialog.getByRole("checkbox", { name: "Including Styles" }));
+      fireEvent.click(findAll);
+      expect([...session.view.GetWrtShell().GetCursor().GetRingContainer()]).toHaveLength(2);
       fireEvent.change(dialog.getByLabelText("Find", { exact: true }), {
         target: { value: "participation" },
       });
-      fireEvent.click(dialog.getByRole("checkbox", { name: "Including Styles" }));
       fireEvent.click(findAll);
       const matches = [...session.view.GetWrtShell().GetCursor().GetRingContainer()].map(
         /** Resolves the actual matched model node. @param match - Search range. @returns Paragraph owner. */
@@ -84,6 +87,27 @@ it("finds inherited and direct page line-spacing after opening an ODT", /** Exer
       );
       expect(matches).toHaveLength(2);
       expect(matches).toEqual(expect.arrayContaining(nodes.slice(0, 2)));
+
+      const matchCase = dialog.getByRole("checkbox", { name: "Match case" });
+      expect(matchCase).toBeEnabled();
+      fireEvent.click(matchCase);
+      fireEvent.click(findAll);
+      const caseMatches = session.view.GetWrtShell().GetCursor();
+      expect([...caseMatches.GetRingContainer()]).toHaveLength(1);
+      expect(caseMatches.Start().GetNode()).toBe(nodes[0]);
+
+      const regex = dialog.getByRole("checkbox", { name: "Regular expressions" });
+      fireEvent.click(regex);
+      const styles = dialog.getByRole("checkbox", { name: "Including Styles" });
+      expect(styles).toBeChecked();
+      expect(styles).toBeEnabled();
+      fireEvent.change(dialog.getByLabelText("Find", { exact: true }), {
+        target: { value: "partici.*tion" },
+      });
+      fireEvent.click(findAll);
+      const regexMatches = session.view.GetWrtShell().GetCursor();
+      expect([...regexMatches.GetRingContainer()]).toHaveLength(1);
+      expect(regexMatches.Start().GetNode()).toBe(nodes[0]);
     } finally {
       workbench.unmount();
     }

@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+    "rationale": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
+    "responsibilities": [
+      "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection.",
+      "Applies standard revision decorations to browser display portions at tracked model boundaries.",
+      "Suppresses continuation paragraphs of a native merge within the same connected text section."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectMergedParagraph"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectWriterSelection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectShownRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+          "marker": "projectRedlineParagraphs"
+        }
+      ]
+    },
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser paints formatted portions and restores a DOM selection from the original native view-to-model mapping."
+    }
+  }
+}

@@ -56,6 +56,7 @@ export interface XMLTableExportSource {
         minHeight?: number | undefined;
         height?: number | undefined;
         keepTogether?: boolean | undefined;
+        hasTextChangesOnly?: boolean | undefined;
       }
     >;
     cells: readonly Readonly<{
@@ -69,11 +70,17 @@ export interface XMLTableExportSource {
           OdfTableVisualProperties & {
             verticalAlign?: string | undefined;
             numberFormat?: number | undefined;
+            hasTextChangesOnly?: boolean | undefined;
           }
       >;
       content: readonly XMLTextExportBlock[];
     }>[];
   }>[];
+}
+
+/** Emits only the original non-default tracked row or cell property. @param value - Explicit HasTextChangesOnly item value. @returns ODF extension attribute or empty string. */
+function exportTextChangesOnly(value: boolean | undefined): string {
+  return value === false ? ' loext:text-changes-only="false"' : "";
 }
 
 /** Emits the original style/extension namespaces for native table visual properties. @param format - Table, row or cell properties. @param allowExtendedDirection - Original cell-only extension map. @returns Style attributes. */
@@ -226,7 +233,7 @@ export function exportTableBlocks(
           body += "</table:table-header-rows>";
         if (table.softPageBreakRows.includes(rowIndex)) body += "<text:soft-page-break/>";
         const rowName = escapeXml(encodeStyleName(`${stylePrefix}.${rowIndex + 1}`));
-        const rowProperties = `${row.format.height === undefined ? "" : ` style:row-height="${exportOdfLength(row.format.height)}"`}${row.format.minHeight === undefined ? "" : ` style:min-row-height="${exportOdfLength(row.format.minHeight)}"`}${row.format.keepTogether === undefined ? "" : ` fo:keep-together="${row.format.keepTogether ? "always" : "auto"}"`}${exportTableVisualProperties(row.format)}`;
+        const rowProperties = `${row.format.height === undefined ? "" : ` style:row-height="${exportOdfLength(row.format.height)}"`}${row.format.minHeight === undefined ? "" : ` style:min-row-height="${exportOdfLength(row.format.minHeight)}"`}${row.format.keepTogether === undefined ? "" : ` fo:keep-together="${row.format.keepTogether ? "always" : "auto"}"`}${exportTableVisualProperties(row.format)}${exportTextChangesOnly(row.format.hasTextChangesOnly)}`;
         let rowStyleName = rowStyles.get(rowProperties);
         if (rowProperties && rowStyleName === undefined) {
           rowStyleName = rowName;
@@ -249,6 +256,7 @@ export function exportTableBlocks(
               cellProperties += ` style:border-line-width-${side.toLowerCase()}="${escapeXml(compound)}"`;
           }
           cellProperties += exportTableVisualProperties(cell.format, true);
+          cellProperties += exportTextChangesOnly(cell.format.hasTextChangesOnly);
           const dataStyle =
             cell.format.numberFormat === undefined
               ? undefined

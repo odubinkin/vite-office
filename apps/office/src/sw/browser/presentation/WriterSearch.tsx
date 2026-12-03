@@ -1,18 +1,11 @@
 /** @fileoverview Browser Find toolbar and modeless Find and Replace dialog. */
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type KeyboardEvent,
-  type SetStateAction,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Info } from "lucide-react";
 import {
   useBrowserCommandState,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
+import type { WhichRangesContainer } from "../../../svl/source/items/itemset";
 import { SearchOptionFlags } from "../../../svl/inc/srchdefs";
 import { SfxUInt16Item } from "../../../svl/source/items/intitem";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -35,24 +28,20 @@ import { WriterSearchFormatDialog } from "./WriterSearchFormatDialog";
 import { WriterSearchAlgorithmOptions } from "./WriterSearchAlgorithmOptions";
 import { WriterSimilaritySearchDialog } from "./WriterSimilaritySearchDialog";
 import { WriterJapaneseSearchDialog } from "./WriterJapaneseSearchDialog";
+import {
+  loadDialogHistory,
+  loadFindBarHistory,
+  loadFindBarSearch,
+  readRememberedSearchCount,
+  rememberSearch,
+  saveDialogHistory,
+  saveFindBarHistory,
+  saveFindBarSearch,
+} from "../storage/writer-search-options-store";
 
 const buttonStyle =
   "rounded border border-slate-300 bg-white px-2 py-1 text-sm hover:bg-slate-100 disabled:opacity-50";
 const fieldStyle = "min-w-0 rounded border border-slate-400 bg-white px-2 py-1 text-sm";
-
-/** Browseable histories of the modeless search dialog. */
-export interface WriterSearchHistory {
-  readonly search: readonly string[];
-  readonly replacement: readonly string[];
-}
-
-// officecfg/registry/data/org/openoffice/Office/Common.xcu: FindReplaceRememberedSearches
-const rememberedSearches = 10;
-
-// The native toolbar manager saves the list on destruction. Entry activation
-// separately remembers a search across all Find Bar controllers.
-let savedFindBarHistory: readonly string[] = [];
-let rememberedFindBarSearch = "";
 
 /** The search dialog and toolbar own separate focus requests. */
 export type SearchSurfaces = Partial<
@@ -62,36 +51,17 @@ export type SearchSurfaces = Partial<
 /** Search state queried when a surface is opened or refocused. */
 export interface SearchFocusRequest {
   readonly revision: number;
+  readonly attributeRanges: WhichRangesContainer | undefined;
   readonly search: string | undefined;
   readonly initial: WriterSearchItem | WriterSearchSlotItem;
   readonly feedback: WriterSearchFeedback | undefined;
 }
 
-/** Stores the query activated by the Find Bar entry. @param search - Activated query. @returns Nothing. */
-function rememberFindBarActivation(search: string): void {
-  rememberedFindBarSearch = search;
-}
-
-/** Moves a nonempty entry to the front of the native history. @param values - Current values. @param entry - Submitted value. @returns Ordered history. */
-function remember(values: readonly string[], entry: string): readonly string[] {
-  if (entry.length === 0 || values[0] === entry) return values;
-  return [
-    entry,
-    ...values.filter(
-      /** Removes the old occurrence. @param value - Previous history entry. @returns Whether to retain it. */ (
-        value,
-      ) => value !== entry,
-    ),
-  ].slice(0, rememberedSearches);
-}
-
 /** Displays the search controls for one active Writer surface. @param props - Mode, owner and focus callbacks. @returns Search UI. */
 export function WriterSearch({
   dialog,
-  request: { initial, revision: focusRequest, search: focusSearch },
+  request: { initial, attributeRanges, revision: focusRequest, search: focusSearch },
   commandSource,
-  history,
-  onHistoryChange,
   view,
   canSearchSelection: hasDocumentSelection,
   close,
@@ -102,8 +72,6 @@ export function WriterSearch({
   dialog: boolean;
   request: SearchFocusRequest;
   commandSource: BrowserCommandSource;
-  history: WriterSearchHistory;
-  onHistoryChange: Dispatch<SetStateAction<WriterSearchHistory>>;
   view: SwView;
   canSearchSelection: boolean;
   close: () => void;
@@ -114,16 +82,33 @@ export function WriterSearch({
   const owner = view.GetSearch();
   const localization = useBrowserLocalization();
   const [feedbackOnEdit, setFeedbackOnEdit] = useState<WriterSearchFeedback>();
+  const [historyLimit] = useState(readRememberedSearchCount);
+  const [history, setHistory] = useState(
+    /** Loads the application history when a modeless dialog is created. @returns Recent dialog entries. */ () =>
+      loadDialogHistory(historyLimit),
+  );
   const [findBarHistory, setFindBarHistory] = useState(
     /** Loads the toolbar manager's saved list. @returns Recent toolbar searches. */ () =>
-      dialog ? [] : savedFindBarHistory,
+      dialog ? [] : loadFindBarHistory(),
   );
   const currentFindBarHistory = useRef(findBarHistory);
-  const search = focusSearch ?? (dialog ? undefined : rememberedFindBarSearch || findBarHistory[0]);
-  const [item, setItem] = useState({
-    ...initial,
-    search: search ?? (dialog ? initial.search : ""),
-  });
+  const search = focusSearch ?? (dialog ? undefined : loadFindBarSearch() || findBarHistory[0]);
+  const [item, setItem] = useState(
+    /** Seeds the dialog from the view and the previous application entries. @returns Initial control values. */ () => {
+      const fromHistory =
+        dialog &&
+        !initial.search &&
+        !initial.styleSearch &&
+        !initial.searchAttributes?.GetEntries().length &&
+        !initial.replaceAttributes?.GetEntries().length &&
+        history.search.length > 0;
+      return {
+        ...initial,
+        search: search ?? (fromHistory ? (history.search[0] ?? "") : dialog ? initial.search : ""),
+        replacement: (fromHistory ? history.replacement[0] : undefined) ?? initial.replacement,
+      };
+    },
+  );
   const [lastFocusRequest, setLastFocusRequest] = useState(focusRequest);
   if (focusRequest !== lastFocusRequest) {
     setLastFocusRequest(focusRequest);
@@ -135,7 +120,7 @@ export function WriterSearch({
   const similarityOptionsButton = useRef<HTMLButtonElement>(null);
   const [japaneseOptionsOpen, setJapaneseOptionsOpen] = useState(false);
   const japaneseOptionsButton = useRef<HTMLButtonElement>(null);
-  const [replaceBackward, setReplaceBackward] = useState("backward" in initial && initial.backward);
+  const [replaceBackward, setReplaceBackward] = useState(false);
   const [formatDialog, setFormatDialog] = useState<"attributes" | "format">();
   const [formatTarget, setFormatTarget] = useState<"search" | "replace">("search");
   const pool = view.GetDocShell().GetDoc().GetAttrPool();
@@ -169,7 +154,8 @@ export function WriterSearch({
       ? searchOptionsState.value.GetValue()
       : SearchOptionFlags.NONE;
   const canReplace = hasOption(SearchOptionFlags.REPLACE);
-  const canFormat = !item.similaritySearch && hasOption(SearchOptionFlags.FORMAT);
+  const canFormat =
+    attributeRanges !== undefined && !item.similaritySearch && hasOption(SearchOptionFlags.FORMAT);
   const canReplaceAll = !item.searchInNotes && hasOption(SearchOptionFlags.REPLACE_ALL);
 
   /** Reads the view shell's option mask. @param option - Native search capability. @returns Whether the control is available. */
@@ -184,7 +170,7 @@ export function WriterSearch({
     /** Saves the toolbar history when its controller is destroyed. @returns Optional cleanup. */ () => {
       if (dialog) return;
       return /** Retains this toolbar's latest history. @returns Nothing. */ () => {
-        savedFindBarHistory = currentFindBarHistory.current;
+        saveFindBarHistory(currentFindBarHistory.current);
       };
     },
     [dialog],
@@ -249,17 +235,17 @@ export function WriterSearch({
   function saveDialogItem(draft: WriterSearchItem, backward: boolean, closing = false): void {
     const styles =
       draft.styleSearch && !hasAttributes ? (styleOptions ?? getStyleOptions()) : undefined;
-    if (styles === undefined)
-      onHistoryChange(
-        /** Remembers the current dialog term when it is saved. @param previous - Dialog history. @returns Updated history. */ (
-          previous,
-        ) => ({
-          search: remember(previous.search, draft.search),
-          replacement: closing
-            ? remember(previous.replacement, draft.replacement)
-            : previous.replacement,
-        }),
-      );
+    const recent =
+      styles === undefined
+        ? {
+            search: rememberSearch(history.search, draft.search, historyLimit),
+            replacement: closing
+              ? rememberSearch(history.replacement, draft.replacement, historyLimit)
+              : history.replacement,
+          }
+        : history;
+    if (closing) saveDialogHistory(recent);
+    else if (recent !== history) setHistory(recent);
     const item: WriterSearchSlotItem = {
       ...draft,
       searchStyle: effectiveStyle(styles?.search, draft.searchStyle),
@@ -286,22 +272,22 @@ export function WriterSearch({
   /** Executes one search operation with the active surface's options. @param command - Operation. @param backward - Direction. @param activateEntry - Whether the toolbar entry initiated the operation. @returns Nothing. */
   function execute(command: SvxSearchCmd, backward = false, activateEntry = false): void {
     if (!dialog && command !== SvxSearchCmd.FIND_ALL) {
-      if (activateEntry) rememberFindBarActivation(item.search);
-      const entries = remember(currentFindBarHistory.current, item.search);
+      if (activateEntry) saveFindBarSearch(item.search);
+      const entries = rememberSearch(currentFindBarHistory.current, item.search, historyLimit);
       currentFindBarHistory.current = entries;
       setFindBarHistory(entries);
     } else if (dialog && styleOptions === undefined) {
-      onHistoryChange(
+      setHistory(
         /** Records the fields used by this dialog command. @param previous - Dialog history. @returns Updated history. */ (
           previous,
         ) => ({
           search:
             command === SvxSearchCmd.REPLACE
               ? previous.search
-              : remember(previous.search, item.search),
+              : rememberSearch(previous.search, item.search, historyLimit),
           replacement:
             command === SvxSearchCmd.REPLACE || command === SvxSearchCmd.REPLACE_ALL
-              ? remember(previous.replacement, item.replacement)
+              ? rememberSearch(previous.replacement, item.replacement, historyLimit)
               : previous.replacement,
         }),
       );
@@ -456,7 +442,9 @@ export function WriterSearch({
         checked={dialog ? item.matchCase : findbarMatchCase}
         disabled={
           dialog &&
-          (!hasOption(SearchOptionFlags.EXACT) || item.styleSearch || item.useAsianOptions)
+          (!hasOption(SearchOptionFlags.EXACT) ||
+            styleOptions !== undefined ||
+            item.useAsianOptions)
         }
         onChange={
           /** Stores the case option. @param event - Updated control. @returns Nothing. */ (
@@ -753,7 +741,6 @@ export function WriterSearch({
                 type="checkbox"
                 checked={item.styleSearch}
                 disabled={
-                  item.regularExpression ||
                   item.similaritySearch ||
                   item.searchInNotes ||
                   !hasOption(SearchOptionFlags.FAMILIES)
@@ -765,12 +752,12 @@ export function WriterSearch({
                     update({
                       styleSearch: event.currentTarget.checked,
                       ...(event.currentTarget.checked && !hasAttributes
-                        ? { wholeWords: false, matchCase: false }
+                        ? { wholeWords: false, matchCase: false, regularExpression: false }
                         : {}),
                     })
                 }
               />
-              {hasAttributes && item.search.length > 0
+              {hasSearchAttributes
                 ? text("including-styles", "Including Styles")
                 : text("search-for-styles", "Search for styles")}
             </label>
@@ -884,10 +871,10 @@ export function WriterSearch({
               onClick={
                 /** Clears formatting for the focused entry. @returns Nothing. */ () => {
                   if (formatTarget === "search") {
-                    update({ searchAttributes: undefined, styleSearch: false });
+                    update({ searchAttributes: undefined, styleSearch: false }, false);
                     searchField.current?.focus();
                   } else {
-                    update({ replaceAttributes: undefined, styleSearch: false });
+                    update({ replaceAttributes: undefined, styleSearch: false }, false);
                     replaceField.current?.focus();
                   }
                 }
@@ -903,8 +890,9 @@ export function WriterSearch({
           </button>
         </footer>
       </section>
-      {formatDialog === "attributes" && (
+      {formatDialog === "attributes" && attributeRanges !== undefined && (
         <WriterSearchAttributesDialog
+          ranges={attributeRanges}
           pool={pool}
           initial={item.searchAttributes}
           restoreFocus={searchField}
@@ -912,14 +900,15 @@ export function WriterSearch({
             /** Applies accepted criteria and closes the checklist. @param searchAttributes - Accepted criteria. @returns Nothing. */ (
               searchAttributes,
             ) => {
-              if (searchAttributes !== undefined) update({ searchAttributes });
+              if (searchAttributes !== undefined) update({ searchAttributes }, false);
               setFormatDialog(undefined);
             }
           }
         />
       )}
-      {formatDialog === "format" && (
+      {formatDialog === "format" && attributeRanges !== undefined && (
         <WriterSearchFormatDialog
+          ranges={attributeRanges}
           pool={pool}
           unit={view.GetMetric()}
           target={formatTarget}
@@ -934,6 +923,7 @@ export function WriterSearch({
                   formatTarget === "search"
                     ? { searchAttributes: criteria }
                     : { replaceAttributes: criteria },
+                  false,
                 );
               setFormatDialog(undefined);
             }
@@ -968,11 +958,15 @@ export function WriterSearch({
               if (flags !== undefined) {
                 const ordinary =
                   TransliterationFlags.IGNORE_CASE | TransliterationFlags.IGNORE_WIDTH;
-                update({
-                  japaneseFlags: flags & ~ordinary,
-                  matchCase: (flags & TransliterationFlags.IGNORE_CASE) === 0,
-                  matchCharacterWidth: (flags & TransliterationFlags.IGNORE_WIDTH) === 0,
-                });
+                // The Sounds handler applies flags to the dialog. Search dispatch or Close saves them.
+                update(
+                  {
+                    japaneseFlags: flags & ~ordinary,
+                    matchCase: (flags & TransliterationFlags.IGNORE_CASE) === 0,
+                    matchCharacterWidth: (flags & TransliterationFlags.IGNORE_WIDTH) === 0,
+                  },
+                  false,
+                );
               }
               setJapaneseOptionsOpen(false);
             }

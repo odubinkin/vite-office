@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/undo/unredln-table.ts",
+    "upstreamPath": "sw/source/core/doc/DocumentRedlineManager.cxx",
+    "localSymbols": [
+      "SwUndoTableReview",
+      "CreateTableReviewDeletion"
+    ],
+    "upstreamSymbols": [
+      "lcl_DeleteTrackedTableRow",
+      "lcl_RemoveTrackingOfTableRow"
+    ],
+    "preservedResponsibilities": [
+      "Finalizes empty tracked rows or columns through physical deletion. Retains explicit tracking-marker changes and preserves the unrecorded native fallback."
+    ],
+    "omittedResponsibilities": [
+      "Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-table.ts",
+          "marker": "SwUndoTableReview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_DeleteTrackedTableRow"
+        },
+        {
+          "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RemoveTrackingOfTableRow"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unredln-table.ts",
+      "rationale": "Separates native structural table review from the neighboring redline and undo operations in a TypeScript module to preserve the authored source file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

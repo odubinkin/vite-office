@@ -5,6 +5,20 @@ export const FN_TABLE_REP = 20499 as const;
 export const FN_TABLE_SET_VERT_ALIGN = 20588 as const;
 /** Original Character dialog Page argument, FN_PARAM +60. */
 export const FN_PARAM_1 = 21160 as const;
+/** Original shared Writer secondary argument WhichId. */
+export const FN_PARAM_2 = 21161 as const;
+/** Native list argument identifying the bulk field-content update profile. */
+export const FN_PARAM_3 = 21162 as const;
+/** Original shared Writer conversion argument WhichIds. */
+export const FN_PARAM_4 = 21163 as const;
+export const FN_PARAM_5 = 21164 as const;
+export const FN_PARAM_6 = 21165 as const;
+/** Native field refresh argument for unlocking transient DocInfo values. */
+export const FN_PARAM_7 = 21166 as const;
+/** Page Style footnote area item, FN_PARAM +23. */
+export const FN_PARAM_FTN_INFO = 21123 as const;
+/** Native direction argument for table insertion, FN_PARAM +29. */
+export const FN_PARAM_INSERT_AFTER = 21129 as const;
 /** Changed table name, FN_PARAM +44. */
 export const FN_PARAM_TABLE_NAME = 21144 as const;
 /** Changed repeated headline count, FN_PARAM +50. */
@@ -43,6 +57,8 @@ export const FN_UNO_NUM_LEVEL = 22214;
 export const FN_UNO_NUM_RULES = 22215;
 /** Original follow-style dispatch, FN_EXTRA2 +59. */
 export const FN_UNO_FOLLOW_STYLE = 22259;
+/** Native paragraph and frame style automatic-update property identity. */
+export const FN_UNO_IS_AUTO_UPDATE = 22262;
 /** Original native style-hidden property dispatch identity. */
 export const FN_UNO_HIDDEN = 22324;
 /** Original numbered-paragraph flag dispatch, FN_EXTRA2 +69. */

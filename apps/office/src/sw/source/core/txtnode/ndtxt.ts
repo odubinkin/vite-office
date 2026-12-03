@@ -845,19 +845,24 @@ export class SwTextNode extends SwContentNode {
     });
   }
 
-  /** Splits this node at one content offset and returns an uninserted trailing sibling. @param offset - UTF-16 split offset. @returns Prepared trailing text node. */
-  public SplitContent(offset: number): SwTextNode {
+  /** Splits this node at one content offset and returns an uninserted trailing sibling. @param offset - UTF-16 split offset. @param retained - Optional original detached paragraph restored by table conversion history. @returns Prepared trailing text node. */
+  public SplitContent(offset: number, retained?: SwTextNode): SwTextNode {
     AssertTextNodeRange(this, offset, offset);
     const [prefix, suffix] = this.GetTextHints().Split(offset, this.Len());
-    const trailing = new SwTextNode(
-      this.GetNodes(),
-      this.StartOfSectionNode(),
-      this.GetTextFormatColl(),
-      this.mText.slice(offset),
-    );
-    const directAttributes = this.GetpSwAttrSet();
-    if (directAttributes !== undefined) trailing.SetAttr(directAttributes);
-    PrepareSplitTextNodeFormat(this, trailing, offset === this.Len());
+    const trailing =
+      retained ??
+      new SwTextNode(this.GetNodes(), this.StartOfSectionNode(), this.GetTextFormatColl());
+    if (
+      trailing.GetNodes() !== this.GetNodes() ||
+      this.GetNodes().indexOfOrUndefined(trailing) !== undefined
+    )
+      throw new Error("Writer split requires an original detached paragraph.");
+    trailing.mText = this.mText.slice(offset);
+    if (!retained) {
+      const attributes = this.GetpSwAttrSet();
+      if (attributes !== undefined) trailing.SetAttr(attributes);
+      PrepareSplitTextNodeFormat(this, trailing, offset === this.Len());
+    }
     trailing.pSwpHints = SplitTextNodeEndHints(this, offset, suffix);
     this.mText = this.mText.slice(0, offset);
     this.pSwpHints = prefix.CanBeDeleted() ? undefined : prefix;

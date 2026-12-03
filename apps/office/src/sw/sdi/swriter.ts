@@ -1,6 +1,7 @@
 /** @fileoverview Exposes bounded Writer slot identities generated from pinned SDI/HRC sources. */
 
 import { SfxInterface } from "../../sfx2/source/control/objface";
+import type { SfxRequest } from "../../sfx2/source/control/request";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import { SfxUnoAnyItem } from "../../sfx2/source/view/frame";
 import { type SfxPoolItem } from "../../svl/source/items/poolitem";
@@ -11,11 +12,15 @@ import generated from "../uiconfig/swriter/writer-ui.generated.json" with { type
 /** Shell-owned Execute/GetState declaration before generated slot metadata is attached. */
 export interface WriterSlotHandler<Context> {
   readonly capabilityId?: `CAP-${string}`;
-  readonly execute?: (context: Context, arguments_: readonly SfxPoolItem[]) => unknown;
+  readonly execute?: (
+    context: Context,
+    arguments_: readonly SfxPoolItem[],
+    request: SfxRequest,
+  ) => unknown;
   readonly getStateValue?: (context: Context) => unknown;
   readonly id: string;
   readonly isChecked?: (context: Context) => boolean;
-  readonly isEnabled?: (context: Context) => boolean;
+  readonly isEnabled?: (context: Context, arguments_?: readonly SfxPoolItem[]) => boolean;
   readonly isMixed?: (context: Context) => boolean;
 }
 
@@ -37,13 +42,14 @@ export function createWriterInterface<Context>(
             ? {}
             : {
                 /** Executes through SfxRequest items. @param context - Shell context. @param request - Request. @returns Handler result. */
-                execute: (context, request) => execute(context, request.GetArgs()),
+                execute: (context, request) => execute(context, request.GetArgs(), request),
               }),
           getState:
-            /** Queries shell-owned slot state. @param context - Shell context. @returns Slot state. */ (
+            /** Queries shell-owned slot state. @param context - Shell context. @param request - Optional typed slot request. @returns Slot state. */ (
               context,
+              request,
             ) => ({
-              enabled: handler.isEnabled?.(context) ?? true,
+              enabled: handler.isEnabled?.(context, request?.GetArgs()) ?? true,
               ...(handler.isChecked === undefined ? {} : { checked: handler.isChecked(context) }),
               ...(handler.isMixed === undefined ? {} : { mixed: handler.isMixed(context) }),
               ...(handler.getStateValue === undefined
@@ -97,16 +103,26 @@ export interface WriterViewCommandTarget {
   readonly IsStoragePending: () => boolean;
   readonly HasNotes: () => boolean;
   readonly IsPostIts: () => boolean;
+  readonly GetLayout: () => import("../source/core/layout/newfrm").SwRootFrame;
   readonly IsResolvedPostIts: () => boolean;
   readonly SetPostIts: (value: boolean) => void;
   readonly SetResolvedPostIts: (value: boolean) => void;
   readonly NewDocument: () => void;
+  readonly GetWrtShell: () => import("../source/uibase/wrtsh/wrtsh1").SwWrtShell;
+  readonly GetDialogController: () => import("../source/uibase/dialog/writer-dialog-controller").WriterDialogController;
+  readonly OpenGotoPage: () => Promise<boolean>;
+  readonly MoveToAdjacentPage: (forward: boolean) => boolean;
+  readonly GetRedlineAcceptChild: () => import("../source/uibase/misc/redlndlg").SwRedlineAcceptChild;
+  readonly GetWordCount: () => import("../source/uibase/dialog/wordcountwrapper").SwWordCountWrapper;
+  readonly GetPageStatus: () => readonly [label: string, tooltip: string];
   readonly OpenPageDialog: () => Promise<boolean>;
   readonly GetSearch: () => import("../source/uibase/uiview/viewsrch").SwViewSearch;
   readonly RepeatSearch: () => boolean;
   readonly RequestSelectAll: () => void;
   readonly ToggleHorizontalRuler: () => void;
   readonly ToggleBaselineGrid: () => void;
+  readonly SetShowHiddenPara: (visible: boolean) => void;
+  readonly SetFieldName: (visible: boolean) => Promise<boolean>;
   readonly ToggleNavigator: () => void;
   readonly GetMoveType: () => import("../source/uibase/ribbar/workctrl").SwNavigationElement;
   readonly SetMoveType: (

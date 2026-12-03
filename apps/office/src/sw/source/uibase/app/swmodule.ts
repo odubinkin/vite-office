@@ -1,6 +1,7 @@
 /** @fileoverview Consumed SwModule preference/ApplyUserMetric contracts over actual live Writer views;no complete application/service facade. */
 import { GetRedlineAuthor, InsertRedlineAuthor } from "../../core/doc/docredln";
 import { FieldUnit } from "../../../../tools/inc/fldunit";
+import { SwTableConfig, type SwTableConfiguration } from "../config/modcfg";
 import { SwMasterUsrPref, type SwMetricConfigValues } from "../config/usrpref";
 import { SwNavigationConfig, type NavigatorConfiguration } from "../utlui/navicfg";
 /** Actual view methods consumed by the native metric update loops. */
@@ -48,6 +49,8 @@ export class SwModule {
   private m_pUsrPref: SwMasterUsrPref | undefined;
   private m_pWebUsrPref: SwMasterUsrPref | undefined;
   private m_pNavigationConfig: SwNavigationConfig | undefined;
+  private readonly tableConfigs = new Map<boolean, SwTableConfig>();
+  private tableConfiguration: SwTableConfiguration | undefined;
   private readonly views = new Map<SwMetricView, boolean>();
   /** Creates genuine preference owners from projected configuration values. @param text - Writer values. @param web - WriterWeb values. @returns Module metric owner. */
   constructor(
@@ -72,6 +75,22 @@ export class SwModule {
   /** Lazily shares the native Navigator configuration across views. @param configuration - Optional platform provider at initialization. @returns Navigator configuration. */
   GetNavigationConfig(configuration?: NavigatorConfiguration): SwNavigationConfig {
     return (this.m_pNavigationConfig ??= new SwNavigationConfig(configuration));
+  }
+  /** Binds the browser configuration once for the native application module. @param configuration - Platform Table/Input provider. @returns Nothing. */
+  SetTableConfiguration(configuration: SwTableConfiguration): void {
+    if (this.tableConfiguration) return;
+    this.tableConfiguration = configuration;
+    for (const table of this.tableConfigs.values()) table.Load(configuration);
+  }
+
+  /** Borrows the original module preference owner for one document mode. @param web - Writer/Web mode. @returns Table configuration. */
+  GetTableConfig(web: boolean): SwTableConfig {
+    let table = this.tableConfigs.get(web);
+    if (!table) {
+      table = new SwTableConfig(web, this.tableConfiguration);
+      this.tableConfigs.set(web, table);
+    }
+    return table;
   }
   /** Original module pass-through. @param web - WriterWeb selection. @returns Field unit. */
   GetMetric(web: boolean): FieldUnit {

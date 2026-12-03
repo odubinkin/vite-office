@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGotoPageDialog.tsx",
+          "marker": "WriterGotoPageDialog"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterGotoPageDialog.tsx",
+    "rationale": "Projects the bounded physical page spin field, source page count and accept/cancel actions from svx/uiconfig/ui/gotopagedialog.ui.",
+    "responsibilities": [
+      "Projects the bounded physical page spin field, source page count and accept/cancel actions from svx/uiconfig/ui/gotopagedialog.ui."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser form controls and React present the native request in place of the LibreOffice VCL widget."
+    },
+    "status": "local-only"
+  }
+}

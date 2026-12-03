@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021609-1QB5BG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:20:15.223Z",
+  "verdict": "pass",
+  "summary": "The native Page Style Footnote controls are connected to the same page descriptor and history as the existing formatting tabs.",
+  "evaluated_sha": "ab11410d774725f929015d6a21b6e98b22813da1",
+  "blueprint_digest": "ab940859e21a2fea4597ded024d3125e3ec7646494f38bdbf9f8658db55d9610",
+  "findings": [
+    "The named and current page dialogs show the native controls. The named style survives undo and redo, Worker transfer, and ODF save/reopen. HTML mode preserves the original tab visibility.",
+    "The pinned tdf113289 fixture and signed percent regression verify ODF defaults and bounds. WRITER-826 and WRITER-827 document source behavior preserved in the port."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021609-1QB5BG/README.md",
+    "apps/office/src/sw/browser/presentation/WriterPageFootnote.test.tsx",
+    "apps/office/src/sw/source/filter/xml/odt-page-master.test.ts",
+    "135 Writer and six Calc targeted tests passed. The final ODF page-master file passed six tests."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Continuous endnote layout is outside the represented Page Style and ODF ownership."
+  ]
+}

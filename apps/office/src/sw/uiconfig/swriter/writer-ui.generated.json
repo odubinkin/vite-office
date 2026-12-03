@@ -1,6 +1,33 @@
 {
   "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
   "commandAliases": {
+    "convertSelectedField": ".uno:ConvertSelectedField",
+    "insertField": ".uno:InsertField",
+    "insertReferenceField": ".uno:InsertReferenceField",
+    "editField": ".uno:FieldDialog",
+    "insertFieldCtrl": ".uno:InsertFieldCtrl",
+    "insertPageNumberField": ".uno:InsertPageNumberField",
+    "insertPageCountField": ".uno:InsertPageCountField",
+    "insertPageCountInRangeField": ".uno:InsertPageCountInRangeField",
+    "insertTitleField": ".uno:InsertTitleField",
+    "insertAuthorField": ".uno:InsertAuthorField",
+    "insertTopicField": ".uno:InsertTopicField",
+    "insertDateField": ".uno:InsertDateField",
+    "insertDateFieldVar": ".uno:InsertDateFieldVar",
+    "insertTimeField": ".uno:InsertTimeField",
+    "insertTimeFieldVar": ".uno:InsertTimeFieldVar",
+    "repaginate": ".uno:Repaginate",
+    "updateSelectedField": ".uno:UpdateSelectedField",
+    "updateFields": ".uno:UpdateFields",
+    "tableNumberRecognition": ".uno:TableNumberRecognition",
+    "numberFormat": ".uno:NumberFormat",
+    "numberFormatStandard": ".uno:NumberFormatStandard",
+    "numberFormatDecimal": ".uno:NumberFormatDecimal",
+    "numberFormatScientific": ".uno:NumberFormatScientific",
+    "numberFormatDate": ".uno:NumberFormatDate",
+    "numberFormatTime": ".uno:NumberFormatTime",
+    "numberFormatCurrency": ".uno:NumberFormatCurrency",
+    "numberFormatPercent": ".uno:NumberFormatPercent",
     "paragraphMargins": ".uno:LeftRightParaMargin",
     "paragraphSpacing": ".uno:ULSpacing",
     "optionsDialog": ".uno:OptionsTreeDialog",
@@ -51,8 +78,17 @@
     "searchOptions": ".uno:SearchOptions",
     "searchOn": ".uno:SearchOn",
     "searchOff": ".uno:SearchOff",
+    "searchSet": ".uno:SearchSet",
+    "replaceSet": ".uno:ReplaceSet",
     "repeatSearch": ".uno:RepeatSearch",
+    "mergeCells": ".uno:MergeCells",
+    "splitCell": ".uno:SplitCell",
+    "convertTextToTable": ".uno:ConvertTextToTable",
+    "convertTableToText": ".uno:ConvertTableToText",
+    "insertFormula": ".uno:InsertFormula",
     "insertTable": ".uno:InsertTable",
+    "insertRowDialog": ".uno:InsertRowDialog",
+    "insertColumnDialog": ".uno:InsertColumnDialog",
     "insertRowsBefore": ".uno:InsertRowsBefore",
     "insertRowsAfter": ".uno:InsertRowsAfter",
     "insertColumnsBefore": ".uno:InsertColumnsBefore",
@@ -126,11 +162,14 @@
     "frameAlignRowBottom": ".uno:AlignRowBottom",
     "objectAlign": ".uno:ObjectAlign",
     "deleteTable": ".uno:DeleteTable",
+    "deleteRows": ".uno:DeleteRows",
+    "deleteColumns": ".uno:DeleteColumns",
     "protectCells": ".uno:Protect",
     "unprotectCells": ".uno:UnsetCellsReadOnly",
     "tableRowHeight": ".uno:TableRowHeight",
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
+    "tableNumberFormatDialog": ".uno:TableNumberFormatDialog",
     "tableLeftSpace": ".uno:TableLeftSpace",
     "tableRightSpace": ".uno:TableRightSpace",
     "setRowHeight": ".uno:SetRowHeight",
@@ -146,11 +185,31 @@
     "toggleHorizontalRuler": ".uno:Ruler",
     "toggleBaselineGrid": ".uno:BaselineGridVisible",
     "toggleNavigator": ".uno:Navigator",
+    "gotoPage": ".uno:GotoPage",
+    "goToPrevPage": ".uno:GoToPrevPage",
+    "goToNextPage": ".uno:GoToNextPage",
+    "statePageNumber": ".uno:StatePageNumber",
+    "stateWordCount": ".uno:StateWordCount",
+    "wordCountDialog": ".uno:WordCountDialog",
     "navElement": ".uno:NavElement",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
     "toggleSidebar": ".uno:Sidebar",
+    "fieldNames": ".uno:Fieldnames",
+    "showHiddenParagraphs": ".uno:ShowHiddenParagraphs",
+    "trackChanges": ".uno:TrackChanges",
+    "showTrackedChanges": ".uno:ShowTrackedChanges",
+    "acceptTrackedChanges": ".uno:AcceptTrackedChanges",
+    "acceptTrackedChange": ".uno:AcceptTrackedChange",
+    "rejectTrackedChange": ".uno:RejectTrackedChange",
+    "acceptAllTrackedChanges": ".uno:AcceptAllTrackedChanges",
+    "rejectAllTrackedChanges": ".uno:RejectAllTrackedChanges",
+    "acceptTrackedChangeToNext": ".uno:AcceptTrackedChangeToNext",
+    "rejectTrackedChangeToNext": ".uno:RejectTrackedChangeToNext",
+    "nextTrackedChange": ".uno:NextTrackedChange",
+    "previousTrackedChange": ".uno:PreviousTrackedChange",
+    "commentChangeTracking": ".uno:CommentChangeTracking",
     "showAnnotations": ".uno:ShowAnnotations",
     "showResolvedAnnotations": ".uno:ShowResolvedAnnotations",
     "toggleStatusBar": ".uno:StatusBarVisible",
@@ -221,6 +280,12 @@
       "commandUrl": ".uno:OptionsTreeDialog"
     },
     { "capabilityId": "CAP-0136", "commandUrl": ".uno:PageDialog" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GotoPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToPrevPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:GoToNextPage" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatePageNumber" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:StateWordCount" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:WordCountDialog" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ParagraphDialog" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:LeftRightParaMargin" },
     { "capabilityId": "CAP-0125", "commandUrl": ".uno:ULSpacing" },
@@ -240,6 +305,30 @@
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:VRuler" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:Sidebar" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:DesignerDialog" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:ConvertSelectedField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertReferenceField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:FieldDialog" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertFieldCtrl" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageNumberField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageCountField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertPageCountInRangeField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTitleField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertAuthorField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTopicField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertDateField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertDateFieldVar" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTimeField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:InsertTimeFieldVar" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:Repaginate" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:UpdateSelectedField" },
+    { "capabilityId": "CAP-0111", "commandUrl": ".uno:UpdateFields" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:Fieldnames" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowHiddenParagraphs" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowTrackedChanges" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:NextTrackedChange" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:PreviousTrackedChange" },
+    { "capabilityId": "CAP-0104", "commandUrl": ".uno:CommentChangeTracking" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:ShowResolvedAnnotations" },
     { "capabilityId": "CAP-0104", "commandUrl": ".uno:StatusBarVisible" },
@@ -254,6 +343,378 @@
     { "capabilityId": "CAP-0105", "commandUrl": ".uno:DefaultBullet" }
   ],
   "commands": {
+    ".uno:InsertFieldCtrl": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Field",
+      "label": "Field",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20389
+    },
+    ".uno:InsertField": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Type:SfxUInt16Item",
+        "SubType:SfxUInt16Item",
+        "Name:SfxStringItem",
+        "Content:SfxStringItem",
+        "Format:SfxUInt32Item",
+        "Separator:SfxStringItem",
+        "TypeName:SfxStringItem",
+        "Wrapper:SfxStringItem",
+        "NeverExpand:SfxBoolItem"
+      ],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "More Fields",
+      "label": "More Fields",
+      "iconName": "lc_insertfield.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml",
+        "sw/uiconfig/swriter/popupmenu/insertfield.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": true,
+      "shortcuts": ["Ctrl+F2", "Meta+F2"],
+      "slotId": 20308
+    },
+    ".uno:InsertReferenceField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Cross-reference",
+      "label": "Cross-reference",
+      "iconName": "lc_insertreferencefield.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Ctrl+Shift+R", "Meta+Shift+R"],
+      "slotId": 20313
+    },
+    ".uno:FieldDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Fields",
+      "label": "Fields",
+      "popupLabel": "Edit Fields",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20104
+    },
+    ".uno:ConvertSelectedField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Convert Field To Text",
+      "label": "Convert Field To Text",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Ctrl+Shift+F2", "Meta+Shift+F2"],
+      "slotId": 21849
+    },
+    ".uno:InsertPageNumberField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Number Field",
+      "label": "Page Number Field",
+      "iconName": "lc_insertpagenumberfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20394
+    },
+    ".uno:InsertPageCountField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Count",
+      "label": "Page Count",
+      "iconName": "lc_insertpagecountfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20395
+    },
+    ".uno:InsertPageCountInRangeField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Page Count In Range",
+      "label": "Page Count In Range",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21443
+    },
+    ".uno:InsertTitleField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Title",
+      "label": "Title",
+      "iconName": "lc_inserttitlefield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20397
+    },
+    ".uno:InsertAuthorField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "First Author",
+      "label": "First Author",
+      "iconName": "lc_insertauthorfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20398
+    },
+    ".uno:InsertTopicField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Subject",
+      "label": "Subject",
+      "iconName": "lc_inserttopicfield.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20396
+    },
+    ".uno:InsertDateField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Date (fixed)",
+      "label": "Date (fixed)",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20390
+    },
+    ".uno:InsertDateFieldVar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Date (variable)",
+      "label": "Date (variable)",
+      "iconName": "lc_insertdatefieldvar.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20391
+    },
+    ".uno:InsertTimeField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Time (fixed)",
+      "label": "Time (fixed)",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20392
+    },
+    ".uno:InsertTimeFieldVar": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Time (variable)",
+      "label": "Time (variable)",
+      "iconName": "lc_inserttimefieldvar.svg",
+      "placements": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20393
+    },
+    ".uno:Repaginate": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Page Formatting",
+      "label": "Page Formatting",
+      "popupLabel": "Update Page Formatting",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20161
+    },
+    ".uno:UpdateSelectedField": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Update Selected Field",
+      "label": "Update Selected Field",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20122
+    },
+    ".uno:UpdateFields": {
+      "browserOwned": false,
+      "argumentSchema": ["UnlockSoftFixed:SfxBoolItem"],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Update Fields",
+      "label": "Update Fields",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["F9"],
+      "slotId": 20126
+    },
+    ".uno:TableNumberRecognition": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Recognition",
+      "label": "Number Recognition",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20252
+    },
+    ".uno:NumberFormat": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format",
+      "label": "Number Format",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml", "sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21720
+    },
+    ".uno:NumberFormatStandard": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Standard",
+      "label": "Number Format: Standard",
+      "iconName": "lc_numberformatstandard.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21721
+    },
+    ".uno:NumberFormatDecimal": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Decimal",
+      "label": "Number Format: Decimal",
+      "iconName": "lc_numberformatdecimal.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21723
+    },
+    ".uno:NumberFormatScientific": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Exponential",
+      "label": "Number Format: Exponential",
+      "iconName": "lc_numberformatscientific.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21724
+    },
+    ".uno:NumberFormatDate": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Date",
+      "label": "Number Format: Date",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21725
+    },
+    ".uno:NumberFormatTime": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Time",
+      "label": "Number Format: Time",
+      "iconName": "lc_numberformattime.svg",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21726
+    },
+    ".uno:NumberFormatCurrency": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Currency",
+      "label": "Number Format: Currency",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21727
+    },
+    ".uno:NumberFormatPercent": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format: Percent",
+      "label": "Number Format: Percent",
+      "iconName": "lc_numberformatpercent.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21728
+    },
     ".uno:OptionsTreeDialog": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -640,7 +1101,12 @@
     },
     ".uno:InsertAnnotation": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": [
+        "Text:SvxPostItTextItem",
+        "Html:SvxPostItTextItem",
+        "Author:SvxPostItAuthorItem",
+        "Date:SvxPostItDateItem"
+      ],
       "capabilityId": "CAP-0111",
       "controlLabel": "Comment",
       "label": "Comment",
@@ -692,7 +1158,7 @@
     },
     ".uno:InsertPagebreak": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": ["PageStyleName:SfxStringItem"],
       "capabilityId": "CAP-0112",
       "controlLabel": "Page Break",
       "label": "Page Break",
@@ -770,6 +1236,91 @@
       "shortcuts": [],
       "slotId": 20515
     },
+    ".uno:MergeCells": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Merge Cells",
+      "label": "Merge Cells",
+      "iconName": "lc_mergecells.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20506
+    },
+    ".uno:SplitCell": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Amount:SfxInt32Item",
+        "Horizontal:SfxBoolItem",
+        "Proportional:SfxBoolItem"
+      ],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Split Cells",
+      "label": "Split Cells",
+      "iconName": "lc_splitcell.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20505
+    },
+    ".uno:ConvertTextToTable": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Delimiter:SfxStringItem",
+        "AutoFormat:SfxStringItem",
+        "WithHeader:SfxBoolItem",
+        "RepeatHeaderLines:SfxInt16Item",
+        "WithBorder:SfxBoolItem",
+        "DontSplitTable:SfxBoolItem"
+      ],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Text to Table",
+      "label": "Text to Table",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20531
+    },
+    ".uno:ConvertTableToText": {
+      "browserOwned": false,
+      "argumentSchema": ["Delimiter:SfxStringItem"],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Table to Text",
+      "label": "Table to Text",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20532
+    },
+    ".uno:InsertFormula": {
+      "browserOwned": false,
+      "argumentSchema": ["Formula:SfxStringItem"],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Edit Formula",
+      "label": "Edit Formula",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["F2"],
+      "slotId": 20128
+    },
     ".uno:InsertTable": {
       "browserOwned": false,
       "argumentSchema": [
@@ -791,6 +1342,36 @@
       "showsDialog": true,
       "shortcuts": ["Ctrl+F12", "Meta+F12"],
       "slotId": 20330
+    },
+    ".uno:InsertRowDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Rows",
+      "label": "Rows",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20543
+    },
+    ".uno:InsertColumnDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Columns",
+      "label": "Columns",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20542
     },
     ".uno:InsertRowsBefore": {
       "browserOwned": false,
@@ -930,7 +1511,7 @@
       ],
       "semantics": "action",
       "showsDialog": true,
-      "shortcuts": ["OPEN"],
+      "shortcuts": ["Ctrl+O", "Meta+O"],
       "slotId": 5501
     },
     ".uno:PageDialog": {
@@ -1267,6 +1848,30 @@
       "shortcuts": [],
       "slotId": 10501
     },
+    ".uno:SearchSet": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Search Attribute Set",
+      "label": "Search Attribute Set",
+      "placements": ["svx/sdi/svx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10504
+    },
+    ".uno:ReplaceSet": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0111",
+      "controlLabel": "Replacement Attribute Set",
+      "label": "Replacement Attribute Set",
+      "placements": ["svx/sdi/svx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10505
+    },
     ".uno:RepeatSearch": {
       "browserOwned": false,
       "argumentSchema": ["Quiet:SfxBoolItem"],
@@ -1319,6 +1924,80 @@
       "showsDialog": false,
       "shortcuts": ["F5"],
       "slotId": 10366
+    },
+    ".uno:GotoPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Go to Page",
+      "label": "Go to Page",
+      "iconName": "lc_gotopage.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["Ctrl+Shift+F5", "Meta+Shift+F5", "Ctrl+G", "Meta+G"],
+      "slotId": 6665
+    },
+    ".uno:GoToPrevPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "To Previous Page",
+      "label": "To Previous Page",
+      "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Alt+PAGEUP"],
+      "slotId": 20996
+    },
+    ".uno:GoToNextPage": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "To Next Page",
+      "label": "To Next Page",
+      "placements": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Alt+PAGEDOWN"],
+      "slotId": 20995
+    },
+    ".uno:StatePageNumber": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Page Number",
+      "label": "Page Number",
+      "placements": ["sw/uiconfig/swriter/statusbar/statusbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21181
+    },
+    ".uno:StateWordCount": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Word Count",
+      "label": "Word Count",
+      "placements": ["sw/uiconfig/swriter/statusbar/statusbar.xml", "sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21189
+    },
+    ".uno:WordCountDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Word Count",
+      "label": "Word Count",
+      "iconName": "lc_wordcountdialog.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 22298
     },
     ".uno:NavElement": {
       "browserOwned": false,
@@ -1381,6 +2060,213 @@
       "showsDialog": false,
       "shortcuts": ["Ctrl+F5", "Meta+F5"],
       "slotId": 10336
+    },
+    ".uno:Fieldnames": {
+      "browserOwned": false,
+      "argumentSchema": ["Fieldnames:boolean"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Field Names",
+      "label": "Field Names",
+      "iconName": "lc_fieldnames.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": ["Ctrl+F9", "Meta+F9"],
+      "slotId": 20226
+    },
+    ".uno:ShowHiddenParagraphs": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Field Hidden Paragraphs",
+      "label": "Field Hidden Paragraphs",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20242
+    },
+    ".uno:TrackChanges": {
+      "browserOwned": false,
+      "argumentSchema": ["TrackChanges:boolean"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Record",
+      "label": "Record",
+      "iconName": "lc_trackchanges.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21825
+    },
+    ".uno:ShowTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Show Tracked Changes",
+      "label": "Show Tracked Changes",
+      "iconName": "lc_showtrackedchanges.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21826
+    },
+    ".uno:AcceptTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Manage",
+      "label": "Manage",
+      "iconName": "lc_accepttrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "check",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21829
+    },
+    ".uno:AcceptTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": ["AcceptTrackedChange:SfxUInt32Item"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Accept",
+      "label": "Accept",
+      "popupLabel": "Accept Change",
+      "iconName": "lc_accepttrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21837
+    },
+    ".uno:RejectTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": ["RejectTrackedChange:SfxUInt32Item"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Reject",
+      "label": "Reject",
+      "popupLabel": "Reject Change",
+      "iconName": "lc_rejecttrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21838
+    },
+    ".uno:AcceptAllTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Accept All",
+      "label": "Accept All",
+      "popupLabel": "Accept All Changes",
+      "iconName": "lc_acceptalltrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21843
+    },
+    ".uno:RejectAllTrackedChanges": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Reject All",
+      "label": "Reject All",
+      "popupLabel": "Reject All Changes",
+      "iconName": "lc_rejectalltrackedchanges.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21844
+    },
+    ".uno:AcceptTrackedChangeToNext": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Accept and Move to Next",
+      "label": "Accept and Move to Next",
+      "iconName": "lc_accepttrackedchangetonext.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21845
+    },
+    ".uno:RejectTrackedChangeToNext": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Reject and Move to Next",
+      "label": "Reject and Move to Next",
+      "iconName": "lc_rejecttrackedchangetonext.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21846
+    },
+    ".uno:NextTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": ["NextTrackedChange:SfxUInt32Item"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Next",
+      "label": "Next",
+      "iconName": "lc_nexttrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21841
+    },
+    ".uno:PreviousTrackedChange": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Previous",
+      "label": "Previous",
+      "iconName": "lc_previoustrackedchange.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21842
+    },
+    ".uno:CommentChangeTracking": {
+      "browserOwned": false,
+      "argumentSchema": ["ChangeTrackingId:SfxUInt32Item", "Text:SvxPostItTextItem"],
+      "capabilityId": "CAP-0104",
+      "controlLabel": "Comment",
+      "label": "Comment",
+      "iconName": "lc_commentchangetracking.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21827
     },
     ".uno:ShowAnnotations": {
       "browserOwned": false,
@@ -1457,7 +2343,7 @@
     },
     ".uno:ReplyComment": {
       "browserOwned": false,
-      "argumentSchema": [],
+      "argumentSchema": ["Id:SvxPostItIdItem", "Text:SvxPostItTextItem", "Html:SvxPostItTextItem"],
       "capabilityId": "CAP-0111",
       "controlLabel": "Reply Comment",
       "label": "Reply Comment",
@@ -2320,6 +3206,40 @@
       "shortcuts": [],
       "slotId": 20529
     },
+    ".uno:DeleteRows": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Delete Rows",
+      "label": "Delete Rows",
+      "iconName": "lc_deleterows.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20503
+    },
+    ".uno:DeleteColumns": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Delete Columns",
+      "label": "Delete Columns",
+      "iconName": "lc_deletecolumns.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20504
+    },
     ".uno:Protect": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -2383,6 +3303,22 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20508
+    },
+    ".uno:TableNumberFormatDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Number Format",
+      "label": "Number Format",
+      "iconName": "lc_tablenumberformatdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20445
     },
     ".uno:CellVertTop": {
       "browserOwned": false,
@@ -2618,6 +3554,163 @@
     }
   },
   "dispositions": [
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFieldCtrl",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertField",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml",
+        "sw/uiconfig/swriter/popupmenu/insertfield.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertReferenceField",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:FieldDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ConvertSelectedField",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageNumberField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageCountField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertPageCountInRangeField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTitleField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertAuthorField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTopicField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertDateField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertDateFieldVar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTimeField",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertTimeFieldVar",
+      "sources": ["sw/uiconfig/swriter/popupmenu/insertfield.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:Repaginate",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UpdateSelectedField",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:UpdateFields",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableNumberRecognition",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormat",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml", "sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatStandard",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatDecimal",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatScientific",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatDate",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatTime",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatCurrency",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NumberFormatPercent",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:OptionsTreeDialog",
@@ -2859,10 +3952,63 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:MergeCells",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:SplitCell",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ConvertTextToTable",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ConvertTableToText",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertFormula",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:InsertTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertRowDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertColumnDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
       ]
     },
     {
@@ -3091,6 +4237,16 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:SearchSet",
+      "sources": ["svx/sdi/svx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ReplaceSet",
+      "sources": ["svx/sdi/svx.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:RepeatSearch",
       "sources": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"]
     },
@@ -3111,6 +4267,36 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GotoPage",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GoToPrevPage",
+      "sources": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GoToNextPage",
+      "sources": ["officecfg/registry/data/org/openoffice/Office/Accelerators.xcu"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:StatePageNumber",
+      "sources": ["sw/uiconfig/swriter/statusbar/statusbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:StateWordCount",
+      "sources": ["sw/uiconfig/swriter/statusbar/statusbar.xml", "sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:WordCountDialog",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -3135,6 +4321,98 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:Sidebar",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:Fieldnames",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ShowHiddenParagraphs",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TrackChanges",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ShowTrackedChanges",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RejectTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptAllTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RejectAllTrackedChanges",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:AcceptTrackedChangeToNext",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RejectTrackedChangeToNext",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:NextTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:PreviousTrackedChange",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/text.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:CommentChangeTracking",
       "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
     },
     {
@@ -3570,6 +4848,24 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteRows",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteColumns",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:Protect",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -3600,6 +4896,14 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/table.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableNumberFormatDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
     },
     {
@@ -4162,102 +5466,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:EditMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:GotoPage",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TrackChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ShowTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChangeToNext",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptAllTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectTrackedChangeToNext",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectAllTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:EditMenu", ".uno:ChangesMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ReinstateTrackedChange",
@@ -4284,23 +5492,7 @@
       "classification": "X",
       "context": [".uno:EditMenu", ".uno:ChangesMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:CommentChangeTracking",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:ProtectTraceChangeMode",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:ChangesMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -4333,14 +5525,6 @@
       "context": [".uno:EditMenu"],
       "entryKind": "menu",
       "sourceUrl": ".uno:EditLinksMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:EditMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FieldDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -4549,22 +5733,6 @@
       "context": [".uno:ViewMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:Marks",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:Fieldnames",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ViewMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ShowHiddenParagraphs",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -4972,14 +6140,6 @@
       "classification": "X",
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertReferenceField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertSymbol",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -5125,14 +6285,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:PageNumberWizard",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFieldCtrl",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -6202,38 +7354,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertRowDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertColumnDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:TableMenu", ".uno:TableAutoFitMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:SetMinimalColumnWidth",
@@ -6260,22 +7380,6 @@
       "classification": "X",
       "context": [".uno:TableMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:MergeTable",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -6293,54 +7397,6 @@
       "context": [".uno:TableMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:AutoFormat",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberFormatDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberRecognition",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertTextToTable",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertTableToText",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:TableConvertMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -6748,14 +7804,6 @@
       "classification": "X",
       "context": [".uno:ToolsMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:WordCountDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:AccessibilityCheck",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -6892,38 +7940,6 @@
       "classification": "X",
       "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:Repaginate",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UpdateSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UpdateFields?UnlockSoftFixed:bool=1",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:UpdateAllIndexes",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -6949,14 +7965,6 @@
       "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:UpdateCharts",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:ToolsMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:UpdateMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -7380,14 +8388,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertFieldCtrl",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:CharmapControl",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -7412,31 +8412,7 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertReferenceField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertIndexesEntry",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ShowTrackedChanges",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TrackChanges",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
     },
@@ -7780,30 +8756,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:UpdateSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FieldDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:ContentControlProperties",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
@@ -8004,39 +8956,7 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:ReinstateTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
     },
@@ -8181,54 +9101,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:RemoveTableOf",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertRowDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableInsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertColumnDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:TableDeleteMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
     },
@@ -8492,70 +9364,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:UpdateSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ConvertSelectedField",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FieldDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AcceptTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RejectTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NextTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:PreviousTrackedChange",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:ContentControlProperties",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -8644,38 +9452,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:DeleteRows",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:DeleteColumns",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:MergeCells",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:SplitCell",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:SplitTable",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -8732,54 +9508,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatStandard",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatCurrency",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatPercent",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatDecimal",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:NumberFormatDate",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TableNumberFormatDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -8797,14 +9525,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:AutoSum",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertFormula",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -9055,6 +9775,94 @@
       "sourceUrl": ".uno:GraphicDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ModifiedStatus",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:StateAccessibilityCheck",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:PageStyleName",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:LanguageStatus",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:InsertMode",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:SelectionMode",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Signature",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Size",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ViewLayout",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:ZoomSlider",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
+    },
+    {
+      "classification": "X",
+      "context": [],
+      "entryKind": "command",
+      "sourceUrl": ".uno:Zoom",
+      "reason": "outside-p1-supported-command-slice",
+      "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
     }
   ],
   "locale": "en-US",
@@ -9094,7 +9902,37 @@
             "visible": true
           },
           { "commandUrl": ".uno:SearchDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:GotoPage", "kind": "command", "visible": true },
           { "kind": "separator" },
+          {
+            "id": ".uno:ChangesMenu",
+            "items": [
+              { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:AcceptTrackedChanges", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:AcceptTrackedChange", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:AcceptTrackedChangeToNext",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:AcceptAllTrackedChanges", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:RejectTrackedChange", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:RejectTrackedChangeToNext",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:RejectAllTrackedChanges", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:CommentChangeTracking", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Track Changes"
+          },
           {
             "id": ".uno:EditCommentsMenu",
             "items": [
@@ -9111,7 +9949,8 @@
             "label": "Comment"
           },
           { "kind": "separator" },
-          { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:FieldDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
         "label": "Edit"
@@ -9141,6 +9980,9 @@
           { "kind": "separator" },
           { "commandUrl": ".uno:ShowAnnotations", "kind": "command", "visible": true },
           { "commandUrl": ".uno:ShowResolvedAnnotations", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          { "commandUrl": ".uno:Fieldnames", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ShowHiddenParagraphs", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:Sidebar", "kind": "command", "visible": true },
           { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": true },
@@ -9172,7 +10014,32 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          {
+            "id": ".uno:InsertFieldCtrl",
+            "kind": "menu",
+            "label": "Field",
+            "items": [
+              { "commandUrl": ".uno:InsertPageNumberField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertPageCountField", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:InsertPageCountInRangeField",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:InsertDateField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertDateFieldVar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTimeField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTitleField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertAuthorField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertTopicField", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:InsertField", "kind": "command", "visible": true }
+            ]
+          }
         ],
         "kind": "menu",
         "label": "Insert"
@@ -9300,16 +10167,22 @@
             "items": [
               { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
               { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertRowDialog", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
-              { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true }
+              { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:InsertColumnDialog", "kind": "command", "visible": true }
             ],
             "kind": "menu",
             "label": "Insert"
           },
           {
             "id": ".uno:TableDeleteMenu",
-            "items": [{ "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }],
+            "items": [
+              { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }
+            ],
             "kind": "menu",
             "label": "Delete"
           },
@@ -9338,11 +10211,28 @@
             "label": "Size"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
           { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
           { "kind": "separator" },
+          { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:TableNumberRecognition", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:HeadingRowsRepeat", "kind": "command", "visible": true },
           { "commandUrl": ".uno:RowSplit", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          {
+            "id": ".uno:TableConvertMenu",
+            "items": [
+              { "commandUrl": ".uno:ConvertTextToTable", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ConvertTableToText", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Convert"
+          },
+          { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
         ],
@@ -9352,7 +10242,21 @@
       {
         "id": ".uno:ToolsMenu",
         "items": [
+          { "commandUrl": ".uno:WordCountDialog", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:LineNumberingDialog", "kind": "command", "visible": true },
+          { "kind": "separator" },
+          {
+            "id": ".uno:UpdateMenu",
+            "items": [
+              { "commandUrl": ".uno:Repaginate", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:UpdateSelectedField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ConvertSelectedField", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:UpdateFields", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Update"
+          },
           { "kind": "separator" },
           { "commandUrl": ".uno:OptionsTreeDialog", "kind": "command", "visible": true }
         ],
@@ -9369,10 +10273,28 @@
       { "commandUrl": ".uno:DefaultBullet", "kind": "command", "visible": false },
       { "commandUrl": ".uno:DefaultNumbering", "kind": "command", "visible": false }
     ],
+    "popupInsertField": [
+      { "commandUrl": ".uno:InsertPageNumberField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertPageCountField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertPageCountInRangeField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertDateField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertDateFieldVar", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTimeField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTimeFieldVar", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTitleField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertAuthorField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertTopicField", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertField", "kind": "command", "visible": true }
+    ],
     "popupText": [
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:UpdateSelectedField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ConvertSelectedField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FieldDialog", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:FormatPaintbrush", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ResetAttributes", "kind": "command", "visible": true },
@@ -9403,6 +10325,10 @@
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:AcceptTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:RejectTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
@@ -9415,21 +10341,29 @@
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
       {
         "id": ".uno:TableInsertMenu",
         "items": [
           { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertRowDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
-          { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true }
+          { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:InsertColumnDialog", "kind": "command", "visible": true }
         ],
         "kind": "menu",
         "label": "Insert"
       },
       {
         "id": ".uno:TableDeleteMenu",
-        "items": [{ "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }],
+        "items": [
+          { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true }
+        ],
         "kind": "menu",
         "label": "Delete"
       },
@@ -9484,7 +10418,15 @@
         "label": "List"
       },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:UpdateSelectedField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ConvertSelectedField", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:FieldDialog", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:AcceptTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:RejectTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NextTrackedChange", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PreviousTrackedChange", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
@@ -9623,11 +10565,19 @@
       { "commandUrl": ".uno:InsertTable", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertPagebreak", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertFieldCtrl", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertReferenceField", "kind": "command", "visible": true },
       { "kind": "separator" },
-      { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ShowTrackedChanges", "kind": "command", "visible": false },
+      { "commandUrl": ".uno:TrackChanges", "kind": "command", "visible": false }
+    ],
+    "statusbar": [
+      { "commandUrl": ".uno:StatePageNumber", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:StateWordCount", "kind": "command", "visible": true }
     ],
     "textobjectbar": [
       { "commandUrl": ".uno:DesignerDialog", "kind": "command", "visible": false },
@@ -9682,6 +10632,8 @@
       { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
       { "commandUrl": ".uno:DeleteTable", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:EntireCell", "kind": "command", "visible": true },
@@ -9689,12 +10641,24 @@
       { "commandUrl": ".uno:EntireColumn", "kind": "command", "visible": false },
       { "commandUrl": ".uno:SelectTable", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:MergeCells", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitCell", "kind": "command", "visible": true },
+      { "kind": "separator" },
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:NumberFormatStandard", "kind": "command", "visible": false },
+      { "commandUrl": ".uno:NumberFormatCurrency", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatPercent", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatDecimal", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:NumberFormatDate", "kind": "command", "visible": false },
+      { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
+      { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ]
@@ -10033,78 +10997,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:EditMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:GotoPage"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TrackChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ShowTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChangeToNext"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptAllTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectTrackedChangeToNext"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectAllTrackedChanges"
-      },
-      {
-        "classification": "X",
         "context": [".uno:EditMenu", ".uno:ChangesMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ReinstateTrackedChange"
@@ -10125,19 +11017,7 @@
         "classification": "X",
         "context": [".uno:EditMenu", ".uno:ChangesMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:CommentChangeTracking"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu", ".uno:ChangesMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:ProtectTraceChangeMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:ChangesMenu"
       },
       {
         "classification": "X",
@@ -10162,12 +11042,6 @@
         "context": [".uno:EditMenu"],
         "entryKind": "menu",
         "sourceUrl": ".uno:EditLinksMenu"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:EditMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FieldDialog"
       },
       {
         "classification": "X",
@@ -10324,18 +11198,6 @@
         "context": [".uno:ViewMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Marks"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Fieldnames"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ViewMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ShowHiddenParagraphs"
       },
       {
         "classification": "X",
@@ -10641,12 +11503,6 @@
         "classification": "X",
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertReferenceField"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:InsertSymbol"
       },
       {
@@ -10756,12 +11612,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:PageNumberWizard"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFieldCtrl"
       },
       {
         "classification": "X",
@@ -11563,30 +12413,6 @@
       },
       {
         "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertRowDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertColumnDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
         "context": [".uno:TableMenu", ".uno:TableAutoFitMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:SetMinimalColumnWidth"
@@ -11607,18 +12433,6 @@
         "classification": "X",
         "context": [".uno:TableMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:MergeTable"
       },
       {
@@ -11632,42 +12446,6 @@
         "context": [".uno:TableMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:AutoFormat"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberFormatDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberRecognition"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertTextToTable"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu", ".uno:TableConvertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertTableToText"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:TableConvertMenu"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
       },
       {
         "classification": "X",
@@ -11973,12 +12751,6 @@
         "classification": "X",
         "context": [".uno:ToolsMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:WordCountDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:AccessibilityCheck"
       },
       {
@@ -12081,30 +12853,6 @@
         "classification": "X",
         "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:Repaginate"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UpdateSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UpdateFields?UnlockSoftFixed:bool=1"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:UpdateAllIndexes"
       },
       {
@@ -12124,12 +12872,6 @@
         "context": [".uno:ToolsMenu", ".uno:UpdateMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:UpdateCharts"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:ToolsMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:UpdateMenu"
       },
       {
         "classification": "X",
@@ -12419,12 +13161,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertFieldCtrl"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:CharmapControl"
       },
       {
@@ -12443,25 +13179,7 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertReferenceField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:InsertIndexesEntry"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ShowTrackedChanges"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TrackChanges"
       },
       {
         "classification": "X",
@@ -12700,24 +13418,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:UpdateSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FieldDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:ContentControlProperties"
       },
       {
@@ -12868,31 +13568,7 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:ReinstateTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
       },
       {
         "classification": "X",
@@ -12998,42 +13674,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:RemoveTableOf"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertRowDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableInsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertColumnDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:TableDeleteMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
       },
       {
         "classification": "X",
@@ -13231,54 +13871,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:UpdateSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ConvertSelectedField"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FieldDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:AcceptTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RejectTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NextTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:PreviousTrackedChange"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:ContentControlProperties"
       },
       {
@@ -13347,30 +13939,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:DeleteRows"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:DeleteColumns"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:MergeCells"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:SplitCell"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:SplitTable"
       },
       {
@@ -13413,42 +13981,6 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatStandard"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatCurrency"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatPercent"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatDecimal"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:NumberFormatDate"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableNumberFormatDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
@@ -13457,13 +13989,7 @@
         "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
       },
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertFormula"
-      }
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" }
     ],
     "sw/uiconfig/swriter/popupmenu/frame.xml": [
       {
@@ -13650,6 +14176,65 @@
         "sourceUrl": ".uno:GraphicDialog"
       }
     ],
-    "sw/uiconfig/swriter/popupmenu/anchor.xml": []
+    "sw/uiconfig/swriter/popupmenu/anchor.xml": [],
+    "sw/uiconfig/swriter/statusbar/statusbar.xml": [
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ModifiedStatus"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:StateAccessibilityCheck"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:PageStyleName"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:LanguageStatus"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:InsertMode"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:SelectionMode"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:Signature"
+      },
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Size" },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ViewLayout"
+      },
+      {
+        "classification": "X",
+        "context": [],
+        "entryKind": "command",
+        "sourceUrl": ".uno:ZoomSlider"
+      },
+      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Zoom" }
+    ],
+    "sw/uiconfig/swriter/popupmenu/insertfield.xml": []
   }
 }

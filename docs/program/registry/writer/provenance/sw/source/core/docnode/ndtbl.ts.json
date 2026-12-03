@@ -176,6 +176,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -278,6 +282,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
           "marker": "SwDoc::HasTableAnyProtection"
+        },
+        {
+          "path": "sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::SplitTable"
         }
       ]
     },
@@ -297,10 +305,12 @@
       "lcl_transferTableBreaks",
       "GetUniqueTableName",
       "SwInsertRowsColsArgs",
-      "MergeTable"
+      "MergeTable",
+      "SplitTable"
     ],
     "omittedResponsibilities": [
-      "Complete native ndtbl graph mutation, vertical/RTL/merged/nested/protected/split-row and full parity remain unverified."
+      "Complete native ndtbl graph mutation, vertical/RTL/merged/nested/protected/split-row and full parity remain unverified.",
+      "Internal table formula reference conversion and chart notification around cell merges."
     ],
     "preservedResponsibilities": [
       "Iteration194 ports horizontal native GetTabRows fuzzy25twip boundaries and SetTabRows interval-height deltas over connected original cell/row owners. The shared edit-window axis capture shifts subsequent row borders and the table bottom, previews without content/history, and records one SwUndoAttrTable on acceptance. Browser device capture protects editable text selection/drag and preserves cursor/list ownership through cancellation, Enter and Undo/Redo. Flat horizontal LTR and whole-row master/follow measurements are represented; native modifiers/proportional/vertical/RTL/merged/nested/protected/split-row layout and full module/parent parity remain unverified. Registered save/open/recovery deviations unchanged.",
@@ -326,7 +336,9 @@
       "Applies the same-row new-model branch, repositions the registered cursor before deletion and publishes modified state.",
       "Delegates physical compound rectangles to the original new-table selection, preparation and deletion mechanisms.",
       "TextToTable moves complete nested table sections into their final Writer cells while retaining every inner node and section identity.",
-      "Preserves reverse sorted-box status and table or selection unprotect through native attribute history."
+      "Preserves reverse sorted-box status and table or selection unprotect through native attribute history.",
+      "Records the original grid, native content moves and deleted sections before publishing the successful merge.",
+      "SplitCell uses the native selected box owners and original count and direction. Structural undo restores signed spans and independent format ownership, then re-enters document splitting on redo. Legacy table models, native formula-reference rewriting and chart/autoformat/field-dirty hooks remain unrepresented. Physical layout is limited to the browser’s represented table frames."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndtbl.cxx",
@@ -338,7 +350,8 @@
       "SwNodes::InsertTable",
       "lcl_transferTableBreaks",
       "SwDoc::GetUniqueTableName",
-      "SwDoc::MergeTable"
+      "SwDoc::MergeTable",
+      "SwDoc::SplitTable"
     ]
   },
   "legacyOrder": 176

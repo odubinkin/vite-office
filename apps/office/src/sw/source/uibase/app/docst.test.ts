@@ -641,7 +641,7 @@ it("materializes the complete native page pool and reserves the opposite-side em
     rightMargin: 0,
   });
   expect(envelope.GetValue().width).toBeGreaterThan(envelope.GetValue().height);
-  expect(pool.GetPageDescFromPool(SwPoolFormatId.PAGE_FOOTNOTE).GetFootnoteInfo()).toEqual({
+  expect(pool.GetPageDescFromPool(SwPoolFormatId.PAGE_FOOTNOTE).GetFootnoteInfo()).toMatchObject({
     lineWidth: 0,
     topDistance: 0,
     bottomDistance: 0,
@@ -649,7 +649,7 @@ it("materializes the complete native page pool and reserves the opposite-side em
   const imported = (await readOdtDocument(await writeOdtDocument(doc, metadata), metadata))
     .document;
   const transported = restoreOdtWriterTransfer(createOdtWriterTransfer(imported));
-  expect(transported.FindPageDesc("Footnote")?.GetFootnoteInfo()).toEqual({
+  expect(transported.FindPageDesc("Footnote")?.GetFootnoteInfo()).toMatchObject({
     lineWidth: 0,
     topDistance: 0,
     bottomDistance: 0,

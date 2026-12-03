@@ -834,7 +834,6 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     workbench.unmount();
     session.view.Close();
   });
-
   it("implements roving, popup, submenu, typeahead, escape, and outside-click menu semantics" /** Verifies the primary menu keyboard and dismissal interactions. @returns Nothing. */, function navigatesWriterMenus(): void {
     render(<App />);
     const file = screen.getByRole("menuitem", { name: "File" });
@@ -857,21 +856,22 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     fireEvent.keyDown(editMenu, { key: "ArrowDown" });
     expect(screen.getByRole("menuitem", { name: "Cut" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Cut" }), { key: "End" });
-    expect(screen.getByRole("menuitem", { name: "Hyperlink…" })).toHaveAttribute(
-      "data-popup-highlighted",
-      "true",
-    );
-    expect(editMenu).toHaveFocus();
-    fireEvent.keyDown(editMenu, { key: "ArrowUp" });
-    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Comment" }), { key: "ArrowUp" });
-    const findAndReplace = screen.getByRole("menuitem", { name: "Find and Replace…" });
-    expect(findAndReplace).toHaveFocus();
-    fireEvent.keyDown(findAndReplace, { key: "ArrowUp" });
-    const find = screen.getByRole("menuitem", { name: "Find" });
-    expect(find).toHaveFocus();
-    fireEvent.keyDown(find, { key: "ArrowUp" });
-    expect(screen.getByRole("menuitem", { name: "Select All" })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Select All" }), { key: "p" });
+    for (const name of ["Fields…", "Hyperlink…"]) {
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute(
+        "data-popup-highlighted",
+        "true",
+      );
+      expect(editMenu).toHaveFocus();
+      fireEvent.keyDown(editMenu, { key: "ArrowUp" });
+    }
+    for (const name of ["Comment", "Track Changes", "Go to Page…", "Find and Replace…", "Find"]) {
+      const item = screen.getByRole("menuitem", { name });
+      expect(item).toHaveFocus();
+      fireEvent.keyDown(item, { key: "ArrowUp" });
+    }
+    const selectAll = screen.getByRole("menuitem", { name: "Select All" });
+    expect(selectAll).toHaveFocus();
+    fireEvent.keyDown(selectAll, { key: "p" });
     expect(screen.getByRole("menuitem", { name: "Paste" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("menuitem", { name: "Paste" }), { key: "Escape" });
     expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveFocus();

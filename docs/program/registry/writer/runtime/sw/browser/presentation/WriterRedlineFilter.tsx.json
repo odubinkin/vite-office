@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterRedlineFilter.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.test.tsx",
+        "vendor/libreoffice-reference/svx/uiconfig/ui/redlinefilterpage.ui"
+      ],
+      "justification": "Presents the original Writer filter page and applies committed date, author, action and comment criteria with browser inputs and the native JavaScript regex engine.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterRedlineFilter"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

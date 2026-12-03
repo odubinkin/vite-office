@@ -895,6 +895,7 @@ export class SwUnoPropertyMapProvider {
                 ] as const,
             ),
           ["FollowStyle", row(Command.FN_UNO_FOLLOW_STYLE, "OUString")],
+          ["IsAutoUpdate", row(Command.FN_UNO_IS_AUTO_UPDATE, "bool")],
           ["Hidden", row(Command.FN_UNO_HIDDEN, "bool")],
         ]);
         break;

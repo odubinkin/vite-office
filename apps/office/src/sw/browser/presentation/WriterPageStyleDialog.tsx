@@ -8,6 +8,9 @@ import { SvxBoxItemLine, type SvxBoxItem } from "../../../editeng/source/items/f
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/inc/frmdiritem";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
+import { WriterPageFootnote } from "./WriterPageFootnote";
+import { FN_PARAM_FTN_INFO } from "../../inc/cmdid";
+import { SwFootNotePage } from "../../source/ui/misc/pgfnote";
 import { WriterTextGridPage } from "./WriterTextGridPage";
 import type { WriterPageStyleOrganizer } from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -19,7 +22,8 @@ import {
   type WriterPageDescriptorValue,
 } from "../../source/core/layout/pagedesc";
 import { Paper } from "../../../i18nutil/inc/paper";
-import { SvxPageDescPage } from "../../../cui/source/tabpages/page";
+import type { SvxNumType } from "../../../editeng/inc/svxenum";
+import { SvxPageDescPage, pageNumberingOptions } from "../../../cui/source/tabpages/page";
 import { HeaderFooterTabPage } from "../../../svx/browser/dialog/HeaderFooterTabPage";
 import {
   SvxHFPage,
@@ -194,6 +198,7 @@ export function WriterPageStyleDialog({
     ...(!htmlMode && pageInput
       ? ([
           ["borders", pageLabel("borders", "Borders")],
+          ["footnotes", pageLabel("footnote-tab", "Footnote")],
           ["textgrid", pageLabel("text-grid", "Text Grid")],
         ] as const)
       : []),
@@ -208,6 +213,7 @@ export function WriterPageStyleDialog({
           context,
           text,
         ) => localization.GetText(`${context}.${text}`, text),
+        pageInput,
       ),
   );
   const [draft, setDraft] = useState(page.GetGeometry());
@@ -249,9 +255,15 @@ export function WriterPageStyleDialog({
     },
     [textGrid],
   );
+  const [footnote] = useState(
+    /** Retains the page-owned footnote settings across tab visits. @returns Native Footnote tab owner. */
+    () => (!htmlMode && pageInput ? new SwFootNotePage(pageInput) : undefined),
+  );
   /** Activates the original notebook page and exchanges the current geometry. @param tab - Native tab identity. @returns Nothing. */
   function activate(tab: string): void {
     if (tab === "textgrid") textGrid?.UpdatePageSize(gridSize);
+    if (tab === "footnotes")
+      footnote?.ActivatePage(gridPreview.height - gridPreview.topMargin - gridPreview.bottomMargin);
     setActive(tab);
   }
   const [paper, setPaper] = useState(page.GetPaperSizeBox().get_active_id());
@@ -335,16 +347,20 @@ export function WriterPageStyleDialog({
                 [RES_BOX, RES_SHADOW],
                 [RES_TEXTGRID, RES_TEXTGRID],
                 [XATTR_FILL_FIRST, XATTR_FILL_LAST],
+                [SID_ATTR_PAGE, SID_ATTR_PAGE],
                 [headerFooterSetSlot(true), headerFooterSetSlot(false)],
                 [SID_SWREGISTER_COLLECTION, SID_SWREGISTER_COLLECTION],
                 [SID_SWREGISTER_MODE, SID_SWREGISTER_MODE],
+                [FN_PARAM_FTN_INFO, FN_PARAM_FTN_INFO],
               ]);
+              page.FillPageItemSet(output);
               area?.FillItemSet(output);
               transparency?.FillItemSet(output);
               header?.FillItemSet(headerState, output);
               footer?.FillItemSet(footerState, output);
               if (borderOutput) output.PutSet(borderOutput);
               textGrid?.FillItemSet(output);
+              footnote?.FillItemSet(output);
               if (hasRegister && (registerMode || registerMode !== initialRegister)) {
                 output.Put(new SwRegisterItem(registerMode, SID_SWREGISTER_MODE), true);
                 if (registerMode)
@@ -594,41 +610,73 @@ export function WriterPageStyleDialog({
                   }
                 />
               </fieldset>
-              {hasRegister && (
+              {pageInput && (
                 <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3 text-sm">
                   <legend className="px-1 font-bold text-slate-700">
                     {pageLabel("layout-settings", "Layout settings")}
                   </legend>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={registerMode}
-                      onChange={
-                        /** Toggles the Page tab's original register controls. @param event - Checkbox edit. @returns Nothing. */
-                        (event) => setRegisterMode(event.currentTarget.checked)
-                      }
-                    />
-                    {pageLabel("use-page-line-spacing", "Use page line-spacing")}
-                  </label>
-                  <label className="grid gap-1 ps-5">
-                    {pageLabel("reference-style", "Reference Style:")}
+                  <label className="grid gap-1">
+                    {pageLabel("page-numbers", "Page numbers:")}
                     <select
                       className="rounded border px-2 py-1"
-                      disabled={!registerMode}
-                      value={registerStyle}
+                      defaultValue={page.GetNumberingType()}
                       onChange={
-                        /** Selects the original reference paragraph style. @param event - Style edit. @returns Nothing. */
-                        (event) => setRegisterStyle(event.currentTarget.value)
+                        /** Writes the selected native numbering type to the Page tab owner. @param event - Format selection. @returns Nothing. */ (
+                          event,
+                        ) => page.SetNumberingType(Number(event.currentTarget.value) as SvxNumType)
                       }
                     >
-                      {registerStyles.slice(1).map(
-                        /** Presents a visible paragraph style. @param name - Name. @returns Picker entry. */
-                        (name) => (
-                          <option key={name}>{name}</option>
+                      {!pageNumberingOptions.some(
+                        /** Recognizes an imported number format the picker can display. @param option - Supported entry. @returns Whether present. */ ([
+                          type,
+                        ]) => type === page.GetNumberingType(),
+                      ) && <option value={page.GetNumberingType()} disabled />}
+                      {pageNumberingOptions.map(
+                        /** Projects the localized native numbering example. @param option - Numbering entry. @returns Select option. */ ([
+                          type,
+                          label,
+                        ]) => (
+                          <option key={type} value={type}>
+                            {localization.GetText(`RID_SVXSTRARY_NUMBERINGTYPE.${label}`, label)}
+                          </option>
                         ),
                       )}
                     </select>
                   </label>
+                  {hasRegister && (
+                    <>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={registerMode}
+                          onChange={
+                            /** Toggles the Page tab's original register controls. @param event - Checkbox edit. @returns Nothing. */
+                            (event) => setRegisterMode(event.currentTarget.checked)
+                          }
+                        />
+                        {pageLabel("use-page-line-spacing", "Use page line-spacing")}
+                      </label>
+                      <label className="grid gap-1 ps-5">
+                        {pageLabel("reference-style", "Reference Style:")}
+                        <select
+                          className="rounded border px-2 py-1"
+                          disabled={!registerMode}
+                          value={registerStyle}
+                          onChange={
+                            /** Selects the original reference paragraph style. @param event - Style edit. @returns Nothing. */
+                            (event) => setRegisterStyle(event.currentTarget.value)
+                          }
+                        >
+                          {registerStyles.slice(1).map(
+                            /** Presents a visible paragraph style. @param name - Name. @returns Picker entry. */
+                            (name) => (
+                              <option key={name}>{name}</option>
+                            ),
+                          )}
+                        </select>
+                      </label>
+                    </>
+                  )}
                 </fieldset>
               )}
             </div>
@@ -703,6 +751,16 @@ export function WriterPageStyleDialog({
                 output={borderOutput}
                 unit={unit}
                 label={pageLabel}
+              />
+            </div>
+          )}
+          {active === "footnotes" && footnote && (
+            <div role="tabpanel" id={`${id}-panel-footnotes`} aria-labelledby={`${id}-footnotes`}>
+              <WriterPageFootnote
+                page={footnote}
+                unit={unit}
+                label={pageLabel}
+                onChange={onFillChange}
               />
             </div>
           )}

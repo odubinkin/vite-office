@@ -1,4 +1,5 @@
 /** @fileoverview Browser table frame over canonical SwTable rows and SwTextNode cell paragraphs. */
+import { RedlineType } from "../../../svx/inc/ctredlin";
 import { SwFrameSize } from "../../inc/fmtfsize";
 import { SwXMLTableLines } from "../../source/filter/xml/xmltble";
 
@@ -6,6 +7,8 @@ import { VertOrientation } from "../../../offapi/com/sun/star/text/VertOrientati
 
 import { SwRowFrame, SwCellFrame } from "../../source/core/layout/tabfrm";
 
+import { useContext } from "react";
+import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { SwTable } from "../../source/core/table/swtable";
 import { isInProtectedTable } from "../../source/core/crsr/trvltbl";
 import { SwTableNode } from "../../source/core/docnode/node";
@@ -23,6 +26,13 @@ import { writerColorValue } from "../../source/core/attr/swatrset";
 import type { SwFrameFormat } from "../../source/core/layout/atrfrm";
 
 import { browserFrameWritingMode } from "./frame-decoration";
+
+/** Reads the native Standard redline colors used for table backgrounds. @param type - Model redline kind. @returns Native fill, if a structural deletion or insertion exists. */
+function redlineBackground(type: RedlineType): string | undefined {
+  if (type === RedlineType.Delete) return "#fce6f4";
+  if (type === RedlineType.Insert) return "#e1f2fa";
+  return undefined;
+}
 
 /** Projects an authored frame brush at the browser paint boundary. @param format - Native frame owner. @returns Browser color or absent. */
 function browserFrameBackground(format: SwFrameFormat): string | undefined {
@@ -81,9 +91,27 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
   activeParagraphId?: string;
   retainParagraphElement?: (id: string, element: HTMLElement | null) => void;
   renderAnchoredFrames?: RenderAnchoredFrames | undefined;
-}>): React.JSX.Element {
+}>): React.JSX.Element | null {
+  const formula = useContext(WriterFormulaPreviewContext);
   const nativeTable = nativeFrame ?? new SwTabFrame(table);
   try {
+    const firstFrame = nativeTable.Lower() as SwRowFrame | undefined;
+    if (!firstFrame) return null;
+    const lines = table.GetTabLines();
+    const visibleRows: number[] = [];
+    for (
+      let frame: SwRowFrame | undefined = firstFrame;
+      frame;
+      frame = frame.GetNext() as SwRowFrame | undefined
+    )
+      visibleRows.push(lines.indexOf(frame.GetTabLine()));
+    const firstVisible = visibleRows[0] as number;
+    const lastVisible = visibleRows.at(-1) as number;
+    const showRedlines = !table
+      .GetFrameFormat()
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .IsHideRedlines();
     const format = table.GetFormat();
     const spacing = nativeTable.GetFormat().GetULSpace();
     const collapsing = nativeTable.IsCollapsingBorders();
@@ -118,8 +146,8 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
             width: area.width / 15,
             marginLeft: area.left / 15,
             marginRight: area.right / 15,
-            marginTop: firstRow === 0 ? spacing.GetUpper() / 15 : 0,
-            marginBottom: lastRow === table.GetTabLines().length - 1 ? spacing.GetLower() / 15 : 0,
+            marginTop: firstRow <= firstVisible ? spacing.GetUpper() / 15 : 0,
+            marginBottom: lastRow >= lastVisible ? spacing.GetLower() / 15 : 0,
           }}
         >
           <colgroup>
@@ -157,15 +185,20 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                 const row = table.GetTabLines()[rowIndex] as ReturnType<
                   SwTable["GetTabLines"]
                 >[number];
-                let rowFrame = nativeTable.Lower() as SwRowFrame | undefined;
-                while (rowFrame !== undefined && rowFrame.GetTabLine() !== row)
+                let rowFrame: SwRowFrame | undefined = firstFrame;
+                let paintRow = 0;
+                while (rowFrame !== undefined && rowFrame.GetTabLine() !== row) {
                   rowFrame = rowFrame.GetNext() as SwRowFrame | undefined;
+                  paintRow++;
+                }
                 if (rowFrame === undefined) return null;
                 const nativeRow = rowFrame;
+                const rowChange = showRedlines ? row.GetRedlineType() : RedlineType.None;
                 const rowSize = nativeRow.GetFormat().GetFrameSize();
                 const fixed = !measureNaturalRows && nativeRow.HasFixSize();
                 const isRepeatedHeadline = frameRowIndex < repeatedHeaderRows;
                 let nativeCell = nativeRow.Lower();
+                let paintCell = 0;
                 return (
                   <tr
                     aria-selected={
@@ -182,7 +215,9 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                     data-writer-repeated-headline={isRepeatedHeadline ? "true" : undefined}
                     key={rowIndex}
                     style={{
-                      backgroundColor: browserFrameBackground(row.GetFrameFormat()),
+                      backgroundColor:
+                        redlineBackground(rowChange) ??
+                        browserFrameBackground(row.GetFrameFormat()),
                       height:
                         measureNaturalRows || rowSize.GetHeightSizeType() === SwFrameSize.Variable
                           ? undefined
@@ -194,37 +229,41 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                         cell,
                         cellIndex,
                       ) => {
-                        const frame = nativeCell as SwCellFrame;
+                        const frame = nativeCell as SwCellFrame | undefined;
+                        if (frame?.GetTabBox() !== cell) return null;
                         nativeCell = frame.GetNext();
+                        const paintColumn = paintCell++;
                         const signedSpan = frame.GetTabBox().getRowSpan();
                         // The browser uses the original row frames for each displayed follow fragment.
                         const startsFollow =
-                          !isRepeatedHeadline && firstRow > 0 && rowIndex === firstRow;
+                          !isRepeatedHeadline && firstRow > firstVisible && rowIndex === firstRow;
                         const layoutSpan =
                           startsFollow && signedSpan < 0 ? -signedSpan : signedSpan;
                         if (layoutSpan < 1) return null;
-                        const rowSpan = Math.min(
-                          layoutSpan,
-                          (isRepeatedHeadline ? repeatedHeaderRows : lastRow + 1) - rowIndex,
+                        const spanEnd = Math.min(
+                          rowIndex + layoutSpan,
+                          isRepeatedHeadline ? repeatedHeaderRows : lastRow + 1,
                         );
+                        let rowSpan = 1;
+                        while ((visibleRows[paintRow + rowSpan] ?? Infinity) < spanEnd) rowSpan++;
                         const cellFormat = frame.GetFormat(),
                           boxItem = cellFormat.GetBox(),
                           boxStyle = browserCellBoxStyle(boxItem, fixed);
                         if (collapsing) {
                           boxStyle.borderTop = browserBorderLine(
-                            resolved.get(`true:${rowIndex}:${cellIndex}`),
+                            resolved.get(`true:${paintRow}:${paintColumn}`),
                             fixed,
                           );
                           boxStyle.borderBottom = browserBorderLine(
-                            resolved.get(`true:${rowIndex + 1}:${cellIndex}`),
+                            resolved.get(`true:${paintRow + 1}:${paintColumn}`),
                             fixed,
                           );
                           boxStyle.borderLeft = browserBorderLine(
-                            resolved.get(`false:${cellIndex}:${rowIndex}`),
+                            resolved.get(`false:${paintColumn}:${paintRow}`),
                             fixed,
                           );
                           boxStyle.borderRight = browserBorderLine(
-                            resolved.get(`false:${cellIndex + 1}:${rowIndex}`),
+                            resolved.get(`false:${paintColumn + 1}:${paintRow}`),
                             fixed,
                           );
                         }
@@ -270,12 +309,13 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                 />
                               );
                             }
-                            const index = paragraphIndex++;
                             const projection = paragraphs.get(paragraph.GetIndex());
                             if (projection === undefined)
                               throw new Error(
                                 "Writer table cell has no connected paragraph projection.",
                               );
+                            if (projection.mergedContinuation) return null;
+                            const index = paragraphIndex++;
                             if (projection.hiddenByParaField) return null;
                             const paragraphElement = (
                               <WriterEditableParagraph
@@ -310,6 +350,19 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                             );
                           },
                         );
+                        const displayedContent =
+                          formula?.box === cell ? (
+                            <bdi
+                              dir="ltr"
+                              contentEditable={false}
+                              data-writer-formula-preview
+                              className="whitespace-pre-wrap"
+                            >
+                              {formula.draft ?? "\u00a0"}
+                            </bdi>
+                          ) : (
+                            content
+                          );
                         const CellTag = rowIndex < table.GetRowsToRepeat() ? "th" : "td";
                         return (
                           <CellTag
@@ -340,7 +393,12 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                             key={cellIndex}
                             style={{
                               ...browserFrameWritingMode(cellFormat),
-                              backgroundColor: browserFrameBackground(cellFormat),
+                              backgroundColor:
+                                rowChange !== RedlineType.None
+                                  ? "transparent"
+                                  : ((showRedlines
+                                      ? redlineBackground(cell.GetRedlineType())
+                                      : undefined) ?? browserFrameBackground(cellFormat)),
                               ...(fixed ? { border: "none", padding: 0 } : boxStyle),
                               outline: [0, 1, 2, 3].every(
                                 /** Keeps borderless table guides outside native column geometry. @param edge - Native side. @returns Whether unpainted. */
@@ -383,10 +441,10 @@ export type RenderAnchoredFrames = (nodeIndex: number, availableWidth: number) =
                                   ...boxStyle,
                                 }}
                               >
-                                {content}
+                                {displayedContent}
                               </div>
                             ) : (
-                              content
+                              displayedContent
                             )}
                           </CellTag>
                         );

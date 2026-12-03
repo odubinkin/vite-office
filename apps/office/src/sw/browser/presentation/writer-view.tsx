@@ -13,6 +13,7 @@ import { WriterCommandToolbar } from "./WriterCommandToolbar";
 import { WriterTableObjectBar } from "./WriterTableObjectBar";
 import { WriterFormattingToolbar } from "./WriterFormattingToolbar";
 import { WriterAdvancedFormattingControls } from "./WriterAdvancedFormattingControls";
+import { WriterFormulaToolbar } from "./WriterFormulaToolbar";
 import { WriterDialogPresenter } from "./WriterDialogPresenter";
 import { WriterOptionsDialog } from "./WriterOptionsDialog";
 import { ApplyWriterMetricItemSet } from "../../source/uibase/app/appopt";
@@ -39,14 +40,12 @@ import {
 } from "../../source/core/txtnode/ndtxt-list-indent";
 import { WriterPropertiesPanel } from "./WriterPropertiesPanel";
 import { WriterStylesPanel } from "./WriterStylesPanel";
+import { WriterPageStatus } from "./WriterPageStatus";
+import { useWriterPageViewport } from "./use-writer-page-viewport";
 import { WriterNavigator } from "./WriterNavigator";
 import { useWriterSearchCursorReveal } from "./writer-cursor-reveal";
-import {
-  WriterSearch,
-  type SearchFocusRequest as SearchFocus,
-  type SearchSurfaces,
-  type WriterSearchHistory,
-} from "./WriterSearch";
+import { WriterSearch, type SearchFocusRequest, type SearchSurfaces } from "./WriterSearch";
+import { initializeWriterSearchDialog } from "./writer-search-format-values";
 import { WriterCommentsSidebar } from "./WriterCommentsSidebar";
 import { SwPostItFieldType } from "../../source/core/fields/docufld";
 import { WriterWorkspaceChrome } from "./WriterWorkspaceChrome";
@@ -117,7 +116,10 @@ export function WriterWorkbench({
   autosave,
 }: WriterWorkbenchProps): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const editingHostRef = useRef<HTMLElement | null>(null);
+  const input = view.GetInputWindow(),
+    editingHostRef = useRef<HTMLElement | null>(null);
+  const formulaOpen = useSyncExternalStore(input.Subscribe, input.IsOpen, input.IsOpen);
+  useWriterPageViewport(view, editingHostRef);
   const documentRuler = useRef<WriterRulerDocumentDrag | null>(null);
   const presentationStore = useMemo(
     /** Borrows the current session store or owns a store for this exact native view. @returns Current presentation store. */ () =>
@@ -136,12 +138,13 @@ export function WriterWorkbench({
     presentationStore.GetSnapshot,
     presentationStore.GetSnapshot,
   );
+  const { showHiddenPara, fieldName } = snapshot.paragraphSpacingSettings;
   useEffect(
-    /** Persists the native baseline grid preference outside the document. @returns Nothing. */
+    /** Persists view preferences outside the document. @returns Nothing. */
     () => {
       services?.layoutPreferences?.Save(view.GetModule().GetUsrPref(false));
     },
-    [services, snapshot.isBaselineGridVisible, view],
+    [services, snapshot.isBaselineGridVisible, showHiddenPara, fieldName, view],
   );
   const searchOwner = view.GetSearch();
   const searchFeedback = useSyncExternalStore(
@@ -156,10 +159,6 @@ export function WriterWorkbench({
     (table) => table.GetName(),
   );
   const suggestedTableName = activeDocument.GetUniqueTableName();
-  const [searchHistory, setSearchHistory] = useState<WriterSearchHistory>({
-    search: [],
-    replacement: [],
-  });
   const [{ findbar, searchDialog }, setSearchSurfaces] = useState<SearchSurfaces>({});
   const openSearch = useCallback(
     /** Opens or refocuses a search surface. @param surface - Requested surface. @param search - Optional live toolbar query. @returns Nothing. */ (
@@ -167,11 +166,10 @@ export function WriterWorkbench({
       search?: string,
     ) => {
       const text = surface === "findbar" ? searchOwner.GetFindBarSeed() || undefined : search;
-      if (surface === "searchDialog" && !searchDialog) view.Execute(WRITER_COMMAND_IDS.searchOn);
-      const initial =
+      const draft =
         surface === "searchDialog"
-          ? (view.QueryState(WRITER_COMMAND_IDS.searchProperties).value as SearchFocus["initial"])
-          : searchOwner.GetSearchItem();
+          ? (searchDialog ?? initializeWriterSearchDialog(view))
+          : { initial: searchOwner.GetSearchItem(), attributeRanges: undefined };
       const feedback = searchOwner.GetFeedback();
       setSearchSurfaces(
         /** Requests focus for one surface. @param previous - Open surfaces. @returns Updated focus requests. */ (
@@ -179,8 +177,8 @@ export function WriterWorkbench({
         ) => ({
           ...previous,
           [surface]: {
+            ...draft,
             search: text,
-            initial,
             revision: (previous[surface]?.revision ?? 0) + 1,
             feedback: previous[surface] ? previous[surface]?.feedback : feedback,
           },
@@ -429,7 +427,6 @@ export function WriterWorkbench({
       );
     }
   }
-
   /** Resolves the rename collision with the editable alternative, repeating the prompt for another occupied name. @param requestedTitle - User-entered alternative. @returns Completion. */
   async function saveRenamedDocumentAs(requestedTitle: string): Promise<void> {
     const store = services?.odtStore;
@@ -459,7 +456,6 @@ export function WriterWorkbench({
       setRenameBusy(false);
     }
   }
-
   /** Overwrites the selected conflicting record with the active Writer model. @returns Completion. */
   async function overwriteRenamedDocument(): Promise<void> {
     const store = services?.odtStore;
@@ -475,7 +471,6 @@ export function WriterWorkbench({
       setRenameBusy(false);
     }
   }
-
   const commandSource = useMemo<BrowserCommandSource>(
     /** Exposes the active frame without changing dispatch semantics. @returns Bindings-backed command source. */
     () => createBrowserCommandSource(view.GetViewFrame()),
@@ -488,7 +483,6 @@ export function WriterWorkbench({
     },
     [localization, view],
   );
-
   const getLocalizedMenuLabel = useCallback(
     /** Localizes an original generated menu for both presentation surfaces. @param id - Native menu identity. @param fallback - Resource label. @returns Localized label. */ (
       id: string,
@@ -496,7 +490,6 @@ export function WriterWorkbench({
     ) => localization.GetText(`writer.menu.${id}.label`, fallback),
     [localization],
   );
-
   useCommandShortcuts({
     dispatcher: view.GetViewFrame().GetDispatcher(),
     executeCommand: commandSource.Execute,
@@ -509,7 +502,8 @@ export function WriterWorkbench({
     fileDialogKind === undefined &&
     tableDialog === undefined &&
     tableSizeDialog === undefined &&
-    !lineNumberingDialog;
+    !lineNumberingDialog &&
+    !formulaOpen;
   const [onContextPopup, contextMenu] = useWriterContextMenu(
     isInputEnabled,
     commandSource,
@@ -553,7 +547,6 @@ export function WriterWorkbench({
         );
       },
   });
-
   const sizingDialogProps = {
     unit: snapshot.metricUnit,
     /** Discards either unaccepted native size draft. @returns Nothing. */
@@ -567,15 +560,13 @@ export function WriterWorkbench({
   };
   useWriterSearchCursorReveal(searchFeedback, editingHostRef);
   /** Projects the requested surface over the shared view owner. @param dialog - Whether to render Find and Replace. @param request - Surface-specific focus request. @returns Mounted search controls. */
-  function renderSearch(dialog: boolean, request: SearchFocus): React.JSX.Element {
+  function renderSearch(dialog: boolean, request: SearchFocusRequest): React.JSX.Element {
     const barStatus = findbar?.feedback === searchFeedback ? undefined : findbar && searchFeedback;
     return (
       <WriterSearch
         dialog={dialog}
         request={request}
         commandSource={commandSource}
-        history={searchHistory}
-        onHistoryChange={setSearchHistory}
         view={view}
         canSearchSelection={dialog && searchOwner.HasSelection()}
         close={/** Closes this surface. @returns Nothing. */ () => closeSearch(dialog)}
@@ -722,6 +713,7 @@ export function WriterWorkbench({
         }
         rulers={
           <WriterRulers
+            active={!formulaOpen}
             unitData={snapshot.horizontalRulerUnitData}
             documentDragRef={documentRuler}
             documentOwner={activeDocument}
@@ -768,20 +760,26 @@ export function WriterWorkbench({
             paragraph={snapshot.activeParagraph}
           />
         }
+        pageStatus={
+          <WriterPageStatus
+            view={view}
+            editingHost={editingHostRef}
+            commandSource={commandSource}
+          />
+        }
         status={presentWriterStatus(view, snapshot, localization.GetText.bind(localization))}
         toolbar={
-          <>
-            <WriterCommandToolbar
-              commandSource={commandSource}
-              onInsertTable={insertTableFromGrid}
-              onTableMoreOptions={
-                /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
-              }
-              resolveArguments={resolveWriterCommandArguments}
-            />
-          </>
+          <WriterCommandToolbar
+            commandSource={commandSource}
+            onInsertTable={insertTableFromGrid}
+            onTableMoreOptions={
+              /** Opens full table settings. @returns Nothing. */ () => setTableDialog("insert")
+            }
+            resolveArguments={resolveWriterCommandArguments}
+          />
         }
       >
+        <WriterFormulaToolbar view={view} focusDocument={focusDocument} />
         <WriterPlainTextEditor
           {...(onContextPopup === undefined ? {} : { onContextPopup })}
           onNumLabelMouseDown={
@@ -817,7 +815,7 @@ export function WriterWorkbench({
               );
             }
           }
-          activeParagraphId={snapshot.activeParagraph.id}
+          activeParagraphId={snapshot.cursorSelection.point.paragraphId}
           cursorSelection={snapshot.cursorSelection}
           additionalSelections={snapshot.additionalSelections}
           editWindow={view.GetEditWin()}
@@ -836,6 +834,7 @@ export function WriterWorkbench({
           verticalRuler={
             snapshot.isVerticalRulerVisible ? (
               <WriterVerticalRuler
+                active={!formulaOpen}
                 unitData={snapshot.verticalRulerUnitData}
                 onPageChange={
                   /** Commits a vertical-ruler margin gesture. @param edge - Dragged edge. @param delta - Twip delta. @returns Nothing. */
@@ -916,6 +915,8 @@ export function WriterWorkbench({
         />
       ) : null}
       <WriterDialogPresenter
+        view={view}
+        editingHostRef={editingHostRef}
         focusDocument={focusDocument}
         bookmarkNames={view.GetWrtShell().GetTextShell().GetBookmarkNames()}
         onBookmarkOperation={

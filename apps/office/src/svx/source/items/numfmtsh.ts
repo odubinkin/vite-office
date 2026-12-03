@@ -55,9 +55,12 @@ const previews = new Map<number, number>([
   [T.LOGICAL, 1],
 ]);
 
-/** Lists the actual number formatter's available locale data. @returns Source language choices. */
-export function GetNumberFormatLanguages(): readonly { id: number; name: string }[] {
-  const names = new Map<number, string>([[LANGUAGE_SYSTEM, "Default"]]);
+/** Lists the actual number formatter's available locale data. @param includeDefault - Whether to include the system locale row. @returns Source language choices. */
+export function GetNumberFormatLanguages(
+  includeDefault = true,
+): readonly { id: number; name: string }[] {
+  const names = new Map<number, string>();
+  if (includeDefault) names.set(LANGUAGE_SYSTEM, "Default");
   for (const [id, name] of languageEntries) {
     if (SvNumberFormatter.IsLocaleInstalled(id)) names.set(id, name);
   }

@@ -11,11 +11,55 @@ import { PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyVal
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { getWriterSlotId } from "../../../sdi/swriter";
 import { text } from "../../core/unocore/unocrsrhelper";
-import type {
-  WriterExecuteSearchArguments,
-  WriterSearchItem,
-  WriterSearchSlotItem,
-} from "./viewsrch";
+import type { SearchOptions2 } from "../../../../i18nutil/inc/searchopt";
+import { Point, type ReadonlyPoint } from "../../../../tools/inc/gen";
+import type { SearchAttrItemList } from "../../../../svx/source/dialog/srchdlg";
+
+/** Native options accepted by the Similarity Search dialog. */
+export interface WriterSimilarityOptions {
+  readonly changedChars: number;
+  readonly insertedChars: number;
+  readonly deletedChars: number;
+  readonly relaxed: boolean;
+}
+
+/** The browser-supported values carried by the native search item. */
+export interface WriterSearchItem {
+  readonly search: string;
+  readonly replacement: string;
+  readonly matchCase: boolean;
+  readonly matchDiacritics: boolean;
+  readonly matchKashida: boolean;
+  readonly matchCharacterWidth: boolean;
+  readonly useAsianOptions: boolean;
+  readonly japaneseFlags: number;
+  readonly wholeWords: boolean;
+  readonly regularExpression: boolean;
+  readonly similaritySearch: boolean;
+  readonly styleSearch: boolean;
+  readonly searchStyle: string;
+  readonly replaceStyle: string;
+  readonly similarity: WriterSimilarityOptions;
+  readonly selection: boolean;
+  readonly searchOptions?: SearchOptions2;
+  readonly startPoint?: ReadonlyPoint | undefined;
+  readonly searchInNotes?: boolean;
+  readonly searchAttributes?: SearchAttrItemList | undefined;
+  readonly replaceAttributes?: SearchAttrItemList | undefined;
+}
+
+/** The represented SvxSearchItem value exchanged by Writer search slots. */
+export interface WriterSearchSlotItem extends WriterSearchItem {
+  readonly command: SvxSearchCmd;
+  readonly backward: boolean;
+}
+
+/** Arguments of FID_SEARCH_NOW. */
+export interface WriterExecuteSearchArguments {
+  readonly SearchItem: WriterSearchSlotItem;
+  readonly Quiet?: boolean;
+  readonly UseAttrItemList?: boolean;
+}
 
 const searchMembers = new Map<string, number>([
   ["StyleFamily", MID.MID_SEARCH_STYLEFAMILY],
@@ -153,6 +197,9 @@ export function ProjectWriterSearchItem(
     replaceStyle: pattern ? replacement : "",
     selection: item.GetSelection(),
     searchOptions: options,
+    startPoint: item.HasStartPoint()
+      ? new Point(item.GetStartPointX(), item.GetStartPointY())
+      : undefined,
     searchInNotes: item.GetNotes(),
   };
 }

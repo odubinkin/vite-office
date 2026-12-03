@@ -2,6 +2,10 @@
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import { SvxNumberType } from "../../../../editeng/source/items/numitem";
 import type { SwField } from "../../../inc/fldbas";
+import { ANY_WORD } from "../../../../offapi/com/sun/star/i18n/WordType";
+import { OUString } from "../../../../sal/inc/rtl/ustring";
+import { GetWriterTextUnits, g_pBreakIt } from "../bastyp/breakit";
+import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwDoc } from "../doc/doc";
 import { SwValueFieldType } from "./fldbas";
 
@@ -208,6 +212,36 @@ export class SwSetExpField implements SwField<SwSetExpField> {
     return this.expansion;
   }
 
+  /** Describes the native SetExpression kind, using the first two boundaries of the attached text. @param node - Original paragraph when attached. @returns Field code. */
+  public GetFieldName(node?: SwTextNode): string {
+    const sequence = this.IsSequenceField();
+    const kind = sequence ? "Number range" : this.input ? "Input field (variable)" : "Set variable";
+    let label = "";
+    const source = node?.GetText();
+    if (node && source) {
+      const units = GetWriterTextUnits(source);
+      const value = new OUString(units, units.length);
+      try {
+        const words = g_pBreakIt.GetWordBreakIter();
+        const locale = g_pBreakIt.GetLocale(node.GetLang(0));
+        let offset = 0;
+        for (let count = 0; count < 2; ++count) {
+          const boundary = words.getWordBoundary(value, offset, locale, ANY_WORD, true);
+          if (boundary.endPos <= offset) break;
+          offset = boundary.endPos;
+        }
+        let start = 0;
+        while (start < offset && source.charCodeAt(start) <= 0x20) ++start;
+        while (offset > start && source.charCodeAt(offset - 1) <= 0x20) --offset;
+        label = source.slice(start, offset);
+      } finally {
+        value.dispose();
+      }
+    }
+    const command = `${kind} ${label || this.type.GetName()}`;
+    return sequence ? command : `${command} = ${this.formula}`;
+  }
+
   /** Provides the native cached display. @returns Field text. */
   public Expand(): string {
     if (this.displayFormula) return this.type.GetName() + " = " + this.formula;
@@ -285,6 +319,11 @@ export class SwGetExpField implements SwField<SwGetExpField> {
   /** Reads the native presentation cache. @returns Calculated or imported expansion. */
   public GetExpStr(): string {
     return this.presentation;
+  }
+
+  /** Returns the source field type and formula. @returns Field code. */
+  public GetFieldName(): string {
+    return `${this.subtype & SwGetSetExpType.Formula ? "Insert Formula" : "Show variable"} ${this.formula}`;
   }
 
   /** Expands the native command or current value. @returns Text shown for the field. */

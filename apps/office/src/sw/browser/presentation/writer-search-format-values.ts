@@ -1,4 +1,9 @@
 /** @fileoverview Shared browser presentation of native search formatting choices and summaries. */
+import type { WhichRangesContainer } from "../../../svl/source/items/itemset";
+import { SvxSetItem } from "../../../svx/source/items/pageitem";
+import type { SwView } from "../../source/uibase/uiview/view";
+import type { WriterSearchItem } from "../../source/uibase/uiview/viewsrch";
+import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import {
   SvxForbiddenRuleItem,
   SvxHangingPunctuationItem,
@@ -60,7 +65,7 @@ import {
 } from "../../../editeng/source/items/textitem";
 import type { SfxPoolItem } from "../../../svl/source/items/poolitem";
 import { GetAttributeName } from "../../../svx/source/dialog/strarray";
-import type { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
+import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import {
   FontEmphasisMark,
   FontItalic,
@@ -832,3 +837,34 @@ export const formatPages = {
   ],
   highlighting: ["Highlighting", [RES_CHRATR_BACKGROUND]],
 } as const;
+
+/** Initializes Find and Replace via the native one-shot format slots and the search state binding. @param view - Owning Writer view. @returns Search draft and its native formatting ranges. */
+export function initializeWriterSearchDialog(view: SwView): {
+  initial: WriterSearchItem;
+  attributeRanges: WhichRangesContainer | undefined;
+} {
+  /** Consumes one owned format set and copies the dialog draft. @param command - Native format slot. @returns Draft and its ranges, if supported. */
+  function read(command: string) {
+    const result = view.Execute(command);
+    if (result.status !== "executed" || !(result.value instanceof SvxSetItem)) return undefined;
+    try {
+      const set = result.value.GetItemSet();
+      const list = new SearchAttrItemList();
+      list.Put(set);
+      return { list, ranges: set.GetRanges() };
+    } finally {
+      result.value.Dispose();
+    }
+  }
+  const search = read(WRITER_COMMAND_IDS.searchSet);
+  const replace = read(WRITER_COMMAND_IDS.replaceSet);
+  view.Execute(WRITER_COMMAND_IDS.searchOn);
+  return {
+    initial: {
+      ...(view.QueryState(WRITER_COMMAND_IDS.searchProperties).value as WriterSearchItem),
+      searchAttributes: search?.list,
+      replaceAttributes: replace?.list,
+    },
+    attributeRanges: search?.ranges ?? replace?.ranges,
+  };
+}

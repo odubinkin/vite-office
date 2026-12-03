@@ -1,0 +1,348 @@
+/** @fileoverview Native acceptance and rejection history for Writer text redlines. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { SwPaM, SwPosition } from "../crsr/pam";
+import {
+  HasIndependentRedlineOverlaps,
+  ResolveRedlineReviewRange,
+  type SwRedlineReviewRange,
+} from "../doc/DocumentRedlineManager-review";
+import { sw_GetJoinFlags } from "../doc/docedt";
+import { SwUndoRedlineEntries } from "./unredln-entries";
+import { SwUndoRejectRedlineFormat } from "./unredln-format";
+import { SwUndoReviewOverlaps } from "./unredln-overlap";
+import { SwUndoTableReview } from "./unredln-table";
+import { SwUndoDelete } from "./undel";
+import {
+  createWriterCollapsedCursorState,
+  SwRedlineSaveData,
+  SwUndo,
+  type SwUndoCursorState,
+  type SwUndoRedoContext,
+} from "./undobj";
+
+/** Owns the original review range and the native inner deletion, if any. */
+class SwUndoRedline extends SwUndo {
+  private readonly original: SwRedlineSaveData;
+  private readonly formatting: SwUndoRejectRedlineFormat | undefined;
+  private readonly deletion: SwUndoDelete | undefined;
+  private readonly textCaret: SwUndoCursorState["point"];
+  private caret: SwUndoCursorState["point"];
+  private readonly tableReview: SwUndoTableReview | undefined;
+  private readonly pending: SwUndoCursorState["pendingCharacterItems"];
+  private readonly remainders = new SwUndoRedlineEntries();
+  private readonly overlaps: SwUndoReviewOverlaps | undefined;
+
+  /** Captures the native range before changing its ownership or text. @param span - Original redline and covered portion. @param before - Current shell state. @returns Nothing. */
+  public constructor(
+    private readonly span: SwRedlineReviewRange,
+    before: SwUndoCursorState,
+  ) {
+    super("");
+    const { change, first, last } = span;
+    this.original = new SwRedlineSaveData(
+      change,
+      first.node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable(),
+    );
+    this.textCaret = first;
+    this.pending = before.pendingCharacterItems.Clone();
+    if (span.rejectFormatting) this.formatting = new SwUndoRejectRedlineFormat(change);
+    if (span.removeText) {
+      if (span.reconcileOverlaps) this.overlaps = new SwUndoReviewOverlaps();
+      const start = new SwPosition(first.node, first.offset),
+        end = new SwPosition(last.node, last.offset),
+        range = new SwPaM(end, start);
+      try {
+        const { joinPrev } = sw_GetJoinFlags(range);
+        this.textCaret = { node: joinPrev ? last.node : first.node, offset: first.offset };
+        const collapsed = createWriterCollapsedCursorState(
+          first.node,
+          first.offset,
+          before.pendingCharacterItems,
+        );
+        try {
+          this.deletion = new SwUndoDelete(
+            first.node,
+            first.offset,
+            first.node
+              .GetText()
+              .slice(first.offset, first.node === last.node ? last.offset : undefined),
+            "delete",
+            undefined,
+            collapsed,
+            collapsed,
+            first.node === last.node ? undefined : range,
+          );
+        } finally {
+          collapsed.pendingCharacterItems.Dispose();
+        }
+      } finally {
+        range.Dispose();
+        end.Dispose();
+        start.Dispose();
+      }
+    }
+    this.caret = this.textCaret;
+    if (span.structural) this.tableReview = new SwUndoTableReview(this.textCaret);
+  }
+
+  /** Returns the surviving native caret of the accepted or rejected range. @returns Native model coordinates. */
+  public GetCaret(): SwUndoCursorState["point"] {
+    return this.caret;
+  }
+
+  /** Reverses text removal and reconnects the original uncut redline. @param context - Writer undo context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const table = context.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
+    this.remainders.Remove(table);
+    this.tableReview?.Undo(context);
+    this.overlaps?.RemoveSurvivingRanges();
+    this.deletion?.UndoWithContext(context);
+    this.overlaps?.Restore();
+    this.formatting?.Undo();
+    this.original.Restore();
+  }
+
+  /** Applies native boundary selection cases and retains unresolved left and right ranges. @param context - Writer undo context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const manager = context.GetDoc().GetIDocumentRedlineAccess(),
+      table = manager.GetRedlineTable(),
+      { change, first, last } = this.span,
+      start = new SwPosition(first.node, first.offset),
+      end = new SwPosition(last.node, last.offset);
+    try {
+      this.original.Remove();
+      let index = 0;
+      for (const [left, right] of [
+        [change.Start(), start],
+        [end, change.End()],
+      ] as const) {
+        if (left.compare(right) >= 0) continue;
+        this.remainders.Insert(
+          table,
+          index++,
+          left,
+          right,
+          /** Copies the original change data on first insertion. @returns Owned redline metadata. */ () =>
+            change.GetRedlineData().Clone(),
+        );
+      }
+      const data = change.GetRedlineData();
+      const retainOuter = this.span.formatLayer === "inner";
+      const retainInner =
+        this.span.formatLayer === "outer" ||
+        (!this.span.removeText && data.GetType() === RedlineType.Delete);
+      const remainingData = retainOuter ? data : retainInner ? data.GetNext() : undefined;
+      if (remainingData)
+        this.remainders.Insert(
+          table,
+          index,
+          start,
+          end,
+          /** Retains the native remaining layer after a hierarchical decision. @returns Retained metadata. */
+          () => remainingData.Clone(!retainOuter),
+        );
+      const flags = manager.GetRedlineFlags();
+      try {
+        manager.SetRedlineFlags(flags & ~(RedlineFlags.On | RedlineFlags.Ignore));
+        this.formatting?.Redo();
+        if (this.overlaps && this.deletion) {
+          const deletion = this.deletion;
+          this.overlaps.Delete(
+            table,
+            change,
+            start,
+            end,
+            /** Applies the native physical deletion. @returns Nothing. */ () =>
+              deletion.RedoWithContext(context),
+          );
+        } else this.deletion?.RedoWithContext(context);
+        if (this.tableReview) {
+          const cursor = createWriterCollapsedCursorState(
+            this.textCaret.node,
+            this.textCaret.offset,
+            this.pending,
+          );
+          try {
+            this.caret = this.tableReview.Apply(
+              context,
+              cursor,
+              this.span.removeText,
+              change.GetRedlineData().GetType(),
+            );
+          } finally {
+            cursor.pendingCharacterItems.Dispose();
+          }
+        }
+      } finally {
+        manager.SetRedlineFlags(flags);
+      }
+    } finally {
+      end.Dispose();
+      start.Dispose();
+    }
+  }
+
+  /** Releases retained history and the original redline if detached. @returns Nothing. */
+  public override Dispose(): void {
+    this.remainders.Dispose();
+    this.overlaps?.Dispose();
+    this.pending.Dispose();
+    this.tableReview?.Dispose();
+    this.deletion?.Dispose();
+    this.formatting?.Dispose();
+    this.original.Dispose();
+    super.Dispose();
+  }
+}
+
+/** Groups one native review request and publishes the resulting model and cursor together. */
+export class SwUndoReviewRedlines extends SwUndo {
+  private readonly children: SwUndoRedline[] = [];
+
+  /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @param scope - Native cell selection, dialog or document traversal mode. @param groupCount - Number of top-level dialog rows in the undo label. @returns Nothing. */
+  public constructor(
+    private readonly ranges: readonly SwRedlineReviewRange[],
+    private readonly accept: boolean,
+    private readonly state: SwUndoCursorState,
+    private readonly scope: boolean | "document" | "dialog" = false,
+    groupCount = 0,
+  ) {
+    const after = createWriterCollapsedCursorState(
+      state.point.node,
+      state.point.offset,
+      state.pendingCharacterItems,
+    );
+    const count =
+      scope === "document"
+        ? state.point.node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries().length
+        : groupCount;
+    super(
+      count > 1
+        ? `${accept ? "Accept" : "Reject"} change: ${count} changes`
+        : accept
+          ? "Accept Change"
+          : "Reject Change",
+      state,
+      after,
+    );
+    after.pendingCharacterItems.Dispose();
+    this.state = { ...state, pendingCharacterItems: state.pendingCharacterItems.Clone() };
+  }
+
+  /** Reverses the original sorted review operations. @param context - Writer undo context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const model = this.ModelContext(context);
+    for (const child of [...this.children].reverse()) child.UndoWithContext(model);
+    context.GetDoc().NotifyModelChange({ kind: "redline-table-changed" });
+  }
+
+  /** Reviews explicit selections back to front and caret-based structural groups in source order. @param context - Writer undo context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const model = this.ModelContext(context),
+      doc = context.GetDoc(),
+      changes = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries(),
+      point =
+        this.scope === "document"
+          ? new SwPosition(this.state.point.node, this.state.point.offset)
+          : undefined,
+      mark =
+        point && this.state.mark
+          ? new SwPosition(this.state.mark.node, this.state.mark.offset)
+          : undefined;
+    try {
+      if (this.children.length) {
+        for (const child of this.children) child.RedoWithContext(model);
+      } else if (this.scope === "document") {
+        const reconcileOverlaps = HasIndependentRedlineOverlaps(changes);
+        for (;;) {
+          const last = changes.at(-1);
+          if (!last) break;
+          const range = ResolveRedlineReviewRange(
+            last,
+            this.accept,
+            last.Start(),
+            last.End(),
+            true,
+            "document",
+          );
+          if (!range) break;
+          this.Review({ ...range, reconcileOverlaps }, model);
+        }
+      } else if (this.scope === "dialog") {
+        for (const requested of this.ranges) {
+          const change = requested.change;
+          if (!changes.includes(change)) continue;
+          const range = ResolveRedlineReviewRange(
+            change,
+            this.accept,
+            change.Start(),
+            change.End(),
+            requested.reconcileOverlaps,
+            requested.mode,
+          );
+          if (range) this.Review(range, model);
+        }
+      } else {
+        const inTable = this.ranges.some(
+            /** Finds associated structural changes. @param range - Original change. @returns Whether structural. */
+            (range) => range.structural,
+          ),
+          ordered = inTable && !this.scope ? this.ranges : [...this.ranges].reverse();
+        for (const range of ordered) {
+          if (changes.includes(range.change)) this.Review(range, model);
+        }
+      }
+      const originalPoint = point?.GetNode().GetTextNode(),
+        originalMark = mark?.GetNode().GetTextNode();
+      if (point && originalPoint) {
+        this.SetAfterCursor({
+          activeParagraph: originalPoint,
+          pendingCharacterItems: this.state.pendingCharacterItems,
+          point: { node: originalPoint, offset: point.GetContentIndex() },
+          ...(mark && originalMark && mark.compare(point) !== 0
+            ? { mark: { node: originalMark, offset: mark.GetContentIndex() } }
+            : {}),
+        });
+      } else {
+        const caret = this.children.at(-1)?.GetCaret();
+        if (caret) {
+          const position = new SwPosition(caret.node, caret.offset);
+          try {
+            this.SetAfterCursorPosition(position);
+          } finally {
+            position.Dispose();
+          }
+        }
+      }
+    } finally {
+      mark?.Dispose();
+      point?.Dispose();
+    }
+    doc.NotifyModelChange({ kind: "redline-table-changed" });
+  }
+
+  /** Appends one completed review operation to the native group. @param range - Current live review range. @param context - Writer history context. @returns Nothing. */
+  private Review(range: SwRedlineReviewRange, context: SwUndoRedoContext): void {
+    const child = new SwUndoRedline(range, this.state);
+    child.RedoWithContext(context);
+    this.children.push(child);
+  }
+
+  /** Suppresses intermediate cursor changes inside the grouped operation. @param context - Outer action context. @returns Native context for grouped children. */
+  private ModelContext(context: SwUndoRedoContext): SwUndoRedoContext {
+    return {
+      /** Borrows the outer document. @returns Writer document. */
+      GetDoc: () => context.GetDoc(),
+      /** Releases intermediate selection items and leaves the outer action in charge of the cursor. @param state - Intermediate cursor. @returns Nothing. */
+      RestoreCursor: (state) => state.pendingCharacterItems.Dispose(),
+    };
+  }
+
+  /** Disposes all child actions and retained shell state. @returns Nothing. */
+  public override Dispose(): void {
+    this.state.pendingCharacterItems.Dispose();
+    for (const child of this.children) child.Dispose();
+    super.Dispose();
+  }
+}

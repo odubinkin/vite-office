@@ -1,5 +1,11 @@
 /** @fileoverview Defines native text insertion modes from pinned sw/inc/IDocumentContentOperations.hxx. */
 
+/** Represented native movement flags for connected Writer ranges. */
+export enum SwMoveFlags {
+  DEFAULT = 0x00,
+  ALLFLYS = 0x01,
+}
+
 /** Native bit flags controlling insertion-boundary hint expansion. */
 export enum SwInsertFlags {
   /** No additional expansion policy. */

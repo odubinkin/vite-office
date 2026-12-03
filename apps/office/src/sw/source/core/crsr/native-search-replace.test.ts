@@ -2,6 +2,10 @@
 import { expect, it, vi } from "vitest";
 import { createBrowserRegexMatcher } from "../../../../i18npool/browser/regex-matcher";
 import { REGEXP } from "../../../../offapi/com/sun/star/util/SearchAlgorithms2";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { DateTime } from "../../../../tools/source/datetime/datetime";
+import { SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import type { SwRootFrame } from "../layout/newfrm";
 import { ReplaceBackReferences } from "./findtxt";
 import { SwDoc } from "../doc/doc";
 import { SwDocShell } from "../../uibase/app/docsh";
@@ -54,7 +58,7 @@ function range(node: SwTextNode, low: number, high: number): SwPaM {
     end.Dispose();
   }
 }
-/** Executes the actual native search entry point. @param shell - Actual cursor shell. @param search - Pattern. @param replacement - Native literal replacement. @param backward - Direction. @param selected - Restrict to selected ranges. @param algorithm - Native shared search algorithm. @returns Match count. */
+/** Executes the actual native search entry point. @param shell - Actual cursor shell. @param search - Pattern. @param replacement - Native literal replacement. @param backward - Direction. @param selected - Restrict to selected ranges. @param algorithm - Native shared search algorithm. @param layout - Optional native root frame. @returns Match count. */
 function replaceAll(
   shell: SwWrtShell,
   search: string,
@@ -62,6 +66,7 @@ function replaceAll(
   backward = false,
   selected = false,
   algorithm = 1,
+  layout?: SwRootFrame,
 ): number {
   const options = new SearchOptions2();
   options.AlgorithmType2 = algorithm;
@@ -77,6 +82,7 @@ function replaceAll(
       [false],
       FindRanges.InSelAll | (selected ? FindRanges.InSel : FindRanges.InBodyOnly),
       true,
+      layout,
     );
 }
 it.each([false, true])(
@@ -759,3 +765,52 @@ it("restores a floating paragraph anchor to the recreated second paragraph", /**
     f.docShell.Close();
   }
 });
+
+it.each([false, true])(
+  "removes the hidden deletion at the visible match end and keeps unrelated deletions, undo enabled=%s",
+  /** Verifies the WRITER-821 affinity through replacement and optional native undo. @param record - Whether history owns the removed change. @returns Nothing. */ (
+    record,
+  ) => {
+    const f = fixture("fooXXXBarYYYend");
+    try {
+      const access = f.doc.GetIDocumentRedlineAccess();
+      const table = access.GetRedlineTable();
+      const tracked: SwRangeRedline[] = [];
+      for (const [start, end] of [
+        [3, 6],
+        [9, 12],
+      ] as const) {
+        const span = range(f.node, start, end);
+        const change = new SwRangeRedline(
+          new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, ""),
+          span.GetPoint(),
+          span.GetMark(),
+        );
+        span.Dispose();
+        table.Insert(change);
+        tracked.push(change);
+      }
+      access.SetHideRedlines(true);
+      f.doc.GetUndoManager().DoUndo(record);
+      expect(replaceAll(f.shell, "YYY", "never", false, false, 1, f.shell.GetLayout())).toBe(0);
+      expect(replaceAll(f.shell, "foo", "baz", false, false, 1, f.shell.GetLayout())).toBe(1);
+      expect(f.node.GetText()).toBe("bazBarYYYend");
+      expect(table.entries()).toEqual(tracked.slice(1));
+      expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(record ? 1 : 0);
+      if (record) {
+        expect(f.shell.Undo()).toBe(true);
+        expect(f.node.GetText()).toBe("fooXXXBarYYYend");
+        expect(table.entries()).toEqual(tracked);
+        expect(
+          table.entries().map(
+            /** Reads each change's original start coordinate. @param change - Native redline. @returns Offset. */
+            (change) => change.Start().GetContentIndex(),
+          ),
+        ).toEqual([3, 9]);
+      }
+    } finally {
+      f.shell.Close();
+      f.docShell.Close();
+    }
+  },
+);

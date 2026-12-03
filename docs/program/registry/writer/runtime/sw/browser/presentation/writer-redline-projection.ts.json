@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/writer-redline-projection.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "presentation",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/writer-redline-projection.ts#projectMergedParagraph",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx#MapModelToView",
+        "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#SwRedlineItr::FillHints"
+      ],
+      "justification": "Projects native merged text extents and original SwPaM endpoints into the browser-visible paragraph and DOM selection in body text, table cells, page stories and text frames. Standard shown redlines split browser portions at tracked model bounds and apply the default author decorations without modifying native hints.",
+      "knownViolations": [],
+      "localSymbols": [
+        "projectRedlineParagraphs",
+        "projectMergedParagraph",
+        "projectWriterSelection",
+        "projectShownRedlines"
+      ],
+      "upstreamSymbols": [],
+      "upstreamFile": null,
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

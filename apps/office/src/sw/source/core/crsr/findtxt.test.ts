@@ -8,12 +8,22 @@ import { APPROXIMATE, REGEXP } from "../../../../offapi/com/sun/star/util/Search
 import { REG_NOT_BEGINOFLINE } from "../../../../offapi/com/sun/star/util/SearchFlags";
 import { FindText, FindTextImpl } from "./findtxt";
 import { SwPaM, SwPosition } from "./pam";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { DateTime } from "../../../../tools/source/datetime/datetime";
+import { SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import { SwDoc } from "../doc/doc";
 import { SearchOptions2 } from "../../../../i18nutil/inc/searchopt";
 import { TextSearch } from "../../../../unotools/inc/textsearch";
 import { OUString } from "../../../../sal/inc/rtl/ustring";
 import { SwFormatFlyCnt } from "../../../inc/fmtflcnt";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
+import { SwFormatRefMark, SwTextRefMark } from "../txtnode/atrref";
+import { SwFormatField } from "../../../inc/fmtfld";
+import { RES_TXTATR_FIELD } from "../../../inc/hintids";
+import { SwTextField } from "../../../inc/txtfld";
+import { SwDocInfoField, SwDocInfoSubType } from "../fields/docufld";
 import type { SwTextNode } from "../txtnode/ndtxt";
 /** Copies text to a native string. @param text - Model text. @returns Actual value. */
 function string(text: string): OUString {
@@ -231,6 +241,70 @@ it("does not join paragraphs, search outside selected bounds or mutate failed cu
     cursor.Dispose();
   }
 });
+it("only strips point reference marks at the search start or paragraph end", /** Uses native reference hints before, within and after two text runs. @returns Nothing. */ () => {
+  const doc = new SwDoc(),
+    node = doc.paragraphs[0] as SwTextNode;
+  node.SetText("abcd");
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("start"), 0))).toBe(true);
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("middle"), 3))).toBe(true);
+  expect(node.InsertHint(new SwTextRefMark(new SwFormatRefMark("end"), node.Len()))).toBe(true);
+  const options = new SearchOptions2();
+  const region = range(node, 0),
+    cursor = range(node, 0);
+  try {
+    options.searchString.assign(string("abcd"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), false, region)).toBe(false);
+    options.searchString.assign(string("ab"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), false, region)).toBe(true);
+    expect(cursor.Start().GetContentIndex()).toBe(1);
+    expect(cursor.End().GetContentIndex()).toBe(3);
+    options.searchString.assign(string("cd"));
+    expect(FindTextImpl(cursor, options, new TextSearch(options), true, region)).toBe(true);
+    expect(cursor.Start().GetContentIndex()).toBe(4);
+    expect(cursor.End().GetContentIndex()).toBe(7);
+  } finally {
+    region.Dispose();
+    cursor.Dispose();
+  }
+});
+
+it.each(["", "Title"])(
+  "applies native paragraph anchors around the document field presentation %j",
+  /** Distinguishes an empty dummy field from a field that supplies a separator. @param presentation - Fixed native field value. @returns Nothing. */ (
+    presentation,
+  ) => {
+    const doc = new SwDoc(),
+      node = doc.paragraphs[0] as SwTextNode;
+    node.SetText("ab");
+    for (const offset of [0, node.Len() + 1]) {
+      const field = new SwDocInfoField(
+        doc.getIDocumentFieldsAccess().GetDocInfoFieldType(),
+        SwDocInfoSubType.Title | SwDocInfoSubType.SubFixed,
+        presentation,
+      );
+      expect(
+        node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), offset)),
+      ).toBe(true);
+    }
+    const options = new SearchOptions2();
+    options.AlgorithmType2 = REGEXP;
+    options.searchString.assign(string("^ab$"));
+    const region = range(node, 0),
+      cursor = range(node, 0);
+    try {
+      const engine = new TextSearch(options, createBrowserRegexMatcher);
+      expect(FindTextImpl(cursor, options, engine, false, region)).toBe(presentation === "");
+      if (presentation === "") {
+        expect(cursor.Start().GetContentIndex()).toBe(1);
+        expect(cursor.End().GetContentIndex()).toBe(3);
+      }
+    } finally {
+      region.Dispose();
+      cursor.Dispose();
+    }
+  },
+);
+
 it("uses the native region rather than the result cursor as the search start", /** Mirrors MakeRegion direction normalization even when the result cursor starts elsewhere. @returns Nothing. */ () => {
   const doc = new SwDoc(),
     node = doc.paragraphs[0] as SwTextNode;
@@ -675,3 +749,69 @@ it("respects both ends of a search region when selecting a paragraph break", /**
     within.Dispose();
   }
 });
+
+it.each([false, true])(
+  "searches merged layout text across a tracked deletion (backward=%s)",
+  /** Checks source extent mapping, selection bounds and original coordinates. @param backward - Search direction. @returns Nothing. */ (
+    backward,
+  ) => {
+    const doc = new SwDoc();
+    const first = doc.paragraphs[0] as SwTextNode;
+    first.SetText("A😀foo hidden");
+    const middle = doc.nodes.MakeTextNode("hidden middle");
+    const last = doc.nodes.MakeTextNode("hidden bar Z");
+    const start = new SwPosition(first, 6);
+    const end = new SwPosition(last, 7);
+    const data = new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.EMPTY), 0, "");
+    const access = doc.GetIDocumentRedlineAccess();
+    access.GetRedlineTable().Insert(new SwRangeRedline(data, end, start));
+    start.Dispose();
+    end.Dispose();
+    access.SetHideRedlines(true);
+    const layout = new SwRootFrame(
+      /** Returns the current Writer document. @returns Document. */ () => doc,
+    );
+    const merged = CheckParaRedlineMerge(middle);
+    expect(merged?.text).toBe("A😀foobar Z");
+    expect(merged?.MapModelToView(middle, 4)).toBe(6);
+    expect(merged?.MapViewToModel(6)).toEqual([last, 7]);
+    const options = new SearchOptions2();
+    options.searchString.assign(string("foobar"));
+    const full = range(first, 0, last, last.Len());
+    const bounded = range(first, 0, first, 8);
+    const cursor = new SwCursor(full.Start());
+    const engine = new TextSearch(options);
+    try {
+      expect(FindTextImpl(cursor, options, engine, backward, full)).toBe(false);
+      expect(
+        FindTextImpl(cursor, options, engine, backward, bounded, undefined, undefined, layout),
+      ).toBe(false);
+      expect(
+        FindTextImpl(cursor, options, engine, backward, full, undefined, undefined, layout),
+      ).toBe(true);
+      expect(cursor.Start().GetNode()).toBe(first);
+      expect(cursor.Start().GetContentIndex()).toBe(3);
+      expect(cursor.End().GetNode()).toBe(last);
+      expect(cursor.End().GetContentIndex()).toBe(10);
+      options.searchString.assign(string("hidden"));
+      expect(
+        FindTextImpl(
+          cursor,
+          options,
+          new TextSearch(options),
+          backward,
+          full,
+          undefined,
+          undefined,
+          layout,
+        ),
+      ).toBe(false);
+    } finally {
+      cursor.Dispose();
+      bounded.Dispose();
+      full.Dispose();
+      layout.DestroyImpl();
+      doc.Dispose();
+    }
+  },
+);

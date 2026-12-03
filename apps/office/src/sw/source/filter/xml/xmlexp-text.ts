@@ -77,6 +77,7 @@ import {
   SvxBoxItem,
 } from "../../../../editeng/source/items/frmitems";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { GetTextChangesOnly } from "../../core/table/swtable-redline";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { SfxInt16Item } from "../../../../svl/source/items/intitem";
 import type { SwNumRule } from "../../core/doc/number";
@@ -397,6 +398,7 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
           return {
             format: {
               background: exportFrameVisualProperties(items).background,
+              hasTextChangesOnly: GetTextChangesOnly(row.GetFrameFormat(), false),
               keepTogether: split === undefined ? undefined : !split.GetValue(),
               ...(size?.GetHeightSizeType() === SwFrameSize.Minimum
                 ? { minHeight: size.GetHeight() }
@@ -446,6 +448,7 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
                     ...exportBoxProperties(box),
                     ...exportFrameVisualProperties(items),
                     numberFormat: format?.GetValue(),
+                    hasTextChangesOnly: GetTextChangesOnly(cell.GetFrameFormat(), false),
                     verticalAlign:
                       orient === undefined
                         ? undefined

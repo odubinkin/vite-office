@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.tsx",
+          "marker": "WriterManageChangesDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ]
+    },
+    "rationale": "Presents the native modeless notebook, the live list with its four Writer columns and sort control, nested changes, selection, context comment editing and filtered review actions.",
+    "responsibilities": [
+      "Presents the native modeless notebook, the live list with its four Writer columns and sort control, nested changes, selection, context comment editing and filtered review actions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the browser and React as the widget layer in place of the original VCL and weld controls."
+    }
+  }
+}

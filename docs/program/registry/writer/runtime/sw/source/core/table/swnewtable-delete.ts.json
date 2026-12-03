@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/table/swnewtable-delete.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/table/swnewtable-delete.ts",
+        "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/table/swnewtable.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf115572.py"
+      ],
+      "justification": "Expands the logical column interval across irregular rows, redistributes widths, and includes covered cells in superfluous rows. Tracked structural deletion, DDE tables, internal formula references and native chart update hooks remain outside this represented physical new-model path.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExpandColumnSelection",
+        "PrepareDeleteCol",
+        "FindSuperfluousRows"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/table/swnewtable.cxx",
+      "upstreamSymbols": [
+        "SwTable::ExpandColumnSelection",
+        "SwTable::PrepareDeleteCol",
+        "SwTable::FindSuperfluousRows_"
+      ]
+    }
+  }
+}

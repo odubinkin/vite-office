@@ -11,6 +11,7 @@ import { SVX_NUM_REL_SIZE_MIN } from "../../inc/numitem";
 import {
   formatArabicZero,
   formatLatinNumber,
+  formatNativeNumbering,
 } from "../../../i18npool/source/defaultnumberingprovider/defaultnumberingprovider";
 export { SVX_DEF_BULLET } from "../../inc/numdef";
 /** Native type, show-symbol ownership, and formatting of supported numbering families. */
@@ -50,9 +51,8 @@ export class SvxNumberType {
       this.nNumType !== SvxNumType.SVX_NUM_BITMAP
     );
   }
-  /** Formats the existing numbering families through the browser's bounded native-provider adapter. @param number - Native signed32 value. @param locale - Locale, irrelevant to decimal provider output. @param legal - Legal-numbering coercion. @returns Number string. */
-  public GetNumStr(number: number, locale = "en-US", legal = false): string {
-    void locale; // The bounded native decimal provider has locale-independent output.
+  /** Formats the existing numbering families through the browser's bounded native-provider adapter. @param number - Native signed32 value. @param locale - Locale used for spelled numbers. @param legal - Legal-numbering coercion. @returns Number string. */
+  public GetNumStr(number: number, locale?: string, legal = false): string {
     const value = number | 0;
     if (
       !this.bShowSymbol ||
@@ -68,7 +68,10 @@ export class SvxNumberType {
         : SvxNumType.SVX_NUM_ARABIC;
     return type === SvxNumType.SVX_NUM_ARABIC
       ? String(value)
-      : (formatArabicZero(type, value) ?? formatLatinNumber(type, value) ?? "");
+      : (formatArabicZero(type, value) ??
+          formatLatinNumber(type, value) ??
+          formatNativeNumbering(type, value, locale) ??
+          "");
   }
 }
 

@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/uibase/shells/textfld-redline.ts",
+    "upstreamPath": "sw/source/uibase/shells/textfld.cxx",
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localSymbols": [
+      "EditRedlineComment",
+      "GetRedlineCommentTitle"
+    ],
+    "upstreamSymbols": [
+      "FN_REDLINE_COMMENT",
+      "RedlineNextHdl",
+      "lcl_BuildTitleWithRedline"
+    ],
+    "preservedResponsibilities": [
+      "Opens the tracked-change comment request and commits the preceding note on travel through the native shell cursor."
+    ],
+    "omittedResponsibilities": [
+      "LibreOfficeKit notifications and unrelated redline commands."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/shells/textfld-redline.ts",
+      "rationale": "Splits the native field shell responsibilities so the tracked-change dialog lifecycle can depend on redline travel independently of other field and annotation commands.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textfld-redline.ts",
+          "marker": "EditRedlineComment"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textfld-redline.ts",
+          "marker": "GetRedlineCommentTitle"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx",
+          "marker": "FN_REDLINE_COMMENT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx",
+          "marker": "RedlineNextHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textfld.cxx",
+          "marker": "lcl_BuildTitleWithRedline"
+        }
+      ]
+    }
+  }
+}

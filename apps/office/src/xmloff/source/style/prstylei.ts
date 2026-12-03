@@ -51,7 +51,8 @@ export function applyNamedParagraphStyles(
     empty = xmlTextString(""),
     outlineKey = xmlTextString("OutlineLevel"),
     numberingKey = xmlTextString("NumberingStyleName"),
-    followKey = xmlTextString("FollowStyle");
+    followKey = xmlTextString("FollowStyle"),
+    updateKey = xmlTextString("IsAutoUpdate");
   try {
     const family = model.getStyleFamilies().getByName(familyName),
       collections = new Map<string, XMLStyle>();
@@ -123,6 +124,12 @@ export function applyNamedParagraphStyles(
         }
       }
       if (definition.hidden !== undefined) applyStyleHidden(style, definition.hidden);
+      const automatic = new Any([definition.autoUpdate ?? false], "bool");
+      try {
+        style.setPropertyValue(updateKey, automatic);
+      } finally {
+        automatic.dispose();
+      }
       const { pageStyleName, ...paragraphProperties } = definition.paragraphProperties ?? {};
       if (pageStyleName !== undefined) deferPageStyle?.(style, pageStyleName);
       applyTextImportProperties(

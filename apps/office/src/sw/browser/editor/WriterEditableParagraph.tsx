@@ -1,4 +1,8 @@
 /** @fileoverview Projects one canonical Writer paragraph inside the browser editing host. */
+import { WriterPageFieldContext } from "./writer-page-field-context";
+import { RES_TXTATR_FIELD } from "../../inc/hintids";
+import { SwDocStatField } from "../../source/core/fields/docufld";
+import { SwPageNumberField } from "../../source/core/fields/docufld.pagenumber";
 import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
 import { graphicVerticalAlign } from "./writer-fly-position";
 import { WriterInlineGraphic } from "./WriterFloatingGraphic";
@@ -493,12 +497,28 @@ export function WriterTextPortionProjection({
   precedingCharacter?: string | undefined;
   joinLeftBorder?: boolean;
   joinRightBorder?: boolean;
-  run: Pick<WriterTextPortion, "text" | "attributes" | "hyperlink" | "inlineGraphic">;
+  run: Pick<WriterTextPortion, "text" | "attributes" | "hyperlink" | "inlineGraphic" | "field">;
 }>): React.ReactNode {
+  const story = useContext(WriterPageFieldContext);
+  const field =
+    story && run.field && !run.field.named
+      ? story.document
+          .GetNodes()
+          .at(run.field.nodeIndex)
+          ?.GetTextNode()
+          ?.GetpSwpHints()
+          ?.GetTextAttrForCharAt(run.field.offset, RES_TXTATR_FIELD)
+          ?.GetAttr()
+          .GetField()
+      : undefined;
+  const displayText =
+    story && (field instanceof SwPageNumberField || field instanceof SwDocStatField)
+      ? field.ExpandAtPage(story.page, story.root)
+      : (run.field?.expansion ?? run.text);
   let content: React.ReactNode = run.inlineGraphic ? (
     <WriterInlineGraphic value={run.inlineGraphic} marker={run.text} />
   ) : (
-    renderCaseText(run.attributes.caseMap, run.text, precedingCharacter)
+    renderCaseText(run.attributes.caseMap, displayText, precedingCharacter)
   );
   const { attributes } = run;
   const rotation = run.inlineGraphic === undefined ? (attributes.rotation ?? 0) : 0;
@@ -511,10 +531,10 @@ export function WriterTextPortionProjection({
       Boolean(attributes.strikeout));
   if (wordLines) {
     let offset = 0;
-    content = splitWordLineText(run.text).map(
+    content = splitWordLineText(displayText).map(
       /** Paints nonspacing fragments without duplicating model text. @param part - Original text fragment. @param index - Fragment index. @returns Decorated word or untouched spacing. */
       (part, index) => {
-        const preceding = offset === 0 ? precedingCharacter : run.text[offset - 1];
+        const preceding = offset === 0 ? precedingCharacter : displayText[offset - 1];
         offset += part.length;
         if (index % 2 !== 0 || part === "") return part;
         const text = renderCaseText(attributes.caseMap, part, preceding);
@@ -543,10 +563,10 @@ export function WriterTextPortionProjection({
     );
   } else if (scaleWidth !== 100 && !wordLines) {
     let offset = 0;
-    content = run.text.split(/([\r\n\t]+| +)/u).map(
+    content = displayText.split(/([\r\n\t]+| +)/u).map(
       /** Keeps whitespace and the text's original offsets between scaled word advances. @param part - Original source segment. @param index - Stable segment index. @returns Scaled inline text or mandatory break controls. */
       (part, index) => {
-        const preceding = offset === 0 ? precedingCharacter : run.text[offset - 1];
+        const preceding = offset === 0 ? precedingCharacter : displayText[offset - 1];
         offset += part.length;
         if (part === "" || /[\r\n\t]/u.test(part)) return part;
         return (
@@ -652,6 +672,19 @@ export function WriterTextPortionProjection({
       >
         {content}
       </a>
+    );
+  if (run.field)
+    return (
+      <span contentEditable={false} data-writer-field style={{ display: "inline-block" }}>
+        <span
+          aria-hidden="true"
+          data-writer-field-marker
+          style={{ position: "absolute", fontSize: 0 }}
+        >
+          {run.text}
+        </span>
+        <span data-writer-field-expansion>{content}</span>
+      </span>
     );
   return content;
 }

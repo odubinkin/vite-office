@@ -151,6 +151,9 @@ it("retains empty native selections and tree navigation when loaded units are ou
   fireEvent.click(general);
   expect(screen.getByRole("combobox", { name: "Measurement unit" })).toHaveValue("");
   fireEvent.keyDown(general, { key: "End" });
+  const table = screen.getByRole("treeitem", { name: "Table" });
+  expect(table).toHaveFocus();
+  fireEvent.keyDown(table, { key: "ArrowUp" });
   const view = screen.getByRole("treeitem", { name: "View" });
   expect(view).toHaveFocus();
   expect(screen.getByRole("combobox", { name: "Horizontal ruler unit" })).toHaveValue("");
@@ -158,7 +161,7 @@ it("retains empty native selections and tree navigation when loaded units are ou
   fireEvent.keyDown(view, { key: "ArrowUp" });
   expect(general).toHaveFocus();
   fireEvent.keyDown(general, { key: "End" });
-  fireEvent.keyDown(view, { key: "Home" });
+  fireEvent.keyDown(table, { key: "Home" });
   expect(general).toHaveFocus();
   expect(fireEvent.keyDown(general, { key: "Enter" })).toBe(true);
   expect(general).toHaveAttribute("aria-selected", "true");

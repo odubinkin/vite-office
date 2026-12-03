@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterSearchModal.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "text-search",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterSearchModal.tsx#WriterSearchModal",
+        "apps/office/src/sw/browser/presentation/WriterSearchModal.test.tsx"
+      ],
+      "justification": "Hosts Writer Search Format, Attributes, Similarity and Japanese Search Options as platform modal dialogs and restores the parent search control after dismissal.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterSearchModal"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

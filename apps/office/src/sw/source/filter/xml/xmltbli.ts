@@ -10,7 +10,8 @@ import { SwFormatVertOrient } from "../../../inc/fmtornt";
 import { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { importBoxProperties, importFrameVisualProperties } from "./xmlimpit";
-import { RES_BOX, RES_UL_SPACE, RES_COLLAPSING_BORDERS } from "../../../inc/hintids";
+import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
+import { RES_BOX, RES_UL_SPACE, RES_COLLAPSING_BORDERS, RES_PRINT } from "../../../inc/hintids";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { SvxULSpaceItem } from "../../../../editeng/source/items/frmitems";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
@@ -315,6 +316,8 @@ export class SwXMLTableImport extends SvXMLImport {
     const frameFormat = table.GetTableNode().GetDoc().MakeTableLineFormat();
     importFrameVisualProperties(frameFormat, style);
     context.activeRow = new SwTableLine(frameFormat);
+    if (style.hasTextChangesOnly !== undefined)
+      frameFormat.SetFormatAttr(new SvxPrintItem(RES_PRINT, style.hasTextChangesOnly));
     if (style.keepTogether !== undefined)
       frameFormat.SetFormatAttr(new SwFormatRowSplit(!style.keepTogether));
     if (style.minHeight !== undefined)
@@ -453,6 +456,8 @@ export class SwXMLTableImport extends SvXMLImport {
     const key =
       style.dataStyle === undefined ? undefined : this.getNumberFormatStyle(style.dataStyle)?.key;
     if (key !== undefined) frameFormat.SetFormatAttr(new SwTableBoxNumFormat(key));
+    if (style.hasTextChangesOnly !== undefined)
+      frameFormat.SetFormatAttr(new SvxPrintItem(RES_PRINT, style.hasTextChangesOnly));
     importFrameVisualProperties(frameFormat, style);
     if (box !== undefined) frameFormat.SetFormatAttr(box);
     if (style.verticalAlign !== undefined)

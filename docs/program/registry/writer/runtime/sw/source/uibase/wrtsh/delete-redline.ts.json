@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/wrtsh/delete-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/wrtsh/delete-redline.ts",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx"
+      ],
+      "justification": "Resolves the native recorded Delete and Backspace ranges from current selection, grapheme or paragraph boundaries, or the hidden-change view. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths.",
+      "knownViolations": [],
+      "localSymbols": [
+        "RecordDeletionAtCursor",
+        "AdjacentDeleteRange"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/wrtsh/delete.cxx",
+      "upstreamSymbols": [
+        "SwWrtShell::DelLeft",
+        "SwWrtShell::DelRight"
+      ]
+    }
+  }
+}

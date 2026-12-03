@@ -1,8 +1,12 @@
 /** @fileoverview Applies represented table dialog attributes through native ItemSetToTableParam ownership from tabsh.cxx. */
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
+import { SfxCallMode } from "../../../../sfx2/source/control/bindings";
+import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { CanDeleteTable, tableDeleteSlot } from "./tabsh-delete";
+import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwFEShell } from "../../core/frmedt/fetab";
 import { SwFormatHoriOrient } from "../../../inc/fmtornt";
@@ -13,6 +17,7 @@ import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrient
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { SwTabCols } from "../../core/bastyp/tabcol";
 import { SwTableRep } from "../table/swtablerep";
+import { TableMergeErr } from "../../../inc/tblenum";
 import { PopMode } from "../../core/crsr/trvltbl";
 import {
   SvxBoxItem,
@@ -39,15 +44,30 @@ import {
   FN_TABLE_REP,
   FN_PARAM_TABLE_NAME,
   FN_PARAM_TABLE_HEADLINE,
+  FN_PARAM_INSERT_AFTER,
   FN_TABLE_SET_VERT_ALIGN,
 } from "../../../inc/cmdid";
 import { SwPtrItem } from "../utlui/uiitems";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
-import { SfxInt32Item, SfxUInt32Item, SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import {
+  SfxInt16Item,
+  SfxInt32Item,
+  SfxUInt32Item,
+  SfxUInt16Item,
+} from "../../../../svl/source/items/intitem";
 import { SwTableFUNC } from "../table/tablemgr";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
+import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { LANGUAGE_DONTKNOW } from "../../../../i18nlangtag/inc/lang";
+import {
+  NUMBERFORMAT_ENTRY_NOT_FOUND,
+  NfIndexTableOffset,
+  SvNumFormatType,
+} from "../../../../svl/inc/zforlist";
+import { RES_BOXATR_FORMAT, RES_BOXATR_VALUE } from "../../../inc/hintids";
+import { SwTableBoxNumFormat, SwTableBoxValue } from "../../core/attr/cellatr";
+import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import { importBoxProperties } from "../../filter/xml/xmlimpit";
-
 /** Represented table-property inputs in native twips; original model owners remain in the shell. */
 export interface SwTableProperties {
   readonly name?: string;
@@ -69,7 +89,6 @@ export interface SwTableProperties {
   readonly layoutSplit?: boolean;
   readonly rowSplit?: boolean;
 }
-
 /** Captures the represented native table-properties border input over the source selection scope. @param shell - Original editing shell. @returns Owned native input items. */
 export function TableParamToItemSet(shell: SwFEShell): SfxItemSet {
   const value = new SfxItemSet(shell.GetDoc().GetAttrPool(), [
@@ -328,14 +347,48 @@ function ApplyExplicitTableProperties(shell: SwFEShell, value: SwTableProperties
   );
 }
 
+const tableNumberCategories: Readonly<Record<string, number>> = {
+  [WRITER_COMMAND_IDS.numberFormatStandard]: SvNumFormatType.NUMBER,
+  [WRITER_COMMAND_IDS.numberFormatDecimal]: SvNumFormatType.NUMBER,
+  [WRITER_COMMAND_IDS.numberFormatScientific]: SvNumFormatType.SCIENTIFIC,
+  [WRITER_COMMAND_IDS.numberFormatDate]: SvNumFormatType.DATE,
+  [WRITER_COMMAND_IDS.numberFormatTime]: SvNumFormatType.TIME,
+  [WRITER_COMMAND_IDS.numberFormatCurrency]: SvNumFormatType.CURRENCY,
+  [WRITER_COMMAND_IDS.numberFormatPercent]: SvNumFormatType.PERCENT,
+};
+
 /** Native table context owns represented row insertion slots and state. */
 export class SwTableShell {
   private readonly commandShell: SfxShell;
-  /** Creates a table slot owner over the actual frame-editing shell. @param wrtShell - Native editing shell. @returns Nothing. */
-  public constructor(private readonly wrtShell: SwWrtShell) {
+  /** Creates a table slot owner over the actual frame-editing shell. @param wrtShell - Native editing shell. @param dialogs - View-owned modal requests. @returns Nothing. */
+  public constructor(
+    private readonly wrtShell: SwWrtShell,
+    private readonly dialogs?: WriterDialogController,
+  ) {
     this.commandShell = createSfxShell(
       this,
       createWriterInterface([
+        ...[WRITER_COMMAND_IDS.numberFormat, ...Object.keys(tableNumberCategories)].map(
+          /** Registers the native string and preset formatting slots. @param id - Writer slot. @returns Slot handler. */ (
+            id,
+          ) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Applies a preset or the original typed format argument. @param _context - Slot owner. @param items - Native request items. @returns Whether applied. */
+            execute: (_context: unknown, items: readonly SfxPoolItem[]) =>
+              this.ExecNumberFormat(id, items),
+            /** Mirrors protection-sensitive native slot admission. @returns Whether available. */
+            isEnabled: () => this.wrtShell.CanSetTableBoxFormulaAttrs(),
+          }),
+        ),
+        {
+          id: WRITER_COMMAND_IDS.tableNumberFormatDialog,
+          capabilityId: "CAP-0137",
+          /** Opens the native table number format request. @returns Whether a format was applied. */
+          execute: () => this.ExecuteNumberFormatDialog(),
+          /** Checks the active selection's write state. @returns Whether available. */
+          isEnabled: () => this.dialogs !== undefined && this.wrtShell.CanSetTableBoxFormulaAttrs(),
+        },
         ...(
           [
             [WRITER_COMMAND_IDS.cellVertTop, VertOrientation.NONE],
@@ -477,46 +530,92 @@ export class SwTableShell {
           /** Tests the current native table selection for protected cells. @returns Whether available. */
           isEnabled: () => this.wrtShell.CanUnProtectCells(),
         },
+        ...[WRITER_COMMAND_IDS.deleteRows, WRITER_COMMAND_IDS.deleteColumns].map(
+          tableDeleteSlot,
+          this.wrtShell,
+        ),
         {
           id: WRITER_COMMAND_IDS.deleteTable,
           capabilityId: "CAP-0137",
           /** Removes the active table through native structural history. @returns Whether it was removed. */
           execute: () => this.wrtShell.DeleteTable(),
           /** Admits deletion only in a writable table. @returns Whether available. */
-          isEnabled: () =>
-            this.wrtShell.IsCursorInTable() !== undefined &&
-            !this.wrtShell.GetViewOptions().IsReadonly(),
+          isEnabled: () => CanDeleteTable(this.wrtShell),
         },
+        {
+          id: WRITER_COMMAND_IDS.mergeCells,
+          capabilityId: "CAP-0137",
+          /** Merges the actual selected table boxes through native shell and document history. @returns Whether the merge completed. */
+          execute: () => this.wrtShell.MergeTab() === TableMergeErr.Ok,
+          /** Requires a writable native table selection. @returns Whether the command is available. */
+          isEnabled: () =>
+            this.wrtShell.IsTableMode() &&
+            !this.wrtShell.GetViewOptions().IsReadonly() &&
+            !this.wrtShell.HasReadonlyTableSelection(),
+        },
+        {
+          id: WRITER_COMMAND_IDS.splitCell,
+          capabilityId: "CAP-0137",
+          /** Consumes native SDI arguments or opens SvxSplitTableDlg. @param _context - Slot owner. @param _items - Request arguments. @param request - Original dispatch. @returns Whether the split was admitted. */
+          execute: (_context: unknown, _items: readonly SfxPoolItem[], request: SfxRequest) =>
+            ExecuteSplitCells(this.wrtShell, this.dialogs, request),
+          /** Applies the native protected-cursor disable flag. @returns Whether available. */
+          isEnabled: () => CanSplitCells(this.wrtShell),
+        },
+        ...[WRITER_COMMAND_IDS.insertRowDialog, WRITER_COMMAND_IDS.insertColumnDialog].map(
+          /** Routes explicit insertion dialog commands to the active table shell. @param id - Native slot. @returns Handler. */ (
+            id,
+          ) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Opens the original modal. @returns Whether insertion succeeded. */
+            execute: () => this.ExecuteInsertDialog(id === WRITER_COMMAND_IDS.insertColumnDialog),
+            /** Admits a writable table and the original row headline restriction. @returns Whether available. */
+            isEnabled: () =>
+              this.dialogs !== undefined &&
+              this.CanInsert() &&
+              (id === WRITER_COMMAND_IDS.insertColumnDialog ||
+                !this.wrtShell.IsInRepeatedHeadline()),
+          }),
+        ),
+        ...(
+          [
+            [WRITER_COMMAND_IDS.insertRowsBefore, false, false],
+            [WRITER_COMMAND_IDS.insertRowsAfter, true, false],
+            [WRITER_COMMAND_IDS.insertColumnsBefore, false, true],
+            [WRITER_COMMAND_IDS.insertColumnsAfter, true, true],
+          ] as const
+        ).map(
+          /** Binds the native quick insertion slots. @param slot - Slot, direction and column mode. @returns Slot handler. */ ([
+            id,
+            after,
+            column,
+          ]) => ({
+            id,
+            capabilityId: "CAP-0137" as const,
+            /** Consumes the native invocation. @param _context - Slot owner. @param _items - Request items. @param request - Original invocation. @returns Whether inserted. */
+            execute: (_context: unknown, _items: readonly SfxPoolItem[], request: SfxRequest) =>
+              this.Execute(after, column, request),
+            /** Applies the native row-after state restriction. @returns Whether available. */
+            isEnabled: () =>
+              this.CanInsert() &&
+              (id !== WRITER_COMMAND_IDS.insertRowsAfter || !this.wrtShell.IsInRepeatedHeadline()),
+          }),
+        ),
         ...[
-          WRITER_COMMAND_IDS.insertRowsBefore,
-          WRITER_COMMAND_IDS.insertRowsAfter,
-          WRITER_COMMAND_IDS.insertColumnsBefore,
-          WRITER_COMMAND_IDS.insertColumnsAfter,
           WRITER_COMMAND_IDS.entireCell,
           WRITER_COMMAND_IDS.entireRow,
           WRITER_COMMAND_IDS.entireColumn,
           WRITER_COMMAND_IDS.selectTable,
         ].map(
-          /** Binds native insertion and selection slots. @param id - Generated command. @returns Slot handler. */
-          (id) => ({
+          /** Binds native cell, row, column and whole-table selection. @param id - Slot. @returns Slot handler. */ (
+            id,
+          ) => ({
             id,
             capabilityId: "CAP-0137" as const,
-            /** Executes the native table command. @returns Whether inserted. */
-            execute: () =>
-              [
-                WRITER_COMMAND_IDS.entireCell,
-                WRITER_COMMAND_IDS.entireRow,
-                WRITER_COMMAND_IDS.entireColumn,
-                WRITER_COMMAND_IDS.selectTable,
-              ].includes(id)
-                ? this.Select(id)
-                : this.Execute(
-                    id === WRITER_COMMAND_IDS.insertRowsAfter ||
-                      id === WRITER_COMMAND_IDS.insertColumnsAfter,
-                    id === WRITER_COMMAND_IDS.insertColumnsBefore ||
-                      id === WRITER_COMMAND_IDS.insertColumnsAfter,
-                  ),
-            /** Reads current native table state. @returns Whether available. */
+            /** Selects the represented table scope. @returns Whether selected. */
+            execute: () => this.Select(id),
+            /** Requires a table under the caret. @returns Whether available. */
             isEnabled: () => this.wrtShell.IsCursorInTable() !== undefined,
           }),
         ),
@@ -693,6 +792,93 @@ export class SwTableShell {
     );
   }
 
+  /** Applies the original table format slot in the cursor's language. @param id - Source command. @param items - Optional format code item. @returns Whether applied. */
+  private ExecNumberFormat(id: string, items: readonly SfxPoolItem[]): boolean {
+    if (!this.wrtShell.CanSetTableBoxFormulaAttrs()) return false;
+    const formatter = this.wrtShell.GetDoc().GetNumberFormatter();
+    const point = this.wrtShell.GetCursor().GetPoint();
+    const language =
+      point.GetNode().GetTextNode()?.GetLang(point.GetContentIndex()) ?? LANGUAGE_DONTKNOW;
+    if (id !== WRITER_COMMAND_IDS.numberFormat) {
+      const type = tableNumberCategories[id];
+      if (type === undefined) return false;
+      const offset =
+        id === WRITER_COMMAND_IDS.numberFormatDecimal ? NfIndexTableOffset.NF_NUMBER_1000DEC2 : 0;
+      return this.ApplyNumberFormat(formatter.GetStandardFormat(type, language) + offset);
+    }
+    const slot = getWriterSlotId(id);
+    const item = items.find(
+      /** Reads the native NumberFormat string item. @param input - Request argument. @returns Whether it carries the format code. */ (
+        input,
+      ) => input instanceof SfxStringItem && input.Which() === slot,
+    );
+    if (!(item instanceof SfxStringItem)) return false;
+    const code = unicode(item.GetValue());
+    try {
+      const key: [number] = [formatter.GetEntryKey(code, language)];
+      if (
+        key[0] === NUMBERFORMAT_ENTRY_NOT_FOUND &&
+        !formatter.PutEntry(code, [0], [SvNumFormatType.ALL], key, language)
+      )
+        return false;
+      return this.ApplyNumberFormat(key[0]);
+    } finally {
+      code.dispose();
+    }
+  }
+
+  /** Applies the format-only item set shared by the native table slots. @param key - Accepted number-format key. @returns Whether selected boxes changed. */
+  private ApplyNumberFormat(key: number): boolean {
+    const items = new SfxItemSet(this.wrtShell.GetDoc().GetAttrPool(), [
+      [RES_BOXATR_FORMAT, RES_BOXATR_FORMAT],
+    ]);
+    try {
+      items.Put(new SwTableBoxNumFormat(key));
+      return this.wrtShell.SetTableBoxFormulaAttrs(items);
+    } finally {
+      items.Dispose();
+    }
+  }
+
+  /** Exchanges the explicit common box format and cached value with the native Numbers dialog. @returns Whether the selected cells were updated. */
+  private async ExecuteNumberFormatDialog(): Promise<boolean> {
+    const shell = this.wrtShell;
+    if (!this.dialogs || !shell.CanSetTableBoxFormulaAttrs()) return false;
+    const doc = shell.GetDoc();
+    const formatter = doc.GetNumberFormatter();
+    const items = new SfxItemSet(doc.GetAttrPool(), [
+      [RES_BOXATR_FORMAT, RES_BOXATR_FORMAT],
+      [RES_BOXATR_VALUE, RES_BOXATR_VALUE],
+    ]);
+    try {
+      shell.GetTableBoxFormulaAttrs(items);
+      const format = items.GetItemIfSet(RES_BOXATR_FORMAT);
+      const value = items.Get(RES_BOXATR_VALUE) as SwTableBoxValue;
+      const key = format instanceof SwTableBoxNumFormat ? format.GetValue() : undefined;
+      const point = shell.GetCursor().GetPoint();
+      const language =
+        point.GetNode().GetTextNode()?.GetLang(point.GetContentIndex()) ?? LANGUAGE_DONTKNOW;
+      const standard = key === undefined ? undefined : formatter.GetEntry(key);
+      const result = await this.dialogs.RequestTableNumberFormat({
+        formatter,
+        category: standard?.GetMaskedType() ?? SvNumFormatType.ALL,
+        language:
+          standard?.GetLanguage() ??
+          formatter.GetEntry(formatter.GetStandardIndex(language))?.GetLanguage() ??
+          language,
+        ...(key !== undefined && { standard: key }),
+        sample: items.GetItemIfSet(RES_BOXATR_VALUE)
+          ? value.GetValue()
+          : shell.GetTableBoxText() || value.GetValue(),
+        oneArea: false,
+      });
+      if (result === undefined || doc !== shell.GetDoc()) return false;
+      return this.ApplyNumberFormat(result);
+    } finally {
+      items.Dispose();
+    }
+  }
+
   /** Returns the native dispatcher shell. @returns Command shell. */
   public GetCommandShell(): SfxShell {
     return this.commandShell;
@@ -709,8 +895,61 @@ export class SwTableShell {
       },
     );
   }
-  /** Derives native count from actual selected row/column coordinates. @param behind - Trailing edge. @param columnMode - Native column command. @returns Whether inserted. */
-  public Execute(behind: boolean, columnMode = false): boolean {
+  /** Checks insertion admission on the live table context. @returns Whether insertion is available. */
+  private CanInsert(): boolean {
+    return (
+      this.wrtShell.IsCursorInTable() !== undefined && !this.wrtShell.GetViewOptions().IsReadonly()
+    );
+  }
+
+  /** Accepts the native modal and reuses the insertion slots' count and direction arguments. @param column - Column mode. @returns Whether inserted. */
+  private async ExecuteInsertDialog(column: boolean): Promise<boolean> {
+    if (!this.dialogs || !this.CanInsert() || (!column && this.wrtShell.IsInRepeatedHeadline()))
+      return false;
+    const document = this.wrtShell.GetDoc();
+    const result = await this.dialogs.RequestInsertRowColumn(column);
+    if (!result || this.wrtShell.GetDoc() !== document || !this.CanInsert()) return false;
+    const slot = getWriterSlotId(
+      column ? WRITER_COMMAND_IDS.insertColumnsAfter : WRITER_COMMAND_IDS.insertRowsAfter,
+    );
+    const request = new SfxRequest(
+      slot,
+      [new SfxUInt16Item(slot, result.count), new SfxBoolItem(FN_PARAM_INSERT_AFTER, result.after)],
+      SfxCallMode.SYNCHRON | SfxCallMode.RECORD,
+    );
+    const insertion = this.wrtShell
+      .GetView()
+      .GetViewFrame()
+      .GetDispatcher()
+      .ExecuteRequest(request);
+    return insertion.status === "executed" && insertion.value === true;
+  }
+
+  /** Derives the count from native request items or the selected row/column coordinates. @param behind - Trailing edge for implicit insertions. @param columnMode - Native column command. @param request - Slot request containing optional count and direction. @returns Whether inserted. */
+  public Execute(
+    behind: boolean,
+    columnMode = false,
+    request?: SfxRequest,
+  ): boolean | Promise<boolean> {
+    if (!this.CanInsert()) return false;
+    const items = request?.GetArgs() ?? [];
+    const countItem = items.find(
+      /** Locates the slot-owned count. @param item - Native argument. @returns Whether this is the count. */ (
+        item,
+      ) => item.Which() === request?.GetSlot(),
+    );
+    if (countItem instanceof SfxInt16Item || countItem instanceof SfxUInt16Item) {
+      const count = countItem.GetValue() & 0xffff;
+      const after = items.find(
+        /** Locates the insertion direction. @param item - Native argument. @returns Whether this is the direction. */ (
+          item,
+        ) => item.Which() === FN_PARAM_INSERT_AFTER,
+      );
+      return count
+        ? this.Insert(count, after instanceof SfxBoolItem ? after.GetValue() : true, columnMode)
+        : this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
+    }
+    if (request?.IsAPI()) return this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
     const table = this.wrtShell.IsCursorInTable()?.GetTable();
     if (table === undefined) return false;
     const boxes = this.wrtShell.GetTableSel(),
@@ -722,11 +961,36 @@ export class SwTableShell {
             (box, column) => (boxes.includes(box) ? [columnMode ? column : index] : []),
           ),
       );
-    return (
-      selected.length !== 0 &&
-      (columnMode
-        ? this.wrtShell.InsertCol(Math.max(...selected) - Math.min(...selected) + 1, behind)
-        : this.wrtShell.InsertRow(Math.max(...selected) - Math.min(...selected) + 1, behind))
+    return selected.length !== 0
+      ? this.Insert(Math.max(...selected) - Math.min(...selected) + 1, behind, columnMode)
+      : this.dialogs !== undefined && this.ExecuteInsertDialog(columnMode);
+  }
+
+  /** Keeps the original inner border state in the same undo group as insertion. @param count - Number of rows or columns. @param after - Whether to insert after selection. @param column - Column mode. @returns Whether inserted. */
+  private Insert(count: number, after: boolean, column: boolean): boolean {
+    const shell = this.wrtShell;
+    if (!column && shell.IsInRepeatedHeadline()) return false;
+    return shell.RunNotificationTransaction(
+      /** Captures and restores the original inner border around structural insertion. @returns Whether inserted. */ () => {
+        const before = TableParamToItemSet(shell);
+        const borders = new SfxItemSet(before.GetPool(), [
+          [SID_ATTR_BORDER_INNER, SID_ATTR_BORDER_INNER],
+        ]);
+        const undo = shell.GetDoc().GetUndoManager();
+        undo.StartUndo(column ? "Insert Columns" : "Insert Rows");
+        try {
+          const inserted = column ? shell.InsertCol(count, after) : shell.InsertRow(count, after);
+          if (inserted) {
+            borders.Put(before.Get(SID_ATTR_BORDER_INNER));
+            ItemSetToTableParam(shell, borders);
+          }
+          return inserted;
+        } finally {
+          undo.EndUndo();
+          borders.Dispose();
+          before.Dispose();
+        }
+      },
     );
   }
 }

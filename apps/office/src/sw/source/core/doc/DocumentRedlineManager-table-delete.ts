@@ -1,0 +1,109 @@
+/** @fileoverview Builds the native tracked deletion ranges for Writer rows and columns. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { SwPosition } from "../crsr/pam";
+import type { SwTableBox, SwTableLine } from "../table/swtable";
+import { GetStructuralRowRedline, GetTextChangesOnly } from "../table/swtable-redline";
+import type { SwTextNode } from "../txtnode/ndtxt";
+import type { SwUndoCursorPosition } from "../undo/undobj";
+
+/** Native structural formats and the cell-local ranges associated with a deletion. */
+export interface SwTableDeleteRedlines {
+  readonly boxes: ReadonlySet<SwTableBox>;
+  readonly markers: readonly SwTextNode[];
+  readonly ranges: readonly {
+    readonly first: SwUndoCursorPosition;
+    readonly last: SwUndoCursorPosition;
+  }[];
+  readonly dummies: readonly SwTextNode[];
+}
+
+/** Selects the source row/box formats and prepares disjoint content redlines. @param cells - Expanded native row or column selection. @param columns - Whether the tracked marker belongs to each cell. @returns Actual recording plan when admitted. */
+export function CollectTableDeleteRedlines(
+  cells: readonly SwTableBox[],
+  columns: boolean,
+): SwTableDeleteRedlines | undefined {
+  const markers: SwTextNode[] = [],
+    dummies: SwTextNode[] = [],
+    ranges: SwTableDeleteRedlines["ranges"][number][] = [],
+    boxes = new Set<SwTableBox>(),
+    rows = new Map<SwTableLine, { first: SwTextNode; empty: boolean }>();
+  for (const box of cells) {
+    const row = box.GetUpper();
+    if (
+      !row ||
+      (!columns && GetStructuralRowRedline(row)?.GetRedlineData().GetType() === RedlineType.Delete)
+    )
+      continue;
+    const start = box.GetStartNode(),
+      paragraphs = box.GetParagraphs(),
+      first = paragraphs[0],
+      last = paragraphs.at(-1);
+    if (!first || !last || start.EndOfSectionIndex() - start.GetIndex() !== paragraphs.length + 1)
+      return undefined;
+    boxes.add(box);
+    const gaps = CollectUntrackedCellRanges(first, last);
+    if (!gaps) return undefined;
+    ranges.push(...gaps);
+    if (columns) {
+      if (GetTextChangesOnly(box.GetFrameFormat()) !== false) markers.push(first);
+      if (box.IsEmpty() && !gaps.length) dummies.push(first);
+    } else {
+      let record = rows.get(row);
+      if (!record) {
+        record = { first, empty: true };
+        rows.set(row, record);
+      }
+      record.empty &&= box.IsEmpty();
+    }
+  }
+  for (const [row, record] of rows) {
+    if (GetTextChangesOnly(row.GetFrameFormat()) !== false) markers.push(record.first);
+    if (record.empty) dummies.push(record.first);
+  }
+  return ranges.length || dummies.length || markers.length
+    ? { boxes, markers, ranges, dummies }
+    : undefined;
+}
+
+/** Returns the uncovered text of a cell, preserving existing deletion redlines. @param first - Leading paragraph. @param last - Trailing paragraph. @returns Untracked cell-local ranges, or absence for layered or structural overlaps. */
+function CollectUntrackedCellRanges(
+  first: SwTextNode,
+  last: SwTextNode,
+): SwTableDeleteRedlines["ranges"] | undefined {
+  const start = new SwPosition(first),
+    end = new SwPosition(last, last.Len()),
+    ranges: SwTableDeleteRedlines["ranges"][number][] = [];
+  let next = start;
+  try {
+    for (const change of first.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
+      const left = change.Start(),
+        right = change.End();
+      if (left.compare(end) >= 0) break;
+      if (right.compare(start) <= 0) continue;
+      if (
+        left.compare(start) < 0 ||
+        right.compare(end) > 0 ||
+        change.GetRedlineData().GetType() !== RedlineType.Delete ||
+        change.GetRedlineData().GetNext() ||
+        change.GetRedlineData().GetMovedID() ||
+        change.GetContentIdx()
+      )
+        return undefined;
+      if (next.compare(left) < 0) ranges.push(DescribeCellRange(next, left));
+      if (next.compare(right) < 0) next = right;
+    }
+    if (next.compare(end) < 0) ranges.push(DescribeCellRange(next, end));
+    return ranges;
+  } finally {
+    end.Dispose();
+    start.Dispose();
+  }
+}
+
+/** Borrows native paragraph coordinates from live endpoints. @param first - Leading endpoint. @param last - Trailing endpoint. @returns Cell deletion range. */
+function DescribeCellRange(first: SwPosition, last: SwPosition) {
+  return {
+    first: { node: first.GetNode() as SwTextNode, offset: first.GetContentIndex() },
+    last: { node: last.GetNode() as SwTextNode, offset: last.GetContentIndex() },
+  };
+}

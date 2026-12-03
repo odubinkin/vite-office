@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/untbl.numformat.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "undo",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/untbl.numformat.ts#SwUndoTableNumFormat",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#SwUndoTableNumFormat::SwUndoTableNumFormat",
+        "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#SwUndoTableNumFormat::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#SwUndoTableNumFormat::RedoImpl"
+      ],
+      "justification": "Restores the original cell format and admitted paragraph history and replays the original item-presence rules. Replays the original detected-format branch for automatic number formatting.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoTableNumFormat"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/undo/untbl.cxx",
+      "upstreamSymbols": [
+        "SwUndoTableNumFormat::SwUndoTableNumFormat",
+        "SwUndoTableNumFormat::UndoImpl",
+        "SwUndoTableNumFormat::RedoImpl"
+      ]
+    }
+  }
+}

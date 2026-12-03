@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts",
+    "upstreamPath": "sw/source/uibase/wrtsh/move.cxx",
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localSymbols": [
+      "GetCurrRedline",
+      "MoveRedline"
+    ],
+    "upstreamSymbols": [
+      "SwWrtShell::GotoRedline"
+    ],
+    "preservedResponsibilities": [
+      "Publishes the canonical shell cursor for tracked-change travel, including the current section wrap and direct ID navigation."
+    ],
+    "omittedResponsibilities": [
+      "LibreOfficeKit notifications and unrelated redline commands."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts",
+      "rationale": "Groups tracked-range travel apart from page and text movement to keep redline range selection and cursor validation in the same module.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts",
+          "marker": "GetCurrRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/move-redline.ts",
+          "marker": "MoveRedline"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/move.cxx",
+          "marker": "SwWrtShell::GotoRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx",
+          "marker": "SwCursorShell::SelNextRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx",
+          "marker": "SwCursorShell::SelPrevRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/edredln.cxx",
+          "marker": "SwEditShell::GetCurrRedline"
+        }
+      ]
+    }
+  }
+}

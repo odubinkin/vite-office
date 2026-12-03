@@ -73,6 +73,11 @@ export class SwJumpEditField implements SwField<SwJumpEditField> {
     return this.text;
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return "Placeholder";
+  }
+
   /** Expands the original angle-bracketed presentation. @returns Field display. */
   public Expand(): string {
     return "<" + this.text + ">";

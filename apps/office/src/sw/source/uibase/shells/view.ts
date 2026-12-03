@@ -1,5 +1,14 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createWriterTableConversionSlots } from "./basesh-convert";
+import { createWriterFieldUpdateSlots } from "./basesh";
+import {
+  createWriterRedlineRecordingSlot,
+  createWriterRedlineReviewSlots,
+  GetChangeTrackingId,
+} from "./view-redline";
+import { GetCurrRedline, MoveRedline } from "../wrtsh/move-redline";
+import { EditRedlineComment } from "./textfld-redline";
 import type { SfxInterface } from "../../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -10,6 +19,8 @@ import {
   type WriterSlotHandler,
   type WriterViewCommandTarget,
 } from "../../../sdi/swriter";
+import { SfxStringItem } from "../../../../svl/source/items/stritem";
+import { SfxStringListItem } from "../../../../svl/source/items/slstitm";
 import { SfxUInt16Item, SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SvxSearchItem } from "../../../../svl/source/items/srchitem";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
@@ -44,6 +55,29 @@ export function createWriterViewCommandRegistry(
     /** Reads lifecycle command availability. @returns True outside a pending medium operation. */ (): boolean =>
       !target.IsStoragePending();
   return createWriterInterface([
+    ...createWriterFieldUpdateSlots(target.GetWrtShell()),
+    ...createWriterTableConversionSlots(),
+    {
+      id: WRITER_COMMAND_IDS.tableNumberRecognition,
+      capabilityId: "CAP-0137",
+      /** Updates the original module preference from an explicit Boolean item or toggles it. @param context - Active view. @param items - Native command items. @returns Nothing. */
+      execute(context, items): void {
+        const config = context.GetWrtShell().GetDoc().GetTableConfig();
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.tableNumberRecognition);
+        const item = items.find(
+          /** Reads the native Boolean slot argument. @param candidate - Pool item. @returns Whether it sets recognition. */ (
+            candidate,
+          ) => candidate instanceof SfxBoolItem && candidate.Which() === slot,
+        );
+        config.SetInsTableFormatNum(
+          item instanceof SfxBoolItem ? item.GetValue() : !config.IsInsTableFormatNum(),
+        );
+      },
+      /** Reports the mode-specific application setting. @param context - Active view. @returns Whether recognition is active. */
+      isChecked: (context) => context.GetWrtShell().GetDoc().GetTableConfig().IsInsTableFormatNum(),
+      /** Preserves the original command's readonly admission. @param context - Active view. @returns Whether available. */
+      isEnabled: (context) => !context.GetWrtShell().GetViewOptions().IsReadonly(),
+    },
     {
       id: WRITER_COMMAND_IDS.searchOn,
       capabilityId: "CAP-0111",
@@ -81,6 +115,23 @@ export function createWriterViewCommandRegistry(
         if (request?.SearchItem !== undefined)
           context.GetSearch().SetSearchProperties(request.SearchItem, true);
       },
+    },
+    {
+      id: WRITER_COMMAND_IDS.searchSet,
+      capabilityId: "CAP-0111",
+      /** Retrieves the saved search attribute set. @param context - Active view. @returns Native set item. */
+      execute: (context) => context.GetSearch().TakeSearchAttributeSet(false),
+    },
+    {
+      id: WRITER_COMMAND_IDS.replaceSet,
+      capabilityId: "CAP-0111",
+      /** Mirrors SwOnProtectedCursor for the supported text selection, with the native object-selection exception. @param context - Active Writer view. @returns Whether the slot admits the cursor. */
+      isEnabled(context) {
+        const shell = context.GetWrtShell();
+        return Boolean(shell.GetSelectedFlyFrame()) || !shell.HasReadonlySel();
+      },
+      /** Retrieves the saved replacement attribute set. @param context - Active view. @returns Native set item. */
+      execute: (context) => context.GetSearch().TakeSearchAttributeSet(true),
     },
     {
       id: WRITER_COMMAND_IDS.executeSearch,
@@ -232,6 +283,54 @@ export function createWriterViewCommandRegistry(
       isChecked: (): boolean => target.IsVerticalRulerVisible(),
     },
     {
+      id: WRITER_COMMAND_IDS.gotoPage,
+      capabilityId: "CAP-0104",
+      /** Opens the native physical page input. @param context - Current view. @returns Whether the page was reached. */
+      execute: (context) => context.OpenGotoPage(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.wordCountDialog,
+      capabilityId: "CAP-0104",
+      /** Toggles the original modeless child window. @param context - Current Writer view. @returns Nothing. */
+      execute: (context) => context.GetWordCount().Toggle(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.stateWordCount,
+      capabilityId: "CAP-0104",
+      /** Opens the same modeless child from the status line. @param context - Current Writer view. @returns Nothing. */
+      execute: (context) => context.GetWordCount().Toggle(),
+      /** Projects the original plain string status item. @param context - Current Writer view. @returns Native statistic text. */
+      getStateValue: (context) =>
+        new SfxStringItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.stateWordCount),
+          context.GetWordCount().GetStatus(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.statePageNumber,
+      capabilityId: "CAP-0104",
+      /** Executes the Go to Page slot from the native status control. @param context - Current view. @returns Whether the page was reached. */
+      execute: (context) => context.OpenGotoPage(),
+      /** Publishes the native status text and its tooltip as an Sfx string list. @param context - Current view. @returns Live page status item. */
+      getStateValue: (context) =>
+        new SfxStringListItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.statePageNumber),
+          context.GetPageStatus(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.goToPrevPage,
+      capabilityId: "CAP-0104",
+      /** Moves to the preceding physical page. @param context - Current view. @returns Whether it was reached. */
+      execute: (context) => context.MoveToAdjacentPage(false),
+    },
+    {
+      id: WRITER_COMMAND_IDS.goToNextPage,
+      capabilityId: "CAP-0104",
+      /** Moves to the following physical page. @param context - Current view. @returns Whether it was reached. */
+      execute: (context) => context.MoveToAdjacentPage(true),
+    },
+    {
       capabilityId: "CAP-0136",
       /** Opens the Page Style dialog. @returns Whether accepted geometry changed the document. */
       execute: (): Promise<boolean> => target.OpenPageDialog(),
@@ -252,6 +351,126 @@ export function createWriterViewCommandRegistry(
       execute: (): void => target.ShowStylesSidebar(),
       /** Reflects the original command's read-only admission. @returns Whether enabled. */
       isEnabled: (): boolean => target.CanShowStylesSidebar(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.fieldNames,
+      capabilityId: "CAP-0104",
+      /** Applies FN_VIEW_FIELDNAME or its explicit native boolean. @param context - Active view. @param args - Native request items. @returns Whether the mode was applied. */
+      execute(context, args) {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.fieldNames);
+        const state = args.find(
+          /** Finds the slot's native optional boolean. @param item - Request item. @returns Whether it belongs to the slot. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const value = getWriterCommandArguments<{ Fieldnames?: boolean }>(args)?.Fieldnames;
+        return context.SetFieldName(
+          state?.GetValue() ??
+            (typeof value === "boolean"
+              ? value
+              : !context.GetWrtShell().GetViewOptions().IsFieldName()),
+        );
+      },
+      /** Reads Field Names mode for the native View menu check. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => context.GetWrtShell().GetViewOptions().IsFieldName(),
+      /** Publishes the boolean state to Sfx clients. @param context - Active view. @returns Native slot item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.fieldNames),
+          context.GetWrtShell().GetViewOptions().IsFieldName(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.showHiddenParagraphs,
+      capabilityId: "CAP-0104",
+      /** Applies FN_VIEW_HIDDEN_PARA as a toggle or explicit visibility. @param context - Active view. @param args - Native request items. @returns Nothing. */
+      execute(context, args): void {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.showHiddenParagraphs);
+        const state = args.find(
+          /** Finds the visibility argument for this slot. @param item - Request item. @returns Whether it is the native state. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const options = context.GetWrtShell().GetViewOptions();
+        context.SetShowHiddenPara(state?.GetValue() ?? !options.IsShowHiddenPara());
+      },
+      /** Reflects the view option in the menu. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => context.GetWrtShell().GetViewOptions().IsShowHiddenPara(),
+      /** Supplies the native visibility item to the dispatcher. @param context - Active view. @returns Slot state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.showHiddenParagraphs),
+          context.GetWrtShell().GetViewOptions().IsShowHiddenPara(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.showTrackedChanges,
+      capabilityId: "CAP-0104",
+      /** Applies the native FN_REDLINE_SHOW argument, with the generated toggle as the default. @param context - Active view. @param args - Original slot items. @returns Nothing. */
+      execute(context, args): void {
+        const slot = getWriterSlotId(WRITER_COMMAND_IDS.showTrackedChanges);
+        const state = args.find(
+          /** Finds the explicit native visibility item. @param item - Request item. @returns Whether it belongs to the slot. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === slot,
+        );
+        const layout = context.GetLayout();
+        layout.SetHideRedlines(state ? !state.GetValue() : !layout.IsHideRedlines());
+      },
+      /** Reads whether tracked changes are shown in the native layout. @param context - Active view. @returns Checked state. */
+      isChecked: (context) => !context.GetLayout().IsHideRedlines(),
+      /** Supplies the native visibility item for direct binding consumers. @param context - Active view. @returns Slot state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.showTrackedChanges),
+          !context.GetLayout().IsHideRedlines(),
+        ),
+    },
+    {
+      id: WRITER_COMMAND_IDS.acceptTrackedChanges,
+      capabilityId: "CAP-0104",
+      /** Toggles the original modeless child. @param context - Writer view. @returns Whether toggled. */
+      execute: (context) => context.GetRedlineAcceptChild().Toggle(),
+      /** Reflects the child-window state. @param context - Writer view. @returns Whether open. */
+      isChecked: (context) => context.GetRedlineAcceptChild().IsOpen(),
+      /** Returns the original SfxBoolItem state. @param context - Writer view. @returns Checked-state item. */
+      getStateValue: (context) =>
+        new SfxBoolItem(
+          getWriterSlotId(WRITER_COMMAND_IDS.acceptTrackedChanges),
+          context.GetRedlineAcceptChild().IsOpen(),
+        ),
+    },
+    createWriterRedlineRecordingSlot(),
+    ...createWriterRedlineReviewSlots(),
+    ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
+      /** Creates both native tracked-change travel slots. @param forward - Navigation direction. @returns Slot handler. */
+      (forward) => ({
+        id: forward
+          ? WRITER_COMMAND_IDS.nextTrackedChange
+          : WRITER_COMMAND_IDS.previousTrackedChange,
+        capabilityId: "CAP-0104",
+        /** Selects tracked text via the native current cursor. @param context - Current Writer view. @param args - Possible direct ID slot item. @returns Whether travel succeeded. */
+        execute(context, args) {
+          const id = forward
+            ? GetChangeTrackingId(WRITER_COMMAND_IDS.nextTrackedChange, args)
+            : undefined;
+          return MoveRedline(context.GetWrtShell(), forward, id) !== undefined;
+        },
+        /** Native navigation availability depends on the range table rather than current cursor direction. @param context - Current Writer view. @returns Whether the document has a change. */
+        isEnabled: (context) =>
+          context.GetWrtShell().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries()
+            .length > 0,
+      }),
+    ),
+    {
+      id: WRITER_COMMAND_IDS.commentChangeTracking,
+      capabilityId: "CAP-0104",
+      /** Opens the original dialog for the current native change. @param context - Current Writer view. @param args - Possible direct ID request. @returns Whether accepted. */
+      execute: (context, args) =>
+        EditRedlineComment(
+          context.GetWrtShell(),
+          context.GetDialogController(),
+          GetChangeTrackingId(WRITER_COMMAND_IDS.commentChangeTracking, args),
+        ),
+      /** Checks the same source cursor lookup as the native comment slot. @param context - Current Writer view. @returns Whether a change is selected. */
+      isEnabled: (context) => GetCurrRedline(context.GetWrtShell()) !== undefined,
     },
     ...([false, true] as const).map<WriterSlotHandler<WriterViewCommandTarget>>(
       /** Binds the two native comment visibility options. @param resolved - Whether this slot filters resolved comments. @returns Slot handler. */

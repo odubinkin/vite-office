@@ -1,0 +1,25 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterPageFootnote.tsx",
+    "rationale": "Presents the original Footnote Area and Separator Line groups through React and browser-native metric, color, and selection controls.",
+    "responsibilities": [
+      "Presents the original Footnote Area and Separator Line groups through React and browser-native metric, color, and selection controls."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterPageFootnote.tsx",
+          "marker": "WriterPageFootnote"
+        }
+      ]
+    },
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React, shared metric spin buttons, and native select and color inputs supply the browser controls."
+    }
+  }
+}

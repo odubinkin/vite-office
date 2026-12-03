@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/fldui/flddok.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/fldui/flddok.ts#GetDocumentFieldEditData",
+        "apps/office/src/sw/source/uibase/fldui/flddok.ts#MakeDocumentFieldEdit",
+        "apps/office/src/sw/browser/presentation/WriterDocumentFieldEdit.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/fldui/flddok.cxx#SwFieldDokPage::Reset",
+        "vendor/libreoffice-reference/sw/source/ui/fldui/flddok.cxx#SwFieldDokPage::FillItemSet"
+      ],
+      "justification": "Restores the attached Document field values and applies the original Heading, date/time, statistics and page field edit contracts to the field manager.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetDocumentFieldEditData",
+        "MakeDocumentFieldEdit"
+      ],
+      "upstreamSymbols": [
+        "SwFieldDokPage::Reset",
+        "SwFieldDokPage::FillItemSet"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/fldui/flddok.cxx"
+    }
+  }
+}

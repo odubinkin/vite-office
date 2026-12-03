@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/untbl-text-to-table.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/untbl-text-to-table.ts",
+        "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/textToTable.py"
+      ],
+      "justification": "Uses numeric range boundaries and native history for text splits, separators, marks and page attributes. Drops only filler cells and restores the original selection on undo. The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoTextToTable"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/untbl.cxx",
+      "upstreamSymbols": [
+        "SwUndoTextToTable::UndoImpl",
+        "SwUndoTextToTable::RedoImpl"
+      ]
+    }
+  }
+}

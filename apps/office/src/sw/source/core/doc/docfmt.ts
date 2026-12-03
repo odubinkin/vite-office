@@ -35,6 +35,9 @@ import {
   RES_BOXATR_END,
 } from "../../../inc/hintids";
 import { SetAttrMode } from "../../../inc/swtypes";
+import type { SfxBoolItem } from "../../../../svl/inc/eitem";
+import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
+import type { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RES_CHRATR_END } from "../../../inc/hintids";
 import { setCharacterItems } from "../txtnode/ndhints-font";
@@ -60,6 +63,8 @@ import {
   RES_PARATR_LIST_ISCOUNTED,
   RES_PAGEDESC,
   RES_BREAK,
+  RES_PARATR_AUTOFRAMEDIR,
+  RES_FRAMEDIR,
   WRITER_TEXT_NODE_WHICH_RANGES,
 } from "../../../inc/hintids";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -70,11 +75,17 @@ import { SwTextFormatColl, isWriterParagraphStyle } from "./fmtcol";
 import { SwNumRule } from "./number";
 import type { SwDoc } from "./doc";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import type { SwRootFrame } from "../layout/newfrm";
+import { CheckParaRedlineMerge } from "../text/redlnitr";
 import type { SwPaM } from "../crsr/pam";
 import { resetParagraphTextAttributes } from "../txtnode/txtedt";
 
-/** Visits every text node in SwDoc::SetTextFormatColl's inclusive ordered span, retaining zero-width paragraph boundaries. @param document - Active model. @param range - Canonical point/mark. @returns Selected text nodes in native node order. */
-export function getTextFormatCollNodes(document: SwDoc, range: SwPaM): readonly SwTextNode[] {
+/** Visits every text node in SwDoc::SetTextFormatColl's inclusive ordered span, retaining zero-width paragraph boundaries. @param document - Active model. @param range - Canonical point/mark. @param layout - Optional layout providing merged paragraph property owners. @returns Selected text nodes in native node order. */
+export function getTextFormatCollNodes(
+  document: SwDoc,
+  range: SwPaM,
+  layout?: SwRootFrame,
+): readonly SwTextNode[] {
   const point = range.GetPoint().GetNode();
   const mark = range.GetMark().GetNode();
   const nodes = document.GetNodes();
@@ -85,11 +96,19 @@ export function getTextFormatCollNodes(document: SwDoc, range: SwPaM): readonly 
     throw new Error("Writer paragraph style range is detached.");
   const start = range.Start().GetNodeIndex();
   const end = range.End().GetNodeIndex();
-  return ordered.filter(
+  const selected = ordered.filter(
     /** Skips native non-text nodes while including both range endpoints. @param node - Candidate node. @returns Whether selected text. */
     (node): node is SwTextNode =>
       node.IsTextNode() && node.GetIndex() >= start && node.GetIndex() <= end,
   );
+  if (!layout?.IsHideRedlines()) return selected;
+  const properties = new Set<SwTextNode>();
+  for (const node of selected) {
+    const merge = CheckParaRedlineMerge(node);
+    if (!merge || node === merge.first || node === merge.last)
+      properties.add(merge?.paragraphProperties ?? node);
+  }
+  return [...properties];
 }
 
 /** Ports lcl_RstAttr saved-item ordering and optional native deletion-set reset for the registered node profile. @param node - Target text node. @param resetSet - Full-character deletion set when requested. @returns Nothing. */
@@ -97,33 +116,47 @@ export function resetTextFormatCollAttributes(node: SwTextNode, resetSet?: SfxIt
   const direct = node.GetpSwAttrSet();
   if (direct === undefined) return;
   const saved = new SfxItemSet(node.GetDoc().GetAttrPool(), WRITER_TEXT_NODE_WHICH_RANGES);
-  for (const which of [
-    RES_PARATR_LIST_ID,
-    RES_PARATR_LIST_LEVEL,
-    RES_PARATR_LIST_ISRESTART,
-    RES_PARATR_LIST_RESTARTVALUE,
-    RES_PARATR_LIST_ISCOUNTED,
-  ]) {
-    const item = direct.GetItemIfSet(which, false);
-    if (item !== undefined) saved.Put(item);
-  }
-  const rule = direct.GetItemIfSet(RES_PARATR_NUMRULE, false) as SwNumRuleItem | undefined;
-  if (rule !== undefined && rule.GetValue().length !== 0) saved.Put(rule);
-  const page = direct.GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc | undefined;
-  if (page !== undefined && page.GetPageDescName().length !== 0) saved.Put(page);
-  const pageBreak = direct.GetItemIfSet(RES_BREAK, false) as SfxInt16Item | undefined;
-  if (pageBreak !== undefined && pageBreak.GetValue() !== 0) saved.Put(pageBreak);
-  if (resetSet !== undefined && resetSet.Count() !== 0) {
-    const protectedItems = new Set<number>([RES_PAGEDESC, RES_BREAK, RES_PARATR_NUMRULE]);
-    for (const item of resetSet.entries())
-      if (
-        !protectedItems.has(item.Which()) ||
-        saved.GetItemIfSet(item.Which(), false) === undefined
-      )
-        node.ResetAttr(item.Which());
-  } else {
-    node.ResetAllAttr();
-    if (saved.Count() !== 0) node.SetAttr(saved);
+  try {
+    for (const which of [
+      RES_PARATR_LIST_ID,
+      RES_PARATR_LIST_LEVEL,
+      RES_PARATR_LIST_ISRESTART,
+      RES_PARATR_LIST_RESTARTVALUE,
+      RES_PARATR_LIST_ISCOUNTED,
+    ]) {
+      const item = direct.GetItemIfSet(which, false);
+      if (item !== undefined) saved.Put(item);
+    }
+    const rule = direct.GetItemIfSet(RES_PARATR_NUMRULE, false) as SwNumRuleItem | undefined;
+    if (rule !== undefined && rule.GetValue().length !== 0) saved.Put(rule);
+    const page = direct.GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc | undefined;
+    if (page !== undefined && page.GetPageDescName().length !== 0) saved.Put(page);
+    const pageBreak = direct.GetItemIfSet(RES_BREAK, false) as SfxInt16Item | undefined;
+    if (pageBreak !== undefined && pageBreak.GetValue() !== 0) saved.Put(pageBreak);
+    const autoDirection = direct.GetItemIfSet(RES_PARATR_AUTOFRAMEDIR, true) as
+      SfxBoolItem | undefined;
+    if (autoDirection && !autoDirection.GetValue()) saved.Put(autoDirection);
+    const direction = direct.GetItemIfSet(RES_FRAMEDIR, false) as SvxFrameDirectionItem | undefined;
+    if (direction && direction.GetValue() !== SvxFrameDirection.Environment) saved.Put(direction);
+    if (resetSet !== undefined && resetSet.Count() !== 0) {
+      const protectedItems = new Set<number>([
+        RES_PAGEDESC,
+        RES_BREAK,
+        RES_PARATR_NUMRULE,
+        RES_FRAMEDIR,
+      ]);
+      for (const item of resetSet.entries())
+        if (
+          !protectedItems.has(item.Which()) ||
+          saved.GetItemIfSet(item.Which(), false) === undefined
+        )
+          node.ResetAttr(item.Which());
+    } else {
+      node.ResetAllAttr();
+      if (saved.Count() !== 0) node.SetAttr(saved);
+    }
+  } finally {
+    saved.Dispose();
   }
 }
 

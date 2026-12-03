@@ -9,10 +9,13 @@ import { RES_TXTATR_CHARFMT } from "../../../inc/hintids";
 import type { XMLRedlineStyleSource } from "../../../../xmloff/source/text/txtparae";
 import { SvxHyphenZoneItem } from "../../../../editeng/source/items/paraitem";
 import { IsSquaredPageMode } from "../../core/doc/docdesc";
-import { defaultPageFootnoteInfo, UseOnPage } from "../../core/layout/pagedesc";
+import { UseOnPage } from "../../core/layout/pagedesc";
 import { PageStyleLayout } from "../../../../offapi/com/sun/star/style/PageStyleLayout";
 import { SvXMLUnitConverter } from "../../../../xmloff/source/core/xmluconv";
-import { exportPageUsage } from "../../../../xmloff/source/style/PageMasterStyleMap";
+import {
+  exportFootnoteSeparator,
+  exportPageUsage,
+} from "../../../../xmloff/source/style/PageMasterStyleMap";
 import { convertTwipToMm100 } from "../../../../tools/inc/UnitConversion";
 import { Converter } from "../../../../sax/source/tools/converter";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
@@ -36,6 +39,7 @@ import {
   exportParagraphStyleNumberingAttributes,
   exportStyleNameAttributes,
   exportStyleHidden,
+  exportStyleAutoUpdate,
 } from "../../../../xmloff/source/style/styleexp";
 import { encodeStyleName } from "../../../../xmloff/source/core/xmluconv";
 import {
@@ -222,7 +226,7 @@ export function exportStylesXml(
             );
       const nextName = getParagraphOdfStyleName(document, collection.GetNextTextFormatColl().id);
       const next = nextName === name ? "" : ` style:next-style-name="${escapeXml(nextName)}"`;
-      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
+      return `<style:style${exportParagraphStyleNameAttributes(collection)} style:family="paragraph"${exportStyleHidden(collection.IsHidden())}${exportStyleAutoUpdate(collection.IsAutoUpdateOnDirectFormat())}${next}${parent}${masterPage}${numberingAttributes}>${paragraphProperties}${textProperties}</style:style>`;
     },
   );
   const characterStyles = document
@@ -286,19 +290,14 @@ export function exportStylesXml(
     const numbering =
       ` style:num-format="${escapeXml(numberingFormat)}"` +
       (letterSync ? ` style:num-letter-sync="${letterSync}"` : "");
-    const properties = `<style:page-layout-properties fo:page-width="${exportOdfLength(page.width)}" fo:page-height="${exportOdfLength(page.height)}" style:print-orientation="${page.landscape ? "landscape" : "portrait"}" fo:margin-top="${top}" fo:margin-bottom="${exportPageMargin(page.bottomMargin)}" fo:margin-left="${left}" fo:margin-right="${right}"${exportPageLayoutBox(master, exportOdfLength)}${exportPageWritingAndGrid(master)}${registerProperty}${background.attributes}${numbering}`;
     const separator = descriptor.GetFootnoteInfo();
-    const separatorChanged =
-      separator.lineWidth !== defaultPageFootnoteInfo.lineWidth ||
-      separator.topDistance !== defaultPageFootnoteInfo.topDistance ||
-      separator.bottomDistance !== defaultPageFootnoteInfo.bottomDistance;
-    const footnote = separatorChanged
-      ? `<style:footnote-sep style:width="${exportOdfLength(separator.lineWidth)}" style:distance-before-sep="${exportOdfLength(separator.topDistance)}" style:distance-after-sep="${exportOdfLength(separator.bottomDistance)}"/>`
-      : "";
-    const layoutChildren = (background.children ?? "") + footnote;
-    const content = layoutChildren
-      ? `${properties}>${layoutChildren}</style:page-layout-properties>`
-      : `${properties}/>`;
+    const maxHeight =
+      separator.maxHeight > 0
+        ? ` style:footnote-max-height="${exportOdfLength(separator.maxHeight)}"`
+        : "";
+    const properties = `<style:page-layout-properties fo:page-width="${exportOdfLength(page.width)}" fo:page-height="${exportOdfLength(page.height)}" style:print-orientation="${page.landscape ? "landscape" : "portrait"}" fo:margin-top="${top}" fo:margin-bottom="${exportPageMargin(page.bottomMargin)}" fo:margin-left="${left}" fo:margin-right="${right}"${exportPageLayoutBox(master, exportOdfLength)}${exportPageWritingAndGrid(master)}${registerProperty}${background.attributes}${numbering}${maxHeight}`;
+    const layoutChildren = (background.children ?? "") + exportFootnoteSeparator(separator);
+    const content = `${properties}>${layoutChildren}</style:page-layout-properties>`;
     pageLayouts.push(
       `<style:page-layout style:name="${layoutName}"${exportPageUsage(layout)}>${content}${exportPageStoryStyles(master, exportOdfLength, pageBackgrounds)}</style:page-layout>`,
     );

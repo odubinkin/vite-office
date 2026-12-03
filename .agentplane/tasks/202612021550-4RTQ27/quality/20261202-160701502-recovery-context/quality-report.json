@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202612021550-4RTQ27",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T16:07:01.502Z",
+  "verdict": "pass",
+  "summary": "Native tracked-change navigation and the comment request are connected through the Writer workbench with targeted evidence.",
+  "evaluated_sha": "6c01c53b256548ad79dc67d14596b956d49f895d",
+  "blueprint_digest": "6b9cd6ce1bc97e4a0cd79002231ad16cee6fba2ce2a27790c2793eca07b23d0c",
+  "findings": [
+    "The pinned navigation wrap and comment-after-Select-All regressions pass. Tests cover typed direct IDs, adjacency, hidden view projection, save-on-travel, cancel, the dirty generation, and the ODT/Worker metadata paths.",
+    "ODF import follows native paragraph termination. WRITER-825 records the trailing-line-break behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612021550-4RTQ27/README.md",
+    "apps/office/src/sw/browser/presentation/WriterTrackedChangeNavigation.test.tsx",
+    "docs/program/writer-upstream-suspected-issues.md",
+    "68 focused Writer tests, two resource tests and production build passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Desktop Help and LibreOfficeKit-specific comment handling are outside the localized dialog integration."
+  ]
+}

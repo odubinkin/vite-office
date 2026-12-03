@@ -1,4 +1,5 @@
 /** @fileoverview Compares Writer layout inputs and measured frame positions across formatting passes. */
+import type { MergedPara } from "../text/redlnitr";
 import type { WriterPageDescriptorValue } from "./pagedesc";
 import type { SwPageDescriptorLayout, SwTableFrame } from "./newfrm";
 import type { SwTableFrameMeasurement } from "./tabfrm";
@@ -143,6 +144,8 @@ export function textFrameInputEqual(
     left.id === right.id &&
     left.style === right.style &&
     left.hidden === right.hidden &&
+    left.sectionHidden === right.sectionHidden &&
+    mergedParaEqual(left.merged, right.merged) &&
     left.upperSpacing === right.upperSpacing &&
     left.lowerSpacing === right.lowerSpacing &&
     left.contextualSpacing === right.contextualSpacing &&
@@ -160,6 +163,34 @@ export function textFrameInputEqual(
   );
 }
 
+/** Checks that a retained frame still maps the same visible text to the same model coordinates. @param left - Current merge. @param right - Previous merge. @returns Whether the original frame can be reused. */
+export function mergedParaEqual(
+  left: MergedPara | undefined,
+  right: MergedPara | undefined,
+): boolean {
+  return (
+    left === right ||
+    (left !== undefined &&
+      right !== undefined &&
+      left.first === right.first &&
+      left.last === right.last &&
+      left.text === right.text &&
+      left.nonFirstNodes.size === right.nonFirstNodes.size &&
+      [...left.nonFirstNodes].every(
+        /** Compares non-first endpoints retained for object attachment. @param node - Original participant. @returns Whether the retained merge includes it. */
+        (node) => right.nonFirstNodes.has(node),
+      ) &&
+      left.extents.length === right.extents.length &&
+      left.extents.every(
+        /** Compares one ordered extent. @param extent - Current visible span. @param index - Extent index. @returns Whether the model span is unchanged. */
+        (extent, index) =>
+          extent.node === right.extents[index]?.node &&
+          extent.start === right.extents[index]?.start &&
+          extent.end === right.extents[index]?.end,
+      ))
+  );
+}
+
 /** Compares one frame's source range and placement. @param left - Current frame. @param right - Previous frame. @returns Whether equal. */
 export function textFrameEqual(left: SwTextFrame, right: SwTextFrame | undefined): boolean {
   return (
@@ -170,6 +201,7 @@ export function textFrameEqual(left: SwTextFrame, right: SwTextFrame | undefined
     left.end === right.end &&
     left.IsFollow() === right.IsFollow() &&
     left.IsHiddenNow() === right.IsHiddenNow() &&
+    mergedParaEqual(left.GetMergedPara(), right.GetMergedPara()) &&
     left.topSpacing === right.topSpacing
   );
 }

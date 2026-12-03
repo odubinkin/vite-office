@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 365
+revision: 381
 origin:
   system: "manual"
 depends_on:
@@ -29,6 +29,171 @@ comments:
   -
     author: "CODER"
     body: "Start: audit the complete implemented runtime against pinned source and close only on operation-level evidence."
+  -
+    author: "CODER"
+    body: |-
+      Writer table insertion UI checkpoint.
+
+      - Connected Insert Rows and Insert Columns in the pinned Table > Insert and table popup placements. The dialog follows CUI insertrowcolumn.ui and SvxInsRowColDlg for counts, defaults and placement labels. Accept dispatches a synchronous recorded SfxRequest with the original count and FN_PARAM_INSERT_AFTER items. Count-less API requests open the original dialog. Writable state and row insertion restrictions distinguish a repeated headline from the source row.
+      - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
+      - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
+      - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+  -
+    author: "CODER"
+    body: |-
+      Writer formula toolbar checkpoint.
+
+      - Connected the original InsertFormula command, F2 accelerator, Table menu, table popup and contextual toolbar. The modeless input window uses the native formula item and preserves the editing target while collecting table ranges. Apply executes the same typed slot as direct requests. The browser locks editing input while the bar is open, leaving cell selection available.
+      - The toolbar presents the pinned formula controls, labels and grouped menu entries. Table calculation uses the existing box-format, history and recalculation owners. Text expressions use the original field manager and document expression fields. Added focused interaction, range, cancel, typed field update, undo/redo and source-discrepancy assertions.
+      - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
+      - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
+      - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Writer formula preview and input-lock checkpoint.
+
+      - The source formula input window now drives the original target cell preview, the view frame's dispatcher lock and both ruler active states. The browser carries the draft through the visible and measured table render trees without changing canonical cell text or adding temporary undo entries. Opening the toolbar presents a blank cell preview until the first edit, matching the native deletion and entry set_text notification ordering.
+      - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
+      - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
+      - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
+  -
+    author: "CODER"
+    body: |-
+      Writer table cell merge checkpoint.
+
+      - Connected the original MergeCells slot in the Table menu, table popup and table object bar. The frame-editing shell uses the actual writable table selection and collapses to the surviving master after a successful merge.
+      - The new-model document merge uses the existing PrepareMerge and NewMerge owners. SwUndoTableMerge records native formats, signed spans, removed cell and row coordinates, and moved node ranges. Undo restores the grid and moves the same text and nested table nodes back. Redo re-enters the native merge at its original numerical range.
+      - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
+      - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
+      - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Writer Split Cells checkpoint.
+
+      - Connected FN_TABLE_SPLIT_CELLS to the native Table menu, table popup and contextual toolbar. Preserves the Amount, Horizontal and Proportional SDI arguments, protected-cursor admission, minimum cell width information and Writer/WriterWeb’s independent remembered direction. The browser dialog has the original Split and Direction groups and native HTML controls.
+      - The document uses selected native boxes. The new-model horizontal split inserts covered rows and divides signed spans by native row count or measured physical heights. The vertical split subdivides original widths, keeps the trailing remainder and right border and includes covered cells. Undo uses SwUndoTableNdsChg, SaveTable and numeric new-box extents; redo re-enters document split.
+      - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
+      - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
+      - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
+  -
+    author: "CODER"
+    body: |-
+      Writer Text to Table checkpoint.
+
+      - Connected the pinned ConvertTextToTable slot under Table > Convert, including the native SDI request fields and asynchronous conversion dialog.
+      - Reuses the actual SwNodes table conversion over original paragraphs. Delimiter splits, short-row padding, physical tab endpoints when measurable, repeated headers and table break/format ownership use the represented native models. SwUndoTextToTable restores the original range, marks and text, and reconverts it on redo. Browser range measurement supplies tab endpoints for the original one-line layout branch.
+      - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
+      - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
+      - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
+  -
+    author: "CODER"
+    body: |-
+      Writer Table to Text checkpoint.
+
+      - Connected the pinned ConvertTableToText menu slot through the shared BaseShell conversion path and native Delimiter argument. The native dialog remembers delimiters across both directions, hides the insertion options and equal-width control in reverse, and returns literal Tabs in reverse.
+      - The node conversion visits nested tables before their parents in source order, unwraps actual sections, joins consecutive cell boundaries using native text operations, and transfers original break and page style. SwUndoTableToText retains detached structural nodes and reverses delimiter joins using the original text owners, restores marks, cell formatting and the native selection, and reruns conversion on redo.
+      - Ported all four tableToText.py separator modes, tdf51352 nested-table undo/redo, and the TableToText and undo portions of tdf147938. The seven feature cases also cover multi-paragraph cells, disabled undo recording, retained character formatting, bookmark coordinates, table selection and a native ODT round trip.
+      - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
+      - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
+      - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
+  -
+    author: "CODER"
+    body: |-
+      Writer Delete Rows and Delete Columns checkpoint.
+
+      - Connected the pinned Writer table-shell slots and their default menubar, table context menu and table object toolbar placements. Availability uses the native expanded selection and protects read-only or protected cells. This checkpoint admits the physical new-model path with change recording disabled.
+      - Implemented logical column expansion, native neighbour width reclamation, superfluous-row selection, and shared border and row-span repair. Partial deletion and whole-table deletion retain native sections with undo, restore original section contents, marks, attributes and cursor range, and resolve the live table by numeric position on redo.
+      - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
+      - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
+      - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer direct text change review checkpoint.
+
+      - Connected the original Accept, Reject, Accept and Move to Next, and Reject and Move to Next slots, including pinned menubar and context placements. Explicit native change IDs participate in request admission independently of cursor-controlled menu state.
+      - The native review range resolver distinguishes accept from reject for inserted and deleted text, clips selection intersections, and disallows unsupported structural or overlapping destructive ranges. The undo action retains original redline ownership, preserves both residual ranges with their metadata, and delegates physical text removals and paragraph joins to native Writer delete history. The new redline-table notification marks metadata-only reviews as serializable content mutations.
+      - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
+      - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
+      - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer structural table change review checkpoint.
+
+      - Extended the existing native Accept and Reject slots to find structural row and column changes from a caret outside the changed text, and to review the ranges in actual selected table cells. The row fallback starts with the classified row redline. The column fallback follows the contiguous table ranges and matches author, type, comment, move ID and the original one-minute timestamp window.
+      - After the original text decision, a reviewed empty structural row or cell invokes native row or column deletion. Physical table history retains the tracked ranges inside detached sections and restores the original range owners along with cells, text and formats. Rejecting a deletion and accepting a retained insertion clear original tracking markers through undo.
+      - Preserved WRITER-848 early physical deletion when a single structural cell becomes empty. Recorded and reproduced WRITER-849, the unrecorded row reclassification fallback that can clear the marker even after Undo restores the text.
+      - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
+      - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
+      - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer structural table deletion recording checkpoint.
+
+      - The native Delete Rows, Delete Columns and Delete Table slots use the active document recording state. While recording, they retain the model cells, set the native row or box RES_PRINT tracking marker, create cell-local deletion redlines, and move the caret to visible text when deleted changes are hidden. Normal physical deletion continues through the original table history.
+      - The recording action retains original format bits, range coordinates and author/timestamp data. It restores the previous model through Undo and recreates the same native change on Redo. Empty rows use a single U+200D sentinel in their first selected cell and empty column cells get their own sentinel. Existing disjoint text deletions stay owned by their original redlines.
+      - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
+      - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
+      - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
+  -
+    author: "CODER"
+    body: |-
+      Writer native text recording checkpoint.
+
+      - Connected the pinned Record checkbox and its typed boolean argument in the Writer command registry and generated resources. Recording state is separate from visibility, is reflected by Sfx, and persists when an ODT is saved before the first change.
+      - Normal typing and paragraph splitting append recorded insertion ranges. Compatible adjacent insertions combine by the original metadata rules. With recording off, an insertion splits a neighboring tracked range around the new untracked text. Delete and Backspace record native text and paragraph ranges, including hidden-deletion traversal and merging adjacent compatible deletions. Deleting the current author's unaccepted inserted text physically cancels the chosen portion. Selection replacement creates its separate insertion and deletion ranges in one history entry.
+      - Preserves the identities of ranges across creation, undo, redo, acceptance and rejection. Applied the same retained range owner to recorded table deletion and surviving portions of a partially reviewed change. Documented WRITER-851, the distinct native overwrite-path FIXME.
+      - Nine feature scenarios cover the native Record menu, keyboard-era insertion and deletion, splitting, hidden edits, range combination, selective cancellation, selection replacement, state-only ODT persistence and exact review replay. The table authorship regression also replays structural recording followed by review.
+      - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
+      - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
+      - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
+  -
+    author: "CODER"
+    body: |-
+      Writer whole-document accept and reject checkpoint.
+
+      - Connected the native Accept All Tracked Changes and Reject All Tracked Changes resources through the document-shell interface. The operation starts at the last live redline, uses one native grouped Undo entry, preserves the active cursor, and temporarily exposes hidden deleted rows or columns before restoring their view setting.
+      - The shared resolver can accept represented formatting redlines and replay supported stacked insertion and deletion decisions. Bulk review re-reads the actual live table after each operation. Physical decisions preserve the original identities and coordinates of consumed or trimmed independent overlaps through Undo and Redo. The normal disjoint table avoids per-change overlap scans.
+      - Nine feature scenarios port overlapping accept/reject, lower-layer replay and hidden table review, and check complete overlap consumption, cross-paragraph endpoints, original grouped history and cursor state, and the generated Track Changes menu.
+      - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
+
+      Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Writer modeless Manage Changes checkpoint.
+
+      - Connected FN_REDLINE_ACCEPT to the live Writer child window with checked state and original initial selection. The List and Filter pages use the native change table, source sort and date behavior, structural groups, stacked changes, and the native cursor ring for multiple selections.
+      - Selected and filtered-list review follows tree order, resolves each registered range when used, and creates one native history action. The dialog uses the original single-change comment request with no author or travel controls. Document-wide review remains a separate slot and traversal.
+      - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
+      - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
+      - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
+  -
+    author: "CODER"
+    body: |-
+      Writer formatting change review checkpoint.
+
+      - Connected rejected Format, FmtColl and ParagraphFormat records through direct review, Manage Changes and the document slots. The original marked format range loses direct attributes before any available previous-format payload is restored. Paragraph rejection resets paragraph and frame items and removes numbering. The saved style payload respects the original trailing paragraph boundary.
+      - The native review paths distinguish selected outer-layer review from the filtered-list treatment of an underlying insertion or deletion. Native limit checks and grouped history cover formatting, previous metadata, ranges, paragraph collection, and numbering.
+      - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
+      - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
+      - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
+  -
+    author: "CODER"
+    body: |-
+      Writer saved text change review checkpoint.
+
+      - Supports original saved text sections through Show Tracked Changes, Manage Changes activation, selected review, and document-wide review. Querying availability does not mutate the model. The native Show pass reveals admitted ranges in table order with recording and undo suspended, before capturing the existing review action.
+      - Stored section movement retains direct character attributes, whole-paragraph hard attributes and endpoint collections according to the original CutImpl and MoveRange cases. Modeless activation preserves a clean document. Reviewing remains one undo step and restores the original redline identity in its visible representation.
+      - Seven added cases cover accept and reject, saved sections sharing an insertion point, actual graph decoding, preserved formatting and paragraph collection, clipped selections, and ordinary visibility state. Included the existing tdf107292 ODT scene and redline anchor fixtures. WRITER-856 records the native length-limit abort observed in the source, outside the represented browser length range.
+      - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
+      - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
+      Graphify refreshed successfully using the installed Python 3.14 environment.
+
 events:
   -
     type: "status"
@@ -37,8 +202,205 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: audit the complete implemented runtime against pinned source and close only on operation-level evidence."
+  -
+    type: "comment"
+    at: "2026-12-03T08:02:13.087Z"
+    author: "CODER"
+    body: |-
+      Writer table insertion UI checkpoint.
+
+      - Connected Insert Rows and Insert Columns in the pinned Table > Insert and table popup placements. The dialog follows CUI insertrowcolumn.ui and SvxInsRowColDlg for counts, defaults and placement labels. Accept dispatches a synchronous recorded SfxRequest with the original count and FN_PARAM_INSERT_AFTER items. Count-less API requests open the original dialog. Writable state and row insertion restrictions distinguish a repeated headline from the source row.
+      - Quick and counted insertion reuse the document operations and restore the native inner border item in the insertion history group. Ported the four tdf115573 character-formatting cases. The focused tests also cover modal defaults, limits, cancellation, typed requests, native command availability and one-step history.
+      - 94 related Writer tests in 11 files and 3 Writer resource model tests passed. Production build, Writer parity registry, source provenance and tree, JSDoc, module boundaries, file size, scoped ESLint and Prettier, policy routing and git diff checks passed. AgentPlane doctor passed with its existing hook shim warning. Graphify refreshed. Per the active Writer goal, no full test suite was run during this checkpoint.
+      - The Help button uses the existing browser pattern of in-dialog help. This checkpoint leaves native Help service integration and the broader parity review open.
+  -
+    type: "comment"
+    at: "2026-12-03T08:20:59.691Z"
+    author: "CODER"
+    body: |-
+      Writer formula toolbar checkpoint.
+
+      - Connected the original InsertFormula command, F2 accelerator, Table menu, table popup and contextual toolbar. The modeless input window uses the native formula item and preserves the editing target while collecting table ranges. Apply executes the same typed slot as direct requests. The browser locks editing input while the bar is open, leaving cell selection available.
+      - The toolbar presents the pinned formula controls, labels and grouped menu entries. Table calculation uses the existing box-format, history and recalculation owners. Text expressions use the original field manager and document expression fields. Added focused interaction, range, cancel, typed field update, undo/redo and source-discrepancy assertions.
+      - Documented WRITER-844 (undo can leave a calculated result in an initially empty cell) and WRITER-845 (the Tangent menu's original tag token is not the calculator's tan token). The source behavior is retained.
+      - 49 focused Writer tests in 8 files and 3 resource-model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, dependencies, file-size, scoped lint/format, policy routing and diff checks passed. Graphify updated. Doctor passed with the existing managed-hook readiness warning. No full test suite ran.
+      - The native temporary in-cell draft preview and full dispatcher/ruler lock lifecycle remain outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-03T09:04:33.612Z"
+    author: "CODER"
+    body: |-
+      Writer formula preview and input-lock checkpoint.
+
+      - The source formula input window now drives the original target cell preview, the view frame's dispatcher lock and both ruler active states. The browser carries the draft through the visible and measured table render trees without changing canonical cell text or adding temporary undo entries. Opening the toolbar presents a blank cell preview until the first edit, matching the native deletion and entry set_text notification ordering.
+      - Applying a formula releases the lock and restores the original cursor before dispatching the typed item. Cancelling or replacing the document clears the preview and returns the dispatcher and rulers to their ordinary state.
+      - 102 focused Writer tests across 10 files, 41 related shared tests across 4 files and 3 Writer resource tests passed. Production build, Writer registry parity, provenance and source-tree checks, module boundaries, JSDoc, file-size, scoped ESLint and Prettier, policy routing and Git whitespace checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite was run.
+      - Native deferred replay of asynchronous requests and ruler controller rebinding remain outside the represented paths. Browser cell preview does not require the native temporary document mutation and undo cleanup.
+  -
+    type: "comment"
+    at: "2026-12-03T09:21:56.068Z"
+    author: "CODER"
+    body: |-
+      Writer table cell merge checkpoint.
+
+      - Connected the original MergeCells slot in the Table menu, table popup and table object bar. The frame-editing shell uses the actual writable table selection and collapses to the surviving master after a successful merge.
+      - The new-model document merge uses the existing PrepareMerge and NewMerge owners. SwUndoTableMerge records native formats, signed spans, removed cell and row coordinates, and moved node ranges. Undo restores the grid and moves the same text and nested table nodes back. Redo re-enters the native merge at its original numerical range.
+      - Ported the represented tdf87199, tdf117601 and two tdf76636 structural assertions. Added native target identity, repeated undo/redo, nested content and bookmark, mounted colspan and ODT reopen checks.
+      - 85 targeted Writer tests in 11 files, the five merge tests again after the invariant corrections, and three resource model tests passed. Production build, Writer registry parity, source tree and provenance, JSDoc, module boundaries, file-size, scoped ESLint/Prettier, policy routing and diff checks passed. AgentPlane doctor passed with its existing hook-shim readiness warning. Graphify refreshed. No full suite ran.
+      - Legacy table-model merging, internal formula reference conversion and native chart notification around cell merges remain outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-03T09:42:03.551Z"
+    author: "CODER"
+    body: |-
+      Writer Split Cells checkpoint.
+
+      - Connected FN_TABLE_SPLIT_CELLS to the native Table menu, table popup and contextual toolbar. Preserves the Amount, Horizontal and Proportional SDI arguments, protected-cursor admission, minimum cell width information and Writer/WriterWeb’s independent remembered direction. The browser dialog has the original Split and Direction groups and native HTML controls.
+      - The document uses selected native boxes. The new-model horizontal split inserts covered rows and divides signed spans by native row count or measured physical heights. The vertical split subdivides original widths, keeps the trailing remainder and right border and includes covered cells. Undo uses SwUndoTableNdsChg, SaveTable and numeric new-box extents; redo re-enters document split.
+      - WRITER-846 records and tests LibreOffice's shared-end row allocation, including the shorter span receiving fewer parts than requested.
+      - 149 distinct targeted Writer cases passed. In the upstream-absent pass, 148 completed and the existing ODT testVerticallyMergedCellBorder failed on its pinned fixture path. The fixture-dependent scenario passed separately after the source reference was restored. Four UI resource tests passed. The upstream-absent production build and subsequent static smoke passed. Scoped format and lint, dependency, JSDoc, file-size, policy routing, Writer and Calc resource freshness, source tree, provenance and Writer inventory parity passed. AgentPlane doctor retained only its existing shim readiness warning. The Writer Graphify index was refreshed. No full suite ran.
+      - Legacy table models, native formula-reference rewriting and chart, autoformat and field-dirty hooks around splitting remain unrepresented. Physical layout is limited to the browser’s represented table frames.
+  -
+    type: "comment"
+    at: "2026-12-03T10:03:13.432Z"
+    author: "CODER"
+    body: |-
+      Writer Text to Table checkpoint.
+
+      - Connected the pinned ConvertTextToTable slot under Table > Convert, including the native SDI request fields and asynchronous conversion dialog.
+      - Reuses the actual SwNodes table conversion over original paragraphs. Delimiter splits, short-row padding, physical tab endpoints when measurable, repeated headers and table break/format ownership use the represented native models. SwUndoTextToTable restores the original range, marks and text, and reconverts it on redo. Browser range measurement supplies tab endpoints for the original one-line layout branch.
+      - Ported the two native textToTable.py scenarios and the testTdf156348 leading-tab/ranged-format case. The six feature tests also exercise partial selection and restored bookmark coordinates, ragged rows, ODT reopen, and DOM-to-core tab measurements.
+      - 128 focused Writer cases in 13 modules and five resource model tests passed with the local LibreOffice reference hidden, along with the production build and static build smoke. Restored the reference and verified Writer resource freshness, source tree/provenance and Writer inventory parity. Calc resource freshness, scoped lint and format, module boundaries, JSDoc, file-size and routing passed. Doctor reported the existing managed-shim readiness warning. Refreshed the Writer Graphify index. No full test suite was run.
+      - The reverse conversion command, full native table-autoformat catalog and tracked-change acceptance during conversion are still open. The browser falls back to equal widths when native one-line horizontal device geometry is unavailable.
+  -
+    type: "comment"
+    at: "2026-12-03T10:16:48.823Z"
+    author: "CODER"
+    body: |-
+      Writer Table to Text checkpoint.
+
+      - Connected the pinned ConvertTableToText menu slot through the shared BaseShell conversion path and native Delimiter argument. The native dialog remembers delimiters across both directions, hides the insertion options and equal-width control in reverse, and returns literal Tabs in reverse.
+      - The node conversion visits nested tables before their parents in source order, unwraps actual sections, joins consecutive cell boundaries using native text operations, and transfers original break and page style. SwUndoTableToText retains detached structural nodes and reverses delimiter joins using the original text owners, restores marks, cell formatting and the native selection, and reruns conversion on redo.
+      - Ported all four tableToText.py separator modes, tdf51352 nested-table undo/redo, and the TableToText and undo portions of tdf147938. The seven feature cases also cover multi-paragraph cells, disabled undo recording, retained character formatting, bookmark coordinates, table selection and a native ODT round trip.
+      - WRITER-847 records the pinned dialog’s visible format controls in the reverse direction and the delimiter-only effect of acceptance.
+      - 146 targeted Writer cases in 14 modules and five UI resource tests passed with the local LibreOffice reference hidden. The production build and static smoke also passed. Restored the reference and verified source tree, provenance, Writer resources and inventory parity. Calc resource freshness, scoped formatting and ESLint, dependencies, file size, JSDoc, routing and doctor passed with the existing managed-hook warning. Refreshed Graphify. No full test suite ran.
+      - Native DDE, chart-detachment hooks, complete content metadata and redline merge-flag reconstruction remain unrepresented. The represented tracked range coordinates are preserved.
+  -
+    type: "comment"
+    at: "2026-12-03T10:32:20.081Z"
+    author: "CODER"
+    body: |-
+      Writer Delete Rows and Delete Columns checkpoint.
+
+      - Connected the pinned Writer table-shell slots and their default menubar, table context menu and table object toolbar placements. Availability uses the native expanded selection and protects read-only or protected cells. This checkpoint admits the physical new-model path with change recording disabled.
+      - Implemented logical column expansion, native neighbour width reclamation, superfluous-row selection, and shared border and row-span repair. Partial deletion and whole-table deletion retain native sections with undo, restore original section contents, marks, attributes and cursor range, and resolve the live table by numeric position on redo.
+      - Ported the two tdf115572 formatting scenarios. Eight focused cases also exercise signed row-span promotion, original nested nodes and marks, protected expansion, complete deletion, and undo/redo after insertion has recreated the table.
+      - 117 Writer cases across 18 related modules, five resource-model tests, and the static production build passed with the LibreOffice reference unavailable. A final feature check passed all eight cases after the cursor and shell-boundary adjustments. TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing, Writer resource freshness, provenance, source tree, Writer inventory parity and doctor passed. Doctor retained the existing managed-hook warning. No full test suite ran.
+      - Tracked structural deletion, legacy table models, formula reference rewriting and chart notifications remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T10:44:09.813Z"
+    author: "CODER"
+    body: |-
+      Writer direct text change review checkpoint.
+
+      - Connected the original Accept, Reject, Accept and Move to Next, and Reject and Move to Next slots, including pinned menubar and context placements. Explicit native change IDs participate in request admission independently of cursor-controlled menu state.
+      - The native review range resolver distinguishes accept from reject for inserted and deleted text, clips selection intersections, and disallows unsupported structural or overlapping destructive ranges. The undo action retains original redline ownership, preserves both residual ranges with their metadata, and delegates physical text removals and paragraph joins to native Writer delete history. The new redline-table notification marks metadata-only reviews as serializable content mutations.
+      - Ported the previous/next direct-review sequence from trackedChanges.py over existing text changes. Ten feature cases cover insertion and deletion decisions, menu dispatch, typed change IDs, selection clipping, next navigation, one history action for multiple changes, repeated Undo/Redo and paragraph join.
+      - 972 cases across seven targeted Writer modules, 37 cases across six shared dispatch modules, and static build smoke passed without the LibreOffice reference. After restoration, 26 targeted Writer fixture cases, five Writer resource tests, generator freshness, source tree, provenance and Writer inventory parity passed. Scoped ESLint and Prettier, types, JSDoc, file size, dependency boundaries, routing and doctor passed with the existing managed hook warning. No full suite ran.
+      - WRITER-848 records the pinned core column finalization's early removal once an individual cell is empty. Structural tracked changes, layered and moved changes, format rejection, comprehensive overlap handling, whole-paragraph style transfer and the review dialog remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:19:07.009Z"
+    author: "CODER"
+    body: |-
+      Writer structural table change review checkpoint.
+
+      - Extended the existing native Accept and Reject slots to find structural row and column changes from a caret outside the changed text, and to review the ranges in actual selected table cells. The row fallback starts with the classified row redline. The column fallback follows the contiguous table ranges and matches author, type, comment, move ID and the original one-minute timestamp window.
+      - After the original text decision, a reviewed empty structural row or cell invokes native row or column deletion. Physical table history retains the tracked ranges inside detached sections and restores the original range owners along with cells, text and formats. Rejecting a deletion and accepting a retained insertion clear original tracking markers through undo.
+      - Preserved WRITER-848 early physical deletion when a single structural cell becomes empty. Recorded and reproduced WRITER-849, the unrecorded row reclassification fallback that can clear the marker even after Undo restores the text.
+      - Ported the review behavior of tdf146145 and tdf147182 to the native table model. Nine targeted scenarios cover row removal and retention, explicit column IDs, same-author column grouping, whole-table removal, real table selection, fallback marker behavior and repeated Undo/Redo. A mounted test also accepts a tracked row in the pinned changed_table_rows.fodt through the menu and restores the rendered row.
+      - 971 Writer cases across seven related modules and static build smoke passed without the LibreOffice reference. The structural feature and pinned table fixture pass contained 15 cases, including nine from the upstream-absent run. Five Writer resource tests, generator freshness, source tree, provenance, Writer inventory parity, TypeScript, scoped ESLint and Prettier, JSDoc, file size, module boundaries, routing and doctor passed. Doctor reported the existing managed hook compatibility warning. No full test suite ran.
+      - Authoring new tracked table deletions, legacy table models, layered and moved changes, and redlines crossing from a removed into a surviving section remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:30:24.606Z"
+    author: "CODER"
+    body: |-
+      Writer structural table deletion recording checkpoint.
+
+      - The native Delete Rows, Delete Columns and Delete Table slots use the active document recording state. While recording, they retain the model cells, set the native row or box RES_PRINT tracking marker, create cell-local deletion redlines, and move the caret to visible text when deleted changes are hidden. Normal physical deletion continues through the original table history.
+      - The recording action retains original format bits, range coordinates and author/timestamp data. It restores the previous model through Undo and recreates the same native change on Redo. Empty rows use a single U+200D sentinel in their first selected cell and empty column cells get their own sentinel. Existing disjoint text deletions stay owned by their original redlines.
+      - Ported the original row and column ODT review scenarios, including preservation of the live table until acceptance, successive cell acceptance, Undo/Redo, restored recording flags, hidden row/column/table geometry, empty cell recording and multi-paragraph review. WRITER-850 records retention of the invisible character when a dummy deletion is rejected.
+      - 60 targeted Writer tests across seven modules and static build smoke passed with the LibreOffice reference unavailable. The final feature recheck passed eight cases. With the reference restored, 17 table-redline and ODT fixture tests and five generated resource tests passed. TypeScript, formatting, scoped ESLint, JSDoc, authored file size, module boundaries, routing, native Writer WhichId, resource generation freshness, source tree, provenance, Writer inventory parity and doctor passed with the existing managed hook warning. No full suite ran.
+      - General text-change recording and its UI toggle, layered insertions in selected cells, nested cell sections, and legacy table models remain open.
+  -
+    type: "comment"
+    at: "2026-12-03T12:46:45.874Z"
+    author: "CODER"
+    body: |-
+      Writer native text recording checkpoint.
+
+      - Connected the pinned Record checkbox and its typed boolean argument in the Writer command registry and generated resources. Recording state is separate from visibility, is reflected by Sfx, and persists when an ODT is saved before the first change.
+      - Normal typing and paragraph splitting append recorded insertion ranges. Compatible adjacent insertions combine by the original metadata rules. With recording off, an insertion splits a neighboring tracked range around the new untracked text. Delete and Backspace record native text and paragraph ranges, including hidden-deletion traversal and merging adjacent compatible deletions. Deleting the current author's unaccepted inserted text physically cancels the chosen portion. Selection replacement creates its separate insertion and deletion ranges in one history entry.
+      - Preserves the identities of ranges across creation, undo, redo, acceptance and rejection. Applied the same retained range owner to recorded table deletion and surviving portions of a partially reviewed change. Documented WRITER-851, the distinct native overwrite-path FIXME.
+      - Nine feature scenarios cover the native Record menu, keyboard-era insertion and deletion, splitting, hidden edits, range combination, selective cancellation, selection replacement, state-only ODT persistence and exact review replay. The table authorship regression also replays structural recording followed by review.
+      - 4222 cases across nine targeted Writer modules and static build smoke passed without the LibreOffice reference. Scoped formatting and ESLint, TypeScript, JSDoc, file size, dependency boundaries and routing passed. No full suite ran.
+      - Foreign or layered overlap recording, complete paste and import transactions, advanced format tracking, overwrite, and recording-protection or per-view controls remain open.
+      - After restoring the reference, 27 pinned Writer fixture cases, five generated resource tests, source-tree and provenance checks, Writer inventory parity and doctor passed. Doctor retained the existing managed hook warning. The final tracked replacement check also passed all nine feature cases after aligning the caret with SwWrtShell::Insert, which restores the marked range and inserts at the end of the retained deletion.
+  -
+    type: "comment"
+    at: "2026-12-03T12:59:04.426Z"
+    author: "CODER"
+    body: |-
+      Writer whole-document accept and reject checkpoint.
+
+      - Connected the native Accept All Tracked Changes and Reject All Tracked Changes resources through the document-shell interface. The operation starts at the last live redline, uses one native grouped Undo entry, preserves the active cursor, and temporarily exposes hidden deleted rows or columns before restoring their view setting.
+      - The shared resolver can accept represented formatting redlines and replay supported stacked insertion and deletion decisions. Bulk review re-reads the actual live table after each operation. Physical decisions preserve the original identities and coordinates of consumed or trimmed independent overlaps through Undo and Redo. The normal disjoint table avoids per-change overlap scans.
+      - Nine feature scenarios port overlapping accept/reject, lower-layer replay and hidden table review, and check complete overlap consumption, cross-paragraph endpoints, original grouped history and cursor state, and the generated Track Changes menu.
+      - WRITER-852 records the source FIXME for rejecting an imported formatting change without earlier direct attributes. Formatting rejection itself, moved changes, stored deletion sections, recording protection and the modeless review dialog remain open.
+
+      Verification passed for 71 targeted Writer cases across eight modules and static build smoke with the reference unavailable. After restoring the reference, 17 selected ODT and table fixture cases and five resource tests passed. Scoped formatting and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer resources, source tree, provenance, Writer inventory parity, and doctor passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed using the existing local Python 3.14.10. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-03T13:30:01.691Z"
+    author: "CODER"
+    body: |-
+      Writer modeless Manage Changes checkpoint.
+
+      - Connected FN_REDLINE_ACCEPT to the live Writer child window with checked state and original initial selection. The List and Filter pages use the native change table, source sort and date behavior, structural groups, stacked changes, and the native cursor ring for multiple selections.
+      - Selected and filtered-list review follows tree order, resolves each registered range when used, and creates one native history action. The dialog uses the original single-change comment request with no author or travel controls. Document-wide review remains a separate slot and traversal.
+      - Ported the initial selection, native decisions, layered deletion, and grouped row assertions. Added filter, context comment, date and multi-range behavior coverage. WRITER-853 records the two-click nested rejection sequence and WRITER-854 records the retained date in Since Saving.
+      - Verification passed for 72 targeted Writer cases without the LibreOffice reference, plus two separately run pinned fixtures and five Writer resource tests. The existing Writer menu keyboard test now expects the previously shipped Fields placement and its repaired traversal passed again. Static build smoke, scoped Prettier and ESLint, TypeScript, JSDoc, file size, module boundaries, routing, Writer source tree, provenance and inventory parity passed. Doctor reported the existing managed hook readiness warning. Graphify refreshed with the existing Python 3.14 environment. No full suite ran.
+      - The broad runtime audit remains open. Format rejection, recording protection, moved and stored redline review, and the automatic-format review variant remain outside the represented dialog operations.
+  -
+    type: "comment"
+    at: "2026-12-03T13:45:02.943Z"
+    author: "CODER"
+    body: |-
+      Writer formatting change review checkpoint.
+
+      - Connected rejected Format, FmtColl and ParagraphFormat records through direct review, Manage Changes and the document slots. The original marked format range loses direct attributes before any available previous-format payload is restored. Paragraph rejection resets paragraph and frame items and removes numbering. The saved style payload respects the original trailing paragraph boundary.
+      - The native review paths distinguish selected outer-layer review from the filtered-list treatment of an underlying insertion or deletion. Native limit checks and grouped history cover formatting, previous metadata, ranges, paragraph collection, and numbering.
+      - The exact upstream tdf52391 fixture passes. The independently constructed coverage exercises partial selection, previous styles and attributes, original text runs, Undo/Redo, underlying text layers, numbering, and a saved inline deletion payload. WRITER-852 documents the original no-payload fallback. WRITER-855 documents the upstream author lookup loop observed with an invalid synthetic author ID. The lookup remains source-equivalent.
+      - The related reference-absent run passed 263 tests across 14 modules. Final reference-absent feature rerun passed eight tests, including one new case relative to that broader run. One pinned fixture and five Writer resource cases passed after restoring the reference, for 270 distinct targeted cases. Static build smoke, tool type checking and application build type checking, scoped formatting and lint, JSDoc, file size, module boundaries, routing, Writer source tree, provenance, inventory parity, and Graphify passed. The existing AgentPlane managed hook warning remains visible in doctor. No full suite ran.
+      - The whole runtime audit remains open. Moved changes, review of stored deletion sections, recording protection, and the automatic-format review variant remain outside the represented operations.
+  -
+    type: "comment"
+    at: "2026-12-03T14:00:18.311Z"
+    author: "CODER"
+    body: |-
+      Writer saved text change review checkpoint.
+
+      - Supports original saved text sections through Show Tracked Changes, Manage Changes activation, selected review, and document-wide review. Querying availability does not mutate the model. The native Show pass reveals admitted ranges in table order with recording and undo suspended, before capturing the existing review action.
+      - Stored section movement retains direct character attributes, whole-paragraph hard attributes and endpoint collections according to the original CutImpl and MoveRange cases. Modeless activation preserves a clean document. Reviewing remains one undo step and restores the original redline identity in its visible representation.
+      - Seven added cases cover accept and reject, saved sections sharing an insertion point, actual graph decoding, preserved formatting and paragraph collection, clipped selections, and ordinary visibility state. Included the existing tdf107292 ODT scene and redline anchor fixtures. WRITER-856 records the native length-limit abort observed in the source, outside the represented browser length range.
+      - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
+      - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
+      Graphify refreshed successfully using the installed Python 3.14 environment.
+
 doc_version: 3
-doc_updated_at: "2026-10-14T07:33:47.786Z"
+doc_updated_at: "2026-12-03T14:00:18.311Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

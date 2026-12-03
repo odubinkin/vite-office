@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+    "upstreamPath": "sw/source/core/table/swtable.cxx",
+    "localSymbols": [
+      "FindNumTextNode",
+      "BoxAttributeChanged",
+      "HasNumContent"
+    ],
+    "upstreamSymbols": [
+      "SwTableBox::IsValidNumTextNd",
+      "SwTableBoxFormat::BoxAttributeChanged",
+      "SwTableBox::HasNumContent"
+    ],
+    "preservedResponsibilities": [
+      "Converts an admitted numeric text paragraph after a box attribute change and retains the document-owned value and format color.",
+      "Recognizes cell contents, including percent input, and applies the native horizontal and vertical alignment rules."
+    ],
+    "omittedResponsibilities": [
+      "Native redline reconstruction and unrepresented point items."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+      "rationale": "Separates the native table number-format responsibility while retaining its original Writer core boundary.",
+      "stackNecessity": "responsibility-split"
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+          "marker": "FindNumTextNode"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+          "marker": "BoxAttributeChanged"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable.numformat.ts",
+          "marker": "HasNumContent"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::IsValidNumTextNd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBoxFormat::BoxAttributeChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::HasNumContent"
+        }
+      ]
+    }
+  }
+}

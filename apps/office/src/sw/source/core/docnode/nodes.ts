@@ -199,12 +199,16 @@ export class SwNodes {
     return this.GetSectionContent(this.endOfContent.StartOfSectionNode());
   }
 
-  /** Enumerates paragraph and table owners, transparently traversing named sections. @param section - Connected text owner. @returns Content in native node order. */
-  public GetSectionContent(section: SwStartNode): readonly (SwTextNode | SwTableNode)[] {
+  /** Enumerates paragraph and table owners, transparently traversing named sections. @param section - Connected text owner. @param skipHidden - Whether to omit hidden content for layout. @returns Content in native node order. */
+  public GetSectionContent(
+    section: SwStartNode,
+    skipHidden = false,
+  ): readonly (SwTextNode | SwTableNode)[] {
     const result: (SwTextNode | SwTableNode)[] = [];
     for (const node of this.GetSectionBlocks(section)) {
+      if (skipHidden && node.IsInHiddenSection()) continue;
       if (node instanceof SwSectionNode) {
-        for (const child of this.GetSectionContent(node)) result.push(child);
+        for (const child of this.GetSectionContent(node, skipHidden)) result.push(child);
       } else result.push(node);
     }
     return result;

@@ -1,5 +1,6 @@
 /** @fileoverview Creates Writer page frames from measured text-frame lines. */
 
+import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
 import { CollectPageTextFlyFrames } from "./flycnt";
 import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
 import type { SwFormatPageDesc } from "../attr/fmtpdsc";
@@ -28,8 +29,12 @@ import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import {
   createSwTextFrameInputs,
-  createSwParaPortion,
+  createSwCursorTextFrames,
+  type SwCursorTextFrameMeasurement,
   getSwTextFrameGap,
+  getSwTextFrameAnchor,
+  isMergedContinuation,
+  linkTextFrameFollows,
   makeSwTextFrame,
   projectSwLineNumbers,
   type SwLineNumberMark,
@@ -40,6 +45,7 @@ import {
   type SwTextLine,
 } from "../text/txtfrm";
 import type { SwLineNumberInfoValue } from "../../../inc/lineinfo";
+import { GetRedlineMerge, type MergedPara } from "../text/redlnitr";
 import { GetRegisterLineOffset } from "../text/itrform2";
 import {
   pageDescriptorEqual,
@@ -47,6 +53,7 @@ import {
   textFrameSettingsEqual,
   lineNumberInfoEqual,
   measurementsMatchInputs,
+  mergedParaEqual,
   textFrameInputEqual,
   textFrameEqual,
   tableMeasurementsEqual,
@@ -116,26 +123,28 @@ export interface SwRootFrameSnapshot {
   readonly revision: number;
   readonly pages: readonly SwPageFrame[];
   readonly lineNumbers: readonly (readonly (readonly SwLineNumberMark[])[])[];
+  readonly virtualPageNumbers: boolean;
 }
 
-/** One actual device-measured master or follow fragment of the same original text owner. */
-export interface SwCursorTextFrameMeasurement {
-  readonly start: number;
-  readonly end: number;
-  readonly lines: readonly SwTextLine[];
-}
+export type { SwCursorTextFrameMeasurement } from "../text/txtfrm";
 
 /** Persistent Writer layout root owning page and text-frame identity over device measurements. */
 export class SwRootFrame extends SwLayoutFrame {
   private readonly cursorFrames = new Map<
     SwTextNode,
-    { readonly text: string; readonly frames: readonly SwTextFrame[] }
+    {
+      readonly text: string;
+      readonly merge: MergedPara | undefined;
+      readonly frames: readonly SwTextFrame[];
+    }
   >();
   /** Installs the complete measured chain of one native text occurrence. @param node - Original text owner. @param fragments - Actual ordered master/follow device fragments. @returns Nothing. */
   public SetCursorTextFrames(
     node: SwTextNode,
     fragments: readonly SwCursorTextFrameMeasurement[],
   ): void {
+    const merge = GetRedlineMerge(node);
+    const owner = merge?.first ?? node;
     this.BindRootFormat(this.getDocument());
     const formatted =
       this.snapshot?.pages.flatMap(
@@ -143,81 +152,36 @@ export class SwRootFrame extends SwLayoutFrame {
         (page) => page.textFrames,
       ) ?? [];
     const borrowed = new Set(formatted);
-    const previous = this.cursorFrames.get(node);
+    const previous = this.cursorFrames.get(owner);
     for (const frame of previous?.frames ?? [])
       if (!borrowed.has(frame) && !frame.IsInDtor()) SwFrame.DestroyFrame(frame);
-    const body = formatted.filter(
-      /** Selects the current node's actual live formatted occurrences. @param frame - Native formatter client. @returns Whether owned. */
-      (frame) => frame.GetTextNodeFirst() === node && !frame.IsInDtor(),
-    );
-    let frames: readonly SwTextFrame[];
-    if (body.length > 0) {
-      const claimed = new Set<SwTextFrame>();
-      const matches = fragments.map(
-        /** Resolves each original occurrence once, including equal native source spans. @param fragment - Current device fragment. @returns Borrowed original frame or stale projection. */
-        (fragment) => {
-          const frame = body.find(
-            /** Matches one unclaimed original source fragment. @param candidate - Original formatter client. @returns Whether it represents this occurrence. */
-            (candidate) =>
-              !claimed.has(candidate) &&
-              candidate.start === fragment.start &&
-              candidate.end === fragment.end,
-          );
-          if (frame !== undefined) claimed.add(frame);
-          return frame;
-        },
-      );
-      if (
-        matches.every(
-          /** Rejects stale mounted spans without registering duplicate body clients. @param frame - Original match. @returns Whether current. */
-          (frame) => frame !== undefined,
-        )
-      ) {
-        frames = matches as readonly SwTextFrame[];
-        for (let index = 0; index < frames.length; index++)
-          (frames[index] as SwTextFrame).SetPara(
-            createSwParaPortion((fragments[index] as SwCursorTextFrameMeasurement).lines),
-          );
-      } else frames = [];
-    } else {
-      frames = fragments.map(
-        /** Creates native clients only for genuinely unformatted content. @param fragment - Actual device geometry. @returns Original frame. */
-        (fragment) =>
-          new SwTextFrame(
-            node,
-            String(node.GetIndex()),
-            fragment.start,
-            fragment.end,
-            0,
-            fragment.lines,
-            this,
-          ),
-      );
-      for (let index = 1; index < frames.length; index++)
-        (frames[index - 1] as SwTextFrame).SetFollow(frames[index]);
-    }
-    this.cursorFrames.set(node, {
-      text: node.GetText(),
-      frames,
+    this.cursorFrames.set(owner, {
+      merge,
+      text: merge?.text ?? owner.GetText(),
+      frames: createSwCursorTextFrames(owner, fragments, formatted, this, merge),
     });
   }
   /** Temporary browser-device freshness admission while native Calc/text invalidation is unported; this never selects a frame and needs no published lease. @param node - Original content owner. @returns Whether original native query may proceed. */
   public IsCursorTextGeometryCurrent(node: SwTextNode): boolean {
     const document = this.getDocument(),
-      measured = this.cursorFrames.get(node);
+      merge = GetRedlineMerge(node),
+      measured = this.cursorFrames.get(merge?.first ?? node);
     return (
       node.GetDoc() === document &&
       (measured === undefined
         ? this.snapshot === undefined ||
           this.lastModelRevision === document.GetDocumentStateManager().GetModelRevision()
-        : measured.text === node.GetText())
+        : measured.text === (merge?.text ?? node.GetText()) &&
+          mergedParaEqual(merge, measured.merge))
     );
   }
   /** Resolves the current native cursor's measured frame without stale text geometry. @param node - Existing model text owner. @returns Current frame, or no valid measurement. */
   public GetCursorTextFrame(node: SwTextNode): SwTextFrame | undefined {
-    const measured = this.cursorFrames.get(node);
+    const merge = GetRedlineMerge(node);
+    const measured = this.cursorFrames.get(merge?.first ?? node);
     return node.GetDoc() === this.getDocument() &&
-      measured?.text === node.GetText() &&
+      measured?.text === (merge?.text ?? node.GetText()) &&
+      mergedParaEqual(merge, measured.merge) &&
       measured.frames[0]?.IsInDtor() !== true
       ? measured.frames[0]
       : undefined;
@@ -265,7 +229,25 @@ export class SwRootFrame extends SwLayoutFrame {
     this.mnFrameType = SwFrameType.Root;
     this.setRootFrame(this);
   }
+  /** Reads redline visibility from the document bound to this browser layout. @returns Whether deleted text is hidden. */
+  public IsHideRedlines(): boolean {
+    return this.getDocument().GetIDocumentRedlineAccess().IsHideRedlines();
+  }
 
+  /** Switches the shared layout visibility of tracked changes. @param hide - Whether to hide deleted text. @returns Nothing. */
+  public SetHideRedlines(hide: boolean): void {
+    const document = this.getDocument();
+    const access = document.GetIDocumentRedlineAccess();
+    document.RunModelTransaction(
+      /** Updates visibility and exposes any stored redline content in the original Show pass. @returns Nothing. */ () => {
+        const visibilityChanged = access.SetHideRedlines(hide);
+        const shown = !hide && access.ShowChanges();
+        if (!visibilityChanged && !shown) return;
+        this.Invalidate();
+        document.NotifyModelChange({ kind: "redline-show-changed" });
+      },
+    );
+  }
   /** Preserves the existing browser document-shell replacement boundary with an original derived root format. @param document - Current native document. @returns Nothing. */
   private BindRootFormat(document: SwDoc): void {
     const format = this.GetFormat();
@@ -289,6 +271,7 @@ export class SwRootFrame extends SwLayoutFrame {
       for (const frame of pages[index]?.textFrames ?? [])
         if (frame.GetTextNodeFirst() === node && offset >= frame.start && offset <= frame.end)
           return index;
+    if (IsTableTextHiddenByRedlines(node)) return -1;
     const table = node.FindTableNode()?.GetTable();
     const line = node.GetTableBox()?.GetUpper();
     if (table && line && offset >= 0 && offset <= node.Len()) {
@@ -315,25 +298,28 @@ export class SwRootFrame extends SwLayoutFrame {
     return this.GetFormattedPages().length;
   }
 
-  /** Finds the first body frame and counts its virtual numbering range. @param node - Original count field anchor. @returns Layout range size or undefined before formatting. */
-  public GetVirtPageCount(node: SwTextNode): number | undefined {
+  /** Indicates when this root uses virtual page numbering. @returns Whether a page restarts numbering. */
+  public IsVirtPageNum(): boolean {
+    return this.lastDocument === this.getDocument() && this.snapshot?.virtualPageNumbers === true;
+  }
+
+  /** Counts the numbering range of a field's body occurrence. @param node - Original count field anchor. @param offset - Field position in the paragraph. @returns Layout range size or undefined before formatting. */
+  public GetVirtPageCount(node: SwTextNode, offset = 0): number | undefined {
+    return this.GetVirtPageCountAtPage(this.FindPageIndexAt(node, offset));
+  }
+
+  /** Counts the numbering range containing one physical occurrence. @param page - Zero-based page index. @returns Range size or absent page. */
+  public GetVirtPageCountAtPage(page: number): number | undefined {
     const pages = this.GetFormattedPages();
-    const page = pages.findIndex(
-      /** Selects the first body occurrence. @param page - Physical page. @returns Whether it owns this paragraph. */
-      (page) =>
-        page.textFrames.some(
-          /** Matches the original Writer node. @param frame - Formatted body text. @returns Whether anchored to the node. */
-          (frame) => frame.GetTextNodeFirst() === node,
-        ),
-    );
-    if (page < 0) return undefined;
+    if (page < 0 || page >= pages.length) return undefined;
+    if (!this.IsVirtPageNum()) return pages.length;
     let start = page;
     while (start > 0 && !pages[start]?.numberRestart) --start;
     let end = page + 1;
     while (end < pages.length && !pages[end]?.numberRestart) ++end;
+    while (end > page + 1 && pages[end - 1]?.empty) --end;
     return end - start;
   }
-
   /** Invalidates the formatted graph from a changed Writer node onward. @param nodeIndex - Optional SwNodes index; absent means all frames. @returns Nothing. */
   public Invalidate(nodeIndex?: number): void {
     this.dirty = true;
@@ -348,7 +334,6 @@ export class SwRootFrame extends SwLayoutFrame {
           );
     this.dirtyFrom = Math.min(this.dirtyFrom, affected < 0 ? paragraphs.length : affected);
   }
-
   /** Completes the represented root layout at a native shell action boundary using the existing device inputs. @returns Nothing. */
   public Calc(): void {
     if (this.deviceInputs !== undefined && this.lastDocument === this.getDocument()) {
@@ -564,8 +549,12 @@ export class SwRootFrame extends SwLayoutFrame {
         pages,
         lineNumbers,
         tableFrames: Object.freeze(tableFrames),
+        virtualPageNumbers: pages.some(
+          /** Detects a virtual numbering restart. @param page - Formatted physical page. @returns Whether numbering restarts. */
+          (page) => page.numberRestart === true,
+        ),
       });
-      document.getIDocumentFieldsAccess().GetDocStatFieldType().UpdateRangeFields(this);
+      document.getIDocumentFieldsAccess().GetDocStatFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().GetPageNumberFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().GetChapterFieldType().UpdateFields(this);
       document.getIDocumentFieldsAccess().UpdateExpFields(this);
@@ -579,20 +568,6 @@ export class SwRootFrame extends SwLayoutFrame {
     }
   }
 }
-
-/** Links original node fragments after pagination or native identity reconciliation. @param pages - Ordered original physical fragments. @returns Nothing. */
-function linkTextFrameFollows(pages: readonly (readonly SwTextFrame[])[]): void {
-  for (const page of pages) for (const frame of page) frame.SetFollow(undefined);
-  const previous = new Map<SwTextNode, SwTextFrame>();
-  for (const page of pages)
-    for (const frame of page) {
-      const node = frame.GetTextNodeFirst(),
-        predecessor = previous.get(node);
-      if (predecessor !== undefined) predecessor.SetFollow(frame);
-      previous.set(node, frame);
-    }
-}
-
 /** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param lastFlyPage - Last physical page required by its anchored flies. @returns Ordered page frames. */
 export function createSwPageFrames(
   paragraphs: readonly SwTextFrameInput[],
@@ -695,6 +670,8 @@ export function createSwPageFrames(
     for (const input of tables) {
       if (input.afterParagraphIndex !== afterParagraphIndex || Boolean(input.fly) !== floating)
         continue;
+      const firstRow = input.visibleRows?.values().next().value ?? 0;
+      const frameAnchor = getSwTextFrameAnchor(paragraphs, afterParagraphIndex);
       const format = input.table.GetFrameFormat();
       const spacingItem = format.GetULSpace();
       const page = format.GetAttrSet().Get(RES_PAGEDESC) as SwFormatPageDesc;
@@ -777,12 +754,13 @@ export function createSwPageFrames(
           headlineHeight = 0;
         }
         for (let row = 0; row < input.rowHeights.length; row += 1) {
+          if (input.visibleRows && !input.visibleRows.has(row)) continue;
           const height = input.rowHeights[row] as number;
           const descriptor = pageDescriptors[
             pageDescriptors.length - 1
           ] as WriterPageDescriptorValue;
           const bodyHeight = descriptor.height - descriptor.topMargin - descriptor.bottomMargin;
-          const spacing = row === 0 ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
+          const spacing = row === firstRow ? spacingItem.GetUpper() + flyTop + flyOffset : 0;
           if (
             hasContent() &&
             used + spacing + height + flyBottom > bodyHeight &&
@@ -798,12 +776,12 @@ export function createSwPageFrames(
               repeat = 0;
               headlineHeight = 0;
             }
-            if (row > 0) used += flyTop + headlineHeight;
+            if (row > firstRow) used += flyTop + headlineHeight;
           }
           const frames = pageTables[pageTables.length - 1] as SwTableFrame[];
           const previous = frames[frames.length - 1];
           const placedPage = pageDescriptors.at(-1) as WriterPageDescriptorValue;
-          if (previous?.table === input.table && previous.lastRow === row - 1)
+          if (previous?.table === input.table)
             frames[frames.length - 1] = { ...previous, lastRow: row };
           else
             frames.push({
@@ -814,11 +792,11 @@ export function createSwPageFrames(
                   ? CalcFlyTablePrintWidth(fly, placedPage)
                   : placedPage.width - placedPage.leftMargin - placedPage.rightMargin,
               ),
-              ...(fly ? { fly, flyOffset: row === 0 ? flyOffset : 0 } : {}),
+              ...(fly ? { fly, flyOffset: row === firstRow ? flyOffset : 0 } : {}),
               firstRow: row,
               lastRow: row,
-              afterParagraphIndex,
-              ...(row > 0 && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
+              afterParagraphIndex: frameAnchor,
+              ...(row > firstRow && repeat > 0 ? { repeatedHeaderRows: repeat } : {}),
             });
           used += spacing + height;
         }
@@ -838,6 +816,12 @@ export function createSwPageFrames(
     placeTables(-1);
     let previousVisible: SwTextFrameInput | undefined;
     for (const [paragraphIndex, paragraph] of paragraphs.entries()) {
+      if (paragraph.sectionHidden) continue;
+      if (isMergedContinuation(paragraph)) {
+        placeTables(paragraphIndex - 1, true);
+        placeTables(paragraphIndex);
+        continue;
+      }
       applyPageItem(paragraph.pageStyleName, paragraph.pageNumber, paragraph.breakBefore);
       placeTables(paragraphIndex - 1, true);
       if (paragraph.hidden) {
@@ -846,11 +830,12 @@ export function createSwPageFrames(
             paragraph.node,
             paragraph.id,
             0,
-            paragraph.node.Len(),
+            paragraph.merged?.text.length ?? paragraph.node.Len(),
             0,
             [],
             sibling,
             true,
+            paragraph.merged,
           ),
         );
         if (paragraph.breakAfter && paragraphIndex + 1 < paragraphs.length) startFollowPage();
@@ -860,7 +845,8 @@ export function createSwPageFrames(
       const gap = getSwTextFrameGap(previousVisible, paragraph, settings);
       previousVisible = paragraph;
       let nextIndex = paragraphIndex + 1;
-      while (paragraphs[nextIndex]?.hidden) nextIndex++;
+      while (paragraphs[nextIndex]?.hidden || isMergedContinuation(paragraphs[nextIndex]))
+        nextIndex++;
       const nextParagraph = paragraphs[nextIndex];
       const currentDescriptor = pageDescriptors[pages.length - 1] as WriterPageDescriptorValue;
       const availableHeight =

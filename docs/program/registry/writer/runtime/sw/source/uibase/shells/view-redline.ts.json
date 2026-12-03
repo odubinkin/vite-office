@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/view-redline.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/view-redline.ts",
+        "apps/office/src/sw/browser/presentation/native-review-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+      ],
+      "justification": "Connects the four native view slots, including typed direct change IDs and optional next-change navigation, to the review range and Writer history. Recording structural changes, review of layered and moved changes, format rejection, comprehensive overlap resolution and the review dialog remain open. Passes selected native table boxes to review and retains typed ID dispatch. Binds the native Record toggle and typed boolean argument independently of change visibility. Forces saved text visible before capturing the original review undo action, including selected ranges.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createWriterRedlineReviewSlots",
+        "GetChangeTrackingId"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/uiview/view2.cxx",
+      "upstreamSymbols": [
+        "FN_REDLINE_ACCEPT_DIRECT",
+        "FN_REDLINE_REJECT_DIRECT",
+        "FN_REDLINE_ACCEPT_TONEXT",
+        "FN_REDLINE_REJECT_TONEXT"
+      ]
+    }
+  }
+}

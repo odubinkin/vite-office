@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/fldui/fldref.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/fldui/fldref.ts#GetReferenceSources",
+        "apps/office/src/sw/browser/presentation/WriterCrossReferencesPage.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/fldui/fldref.cxx#SwFieldRefPage::UpdateSubType"
+      ],
+      "justification": "Projects native reference-mark, bookmark and sequence targets and resolves the page's field manager parameters.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetReferenceSources"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/fldui/fldref.cxx",
+      "upstreamSymbols": [
+        "SwFieldRefPage::UpdateSubType"
+      ]
+    }
+  }
+}

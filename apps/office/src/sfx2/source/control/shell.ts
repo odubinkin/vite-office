@@ -42,7 +42,7 @@ export function createSfxShell<Context>(
             ): CommandDispatchResult<unknown> => {
               if (request.GetSlot() !== slotId)
                 throw new Error(`SfxRequest slot does not match command: ${slot.commandUrl}`);
-              if (!slot.CanExecute() || !slot.GetState(context).enabled)
+              if (!slot.CanExecute() || !slot.GetState(context, request).enabled)
                 return { commandId: slot.commandUrl, status: "disabled" };
               return {
                 commandId: slot.commandUrl,

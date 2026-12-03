@@ -163,7 +163,8 @@ export function presentWriterCommandError(
 export function resolveWriterCommandArguments(
   commandId: string,
   modifiers?: Readonly<Pick<MouseEvent, "ctrlKey" | "metaKey">>,
-): Readonly<{ Modifier: number }> | undefined {
+): Readonly<{ Modifier: number } | { UnlockSoftFixed: boolean }> | undefined {
+  if (commandId === WRITER_COMMAND_IDS.updateFields) return { UnlockSoftFixed: true };
   if (
     commandId === WRITER_COMMAND_IDS.insertFrameInteract &&
     (modifiers?.ctrlKey || modifiers?.metaKey)

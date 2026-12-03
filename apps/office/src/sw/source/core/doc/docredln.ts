@@ -1,8 +1,14 @@
 /** @fileoverview Native Writer redline data, range and ordered table from docredln.cxx. */
+import { getTextFormatCollNodes, InsertPoolItem } from "./docfmt";
+import { SwPoolFormatId, WRITER_PARAGRAPH_STYLE_POOL } from "../../../inc/poolfmt";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { SwStartNodeType } from "../../../inc/ndtyp";
+import { Duration } from "../../../../tools/source/datetime/duration";
+import { Time } from "../../../../tools/source/datetime/ttime";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
+import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwStartNode } from "../docnode/node";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
@@ -41,8 +47,13 @@ export function GetRedlineAuthor(index: number): string {
 export class SwRedlineExtraData_FormatColl {
   private readonly pSet: SfxItemSet;
 
-  /** Copies the native style handle. @param items - Interned previous character formatting. @returns The initialized SwRedlineExtraData_FormatColl instance. */
-  constructor(items: SfxItemSet) {
+  /** Copies the native style handle. @param items - Interned previous formatting. @param formatName - Original collection name. @param poolId - Original pool identity. @param formatAll - Whether to retain the last paragraph mark. @returns Previous-format data. */
+  constructor(
+    items: SfxItemSet,
+    private readonly formatName = "",
+    private readonly poolId = SwPoolFormatId.UNKNOWN,
+    private readonly formatAll = true,
+  ) {
     this.pSet = acquireStyleHandle(items);
   }
 
@@ -53,7 +64,65 @@ export class SwRedlineExtraData_FormatColl {
 
   /** Copies the original extra data. @returns Another owner of the previous-format handle. */
   CreateNew(): SwRedlineExtraData_FormatColl {
-    return new SwRedlineExtraData_FormatColl(this.pSet);
+    return new SwRedlineExtraData_FormatColl(
+      this.pSet,
+      this.formatName,
+      this.poolId,
+      this.formatAll,
+    );
+  }
+
+  /** Restores the original collection and direct items on the native rejection range. @param original - Original redline interval with recording suppressed. @returns Nothing. */
+  Reject(original: SwPaM): void {
+    const doc = original.Start().GetNode().GetDoc();
+    const start = original.Start(),
+      end = original.End();
+    const tail = new SwPosition(end);
+    try {
+      if (
+        (!this.formatAll || end.GetContentIndex() === 0) &&
+        end.GetNodeIndex() > start.GetNodeIndex()
+      ) {
+        const previous = end
+          .GetNode()
+          .GetNodes()
+          .at(end.GetNodeIndex() - 1)
+          .GetTextNode();
+        if (previous) tail.Assign(previous, previous.Len());
+      }
+      const range = new SwPaM(tail, start);
+      try {
+        const definition =
+          this.poolId === SwPoolFormatId.UNKNOWN
+            ? undefined
+            : WRITER_PARAGRAPH_STYLE_POOL.find(
+                /** Resolves the retained native collection pool identity. @param candidate - Built-in paragraph collection. @returns Whether it matches. */
+                (candidate) => candidate.poolId === this.poolId,
+              );
+        const collection = definition
+          ? doc.GetTextFormatColl(definition.id)
+          : this.poolId === SwPoolFormatId.UNKNOWN && this.formatName
+            ? doc.FindTextFormatCollByName(this.formatName)
+            : undefined;
+        if (collection)
+          for (const node of getTextFormatCollNodes(doc, range)) node.ChgFormatColl(collection);
+        for (const item of this.pSet.entries()) InsertPoolItem(doc, range, item);
+      } finally {
+        range.Dispose();
+      }
+    } finally {
+      tail.Dispose();
+    }
+  }
+
+  /** Compares the original collection, end-mark policy and previous direct formatting. @param other - Candidate previous-format data. @returns Whether the payloads can combine. */
+  Equals(other: SwRedlineExtraData_FormatColl): boolean {
+    return (
+      this.formatName === other.formatName &&
+      this.poolId === other.poolId &&
+      this.formatAll === other.formatAll &&
+      this.pSet.Equals(other.pSet, true)
+    );
   }
 
   /** Releases the native automatic style handle. @returns Nothing. */
@@ -73,7 +142,7 @@ export class SwRedlineData {
     private readonly m_nAuthor: number,
     stamp: DateTime,
     private readonly m_nMovedID: number,
-    private readonly m_sComment: string,
+    private m_sComment: string,
     private readonly m_pNext: SwRedlineData | undefined = undefined,
   ) {
     this.m_aStamp = new DateTime(stamp);
@@ -99,6 +168,11 @@ export class SwRedlineData {
     return this.m_sComment;
   }
 
+  /** Replaces the comment stored on this native change layer. @param value - Edited comment. @returns Nothing. */
+  SetComment(value: string): void {
+    this.m_sComment = value;
+  }
+
   /** Reads the source move identity. @returns Native move ID. */
   GetMovedID(): number {
     return this.m_nMovedID;
@@ -119,6 +193,41 @@ export class SwRedlineData {
   /** Borrows the native previous-format payload. @returns Extra data if retained. */
   GetExtraData(): SwRedlineExtraData_FormatColl | undefined {
     return this.m_pExtraData;
+  }
+
+  /** Applies native metadata combination across the one-minute author window. @param other - Adjacent change metadata. @returns Whether the changes combine. */
+  CanCombine(other: SwRedlineData): boolean {
+    const elapsed = new Duration(this.m_aStamp, other.m_aStamp),
+      delta = elapsed.GetTime().GetNSFromTime(),
+      next = this.m_pNext,
+      otherNext = other.m_pNext,
+      extra = this.m_pExtraData,
+      otherExtra = other.m_pExtraData;
+    return (
+      this.m_nAuthor === other.m_nAuthor &&
+      this.m_eType === other.m_eType &&
+      this.m_sComment === other.m_sComment &&
+      this.m_nMovedID === other.m_nMovedID &&
+      elapsed.GetDays() === 0 &&
+      delta >= -Time.nanoSecPerMinute &&
+      delta <= Time.nanoSecPerMinute &&
+      (next && otherNext ? next.CanCombine(otherNext) : next === otherNext) &&
+      (extra && otherExtra ? extra.Equals(otherExtra) : extra === otherExtra)
+    );
+  }
+
+  /** Copies original change data and its owned format data. @param includeLayers - Whether to keep older layers. @returns Independent redline metadata. */
+  Clone(includeLayers = true): SwRedlineData {
+    const copy = new SwRedlineData(
+      this.m_eType,
+      this.m_nAuthor,
+      this.m_aStamp,
+      this.m_nMovedID,
+      this.m_sComment,
+      includeLayers ? this.m_pNext?.Clone() : undefined,
+    );
+    if (this.m_pExtraData) copy.SetExtraData(this.m_pExtraData);
+    return copy;
   }
 
   /** Releases this change and its complete successor chain. @returns Nothing. */
@@ -150,6 +259,18 @@ export class SwRangeRedline extends SwPaM {
   /** Borrows the original change metadata. @returns Native metadata. */
   GetRedlineData(): SwRedlineData {
     return this.data;
+  }
+
+  /** Intersects the tracked range with one native text node. @param node - Candidate text node. @returns Start and end offsets, if present. */
+  CalcStartEnd(node: SwTextNode): readonly [number, number] | undefined {
+    if (!this.HasMark()) return undefined;
+    const start = this.Start(),
+      end = this.End(),
+      index = node.GetIndex();
+    if (index < start.GetNodeIndex() || end.GetNodeIndex() < index) return undefined;
+    const low = node === start.GetNode() ? start.GetContentIndex() : 0;
+    const high = node === end.GetNode() ? end.GetContentIndex() : node.Len();
+    return low < high ? [low, high] : undefined;
   }
 
   /** Borrows the leading change's original extra data. @returns Previous format if present. */
@@ -276,23 +397,44 @@ export class SwRangeRedline extends SwPaM {
     section.GetNodes().GetDoc().GetDocumentContentOperationsManager().DeleteSection(section);
   }
 
-  /** Restores a saved single-paragraph deletion through the document's range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Nothing. */
-  MoveFromSection(ranges: readonly SwRangeRedline[], index: number): void {
+  /** Checks the saved section without changing its native owner. @param requireText - Whether review requires a nonempty document interval. @returns Whether the represented content can be shown. */
+  CanMoveFromSection(requireText = false): boolean {
+    const content = this.GetSectionText();
+    return (
+      !!content && (!requireText || content.source !== content.last || content.source.Len() !== 0)
+    );
+  }
+
+  /** Resolves the saved text endpoints and their insertion target. @returns Connected text nodes or absence. */
+  private GetSectionText() {
     const section = this.GetContentStart();
-    const point = this.GetPoint();
-    const target = point.GetNode().GetTextNode();
-    if (!section || !target || this.HasMark() || this.deleteLastPara) return;
+    const target = this.GetPoint().GetNode().GetTextNode();
+    if (!section || !target || this.HasMark() || this.deleteLastPara) return undefined;
     const nodes = section.GetNodes();
-    if (section.EndOfSectionIndex() !== section.GetIndex() + 2) return;
-    const source = nodes.at(section.GetIndex() + 1).GetTextNode();
-    if (!source?.Len()) return;
-    const document = nodes.GetDoc();
-    for (const frame of document.GetSpzFrameFormats())
-      if (
-        frame.GetAnchor().GetAnchorNode() === source &&
-        frame.GetAnchor().GetContentAnchor()?.nContent.GetContentNode() !== source
+    const content = nodes.entries().slice(section.GetIndex() + 1, section.EndOfSectionIndex());
+    const source = content[0]?.GetTextNode();
+    const last = content.at(-1)?.GetTextNode();
+    if (
+      !source ||
+      !last ||
+      target.StartOfSectionNode() === section ||
+      content.some(
+        /** Structural redline restoration requires the corresponding node moves. @param node - Saved section child. @returns Whether text-only movement cannot consume it. */
+        (node) => !node.IsTextNode() || node.StartOfSectionNode() !== section,
       )
-        return;
+    )
+      return undefined;
+    return { section, target, source, last };
+  }
+
+  /** Restores saved redline text through the original range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Whether saved text was restored. */
+  MoveFromSection(ranges: readonly SwRangeRedline[], index: number): boolean {
+    const content = this.GetSectionText();
+    if (!content) return false;
+    const { section, target, source, last } = content;
+    const nodes = section.GetNodes();
+    const point = this.GetPoint();
+    const document = nodes.GetDoc();
     const before: SwPosition[] = [];
     const behind: SwPosition[] = [];
     for (const step of [-1, 1]) {
@@ -308,16 +450,15 @@ export class SwRangeRedline extends SwPaM {
         positions.push(...ends);
       }
     }
-    const start = point.clone();
-    const restoreOwners = source.SaveRedlineContentIndices(0, source.Len(), true);
+    const offset = point.GetContentIndex();
+    const start = new SwPosition(target, offset, "redline", "before");
     const sourceStart = new SwPosition(source);
-    const sourceEnd = new SwPosition(source, source.Len());
+    const sourceEnd = new SwPosition(last, last.Len());
     const move = new SwPaM(sourceEnd, sourceStart);
     const operations = document.GetDocumentContentOperationsManager();
     try {
-      const end = operations.MoveRange(move, point);
+      const end = operations.MoveRange(move, point, SwMoveFlags.ALLFLYS);
       try {
-        restoreOwners(target, start.GetContentIndex());
         end.nContent.SetAffinity("before");
         this.Assign(end, start);
         this.GetPoint().SetOwnerKind("redline");
@@ -336,6 +477,7 @@ export class SwRangeRedline extends SwPaM {
     this.m_pContentNode?.Dispose();
     this.m_pContentNode = undefined;
     operations.DeleteSection(section);
+    return true;
   }
 
   /** Releases retained positions before document nodes are destroyed. @returns Nothing. */
@@ -360,6 +502,14 @@ export class SwRedlineTable {
     );
     if (position < 0) this.maVector.push(range);
     else this.maVector.splice(position, 0, range);
+  }
+
+  /** Removes a change and transfers its ownership to the caller. @param range - Live table entry. @returns Whether the table owned it. */
+  Remove(range: SwRangeRedline): boolean {
+    const index = this.maVector.indexOf(range);
+    if (index < 0) return false;
+    this.maVector.splice(index, 1);
+    return true;
   }
 
   /** Borrows the ordered collection for filtering and export. @returns Actual redlines. */

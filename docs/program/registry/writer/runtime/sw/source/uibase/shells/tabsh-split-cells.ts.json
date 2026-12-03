@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/tabsh-split-cells.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/tabsh-split-cells.ts",
+        "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx"
+      ],
+      "justification": "Consumes the three native SDI arguments or uses the modal result, persists the accepted logical direction, and reports native width admission errors. Legacy table models, native formula-reference rewriting and chart/autoformat/field-dirty hooks remain unrepresented. Physical layout is limited to the browser’s represented table frames.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecuteSplitCells",
+        "CanSplitCells"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/uibase/shells/tabsh.cxx",
+      "upstreamSymbols": [
+        "SwTableShell::Execute"
+      ]
+    }
+  }
+}

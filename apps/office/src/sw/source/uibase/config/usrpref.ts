@@ -19,6 +19,9 @@ export class SwMasterUsrPref {
   private m_bIsHScrollMetricSet = false;
   private m_bIsVScrollMetricSet = false;
   private metricModified = false;
+  private showHiddenPara = false;
+  private fieldName = false;
+  private contentModified = false;
   private baselineGridVisible = false;
   private baselineGridModified = false;
   /** Source locale default followed by represented SwLayoutViewConfig load. @param values - Actual configuration property values. @returns Preferences. */
@@ -100,6 +103,34 @@ export class SwMasterUsrPref {
   /** Acknowledges successful platform property persistence without a ConfigItem substitute. @returns Nothing. */
   ClearMetricModified(): void {
     this.metricModified = false;
+  }
+  /** Reads Writer's native NonprintingCharacter/HiddenParagraph property. @returns Whether hidden paragraphs are shown. */
+  IsShowHiddenPara(): boolean {
+    return this.showHiddenPara;
+  }
+  /** Applies the native content view preference. @param visible - New visibility. @param noModify - Configuration read. @returns Nothing. */
+  SetShowHiddenPara(visible: boolean, noModify = false): void {
+    if (visible === this.showHiddenPara) return;
+    this.showHiddenPara = visible;
+    if (!noModify) this.contentModified = true;
+  }
+  /** Reads the native Display/FieldCode property. @returns Whether the view displays field codes. */
+  IsFieldName(): boolean {
+    return this.fieldName;
+  }
+  /** Sets the native content preference. @param visible - Field-code display mode. @param noModify - Configuration read. @returns Nothing. */
+  SetFieldName(visible: boolean, noModify = false): void {
+    if (visible === this.fieldName) return;
+    this.fieldName = visible;
+    if (!noModify) this.contentModified = true;
+  }
+  /** Reads the native content configuration dirty state. @returns Whether persistence is needed. */
+  IsContentModified(): boolean {
+    return this.contentModified;
+  }
+  /** Acknowledges successful content configuration persistence. @returns Nothing. */
+  ClearContentModified(): void {
+    this.contentModified = false;
   }
   /** Reads the native BaselineGrid configuration value. @returns Visibility preference. */
   IsBaselineGridVisible(): boolean {

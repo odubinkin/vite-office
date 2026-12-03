@@ -49,6 +49,8 @@ export interface WriterWorkspaceChromeProps {
   readonly focusDocument?: () => void;
   /** Current operation result shown in the Writer status bar. */
   readonly status: string;
+  /** The original Writer page-status field. */
+  readonly pageStatus?: ReactNode;
   /** Implemented commands placed in the Writer standard toolbar. */
   readonly toolbar: ReactNode;
 }
@@ -75,6 +77,7 @@ export interface WriterWorkspaceChromeProps {
  * @param props.sidebarActivation - Deck state managed by the view.
  * @param props.navigator - The retained modeless Navigator window.
  * @param props.focusDocument - Focuses the owning Writer document client.
+ * @param props.pageStatus - Native page status field.
  * @param props.status - Current storage or download feedback.
  * @param props.toolbar - Implemented command buttons in the standard toolbar.
  * @returns A browser-only Writer workspace that preserves Vite Office visual language.
@@ -99,6 +102,7 @@ export function WriterWorkspaceChrome({
   focusDocument,
   rulers,
   status,
+  pageStatus,
   toolbar,
 }: WriterWorkspaceChromeProps): React.JSX.Element {
   const localization = useBrowserLocalization();
@@ -215,6 +219,7 @@ export function WriterWorkspaceChrome({
           className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-t border-slate-700 bg-slate-950 px-4 py-2 text-xs text-slate-300"
           role="status"
         >
+          {pageStatus}
           <span aria-live="polite" className="sm:ml-auto">
             {status}
           </span>

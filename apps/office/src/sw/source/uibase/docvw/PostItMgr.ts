@@ -455,13 +455,34 @@ export class SwPostItMgr {
     if (this.GetActiveField() === field) this.activeChanged?.();
   }
 
-  /** Activates a registered, anchored comment. @param field - Focused annotation field. @returns Whether the active window changed. */
+  /** Activates an anchored window and moves the Writer cursor to its field. @param field - Focused annotation field. @returns Whether the active window changed. */
   SetActiveSidebarWin(field: SwFormatField): boolean {
-    if (this.active === field || !this.windows.has(field) || !field.GetTextField()?.GetTextNode())
-      return false;
+    const hint = field.GetTextField();
+    const node = hint?.GetTextNode();
+    if (this.active === field || !this.windows.has(field) || !hint || !node) return false;
+    const previous = this.active;
     this.active = field;
+    this.DeactivateSidebarWin(previous);
+    const anchor = new SwPosition(node, hint.GetStart());
+    try {
+      this.writer.SetCursor(anchor);
+    } finally {
+      anchor.Dispose();
+    }
     this.activeChanged?.();
     return true;
+  }
+
+  /** Collapses the old annotation selection like the native deactivation hook. @param field - Previously active field. @returns Nothing. */
+  private DeactivateSidebarWin(field: SwFormatField | undefined): void {
+    const window = field && this.windows.get(field);
+    if (!window) return;
+    const view = window.view.getImpl();
+    const selection = new EditSelection(view.GetEditSelection());
+    if (!selection.HasRange()) return;
+    selection.Adjust(window.editor.GetEditDoc());
+    view.SetEditSelection(new EditSelection(selection.Min()));
+    window.view.ShowCursor(false, false);
   }
 
   /** Routes the original field focus request after its browser window is mounted. @param field - Newly inserted annotation. @param atEnd - Positions a reply after its quotation. @returns Nothing. */
@@ -485,10 +506,13 @@ export class SwPostItMgr {
 
   /** Releases an active comment editor when document search resumes. @returns Nothing. */
   ClearActiveField(): void {
-    const hadActive = this.active !== undefined;
+    const previous = this.active;
     this.active = undefined;
     this.pendingFocus = undefined;
-    if (hadActive) this.activeChanged?.();
+    if (previous) {
+      this.DeactivateSidebarWin(previous);
+      this.activeChanged?.();
+    }
   }
 
   /** Releases the view's document and sidebar references. @returns Nothing. */

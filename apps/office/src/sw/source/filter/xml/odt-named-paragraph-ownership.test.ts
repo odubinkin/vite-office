@@ -25,6 +25,9 @@ import {
   decodeWriterDocument,
 } from "../../../browser/filter/xml/writer-document-codec";
 import { createWriterDocument } from "../../core/doc/doc";
+import { SfxItemSet } from "../../../../svl/inc/itemset";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
+import { editParagraphStyle, editFrameStyle } from "../../uibase/app/docstyle";
 import { SwTextFormatColl } from "../../core/doc/fmtcol";
 import { SwNumRuleItem } from "../../core/para/paratr";
 import { resolveSwListParagraphIndents } from "../../core/txtnode/ndtxt-list-indent";
@@ -502,4 +505,96 @@ describe("Writer document-owned named paragraph hierarchy", /** Groups literal n
     required(doc.FindNumRulePtr("R")).SetAutoRule(false);
     expect(doc.CopyTextColl(local).GetNumRule().GetValue()).toBe("R");
   });
+});
+
+it("retains accepted Paragraph and Frame template automatic update through ODT and worker transport", /** Tests both named style owners, explicit false for a native true default and legacy worker records. @returns Completion. */ async () => {
+  const doc = createWriterDocument();
+  const paragraph = doc.MakeTextFormatColl("Auto Paragraph", doc.GetDfltTextFormatColl());
+  const pool = doc.getIDocumentStylePoolAccess();
+  const frame = pool.MakeFrameFormat("Auto Frame", doc.GetDfltFrameFormat());
+  const label = required(pool.GetFrameFormatFromPool(SwPoolFormatId.FRM_LABEL));
+  const paragraphDialog = required(
+    editParagraphStyle(
+      doc,
+      paragraph.GetName(),
+      {
+        pageStyleNames: [],
+        editListStyle:
+          /** No list style is edited through this template. @returns No child request. */ () =>
+            undefined,
+      },
+      /** Uses the live document. @returns Write admission. */ () => true,
+    ),
+  );
+  const selectFrame =
+    /** Opens the real named Frame organizer. @param name - UI style name. @returns Request. */
+    (name: string) =>
+      required(
+        editFrameStyle(
+          doc,
+          name,
+          doc.GetPageDesc().GetValue(),
+          1,
+          /** Uses the live document. @returns Write admission. */ () => true,
+        ),
+      );
+  const frameDialog = selectFrame(frame.GetName());
+  const labelDialog = selectFrame(label.GetName());
+  const edits = new SfxItemSet(doc.GetAttrPool(), paragraphDialog.initialInput.GetRanges());
+  let restored: ReturnType<typeof createWriterDocument> | undefined;
+  let stored: ReturnType<typeof createWriterDocument> | undefined;
+  let legacy: ReturnType<typeof createWriterDocument> | undefined;
+  try {
+    expect(paragraph.IsAutoUpdateOnDirectFormat()).toBe(false);
+    expect(frame.IsAutoUpdateOnDirectFormat()).toBe(false);
+    expect(label.IsAutoUpdateOnDirectFormat()).toBe(true);
+    expect(
+      paragraphDialog.apply({ ...paragraphDialog.organizer, autoUpdate: true }, edits, new Set()),
+    ).toBe(true);
+    expect(
+      frameDialog.apply({ ...frameDialog.organizer, autoUpdate: true }, edits, new Set()),
+    ).toBe(true);
+    expect(
+      labelDialog.apply({ ...labelDialog.organizer, autoUpdate: false }, edits, new Set()),
+    ).toBe(true);
+    const record = encodeWriterDocument(doc);
+    restored = decodeWriterDocument(record);
+    const bytes = await writeOdtDocument(doc, metadata);
+    stored = (await readOdtDocument(bytes, metadata)).document;
+    for (const reopened of [restored, stored]) {
+      expect(
+        reopened.FindTextFormatCollByName(paragraph.GetName())?.IsAutoUpdateOnDirectFormat(),
+      ).toBe(true);
+      expect(reopened.FindFrameFormatByName(frame.GetName())?.IsAutoUpdateOnDirectFormat()).toBe(
+        true,
+      );
+      expect(reopened.FindFrameFormatByName(label.GetName())?.IsAutoUpdateOnDirectFormat()).toBe(
+        false,
+      );
+    }
+    expect(exportStylesXml(doc).match(/style:auto-update="true"/gu)).toHaveLength(2);
+    legacy = decodeWriterDocument({
+      ...record,
+      textFormatCollections: record.textFormatCollections.map(
+        /** Simulates a paragraph snapshot written before flag transport. @param entry - Style record. @returns Legacy style. */
+        (entry) => ({ ...entry, autoUpdate: undefined }),
+      ),
+      frameStyles: record.frameStyles?.map(
+        /** Simulates a frame snapshot written before flag transport. @param entry - Style record. @returns Legacy style. */
+        (entry) => ({ ...entry, autoUpdate: undefined }),
+      ),
+    });
+    expect(legacy.FindTextFormatCollByName(paragraph.GetName())?.IsAutoUpdateOnDirectFormat()).toBe(
+      false,
+    );
+    expect(legacy.FindFrameFormatByName(label.GetName())?.IsAutoUpdateOnDirectFormat()).toBe(true);
+  } finally {
+    for (const request of [frameDialog, labelDialog]) {
+      request.initialInput.attributes.Dispose();
+      request.initialInput.wrap.attributes.Dispose();
+    }
+    paragraphDialog.initialInput.Dispose();
+    edits.Dispose();
+    for (const model of [restored, stored, legacy, doc]) model?.Dispose();
+  }
 });

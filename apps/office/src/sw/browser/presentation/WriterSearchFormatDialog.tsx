@@ -1,5 +1,5 @@
 /** @fileoverview Writer browser binding for character and paragraph pages of SvxSearchFormatDialog. */
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   DFLT_ESC_AUTO_SUB,
@@ -24,7 +24,7 @@ import { ComplexColor } from "../../../docmodel/inc/color/ComplexColor";
 import { SvxTwoLinesItem } from "../../../editeng/inc/twolinesitem";
 import { SvxCharRotateItem } from "../../../editeng/source/items/textitem.layout";
 import type { SfxItemPool } from "../../../svl/source/items/itempool";
-import { SfxItemSet } from "../../../svl/source/items/itemset";
+import { SfxItemSet, type WhichRangesContainer } from "../../../svl/source/items/itemset";
 import { SfxPoolItem } from "../../../svl/source/items/poolitem";
 import { SearchAttrItemList } from "../../../svx/source/dialog/srchdlg";
 import {
@@ -70,8 +70,8 @@ import {
   RES_PARATR_VERTALIGN,
   RES_UL_SPACE,
 } from "../../inc/hintids";
-import { WRITER_SEARCH_DIALOG_WHICH_RANGES } from "../../source/uibase/uiview/viewsrch";
-import { WriterDialogHeader } from "./WriterDialogHeader";
+import { tabControlDirection } from "../../../vcl/source/control/tabctrl";
+import { WriterSearchModal } from "./WriterSearchModal";
 import { WriterSearchFontPage, type WriterSearchFontPageHandle } from "./WriterSearchFontPage";
 import {
   readPreferredCTLFontTab,
@@ -85,10 +85,15 @@ import { WriterSearchEmphasisControls } from "./WriterSearchEmphasisControls";
 import { WriterSearchTextFlowPage } from "./WriterSearchTextFlowPage";
 import { WriterSearchParagraphAlignment } from "./WriterSearchParagraphAlignment";
 
+/** Native page identities handled by this Writer format notebook. */
+type FormatPage = keyof typeof formatPages;
+const formatTabIds = Object.keys(formatPages) as FormatPage[];
+
 /** Edits exact search or replacement formatting. @param props - Criteria and owning pool. @returns Modal formatting form. */
 export function WriterSearchFormatDialog(
   props: Readonly<{
     pool: SfxItemPool;
+    ranges: WhichRangesContainer;
     unit?: FieldUnit;
     initial: SearchAttrItemList | undefined;
     target: "search" | "replace";
@@ -97,8 +102,9 @@ export function WriterSearchFormatDialog(
   }>,
 ): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const root = useRef<HTMLFormElement>(null);
-  const [page, setPage] = useState<keyof typeof formatPages>("font");
+  const tabs = useRef<HTMLDivElement>(null);
+  const tabId = useId();
+  const [page, setPage] = useState<FormatPage>("font");
   const fontPage = useRef<WriterSearchFontPageHandle>(null);
   const twoLinesPage = useRef<WriterSearchTwoLinesPageHandle>(null);
   const [complexFont, setComplexFont] = useState(readPreferredCTLFontTab);
@@ -112,15 +118,43 @@ export function WriterSearchFormatDialog(
       ? localization.GetText("writer.search.format-search", "Search")
       : localization.GetText("writer.search.format-replace", "Replace");
 
-  useLayoutEffect(
-    /** Transfers focus between the editor and the active criterion field. @returns Focus cleanup. */ () => {
-      const invoker = props.restoreFocus.current;
-      root.current?.focus();
-      return /** Restores focus after the parent becomes interactive. @returns Nothing. */ () =>
-        queueMicrotask(/** Focuses the active entry. @returns Nothing. */ () => invoker?.focus());
-    },
-    [props.restoreFocus],
-  );
+  /** Activates a native page and exchanges the Font notebook preference. @param next - Selected page. @returns Nothing. */
+  function activate(next: FormatPage): void {
+    if (page === next) return;
+    if (page === "font") writePreferredCTLFontTab(complexFont);
+    if (next === "font") setComplexFont(readPreferredCTLFontTab());
+    setPage(next);
+  }
+
+  /** Follows the VCL TabControl keyboard direction, including wraparound. @param event - Key input in the format dialog. @returns Nothing. */
+  function handleTabKey(event: KeyboardEvent<HTMLFormElement>): void {
+    const target = event.target as HTMLElement;
+    const direction = tabControlDirection(
+      event.key,
+      event.ctrlKey || event.metaKey,
+      event.shiftKey,
+      tabs.current?.contains(target) === true && target.getAttribute("role") === "tab",
+    );
+    if (direction === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next =
+      (formatTabIds.indexOf(page) + direction + formatTabIds.length) % formatTabIds.length;
+    const nextPage = formatTabIds[next];
+    if (nextPage === undefined) return;
+    activate(nextPage);
+    tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
+
+  /** Associates one native tab with its mounted page. @param id - Native page identity. @returns Browser panel attributes. */
+  function panel(id: FormatPage) {
+    return {
+      role: "tabpanel",
+      id: `${tabId}-panel-${id}`,
+      "aria-labelledby": `${tabId}-tab-${id}`,
+      hidden: page !== id,
+    };
+  }
 
   /** Looks up an existing concrete attribute. @param which - Writer WhichId. @returns Existing item. */
   function existing(which: number): SfxPoolItem | undefined {
@@ -168,7 +202,7 @@ export function WriterSearchFormatDialog(
     for (const [which, value] of draft) output.set(which, value);
     const twoLines = twoLinesPage.current?.GetItem();
     if (twoLines !== undefined) output.set(twoLines.Which(), twoLines);
-    const set = new SfxItemSet(props.pool, WRITER_SEARCH_DIALOG_WHICH_RANGES);
+    const set = new SfxItemSet(props.pool, props.ranges);
     try {
       const brush = props.pool.GetWhichIDFromSlotID(SID_ATTR_BRUSH);
       set.MergeRange(brush, brush);
@@ -503,66 +537,43 @@ export function WriterSearchFormatDialog(
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4">
-      <form
-        ref={root}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        className="grid w-full max-w-2xl max-h-[90dvh] overflow-auto gap-3 rounded-lg border border-slate-300 bg-white p-4 shadow-xl"
-        onSubmit={
-          /** Applies the formatting delta. @param event - Form event. @returns Nothing. */ (
-            event,
-          ) => {
-            event.preventDefault();
-            accept();
-          }
-        }
-        onKeyDown={
-          /** Handles Escape and blocks document commands. @param event - Key event. @returns Nothing. */ (
-            event,
-          ) => {
-            event.stopPropagation();
-            if (event.key === "Escape") {
-              event.preventDefault();
-              cancel();
-            }
-          }
-        }
-      >
-        <WriterDialogHeader title={title} onClose={cancel} />
-        <div role="tablist" className="flex flex-wrap gap-2 border-b border-slate-300">
-          {(Object.keys(formatPages) as (keyof typeof formatPages)[]).map(
-            /** Renders one of the represented native search pages. @param tab - Page ID. @returns Tab button. */ (
+    <WriterSearchModal
+      title={title}
+      width="max-w-2xl"
+      initialFocus='[role="tab"][aria-selected="true"]'
+      restoreFocus={props.restoreFocus}
+      onCancel={cancel}
+      onAccept={accept}
+      onKeyDownCapture={handleTabKey}
+    >
+      <div className="grid gap-3">
+        <div
+          ref={tabs}
+          role="tablist"
+          aria-label={title}
+          className="flex flex-wrap gap-2 border-b border-slate-300"
+        >
+          {formatTabIds.map(
+            /** Renders one of the native search pages. @param tab - Page ID. @returns Tab button. */ (
               tab,
             ) => (
               <button
                 key={tab}
+                id={`${tabId}-tab-${tab}`}
                 type="button"
                 role="tab"
+                aria-controls={`${tabId}-panel-${tab}`}
                 aria-selected={page === tab}
+                tabIndex={page === tab ? 0 : -1}
                 className="px-2 py-1 aria-selected:border-b-2 aria-selected:border-indigo-700"
-                onClick={
-                  /** Activates the page and saves the Font notebook preference on leave. @returns Nothing. */
-                  () => {
-                    if (page === tab) return;
-                    if (page === "font") writePreferredCTLFontTab(complexFont);
-                    if (tab === "font") setComplexFont(readPreferredCTLFontTab());
-                    setPage(tab);
-                  }
-                }
+                onClick={/** Activates this page. @returns Nothing. */ () => activate(tab)}
               >
                 {label(tab, formatPages[tab][0])}
               </button>
             ),
           )}
         </div>
-        <div
-          role="tabpanel"
-          hidden={page !== "font"}
-          className={page === "font" ? "grid gap-2" : undefined}
-        >
+        <div {...panel("font")} className={page === "font" ? "grid gap-2" : undefined}>
           <WriterSearchFontPage
             key={fontReset}
             ref={fontPage}
@@ -575,11 +586,7 @@ export function WriterSearchFormatDialog(
             label={label}
           />
         </div>
-        <div
-          role="tabpanel"
-          hidden={page !== "effects"}
-          className={page === "effects" ? "grid gap-2" : undefined}
-        >
+        <div {...panel("effects")} className={page === "effects" ? "grid gap-2" : undefined}>
           {color(
             scalar(RES_CHRATR_COLOR),
             label("color", "Font color"),
@@ -628,11 +635,7 @@ export function WriterSearchFormatDialog(
             />
           </fieldset>
         </div>
-        <div
-          role="tabpanel"
-          hidden={page !== "position"}
-          className={page === "position" ? "grid gap-2" : undefined}
-        >
+        <div {...panel("position")} className={page === "position" ? "grid gap-2" : undefined}>
           <fieldset className="grid grid-cols-2 gap-2 rounded border border-slate-200 p-2">
             <legend className="text-sm">{label("position", "Position")}</legend>
             <div className="grid gap-1 text-sm">
@@ -769,7 +772,7 @@ export function WriterSearchFormatDialog(
             {check(RES_CHRATR_AUTOKERN, label("pair-kerning", "Pair kerning"), false, false)}
           </fieldset>
         </div>
-        <div role="tabpanel" hidden={page !== "asianlayout"}>
+        <div {...panel("asianlayout")}>
           {initialTwoLines instanceof SvxTwoLinesItem && (
             <WriterSearchTwoLinesPage
               ref={twoLinesPage}
@@ -779,11 +782,7 @@ export function WriterSearchFormatDialog(
             />
           )}
         </div>
-        <div
-          role="tabpanel"
-          hidden={page !== "indents"}
-          className={page === "indents" ? "grid gap-2" : undefined}
-        >
+        <div {...panel("indents")} className={page === "indents" ? "grid gap-2" : undefined}>
           <fieldset className="grid grid-cols-2 gap-2 rounded border border-slate-200 p-2">
             <legend className="text-sm">{label("paragraph-indent", "Indent")}</legend>
             {indent(RES_MARGIN_TEXTLEFT, label("before-text", "Before text"))}
@@ -919,7 +918,7 @@ export function WriterSearchFormatDialog(
             ) : null}
           </fieldset>
         </div>
-        <div role="tabpanel" hidden={page !== "alignment"}>
+        <div {...panel("alignment")}>
           <WriterSearchParagraphAlignment
             value={alignment instanceof SvxAdjustItem ? alignment : undefined}
             label={label}
@@ -937,7 +936,7 @@ export function WriterSearchFormatDialog(
             )}
           </fieldset>
         </div>
-        <div role="tabpanel" hidden={page !== "textflow"}>
+        <div {...panel("textflow")}>
           <WriterSearchTextFlowPage
             key={textFlowReset}
             label={label}
@@ -949,7 +948,7 @@ export function WriterSearchFormatDialog(
             onChange={change}
           />
         </div>
-        <fieldset hidden={page !== "asiantypo"} className="rounded border border-slate-200 p-2">
+        <fieldset {...panel("asiantypo")} className="rounded border border-slate-200 p-2">
           <legend className="px-1 text-sm">{label("line-change", "Line Change")}</legend>
           {asianTypographyOptions.map(
             /** Renders the native tri-state criterion. @param option - Checkbox binding. @returns Checkbox. */
@@ -958,7 +957,7 @@ export function WriterSearchFormatDialog(
             ),
           )}
         </fieldset>
-        <div role="tabpanel" hidden={page !== "highlighting"}>
+        <div {...panel("highlighting")}>
           {color(
             scalar(RES_CHRATR_BACKGROUND),
             label("highlight-color", "Highlight color"),
@@ -968,26 +967,26 @@ export function WriterSearchFormatDialog(
             ) => change(RES_CHRATR_BACKGROUND, value),
           )}
         </div>
-        <footer className="flex justify-end gap-2">
-          <button
-            type="button"
-            className="mr-auto rounded border border-slate-300 px-3 py-1"
-            onClick={reset}
-          >
-            {label("reset", "Reset")}
-          </button>
-          <button
-            type="button"
-            className="rounded border border-slate-300 px-3 py-1"
-            onClick={cancel}
-          >
-            {localization.GetText("writer.search.cancel", "Cancel")}
-          </button>
-          <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
-            {localization.GetText("writer.search.ok", "OK")}
-          </button>
-        </footer>
-      </form>
-    </div>
+      </div>
+      <footer className="flex justify-end gap-2">
+        <button
+          type="button"
+          className="mr-auto rounded border border-slate-300 px-3 py-1"
+          onClick={reset}
+        >
+          {label("reset", "Reset")}
+        </button>
+        <button
+          type="button"
+          className="rounded border border-slate-300 px-3 py-1"
+          onClick={cancel}
+        >
+          {localization.GetText("writer.search.cancel", "Cancel")}
+        </button>
+        <button type="submit" className="rounded bg-indigo-700 px-3 py-1 text-white">
+          {localization.GetText("writer.search.ok", "OK")}
+        </button>
+      </footer>
+    </WriterSearchModal>
   );
 }

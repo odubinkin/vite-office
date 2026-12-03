@@ -1,7 +1,11 @@
 /** @fileoverview Owns native table-cell shell traversal from LibreOffice trvltbl.cxx. */
+import { GetTextFieldAtPos, type SwTextField, type SwTextFieldValue } from "../../../inc/txtfld";
 import { SwViewShell } from "../view/viewsh";
 import type { SwFrameFormat } from "../layout/atrfrm";
 import { SwTableBoxStartNode, SwTableNode, type SwNode, type SwStartNode } from "../docnode/node";
+import { ChkBoxNumFormat } from "../docnode/ndtbl.numformat";
+import { RES_BOXATR_FORMULA } from "../../../inc/hintids";
+import { SectionType } from "../docnode/section";
 import { SwCursor, SwTableCursor } from "./swcrsr";
 import { SwTable, type SwTableBox } from "../table/swtable";
 import { SwTextNode } from "../txtnode/ndtxt";
@@ -11,7 +15,7 @@ import type { SwUndoCursorState } from "../undo/undobj";
 import type { SwTableLine } from "../table/swtable";
 import { SwRootFrame } from "../layout/newfrm";
 import { SwViewOption } from "../../../inc/viewopt";
-import type { SwPaM, SwPosition } from "./pam";
+import { SwPosition, type SwPaM } from "./pam";
 
 /** Reads a represented frame's inherited content-protection bit. @param format - Native layout format. @returns Whether its content is protected. */
 export function isContentProtected(format: SwFrameFormat | undefined): boolean {
@@ -31,6 +35,40 @@ export function isInProtectedTable(node: SwNode): boolean {
       parent = line?.GetUpper() ?? null;
     }
     box = table.GetTableBox();
+  }
+  return false;
+}
+
+/** Tests the represented frame and section protection of a text position. @param node - Document node. @returns Whether an owning format protects its text. */
+export function IsProtectedContent(node: SwNode): boolean {
+  const visited = new Set<SwNode>();
+  for (let owner: SwNode | undefined = node; owner !== undefined;) {
+    if (visited.has(owner)) return true;
+    visited.add(owner);
+    const fly = owner.GetFlyFormat();
+    if (
+      isInProtectedTable(owner) ||
+      isContentProtected(fly) ||
+      owner.FindSectionNode()?.GetSection().IsProtect()
+    )
+      return true;
+    owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
+  }
+  return false;
+}
+
+/** Reads the represented protection checks of a native range. @param range - Point and optional mark. @returns Whether the range intersects protected content. */
+export function IsProtectedRange(range: SwPaM): boolean {
+  const start = range.Start(),
+    end = range.End();
+  if (IsProtectedContent(start.GetNode()) || IsProtectedContent(end.GetNode())) return true;
+  const nodes = start.GetNode().GetNodes();
+  if (start.GetNodeIndex() + 3 >= end.GetNodeIndex()) return false;
+  for (let index = start.GetNodeIndex() + 1; index < end.GetNodeIndex(); ++index) {
+    const section = nodes.at(index).GetSectionNode()?.GetSection();
+    const type = section?.GetSectionData().type;
+    if (type !== SectionType.ToxHeader && type !== SectionType.ToxContent && section?.IsProtect())
+      return true;
   }
   return false;
 }
@@ -131,6 +169,101 @@ export abstract class SwCursorShell extends SwViewShell {
   protected cursor!: SwCursor;
   protected tableCursor: SwTableCursor | undefined;
   private stackCursor: SwCursor | undefined;
+  private tableBoxContent: SwTableBox | undefined;
+  private autoUpdateCells = true;
+  private repeatedHeadlineBox: SwTableBox | undefined;
+
+  /** Identifies a caret in a physical repeat of its canonical table headline. @returns Whether the current cursor is in a repeated headline. */
+  public IsInRepeatedHeadline(): boolean {
+    return (
+      !this.IsTableMode() &&
+      this.repeatedHeadlineBox !== undefined &&
+      this.cursor.GetPoint().GetNode().GetTableBox() === this.repeatedHeadlineBox
+    );
+  }
+
+  /** Records the current physical occurrence supplied by the layout interaction. @param repeated - Whether the point is in a follow headline. @returns Nothing. */
+  protected SetInRepeatedHeadline(repeated: boolean): void {
+    this.repeatedHeadlineBox = repeated
+      ? (this.cursor.GetPoint().GetNode().GetTableBox() ?? undefined)
+      : undefined;
+  }
+
+  /** Enables the native shell's cell-content update mode independently of recognition settings. @param enabled - Whether leaving an edited cell checks its contents. @returns Nothing. */
+  public SetAutoUpdateCells(enabled: boolean): void {
+    this.autoUpdateCells = enabled;
+  }
+
+  /** Records the edited cell without interpreting incomplete input at the caret. @param position - Position after a text edit. @returns Nothing. */
+  public SaveTableBoxContent(position = this.cursor.GetPoint()): void {
+    if (this.IsTableMode() || !this.autoUpdateCells) return;
+    const box = position.GetNode().GetTableBox() ?? undefined;
+    const previous = this.tableBoxContent?.GetSttNd();
+    if (box !== this.tableBoxContent && previous) {
+      const pending = new SwPosition(previous);
+      try {
+        this.CheckTableBoxContent(pending);
+      } finally {
+        pending.Dispose();
+      }
+    }
+    this.tableBoxContent = box;
+  }
+
+  /** Clears the pending cell before restoring history or applying a new formula. @returns Nothing. */
+  public ClearTableBoxContent(): void {
+    this.tableBoxContent = undefined;
+  }
+
+  /** Commits the pending cell at an explicit document-shell action boundary. @returns Whether a cell was checked. */
+  public EndAllTableBoxEdit(): boolean {
+    return this.CheckTableBoxContent(this.cursor.GetPoint());
+  }
+
+  /** Reconciles a dirty cell once the cursor leaves it. @param position - Optional forced box position. @returns Whether a cell was checked. */
+  public CheckTableBoxContent(position?: SwPosition): boolean {
+    const tracked = this.tableBoxContent;
+    if (!tracked || !this.autoUpdateCells || this.IsTableMode()) return false;
+    const box = position ? position.GetNode().GetTableBox() : tracked;
+    const start = box?.GetSttNd();
+    if (!start || !box || start.GetTableBox() !== box) {
+      this.ClearTableBoxContent();
+      return false;
+    }
+    const nodes = box.GetContentNodes();
+    if (
+      !position &&
+      nodes.length === 1 &&
+      (this.cursor.HasMark() ||
+        this.cursor.IsMultiSelection() ||
+        this.cursor.GetPoint().GetNode().GetTableBox() === box)
+    )
+      return false;
+    const paragraph = nodes[0]?.GetTextNode();
+    if (this.GetViewOptions().IsReadonly() || !paragraph || IsProtectedContent(paragraph)) {
+      this.ClearTableBoxContent();
+      return false;
+    }
+    if (
+      paragraph.GetText() === "** Expression is faulty **" &&
+      box.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_BOXATR_FORMULA, false)
+    )
+      return false;
+    this.ClearTableBoxContent();
+    const doc = this.GetDoc();
+    return doc.RunModelTransaction(
+      /** Runs the original document format check as a cursor-associated edit. @returns Whether checked. */ () => {
+        const cursor = this.CaptureCursorState();
+        try {
+          ChkBoxNumFormat(box, cursor);
+          return true;
+        } finally {
+          cursor.pendingCharacterItems.Dispose();
+        }
+      },
+    );
+  }
+
   /** Clears all native saved cursor positions before a user movement. @returns Nothing. */
   public ResetCursorStack(): void {
     while (this.stackCursor !== undefined) this.Pop(PopMode.DeleteStack);
@@ -195,6 +328,14 @@ export abstract class SwCursorShell extends SwViewShell {
     }
     return false;
   }
+  /** Tests the represented native protection of the table or text cursor. @returns Whether editing is disallowed by its active range. */
+  public HasReadonlySel(): boolean {
+    if (this.HasReadonlyTableSelection()) return true;
+    for (const range of (this.tableCursor ?? this.cursor).GetRingContainer())
+      if (IsProtectedRange(range)) return true;
+    return false;
+  }
+
   /** Resolves the current table context from actual cursor owners. @returns Native table node. */
   public abstract IsCursorInTable(): SwTableNode | undefined;
   /** Expands actual selected boxes by native row or column search. @param search - Native selection search. @returns Original boxes. */
@@ -325,6 +466,18 @@ export abstract class SwCursorShell extends SwViewShell {
       }
     }
     return false;
+  }
+
+  /** Resolves a field at a collapsed caret or a selection covering its single marker. @returns Current field hint or absence. */
+  public GetTextFieldAtCursor(): SwTextField<SwTextFieldValue> | undefined {
+    const cursor = this.GetCursor();
+    if (cursor.IsMultiSelection() || cursor instanceof SwTableCursor) return undefined;
+    const start = cursor.Start(),
+      end = cursor.End(),
+      node = start.GetNode().GetTextNode();
+    if (!node || end.GetNode() !== node || end.GetContentIndex() - start.GetContentIndex() > 1)
+      return undefined;
+    return GetTextFieldAtPos(node, start.GetContentIndex());
   }
 
   /** Returns native editing cursors, materializing selected full-cell rings by default. @param makeTableCursor - Refresh boxes after displayed endpoint movement. @returns Current ordinary editing cursor. */

@@ -34,6 +34,8 @@ export function ChgPageDescNative(doc: SwDoc, index: number, source: SwPageDesc)
   else lcl_DescSetAttr(source.GetMaster(), source.GetLeft());
   lcl_DescSetAttr(source.GetMaster(), source.GetFirstMaster());
   lcl_DescSetAttr(source.GetLeft(), source.GetFirstLeft());
+  const numbering = source.GetNumType().GetNumberingType();
+  if (target.GetNumType().GetNumberingType() !== numbering) target.SetNumType(numbering);
   target.SetLandscape(source.GetLandscape());
   target.SetFootnoteInfo(source.GetFootnoteInfo());
   target.WriteUseOn(source.ReadUseOn());

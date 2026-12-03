@@ -12,16 +12,23 @@ export function createWriterLineMeasurements(
 ): readonly SwTextFrameMeasurement[] {
   return paragraphs.map(
     /** Converts one measured paragraph to device twips. @param paragraph - View paragraph. @returns Line measurement. */
-    (paragraph) => ({
-      id: paragraph.id,
-      lines: measuredLines.get(paragraph.id) ?? [
-        {
-          start: 0,
-          end: paragraph.text.length,
-          height: paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
-        },
-      ],
-    }),
+    (paragraph) => {
+      const lines = measuredLines.get(paragraph.id);
+      return {
+        id: paragraph.id,
+        lines:
+          lines?.at(-1)?.end === paragraph.text.length
+            ? lines
+            : [
+                {
+                  start: 0,
+                  end: paragraph.text.length,
+                  height:
+                    paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
+                },
+              ],
+      };
+    },
   );
 }
 
@@ -64,6 +71,8 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
 /** Measures one frame-level portion, including the full box shared by the characters of rotated text. @param text - Rendered text node for the source position. @returns Actual inline box, if any. */
 function measureDevicePortion(text: Text): DOMRect | undefined {
   const element = text.parentElement;
+  if (element?.hasAttribute("data-writer-field-marker"))
+    return element.closest("[data-writer-field]")?.getBoundingClientRect();
   if (element?.hasAttribute("data-writer-inline-fly-marker"))
     return element.closest("[data-writer-inline-text-frame]")?.getBoundingClientRect();
   return element

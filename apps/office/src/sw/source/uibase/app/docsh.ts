@@ -617,6 +617,7 @@ export class SwDocShell extends SfxObjectShell {
     persist: (document: SwDoc, medium: SfxMedium) => Promise<void> | void,
   ): Promise<void> {
     this.EnsureOpen();
+    this.GetWrtShell()?.EndAllTableBoxEdit();
     const generation = this.GetContentGeneration();
     const destination = acquireSfxMedium(medium);
     destination.SetOperation("export", "pending", generation);
@@ -647,6 +648,11 @@ export class SwDocShell extends SfxObjectShell {
     this.document.Dispose();
     this.notifications.DisposeModify();
     this.Dispose();
+  }
+
+  /** Restores a clean shell after a native visibility transition. @returns Nothing. */
+  public ResetModified(): void {
+    this.SetModified(false);
   }
 
   /** Publishes direct object-shell modified transitions. @param modified - Next flag. @param contentChanged - Whether the browser race generation advances. @returns Whether state changed. */
@@ -704,6 +710,7 @@ export class SwDocShell extends SfxObjectShell {
     persist: (document: SwDoc, medium: SfxMedium) => Promise<SwPrimarySaveEvidence>,
     replaceMedium: boolean,
   ): Promise<void> {
+    this.GetWrtShell()?.EndAllTableBoxEdit();
     const document = this.document;
     const previousMedium = this.medium;
     const generation = this.GetContentGeneration();
@@ -772,6 +779,7 @@ function isContentMutationHint(hint: SwModelHint): boolean {
     hint.kind === "attribute-set-changed" ||
     hint.kind === "format-inheritance-changed" ||
     hint.kind === "node-content-changed" ||
+    hint.kind === "redline-table-changed" ||
     hint.kind === "node-inserted" ||
     hint.kind === "node-removed" ||
     (hint.kind === "numbering-changed" &&

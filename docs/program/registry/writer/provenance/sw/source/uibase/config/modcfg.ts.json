@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+    "upstreamPath": "sw/source/uibase/config/modcfg.cxx",
+    "localSymbols": [
+      "SwTableConfig",
+      "IsSplitVerticalByDefault"
+    ],
+    "upstreamSymbols": [
+      "SwTableConfig::SwTableConfig",
+      "SwTableConfig::Load",
+      "SwTableConfig::ImplCommit",
+      "SplitVerticalByDefault"
+    ],
+    "preservedResponsibilities": [
+      "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths.",
+      "Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false."
+    ],
+    "omittedResponsibilities": [
+      "Table insertion and movement settings."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+          "marker": "SwTableConfig"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::SwTableConfig"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::Load"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwTableConfig::ImplCommit"
+        },
+        {
+          "path": "sw/source/uibase/config/modcfg.cxx",
+          "marker": "SplitVerticalByDefault"
+        }
+      ]
+    }
+  }
+}

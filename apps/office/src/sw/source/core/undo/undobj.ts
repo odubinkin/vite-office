@@ -3,6 +3,7 @@
  * to the shared SwUndo/SwUndRng infrastructure in pinned LibreOffice undobj.cxx.
  */
 
+import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SwRewriter } from "./SwRewriter";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
@@ -536,6 +537,58 @@ export function DeleteUndoRange(
 /** Estimates retained native text and hint payload. @param fragment - Native fragment. @returns Approximate scalar units. */
 export function GetFragmentPayloadSize(fragment: SwTextFragment): number {
   return fragment.text.length + fragment.hints.Count() * 4;
+}
+
+/** Retains a complete tracked deletion removed with its text by SwUndoDelete. */
+export class SwRedlineSaveData {
+  private readonly point: SwUndoCursorPosition;
+  private readonly mark: SwUndoCursorPosition;
+  private detached = false;
+  private readonly forward: boolean;
+
+  /** Retains both original endpoints and the table ownership. @param range - Complete tracked change. @param table - Native redline table. @returns Undo payload. */
+  constructor(
+    private readonly range: SwRangeRedline,
+    private readonly table: SwRedlineTable,
+  ) {
+    this.forward = range.GetPoint().compare(range.GetMark()) >= 0;
+    this.point = {
+      node: range.GetPoint().GetNode() as SwTextNode,
+      offset: range.GetPoint().GetContentIndex(),
+    };
+    this.mark = {
+      node: range.GetMark().GetNode() as SwTextNode,
+      offset: range.GetMark().GetContentIndex(),
+    };
+  }
+
+  /** Detaches the original before deleting its document range. @returns Nothing. */
+  Remove(): void {
+    if (!this.detached) this.detached = this.table.Remove(this.range);
+  }
+
+  /** Reinserts the original change after the document range has been restored. @returns Nothing. */
+  Restore(): void {
+    if (!this.detached) return;
+    this.range.GetPoint().Assign(this.point.node, this.point.offset);
+    this.range.GetMark().Assign(this.mark.node, this.mark.offset);
+    this.table.Insert(this.range);
+    this.detached = false;
+  }
+
+  /** Reattaches a partially surviving range after a physical edit. @param start - Corrected leading position. @param end - Corrected trailing position. @returns Nothing. */
+  Reattach(start: SwPosition, end: SwPosition): void {
+    if (!this.detached || start.compare(end) >= 0) return;
+    this.range.GetPoint().Assign(this.forward ? end : start);
+    this.range.GetMark().Assign(this.forward ? start : end);
+    this.table.Insert(this.range);
+    this.detached = false;
+  }
+
+  /** Releases the complete change if the undo stack still owns it. @returns Nothing. */
+  Dispose(): void {
+    if (this.detached) this.range.Dispose();
+  }
 }
 
 /** Numeric native range plus the shell's direction, active target and pending-item adjuncts. */

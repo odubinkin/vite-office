@@ -183,7 +183,7 @@ export class SwCursor extends SwPaM {
     }
     target.Assign(boundary, 0);
   }
-  /** Native Find_Text entry point for model-text search. Merged layout remains unported. @param options - Native option value. @param searchInNotes - Search annotations. @param start - Start selector. @param end - End selector. @param cancel - Native cancellation output. @param ranges - Scope/all flags. @param replace - Native replace mode. @param layout - Optional layout owner for merged-text searching. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Active view comment manager. @returns Number of matches. */
+  /** Native Find_Text entry point for model or visible layout text. @param options - Native option value. @param searchInNotes - Search annotations. @param start - Start selector. @param end - End selector. @param cancel - Native cancellation output. @param ranges - Scope/all flags. @param replace - Native replace mode. @param layout - Optional layout owner for merged-text searching. @param acceptsNode - Represented layout admission. @param createRegex - Platform regex compiler. @param notes - Active view comment manager. @returns Number of matches. */
   public Find_Text(
     options: SearchOptions2,
     searchInNotes: boolean,
@@ -197,7 +197,6 @@ export class SwCursor extends SwPaM {
     createRegex?: RegexMatcherFactory,
     notes?: SwNoteSearch,
   ): number {
-    if (layout !== undefined) throw new Error("Writer layout-text search is not implemented.");
     if (searchInNotes && notes === undefined)
       throw new Error("Writer notes search is not implemented without a comment view.");
     return FindText(
@@ -211,6 +210,7 @@ export class SwCursor extends SwPaM {
       acceptsNode,
       createRegex,
       searchInNotes ? notes : undefined,
+      layout,
     );
   }
   /** Native default threshold response, RET_YES=2: continue after discarding undo. Shell/UNO overrides may return RET_CANCEL=0 or RET_NO=3. @returns Native VCL response identity. */

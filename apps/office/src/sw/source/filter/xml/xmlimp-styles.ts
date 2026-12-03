@@ -153,8 +153,14 @@ export function applyNamedPageStyles(
         const page = this["model"].GetDoc().FindPageDesc(name);
         if (page) {
           importPageLayoutBox(page, layout);
-          if (layout.footnoteSeparator)
-            page.SetFootnoteInfo({ ...page.GetFootnoteInfo(), ...layout.footnoteSeparator });
+          if (layout.footnoteSeparator || layout.footnoteMaxHeight !== undefined) {
+            const original = page.GetFootnoteInfo();
+            page.SetFootnoteInfo({
+              ...original,
+              ...layout.footnoteSeparator,
+              maxHeight: layout.footnoteMaxHeight ?? original.maxHeight,
+            });
+          }
         }
         if (page && layout.registerParagraphStyle) {
           const styleName = layout.registerParagraphStyle;

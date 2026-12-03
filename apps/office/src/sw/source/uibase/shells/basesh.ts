@@ -3,7 +3,11 @@ import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { SwPaM } from "../../core/crsr/pam";
 import type { SwTextShell, SwTextShellTarget } from "./textsh1";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
-import { createWriterInterface, type WriterSlotHandler } from "../../../sdi/swriter";
+import {
+  createWriterInterface,
+  getWriterCommandArguments,
+  type WriterSlotHandler,
+} from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
@@ -20,6 +24,8 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
 import { SfxItemSet as ItemSet } from "../../../../svl/source/items/itemset";
 import { RES_OPAQUE, RES_SURROUND } from "../../../inc/hintids";
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import { FN_PARAM_3, FN_PARAM_7 } from "../../../inc/cmdid";
 
 /** UI shell delegates complete native items to original core owners. */
 export class SwBaseShell {
@@ -55,6 +61,56 @@ export function createWriterHistorySlots(
       id: WRITER_COMMAND_IDS.redo,
       /** Reads Redo availability. @returns Whether Redo is enabled. */
       isEnabled: (): boolean => target.CanRedo(),
+    },
+  ];
+}
+
+/** Binds the BaseShell page and document-field update commands for all Writer selection shells. @param shell - Active Writer editing shell. @returns Native slot handlers. */
+export function createWriterFieldUpdateSlots(
+  shell: SwWrtShell,
+): readonly WriterSlotHandler<unknown>[] {
+  return [
+    {
+      id: WRITER_COMMAND_IDS.repaginate,
+      capabilityId: "CAP-0104",
+      /** Formats the active layout and publishes updated frames. @returns Nothing. */
+      execute: () => {
+        shell.CalcLayout();
+        shell.NotifySelectionChanged();
+      },
+      /** Reads the native writable-document requirement. @returns Whether enabled. */
+      isEnabled: () => !shell.GetViewOptions().IsReadonly(),
+    },
+    {
+      id: WRITER_COMMAND_IDS.updateFields,
+      capabilityId: "CAP-0111",
+      /** Refreshes statistics and ordinary fields, unlocking transient values only on explicit request. @param _context - Original dispatch context. @param args - Native or UNO field refresh arguments. @returns False for the separate field-content request profile. */
+      execute: (_context, args) => {
+        const native = args.find(
+          /** Reads the original unlock request item. @param item - Sfx request item. @returns Whether typed and addressed to this parameter. */
+          (item): item is SfxBoolItem => item instanceof SfxBoolItem && item.Which() === FN_PARAM_7,
+        );
+        const values = getWriterCommandArguments<{ Fields?: unknown; UnlockSoftFixed?: unknown }>(
+          args,
+        );
+        // The separate bulk field-content argument profile is not a recalculation.
+        if (
+          values?.Fields !== undefined ||
+          args.some(
+            /** Identifies a bulk field-content list item. @param item - Native request item. @returns Whether another request profile is active. */
+            (item) => item.Which() === FN_PARAM_3,
+          )
+        )
+          return false;
+        const value = values?.UnlockSoftFixed;
+        const document = shell.GetDoc();
+        if (native?.GetValue() ?? (value === true || value === "1" || value === "true"))
+          document.getIDocumentFieldsAccess().UnlockSoftFixed();
+        document.getIDocumentStatistics().GetUpdatedDocStat();
+        shell.UpdateFields();
+      },
+      /** Reads the native writable-document requirement. @returns Whether enabled. */
+      isEnabled: () => !shell.GetViewOptions().IsReadonly(),
     },
   ];
 }

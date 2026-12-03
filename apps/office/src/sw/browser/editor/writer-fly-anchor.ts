@@ -2,6 +2,7 @@
 import { IsFlyAnchorCycle } from "../../source/core/doc/docfly-anchor";
 import type { SwStartNode } from "../../source/core/docnode/node";
 import type { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
+import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { getBrowserWriterCaretFromPoint } from "./writer-geometry";
 import { getWriterDomPosition } from "./writer-selection";
@@ -61,11 +62,14 @@ export function findWriterFlyAnchorPosition(
     Math.max(rect.left + 0.25, Math.min(x, rect.right - 0.25)),
     Math.max(rect.top + 0.25, Math.min(y, rect.bottom - 0.25)),
   );
+  const merge = GetRedlineMerge(node);
   const start = Number(best.dataset.writerFragmentStart ?? 0);
-  const end = Number(best.dataset.writerFragmentEnd ?? node.Len());
+  const end = Number(best.dataset.writerFragmentEnd ?? merge?.text.length ?? node.Len());
   const offset =
     caret?.paragraph === best ? getWriterDomPosition(caret.node, caret.offset)?.offset : undefined;
-  return { node, offset: offset ?? (rect.bottom < y ? start : end) };
+  const viewOffset = offset ?? (rect.bottom < y ? start : end);
+  const [owner, modelOffset] = merge?.MapViewToModel(viewOffset) ?? [node, viewOffset];
+  return { node: owner, offset: modelOffset };
 }
 
 /** Hits the outer fly at the selected object's top-left, excluding the selected fly and its descendants. @param object - Mounted selected fly. @param format - Original Writer owner. @returns Actual parent section when hit. */

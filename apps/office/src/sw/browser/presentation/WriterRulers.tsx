@@ -34,6 +34,7 @@ export interface WriterRulersProps {
   readonly documentOwner?: object;
   readonly onDocumentIndentChange?: (value: WriterParagraphIndentValue) => void;
   readonly horizontalVisible: boolean;
+  readonly active?: boolean;
   readonly unitData?: RulerUnitData;
   readonly onPageChange: (edge: "left" | "right" | "top" | "bottom", deltaTwips: number) => void;
   readonly onParagraphIndentChange: (
@@ -49,7 +50,10 @@ export interface WriterRulersProps {
 /** Renders native unit ticks and draggable Writer margin/indent markers. @param props - Geometry, paragraph, visibility, and commit callbacks. @returns Writer rulers. */
 export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
   const unitData = props.unitData ?? DEFAULT_RULER_UNIT;
-  const tracking = useRulerTracking(props.horizontalVisible, props.documentOwner);
+  const tracking = useRulerTracking(
+    props.horizontalVisible && props.active !== false,
+    props.documentOwner,
+  );
   const rulerSurface = useRef<HTMLDivElement | null>(null);
   const [documentIndent, setDocumentIndent] = useState<WriterParagraphIndentValue | null>(null);
   const [documentDragEdge, setDocumentDragEdge] = useState<"left" | "right">("left");
@@ -63,6 +67,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
         const surface = rulerSurface.current,
           apply = props.onDocumentIndentChange;
         if (
+          props.active === false ||
           surface === null ||
           apply === undefined ||
           event.button !== 0 ||
@@ -178,6 +183,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
       {props.horizontalVisible ? (
         <div
           aria-label="Writer horizontal ruler"
+          inert={props.active === false}
           className="col-start-2 row-start-1 h-8 overflow-hidden border-b border-slate-300 bg-slate-100"
           role="toolbar"
         >
@@ -388,18 +394,21 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
 
 /** Renders a page-owned vertical ruler in the same scroll and page coordinate space. @param props - Page descriptor and change callback. @returns Vertical ruler. */
 export function WriterVerticalRuler({
+  active = true,
   onPageChange,
   page,
   unitData = DEFAULT_RULER_UNIT,
 }: Readonly<{
+  active?: boolean;
   onPageChange: (edge: "left" | "right" | "top" | "bottom", deltaTwips: number) => void;
   page: WriterPageDescriptorValue;
   unitData?: RulerUnitData;
 }>): React.JSX.Element {
-  const tracking = useRulerTracking();
+  const tracking = useRulerTracking(active);
   return (
     <div
       aria-label="Writer vertical ruler"
+      inert={!active}
       className="absolute left-0 top-0 w-8 bg-white text-[9px] text-slate-500"
       contentEditable={false}
       role="toolbar"

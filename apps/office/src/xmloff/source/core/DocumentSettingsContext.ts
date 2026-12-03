@@ -31,11 +31,13 @@ type ConfigItem =
 export class XMLDocumentSettingsContext extends SvXMLImportContext {
   private configuration: readonly ConfigItem[] = [];
   private views: ViewSettings | undefined;
+  private viewItems: readonly ViewItem[] = [];
 
-  /** Binds the configuration and indexed view consumers. @param apply - Borrows the native configuration vector. @param applyViews - Receives the indexed view records. @returns Context. */
+  /** Binds the configuration and indexed view consumers. @param apply - Borrows the native configuration vector. @param applyViews - Receives the indexed view records. @param applyViewItems - Receives direct properties of the view group. @returns Context. */
   constructor(
     private readonly apply?: (properties: readonly PropertyValue[]) => void,
     private readonly applyViews?: (views: ViewSettings) => void,
+    private readonly applyViewItems?: (items: readonly ViewItem[]) => void,
   ) {
     super();
   }
@@ -54,10 +56,13 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
     )
       return new SvXMLIgnoreContext(true);
     const group = name.slice(separator + 1);
-    if (group === "view-settings" && this.applyViews)
+    if (group === "view-settings" && (this.applyViews || this.applyViewItems))
       return new XMLViewSettingsContext(
-        /** Publishes the completed view map. @param views - Indexed view records. @returns Nothing. */
-        (views) => (this.views = views),
+        /** Publishes the completed view group. @param views - Indexed view records. @param items - Direct view properties. @returns Nothing. */
+        (views, items) => {
+          this.views = views;
+          this.viewItems = items;
+        },
       );
     if (group !== "configuration-settings" || !this.apply) return new SvXMLIgnoreContext(true);
     return new XMLConfigItemSetContext(
@@ -76,6 +81,7 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
   /** Applies the represented native values after finishing the settings group. @param element - Closing token. @returns Nothing. */
   override endFastElement(element: XMLToken): void {
     if (element !== XMLToken.OFFICE_SETTINGS) return;
+    this.applyViewItems?.(this.viewItems);
     if (this.views !== undefined) this.applyViews?.(this.views);
     if (!this.apply || this.configuration.length === 0) return;
     const properties: PropertyValue[] = [];
@@ -112,11 +118,15 @@ export class XMLDocumentSettingsContext extends SvXMLImportContext {
 class XMLViewSettingsContext extends SvXMLImportContext {
   private views: ViewSettings | undefined;
 
-  /** Binds the indexed view property receiver. @param finish - Receives a complete indexed map. @returns Context. */
-  constructor(private readonly finish: (views: ViewSettings | undefined) => void) {
+  private readonly items: ViewItem[] = [];
+
+  /** Binds the view property receiver. @param finish - Receives the indexed map and direct properties. @returns Context. */
+  constructor(
+    private readonly finish: (views: ViewSettings | undefined, items: readonly ViewItem[]) => void,
+  ) {
     super();
   }
-  /** Consumes only the direct indexed Views map. @param element - Child token. @param attributes - Source attributes. @returns Child context. */
+  /** Consumes direct properties and the indexed Views map. @param element - Child token. @param attributes - Source attributes. @returns Child context. */
   override createFastChildContext(
     element: XMLToken,
     attributes: FastAttributeList,
@@ -127,7 +137,7 @@ class XMLViewSettingsContext extends SvXMLImportContext {
           /** Retains the final indexed Views property in this group. @param views - Indexed view records. @returns Nothing. */
           (views) => (this.views = views),
         )
-      : new SvXMLIgnoreContext(true);
+      : createViewItem(element, attributes, this.items);
   }
   /** Ignores an unrelated subtree without adopting descendants as view properties. @returns Ignore context. */
   override createUnknownChildContext(): SvXMLImportContext {
@@ -136,7 +146,7 @@ class XMLViewSettingsContext extends SvXMLImportContext {
 
   /** Publishes the last complete view group, including one without a Views property. @returns Nothing. */
   override endFastElement(): void {
-    this.finish(this.views);
+    this.finish(this.views, this.items);
   }
 }
 

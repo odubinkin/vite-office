@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterInsertRowColumnDialog.tsx",
+    "rationale": "Renders the native Insert Rows or Columns dialog with standard browser controls.",
+    "responsibilities": [
+      "Presents the original Insert and Position groups, count limits and mode-specific defaults and returns the accepted count and direction to the table shell."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "React binds the native spin field and radio group to HTML inputs."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertRowColumnDialog.tsx",
+          "marker": "WriterInsertRowColumnDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-insert-row-column-dialog.test.tsx",
+          "marker": "native defaults"
+        }
+      ]
+    }
+  }
+}

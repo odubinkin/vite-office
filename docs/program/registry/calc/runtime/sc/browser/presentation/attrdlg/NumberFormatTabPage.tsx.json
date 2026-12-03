@@ -17,9 +17,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/attrdlg/NumberFormatTabPage.tsx",
-        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-format-cells.test.tsx",
+        "apps/office/src/cui/browser/tabpages/NumberFormatTabPage.tsx#NumberFormatTabPage"
       ],
-      "justification": "Binds native category, locale, options and format picture controls to the format shell.",
+      "justification": "Passes the original Calc selection, format and language items to the common CUI Numbers controls.",
       "knownViolations": [],
       "localSymbols": [
         "NumberFormatTabPage"

@@ -1,0 +1,12 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "writer.internal.split-field-list",
+    "modulePath": "apps/office/src/sw/source/uibase/fldui/fldmgr.ts",
+    "symbol": "splitFieldList",
+    "classification": "upstream-mechanism",
+    "capabilityId": "CAP-0111",
+    "description": "Decodes native Input list entries in order for insertion and editing, retaining empty tokens and the delimiter behavior of SwFieldMgr."
+  }
+}

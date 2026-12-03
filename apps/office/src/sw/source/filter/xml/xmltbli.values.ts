@@ -99,8 +99,13 @@ export function applyTableCellValue(box: SwTableBox, source: SwXMLTableCellValue
     format.ResetFormatAttr(RES_BOXATR_VALUE);
   } else {
     const formula = source.formula ? new SwTableBoxFormula(source.formula) : undefined;
-    if (formula) format.SetFormatAttr(formula);
-    if (source.value !== undefined) format.SetFormatAttr(new SwTableBoxValue(source.value));
+    format.LockModify();
+    try {
+      if (formula) format.SetFormatAttr(formula);
+      if (source.value !== undefined) format.SetFormatAttr(new SwTableBoxValue(source.value));
+    } finally {
+      format.UnlockModify();
+    }
     box.ActualiseValueBox();
   }
   if (source.protect) {

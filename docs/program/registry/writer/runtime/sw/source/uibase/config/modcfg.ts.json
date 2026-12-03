@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/config/modcfg.ts#SwTableConfig",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::SwTableConfig",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::Load",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::ImplCommit",
+        "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SplitVerticalByDefault"
+      ],
+      "justification": "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths. Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwTableConfig",
+        "IsSplitVerticalByDefault"
+      ],
+      "upstreamSymbols": [
+        "SwTableConfig::SwTableConfig",
+        "SwTableConfig::Load",
+        "SwTableConfig::ImplCommit",
+        "SplitVerticalByDefault"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/config/modcfg.cxx"
+    }
+  }
+}

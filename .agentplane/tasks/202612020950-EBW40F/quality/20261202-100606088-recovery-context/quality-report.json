@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612020950-EBW40F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-02T10:06:06.088Z",
+  "verdict": "pass",
+  "summary": "The native style flag now roundtrips through the approved document paths.",
+  "evaluated_sha": "1d067c683ad2ac7f02fbb03bf29669dc928b8094",
+  "blueprint_digest": "2fae5f08806934c5df936c54adcd44d0891b29f991540941af0d5214973c4a9f",
+  "findings": [
+    "Values live on the actual format owners; ODF omission, DOCX paragraph-only import, and old worker records keep their source defaults."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612020950-EBW40F/README.md",
+    "52 scoped Writer tests, Office build, TypeScript, ESLint, JSDoc, source tree, dependencies, provenance, file-size and diff checks."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser click flow and RTF were outside the scoped check."
+  ]
+}

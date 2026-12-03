@@ -98,7 +98,8 @@ export interface OdfPageLayout {
   readonly explicitMargins: ReadonlySet<string>;
   readonly usage?: PageStyleLayout;
   readonly numberingType?: number;
-  readonly footnoteSeparator?: OdfFootnoteSeparator;
+  readonly footnoteSeparator?: Partial<OdfFootnoteSeparator>;
+  readonly footnoteMaxHeight?: number;
   readonly direction?: number;
   readonly rtlGutter?: boolean;
   readonly registerParagraphStyle?: string;
@@ -316,12 +317,18 @@ class XMLPageLayoutContext extends SvXMLImportContext {
     const direction = writing === null ? undefined : importWritingDirection(writing);
     const { margins, explicit: explicitMargins } = importPageMargins(attributes);
     const numberingType = importPageNumbering(attributes);
+    const footnoteMaxHeight = Converter.convertMeasure(
+      attributes.get(XMLToken.STYLE_FOOTNOTE_MAX_HEIGHT) ?? "",
+      "twip",
+      0,
+    );
     this.layout = {
       ...(Object.keys(box).length ? { box } : {}),
       ...(shadow === undefined ? {} : { shadow }),
       ...(gutter === null ? {} : { gutter }),
       ...(this.usage === undefined ? {} : { usage: this.usage }),
       ...(numberingType === undefined ? {} : { numberingType }),
+      ...(footnoteMaxHeight === null ? {} : { footnoteMaxHeight }),
       ...(direction === undefined ? {} : { direction }),
       ...(writing === null ? {} : { rtlGutter: ["rl-tb", "tb-rl", "rl", "tb"].includes(writing) }),
       ...(register ? { registerParagraphStyle: register } : {}),
@@ -460,6 +467,7 @@ class XMLStyleContext extends SvXMLImportContext {
         XMLToken.STYLE_LIST_STYLE_NAME,
         XMLToken.STYLE_DEFAULT_OUTLINE_LEVEL,
         XMLToken.STYLE_MASTER_PAGE_NAME,
+        XMLToken.STYLE_AUTO_UPDATE,
         XMLToken.STYLE_HIDDEN,
         XMLToken.LOEXT_HIDDEN,
       ],
@@ -479,6 +487,11 @@ class XMLStyleContext extends SvXMLImportContext {
       ...(displayName === undefined ? {} : { displayName }),
       family: this.supported ? (family as "paragraph" | "text") : "text",
       ...(importStyleHidden(attributes) ? { hidden: true } : {}),
+      ...(!isDefault &&
+      family === "paragraph" &&
+      attributes.get(XMLToken.STYLE_AUTO_UPDATE) === "true"
+        ? { autoUpdate: true }
+        : {}),
       ...(nextStyleName === undefined ? {} : { nextStyleName }),
       ...(parentStyleName === undefined ? {} : { parentStyleName }),
       ...(listStyleName === undefined ? {} : { listStyleName }),

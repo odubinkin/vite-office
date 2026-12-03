@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-overlap.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unredln-overlap.ts",
+        "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_accept_all_deletes_all_redlines",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py#test_reject_all_deletes_all_redlines",
+        "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344"
+      ],
+      "justification": "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation. Structural nontext spans and stored deletion sections, moved changes and recording protection remain open.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoReviewOverlaps"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/undobj.cxx",
+      "upstreamSymbols": [
+        "SwUndo::FillSaveData",
+        "SwUndo::SetSaveData"
+      ]
+    }
+  }
+}

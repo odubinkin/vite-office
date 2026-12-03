@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unredln-entries.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unredln-entries.ts",
+        "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+        "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx"
+      ],
+      "justification": "Retains native range identity and transfers ownership between the history action and the live redline table on Undo and Redo. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoRedlineEntries"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/undo/undobj.cxx",
+      "upstreamSymbols": [
+        "SwRedlineSaveData::RedlineToDoc",
+        "SwUndo::SetSaveData"
+      ]
+    }
+  }
+}

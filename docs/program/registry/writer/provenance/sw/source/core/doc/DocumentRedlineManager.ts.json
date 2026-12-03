@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "testMidnightRedlineDatetime"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -42,10 +50,12 @@
     ],
     "preservedResponsibilities": [
       "Owns the document table and recording flags.",
-      "Applies the original two hide passes for represented deletions and restores the save visibility and Undo state."
+      "Applies the original two hide passes for represented deletions and restores the save visibility and Undo state.",
+      "Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity.",
+      "Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo."
     ],
     "omittedResponsibilities": [
-      "Desktop editing, compatibility modes, complex visibility transitions and notifications."
+      "Complete ordinary text recording, compatibility modes, complex visibility transitions and notifications."
     ]
   }
 }

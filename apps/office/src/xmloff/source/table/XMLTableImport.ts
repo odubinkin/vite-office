@@ -38,6 +38,7 @@ export type OdfTableStyle =
     }
   | (Pick<OdfTableVisualProperties, "background"> & {
       readonly family: "table-row";
+      readonly hasTextChangesOnly?: boolean | undefined;
       readonly minHeight?: number | undefined;
       readonly height?: number | undefined;
       readonly keepTogether?: boolean | undefined;
@@ -45,9 +46,18 @@ export type OdfTableStyle =
   | (OdfBoxProperties &
       OdfTableVisualProperties & {
         readonly family: "table-cell";
+        readonly hasTextChangesOnly?: boolean | undefined;
         readonly dataStyle?: string | undefined;
         readonly verticalAlign?: "" | "top" | "middle" | "bottom" | undefined;
       });
+
+/** Reads the exact native row and cell tracking tokens. @param attributes - Original style attributes. @returns Explicit tracking property if valid. */
+function importTextChangesOnly(attributes: FastAttributeList): boolean | undefined {
+  const value = attributes.get(XMLToken.LOEXT_TEXT_CHANGES_ONLY);
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
+}
 
 /** Reads the original brush color and the last recognized writing mode in attribute order. @param attributes - Original ordered XML attributes. @returns Represented native table items. */
 function importTableVisualProperties(attributes: FastAttributeList): OdfTableVisualProperties {
@@ -270,6 +280,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
     } else if (this.family === "table-row" && element === XMLToken.STYLE_TABLE_ROW_PROPERTIES) {
       attributes.assertOnly(
         [
+          XMLToken.LOEXT_TEXT_CHANGES_ONLY,
           XMLToken.STYLE_MIN_ROW_HEIGHT,
           XMLToken.STYLE_ROW_HEIGHT,
           XMLToken.FO_KEEP_TOGETHER,
@@ -284,6 +295,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
         family: "table-row",
         background: importTableVisualProperties(attributes).background,
         keepTogether: keep === null ? undefined : keep === "always",
+        hasTextChangesOnly: importTextChangesOnly(attributes),
       };
       // Native item import visits attributes in document order; the last size member wins.
       for (const [token] of attributes) {
@@ -303,6 +315,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
     } else if (this.family === "table-cell" && element === XMLToken.STYLE_TABLE_CELL_PROPERTIES) {
       attributes.assertOnly(
         [
+          XMLToken.LOEXT_TEXT_CHANGES_ONLY,
           XMLToken.STYLE_VERTICAL_ALIGN,
           XMLToken.FO_BACKGROUND_COLOR,
           XMLToken.STYLE_WRITING_MODE,
@@ -336,6 +349,7 @@ export class XMLTableStyleContext extends SvXMLImportContext {
         throw new Error(`Unsupported ODF cell vertical alignment: ${align}`);
       this.style = {
         family: "table-cell",
+        hasTextChangesOnly: importTextChangesOnly(attributes),
         ...importTableVisualProperties(attributes),
         padding: length(XMLToken.FO_PADDING, "table cell padding"),
         border: attributes.get(XMLToken.FO_BORDER) ?? undefined,

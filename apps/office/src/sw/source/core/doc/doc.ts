@@ -71,6 +71,8 @@ import {
   InsertSwTableColumns,
   InsertSwTableRows,
   MergeTable,
+  SplitTable,
+  type SwSplitTableArgs,
   HasSwTableAnyProtection,
   UnProtectSwTableCells,
 } from "../docnode/ndtbl";
@@ -110,9 +112,7 @@ import { createStyleManager } from "./swstylemanager";
 import type { IStyleAccess } from "../../../inc/istyleaccess";
 import { SwTextFormatColl, type WriterParagraphStyle } from "./fmtcol";
 import { RES_PARATR_LIST_BEGIN, RES_PARATR_LIST_END } from "../../../inc/hintids";
-
 import { SwNumRule, SwNumRuleType } from "./number";
-
 import { SwModule } from "../../uibase/app/swmodule";
 import {
   ChgNumRuleFormats,
@@ -576,6 +576,13 @@ export class SwDoc {
   public GetDocumentContentOperationsManager(): DocumentContentOperationsManager {
     return this.contentOperationsManager;
   }
+  /** Converts one attached field to its expansion through document content operations. @param hint - Original text field. @param captureCursor - Active cursor snapshot. @returns Whether converted. */
+  public ConvertFieldToText(
+    hint: Parameters<DocumentContentOperationsManager["ConvertFieldToText"]>[0],
+    captureCursor: Parameters<DocumentContentOperationsManager["ConvertFieldToText"]>[1],
+  ): boolean {
+    return this.contentOperationsManager.ConvertFieldToText(hint, captureCursor);
+  }
   /** Returns the document-owned bookmark and soft-break position manager. @returns Mark access. */
   public GetIDocumentMarkAccess(): DocumentMarkAccess {
     return this.markAccess;
@@ -592,6 +599,10 @@ export class SwDoc {
   public getIDocumentListItems(): DocumentListItemsManager {
     return this.listItemsManager;
   }
+  /** Borrows the native number recognition and alignment preferences for this document mode. @returns Writer table input settings. */
+  public GetTableConfig() {
+    return SwModule.get().GetTableConfig(this.GetDocumentSettingManager().get("HTML_MODE"));
+  }
   /** Returns settings ownership. @returns Settings manager. */
   public GetDocumentSettingManager(): DocumentSettingManager {
     return this.settingManager;
@@ -600,9 +611,13 @@ export class SwDoc {
   public GetDocumentStateManager(): DocumentStateManager {
     return this.stateManager;
   }
-  /** Applies the native cell merge to the actual selection. @param range - Original PaM. @returns Native merge result. */
-  public MergeTable(range: SwPaM): TableMergeErr {
-    return MergeTable(this, range);
+  /** Applies the native cell merge to the actual selection. @param range - Original PaM. @param before - Optional editing-shell cursor. @returns Native merge result. */
+  public MergeTable(range: SwPaM, before?: SwUndoCursorState): TableMergeErr {
+    return MergeTable(this, range, before);
+  }
+  /** Splits selected cells through native document history. @param args - Original split selection, axis, count and optional layout. @returns Whether admitted. */
+  public SplitTable(...args: SwSplitTableArgs): boolean {
+    return SplitTable(this, ...args);
   }
   /** Routes a model mutation to the state manager without making SwDoc a broadcaster. @param hint - Model delta. @returns Nothing. */
   public NotifyModelChange(hint: SwAtomicModelHint): void {
@@ -899,12 +914,10 @@ export class SwDoc {
     this.toxTypes.push(added);
     return added;
   }
-
   /** Inserts a native contents index with its ODF descriptor. @param before - Native paragraph boundary. @param descriptor - Original index values. @returns Connected section. */
   public InsertTableOf(before: SwNode, descriptor: SwTOXBase): SwSectionNode {
     return InsertTableOf(this, before, descriptor);
   }
-
   /** Allocates the original first available section name. @param requested - Requested document name. @returns Unique section identity. */
   public GetUniqueSectionName(requested?: string): string {
     const names = new Set<string>();

@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/undo/unredln-overlap.ts",
+    "upstreamPath": "sw/source/core/undo/undobj.cxx",
+    "localSymbols": [
+      "SwUndoReviewOverlaps"
+    ],
+    "upstreamSymbols": [
+      "SwUndo::FillSaveData",
+      "SwUndo::SetSaveData"
+    ],
+    "preservedResponsibilities": [
+      "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation."
+    ],
+    "omittedResponsibilities": [
+      "Structural nontext spans and stored deletion sections, moved changes and recording protection remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-overlap.ts",
+          "marker": "SwUndoReviewOverlaps"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/undo/undobj.cxx",
+          "marker": "SwUndo::FillSaveData"
+        },
+        {
+          "path": "sw/source/core/undo/undobj.cxx",
+          "marker": "SwUndo::SetSaveData"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unredln-overlap.ts",
+      "rationale": "Separates native document-wide review and overlap history from the neighboring Writer redline, shell and save-data operations in a TypeScript module to preserve the authored source file size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

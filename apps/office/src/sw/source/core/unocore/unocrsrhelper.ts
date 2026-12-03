@@ -38,7 +38,10 @@ import { Color, ColorTransparency } from "../../../../tools/inc/color";
 import type { PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 import * as H from "../../../inc/hintids";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
-import { WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL } from "../../../inc/poolfmt";
+import {
+  getWriterMaterializedParagraphStyleDefinition,
+  getWriterStyleIdFromOdfName,
+} from "../../../inc/poolfmt";
 import { MID_PAGEDESC_PAGEDESCNAME } from "../../../inc/unomid";
 import { SwFormatPageDesc } from "../attr/fmtpdsc";
 import { SwPaM } from "../crsr/pam";
@@ -361,9 +364,8 @@ export function SetPropertyValue(
   }
   if (name === "ParaStyleName") {
     const n = stringValue(value),
-      definition = WRITER_AVAILABLE_PARAGRAPH_STYLE_POOL.find(
-        /** Processes one ordered native value at this boundary. @param s - Original s input. @returns The represented native operation result. */
-        (s) => s.name === n || s.id === n,
+      definition = getWriterMaterializedParagraphStyleDefinition(
+        getWriterStyleIdFromOdfName(n) ?? n,
       ),
       style =
         doc.FindTextFormatCollByName(n) ??

@@ -17,6 +17,16 @@ class XMLStringBufferImportContext extends SvXMLImportContext {
     super();
   }
 
+  /** Shares the buffer with nested markup, as in the native text context. @returns Child using the same character buffer. */
+  override createFastChildContext(): SvXMLImportContext {
+    return new XMLStringBufferImportContext(this.append);
+  }
+
+  /** Terminates original comment paragraphs, including the final paragraph. @param element - Completed element. @returns Nothing. */
+  override endFastElement(element: XMLToken): void {
+    if (element === XMLToken.TEXT_P || element === XMLToken.LOEXT_P) this.append("\n");
+  }
+
   /** Appends XML character data. @param data - Characters. @returns Nothing. */
   override characters(data: string): void {
     this.append(data);
@@ -61,7 +71,7 @@ export class XMLChangeInfoContext extends SvXMLImportContext {
       case XMLToken.TEXT_P:
       case XMLToken.LOEXT_P:
         return new XMLStringBufferImportContext(
-          /** Appends original comment text without a manufactured paragraph separator. @param data - Characters. @returns Nothing. */ (
+          /** Appends original comment text and native paragraph breaks. @param data - Characters. @returns Nothing. */ (
             data,
           ) => {
             this.comment += data;

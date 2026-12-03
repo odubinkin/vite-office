@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/ui/table/convert.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/ui/table/convert.cxx",
+    "localSymbols": [
+      "GetConvertTableSeparatorState",
+      "GetConvertTableValues"
+    ],
+    "upstreamSymbols": [
+      "SwConvertTableDlg::GetValues",
+      "SwConvertTableDlg::SwConvertTableDlg"
+    ],
+    "preservedResponsibilities": [
+      "Preserves application-wide separator memory and converts the original controls to native character and insertion options.",
+      "Uses the same native conversion dialog in both directions. Reverse conversion hides the insertion options and equal-width control, normalizes Tabs to a literal tab, and dispatches only the delimiter (WRITER-847)."
+    ],
+    "omittedResponsibilities": [
+      "The full native table-autoformat catalog, tracked-change acceptance during text-to-table conversion and exact non-horizontal or unavailable device layout remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/table/convert.ts",
+          "marker": "GetConvertTableSeparatorState"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-text-to-table.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-table-to-text.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/ui/table/convert.cxx",
+          "marker": "SwConvertTableDlg::GetValues"
+        },
+        {
+          "path": "sw/source/ui/table/convert.cxx",
+          "marker": "SwConvertTableDlg::SwConvertTableDlg"
+        }
+      ]
+    }
+  }
+}

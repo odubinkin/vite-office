@@ -252,6 +252,10 @@
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "Writer keeps the pinned page-bound frame in place after body relayout"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
@@ -452,7 +456,7 @@
       "SwRootFrame",
       "SwRootFrameSnapshot",
       "DestroyImpl",
-      "linkTextFrameFollows",
+      "IsVirtPageNum",
       "BindRootFormat",
       "SetCursorTextFrames",
       "IsCursorTextGeometryCurrent",
@@ -493,7 +497,8 @@
       "Checkpoint YQHS8E corrects the existing first-line print-bounds diagnostic projection to native SwRect::Right inclusive arithmetic: nonzero width returns Left+Width-1, zero width returns Left. Real paragraph items and tdf114287 ODT import/export/browser-codec round trips cover represented coordinates; scalar inverted-width tests do not claim ordinary UI layout reachability. This is bounded diagnostic projection evidence, not a complete native SwRect or text-frame formatter implementation. Existing semantic states, defaults, classifications and browser IO deviations are unchanged.",
       "Includes paragraph restart state in the layout input comparison.",
       "Places physical row intervals of split floating tables with the original fly and table owners, applies the master vertical offset only once, repeats headlines and resolves model row cursors on continuation pages.",
-      "Keeps enough actual follow pages for explicitly page-bound text flies."
+      "Keeps enough actual follow pages for explicitly page-bound text flies.",
+      "Resolves represented redline sections when the original Show Tracked Changes visibility is requested."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/layout/newfrm.cxx",

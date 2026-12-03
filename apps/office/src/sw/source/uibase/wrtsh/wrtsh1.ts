@@ -393,8 +393,13 @@ export class SwWrtShell extends SwFEShell {
   public SetCursor(position: SwPosition): boolean {
     return this.SetPaM(position);
   }
-  /** Assigns canonical Writer positions to the persistent PaM. @param point - Moving endpoint. @param mark - Optional fixed endpoint. @param inFrontOfLabel - Validated native label affinity. @returns Whether the cursor changed. */
-  public SetPaM(point: SwPosition, mark?: SwPosition, inFrontOfLabel = false): boolean {
+  /** Assigns canonical Writer positions to the persistent PaM. @param point - Moving endpoint. @param mark - Optional fixed endpoint. @param inFrontOfLabel - Validated native label affinity. @param repeated - Whether the point is in a physical follow headline. @returns Whether the cursor changed. */
+  public SetPaM(
+    point: SwPosition,
+    mark?: SwPosition,
+    inFrontOfLabel = false,
+    repeated = false,
+  ): boolean {
     return this.RunNotificationTransaction(
       /** Publishes native label invalidation and final cursor state together like SwCallLink. @returns Whether cursor changed. */ () => {
         const pointNode = point.GetNode() as WriterParagraph;
@@ -413,7 +418,8 @@ export class SwWrtShell extends SwFEShell {
           currentPoint.GetContentIndex() === point.GetContentIndex() &&
           currentMark?.GetNode() === markNode &&
           currentMark?.GetContentIndex() === mark?.GetContentIndex() &&
-          this.IsInFrontOfLabel() === inFrontOfLabel
+          this.IsInFrontOfLabel() === inFrontOfLabel &&
+          this.IsInRepeatedHeadline() === repeated
         )
           return false;
         this.pendingCharacterItems = pointNode.GetCharacterItemsAt(point.GetContentIndex());
@@ -422,6 +428,7 @@ export class SwWrtShell extends SwFEShell {
         this.ClearFlySelection();
         this.ClearTableCursor();
         this.cursor.Assign(point, mark);
+        this.SetInRepeatedHeadline(repeated);
         if (inFrontOfLabel || this.IsInFrontOfLabel())
           this.cursor.SetInFrontOfLabel_(!inFrontOfLabel);
         this.SetInFrontOfLabel(inFrontOfLabel);
@@ -430,12 +437,13 @@ export class SwWrtShell extends SwFEShell {
       },
     );
   }
-  /** Applies interactive table-mode admission separately from low-level PaM assignment, as native UpdateCursor does. @param point - Moving hit. @param mark - Fixed hit. @param inRepeatedHeadline - Actual follow headline occurrence. @param inFrontOfLabel - Validated native label affinity. @returns Whether cursor changed. */
+  /** Applies interactive table-mode admission separately from low-level PaM assignment, as native UpdateCursor does. @param point - Moving hit. @param mark - Fixed hit. @param inRepeatedHeadline - Actual follow headline occurrence. @param inFrontOfLabel - Validated native label affinity. @param pointInRepeatedHeadline - Physical occurrence of the moving endpoint. @returns Whether cursor changed. */
   public UpdateCursor(
     point: SwPosition,
     mark?: SwPosition,
     inRepeatedHeadline = false,
     inFrontOfLabel = false,
+    pointInRepeatedHeadline = inRepeatedHeadline,
   ): boolean {
     const doc = this.GetDoc();
     if (point.GetNode().GetDoc() !== doc || (mark !== undefined && mark.GetNode().GetDoc() !== doc))
@@ -452,7 +460,7 @@ export class SwWrtShell extends SwFEShell {
       return RejectRepeatedHeadlineSelection(this, point, mark);
     return this.RunNotificationTransaction(
       /** Publishes only the final native cursor ownership. @returns Whether changed. */ () => {
-        const changed = this.SetPaM(point, mark, inFrontOfLabel);
+        const changed = this.SetPaM(point, mark, inFrontOfLabel, pointInRepeatedHeadline);
         if (!tableSelection || this.HasBoxSelection()) return changed;
         this.tableCursor = new SwTableCursor(point, mark);
         this.cursor.DeleteMark();
@@ -598,20 +606,17 @@ export class SwWrtShell extends SwFEShell {
       ? DeleteSelectedFly(this)
       : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "delete");
   }
-
   /** Begins browser extended text input while retaining the exact Writer selection it may replace. @returns Nothing. */
   public StartComposition(): void {
     if (this.composition !== undefined || this.HasReadonlyTableSelection()) return;
     this.docShell.GetUndoManager().BreakUndoGrouping();
     this.composition = { cursor: this.CaptureCursorState(), text: "" };
   }
-
   /** Updates temporary extended text without mutating the canonical Writer document. @param text - Latest complete browser composition string. @returns Nothing. */
   public UpdateComposition(text: string): void {
     if (this.composition === undefined) this.StartComposition();
     (this.composition as WriterCompositionState).text = text;
   }
-
   /** Commits one extended-text-input unit through the same selection-replacing shell insertion used upstream. @returns Whether document content changed. */
   public EndComposition(): boolean {
     const composition = this.composition;
@@ -627,47 +632,38 @@ export class SwWrtShell extends SwFEShell {
     if (!changed) this.NotifySelection();
     return changed;
   }
-
   /** Deletes the canonical visible selection, including ranges spanning text nodes. @returns Whether content changed. */
   public DeleteSelection(): boolean {
     return this.getShellCursor().HasMark() && this.DelRight();
   }
-
   /** Replaces one same-paragraph range with a native Writer text fragment. @param range - Target range. @param replacement - Inserted native fragment. @returns Whether document content changed. */
   public ReplaceRange(range: WriterTextRange, replacement: SwTextFragment): boolean {
     return ReplaceRange(this, range, replacement);
   }
-
   /** Pastes one safe transfer document at the persistent SwPaM as a single Writer undo transaction. @param paste - Parsed clipboard paragraphs and list metadata. @returns Whether document content or paragraph formatting changed. */
   public Paste(paste: WriterPasteDocument): boolean {
     return pasteWriterTransfer(paste, this);
   }
-
   /** Splits one paragraph at a canonical Writer position. @param position - Source node and content offset. @returns New trailing paragraph. */
   public SplitParagraph(position: SwPosition): WriterParagraph {
     return SplitParagraph(this, position);
   }
-
   /** Joins a non-first paragraph into its preceding node. @param paragraph - Paragraph whose preceding break is removed. @returns Whether a merge occurred. */
   public MergeParagraphWithPrevious(paragraph: WriterParagraph): boolean {
     return MergeParagraphWithPrevious(this, paragraph);
   }
-
   /** Joins the following paragraph into the selected node. @param paragraph - Paragraph whose following break is removed. @returns Whether a merge occurred. */
   public MergeParagraphWithNext(paragraph: WriterParagraph): boolean {
     return MergeParagraphWithNext(this, paragraph);
   }
-
   /** Toggles direct character formatting over a range or pending caret state. @param format - Writer character format. @param range - Optional same-paragraph selection. @returns Whether document content changed. */
   public ToggleCharacterFormat(format: WriterCharacterFormat, range?: WriterTextRange): boolean {
     return this.textShell.ToggleCharacterFormat(format, range);
   }
-
   /** Reads one uniform selected or caret hyperlink for dialog editing. @returns Hyperlink metadata or undefined. */
   public GetHyperlinkAtCursor(): WriterHyperlink | undefined {
     return this.textShell.GetHyperlinkAtCursor();
   }
-
   /** Applies or removes a hyperlink using the persistent Writer selection. @param hyperlink - Replacement metadata or undefined. @param text - Text inserted for a collapsed caret. @param range - Optional DOM-resolved range. @returns Whether the document changed. */
   public SetHyperlink(
     hyperlink: WriterHyperlink | undefined,
@@ -676,7 +672,6 @@ export class SwWrtShell extends SwFEShell {
   ): boolean {
     return this.textShell.SetHyperlink(hyperlink, text, range);
   }
-
   /** Applies a font family. @param fontFamily - Selected family. @returns Whether document content changed. */
   public SetFontFamily(fontFamily: string | SvxFontItem): boolean {
     return this.textShell.SetFontFamily(fontFamily);
@@ -924,13 +919,13 @@ export class SwWrtShell extends SwFEShell {
   private NavigateHistory(navigate: () => boolean): boolean {
     return this.RunNotificationTransaction(
       /** Adds cursor invalidation to the parent transaction. @returns Whether navigation occurred. */ () => {
+        this.ClearTableBoxContent();
         const changed = navigate();
         if (changed) this.NotifySelection();
         return changed;
       },
     );
   }
-
   /** Captures point, mark direction, active paragraph, and pending attributes for one action boundary. @returns Complete cursor state. */
   public CaptureCursorState(): SwUndoCursorState {
     const point = this.getShellCursor().GetPoint();
@@ -986,13 +981,13 @@ export class SwWrtShell extends SwFEShell {
       point.Dispose();
     }
   }
-
   /** Publishes shell-local selection state invalidation. @returns Nothing. */
   private NotifySelection(): void {
     this.tableCursor?.NewTableSelection();
+    if (!this.IsInRepeatedHeadline()) this.SetInRepeatedHeadline(false);
+    this.CheckTableBoxContent();
     this.CallSwClientNotify({ kind: "cursor-selection-changed" });
   }
 }
-
 /** Exposes the current shell history type for command-state tests without duplicating ownership. */
 export type SwWrtShellHistory = UndoManager;

@@ -191,6 +191,11 @@ export class SwChapterField implements SwField<SwChapterField> {
     };
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return "Heading";
+  }
+
   /** Expands the original five display modes. @returns Current presentation. */
   public Expand(): string {
     const { number, title, prefix, suffix, followedBy } = this.state;

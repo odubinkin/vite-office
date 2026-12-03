@@ -25,9 +25,10 @@
         "sw/source/core/crsr/findattr.cxx#SwCursor::FindAttrs",
         "sw/source/core/crsr/findattr.cxx#SwFindParaAttr::DoFind",
         "sw/source/core/crsr/findattr.cxx#FindAttrsImpl",
-        "sw/source/core/crsr/findattr.cxx#CmpAttr"
+        "sw/source/core/crsr/findattr.cxx#CmpAttr",
+        "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx"
       ],
-      "justification": "Searches native hint boundaries and effective pooled formatting with optional text matching inside each span. Formatted replacement uses the document operations and grouped undo. Matches paragraph OtherSet before character ranges, preserves directional paragraph-only endpoints, and applies prepared replacement item sets through the document content operation owner. Formatted bulk regex replacement resolves captures with a forward search of the matched range, preserves the literal template when capture resolution fails, and uses the native regex replacement flag.",
+      "justification": "Searches native hint boundaries and effective pooled formatting with optional text matching inside each span. Formatted replacement uses the document operations and grouped undo. Matches paragraph OtherSet before character ranges, preserves directional paragraph-only endpoints, and applies prepared replacement item sets through the document content operation owner. Formatted bulk regex replacement resolves captures with a forward search of the matched range, preserves the literal template when capture resolution fails, and uses the native regex replacement flag. The active layout supplies the merged paragraph properties node and constrains character matches to individually bounded visible extents. Combined text search and replacement share the native hidden-layout search, capture and replacement owners.",
       "knownViolations": [],
       "localSymbols": [
         "FindAttrs",

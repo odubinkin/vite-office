@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/text/redlnitr.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "page-layout",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/text/redlnitr.ts#CheckParaRedlineMerge",
+        "apps/office/src/sw/source/core/crsr/findtxt.test.ts#searches merged layout text",
+        "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#CheckParaRedlineMerge",
+        "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx"
+      ],
+      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search, regex replacement captures and adjacent text frames in the body, table cells and other connected stories. Structural frames and change-recording replacements remain separate work. Skips complete deleted table sections between merged text owners.",
+      "knownViolations": [],
+      "localSymbols": ["CheckParaRedlineMerge", "MergedPara"],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/text/redlnitr.cxx",
+      "upstreamSymbols": ["CheckParaRedlineMerge"]
+    }
+  }
+}

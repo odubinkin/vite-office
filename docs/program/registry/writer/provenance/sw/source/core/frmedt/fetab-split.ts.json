@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/frmedt/fetab-split.ts",
+    "upstreamPath": "sw/source/core/frmedt/fetab.cxx",
+    "localSymbols": [
+      "SplitTab",
+      "GetSplitCellGeometry"
+    ],
+    "upstreamSymbols": [
+      "SwFEShell::SplitTab",
+      "SwFEShell::IsTableVertical"
+    ],
+    "preservedResponsibilities": [
+      "Applies selection-specific MINLAY admission, reads represented physical row heights and calls the native document split."
+    ],
+    "omittedResponsibilities": [
+      "Legacy table models, native formula-reference rewriting and chart/autoformat/field-dirty hooks remain unrepresented. Physical layout is limited to the browser’s represented table frames."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab-split.ts",
+          "marker": "SplitTab"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/frmedt/fetab.cxx",
+          "marker": "SwFEShell::SplitTab"
+        },
+        {
+          "path": "sw/source/core/frmedt/fetab.cxx",
+          "marker": "SwFEShell::IsTableVertical"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/frmedt/fetab-split.ts",
+      "rationale": "The split operation and its physical layout queries form a separate TypeScript module to keep fetab.ts within the authored source size limit.",
+      "stackNecessity": "responsibility-split"
+    }
+  }
+}

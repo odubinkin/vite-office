@@ -1,5 +1,5 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -10,6 +10,18 @@ import type {
   WriterDialogSnapshot,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
+import { WriterFieldsDialog } from "./WriterFieldsDialog";
+import { MeasureWriterTextTableTabs } from "../editor/writer-convert-table-geometry";
+import type { SwView } from "../../source/uibase/uiview/view";
+import { WriterConvertTextTableDialog } from "./WriterConvertTextTableDialog";
+import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
+import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
+import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
+import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
+import { WriterManageChangesDialog } from "./WriterManageChangesDialog";
+import { WriterWordCountDialog } from "./WriterWordCount";
+import { WriterGotoPageDialog } from "./WriterGotoPageDialog";
+import { WriterRedlineCommentDialog } from "./WriterRedlineCommentDialog";
 import { WriterHyperlinkDialog } from "./WriterHyperlinkDialog";
 import { WriterBookmarkDialog } from "./WriterBookmarkDialog";
 import { WriterInsertBreakDialog } from "./WriterInsertBreakDialog";
@@ -32,6 +44,8 @@ export function WriterDialogPresenter({
   bookmarkNames,
   onBookmarkOperation,
   focusDocument,
+  view,
+  editingHostRef,
 }: Readonly<{
   controller: WriterDialogController;
   request: WriterDialogSnapshot;
@@ -39,8 +53,14 @@ export function WriterDialogPresenter({
   bookmarkNames: readonly string[];
   onBookmarkOperation: (result: WriterBookmarkDialogResult) => void;
   focusDocument: () => void;
+  view: SwView;
+  editingHostRef: RefObject<HTMLElement | null>;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
+  const wordCount = view.GetWordCount(),
+    fieldDialog = view.GetFieldDialog(),
+    redlineChild = view.GetRedlineAcceptChild();
+  const redlineComment = request?.request.kind === "redline-comment" ? request.request : undefined;
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
   const namedPageRequest =
     request?.request.kind === "page-style" ? request.request.organizer : undefined;
@@ -52,6 +72,136 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {redlineChild.IsOpen() && (
+        <WriterManageChangesDialog
+          owner={redlineChild}
+          onClose={
+            /** Closes Manage Changes and restores document focus. @returns Nothing. */ () => {
+              redlineChild.Toggle();
+              focusDocument();
+            }
+          }
+          onEditComment={
+            /** Opens the original context-menu comment request. @param row - Selected change. @returns Whether the comment was accepted. */ (
+              row,
+            ) => redlineChild.EditComment(row, controller)
+          }
+        />
+      )}
+      {fieldDialog?.IsOpen() && (
+        <WriterFieldsDialog
+          owner={fieldDialog}
+          onClose={
+            /** Closes the Fields child and restores document focus. @returns Nothing. */ () => {
+              fieldDialog.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "edit-field" && fieldDialog && (
+        <WriterEditFieldDialog
+          key={request.id}
+          owner={fieldDialog}
+          input={request.request.input}
+          onSubmit={
+            /** Completes the current field page request. @param value - Edit submission. @returns Nothing. */ (
+              value,
+            ) => {
+              controller.Complete(request.id, value);
+              if (value.action === "accept") focusDocument();
+            }
+          }
+          onClose={
+            /** Cancels the field editor and restores document focus. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "insert-row-column" && (
+        <WriterInsertRowColumnDialog
+          key={request.id}
+          column={request.request.column}
+          onClose={
+            /** Completes insertion and returns focus to the Writer document. @param result - Dialog output. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {(request?.request.kind === "split-cells" ||
+        request?.request.kind === "split-cells-error") && (
+        <WriterSplitCellsDialog
+          key={request.id}
+          {...(request.request.kind === "split-cells" ? { input: request.request.input } : {})}
+          onClose={
+            /** Resolves the split request and restores the document's focus. @param result - Accepted split values. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {(request?.request.kind === "convert-text-to-table" ||
+        request?.request.kind === "convert-table-to-text") && (
+        <WriterConvertTextTableDialog
+          key={request.id}
+          toTable={request.request.kind === "convert-text-to-table"}
+          onClose={
+            /** Completes native conversion input and returns to the document. @param result - Accepted input. @returns Nothing. */ (
+              result,
+            ) => {
+              if (result === undefined) controller.Cancel(request.id);
+              else {
+                const columnPositions =
+                  result.delimiter === "\v"
+                    ? MeasureWriterTextTableTabs(editingHostRef.current, view.GetWrtShell())
+                    : undefined;
+                controller.Complete(
+                  request.id,
+                  columnPositions ? { ...result, columnPositions } : result,
+                );
+              }
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "table-number-format" && (
+        <WriterFormatNumberDialog
+          key={request.id}
+          input={request.request.input}
+          onClose={
+            /** Returns the table's changed number-format key and restores document focus. @param format - Accepted format key. @returns Nothing. */ (
+              format,
+            ) => {
+              if (format === undefined) controller.Cancel(request.id);
+              else controller.Complete(request.id, { format });
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {wordCount?.IsOpen() && (
+        <WriterWordCountDialog
+          values={wordCount.GetValues()}
+          onClose={
+            /** Closes only the Word Count child and restores editor focus. @returns Nothing. */ () => {
+              wordCount.Toggle();
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "new-style" ? null : (
         <NewStyleDialog
           getText={
@@ -87,6 +237,47 @@ export function WriterDialogPresenter({
         />
       )}
 
+      {request?.request.kind === "go-to-page" && (
+        <WriterGotoPageDialog
+          key={request.id}
+          current={request.request.current}
+          count={request.request.count}
+          onSubmit={
+            /** Completes the physical page request with its native value. @param page - Page number. @returns Nothing. */ (
+              page,
+            ) => {
+              controller.Complete(request.id, { page });
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Cancels the physical page dialog. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request && redlineComment && (
+        <WriterRedlineCommentDialog
+          key={request.id}
+          initial={redlineComment.initial}
+          travel={redlineComment.travel}
+          onCancel={
+            /** Cancels the current note and returns document focus. @returns Nothing. */ () => {
+              controller.Cancel(request.id);
+              if (!redlineComment.initial.hideAuthor) focusDocument();
+            }
+          }
+          onSubmit={
+            /** Accepts the current note and returns document focus. @param text - Native dialog text. @returns Nothing. */
+            (text) => {
+              controller.Complete(request.id, { text });
+              if (!redlineComment.initial.hideAuthor) focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "hyperlink" ? null : (
         <WriterHyperlinkDialog
           key={request.id}
@@ -217,13 +408,15 @@ export function WriterDialogPresenter({
           }
         />
       )}
-      {request?.request.kind !== "delete-comments" ? null : (
-        <WriterDeleteCommentsQuery
+      {(request?.request.kind === "delete-comments" || request?.request.kind === "field-names") && (
+        <WriterConfirmationQuery
           key={request.id}
-          author={request.request.author}
+          request={request.request}
           onAnswer={
-            /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */
-            (confirmed, dontShowAgain) => {
+            /** Returns both the native query response and checkbox state. @param confirmed - Whether Yes was chosen. @param dontShowAgain - Common preference override. @returns Nothing. */ (
+              confirmed,
+              dontShowAgain,
+            ) => {
               controller.Complete(request.id, { confirmed, dontShowAgain });
               focusDocument();
             }
@@ -345,12 +538,15 @@ export function WriterDialogPresenter({
   );
 }
 
-/** Presents the pinned CUI query structure for Writer comment deletion. @param props - Author filter and answer receiver. @returns Modal question. */
-function WriterDeleteCommentsQuery({
-  author,
+/** Presents the pinned CUI confirmation dialog for Writer commands. @param props - Requested query and answer receiver. @returns Modal question. */
+function WriterConfirmationQuery({
+  request,
   onAnswer,
 }: Readonly<{
-  author: string | undefined;
+  request: Extract<
+    NonNullable<WriterDialogSnapshot>["request"],
+    { kind: "delete-comments" | "field-names" }
+  >;
   onAnswer: (confirmed: boolean, dontShowAgain: boolean) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
@@ -359,9 +555,19 @@ function WriterDeleteCommentsQuery({
   const dialog = useRef<HTMLDialogElement>(null);
   const no = useRef<HTMLButtonElement>(null);
   const dontShow = useRef<HTMLInputElement>(null);
-  const title = localization.GetText("writer.comments.confirmDeleteTitle", "Confirm delete");
-  const description =
-    author === undefined
+  const isFieldNames = request.kind === "field-names";
+  const title = isFieldNames
+    ? localization.GetText("writer.fields.queryTitle", "You activated Field Names")
+    : localization.GetText("writer.comments.confirmDeleteTitle", "Confirm delete");
+  const description = isFieldNames
+    ? localization.GetText(
+        "writer.fields.queryText",
+        "This will show the names of fields not as they appear in the final document but with their internal identifiers.",
+      )
+    : undefined;
+  const question = isFieldNames
+    ? localization.GetText("writer.fields.queryQuestion", "Do you want to activate Field Names?")
+    : request.author === undefined
       ? localization.GetText(
           "writer.comments.confirmDeleteAll",
           "Are you sure you want to delete all comments?",
@@ -373,7 +579,8 @@ function WriterDeleteCommentsQuery({
           )
           .replace(
             "%AUTHOR",
-            /** Substitutes the author name literally. @returns Annotation author. */ () => author,
+            /** Substitutes the author name literally. @returns Annotation author. */ () =>
+              request.author ?? "",
           );
   useLayoutEffect(
     /** Opens the platform modal and places focus on No. @returns Nothing. */ () => {
@@ -414,9 +621,10 @@ function WriterDeleteCommentsQuery({
           <h2 id={titleId} className="font-semibold">
             {title}
           </h2>
-          <p id={descriptionId} className="mt-2 text-sm">
-            {description}
-          </p>
+          <div id={descriptionId} className="mt-2 space-y-2 text-sm">
+            {description && <p>{description}</p>}
+            <p>{question}</p>
+          </div>
           <label className="mt-4 flex items-center gap-2 text-sm">
             <input type="checkbox" ref={dontShow} />
             {localization.GetText("cui.query-dialog.dont-show-again", "Do not show again")}
@@ -427,14 +635,14 @@ function WriterDeleteCommentsQuery({
         <button
           type="button"
           ref={no}
-          onClick={/** Declines deletion. @returns Nothing. */ () => answer(false)}
+          onClick={/** Declines the query. @returns Nothing. */ () => answer(false)}
         >
           {localization.GetText("cui.query-dialog.no", "No")}
         </button>
         <button
           type="button"
-          className="writer-dialog-danger"
-          onClick={/** Accepts deletion. @returns Nothing. */ () => answer(true)}
+          className={isFieldNames ? "writer-dialog-primary" : "writer-dialog-danger"}
+          onClick={/** Accepts the query. @returns Nothing. */ () => answer(true)}
         >
           {localization.GetText("cui.query-dialog.yes", "Yes")}
         </button>

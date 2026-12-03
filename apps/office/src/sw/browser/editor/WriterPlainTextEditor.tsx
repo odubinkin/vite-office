@@ -1,10 +1,18 @@
 /** @fileoverview Projects Writer paragraphs through one browser implementation of SwEditWin. */
-
 import { findWriterFlyAnchorPosition, findWriterFlyFrameAnchor } from "./writer-fly-anchor";
 import { writerPageBorderStyle } from "./frame-decoration";
 import { writerPageBackgroundStyle } from "./page-background";
-import { WriterBaselineGrid, WriterPageTextGrid } from "./WriterTextGrid";
-import { Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { WriterBaselineGrid, WriterPageTextGrid, WriterPrintPageStyles } from "./WriterTextGrid";
+import {
+  Fragment,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { WriterRulerLaneContext } from "../presentation/writer-ruler-lane-context";
@@ -22,20 +30,21 @@ import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
 import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
+import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { WriterCursorSelection } from "./writer-selection-types";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
-import {
-  type SwPageDescriptorLayout,
-  type SwPageFrame,
-  type SwTableFrame,
+import type {
+  SwPageDescriptorLayout,
+  SwPageFrame,
+  SwTableFrame,
 } from "../../source/core/layout/newfrm";
 import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo";
 import {
   CollectFlyAtFlyFrames,
-  CollectGraphicFlyFrames,
+  CollectGraphicLayoutFlyFrames,
   CollectPageTextFlyFrames,
   CollectSplitFlyTables,
-  CollectTextFlyFrames,
+  CollectTextLayoutFlyFrames,
   IsTextFlyAnchorFrame,
 } from "../../source/core/layout/flycnt";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
@@ -72,7 +81,13 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const rulerLane = useContext(WriterRulerLaneContext);
   const localRootElement = useRef<HTMLElement | null>(null);
   const rootElement = props.editingHostRef ?? localRootElement;
-  const shell = props.editWindow.GetView().GetWrtShell();
+  const shell = props.editWindow.GetView().GetWrtShell(),
+    formula = props.editWindow.GetView().GetInputWindow();
+  const formulaPreview = useSyncExternalStore(
+    formula.Subscribe,
+    formula.GetSnapshot,
+    formula.GetSnapshot,
+  );
   useLayoutEffect(
     /** Supplies original caret and painted object positions for native navigation. @returns Device cleanup. */
     () =>
@@ -214,10 +229,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   );
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
-  const anchored = CollectTextFlyFrames(document);
-  const pageAnchored = CollectPageTextFlyFrames(document);
-  const graphics = CollectGraphicFlyFrames(document);
-  const flyChildren = CollectFlyAtFlyFrames(document);
+  const anchored = CollectTextLayoutFlyFrames(document);
+  const pageAnchored = CollectPageTextFlyFrames(document, true);
+  const graphics = CollectGraphicLayoutFlyFrames(document);
+  const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(
@@ -234,31 +249,21 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     }),
   );
   const lineInfo = props.lineNumberInfo ?? new SwLineNumberInfo().QueryValue();
-  const layout = props.editWindow
-    .GetView()
-    .GetWrtShell()
-    .GetLayout()
-    .Format(
-      measurements,
-      props.pageDescriptors === undefined
-        ? props.pageDescriptor
-        : { descriptors: props.pageDescriptors, initialName: props.pageDescriptor.name },
-      props.paragraphSpacingSettings,
-      { ...lineInfo, paintLineNumbers: props.showLineNumbers ?? lineInfo.paintLineNumbers },
-      measurementRevision,
-      tableMeasurements,
-    );
-  const pages = layout.pages;
-  const placedFlies = new Set(
-    pages.flatMap(
-      /** Reads the prepared fly occurrences painted with their table fragments. @param page - Physical page. @returns Placed fly formats. */
-      (page) =>
-        page.tableFrames.map(
-          /** Keeps the original fly format identity. @param frame - Native table occurrence. @returns Its fly format, if anchored. */
-          (frame) => frame.fly,
-        ),
-    ),
+  const root = shell.GetLayout();
+  const layout = root.Format(
+    measurements,
+    props.pageDescriptors === undefined
+      ? props.pageDescriptor
+      : { descriptors: props.pageDescriptors, initialName: props.pageDescriptor.name },
+    props.paragraphSpacingSettings,
+    { ...lineInfo, paintLineNumbers: props.showLineNumbers ?? lineInfo.paintLineNumbers },
+    measurementRevision,
+    tableMeasurements,
   );
+  const pages = layout.pages;
+  const placedFlies = new Set<BoundTextFrame["format"]>();
+  for (const page of pages)
+    for (const frame of page.tableFrames) if (frame.fly) placedFlies.add(frame.fly);
   const pageStories = pages.map(
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
@@ -267,8 +272,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   );
   const search = props.editWindow.GetView().GetSearch();
   useLayoutEffect(
-    /** Publishes the currently represented page-story roots at the device boundary. @returns Cleanup. */ () =>
-      search.RegisterPageStories(
+    /** Publishes formatted values and represented page stories. @returns Cleanup. */ () => {
+      controller.RefreshFieldPortions(props.textNodes ?? props.paragraphs);
+      return search.RegisterPageStories(
         new Set(
           pageStories
             .flat()
@@ -278,7 +284,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               ) => story.start,
             ),
         ),
-      ),
+      );
+    },
   );
   const paragraphById = new Map(
     props.paragraphs.map(
@@ -476,14 +483,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           next.set(paragraph.id, measureWriterTextLines(paragraph, element));
       }
       const nextTableRows = new Map<string, readonly number[]>();
-      for (const [name, element] of tableMeasurementElements)
-        nextTableRows.set(
-          name,
-          [...element.rows].map(
-            /** Reads the actual browser row height. @param row - Device table row. @returns Native twip height. */
-            (row) => Math.round(row.getBoundingClientRect().height * 15),
-          ),
-        );
+      for (const [name, element] of tableMeasurementElements) {
+        const heights: number[] = [];
+        for (const row of element.rows)
+          heights[Number(row.dataset.writerTableRow)] = Math.round(
+            row.getBoundingClientRect().height * 15,
+          );
+        nextTableRows.set(name, heights);
+      }
       if (
         next.size !== measuredLines.size ||
         [...next].some(
@@ -524,6 +531,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       modelRevision,
       measurementRoot,
       measurementRevision,
+      formulaPreview?.box,
+      formulaPreview?.draft,
       props.pageDescriptor,
       props.pageDescriptors,
       props.paragraphs,
@@ -594,7 +603,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         : undefined,
     [controller, measuredLines, props.additionalSelections, props.paragraphs],
   );
-
   useEffect(
     /** Installs the edit-window native event boundary. @returns Listener cleanup. */
     function subscribeEditWindow(): () => void {
@@ -602,21 +610,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [controller, rootElement],
   );
-
   return (
-    <>
-      <style media="print">
-        {"[data-writer-fly-no-print] { display: none !important; }"}
-        {pages
-          .map(
-            /** map handles this value. @param page - Input 1. @param index - Input 2. @returns The result. */ (
-              page,
-              index,
-            ) =>
-              `@page writer-page-${index + 1} { size: ${page.descriptor.width / 20}pt ${page.descriptor.height / 20}pt; margin: 0; } [data-writer-page="${index + 1}"] { page: writer-page-${index + 1}; }`,
-          )
-          .join("\n")}
-      </style>
+    <WriterFormulaPreviewContext.Provider value={formulaPreview}>
+      <WriterPrintPageStyles pages={pages} />
       {props.verticalRuler && rulerLane.lane
         ? createPortal(
             <div
@@ -848,6 +844,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                   <WriterPageStories
                     document={document}
                     page={page}
+                    root={root}
                     stories={pageStories[pageIndex] ?? []}
                     retainParagraphElement={
                       /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (
@@ -861,6 +858,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     }
                     paragraphs={paragraphByNodeIndex}
                     graphics={graphics}
+                    anchored={anchored}
+                    renderTextFrame={
+                      /** Paints a visible read-only story fly. @param fly - Connected fly. @param node - Layout anchor. @param width - Story print width. @returns Text fly occurrence. */
+                      (fly, node, width) =>
+                        renderTextFly(page, fly, width, { node, readOnly: true })
+                    }
                   />
                   {pageAnchored.get(pageIndex + 1)?.map(
                     /** Paints the text frame on its actual physical page. @param frame - Page-bound frame. @returns Browser frame. */
@@ -950,7 +953,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           ),
         )}
       </article>
-    </>
+    </WriterFormulaPreviewContext.Provider>
   );
 }
 

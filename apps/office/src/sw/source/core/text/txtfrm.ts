@@ -1,5 +1,6 @@
-/** @fileoverview Writer text-frame fragments over one unchanged text node, after browser line layout. */
+/** @fileoverview Writer text-frame fragments over visible Writer paragraphs, after browser line layout. */
 
+import { GetRedlineMerge, GetRedlineMerges, type MergedPara } from "./redlnitr";
 import type { SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
 import { SwFormatLineNumber } from "../../../inc/fmtline";
@@ -8,6 +9,8 @@ import type { SwLineNumberInfoValue } from "../../../inc/lineinfo";
 import type { SwPageFrame } from "../layout/newfrm";
 import type { SwDoc } from "../doc/doc";
 import type { SwTextNode } from "../txtnode/ndtxt";
+import { SwHiddenParaField } from "../fields/docufld";
+import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
 import { SwContentFrame } from "../layout/ssfrm";
 import { SwFrameType, type SwFrame } from "../layout/wsfrm";
 import { SvxULSpaceItem } from "../../../../editeng/source/items/frmitems";
@@ -102,7 +105,9 @@ export interface SwTextFrameMeasurement {
 
 /** Core layout values of one canonical text node paired with device-shaped lines. */
 export interface SwTextFrameInput {
+  readonly merged?: MergedPara;
   readonly hidden?: boolean;
+  readonly sectionHidden?: boolean;
   readonly node: SwTextNode;
   readonly id: string;
   readonly lines: readonly SwTextLine[];
@@ -123,6 +128,23 @@ export interface SwTextFrameInput {
   readonly register?: SwRegisterMetrics & { readonly naturalHeight: number };
 }
 
+/** Resolves hidden-paragraph fields in the visible extents of the text frame. @param node - Text node for an unmerged frame. @param merged - Active redline merge, if any. @returns Whether fields hide the frame. */
+export function IsHiddenByParaField(node: SwTextNode, merged?: MergedPara): boolean {
+  if (!merged) return node.IsHiddenByParaField();
+  let hidden = false;
+  for (const { node: owner, start, end } of merged.extents) {
+    for (const hint of owner.GetpSwpHints()?.GetOrdinaryFields() ?? []) {
+      if (hint.GetStart() < start || hint.GetStart() >= end) continue;
+      const field = hint.GetAttr().GetField();
+      if (!(field instanceof SwHiddenParaField)) continue;
+      // A visible field takes precedence over a hiding field of the same type.
+      if (!field.IsHidden()) return false;
+      hidden = true;
+    }
+  }
+  return hidden;
+}
+
 /** Identifies the first body content kept visible when fields hide every body text frame. @param document - Native document. @returns First body text node, including table content, or absence. */
 export function FindHiddenBodyFallback(document: SwDoc): SwTextNode | undefined {
   const nodes = document.GetNodes();
@@ -131,8 +153,10 @@ export function FindHiddenBodyFallback(document: SwDoc): SwTextNode | undefined 
   let first: SwTextNode | undefined;
   for (let index = nodes.GetEndOfExtras().GetIndex() + 1; index < end; index++) {
     const text = entries[index]?.GetTextNode();
-    if (!text) continue;
-    if (!text.IsHiddenByParaField()) return undefined;
+    if (!text || text.IsInHiddenSection() || IsTableTextHiddenByRedlines(text)) continue;
+    const merged = GetRedlineMerge(text);
+    if (merged && merged.first !== text) continue;
+    if (!IsHiddenByParaField(text, merged)) return undefined;
     first ??= text;
   }
   return first;
@@ -150,37 +174,46 @@ export function createSwTextFrameInputs(
     throw new Error("Writer layout measurements must match the current text nodes.");
   const hideParagraphs = !settings?.showHiddenPara && !settings?.fieldName;
   const fallback = hideParagraphs ? FindHiddenBodyFallback(document) : undefined;
+  const merges = GetRedlineMerges(document, nodes);
   return nodes.map(
     /** Pairs one node's pooled values with its device lines. @param node - Canonical node. @param index - Document order. @returns Core frame input. */ (
       node,
       index,
     ) => {
       const measurement = measurements[index] as SwTextFrameMeasurement;
-      const spacing = node.GetAttr(RES_UL_SPACE) as SvxULSpaceItem;
-      const paragraphBreak = (node.GetAttr(RES_BREAK) as SfxInt16Item).GetValue();
-      const pageDesc = node.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
+      const merged = merges.get(node);
+      const properties = merged?.paragraphProperties ?? node;
+      const sectionHidden = node.IsInHiddenSection();
+      const spacing = properties.GetAttr(RES_UL_SPACE) as SvxULSpaceItem;
+      const paragraphBreak = (properties.GetAttr(RES_BREAK) as SfxInt16Item).GetValue();
+      const pageDesc = properties.GetAttr(RES_PAGEDESC) as SwFormatPageDesc;
       const pageNumber = pageDesc.GetNumOffset();
-      const lineNumber = node.GetAttr(RES_LINENUMBER) as SwFormatLineNumber;
-      const register = GetParagraphRegister(node);
-      const fontHeight = (node.GetAttr(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight();
+      const lineNumber = properties.GetAttr(RES_LINENUMBER) as SwFormatLineNumber;
+      const register = GetParagraphRegister(properties);
+      const fontHeight = (properties.GetAttr(RES_CHRATR_FONTSIZE) as SvxFontHeightItem).GetHeight();
       return {
         node,
+        ...(merged ? { merged } : {}),
         id: measurement.id,
-        ...(hideParagraphs && node !== fallback && node.IsHiddenByParaField()
+        ...(sectionHidden ? { sectionHidden: true } : {}),
+        ...(sectionHidden ||
+        (hideParagraphs &&
+          (merged?.first ?? node) !== fallback &&
+          IsHiddenByParaField(node, merged))
           ? { hidden: true }
           : {}),
         lines: measurement.lines,
         lowerSpacing: spacing.GetLower(),
-        style: node.GetParagraphStyle(),
+        style: properties.GetParagraphStyle(),
         contextualSpacing: spacing.GetContext(),
         upperSpacing: spacing.GetUpper(),
         ...(register
           ? { register: { ...register, naturalHeight: Math.round(fontHeight * 1.15) } }
           : {}),
-        keepWithNext: (node.GetAttr(RES_KEEP) as SfxBoolItem).GetValue(),
-        keepTogether: !(node.GetAttr(RES_PARATR_SPLIT) as SfxBoolItem).GetValue(),
-        orphans: (node.GetAttr(RES_PARATR_ORPHANS) as SfxInt16Item).GetValue(),
-        widows: (node.GetAttr(RES_PARATR_WIDOWS) as SfxInt16Item).GetValue(),
+        keepWithNext: (properties.GetAttr(RES_KEEP) as SfxBoolItem).GetValue(),
+        keepTogether: !(properties.GetAttr(RES_PARATR_SPLIT) as SfxBoolItem).GetValue(),
+        orphans: (properties.GetAttr(RES_PARATR_ORPHANS) as SfxInt16Item).GetValue(),
+        widows: (properties.GetAttr(RES_PARATR_WIDOWS) as SfxInt16Item).GetValue(),
         breakBefore: paragraphBreak === 4 || paragraphBreak === 6,
         breakAfter: paragraphBreak === 5 || paragraphBreak === 6,
         pageStyleName: pageDesc.GetPageDescName(),
@@ -206,13 +239,16 @@ export const DEFAULT_SW_TEXT_FRAME_SETTINGS: SwTextFrameSettings = Object.freeze
   paraSpaceMaxAtPages: true,
 });
 
-/** A master or follow frame; offsets always refer to the same source text node. */
+/** A master or follow frame; offsets address the visible paragraph text. */
 export class SwTextFrame extends SwContentFrame {
   #para: SwParaPortion | undefined;
   /** Original text frames take bidi from their paragraph owner and derive vertical flags. Current Writer view represents paged, non-draft layout. @param vertical - Which flag group is requested. @returns Nothing. */
   protected override CheckDirection(vertical: boolean): void {
     this.CheckDir(
-      this.GetTextNodeFirst().GetSwAttrSet().GetFrameDir().GetValue(),
+      (this.merged?.paragraphProperties ?? this.GetTextNodeFirst())
+        .GetSwAttrSet()
+        .GetFrameDir()
+        .GetValue(),
       vertical,
       true,
       false,
@@ -233,7 +269,7 @@ export class SwTextFrame extends SwContentFrame {
       this.SetCompletePaint();
     }
   }
-  /** Registers the original node and retains the browser device fragment fields. @param node - Original text owner. @param nodeId - Device projection identity. @param start - Frame start. @param end - Frame end. @param topSpacing - Frame spacing. @param lines - Device-shaped lines. @param sibling - Existing native frame supplying the original root. @param hidden - Whether the original frame has zero height and skips paint. @returns Frame. */
+  /** Registers the original node and retains the browser device fragment fields. @param node - Original text owner. @param nodeId - Device projection identity. @param start - Frame start. @param end - Frame end. @param topSpacing - Frame spacing. @param lines - Device-shaped lines. @param sibling - Existing native frame supplying the original root. @param hidden - Whether the original frame has zero height and skips paint. @param merged - Visible merged paragraph, when tracked deletions are hidden. @returns Frame. */
   public constructor(
     node: SwTextNode,
     public readonly nodeId: string,
@@ -243,37 +279,42 @@ export class SwTextFrame extends SwContentFrame {
     lines: readonly SwTextLine[],
     sibling?: SwFrame,
     private readonly hidden = false,
+    private readonly merged?: MergedPara,
   ) {
     super(node, sibling);
     this.mnFrameType = SwFrameType.Txt;
     this.#para = createSwParaPortion(lines);
   }
+  /** Reads the native visible text mapping. @returns Merged paragraph or absence. */
+  public GetMergedPara(): MergedPara | undefined {
+    return this.merged;
+  }
   /** Reports field-induced hidden layout state. @returns Whether this frame skips formatting and paint. */
   public IsHiddenNow(): boolean {
     return this.hidden;
   }
-  /** Resolves the original first node in the represented unmerged frame. @returns Original registered text owner. */
+  /** Resolves the original first node in the represented frame. @returns Original registered text owner. */
   public GetTextNodeFirst(): SwTextNode {
     return this.GetDep() as SwTextNode;
   }
-  /** Reads the original represented unmerged frame text. @returns Original node text. */
+  /** Reads the visible text represented by the frame. @returns Original node text. */
   public GetText(): string {
-    return this.GetTextNodeFirst().GetText();
+    return this.merged?.text ?? this.GetTextNodeFirst().GetText();
   }
-  /** Maps represented unmerged view text into the original node and index. @param index - Frame text index. @returns Original node and unchanged UTF-16 index. */
+  /** Maps represented view text into the original node and index. @param index - Frame text index. @returns Original node and UTF-16 index. */
   public MapViewToModel(index: number): readonly [SwTextNode, number] {
-    return [this.GetTextNodeFirst(), index];
+    return this.merged?.MapViewToModel(index) ?? [this.GetTextNodeFirst(), index];
   }
   /** Creates the actual registered model position from a native view index. @param index - Frame text index. @returns Original native position requiring release. */
   public MapViewToModelPos(index: number): SwPosition {
     const [node, offset] = this.MapViewToModel(index);
     return new SwPosition(node, offset);
   }
-  /** Maps a represented unmerged node/index as source does without a node-dependent offset. @param _node - Native model node. @param index - Original content index. @returns Unchanged frame text index. */
-  public MapModelToView(_node: SwTextNode, index: number): number {
-    return index;
+  /** Maps a model node and index to frame text. @param node - Native model node. @param index - Original content index. @returns Frame text index. */
+  public MapModelToView(node: SwTextNode, index: number): number {
+    return this.merged?.MapModelToView(node, index) ?? index;
   }
-  /** Maps an actual model position into unmerged frame text. @param position - Native model position. @returns Frame text index. */
+  /** Maps an actual model position into frame text. @param position - Native model position. @returns Frame text index. */
   public MapModelToViewPos(position: SwPosition): number {
     return this.MapModelToView(position.GetNode() as SwTextNode, position.GetContentIndex());
   }
@@ -287,13 +328,13 @@ export class SwTextFrame extends SwContentFrame {
     this.#para = para;
     return previous;
   }
-  /** Reads the native fragment offset in represented unmerged node coordinates. @returns Original text offset. */
+  /** Reads the native fragment offset in visible paragraph coordinates. @returns Original text offset. */
   public GetOffset(): number {
     return this.start;
   }
-  /** Resolves the original follow at an unmerged position using native right-margin affinity. @param position - Actual native text position. @returns Original frame owning the boundary. */
+  /** Resolves the original follow at a model position using native right-margin affinity. @param position - Actual native text position. @returns Original frame owning the boundary. */
   public GetFrameAtPos(position: SwPosition): SwTextFrame {
-    const offset = position.GetContentIndex();
+    const offset = this.MapModelToViewPos(position);
     let frame = this.flow.m_rThis as SwTextFrame;
     while (frame.GetFollow() !== undefined) {
       const follow = frame.GetFollow() as SwTextFrame;
@@ -357,7 +398,7 @@ export function makeSwTextFrame(
   const last = input.lines[lastLine];
   if (first === undefined || last === undefined || lastLine < firstLine)
     throw new Error("Writer text frames require a non-empty consecutive line range.");
-  const frame = new SwTextFrame(
+  return new SwTextFrame(
     input.node,
     input.id,
     first.start,
@@ -365,8 +406,110 @@ export function makeSwTextFrame(
     topSpacing,
     input.lines.slice(firstLine, lastLine + 1),
     sibling,
+    false,
+    input.merged,
   );
-  return frame;
+}
+
+/** One actual device-measured master or follow fragment of the same original text owner. */
+export interface SwCursorTextFrameMeasurement {
+  readonly start: number;
+  readonly end: number;
+  readonly lines: readonly SwTextLine[];
+}
+
+/** Borrows native layout clients or creates a device-measured master and follows for a text occurrence. @param node - Original first model node. @param fragments - Mounted visual fragments. @param formatted - Current page-formatted clients. @param sibling - Frame providing the owning root. @param merge - Merged visible paragraph, if any. @returns Original or newly registered frames. */
+export function createSwCursorTextFrames(
+  node: SwTextNode,
+  fragments: readonly SwCursorTextFrameMeasurement[],
+  formatted: readonly SwTextFrame[],
+  sibling: SwFrame,
+  merge?: MergedPara,
+): readonly SwTextFrame[] {
+  const body = formatted.filter(
+    /** Selects the current node's actual live formatted occurrences. @param frame - Native formatter client. @returns Whether owned. */
+    (frame) => frame.GetTextNodeFirst() === node && !frame.IsInDtor(),
+  );
+  let frames: readonly SwTextFrame[];
+  if (body.length > 0) {
+    const claimed = new Set<SwTextFrame>();
+    const matches = fragments.map(
+      /** Resolves each original occurrence once, including equal native source spans. @param fragment - Current device fragment. @returns Borrowed original frame or stale projection. */
+      (fragment) => {
+        const frame = body.find(
+          /** Matches one unclaimed original source fragment. @param candidate - Original formatter client. @returns Whether it represents this occurrence. */
+          (candidate) =>
+            !claimed.has(candidate) &&
+            candidate.start === fragment.start &&
+            candidate.end === fragment.end,
+        );
+        if (frame !== undefined) claimed.add(frame);
+        return frame;
+      },
+    );
+    if (
+      matches.every(
+        /** Rejects stale mounted spans without registering duplicate body clients. @param frame - Original match. @returns Whether current. */
+        (frame) => frame !== undefined,
+      )
+    ) {
+      frames = matches as readonly SwTextFrame[];
+      for (let index = 0; index < frames.length; index++)
+        (frames[index] as SwTextFrame).SetPara(
+          createSwParaPortion((fragments[index] as SwCursorTextFrameMeasurement).lines),
+        );
+    } else frames = [];
+  } else {
+    frames = fragments.map(
+      /** Creates native clients only for genuinely unformatted content. @param fragment - Actual device geometry. @returns Original frame. */
+      (fragment) =>
+        new SwTextFrame(
+          node,
+          String(node.GetIndex()),
+          fragment.start,
+          fragment.end,
+          0,
+          fragment.lines,
+          sibling,
+          false,
+          merge,
+        ),
+    );
+    for (let index = 1; index < frames.length; index++)
+      (frames[index - 1] as SwTextFrame).SetFollow(frames[index]);
+  }
+  return frames;
+}
+
+/** Links original node fragments after pagination or native identity reconciliation. @param pages - Ordered original physical fragments. @returns Nothing. */
+export function linkTextFrameFollows(pages: readonly (readonly SwTextFrame[])[]): void {
+  for (const page of pages) for (const frame of page) frame.SetFollow(undefined);
+  const previous = new Map<SwTextNode, SwTextFrame>();
+  for (const page of pages)
+    for (const frame of page) {
+      const node = frame.GetTextNodeFirst(),
+        predecessor = previous.get(node);
+      if (predecessor !== undefined) predecessor.SetFollow(frame);
+      previous.set(node, frame);
+    }
+}
+
+/** Determines whether the original node's text is represented by an earlier frame. @param input - Layout input. @returns Whether this node has no separate visible frame. */
+export function isMergedContinuation(input: SwTextFrameInput | undefined): boolean {
+  return input?.merged !== undefined && input.merged.first !== input.node;
+}
+
+/** Resolves a native paragraph anchor to the visible frame's input index. @param paragraphs - Ordered layout inputs. @param index - Original paragraph anchor. @returns Visible master anchor. */
+export function getSwTextFrameAnchor(
+  paragraphs: readonly SwTextFrameInput[],
+  index: number,
+): number {
+  const merge = paragraphs[index]?.merged;
+  if (!merge || merge.first === paragraphs[index]?.node) return index;
+  return paragraphs.findIndex(
+    /** Locates the visible master. @param paragraph - Original input. @returns Whether it owns the frame. */
+    (paragraph) => paragraph.node === merge.first,
+  );
 }
 
 /** Builds the represented native paragraph/line cache once from the existing device-line contract; full native formatting remains unported. @param lines - Original measured line lengths and heights. @returns Actual native paragraph cache or missing formatting. */

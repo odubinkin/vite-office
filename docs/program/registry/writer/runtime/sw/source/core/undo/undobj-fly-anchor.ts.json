@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "undo-redo",
+    "capabilityIds": [
+      "CAP-0102"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts#IsDestroyFrameAnchoredAtChar",
+        "apps/office/src/sw/source/core/undo/undobj-fly-anchor.ts#IsSelectFrameAnchoredAtPara",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx#IsDestroyFrameAnchoredAtChar",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx#IsSelectFrameAnchoredAtPara",
+        "apps/office/src/sw/browser/presentation/WriterRedlineAnchors.test.tsx"
+      ],
+      "justification": "Preserves the default floating-object selection boundary rules used by frmtool.cxx when attaching original anchors to visible tracked-change extents.",
+      "knownViolations": [],
+      "localSymbols": [
+        "IsDestroyFrameAnchoredAtChar",
+        "IsSelectFrameAnchoredAtPara"
+      ],
+      "upstreamSymbols": [
+        "IsDestroyFrameAnchoredAtChar",
+        "IsSelectFrameAnchoredAtPara"
+      ],
+      "upstreamFile": "sw/source/core/undo/undobj.cxx",
+      "sourceResponsibility": "unverified"
+    }
+  }
+}

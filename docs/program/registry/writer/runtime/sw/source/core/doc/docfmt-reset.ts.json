@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/docfmt-reset.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/doc/docfmt.cxx",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx#testTdf52391"
+      ],
+      "justification": "Resets registered direct paragraph properties and ranged text attributes for formatting review. Uses native endpoint conversion, retained paragraph attributes and the paragraph-only frame/list reset. The standalone unmarked cursor word reset and unrepresented native attribute families are outside the consumed redline reset paths.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ResetAttrs",
+        "ResetParagraphAttrs"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "sw/source/core/doc/docfmt.cxx",
+      "upstreamSymbols": [
+        "SwDoc::ResetAttrs",
+        "lcl_RstAttr"
+      ]
+    }
+  }
+}

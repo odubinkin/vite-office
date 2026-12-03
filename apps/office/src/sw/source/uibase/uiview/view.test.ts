@@ -2,6 +2,8 @@
 
 import { describe, expect, it, vi } from "vitest";
 
+import { SID_SEARCH_REPLACESET, SID_SEARCH_SEARCHSET } from "../../../../svx/inc/svxids";
+import { SvxSetItem } from "../../../../svx/source/items/pageitem";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { createNativeRegexMatcher, hasNativeRegexProbe } from "../../../../test/icu-regex-probe";
 import { SearchOptions2 } from "../../../../i18nutil/inc/searchopt";
@@ -19,7 +21,7 @@ import {
   REG_NOT_BEGINOFLINE,
   REG_NOT_ENDOFLINE,
 } from "../../../../offapi/com/sun/star/util/SearchFlags";
-import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SfxItemSet, SfxItemState } from "../../../../svl/source/items/itemset";
 import { SearchOptionFlags } from "../../../../svl/inc/srchdefs";
 import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import { SvxSearchCmd } from "../../../../svl/inc/srchitem";
@@ -189,6 +191,7 @@ it("finds protected cell text but skips it in text and style replacement", /** U
   try {
     expect(search.ExecSearch(item, SvxSearchCmd.FIND_ALL).matches).toBe(3);
     shell.SetPaM(end, start);
+    expect(shell.HasReadonlySel()).toBe(true);
     search.ExecSearch(item, SvxSearchCmd.REPLACE);
     expect(protectedText.GetText()).toBe("needle protected");
     expect(search.ExecSearch(item, SvxSearchCmd.REPLACE_ALL).matches).toBe(2);
@@ -240,6 +243,13 @@ it("finds anchored text in a protected fly and leaves it intact during Replace A
   text.SetText("needle frame");
   const search = view.GetSearch();
   const item = { ...search.GetSearchItem(), search: "needle", replacement: "edited" };
+  const caret = new SwPosition(text, 0);
+  try {
+    view.GetWrtShell().SetCursor(caret);
+    expect(view.GetWrtShell().HasReadonlySel()).toBe(true);
+  } finally {
+    caret.Dispose();
+  }
   expect(search.ExecSearch(item, SvxSearchCmd.FIND_ALL).matches).toBe(2);
   expect(search.ExecSearch(item, SvxSearchCmd.REPLACE_ALL).matches).toBe(1);
   expect(text.GetText()).toBe("needle frame");
@@ -410,6 +420,67 @@ it.skipIf(!hasNativeRegexProbe).each([
     }
   },
 );
+
+it("returns the saved native search and replacement sets exactly once each", /** Exercises the distinct format slots, including a presence criterion and an exact value. @returns Nothing. */ () => {
+  const view = new SwView(
+    new SwDocShell(
+      createWriterDocument(),
+      createDocument({ id: "search-sets", suiteId: "writer", title: "Search sets" }),
+    ),
+  );
+  const frame = new SfxViewFrame<SwView>(new BrowserSfxDispatcher());
+  view.AttachFrame(frame);
+  frame.SetActiveView(view, [view.GetCommandShell(), view.GetWrtShell().GetCommandShell()]);
+  const pool = view.GetDocShell().GetDoc().GetAttrPool();
+  const search = new SearchAttrItemList();
+  search.Insert({ slot: pool.GetSlotId(RES_CHRATR_WEIGHT) });
+  const replace = new SearchAttrItemList();
+  replace.Insert({
+    slot: pool.GetSlotId(RES_PARATR_ADJUST),
+    item: new SvxAdjustItem(SvxAdjust.Center, RES_PARATR_ADJUST),
+  });
+  /** Executes a format slot and checks its returned item kind. @param command - Search or replacement slot URL. @returns Returned item. */
+  function take(command: string): SvxSetItem {
+    const result = view.Execute(command);
+    if (result.status !== "executed" || !(result.value instanceof SvxSetItem))
+      throw new Error("Missing native search format set");
+    return result.value;
+  }
+  try {
+    view.Execute(WRITER_COMMAND_IDS.searchOff, {
+      SearchItem: {
+        ...view.GetSearch().StateSearch(),
+        searchAttributes: search,
+        replaceAttributes: replace,
+      },
+    });
+    const searchSet = take(WRITER_COMMAND_IDS.searchSet);
+    const searchEmpty = take(WRITER_COMMAND_IDS.searchSet);
+    const replaceSet = take(WRITER_COMMAND_IDS.replaceSet);
+    const replaceEmpty = take(WRITER_COMMAND_IDS.replaceSet);
+    try {
+      expect(searchSet.Which()).toBe(SID_SEARCH_SEARCHSET);
+      expect(searchSet.GetItemSet().GetItemState(RES_CHRATR_WEIGHT, false)).toBe(
+        SfxItemState.INVALID,
+      );
+      expect(searchEmpty.GetItemSet().Count()).toBe(0);
+      expect(replaceSet.Which()).toBe(SID_SEARCH_REPLACESET);
+      expect(replaceSet.GetItemSet().GetItemState(RES_PARATR_ADJUST, false)).toBe(SfxItemState.SET);
+      expect(
+        (replaceSet.GetItemSet().Get(RES_PARATR_ADJUST, false) as SvxAdjustItem).GetAdjust(),
+      ).toBe(SvxAdjust.Center);
+      expect(replaceEmpty.GetItemSet().Count()).toBe(0);
+      expect(searchEmpty.GetItemSet().GetRanges()).toEqual(replaceEmpty.GetItemSet().GetRanges());
+    } finally {
+      searchSet.Dispose();
+      searchEmpty.Dispose();
+      replaceSet.Dispose();
+      replaceEmpty.Dispose();
+    }
+  } finally {
+    view.Close();
+  }
+});
 
 it("executes independent pooled and aggregate SearchItems through the Sfx view", /** Covers pooled option copying, quiet and named aggregate request admission. @returns Nothing. */ () => {
   const view = new SwView(

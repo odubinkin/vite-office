@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterSplitCellsDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "browser-presentation",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterSplitCellsDialog.tsx",
+        "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/splitcellsdialog.ui",
+        "vendor/libreoffice-reference/cui/source/dialogs/splitcelldlg.cxx#SvxSplitTableDlg::SvxSplitTableDlg"
+      ],
+      "justification": "Presents the native Split and Direction groups, count bounds, swapped vertical-text labels and proportional-height control using standard HTML controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterSplitCellsDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -24,6 +24,7 @@ import { SwDocShell } from "../app/docsh";
 import {
   WriterDialogController,
   type WriterCommentDeleteConfiguration,
+  type WriterFieldNameConfiguration,
 } from "../dialog/writer-dialog-controller";
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
@@ -31,7 +32,11 @@ import { SwAnnotationShell } from "../shells/annotsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
-import { GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
+import { SwRedlineAcceptChild } from "../misc/redlndlg";
+import { SwFieldDlgWrapper } from "../fldui/fldwrap";
+import { SwInputWindow } from "../ribbar/inputwin";
+import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
+import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
 import { SwWrtShell } from "../wrtsh/wrtsh1";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
@@ -76,6 +81,10 @@ export class SwView {
   private readonly viewOptions: SwViewOption;
   private readonly wrtShell: SwWrtShell;
   private readonly navigator: SwContentTree;
+  private readonly inputWindow: SwInputWindow;
+  private readonly redlineAcceptChild: SwRedlineAcceptChild;
+  private readonly wordCount: SwWordCountWrapper;
+  private readonly fieldDialog: SwFieldDlgWrapper;
   private navigatorVisible = false;
   private sidebarDeck = { styles: false, open: true };
   private stylesFamily: SfxStyleFamily | undefined;
@@ -95,7 +104,7 @@ export class SwView {
   private readonly layout: SwRootFrame;
   private readonly wrtShellSubscription: () => void;
 
-  /** Creates one persistent view over a persistent document shell. @param docShell - Owning Writer document shell. @param module - Actual module metric preferences and open-view enumeration. @param searchOptions - User search configuration. @param createRegex - Browser regular-expression compiler. @param commentDeleteConfiguration - Shared comment deletion query preference. @param navigatorConfiguration - Writer Navigator preference provider. @returns Nothing. */
+  /** Creates one persistent view over a persistent document shell. @param docShell - Owning Writer document shell. @param module - Actual module metric preferences and open-view enumeration. @param searchOptions - User search configuration. @param createRegex - Browser regular-expression compiler. @param commentDeleteConfiguration - Shared comment deletion query preference. @param navigatorConfiguration - Writer Navigator preference provider. @param fieldNameConfiguration - Common Field Names query preference. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,
     private readonly module: SwModule = SwModule.get(),
@@ -103,6 +112,7 @@ export class SwView {
     createRegex?: RegexMatcherFactory,
     commentDeleteConfiguration?: WriterCommentDeleteConfiguration,
     navigatorConfiguration?: NavigatorConfiguration,
+    private readonly fieldNameConfiguration?: WriterFieldNameConfiguration,
   ) {
     const pref = module.GetUsrPref(false);
     this.horizontalRuler.SetUnit(pref.GetHScrollMetric());
@@ -115,6 +125,8 @@ export class SwView {
     this.viewOptions = new SwViewOption(
       /** Invalidates view-option slot state. @returns Nothing. */ () => this.Invalidate("view"),
       pref.IsBaselineGridVisible(),
+      pref.IsShowHiddenPara(),
+      pref.IsFieldName(),
     );
     this.wrtShell = new SwWrtShell(
       docShell,
@@ -122,6 +134,22 @@ export class SwView {
       this.layout,
       this.viewOptions,
       this,
+    );
+    this.fieldDialog = new SwFieldDlgWrapper(
+      this.wrtShell,
+      /** Publishes the Fields child-window state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
+    );
+    this.redlineAcceptChild = new SwRedlineAcceptChild(
+      this.wrtShell,
+      /** Publishes the Manage Changes child-window state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
+    );
+    this.inputWindow = new SwInputWindow(this.wrtShell);
+    this.wordCount = new SwWordCountWrapper(
+      this.wrtShell,
+      /** Invalidates the represented modeless child state. @returns Nothing. */ () =>
+        this.Invalidate("view"),
     );
     this.postItMgr = new SwPostItMgr(
       this.viewOptions,
@@ -149,7 +177,7 @@ export class SwView {
         this.Invalidate("document", "history", "selection"),
     );
     this.viewCommandShell = new SwViewCommandShell(this);
-    this.tableShell = new SwTableShell(this.wrtShell);
+    this.tableShell = new SwTableShell(this.wrtShell, this.dialogController);
     this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
     this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
     this.wrtShellSubscription = this.wrtShell.Subscribe(
@@ -246,6 +274,21 @@ export class SwView {
     return this.wrtShell;
   }
 
+  /** Returns the modeless word-count child and its status-line state owner. @returns Current Writer word-count wrapper. */
+  public GetWordCount(): SwWordCountWrapper {
+    return this.wordCount;
+  }
+
+  /** Returns the native modeless Manage Changes child. @returns Current Writer change review child. */
+  public GetRedlineAcceptChild(): SwRedlineAcceptChild {
+    return this.redlineAcceptChild;
+  }
+
+  /** Returns the native modeless Fields child for this view. @returns Fields owner. */
+  public GetFieldDialog(): SwFieldDlgWrapper {
+    return this.fieldDialog;
+  }
+
   /** Returns the native session-wide navigator move type. @returns Current navigation element. */
   public GetMoveType(): SwNavigationElement {
     return SwView.moveType;
@@ -262,6 +305,66 @@ export class SwView {
   /** Binds the browser implementation of native viewport navigation. @param viewport - The mounted editing view or undefined when unmounted. @returns Nothing. */
   public SetNavigationViewport(viewport?: SwNavigationViewport): void {
     this.navigationViewport = viewport;
+  }
+
+  /** Returns the viewport's current physical page span. @returns Range when mounted and measurable. */
+  public GetVisiblePageNumbers(): import("./viewmdi").SwVisiblePageNumbers | undefined {
+    return this.navigationViewport?.GetVisiblePageNumbers();
+  }
+
+  /** Invalidates the live page status after a change in the visible interval. @returns Nothing. */
+  public UpdatePageViewport(): void {
+    this.Invalidate("view");
+  }
+
+  /** Moves the model cursor to a requested page and scrolls its physical frame into view. @param page - Physical page number. @returns Whether the page was reached. */
+  public MoveToPhysicalPage(page: number): boolean {
+    if (!this.navigator.GotoPage(page)) return false;
+    this.navigationViewport?.GoToPage(page);
+    return true;
+  }
+
+  /** Moves without wrapping from the visible cursor or first visible page. @param forward - Advance direction. @returns Whether a page was reached. */
+  public MoveToAdjacentPage(forward: boolean): boolean {
+    if (this.dialogController.GetSnapshot()) return false;
+    const { current, count } = this.navigator.GetPageState();
+    const viewport = this.navigationViewport;
+    const range = viewport?.GetVisiblePageNumbers();
+    const visible =
+      viewport?.IsCursorVisible?.() ??
+      (!range || (current >= range.first && current <= range.last));
+    const start = !visible && range ? range.first : current;
+    const page = start + (forward ? 1 : -1);
+    return page >= 1 && page <= count && this.MoveToPhysicalPage(page);
+  }
+
+  /** Retrieves the visible-page status for the original status-line slot. @returns Label and tooltip. */
+  public GetPageStatus(): readonly [string, string] {
+    const { current, count } = this.navigator.GetPageState();
+    const span = this.navigationViewport?.GetVisiblePageNumbers() ?? {
+      first: current,
+      last: current,
+    };
+    return FormatPageStatus(
+      this.wrtShell.GetDoc(),
+      this.GetLayout().GetFormattedPages(),
+      span,
+      count,
+    );
+  }
+
+  /** Opens the page-number input on the actual cursor's physical page and applies its accepted target. @returns Whether a destination was reached. */
+  public async OpenGotoPage(): Promise<boolean> {
+    if (this.dialogController.GetSnapshot()) return false;
+    const document = this.wrtShell.GetDoc();
+    const { current, count } = this.navigator.GetPageState();
+    const requested = await this.dialogController.RequestGotoPage(current, count);
+    return (
+      requested !== undefined &&
+      this.wrtShell.GetDoc() === document &&
+      this.docShell.GetDocumentState().lifecycle !== "closed" &&
+      this.MoveToPhysicalPage(requested)
+    );
   }
 
   /** Dispatches the original view movement by its active element. @param forward - True for next. @returns Whether the requested destination was reached. */
@@ -421,6 +524,30 @@ export class SwView {
     this.module.GetUsrPref(false).SetBaselineGridVisible(visible);
     this.viewOptions.SetBaselineGridVisible(visible);
   }
+  /** Applies FN_VIEW_HIDDEN_PARA to the current view and Writer content preferences. @param visible - New visibility. @returns Nothing. */
+  public SetShowHiddenPara(visible: boolean): void {
+    this.module.GetUsrPref(false).SetShowHiddenPara(visible);
+    this.viewOptions.SetShowHiddenPara(visible);
+  }
+
+  /** Enables Field Names after the native query or disables it immediately. @param visible - Requested field-code mode. @returns Whether the request was applied. */
+  public async SetFieldName(visible: boolean): Promise<boolean> {
+    const pending = this.dialogController.GetSnapshot();
+    if (pending?.request.kind === "field-names") {
+      if (visible) return false;
+      this.dialogController.Cancel(pending.id);
+    }
+    const configuration = this.fieldNameConfiguration;
+    if (visible && (configuration?.GetQueryShowFieldName() ?? true)) {
+      const answer = await this.dialogController.RequestFieldNames();
+      if (answer?.dontShowAgain) configuration?.SetQueryShowFieldName(false);
+      if (!answer?.confirmed) return false;
+    }
+    this.module.GetUsrPref(false).SetFieldName(visible);
+    this.viewOptions.SetFieldName(visible);
+    return true;
+  }
+
   /** Returns vertical-ruler command state. @returns Visibility. */
   public IsVerticalRulerVisible(): boolean {
     return this.viewOptions.IsVerticalRulerVisible();
@@ -661,15 +788,24 @@ export class SwView {
     this.viewOptions.ToggleStatusBar();
   }
 
+  /** Returns the view-owned formula toolbar. @returns Original input owner. */
+  public GetInputWindow(): SwInputWindow {
+    return this.inputWindow;
+  }
+
   /** Releases view, dispatcher, and document-shell subscriptions at explicit session close. @returns Nothing. */
   public Close(): void {
     const dialog = this.dialogController.GetSnapshot();
     if (
       dialog?.request.kind === "delete-comments" ||
       dialog?.request.kind === "character" ||
-      dialog?.request.kind === "page-style"
+      dialog?.request.kind === "go-to-page" ||
+      dialog?.request.kind === "page-style" ||
+      dialog?.request.kind === "edit-field"
     )
       this.dialogController.Cancel(dialog.id);
+    this.inputWindow.Close(false);
+    this.fieldDialog.Dispose();
     this.releaseMetricView();
     this.editWindow.MouseButtonUp(true);
     this.horizontalRuler.CancelDrag();
@@ -714,6 +850,10 @@ function getWriterHintDependencies(hint: SwModelHint): readonly string[] {
     else if (nested.kind === "document-replaced") {
       dependencies.add("document");
       dependencies.add("history");
+      dependencies.add("selection");
+    } else if (nested.kind === "redline-show-changed") {
+      dependencies.add("document");
+      dependencies.add("view");
       dependencies.add("selection");
     } else {
       dependencies.add("document");

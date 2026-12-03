@@ -39,6 +39,7 @@ import {
   SwUndoAttrTable,
   SwUndoTableNdsChg,
   SwUndoTableHeadline,
+  SwUndoTableMerge,
 } from "../undo/untbl";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { createWriterCollapsedCursorState, type SwUndoCursorState } from "../undo/undobj";
@@ -46,11 +47,19 @@ import { SwInsertTableFlags, type SwInsertTableOptions } from "../../../inc/itab
 import { RES_FRAMEDIR, RES_PAGEDESC, RES_BREAK, RES_BOX } from "../../../inc/hintids";
 import { toInt32 } from "../../../../o3tl/inc/string_view";
 import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrientation";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { TableMergeErr } from "../../../inc/tblenum";
-import { CollectBoxSelection, NewMerge, PrepareMerge } from "../table/swnewtable";
+import { SplitCol } from "../doc/tblrwcl";
+import {
+  CollectBoxSelection,
+  NewMerge,
+  NewSplitRow,
+  PrepareMerge,
+  SplitBoxMasters,
+} from "../table/swnewtable";
 
-/** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @returns Native merge result. */
-export function MergeTable(doc: SwDoc, pam: SwPaM): TableMergeErr {
+/** Original document merge boundary for a rectangular new-model selection. @param doc - Native document. @param pam - Actual cell selection. @param before - Optional editing-shell cursor. @returns Native merge result. */
+export function MergeTable(doc: SwDoc, pam: SwPaM, before?: SwUndoCursorState): TableMergeErr {
   const start = pam.Start().GetNode().GetTableBox(),
     end = pam.End().GetNode().GetTableBox(),
     table = pam.GetPoint().GetNode().FindTableNode()?.GetTable();
@@ -60,14 +69,31 @@ export function MergeTable(doc: SwDoc, pam: SwPaM): TableMergeErr {
   if (!selection) return TableMergeErr.NoSelection;
   return doc.RunModelTransaction(
     /** Moves the PaM off deleted boxes before native structural removal. @returns Successful merge. */ () => {
-      const merge = PrepareMerge(selection);
-      if (!merge) return TableMergeErr.NoSelection;
-      pam.DeleteMark();
-      pam.GetPoint().Assign(merge.master.GetParagraphs()[0] as SwTextNode, 0);
-      if (pam instanceof SwTableCursor) pam.NewTableSelection();
-      NewMerge(table, merge);
-      doc.GetDocumentStateManager().SetModified();
-      return TableMergeErr.Ok;
+      const undo = doc.GetUndoManager();
+      const action = undo.DoesUndo() ? new SwUndoTableMerge(table, pam, before) : undefined;
+      const redlines = doc.GetIDocumentRedlineAccess(),
+        flags = redlines.GetRedlineFlags();
+      redlines.SetRedlineFlags(flags | RedlineFlags.Ignore);
+      let recorded = false;
+      try {
+        const merge = PrepareMerge(selection, action);
+        if (!merge) return TableMergeErr.NoSelection;
+        pam.DeleteMark();
+        pam.GetPoint().Assign(merge.master.GetParagraphs()[0] as SwTextNode, 0);
+        if (pam instanceof SwTableCursor) pam.NewTableSelection();
+        action?.SetSelBoxes(table, merge.removed);
+        NewMerge(table, merge);
+        if (action) {
+          action.SetMaster(merge.master, before);
+          undo.AddUndoAction(action);
+          recorded = true;
+        }
+        doc.GetDocumentStateManager().SetModified();
+        return TableMergeErr.Ok;
+      } finally {
+        redlines.SetRedlineFlags(flags);
+        if (!recorded) action?.Dispose();
+      }
     },
   );
 }
@@ -496,7 +522,7 @@ export function TextToTableNodes(
 }
 
 /** Original default border construction has four position-dependent variants and the actual HTML document-mode color/style. @param format - Actual new native box format. @param id - Original0..3 position variant. @returns Nothing. */
-function lcl_SetDfltBoxAttr(format: SwTableBoxFormat, id: number): void {
+export function lcl_SetDfltBoxAttr(format: SwTableBoxFormat, id: number): void {
   const html = format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
     line = new SvxBorderLine(html ? COL_GRAY : COL_BLACK, SvxBorderLineWidth.VeryThin),
     box = new SvxBoxItem(RES_BOX);
@@ -581,7 +607,7 @@ export function InsertTableNodes(
 }
 
 /** Original first-paragraph/first-cell transfer keeps the parent's direct attributes, including the source TODO-not-reset behavior. @param parent - Actual containing box. @param target - Actual nested table node. @param format - New table frame. @returns Nothing. */
-function lcl_transferTableBreaks(
+export function lcl_transferTableBreaks(
   parent: SwTableBox,
   target: SwTableNode,
   format: SwFrameFormat,
@@ -865,6 +891,83 @@ export function UnProtectSwTableCells(
         nodeIndex: table.GetTableNode().GetIndex(),
       });
       return true;
+    },
+  );
+}
+
+/** Original cell split arguments plus the editing selection and measured row heights. */
+export type SwSplitTableArgs = [
+  boxes: readonly SwTableBox[],
+  vertical: boolean,
+  count: number,
+  sameHeight: boolean,
+  cursor?: SwUndoCursorState,
+  heights?: readonly number[],
+];
+
+/** Original document cell splitting entry point with numeric new-box undo. @param doc - Native document. @param args - Selected cells, split axis, count, proportional mode and optional original cursor and row heights. @returns Whether admitted. */
+export function SplitTable(doc: SwDoc, ...args: SwSplitTableArgs): boolean {
+  const [boxes, vertical, count, sameHeight, cursor, heights] = args;
+  const table = boxes[0]?.GetStartNode().FindTableNode()?.GetTable();
+  if (
+    !table?.IsNewModel() ||
+    table.GetTableNode().GetDoc() !== doc ||
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count >= 0xffff
+  )
+    return false;
+  const masters = SplitBoxMasters(table, boxes);
+  if (!masters.length) return false;
+  const measured =
+    sameHeight && heights?.length === table.GetTabLines().length ? heights : undefined;
+  return doc.RunModelTransaction(
+    /** Saves the original structure and publishes only the changed table. @returns Whether admitted. */ () => {
+      const manager = doc.GetUndoManager(),
+        enabled = manager.DoesUndo();
+      const original = enabled ? [...table.GetTabSortBoxes()] : [];
+      const fallback = masters[0]?.GetParagraphs()[0];
+      let before = cursor;
+      if (enabled && !cursor && fallback) {
+        const items = fallback.GetCharacterItemsAt(0);
+        try {
+          before = createWriterCollapsedCursorState(fallback, 0, items);
+        } finally {
+          items.Dispose();
+        }
+      }
+      const action =
+        enabled && before
+          ? new SwUndoTableNdsChg(table, boxes, before, count, false, vertical, {
+              sameHeight,
+              ...(measured ? { heights: measured } : {}),
+            })
+          : undefined;
+      let changed: boolean;
+      manager.DoUndo(false);
+      try {
+        changed = vertical
+          ? SplitCol(table, masters, count)
+          : NewSplitRow(table, masters, count, measured);
+      } catch (error) {
+        action?.Dispose();
+        throw error;
+      } finally {
+        manager.DoUndo(enabled);
+        if (before !== cursor) before?.pendingCharacterItems.Dispose();
+      }
+      if (action && before) {
+        action.SaveNewBoxes(table, original, before === cursor ? before : undefined);
+        manager.AddUndoAction(action);
+      }
+      if (changed) {
+        doc.GetDocumentStateManager().SetModified();
+        doc.NotifyModelChange({
+          kind: "node-content-changed",
+          nodeIndex: table.GetTableNode().GetIndex(),
+        });
+      }
+      return changed;
     },
   );
 }

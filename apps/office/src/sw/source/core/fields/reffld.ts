@@ -95,6 +95,8 @@ export class SwGetRefFieldType {
       for (const hint of fields) {
         const field = hint.GetAttr().GetField();
         if (
+          field.GetFormat() === RefFieldFormat.Page ||
+          field.GetFormat() === RefFieldFormat.AsPageStyle ||
           field.GetFormat() === RefFieldFormat.Chapter ||
           field.GetData().source === ReferencesSubtype.SequenceField
         )
@@ -158,6 +160,11 @@ export class SwGetRefField implements SwField<SwGetRefField> {
     return this.type;
   }
 
+  /** Returns the native field name shown by Field Names. @returns Field code. */
+  public GetFieldName(): string {
+    return this.data.name ? " " + this.data.name : this.Expand();
+  }
+
   /** Supplies the original cached expansion. @returns Presentation. */
   public Expand(): string {
     return this.m_sText;
@@ -201,8 +208,7 @@ export class SwGetRefField implements SwField<SwGetRefField> {
     const chapter = this.data.format === RefFieldFormat.Chapter;
     const sequence = this.data.source === ReferencesSubtype.SequenceField;
     const page =
-      sequence &&
-      (this.data.format === RefFieldFormat.Page || this.data.format === RefFieldFormat.AsPageStyle);
+      this.data.format === RefFieldFormat.Page || this.data.format === RefFieldFormat.AsPageStyle;
     const sequenceText =
       sequence &&
       (this.data.format === RefFieldFormat.CategoryAndNumber ||

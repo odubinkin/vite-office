@@ -1,16 +1,85 @@
 /** @fileoverview Native Writer redline table and document settings owner. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
-import { SwRedlineTable } from "./docredln";
+import { FindAtPosition, SelectRedline } from "./DocumentRedlineManager-navigation";
+import type { SwPaM, SwPosition } from "../crsr/pam";
+import { InsertRedlineAuthor, SwRedlineTable, type SwRangeRedline } from "./docredln";
 import type { SwDoc } from "./doc";
 
 /** Document-owned redline table and tracking flags. */
 export class DocumentRedlineManager {
   private readonly redlines = new SwRedlineTable();
   private meRedlineFlags = RedlineFlags.ShowMask;
+  private m_bHideRedlines = false;
+
+  /** Returns the document's layout visibility for redlines. @returns Whether deleted text is hidden. */
+  IsHideRedlines(): boolean {
+    return this.m_bHideRedlines;
+  }
+
+  /** Stores layout visibility independently of redline table flags. @param hide - Whether deleted text is hidden. @returns Whether visibility changed. */
+  SetHideRedlines(hide: boolean): boolean {
+    if (this.m_bHideRedlines === hide) return false;
+    this.m_bHideRedlines = hide;
+    return true;
+  }
 
   /** Borrows the established document-local redline table. @returns Current table. */
   GetRedlineTable(): SwRedlineTable {
     return this.redlines;
+  }
+
+  /** Finds the first ordered change of the requested type intersecting the node. @param node - Original document node. @param type - Redline family or Any. @returns Table index when found. */
+  GetRedlinePos(node: SwNode, type: RedlineType): number | undefined {
+    const index = node.GetIndex();
+    const ranges = this.redlines.entries();
+    for (const [position, range] of ranges.entries()) {
+      if (range.Start().GetNodeIndex() > index) break;
+      if (
+        range.End().GetNodeIndex() >= index &&
+        (type === RedlineType.Any || range.GetRedlineData().GetType() === type)
+      )
+        return position;
+    }
+    return undefined;
+  }
+
+  /** Finds the original range at the native leading-inclusive cursor boundary. @param position - Current model position. @returns First matching range. */
+  GetRedline(position: SwPosition): SwRangeRedline | undefined {
+    return this.redlines.entries().find(
+      /** Includes exact positions for collapsed structural changes. @param range - Original redline. @returns Whether the position lies in it. */
+      (range) =>
+        range.HasMark()
+          ? range.Start().compare(position) <= 0 && position.compare(range.End()) < 0
+          : range.Start().compare(position) === 0,
+    );
+  }
+
+  /** Selects the next visible model range before the shell applies wrap. @param cursor - Working native cursor. @returns Leading range of the selected run. */
+  SelNextRedline(cursor: SwPaM): SwRangeRedline | undefined {
+    return SelectRedline(this.redlines.entries(), cursor, true);
+  }
+
+  /** Selects the previous visible model range before the shell applies wrap. @param cursor - Working native cursor. @returns Trailing range of the selected run. */
+  SelPrevRedline(cursor: SwPaM): SwRangeRedline | undefined {
+    return SelectRedline(this.redlines.entries(), cursor, false);
+  }
+
+  /** Writes a comment to the original redline run covered by the selection. @param selection - Native cursor. @param text - Comment text. @returns Whether a change accepted the comment. */
+  SetRedlineComment(selection: SwPaM, text: string): boolean {
+    const start = selection.Start(),
+      end = selection.End(),
+      ranges = this.redlines.entries();
+    const first = FindAtPosition(ranges, start);
+    if (first < 0) return false;
+    for (const range of ranges.slice(first)) {
+      if (start !== end && range.Start().compare(end) > 0) break;
+      range.GetRedlineData().SetComment(text);
+      if (range.End().compare(end) >= 0) break;
+    }
+    start.GetNode().GetDoc().GetDocumentStateManager().SetModified();
+    return true;
   }
 
   /** Reads native recording and visibility flags. @returns Current flag mask. */
@@ -18,15 +87,52 @@ export class DocumentRedlineManager {
     return this.meRedlineFlags;
   }
 
+  /** Reads the native recording mode excluding an active ignore guard. @returns Whether edits are tracked. */
+  IsRedlineOn(): boolean {
+    return (this.meRedlineFlags & (RedlineFlags.On | RedlineFlags.Ignore)) === RedlineFlags.On;
+  }
+
+  /** Resolves the native default author for the current browser user profile. @returns Module author index. */
+  GetRedlineAuthor(): number {
+    return InsertRedlineAuthor("Unknown Author");
+  }
+
   /** Stores the represented document flags. @param flags - Original flag mask. @returns Nothing. */
   SetRedlineFlags(flags: RedlineFlags): void {
     this.meRedlineFlags = flags;
   }
 
-  /** Shows represented saved deletions in their original redline table order. @returns Nothing. */
-  ShowChanges(): void {
+  /** Runs the native Show pass with recording and history suspended. @param requested - Selected records, or the whole table by default. @returns Whether any saved text was shown. */
+  ShowChanges(requested?: ReadonlySet<SwRangeRedline>): boolean {
     const ranges = this.redlines.entries();
-    for (const [index, range] of ranges.entries()) range.MoveFromSection(ranges, index);
+    const pending = ranges.filter(
+      /** Collects live sections for the original visibility pass. @param range - Native change. @returns Whether it can be shown. */
+      (range) => (!requested || requested.has(range)) && range.CanMoveFromSection(),
+    );
+    if (!pending.length) return false;
+    const doc = pending[0]?.GetPoint().GetNode().GetDoc();
+    if (!doc) return false;
+    const flags = this.GetRedlineFlags();
+    const undo = doc.GetUndoManager();
+    const recording = undo.DoesUndo();
+    return doc.RunModelTransaction(
+      /** Shows the admitted sections in the indexed table order. @returns Whether the document changed. */ () => {
+        this.SetRedlineFlags(flags | RedlineFlags.Ignore);
+        undo.DoUndo(false);
+        try {
+          let changed = false;
+          for (const range of pending) {
+            const index = ranges.indexOf(range);
+            if (index >= 0 && range.MoveFromSection(ranges, index)) changed = true;
+          }
+          if (changed) doc.NotifyModelChange({ kind: "redline-table-changed" });
+          return changed;
+        } finally {
+          this.SetRedlineFlags(flags);
+          undo.DoUndo(recording);
+        }
+      },
+    );
   }
 
   /** Runs the native save visibility transition and restores the represented ranges. @param document - Actual Writer document. @param write - Synchronous XML export. @returns Export result. */

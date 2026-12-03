@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/fldui/flddinf.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0111"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/fldui/flddinf.ts#GetDocInfoCustomProperties",
+        "apps/office/src/sw/source/uibase/fldui/flddinf.ts#GetDocInfoFieldEditData",
+        "apps/office/src/sw/source/uibase/fldui/flddinf.ts#MakeDocInfoFieldEdit",
+        "apps/office/src/sw/browser/presentation/WriterDocInfoPage.test.tsx",
+        "vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#SwFieldDokInfPage::Reset",
+        "vendor/libreoffice-reference/sw/source/ui/fldui/flddinf.cxx#SwFieldDokInfPage::FillItemSet"
+      ],
+      "justification": "Reads UNO document properties and applies the original DocInformation field edit exchange and fixed-name change detection.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetDocInfoCustomProperties",
+        "GetDocInfoFieldEditData",
+        "MakeDocInfoFieldEdit"
+      ],
+      "upstreamSymbols": [
+        "SwFieldDokInfPage::Reset",
+        "SwFieldDokInfPage::FillItemSet"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/fldui/flddinf.cxx"
+    }
+  }
+}

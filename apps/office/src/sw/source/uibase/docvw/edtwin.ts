@@ -3,6 +3,7 @@
  * LibreOffice `sw/source/uibase/docvw/edtwin.cxx` boundary.
  */
 
+import type { ReadonlyPoint } from "../../../../tools/inc/gen";
 import { Length, toTwips } from "../../../../o3tl/inc/unit_conversion";
 import { InsertDrawnFrame } from "../frmdlg/frmmgr";
 import { SwPosition } from "../../core/crsr/pam";
@@ -67,6 +68,7 @@ export interface SwFrameCreationDevice {
 export class SwEditWin {
   private readonly invalidateBindings: () => void;
   private insertingFrame = false;
+  private documentPointDevice?: (point: ReadonlyPoint) => SwEditWindowPosition | undefined;
   private frameCreationDevice: SwFrameCreationDevice | undefined;
   private tableMouseStart: SwTableMousePoint | undefined;
   private tableRowDrag = false;
@@ -79,6 +81,22 @@ export class SwEditWin {
         readonly ruler: SvxRuler;
       }
     | undefined;
+
+  /** Connects the device's layout hit testing. @param device - Resolves a point in document twips. @returns Detach callback. */
+  public BindDocumentPointDevice(
+    device: (point: ReadonlyPoint) => SwEditWindowPosition | undefined,
+  ): () => void {
+    this.documentPointDevice = device;
+    return /** Releases only this mounted device. @returns Nothing. */ () => {
+      if (this.documentPointDevice === device) delete this.documentPointDevice;
+    };
+  }
+
+  /** Converts the native layout coordinate to a registered model position. @param point - Point in document twips. @returns Owned model position or absence. */
+  public ResolveDocumentPoint(point: ReadonlyPoint): SwPosition | undefined {
+    const hit = this.documentPointDevice?.(point);
+    return hit === undefined ? undefined : this.ResolvePosition(hit);
+  }
 
   /** Connects the edit window's active frame creation device. @param device - Current device callbacks. @returns Detach callback. */
   public BindFrameCreationDevice(device: SwFrameCreationDevice): () => void {
@@ -352,6 +370,11 @@ export class SwEditWin {
     return this.m_rView;
   }
 
+  /** Reports the native Formula Tool Bar's edit-window keyboard lock. @returns Whether document input is locked. */
+  public IsKeyInputLocked(): boolean {
+    return this.m_rView.GetInputWindow().GetSnapshot() !== undefined;
+  }
+
   /** Resolves the current canonical document for the view's persistent layout root. @returns Active Writer document. */
   public GetDoc(): SwDoc {
     return this.m_rView.GetWrtShell().GetDoc();
@@ -362,7 +385,13 @@ export class SwEditWin {
     const position = this.ResolvePosition(hit);
     if (position === undefined) return false;
     try {
-      if (!this.m_rView.GetWrtShell().TestCurrPam(position)) this.SetSelection({ point: hit });
+      const shell = this.m_rView.GetWrtShell();
+      if (
+        !shell.TestCurrPam(position) ||
+        (hit.inRepeatedHeadline !== undefined &&
+          hit.inRepeatedHeadline !== shell.IsInRepeatedHeadline())
+      )
+        this.SetSelection({ point: hit });
       return true;
     } finally {
       position.Dispose();
@@ -405,6 +434,7 @@ export class SwEditWin {
             selection.point.inRepeatedHeadline === true ||
               selection.mark?.inRepeatedHeadline === true,
             inFrontOfLabel,
+            selection.point.inRepeatedHeadline === true,
           );
       return true;
     } finally {

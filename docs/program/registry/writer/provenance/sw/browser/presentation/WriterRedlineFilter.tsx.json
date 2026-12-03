@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterRedlineFilter.tsx",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterRedlineFilter.tsx",
+          "marker": "WriterRedlineFilter"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterManageChangesDialog.test.tsx",
+          "marker": "@fileoverview"
+        }
+      ]
+    },
+    "rationale": "Presents the original Writer filter page and applies committed date, author, action and comment criteria with browser inputs and the native JavaScript regex engine.",
+    "responsibilities": [
+      "Presents the original Writer filter page and applies committed date, author, action and comment criteria with browser inputs and the native JavaScript regex engine."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses the browser and React as the widget layer in place of the original VCL and weld controls."
+    }
+  }
+}
