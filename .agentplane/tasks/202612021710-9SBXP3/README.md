@@ -1,10 +1,11 @@
 ---
 id: "202612021710-9SBXP3"
 title: "Wire Calc native text transliteration and cycle case"
-status: "DOING"
+result_summary: "Connected the ten source text commands for Calc, including native edit and worksheet selection, width and kana, and worksheet history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "apps/office/src/sc/source/core/tool/editeng-transliteration.test.ts"
   findings:
     - "Pinned EditEngine and Calc case fixtures, scoped common services and Chromium validate the behavior. Upstream quirks are recorded in CALC-962 through CALC-964 and WRITER-815."
-commit: null
+commit:
+  hash: "4b1cbbcb668bb41b6cae312c546425c04cbfaff2"
+  message: "✨ 9SBXP3 calc: connect source text transliteration"
 comments:
   -
     author: "CODER"
     body: "Start: Implement the original worksheet and edit-shell transliteration family and transfer its pinned regressions."
+  -
+    author: "CODER"
+    body: "Verified: 142 targeted tests, Chromium selection and case cycling, and repository checks."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "142 targeted tests across 12 files passed. Chromium confirmed the selection, case cycle and width commands. Typecheck, formatting, lint, JSDoc, module boundaries, file sizes, provenance and semantic inventory passed."
+  -
+    type: "status"
+    at: "2026-12-03T03:20:11.883Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 142 targeted tests, Chromium selection and case cycling, and repository checks."
 doc_version: 3
-doc_updated_at: "2026-12-03T03:18:21.229Z"
+doc_updated_at: "2026-12-03T03:20:11.885Z"
 doc_updated_by: "CODER"
 description: "Implement the pinned Format > Text case and width/kana family across worksheet selection and active edit views. Reuse native transliteration bodies, implement title/sentence boundary and offset owners, preserve rich runs, fields, sheet marks, CJK state, native undo/redo and cycle ordering. Transfer pinned Calc and EditEngine regressions and record suspected upstream behavior."
 sections:
