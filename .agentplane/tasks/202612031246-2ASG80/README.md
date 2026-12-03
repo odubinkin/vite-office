@@ -1,10 +1,11 @@
 ---
 id: "202612031246-2ASG80"
 title: "Connect Calc External Data insertion to native area links"
-status: "DOING"
+result_summary: "Connected Calc External Data insertion, clipboard format migration and persistable native area links."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/area-source-provenance.log"
   findings:
     - "Mounted regressions verify all three file types, named and CSV source selection, number format collisions and original clipboard and link persistence."
-commit: null
+commit:
+  hash: "389862ad00154421f63ce2b1ea6bc8f759001790"
+  message: "✨ 2ASG80 calc: connect native External Data insertion"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 53 targeted Calc and 32 shared formatter tests, static checks and pinned provenance."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "53 targeted Calc tests and 32 shared formatter tests passed. Verified native External Data insertion, numeric formats, history and persistence. Typecheck, formatting, lint, JSDoc, module boundaries, authored size and pinned provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T13:09:51.589Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 53 targeted Calc and 32 shared formatter tests, static checks and pinned provenance."
 doc_version: 3
-doc_updated_at: "2026-12-03T13:08:16.595Z"
+doc_updated_at: "2026-12-03T13:09:51.589Z"
 doc_updated_by: "CODER"
 description: "Port the External Data dialog, detached local ODS XLSX and CSV source loading, native source range discovery and resolution, first link insertion without cell shifts, clipboard data and attribute transfer, and separate native insertion and update history."
 sections:
