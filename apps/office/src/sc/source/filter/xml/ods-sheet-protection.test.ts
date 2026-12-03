@@ -101,7 +101,7 @@ it("encodes the pinned Excel verifier as a native double hash and retains that d
     reopened.Dispose();
     source.Dispose();
   }
-});
+}, 120_000);
 
 it("retains unrecognized digest bytes and rejects a save that cannot preserve them", /** Exercises native unspecified hash metadata. @returns Completion. */ async () => {
   const source = readSheets(

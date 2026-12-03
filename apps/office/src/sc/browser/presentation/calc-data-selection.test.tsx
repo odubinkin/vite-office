@@ -104,24 +104,25 @@ it("connects shared Edit menu,Ctrl/Meta+A,keypad multiply and corner while retai
     s.Close();
   }
 });
-it("rejects unsupported drafts and commits admitted input before either selection command", /** Validates actual input transaction boundaries. @returns Nothing. */ () => {
+it("selects the active draft with Select All and validates input before selecting cells", /** Checks the native edit and worksheet command paths. @returns Nothing. */ () => {
   const s = setup(),
     c = s.controller,
     d = s.frame.GetDispatcher();
   try {
-    for (const command of [".uno:SelectAll", ".uno:SelectData"]) {
-      c.Select(1, 1);
-      c.StartInput(ScInputMode.SC_INPUT_TOP, "=UNPORTED(A1)");
-      expect(d.Execute(command)).toMatchObject({ status: "executed", value: false });
-      c.Header("column", 1);
-      c.Header("row", 1);
-      c.Header("all", 0);
-      expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
-      c.Cancel();
-      c.StartInput(ScInputMode.SC_INPUT_TOP, "42");
-      expect(d.Execute(command)).toMatchObject({ status: "executed", value: true });
-      expect(c.shell.GetDocument().GetValue(new ScAddress(1, 1, 0))).toBe(42);
-    }
+    const draft = "=UNPORTED(A1)";
+    c.StartInput(ScInputMode.SC_INPUT_TOP, draft);
+    expect(d.Execute(".uno:SelectAll")).toMatchObject({ status: "executed", value: true });
+    expect(c.inputSelection).toEqual([0, draft.length]);
+    expect(c.shell.GetDocument().GetValue(new ScAddress(1, 1, 0))).toBe(7);
+    expect(d.Execute(".uno:SelectData")).toMatchObject({ status: "executed", value: false });
+    c.Header("column", 1);
+    c.Header("row", 1);
+    c.Header("all", 0);
+    expect(c.viewData.GetMarkData().IsMarked()).toBe(false);
+    c.Cancel();
+    c.StartInput(ScInputMode.SC_INPUT_TOP, "42");
+    expect(d.Execute(".uno:SelectData")).toMatchObject({ status: "executed", value: true });
+    expect(c.shell.GetDocument().GetValue(new ScAddress(1, 1, 0))).toBe(42);
   } finally {
     s.Close();
   }

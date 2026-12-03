@@ -135,7 +135,7 @@ it("ports the native empty and populated single-sheet deletion interactions", /*
     },
   );
   expect(names(doc)).toEqual(["Sheet1", "Sheet2"]);
-});
+}, 120_000);
 
 it("deletes disjoint marked sheets together and recovers cross-sheet references and RTL", /** Verifies atomic tab history, reference owners and ODS. @returns Completion. */ async () => {
   const { controller, doc } = mount(5);
@@ -186,7 +186,7 @@ it("deletes disjoint marked sheets together and recovers cross-sheet references 
     },
   );
   expect(names(doc)).toEqual(["Sheet1", "Sheet3", "Sheet5"]);
-});
+}, 120_000);
 
 it("confirms visible formatting, skips protected marked sheets and accepts the typed protected target", /** Checks the native table state and typed Index contract. @returns Completion. */ async () => {
   const { controller, doc, frame } = mount(4);

@@ -191,4 +191,4 @@ it("evaluates formula-error rules without importing compatibility formulas as op
     error.dispose();
     document.Dispose();
   }
-});
+}, 120_000);

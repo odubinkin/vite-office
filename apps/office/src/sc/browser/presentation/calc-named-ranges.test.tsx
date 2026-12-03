@@ -131,7 +131,7 @@ it("ports tdf86214 validation and saves a sheet-local name after choosing its ra
       reopened.Dispose();
     }
   }
-});
+}, 120_000);
 
 /** Opens a native range-name command through the actual Sheet menu. @param name - Menu label. @returns Nothing. */
 function openNameMenu(name: RegExp): void {

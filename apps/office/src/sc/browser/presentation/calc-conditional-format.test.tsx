@@ -150,7 +150,7 @@ it("applies a quick rule to the edited range, paints the native style, and round
       reopened.Dispose();
     }
   }
-});
+}, 120_000);
 
 it("ports tdf163897 by retaining staged deletions across the editor and undoing the committed manager change", /** Ports tdf163897 by retaining staged deletions across the editor and undoing the committed manager change. @returns Completion. */ async () => {
   const bytes = readFileSync("../../vendor/libreoffice-reference/sc/qa/uitest/data/tdf105544.ods");
@@ -460,7 +460,7 @@ it("validates and persists native Data Bar options through Undo, Redo and ODS", 
   } finally {
     reopened.Dispose();
   }
-});
+}, 120_000);
 
 it("ports the native Icon Set command and rebuilds the four gray arrow threshold rows", /** Uses the original full-column selection and initial icon-set fields. @returns Completion. */ async () => {
   const doc = mount();

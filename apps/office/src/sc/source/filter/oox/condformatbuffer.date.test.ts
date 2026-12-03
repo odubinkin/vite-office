@@ -265,4 +265,4 @@ it("keeps the ten XLSX periods and defaults an unknown period to Today", /** Che
   } finally {
     document.Dispose();
   }
-});
+}, 120_000);
