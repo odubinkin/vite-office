@@ -1,10 +1,11 @@
 ---
 id: "202612031228-RMXR8Z"
 title: "Connect Calc external area links to the Links dialog and Navigator"
-status: "DOING"
+result_summary: "Connected registered external data areas to Calc Edit Links and Navigator. Native unlink metadata history preserves destination values and serializes restored registrations."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/links-provenance.log"
   findings:
     - "Mounted verification used the original loaded ODS area-link fixture and tested single and multi selection, cancellation, persistence and retained destination values."
-commit: null
+commit:
+  hash: "96cecd258d24a0a34c54c9f4aa01f4418b3d29c4"
+  message: "✨ RMXR8Z calc: connect external area link management"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 20 focused Calc cases, native ODS and Worker area registration, unlink history and Navigator, 48 module boundary tests, and static and provenance checks."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "20 affected Calc cases and all 48 boundary tests passed. Verified the native Links modal, selected clients and constructor state, unlink and history, Navigator range selection, preserved worksheet data, and ODS and Worker registrations. Typecheck, lint, size and provenance passed."
+  -
+    type: "status"
+    at: "2026-12-03T12:43:56.797Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 20 focused Calc cases, native ODS and Worker area registration, unlink history and Navigator, 48 module boundary tests, and static and provenance checks."
 doc_version: 3
-doc_updated_at: "2026-12-03T12:41:52.177Z"
+doc_updated_at: "2026-12-03T12:43:56.798Z"
 doc_updated_by: "CODER"
 description: "Expose the original Edit Links dialog for loaded native external range links, their source and selection state, break confirmation and native reversible metadata removal while preserving destination data. Show live area links in the Navigator using the existing document LinkManager."
 sections:
