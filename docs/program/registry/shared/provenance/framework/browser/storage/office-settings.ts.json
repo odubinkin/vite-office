@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/framework/browser/storage/office-settings.ts",
+    "rationale": "The browser owns persistence for the existing Calc and Writer warning preferences.",
+    "responsibilities": [
+      "Reads a boolean from the shared settings hierarchy and falls back to the former standalone key.",
+      "Writes the selected boolean while preserving sibling settings."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser local storage persists the values using the LibreOffice registry grouping."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/framework/browser/storage/office-settings.ts",
+          "marker": "readOfficeBoolean"
+        },
+        {
+          "path": "apps/office/src/framework/browser/storage/office-settings.ts",
+          "marker": "writeOfficeBoolean"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+          "marker": "saves a declined overwrite's checkbox to General"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCommentDeletion.test.tsx",
+          "marker": "uses the shared query for author and all-comment popup actions"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSearchRanges.test.tsx",
+          "marker": "toggles Field Names and relayouts the original hidden fly paragraph"
+        }
+      ]
+    }
+  }
+}

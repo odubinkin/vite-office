@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/framework/browser/storage/office-settings.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-storage",
+    "capabilityIds": ["CAP-4dbcbe69-7b44-4cd1-be31-29058ed6b5f2"],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/framework/browser/storage/office-settings.ts",
+        "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterCommentDeletion.test.tsx",
+        "apps/office/src/sw/browser/presentation/WriterSearchRanges.test.tsx"
+      ],
+      "justification": "Stores warning preferences for Calc and Writer under the browser profile settings key, with registry group paths and a fallback to legacy standalone keys.",
+      "knownViolations": [],
+      "localSymbols": ["readOfficeBoolean", "writeOfficeBoolean"],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

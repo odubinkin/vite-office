@@ -118,8 +118,8 @@
           "marker": ".uno:InsertExternalDataSource"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
-          "marker": "links.IsOpen()"
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "workflows.controller.links.IsOpen()"
         },
         {
           "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
