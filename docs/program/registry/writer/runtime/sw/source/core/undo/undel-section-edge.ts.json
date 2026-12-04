@@ -23,9 +23,11 @@
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteRangeImplImpl",
         "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
         "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects selected text around whole nested sections",
-        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled"
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects across different named section owners",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes across a named section and keeps a tracked suffix reviewable"
       ],
-      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review. Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections.",
+      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review. Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections. Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoDeleteSectionEdge",

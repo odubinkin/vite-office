@@ -1,6 +1,8 @@
 /** @fileoverview Implements bounded Writer delete and join undo payloads from pinned undel.cxx. */
 
 import type { SwRangeRedline } from "../doc/docredln";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { SwUndoReviewOverlaps } from "./unredln-overlap";
 import { GetDeleteAndJoinNodes, IsNamedSectionBoundary, sw_GetJoinFlags } from "../doc/docedt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
@@ -43,6 +45,7 @@ export class SwUndoDelete extends SwUndo {
   private m_aSelectedNodes: readonly SwTextNode[] | undefined;
   private readonly m_aUndoNodeIds: number[] = [];
   private readonly m_pNodeRangeHistory: SwDeleteNodeRangeHistory | undefined;
+  private readonly m_pSectionRedlines: SwUndoReviewOverlaps | undefined;
   private afterRecorded = false;
   private redline: SwRedlineSaveData | undefined;
 
@@ -69,10 +72,11 @@ export class SwUndoDelete extends SwUndo {
       const selected = GetDeleteAndJoinNodes(selection.Start(), end);
       if (!selected || selected.length < 2)
         throw new Error(
-          "SwUndoDelete requires two distinct text nodes in one section at the endpoints and only complete named sections in between.",
+          "SwUndoDelete requires text nodes in one section or across named sections in a common story, with distinct endpoints.",
         );
       if (selected.some(IsNamedSectionBoundary)) {
         this.m_pNodeRangeHistory = new SwDeleteNodeRangeHistory();
+        this.m_pSectionRedlines = new SwUndoReviewOverlaps();
         this.m_aSelectedNodes = [paragraph, last];
       } else this.m_aSelectedNodes = selected as SwTextNode[];
       this.m_nEndContent = end.GetContentIndex();
@@ -86,9 +90,10 @@ export class SwUndoDelete extends SwUndo {
       history.AddColl(paragraph.GetTextFormatColl(), paragraph.GetIndex(), paragraph.GetNodeType());
       history.AddColl(last.GetTextFormatColl(), last.GetIndex(), last.GetNodeType());
       const undoNodes = paragraph.GetDoc().GetUndoManager().GetUndoNodes();
-      for (const node of this.m_aSelectedNodes)
-        if (node !== (this.m_bJoinNext ? paragraph : last))
-          this.m_aUndoNodeIds.push(undoNodes.RetainNode(node));
+      if (!this.m_pNodeRangeHistory)
+        for (const node of this.m_aSelectedNodes)
+          if (node !== (this.m_bJoinNext ? paragraph : last))
+            this.m_aUndoNodeIds.push(undoNodes.RetainNode(node));
     }
     this.m_pHistory = history.Count() === 0 ? undefined : history;
   }
@@ -195,6 +200,7 @@ export class SwUndoDelete extends SwUndo {
     const undoNodes = this.paragraph.GetDoc().GetUndoManager().GetUndoNodes();
     for (const id of this.m_aUndoNodeIds.splice(0)) undoNodes.Release(id);
     this.m_pNodeRangeHistory?.Dispose(this.paragraph.GetDoc());
+    this.m_pSectionRedlines?.Dispose();
     this.m_aSelectedNodes = undefined;
     this.m_aEndStr = undefined;
     this.m_pHistory?.Dispose();
@@ -208,6 +214,7 @@ export class SwUndoDelete extends SwUndo {
 
   /** Restores removed text and hints. @param context - Active Writer context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.m_pSectionRedlines?.RemoveSurvivingRanges();
     if (this.m_aSelectedNodes !== undefined) {
       this.UndoSelectedNodes(context);
     } else {
@@ -216,6 +223,7 @@ export class SwUndoDelete extends SwUndo {
       node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
       this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);
     }
+    this.m_pSectionRedlines?.Restore();
     this.redline?.Restore();
   }
 
@@ -242,16 +250,35 @@ export class SwUndoDelete extends SwUndo {
         this.m_pFlyHistory.AddDeleteFly(format);
       }
     }
-    if (this.m_pNodeRangeHistory) {
-      const target = this.m_bJoinNext ? start : end;
-      this.m_pNodeRangeHistory.Move(
-        doc.GetNodes().at(start.GetNodeIndex() + 1),
-        end.GetNode(),
-        { node: target.GetNode() as SwTextNode, offset: target.GetContentIndex() },
-        range,
-      );
-    }
-    return doc.GetDocumentContentOperationsManager().DeleteAndJoin(range);
+    const manager = doc.GetDocumentContentOperationsManager();
+    const nodeHistory = this.m_pNodeRangeHistory;
+    if (!nodeHistory) return manager.DeleteAndJoin(range);
+    const apply =
+      /** Captures content and moves the original nodes to the undo array. @returns Whether the selection was deleted. */
+      () => {
+        nodeHistory.SaveSelection(range);
+        return manager.DeleteAndJoin(
+          range,
+          /** Retains the moved original nodes with their saved offsets. @param ranges - Original node intervals. @returns Nothing. */
+          (ranges) => nodeHistory.Retain(doc, ranges),
+        );
+      };
+    const redlines = doc.GetIDocumentRedlineAccess();
+    const table = redlines.GetRedlineTable();
+    if (!this.m_pSectionRedlines || redlines.GetRedlineFlags() & RedlineFlags.Ignore)
+      return apply();
+    const crossSection =
+      start.GetNode().StartOfSectionNode() !== end.GetNode().StartOfSectionNode();
+    const consumed = crossSection ? (this.m_bJoinNext ? end : start).GetNode().GetTextNode() : null;
+    return this.m_pSectionRedlines.Delete(
+      table,
+      undefined,
+      start,
+      end,
+      apply,
+      crossSection,
+      consumed ?? undefined,
+    );
   }
 
   /** Deletes the retained range again. @param context - Active Writer context. @returns Nothing. */
@@ -298,13 +325,15 @@ export class SwUndoDelete extends SwUndo {
     }
     first.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
     last.InsertText(this.m_aEndStr as string, 0, SwInsertFlags.NOHINTEXPAND);
-    const nodes = context.GetDoc().GetNodes();
-    let previous = this.m_bJoinNext ? first : nodes.at(last.GetIndex() - 1);
-    for (const node of selected) {
-      if (nodes.indexOfOrUndefined(node) === undefined) nodes.insertTextNodeAfter(previous, node);
-      previous = node;
+    if (this.m_pNodeRangeHistory) this.m_pNodeRangeHistory.Restore(context.GetDoc());
+    else {
+      const nodes = context.GetDoc().GetNodes();
+      let previous = this.m_bJoinNext ? first : nodes.at(last.GetIndex() - 1);
+      for (const node of selected) {
+        if (nodes.indexOfOrUndefined(node) === undefined) nodes.insertTextNodeAfter(previous, node);
+        previous = node;
+      }
     }
-    this.m_pNodeRangeHistory?.Restore(context.GetDoc());
     this.m_pFlyHistory?.Rollback(context.GetDoc());
     this.m_pFlyHistory = undefined;
     this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);

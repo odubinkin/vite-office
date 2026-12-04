@@ -4,6 +4,7 @@ import type { SwDoc } from "../doc/doc";
 import { PaMCorrAbs } from "../doc/doccorr";
 import { SwNodes } from "../docnode/nodes";
 import type { SwNode } from "../docnode/node";
+import type { SwDeletedNodeRange } from "../docnode/nodes.section";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwRedlineReviewRange } from "../doc/DocumentRedlineManager-review";
 import { GetInsertedRedlineSection } from "../doc/docredln.section";
@@ -17,11 +18,28 @@ import {
 
 /** Moves complete native node intervals into undo storage with their content indices. */
 export class SwDeleteNodeRangeHistory extends SwUndoSaveContent {
-  private detached: number | undefined;
-  private index = 0;
+  private readonly detached: { index: number; id: number }[] = [];
 
-  /** Moves the original nodes before a deletion joins or removes its boundary paragraphs. @param lower - First removed node. @param upper - First retained node following the interval. @param caret - Live correction target. @param selection - Original textual range for DeleteAndJoin. @returns Nothing. */
-  public Move(lower: SwNode, upper: SwNode, caret: SwUndoCursorPosition, selection?: SwPaM): void {
+  /** Records native content indices before a named section-spanning join. @param selection - Original text range. @returns Nothing. */
+  public SaveSelection(selection: SwPaM): void {
+    const start = selection.Start();
+    const end = selection.End();
+    this.DelContentIndex(selection.GetMark(), selection.GetPoint());
+    const doc = start.GetNode().GetDoc();
+    doc
+      .GetIDocumentMarkAccess()
+      .DeleteMarks(doc.GetNodes().at(start.GetNodeIndex() + 1), end.GetNode());
+  }
+
+  /** Moves detached original intervals into native undo storage. @param doc - Owning document. @param ranges - Original node intervals with their restoration indices. @returns Nothing. */
+  public Retain(doc: SwDoc, ranges: readonly SwDeletedNodeRange[]): void {
+    const undoNodes = doc.GetUndoManager().GetUndoNodes();
+    for (const { index, nodes } of ranges)
+      this.detached.push({ index, id: undoNodes.RetainSection(nodes) });
+  }
+
+  /** Moves the original nodes before a deletion joins or removes its boundary paragraphs. @param lower - First removed node. @param upper - First retained node following the interval. @param caret - Live correction target. @returns Nothing. */
+  public Move(lower: SwNode, upper: SwNode, caret: SwUndoCursorPosition): void {
     if (lower === upper) return;
     const doc = lower.GetDoc();
     const nodes = doc.GetNodes();
@@ -33,19 +51,15 @@ export class SwDeleteNodeRangeHistory extends SwUndoSaveContent {
     const target = new SwPosition(caret.node, caret.offset);
     const range = new SwPaM(last, start);
     try {
-      if (selection) {
-        this.DelContentIndex(selection.GetMark(), selection.GetPoint());
-        doc.GetIDocumentMarkAccess().DeleteMarks(lower, upper);
-      } else
-        this.DelContentIndex(start, limit, DelContentType.AllMask | DelContentType.CheckNoCntnt);
-      this.index = lower.GetIndex();
+      this.DelContentIndex(start, limit, DelContentType.AllMask | DelContentType.CheckNoCntnt);
+      const index = lower.GetIndex();
       PaMCorrAbs(range, target);
-      this.detached = doc
-        .GetUndoManager()
-        .GetUndoNodes()
-        .RetainSection(
-          nodes.DetachNodeRange(this.index, upper.GetIndex(), caret.node, caret.offset),
-        );
+      this.Retain(doc, [
+        {
+          index,
+          nodes: nodes.DetachNodeRange(index, upper.GetIndex(), caret.node, caret.offset),
+        },
+      ]);
     } finally {
       range.Dispose();
       target.Dispose();
@@ -57,18 +71,17 @@ export class SwDeleteNodeRangeHistory extends SwUndoSaveContent {
 
   /** Restores original nodes and their saved content indices. @param doc - Owning document. @returns Nothing. */
   public Restore(doc: SwDoc): void {
-    if (this.detached === undefined) return;
-    const nodes = doc.GetUndoManager().GetUndoNodes().TakeSection(this.detached);
-    doc.GetNodes().RestoreSection(this.index, nodes);
-    this.detached = undefined;
+    const undoNodes = doc.GetUndoManager().GetUndoNodes();
+    for (const { index, id } of this.detached.splice(0))
+      doc.GetNodes().RestoreSection(index, undoNodes.TakeSection(id));
     this.m_pHistory?.Rollback(doc);
     this.m_pHistory = undefined;
   }
 
   /** Releases retained native nodes and history. @param doc - Owning document. @returns Nothing. */
   public override Dispose(doc: SwDoc): void {
-    if (this.detached !== undefined) doc.GetUndoManager().GetUndoNodes().Release(this.detached);
-    this.detached = undefined;
+    const undoNodes = doc.GetUndoManager().GetUndoNodes();
+    for (const { id } of this.detached.splice(0)) undoNodes.Release(id);
     super.Dispose(doc);
   }
 }

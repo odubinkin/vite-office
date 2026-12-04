@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 402
+revision: 403
 origin:
   system: "manual"
 depends_on:
@@ -450,6 +450,16 @@ comments:
       Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
 
       The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer physical deletion and tracked-change review across different named section owners.
+
+      Pinned SwUndoDelete::SwUndoDelete expands a deletion when the consumed paragraph would leave its named section empty and moves that paragraph into the surviving paragraph's section before the join. The supported node graph now follows this behavior while retaining the original node intervals and content indices for Undo. The original node graph, bookmarks, and nested redlines are restored, including when a section was removed entirely. A clipped tracked insertion reattaches its surviving fragments using post-join live positions. Ordinary browser Delete uses the same kernel, including partitioning an independent redline whose endpoint moves with the consumed paragraph. The undo-disabled operation preserves the same section-local redline validity.
+
+      Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
 
 events:
   -
@@ -954,9 +964,21 @@ events:
       Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
 
       The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
+  -
+    type: "comment"
+    at: "2026-12-04T06:06:45.484Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer physical deletion and tracked-change review across different named section owners.
+
+      Pinned SwUndoDelete::SwUndoDelete expands a deletion when the consumed paragraph would leave its named section empty and moves that paragraph into the surviving paragraph's section before the join. The supported node graph now follows this behavior while retaining the original node intervals and content indices for Undo. The original node graph, bookmarks, and nested redlines are restored, including when a section was removed entirely. A clipped tracked insertion reattaches its surviving fragments using post-join live positions. Ordinary browser Delete uses the same kernel, including partitioning an independent redline whose endpoint moves with the consumed paragraph. The undo-disabled operation preserves the same section-local redline validity.
+
+      Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T05:53:57.483Z"
+doc_updated_at: "2026-12-04T06:06:45.484Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

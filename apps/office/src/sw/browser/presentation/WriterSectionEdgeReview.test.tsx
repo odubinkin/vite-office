@@ -1,5 +1,5 @@
 /** @fileoverview Exercises native rejection across tracked Writer section edges. */
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { DateTime } from "../../../tools/source/datetime/datetime";
@@ -328,37 +328,281 @@ it.each([false, true])(
   },
 );
 
-it("deletes complete section nodes between text endpoints with undo disabled", /** Verifies the native DeleteRange path without an owning SwUndoDelete. @returns Nothing. */ () => {
-  const shell = createWriterDocumentSession().view.GetWrtShell();
+it.each([false, true])(
+  "deletes complete section nodes between text endpoints with undo disabled and different owners %s",
+  /** Checks the native DeleteRange path and surviving redlines without SwUndoDelete. @param crosses - Whether the trailing bound is in a separate section. @returns Nothing. */
+  (crosses) => {
+    const shell = createWriterDocumentSession().view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const [first, middle, last, after] = makeParagraphs(shell, ["left", "marked", "right", "next"]);
+    assert(first && middle && last && after);
+    const section = doc.nodes.InsertTextSection(
+      middle,
+      new SwSectionData(SectionType.Content, "Between"),
+      undefined,
+      middle,
+    );
+    if (crosses)
+      doc.nodes.InsertTextSection(
+        last,
+        new SwSectionData(SectionType.Content, "Right"),
+        undefined,
+        after,
+      );
+    const start = new SwPosition(first, 2);
+    const end = new SwPosition(last, 2);
+    const markStart = new SwPosition(middle, 1);
+    const markEnd = new SwPosition(middle, 3);
+    const changeStart = new SwPosition(last, 3);
+    const changeEnd = new SwPosition(after, after.Len());
+    const selection = new SwPaM(end, start);
+    const mark = new SwPaM(markEnd, markStart);
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    table.Insert(
+      new SwRangeRedline(
+        new SwRedlineData(
+          RedlineType.Insert,
+          InsertRedlineAuthor("Suffix author"),
+          new DateTime(DateTime.SYSTEM),
+          0,
+          "",
+        ),
+        changeEnd,
+        changeStart,
+      ),
+    );
+    try {
+      assert(doc.GetIDocumentMarkAccess().MakeBookmark(mark, "Deleted bookmark"));
+      doc.GetUndoManager().DoUndo(false);
+      expect(doc.GetDocumentContentOperationsManager().DeleteAndJoin(selection)).toBe(true);
+      expect(doc.paragraphs.slice(1)).toEqual([first, after]);
+      expect(first.GetText()).toBe("leght");
+      expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+      expect(doc.GetIDocumentMarkAccess().FindMark("Deleted bookmark")).toBeUndefined();
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+      expect(table.entries()).toHaveLength(crosses ? 2 : 1);
+      for (const range of table.entries())
+        expect(range.Start().GetNode().StartOfSectionNode()).toBe(
+          range.End().GetNode().StartOfSectionNode(),
+        );
+      expect(table.entries()[0]?.Start().GetNode()).toBe(first);
+      expect(table.entries()[0]?.Start().GetContentIndex()).toBe(3);
+    } finally {
+      mark.Dispose();
+      selection.Dispose();
+      changeEnd.Dispose();
+      changeStart.Dispose();
+      markEnd.Dispose();
+      markStart.Dispose();
+      end.Dispose();
+      start.Dispose();
+      doc.Dispose();
+    }
+  },
+);
+
+it.each([
+  [false, false],
+  [false, true],
+  [true, false],
+  [true, true],
+])(
+  "rejects across different named section owners, trailing survivor %s and losing section retained %s",
+  /** Covers the native losing paragraph move and the expansion used when its section empties. @param joinPrev - Whether the trailing paragraph survives. @param retainLosingSection - Whether unselected text keeps the consumed paragraph's original section. @returns Nothing. */
+  (joinPrev, retainLosingSection) => {
+    const { view } = createWriterDocumentSession();
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const [outerBefore, leftBefore, first, middle, last, rightAfter, outerAfter] = makeParagraphs(
+      shell,
+      [
+        "Outside left",
+        "Before left bound",
+        "left rest",
+        "Middle",
+        "right suffix",
+        "After right bound",
+        "Outside right",
+      ],
+    );
+    assert(outerBefore && leftBefore && first && middle && last && rightAfter && outerAfter);
+    const outer = doc.nodes.InsertTextSection(
+      outerBefore,
+      new SwSectionData(SectionType.Content, "Outer"),
+      undefined,
+      outerAfter,
+    );
+    const left = doc.nodes.InsertTextSection(
+      !joinPrev || retainLosingSection ? leftBefore : first,
+      new SwSectionData(SectionType.Content, "Left edge"),
+      undefined,
+      first,
+    );
+    const section = doc.nodes.InsertTextSection(
+      middle,
+      new SwSectionData(SectionType.Content, "Entire selection"),
+      undefined,
+      middle,
+    );
+    const right = doc.nodes.InsertTextSection(
+      last,
+      new SwSectionData(SectionType.Content, "Right edge"),
+      undefined,
+      joinPrev || retainLosingSection ? rightAfter : last,
+    );
+    const original = trackSection(outer);
+    const nestedChange = trackSection(section);
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    const marks = doc.GetIDocumentMarkAccess();
+    const suffixStart = new SwPosition(last, 6);
+    const suffixEnd = new SwPosition(last, 8);
+    const mark = new SwPaM(suffixEnd, suffixStart);
+    const survivor = joinPrev ? last : first;
+    const consumed = joinPrev ? first : last;
+    const survivingSection = joinPrev ? right : left;
+    const otherSection = joinPrev ? left : right;
+    const originalNodes = doc.nodes.entries();
+    const from = joinPrev ? 0 : 4;
+    try {
+      assert(marks.MakeBookmark(mark, "Retained suffix"));
+      render(<WriterWorkbench view={view} isActive />);
+      act(
+        /** Rejects the clipped outer insertion from within two different child sections. @returns Nothing. */
+        () => {
+          select(shell, first, from, last, 5);
+          expect(view.Execute(commands.rejectTrackedChange).status).toBe("executed");
+        },
+      );
+      for (let repeat = 0; repeat < 2; ++repeat) {
+        expect(doc.paragraphs.slice(1)).toEqual([
+          outerBefore,
+          leftBefore,
+          survivor,
+          rightAfter,
+          outerAfter,
+        ]);
+        expect(survivor.GetText()).toBe(joinPrev ? " suffix" : "left suffix");
+        expect(survivor.StartOfSectionNode()).toBe(survivingSection);
+        expect(doc.nodes.indexOfOrUndefined(consumed)).toBeUndefined();
+        expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+        expect(doc.nodes.indexOfOrUndefined(otherSection) !== undefined).toBe(retainLosingSection);
+        expect(table.entries().length).toBeGreaterThan(0);
+        expect(table.entries()).not.toContain(nestedChange);
+        for (const range of table.entries()) {
+          expect(range.Start().GetNode().StartOfSectionNode()).toBe(
+            range.End().GetNode().StartOfSectionNode(),
+          );
+          expect(range.Start().compare(range.End())).toBeLessThan(0);
+        }
+        const remaining = marks.FindMark("Retained suffix");
+        expect(remaining?.GetMarkStart().GetNode()).toBe(survivor);
+        expect(remaining?.GetMarkStart().GetContentIndex()).toBe(from + 1);
+        expect(remaining?.GetMarkEnd().GetContentIndex()).toBe(from + 3);
+        act(
+          /** Restores the old positions, owners, and tracked change. @returns Nothing. */
+          () => expect(shell.Undo()).toBe(true),
+        );
+        expect(doc.nodes.entries()).toEqual(originalNodes);
+        expect(first.StartOfSectionNode()).toBe(left);
+        expect(last.StartOfSectionNode()).toBe(right);
+        expect(first.GetText()).toBe("left rest");
+        expect(last.GetText()).toBe("right suffix");
+        expect(table.entries()).toEqual([original, nestedChange]);
+        const restored = marks.FindMark("Retained suffix");
+        expect(restored?.GetMarkStart().GetNode()).toBe(last);
+        expect(restored?.GetMarkStart().GetContentIndex()).toBe(6);
+        expect(restored?.GetMarkEnd().GetContentIndex()).toBe(8);
+        if (repeat === 0)
+          act(
+            /** Applies the same native movement and section deletion again. @returns Nothing. */
+            () => expect(shell.Redo()).toBe(true),
+          );
+      }
+    } finally {
+      cleanup();
+      mark.Dispose();
+      suffixEnd.Dispose();
+      suffixStart.Dispose();
+      doc.Dispose();
+    }
+  },
+);
+
+it("deletes across a named section and keeps a tracked suffix reviewable", /** Exercises ordinary Delete with recording off and a surviving insertion on the moved text. @returns Nothing. */ () => {
+  const { view } = createWriterDocumentSession();
+  const shell = view.GetWrtShell();
   const doc = shell.GetDoc();
-  const [first, middle, last] = makeParagraphs(shell, ["left", "marked", "right"]);
-  assert(first && middle && last);
+  const [first, last, after] = makeParagraphs(shell, [
+    "left head",
+    "right suffix",
+    "right following",
+  ]);
+  assert(first && last && after);
   const section = doc.nodes.InsertTextSection(
-    middle,
-    new SwSectionData(SectionType.Content, "Between"),
+    last,
+    new SwSectionData(SectionType.Content, "Right"),
     undefined,
-    middle,
+    after,
   );
-  const start = new SwPosition(first, 2);
-  const end = new SwPosition(last, 2);
-  const markStart = new SwPosition(middle, 1);
-  const markEnd = new SwPosition(middle, 3);
-  const selection = new SwPaM(end, start);
-  const mark = new SwPaM(markEnd, markStart);
+  const start = new SwPosition(last, 6);
+  const end = new SwPosition(after, 5);
+  const original = new SwRangeRedline(
+    new SwRedlineData(
+      RedlineType.Insert,
+      InsertRedlineAuthor("Retained author"),
+      new DateTime(DateTime.SYSTEM),
+      0,
+      "",
+    ),
+    end,
+    start,
+  );
+  const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+  table.Insert(original);
   try {
-    assert(doc.GetIDocumentMarkAccess().MakeBookmark(mark, "Deleted bookmark"));
-    doc.GetUndoManager().DoUndo(false);
-    expect(doc.GetDocumentContentOperationsManager().DeleteAndJoin(selection)).toBe(true);
-    expect(doc.paragraphs.slice(1)).toEqual([first]);
-    expect(first.GetText()).toBe("leght");
-    expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
-    expect(doc.GetIDocumentMarkAccess().FindMark("Deleted bookmark")).toBeUndefined();
-    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    render(<WriterWorkbench view={view} isActive />);
+    const leading = screen.getByRole("textbox", { name: "Writer paragraph 2" });
+    const trailing = screen.getByRole("textbox", { name: "Writer paragraph 3" });
+    const leadText = document.createTreeWalker(leading, NodeFilter.SHOW_TEXT).nextNode();
+    const trailText = document.createTreeWalker(trailing, NodeFilter.SHOW_TEXT).nextNode();
+    assert(leadText && trailText);
+    const selection = window.getSelection();
+    assert(selection);
+    selection.setBaseAndExtent(leadText, 4, trailText, 5);
+    fireEvent(document, new Event("selectionchange"));
+    const input = new InputEvent("beforeinput", {
+      bubbles: true,
+      cancelable: true,
+      inputType: "deleteContentForward",
+    });
+    fireEvent(trailing, input);
+    expect(input.defaultPrevented).toBe(true);
+    expect(doc.paragraphs.slice(1)).toEqual([first, after]);
+    expect(first.GetText()).toBe("left suffix");
+    expect(after.StartOfSectionNode()).toBe(section);
+    expect(table.entries()).toHaveLength(2);
+    const [joined, retained] = table.entries();
+    expect(joined?.Start().GetNode()).toBe(first);
+    expect(joined?.Start().GetContentIndex()).toBe(5);
+    expect(joined?.End().GetContentIndex()).toBe(first.Len());
+    expect(retained?.Start().GetNode()).toBe(after);
+    expect(retained?.Start().GetContentIndex()).toBe(0);
+    expect(retained?.End().GetContentIndex()).toBe(5);
+    act(
+      /** Restores the independent change across the two original right paragraphs. @returns Nothing. */
+      () => expect(shell.Undo()).toBe(true),
+    );
+    expect(table.entries()).toEqual([original]);
+    expect(original.Start().GetNode()).toBe(last);
+    expect(original.Start().GetContentIndex()).toBe(6);
+    expect(original.End().GetNode()).toBe(after);
+    act(
+      /** Replays the range partition from its restored source. @returns Nothing. */
+      () => expect(shell.Redo()).toBe(true),
+    );
+    expect(table.entries()).toEqual([joined, retained]);
   } finally {
-    mark.Dispose();
-    selection.Dispose();
-    markEnd.Dispose();
-    markStart.Dispose();
+    cleanup();
     end.Dispose();
     start.Dispose();
     doc.Dispose();

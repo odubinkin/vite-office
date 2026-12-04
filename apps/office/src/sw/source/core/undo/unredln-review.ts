@@ -132,18 +132,14 @@ class SwUndoRedline extends SwUndo {
         this.span.sectionEdge === "suffix"
           ? change.End().clone()
           : new SwPosition(last.node, last.offset);
+    const joinsSections =
+      this.deletion !== undefined &&
+      !this.span.sectionEdge &&
+      first.node.StartOfSectionNode() !== last.node.StartOfSectionNode();
     try {
       this.original = new SwRedlineSaveData(change, table);
       this.original.Remove();
-      let index = 0;
-      if (!this.span.wholeRange) {
-        for (const [left, right] of [
-          [change.Start(), start],
-          [end, change.End()],
-        ] as const) {
-          index = this.InsertRemainder(table, index, left, right);
-        }
-      }
+      const index = joinsSections ? 0 : this.InsertRemainders(table, start, end, false);
       const data = change.GetRedlineData();
       const retainOuter = this.span.formatLayer === "inner";
       const retainInner =
@@ -169,7 +165,7 @@ class SwUndoRedline extends SwUndo {
             this.edgeDeletion?.RedoWithContext(context);
             this.deletion?.RedoWithContext(context);
           };
-        if (this.overlaps && (this.deletion || this.edgeDeletion)) {
+        if (this.overlaps && (this.deletion || this.edgeDeletion) && !joinsSections) {
           const physicalStart =
             this.span.sectionEdge === "suffix" ? new SwPosition(first.node, 0) : start;
           try {
@@ -185,6 +181,7 @@ class SwUndoRedline extends SwUndo {
             if (physicalStart !== start) physicalStart.Dispose();
           }
         } else deleteContent();
+        if (joinsSections) this.InsertRemainders(table, start, end, true);
         if (this.edgeDeletion) this.caret = this.edgeDeletion.GetCaret();
         if (this.tableReview) {
           const cursor = createWriterCollapsedCursorState(
@@ -212,12 +209,26 @@ class SwUndoRedline extends SwUndo {
     }
   }
 
-  /** Re-inserts each valid remainder of a clipped native section range. @param table - Live redline table. @param index - First remainder slot. @param first - Leading remainder position. @param last - Trailing remainder position. @returns Next remainder slot. */
+  /** Reattaches both surviving fragments of a clipped review. @param table - Live redline table. @param start - Corrected start of the reviewed interval. @param end - Corrected end of the reviewed interval. @param normalize - Whether a join can move text to a different section. @returns Next free history slot. */
+  private InsertRemainders(
+    table: SwRedlineTable,
+    start: SwPosition,
+    end: SwPosition,
+    normalize: boolean,
+  ): number {
+    if (this.span.wholeRange) return 0;
+    const change = this.span.change;
+    const next = this.InsertRemainder(table, 0, change.Start(), start, normalize);
+    return this.InsertRemainder(table, next, end, change.End(), normalize);
+  }
+
+  /** Re-inserts each valid remainder of a clipped native section range. @param table - Live redline table. @param index - First remainder slot. @param first - Leading remainder position. @param last - Trailing remainder position. @param normalize - Whether to partition a cross-section fragment after a join. @returns Next remainder slot. */
   private InsertRemainder(
     table: SwRedlineTable,
     index: number,
     first: SwPosition,
     last: SwPosition,
+    normalize: boolean,
   ): number {
     if (first.compare(last) >= 0) return index;
     const change = this.span.change;
@@ -225,7 +236,7 @@ class SwUndoRedline extends SwUndo {
       /** Retains the source author's complete metadata chain. @returns Owned redline metadata. */
       () => change.GetRedlineData().Clone();
     if (
-      !GetInsertedRedlineSection(change) ||
+      (!normalize && !GetInsertedRedlineSection(change)) ||
       first.GetNode().StartOfSectionNode() === last.GetNode().StartOfSectionNode()
     ) {
       this.remainders.Insert(table, index, first, last, copy);

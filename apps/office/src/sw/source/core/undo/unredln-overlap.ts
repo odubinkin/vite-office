@@ -1,5 +1,6 @@
 /** @fileoverview Retains independent Writer redlines intersecting a bulk physical decision. */
 import { SwPosition } from "../crsr/pam";
+import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import { GetAllValidSectionRedlineRanges } from "../doc/docredln.section";
 import { SwUndoRedlineEntries } from "./unredln-entries";
@@ -11,15 +12,16 @@ export class SwUndoReviewOverlaps {
   private readonly partitions = new SwUndoRedlineEntries();
   private table: SwRedlineTable | undefined;
 
-  /** Removes intersecting ranges during a physical operation and then rebinds surviving text. @param table - Native range table. @param current - Primary range. @param start - Original leading deletion boundary. @param end - Original trailing deletion boundary. @param apply - Native physical deletion. @param normalizeSectionRanges - Whether a node deletion can move bounds to another section. @returns Nothing. */
-  public Delete(
+  /** Removes intersecting ranges during a physical operation and then rebinds surviving text. @param table - Native range table. @param current - Primary redline, when reviewing a specific change. @param start - Original leading deletion boundary. @param end - Original trailing deletion boundary. @param apply - Native physical deletion. @param normalizeSectionRanges - Whether a node deletion can move bounds to another section. @param consumed - Paragraph that moves to a different owner during a join. @returns The physical operation result. */
+  public Delete<T>(
     table: SwRedlineTable,
-    current: SwRangeRedline,
+    current: SwRangeRedline | undefined,
     start: SwPosition,
     end: SwPosition,
-    apply: () => void,
+    apply: () => T,
     normalizeSectionRanges = false,
-  ): void {
+    consumed?: SwTextNode,
+  ): T {
     this.table = table;
     const ranges: {
       change: SwRangeRedline;
@@ -29,13 +31,12 @@ export class SwUndoReviewOverlaps {
     }[] = [];
     try {
       for (const other of [...table.entries()]) {
-        if (
-          other === current ||
-          !other.HasMark() ||
-          other.Start().compare(end) >= 0 ||
-          start.compare(other.End()) >= 0
-        )
-          continue;
+        if (other === current || !other.HasMark()) continue;
+        const affected =
+          other.Start().GetNode() === consumed ||
+          other.End().GetNode() === consumed ||
+          (other.Start().compare(end) < 0 && start.compare(other.End()) < 0);
+        if (!affected) continue;
         const history = new SwRedlineSaveData(other, table);
         ranges.push({
           change: other,
@@ -46,7 +47,7 @@ export class SwUndoReviewOverlaps {
         this.saved.push(history);
         history.Remove();
       }
-      apply();
+      const result = apply();
       let index = 0;
       for (const { change, history, first, last } of ranges) {
         if (
@@ -78,6 +79,7 @@ export class SwUndoReviewOverlaps {
           }
         }
       }
+      return result;
     } finally {
       for (const { first, last } of ranges) {
         first.Dispose();

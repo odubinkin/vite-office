@@ -21,14 +21,21 @@
         "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
         "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
         "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes a section from the Navigator while preserving its nested nodes and bookmarks",
-        "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#SwNodes::SectionUp"
+        "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#SwNodes::SectionUp",
+        "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#SwNodes::MoveNodes",
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects across different named section owners",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes across a named section and keeps a tracked suffix reviewable",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled"
       ],
-      "justification": "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges. Raises a named section by removing its matching boundary pair and repairing node and section-format parents.",
+      "justification": "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges. Raises a named section by removing its matching boundary pair and repairing node and section-format parents. Finds the original disjoint node intervals removed by DeleteAndJoin, including complete sections that empty when the consumed paragraph changes owners.",
       "knownViolations": [],
       "localSymbols": [
         "SectionUpDown",
         "SectionUp",
-        "ReparentSectionFormats"
+        "ReparentSectionFormats",
+        "GetNamedSectionBoundary",
+        "GetSectionDeletionRanges"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/nodes.cxx",

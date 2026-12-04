@@ -24,9 +24,14 @@
         "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py#test_tdf155344",
         "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#GetAllValidRanges",
         "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects one selection across adjacent tracked sections and restores their nodes",
-        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects the complete suffix at its sentinel when enough paragraphs survive"
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects the complete suffix at its sentinel when enough paragraphs survive",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::HasValidRange",
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects across different named section owners",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes across a named section and keeps a tracked suffix reviewable",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled"
       ],
-      "justification": "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation. Structural nontext spans and stored deletion sections, moved changes and recording protection remain open. Partitions overlapping range survivors when whole-node deletion moves their endpoints across a section boundary.",
+      "justification": "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation. Structural nontext spans and stored deletion sections, moved changes and recording protection remain open. Partitions overlapping range survivors when whole-node deletion moves their endpoints across a section boundary. Captures an independent redline when its text endpoint moves with the consumed paragraph, and reinserts only its valid surviving section-local ranges.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoReviewOverlaps"

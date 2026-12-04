@@ -9,7 +9,9 @@
     "localSymbols": [
       "SectionUpDown",
       "SectionUp",
-      "ReparentSectionFormats"
+      "ReparentSectionFormats",
+      "GetNamedSectionBoundary",
+      "GetSectionDeletionRanges"
     ],
     "upstreamSymbols": [
       "SwNodes::SectionUpDown",
@@ -17,7 +19,8 @@
     ],
     "preservedResponsibilities": [
       "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges.",
-      "Raises a named section by removing its matching boundary pair and repairing node and section-format parents."
+      "Raises a named section by removing its matching boundary pair and repairing node and section-format parents.",
+      "Finds the original disjoint node intervals removed by DeleteAndJoin, including complete sections that empty when the consumed paragraph changes owners."
     ],
     "evidence": {
       "local": [
@@ -32,6 +35,26 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetNamedSectionBoundary"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetSectionDeletionRanges"
         }
       ],
       "upstream": [
@@ -46,6 +69,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
           "marker": "SwNodes::SectionUp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::MoveNodes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
         }
       ]
     },

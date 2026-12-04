@@ -52,6 +52,14 @@
         {
           "path": "apps/office/src/sw/source/core/undo/undel.ts",
           "marker": "SwUndoDelete"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
         }
       ],
       "upstream": [
@@ -114,7 +122,8 @@
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
       "Integrates retained native layout removal with the active shell history and anchor caret.",
       "Groups the original text or table node move and the removal of the empty fly, preserving source node identity and selection when undo restores the fly.",
-      "Moves whole named sections and their marks to the undo array between the two original paragraph endpoints and restores the subtree before rolling back the paragraph history."
+      "Moves whole named sections and their marks to the undo array between the two original paragraph endpoints and restores the subtree before rolling back the paragraph history.",
+      "Restores the consumed paragraph in its original named section and its original marks and redline endpoints before replaying any supported physical text change."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",

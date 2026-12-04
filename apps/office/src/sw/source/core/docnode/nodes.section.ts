@@ -2,7 +2,7 @@
 import { SwNodeIndex } from "../crsr/pam";
 import type { SwSectionNode } from "./ndsect";
 import type { SwNodes } from "./nodes";
-import { SwEndNode, SwStartNode } from "./node";
+import { SwEndNode, SwStartNode, type SwNode } from "./node";
 
 /** Original shared forward stack walk repairs parents and matching ends until the stack empties at/beyond the supplied boundary, not merely until that index. @param start - Actual starting section index. @param end - Actual lower completion boundary. @returns Nothing. */
 export function SectionUpDown(start: SwNodeIndex, end: SwNodeIndex): void {
@@ -63,4 +63,44 @@ export function SectionUp(section: SwSectionNode): boolean {
   nodes.RemoveNode(start, 1, true);
   nodes.RemoveNode(endNode.GetIndex(), 1, true);
   return true;
+}
+
+/** Identifies a named section start or its matching end. @param node - Original node. @returns Named section at the boundary. */
+export function GetNamedSectionBoundary(node: SwNode): SwSectionNode | null {
+  return (node instanceof SwEndNode ? node.StartOfSectionNode() : node).GetSectionNode();
+}
+
+/** Original interval of nodes removed by a section-spanning deletion. */
+export interface SwDeletedNodeRange {
+  readonly index: number;
+  readonly nodes: readonly SwNode[];
+}
+
+/** Finds complete named sections and selected content while preserving the start/end pairs of surviving sections. @param first - Leading selected paragraph. @param last - Trailing selected paragraph. @param joinPrev - Whether the trailing paragraph survives. @returns Disjoint ranges in their original node order, including the consumed paragraph. */
+export function GetSectionDeletionRanges(
+  first: SwNode,
+  last: SwNode,
+  joinPrev: boolean,
+): SwDeletedNodeRange[] {
+  const nodes = first.GetNodes();
+  let start = first.GetIndex() + (joinPrev ? 0 : 1);
+  let end = last.GetIndex() + (joinPrev ? 0 : 1);
+  while (GetNamedSectionBoundary(nodes.at(start - 1))) --start;
+  while (GetNamedSectionBoundary(nodes.at(end))) ++end;
+  const ranges: { index: number; nodes: SwNode[] }[] = [];
+  let current: { index: number; nodes: SwNode[] } | undefined;
+  for (let index = start; index < end; ++index) {
+    const node = nodes.at(index);
+    const section = GetNamedSectionBoundary(node);
+    if (section && (section.GetIndex() < start || section.EndOfSectionIndex() >= end)) {
+      current = undefined;
+      continue;
+    }
+    if (!current) {
+      current = { index, nodes: [] };
+      ranges.push(current);
+    }
+    current.nodes.push(node);
+  }
+  return ranges;
 }

@@ -84,6 +84,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
         }
       ],
       "upstream": [
@@ -118,6 +130,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
           "marker": "DelSelectedObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
         }
       ]
     },
@@ -153,7 +169,8 @@
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
       "Uses native cell read-only state before inserting at the cursor.",
       "Deletes the selected native fly using the original layout payload.",
-      "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points."
+      "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points.",
+      "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

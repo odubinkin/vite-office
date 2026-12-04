@@ -26,7 +26,7 @@ import {
   createWriterReadTextOperation,
 } from "../../filter/basflt/shellio";
 import { SwUndoInsert } from "../../core/undo/unins";
-import { sw_GetJoinFlags } from "../../core/doc/docedt";
+import { GetDeleteAndJoinNodes, sw_GetJoinFlags } from "../../core/doc/docedt";
 import { GetAutoParagraphDirectionItem } from "../../core/doc/DocumentContentOperationsManager.attr";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
@@ -318,7 +318,7 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
         mark !== undefined &&
         !cursor.IsMultiSelection() &&
         !before.tableSelection &&
-        first.StartOfSectionNode() === last.StartOfSectionNode()
+        GetDeleteAndJoinNodes(start, end) !== undefined
       ) {
         const selection = new SwPaM(point, mark);
         try {

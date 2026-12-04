@@ -2,7 +2,8 @@
 import type { SwDocStat } from "./docstat";
 import { CountWords } from "../txtnode/txtedt";
 import type { SwPaM, SwPosition } from "../crsr/pam";
-import { SwEndNode, type SwNode } from "../docnode/node";
+import type { SwNode } from "../docnode/node";
+import { GetNamedSectionBoundary } from "../docnode/nodes.section";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RES_BREAK, RES_CHRATR_BEGIN, RES_CHRATR_END, RES_PAGEDESC } from "../../../inc/hintids";
@@ -25,22 +26,14 @@ export function sw_GetJoinFlags(range: SwPaM): { joinText: boolean; joinPrev: bo
 
 /** Identifies the transparent named section sentinels in native text deletion. @param node - Node in the selected interval. @returns Whether this is a named section boundary. */
 export function IsNamedSectionBoundary(node: SwNode): boolean {
-  return (
-    node.GetSectionNode() !== null ||
-    (node instanceof SwEndNode && node.StartOfSectionNode().GetSectionNode() !== null)
-  );
+  return GetNamedSectionBoundary(node) !== null;
 }
 
-/** Admits text endpoints in one owner with any complete named sections between them. @param first - Leading position. @param last - Trailing position. @returns Original selected nodes or undefined at an unsupported structural barrier. */
+/** Admits text endpoints separated only by text and named section boundaries. @param first - Leading position. @param last - Trailing position. @returns Original selected nodes or undefined at an unsupported structural barrier. */
 export function GetDeleteAndJoinNodes(first: SwPosition, last: SwPosition): SwNode[] | undefined {
   const start = first.GetNode(),
     end = last.GetNode();
-  if (
-    !start.GetTextNode() ||
-    !end.GetTextNode() ||
-    start.GetNodes() !== end.GetNodes() ||
-    start.StartOfSectionNode() !== end.StartOfSectionNode()
-  )
+  if (!start.GetTextNode() || !end.GetTextNode() || start.GetNodes() !== end.GetNodes())
     return undefined;
   const selected = start
     .GetNodes()

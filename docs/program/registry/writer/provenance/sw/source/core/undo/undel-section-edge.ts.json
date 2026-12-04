@@ -15,10 +15,11 @@
     ],
     "preservedResponsibilities": [
       "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
-      "Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections."
+      "Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections.",
+      "Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels."
     ],
     "omittedResponsibilities": [
-      "Desktop Fieldmark guards, page-break transfer to an immediately following table, and DeleteAndJoin with text endpoints in different section owners are outside this edge implementation."
+      "Desktop Fieldmark guards and page-break transfer to an immediately following table are outside the covered section-only node graphs."
     ],
     "evidence": {
       "local": [
@@ -45,6 +46,14 @@
         {
           "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
           "marker": "SwDeleteNodeRangeHistory"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
         }
       ],
       "upstream": [

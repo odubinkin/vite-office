@@ -4,6 +4,8 @@
  */
 
 import { SwUndoDelete } from "../undo/undel";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { SwUndoReviewOverlaps } from "../undo/unredln-overlap";
 import type { SwUndoCursorState } from "../undo/undobj";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../fields/chpfld";
@@ -15,6 +17,7 @@ import { SetAttrMode } from "../../../inc/swtypes";
 import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
+import { GetSectionDeletionRanges, type SwDeletedNodeRange } from "../docnode/nodes.section";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
@@ -467,8 +470,11 @@ export class DocumentContentOperationsManager {
     return true;
   }
 
-  /** Deletes a registered body-text selection and joins its boundaries in native order. Complete named sections can be removed between the registered text endpoints. @param range - Actual selected range. @returns Whether deleted. */
-  public DeleteAndJoin(range: SwPaM): boolean {
+  /** Deletes a registered body-text selection and joins its boundaries in native order. Moves the consumed paragraph across any surviving section boundaries. @param range - Actual selected range. @param retain - Undo storage for original node intervals when enabled. @returns Whether deleted. */
+  public DeleteAndJoin(
+    range: SwPaM,
+    retain?: (ranges: readonly SwDeletedNodeRange[]) => void,
+  ): boolean {
     if (!range.HasMark()) return false;
     const { joinText, joinPrev } = sw_GetJoinFlags(range);
     if (!joinText) return this.DeleteRange(range);
@@ -481,41 +487,103 @@ export class DocumentContentOperationsManager {
     const selected = GetDeleteAndJoinNodes(start, end);
     if (!selected)
       throw new Error(
-        "Writer DeleteAndJoin requires text nodes in one section at the endpoints and only complete named sections in between.",
+        "Writer DeleteAndJoin requires text nodes in one section or across named sections in a common story.",
       );
     const nodes = this.document.GetNodes();
-    const removesSection = selected.some(IsNamedSectionBoundary);
-    if (removesSection) {
-      const firstRemoved = first.GetIndex() + 1;
-      const limit = last.GetIndex();
-      const survivor = joinPrev ? last : first;
-      const target = joinPrev ? end : start;
-      const finalRemoved = nodes.at(limit - 1);
-      const lower = new SwPosition(nodes.at(firstRemoved));
-      const upper = new SwPosition(finalRemoved, finalRemoved.GetTextNode()?.Len() ?? 0);
-      const removed = new SwPaM(upper, lower);
+    const survivor = joinPrev ? last : first;
+    const removedNode = joinPrev ? first : last;
+    const oldParent = removedNode.StartOfSectionNode();
+    const hasSectionBoundaries = selected.some(IsNamedSectionBoundary);
+    const apply =
+      /** Deletes the selected contents and joins the surviving paragraph. @returns Whether deleted. */
+      () => {
+        let removed: readonly SwDeletedNodeRange[] | undefined;
+        if (hasSectionBoundaries) removed = this.DeleteSectionNodes(range, first, last, joinPrev);
+        first.EraseText(startOffset);
+        last.EraseText(0, endOffset);
+        if (!hasSectionBoundaries)
+          for (const node of selected.slice(1, -1)) nodes.removeTextNode(node as SwTextNode);
+        range.GetPoint().Assign(first, startOffset);
+        sw_JoinText(range, joinPrev);
+        if (removed) {
+          removedNode.SetStartOfSection(oldParent);
+          if (retain) retain(removed);
+          else for (const entry of removed) nodes.DestroyDetachedSection(entry.nodes);
+        }
+        range.GetPoint().Assign(survivor, startOffset);
+        range.GetMark().Assign(survivor, startOffset);
+        return true;
+      };
+    if (!hasSectionBoundaries || retain) return apply();
+    this.document.GetIDocumentMarkAccess().DeleteMarks(first, last, startOffset, endOffset);
+    const manager = this.document.GetIDocumentRedlineAccess();
+    const table = manager.GetRedlineTable();
+    if (manager.GetRedlineFlags() & RedlineFlags.Ignore || !table.entries().length) return apply();
+    const changes = new SwUndoReviewOverlaps();
+    const crosses = oldParent !== survivor.StartOfSectionNode();
+    try {
+      return changes.Delete(
+        table,
+        undefined,
+        start,
+        end,
+        apply,
+        crosses,
+        crosses ? removedNode : undefined,
+      );
+    } finally {
+      changes.Dispose();
+    }
+  }
+
+  /** Moves named-section deletion nodes and places the losing paragraph next to its survivor. @param range - Live selected text. @param first - Leading paragraph. @param last - Trailing paragraph. @param joinPrev - Whether the trailing paragraph survives. @returns Detached original ranges, including the paragraph still waiting to be joined. */
+  private DeleteSectionNodes(
+    range: SwPaM,
+    first: SwTextNode,
+    last: SwTextNode,
+    joinPrev: boolean,
+  ): SwDeletedNodeRange[] {
+    const nodes = this.document.GetNodes();
+    const removals = GetSectionDeletionRanges(first, last, joinPrev);
+    const removed = joinPrev ? first : last;
+    const survivor = joinPrev ? last : first;
+    const target = joinPrev ? range.End() : range.Start();
+    if (removed.StartOfSectionNode() !== survivor.StartOfSectionNode()) {
+      const move = new SwNodeRange(removed, 0, removed, 1);
       try {
-        this.document.GetIDocumentMarkAccess().DeleteMarks(first, last, startOffset, endOffset);
-        PaMCorrAbs(removed, target);
+        const destination = joinPrev ? survivor : nodes.at(survivor.GetIndex() + 1);
+        if (!nodes.MoveNodes(move, destination))
+          throw new Error("Writer could not move the joined paragraph into its surviving section.");
       } finally {
-        removed.Dispose();
+        move.Dispose();
+      }
+    }
+    for (const entry of removals) {
+      const selected = entry.nodes.filter(
+        /** Leaves the losing paragraph connected until the native join consumes it. @param node - Removed graph node. @returns Whether this node can be detached immediately. */
+        (node) => node !== removed,
+      );
+      const firstRemoved = selected[0];
+      const lastRemoved = selected.at(-1);
+      if (!firstRemoved || !lastRemoved) continue;
+      const lower = new SwPosition(firstRemoved);
+      const upper = new SwPosition(lastRemoved, lastRemoved.GetTextNode()?.Len() ?? 0);
+      const selection = new SwPaM(upper, lower);
+      try {
+        PaMCorrAbs(selection, target);
+        nodes.DetachNodeRange(
+          lower.GetNodeIndex(),
+          upper.GetNodeIndex() + 1,
+          survivor,
+          target.GetContentIndex(),
+        );
+      } finally {
+        selection.Dispose();
         upper.Dispose();
         lower.Dispose();
       }
-      nodes.DestroyDetachedSection(
-        nodes.DetachNodeRange(firstRemoved, limit, survivor, target.GetContentIndex()),
-      );
     }
-    first.EraseText(startOffset);
-    last.EraseText(0, endOffset);
-    if (!removesSection)
-      for (const node of selected.slice(1, -1)) nodes.removeTextNode(node as SwTextNode);
-    range.GetPoint().Assign(first, startOffset);
-    sw_JoinText(range, joinPrev);
-    const survivor = joinPrev ? last : first;
-    range.GetPoint().Assign(survivor, startOffset);
-    range.GetMark().Assign(survivor, startOffset);
-    return true;
+    return removals;
   }
 
   /** Splits a text node at one canonical position and inserts the trailing node. @param position - Split position. @returns Inserted trailing text node. */

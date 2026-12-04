@@ -92,6 +92,14 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
           "marker": "DeleteAndJoin"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
         }
       ],
       "upstream": [
@@ -142,6 +150,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::MoveNodes"
         }
       ]
     },
@@ -182,7 +198,8 @@
       "Creates a Standard paragraph at the original successor when the merge's append position is a table structural end.",
       "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors.",
       "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text.",
-      "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo."
+      "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo.",
+      "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",
