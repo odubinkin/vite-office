@@ -150,7 +150,11 @@ export function getWriterNavigatorMenuItems(
               runHeadingCommand(name),
         });
   }
-  if (!group && !readOnly && (type === "table" || type === "hyperlink" || type === "comment"))
+  if (
+    !group &&
+    !readOnly &&
+    (type === "table" || type === "section" || type === "hyperlink" || type === "comment")
+  )
     items.push({
       kind: "local",
       id: "403",

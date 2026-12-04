@@ -1,5 +1,6 @@
 /** @fileoverview Typed Writer dialog requests completed by an external presentation adapter. */
 
+import type { EditSectionResult, EditSectionRow } from "./regionsw";
 import type { SwConvertTableResult } from "../../ui/table/convert";
 import type { DateTime } from "../../../../offapi/com/sun/star/util/DateTime";
 import type { RedlineType } from "../../../../svx/inc/ctredlin";
@@ -253,6 +254,12 @@ export type WriterDialogRequest =
     }>
   | WriterHyperlinkDialogRequest
   | WriterBookmarkDialogRequest
+  | Readonly<{
+      kind: "edit-sections";
+      commandUrl: string;
+      sections: readonly EditSectionRow[];
+      selected: number;
+    }>
   | WriterBreakDialogRequest
   | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
@@ -324,6 +331,7 @@ export type WriterDialogResult =
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
+  | EditSectionResult
   | WriterBreakDialogResult
   | WriterInsertRowColumnResult
   | WriterSplitCellsResult
@@ -661,6 +669,23 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted" && "format" in completion.result
       ? completion.result.format
+      : undefined;
+  }
+
+  /** Requests the native Edit Sections dialog. @param commandUrl - Original command. @param sections - Snapshot of the live section tree. @param selected - Initially selected section. @returns Accepted edits or cancellation. */
+  public async RequestEditSections(
+    commandUrl: string,
+    sections: readonly EditSectionRow[],
+    selected: number,
+  ): Promise<EditSectionResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "edit-sections",
+      commandUrl,
+      sections,
+      selected,
+    });
+    return completion.kind === "accepted" && "changes" in completion.result
+      ? (completion.result as EditSectionResult)
       : undefined;
   }
 

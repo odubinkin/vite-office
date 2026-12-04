@@ -15,7 +15,8 @@
       "SwDoc::UpdateSection"
     ],
     "preservedResponsibilities": [
-      "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it."
+      "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it.",
+      "Applies the section name and authored condition alongside native visibility and protection state."
     ],
     "omittedResponsibilities": [
       "Unrepresented section link refresh, renamed section updates, and desktop section frame reconstruction are outside this section flag update."
@@ -29,6 +30,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
         }
       ],
       "upstream": [

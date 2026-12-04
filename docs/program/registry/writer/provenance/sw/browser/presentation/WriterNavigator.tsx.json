@@ -24,7 +24,8 @@
       "Displays enabled index sections and their nested marks from the existing Writer model.",
       "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration.",
       "Connects visibility and protection check items and reference-mark deletion to native Navigator actions.",
-      "Invokes native section boundary deletion from its Navigator menu and keyboard route."
+      "Invokes native section boundary deletion from its Navigator menu and keyboard route.",
+      "Routes editing of a specific named section to the native dialog command."
     ],
     "evidence": {
       "local": [
@@ -115,6 +116,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
         }
       ],
       "upstream": [

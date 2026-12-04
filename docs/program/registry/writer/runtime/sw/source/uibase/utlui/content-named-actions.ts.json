@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/uibase/utlui/content-named-actions.ts#ToggleSectionFlag",
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
-        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::EditEntry"
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::EditEntry",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#hides and shows the section page from the tdf140863 edit flow"
       ],
-      "justification": "Dispatches section visibility and ordinary protection changes and reference deletion through native section or reference history.",
+      "justification": "Dispatches section visibility and ordinary protection changes and reference deletion through native section or reference history. Uses the shared native section data update for Navigator hide and protection commands.",
       "knownViolations": [],
       "localSymbols": [
         "ToggleSectionFlag",

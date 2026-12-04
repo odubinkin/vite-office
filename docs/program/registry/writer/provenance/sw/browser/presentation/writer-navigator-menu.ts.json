@@ -19,7 +19,8 @@
       "Projects the native frame and image deletion and rename menu placements.",
       "Presents Section Tracking, Reference Tracking and native section selection in the applicable row menu.",
       "Presents native section flag check items and single or grouped reference deletion.",
-      "Projects the original individual and category section deletion entries through their corresponding native admission."
+      "Projects the original individual and category section deletion entries through their corresponding native admission.",
+      "Shows native Edit for a named section from its row popup."
     ],
     "evidence": {
       "local": [
@@ -94,6 +95,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "removes all sections together and restores nested visibility and protection with one undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
         }
       ],
       "upstream": [

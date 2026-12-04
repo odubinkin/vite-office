@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/dialog/regionsw.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/dialog/regionsw.ts#createEditRegionSlots",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#hides and shows the section page from the tdf140863 edit flow",
+        "vendor/libreoffice-reference/sw/source/uibase/dialog/regionsw.cxx#SwBaseShell::EditRegionDialog",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, OkHdl",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg::RecurseList"
+      ],
+      "justification": "Opens native Edit Region or Edit Current Region from the Writer text shell, selecting the requested section and committing accepted changes and removals in one history group.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createEditRegionSlots"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/dialog/regionsw.cxx",
+      "upstreamSymbols": [
+        "SwBaseShell::EditRegionDialog"
+      ]
+    }
+  }
+}

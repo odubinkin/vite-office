@@ -56,6 +56,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "dispatches DeleteSections with the native SectionNamePrefix from testDeleteSections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "opens the selected Section1 from the pinned tdf146605 ODT"
         }
       ],
       "upstream": [
@@ -130,7 +134,8 @@
       "TaskH0Q3NZ preserves actual existing link text when accepting metadata-only Internet fields from the insertion dialog:the request captures original hyperlink state and routes undefined replacement text to the existing range-aware core. Explicit insertion payloads remain unchanged;full native hyperlink dialog services remain unverified.",
       "Dispatches the source EditBookmark and InsertBookmark slots through the shared dialog and native ordinary mark history.",
       "Shares the unchanged native Undo and Redo slot bindings with the selected-object shell.",
-      "Dispatches the pinned DeleteSections slot with its optional FN_PARAM_1 prefix."
+      "Dispatches the pinned DeleteSections slot with its optional FN_PARAM_1 prefix.",
+      "Registers native Edit Region and Edit Current Region with the active Writer text commands."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

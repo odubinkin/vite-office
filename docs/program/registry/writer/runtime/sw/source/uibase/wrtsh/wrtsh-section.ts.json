@@ -19,9 +19,10 @@
         "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts#DeleteSectionFormats",
         "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#dispatches DeleteSections with the native SectionNamePrefix from testDeleteSections",
         "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx#void DeleteSections(",
-        "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx#testDeleteSections"
+        "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx#testDeleteSections",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action"
       ],
-      "justification": "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document.",
+      "justification": "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document. Applies unique names and authored hide conditions through the native section update history.",
       "knownViolations": [],
       "localSymbols": [
         "DeleteSectionFormats",

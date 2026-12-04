@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/ndsect-update.ts#FindVisibleOutsideSection",
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
-        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#lcl_CheckEmptyLayFrame"
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#lcl_CheckEmptyLayFrame",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action"
       ],
-      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it.",
+      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it. Applies the section name and authored condition alongside native visibility and protection state.",
       "knownViolations": [],
       "localSymbols": [
         "FindVisibleOutsideSection",

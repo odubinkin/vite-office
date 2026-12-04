@@ -7,6 +7,8 @@ import type { SwTextNode } from "../txtnode/ndtxt";
 
 /** Section flags exchanged by native UpdateSection and SwUndoUpdateSection. */
 export interface SectionFlags {
+  readonly name: string;
+  readonly condition: string;
   readonly hidden: boolean;
   readonly condHidden: boolean;
   readonly protected: boolean | undefined;
@@ -15,9 +17,11 @@ export interface SectionFlags {
 /** Captures the authored flags and direct protection item. @param region - Native section node. @returns Exact owned flags. */
 export function GetSectionFlags(region: SwSectionNode): SectionFlags {
   const section = region.GetSection();
-  const { hidden, condHidden } = section.GetSectionData();
+  const { name, condition, hidden, condHidden } = section.GetSectionData();
   const item = section.GetFormat().GetAttrSet().GetItemIfSet(RES_PROTECT, false);
   return {
+    name,
+    condition,
     hidden,
     condHidden,
     protected: item instanceof SvxProtectItem ? item.IsContentProtected() : undefined,
@@ -55,6 +59,11 @@ export function ApplySectionFlags(region: SwSectionNode, flags: SectionFlags): v
   const section = region.GetSection();
   const data = section.GetSectionData();
   const previous = GetSectionFlags(region);
+  if (previous.name !== flags.name) {
+    data.name = flags.name;
+    section.GetFormat().SetFormatName(flags.name, true);
+  }
+  data.condition = flags.condition;
   data.hidden = flags.hidden;
   data.condHidden = flags.condHidden;
   if (flags.protected !== previous.protected) {

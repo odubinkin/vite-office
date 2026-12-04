@@ -17,6 +17,7 @@ import { WriterConvertTextTableDialog } from "./WriterConvertTextTableDialog";
 import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
+import { WriterEditSectionDialog } from "./WriterEditSectionDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import { WriterManageChangesDialog } from "./WriterManageChangesDialog";
 import { WriterWordCountDialog } from "./WriterWordCount";
@@ -94,6 +95,27 @@ export function WriterDialogPresenter({
           onClose={
             /** Closes the Fields child and restores document focus. @returns Nothing. */ () => {
               fieldDialog.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "edit-sections" && (
+        <WriterEditSectionDialog
+          key={request.id}
+          sections={request.request.sections}
+          selected={request.request.selected}
+          onSubmit={
+            /** Accepts the native edit section transaction. @param result - Accepted changes. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Discards section drafts and closes the original request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
               focusDocument();
             }
           }

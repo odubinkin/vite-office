@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterEditSectionDialog"
+    ],
+    "rationale": "Projects the native section tree, property drafts and window completion using React and standard browser inputs while Writer owns the document and undo.",
+    "responsibilities": [
+      "Presents nested section selection, editable names, protected and hidden checks, hide conditions and temporary removal drafts. The dialog displays stored file links and password state."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native section tree, property drafts and window completion using React and standard browser inputs while Writer owns the document and undo."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.tsx",
+          "marker": "WriterEditSectionDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "opens the selected Section1 from the pinned tdf146605 ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwEditRegionDlg::UpdateFromSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwEditRegionDlg, ChangeDismissHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests8/tdf146605.py",
+          "marker": "test_tdf146605"
+        }
+      ]
+    }
+  }
+}

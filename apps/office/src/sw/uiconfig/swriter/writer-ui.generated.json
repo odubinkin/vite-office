@@ -193,6 +193,8 @@
     "wordCountDialog": ".uno:WordCountDialog",
     "navElement": ".uno:NavElement",
     "deleteSections": ".uno:DeleteSections",
+    "editRegion": ".uno:EditRegion",
+    "editCurrentRegion": ".uno:EditCurrentRegion",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
@@ -2023,6 +2025,30 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 21441
+    },
+    ".uno:EditRegion": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Sections",
+      "label": "Sections",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20165
+    },
+    ".uno:EditCurrentRegion": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Edit Section",
+      "label": "Edit Section",
+      "placements": ["sw/uiconfig/swriter/popupmenu/text.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20167
     },
     ".uno:ScrollToPrevious": {
       "browserOwned": false,
@@ -4320,6 +4346,16 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:DeleteSections",
       "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditRegion",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditCurrentRegion",
+      "sources": ["sw/uiconfig/swriter/popupmenu/text.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -6764,14 +6800,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:EditRegion",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:Crop",
@@ -9038,14 +9066,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:EditCurrentRegion",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:NoBreak",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -10115,6 +10135,7 @@
           { "kind": "separator" },
           { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:EditRegion", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
             "id": ".uno:FormatFrameMenu",
@@ -10350,6 +10371,8 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:EditCurrentRegion", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true }
     ],
@@ -11972,12 +11995,6 @@
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Watermark"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:EditRegion"
       },
       {
         "classification": "X",
@@ -13629,12 +13646,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:CurrentFootnoteDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:EditCurrentRegion"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/table.xml": [

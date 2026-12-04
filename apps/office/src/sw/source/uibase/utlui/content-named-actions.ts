@@ -1,8 +1,7 @@
 /** @fileoverview Executes native Navigator mutations for named sections and reference marks. */
-import { FindVisibleOutsideSection, GetSectionFlags } from "../../core/docnode/ndsect-update";
 import type { SwSectionNode } from "../../core/docnode/ndsect";
 import { SwUndoResetRefMark } from "../../core/undo/unattr.refmark";
-import { SwUndoUpdateSection } from "../../core/undo/unsect";
+import { UpdateSection } from "../wrtsh/wrtsh-section";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import type { SwNavigatorTarget } from "./content-members";
 
@@ -15,31 +14,15 @@ export function ToggleSectionFlag(
   region: SwSectionNode,
   flag: SectionFlag,
 ): boolean {
-  if (shell.GetViewOptions().IsReadonly()) return false;
   const section = region.GetSection();
   const data = section.GetSectionData();
-  const previous = GetSectionFlags(region);
-  if (flag === "protected") {
-    if (section.IsProtect() && data.password.length) return false;
-    return shell.ApplyAction(
-      new SwUndoUpdateSection(region, {
-        ...previous,
-        protected: !section.IsProtect(),
-      }),
-    );
-  }
-  const hidden = !(data.hidden && data.condHidden);
-  const outside = hidden ? FindVisibleOutsideSection(region) : undefined;
-  if (hidden && !outside) return false;
-  const condHidden =
-    !hidden ||
-    !data.condition ||
-    shell
-      .GetDoc()
-      .getIDocumentFieldsAccess()
-      .CalculateSectionCondition(region.GetIndex(), data.condition);
-  if (data.hidden === hidden && data.condHidden === condHidden) return false;
-  return shell.ApplyAction(new SwUndoUpdateSection(region, { ...previous, hidden, condHidden }));
+  return UpdateSection(
+    shell,
+    region,
+    flag === "protected"
+      ? { protected: !section.IsProtect() }
+      : { hidden: !(data.hidden && data.condHidden) },
+  );
 }
 
 /** Removes attached reference marks with their original reset history in one operation. @param shell - Active editing shell. @param targets - Native reference row snapshot. @param all - Whether the whole category is being deleted. @returns Whether any reference was removed. */

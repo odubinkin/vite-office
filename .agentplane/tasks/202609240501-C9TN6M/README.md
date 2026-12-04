@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 395
+revision: 396
 origin:
   system: "manual"
 depends_on:
@@ -381,6 +381,17 @@ comments:
       - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
       - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
       - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native Edit Sections dialog
+
+      - Connects Edit Region and Edit Current Region to the shared Writer dialog lifecycle. The Navigator invokes the original dialog for the chosen section. The original section tree retains its nesting, multi-selection, initial selection and staged removal behavior.
+      - Supports staged name, visibility, condition and ordinary protection changes, plus section boundary removal. Accept applies modifications before removals in one history group. Cancel preserves model state. Shared section updates continue to serve the existing Navigator check actions.
+      - The mounted tests use the pinned tdf146605 ODT to check the original Section1 tree and selected name, and port the visibility/page-count portion of tdf140863. They also check the Navigator route, keyboard focus, mixed selection, staging, grouped undo and cancellation.
+      - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
+      - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
+      - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
 
 events:
   -
@@ -802,9 +813,22 @@ events:
       - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
       - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
       - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
+  -
+    type: "comment"
+    at: "2026-12-04T04:29:34.473Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native Edit Sections dialog
+
+      - Connects Edit Region and Edit Current Region to the shared Writer dialog lifecycle. The Navigator invokes the original dialog for the chosen section. The original section tree retains its nesting, multi-selection, initial selection and staged removal behavior.
+      - Supports staged name, visibility, condition and ordinary protection changes, plus section boundary removal. Accept applies modifications before removals in one history group. Cancel preserves model state. Shared section updates continue to serve the existing Navigator check actions.
+      - The mounted tests use the pinned tdf146605 ODT to check the original Section1 tree and selected name, and port the visibility/page-count portion of tdf140863. They also check the Navigator route, keyboard focus, mixed selection, staging, grouped undo and cancellation.
+      - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
+      - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
+      - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T04:16:46.745Z"
+doc_updated_at: "2026-12-04T04:29:34.473Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

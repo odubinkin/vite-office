@@ -12,6 +12,7 @@ import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
 import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
 import { SwGetRefField } from "../../core/fields/reffld";
 import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
+import { createEditRegionSlots } from "../dialog/regionsw";
 import { DeleteSections } from "../wrtsh/wrtsh-section";
 import { UpdateOneField } from "../../core/edit/edfld";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
@@ -368,6 +369,7 @@ export function createWriterTextCommandRegistry(
     return state;
   }
   return createWriterInterface([
+    ...createEditRegionSlots(editShell, dialogController),
     {
       id: WRITER_COMMAND_IDS.deleteSections,
       capabilityId: "CAP-0123",

@@ -1,4 +1,6 @@
 /** @fileoverview Renders the native Writer Navigator toolbar and content tree as a retained modeless window. */
+import { SfxStringItem } from "../../../svl/source/items/stritem";
+import { getWriterSlotId } from "../../sdi/swriter";
 import {
   ArrowDown,
   ArrowUp,
@@ -309,6 +311,17 @@ export function WriterNavigator({
 
   /** Routes an editable entry through the original dialog or annotation editor. @param row - Target content entry. @returns Nothing. */
   function editContent(row: NavigatorRow): void {
+    if (row.type === "section") {
+      tree.GotoContent(row.id);
+      const command = WRITER_COMMAND_IDS.editRegion;
+      const name = new SfxStringItem(getWriterSlotId(command), row.title);
+      try {
+        view.Execute(command, [name]);
+      } finally {
+        name.Dispose();
+      }
+      return;
+    }
     if (row.type === "table" && tree.GotoContent(row.id))
       view.Execute(WRITER_COMMAND_IDS.tableDialog);
     else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id))
