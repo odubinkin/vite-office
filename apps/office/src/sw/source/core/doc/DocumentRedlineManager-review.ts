@@ -8,6 +8,8 @@ import { CollectTableRedlines } from "./DocumentRedlineManager-table-review";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwUndoCursorPosition } from "../undo/undobj";
 import type { DocumentRedlineManager } from "./DocumentRedlineManager";
+import { GetInsertedRedlineSection } from "./docredln.section";
+import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwRangeRedline } from "./docredln";
 
 /** Native single, selected range, filtered list or document review path. */
@@ -20,6 +22,7 @@ export interface SwRedlineReviewRange {
   readonly last: SwUndoCursorPosition;
   readonly removeText: boolean;
   readonly structural: boolean;
+  readonly section?: SwSectionNode;
   readonly stored?: boolean;
   readonly rejectFormatting?: boolean;
   readonly formatLayer?: "outer" | "inner";
@@ -175,6 +178,26 @@ export function ResolveRedlineReviewRange(
   mode: SwRedlineReviewMode = "range",
   movedId?: number,
 ): SwRedlineReviewRange | undefined {
+  const inserted = GetInsertedRedlineSection(change);
+  if (inserted && first.compare(change.Start()) === 0 && last.compare(change.End()) === 0) {
+    const nodes = inserted.GetNodes();
+    const content = nodes.entries().slice(inserted.GetIndex() + 1, inserted.EndOfSectionIndex());
+    const firstText = content.find(
+      /** Locates the first text cursor in the section. @param block - Original section block. @returns Whether it is a text node. */
+      (block): block is SwTextNode => block.IsTextNode(),
+    );
+    if (!firstText || IsProtectedContent(inserted)) return undefined;
+    const caret = { node: firstText, offset: 0 };
+    return {
+      change,
+      first: caret,
+      last: caret,
+      removeText: !accept,
+      structural: true,
+      section: inserted,
+      mode,
+    };
+  }
   const data = change.GetRedlineData(),
     type = data.GetType(),
     formatting =

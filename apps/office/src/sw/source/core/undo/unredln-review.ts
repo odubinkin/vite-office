@@ -12,6 +12,7 @@ import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwUndoRedlineEntries } from "./unredln-entries";
 import { SwUndoRejectRedlineFormat } from "./unredln-format";
 import { SwUndoReviewOverlaps } from "./unredln-overlap";
+import { SwUndoReviewSection } from "./unredln-section-review";
 import { SwUndoTableReview } from "./unredln-table";
 import { SwUndoDelete } from "./undel";
 import {
@@ -205,7 +206,7 @@ class SwUndoRedline extends SwUndo {
 
 /** Groups one native review request and publishes the resulting model and cursor together. */
 export class SwUndoReviewRedlines extends SwUndo {
-  private readonly children: SwUndoRedline[] = [];
+  private readonly children: (SwUndoRedline | SwUndoReviewSection)[] = [];
 
   /** Records the original shell range and the requested review intervals. @param ranges - Changes in source order. @param accept - Whether to accept or reject. @param state - Original shell state. @param scope - Native cell selection, dialog or document traversal mode. @param groupCount - Number of top-level dialog rows in the undo label. @returns Nothing. */
   public constructor(
@@ -345,6 +346,17 @@ export class SwUndoReviewRedlines extends SwUndo {
 
   /** Appends one completed review operation to the native group. @param range - Current live review range. @param context - Writer history context. @returns Nothing. */
   private Review(range: SwRedlineReviewRange, context: SwUndoRedoContext): void {
+    if (range.section) {
+      const child = new SwUndoReviewSection(
+        range.change,
+        range.section,
+        range.first,
+        range.removeText,
+      );
+      child.RedoWithContext(context);
+      this.children.push(child);
+      return;
+    }
     let live: SwRedlineReviewRange | undefined = range;
     const movedId = range.movedId;
     while (live) {

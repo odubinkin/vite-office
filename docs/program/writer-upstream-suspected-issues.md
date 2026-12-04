@@ -7594,3 +7594,14 @@ Hide and Protect and the cumulative condition comparison. Digest-based row
 selection remains outside the password-disabled UI path.
 
 - [Source selection comparison](../../vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#L608)
+
+### WRITER-870 — Rejecting a tracked section insertion can remove pre-existing text
+
+`SwDoc::InsertSwSection` records an insertion from the section start through
+the following node boundary even when the section wraps existing paragraphs.
+The full rejection path removes that complete range. Writer preserves the
+distinction between rejecting the tracked range and undoing the section
+insertion. Undoing the insertion rejoins the original paragraphs.
+
+- [Insertion range construction](../../vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#L318)
+- [Full insertion rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L797)

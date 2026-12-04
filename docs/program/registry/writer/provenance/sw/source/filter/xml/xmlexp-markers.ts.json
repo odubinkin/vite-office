@@ -5,7 +5,8 @@
     "classification": "upstream-mechanism",
     "localPath": "apps/office/src/sw/source/filter/xml/xmlexp-markers.ts",
     "localSymbols": [
-      "projectParagraphMarkers"
+      "projectParagraphMarkers",
+      "projectSectionEndRedline"
     ],
     "status": "mapped",
     "evidence": {
@@ -21,6 +22,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-annotation.test.ts",
           "marker": "original Writer annotation list"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "retains a terminal inserted section through Worker and ODT roundtrips"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/xmlexp-markers.ts",
+          "marker": "projectSectionEndRedline"
         }
       ],
       "upstream": [
@@ -31,6 +40,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtflde.cxx",
           "marker": "FIELD_ID_ANNOTATION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
         }
       ]
     },
@@ -40,7 +53,8 @@
     ],
     "preservedResponsibilities": [
       "Projects native annotation, bookmark and frame portions in the source coordinates of the owning paragraph.",
-      "Projects the original empty or populated annotation date through the common date-time converter."
+      "Projects the original empty or populated annotation date through the common date-time converter.",
+      "Projects the change end of a complete tracked section when its following story sentinel has no XML paragraph owner."
     ],
     "omittedResponsibilities": [
       "Only the represented annotation/marker path is implemented. Complete UNO services and unsupported rich comment formatting remain outside this mapping."

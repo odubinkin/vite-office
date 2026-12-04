@@ -5,7 +5,8 @@
     "classification": "upstream-mechanism",
     "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
     "localSymbols": [
-      "DocumentRedlineManager"
+      "DocumentRedlineManager",
+      "SplitRedline"
     ],
     "status": "mapped",
     "evidence": {
@@ -25,6 +26,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "replays a split existing redline with recording switched off"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
+          "marker": "SplitRedline"
         }
       ],
       "upstream": [
@@ -39,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "DocumentRedlineManager::SetRedlineFlags"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::SplitRedline"
         }
       ]
     },
@@ -52,7 +65,8 @@
       "Owns the document table and recording flags.",
       "Applies the original two hide passes for represented deletions and restores the save visibility and Undo state.",
       "Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity.",
-      "Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo."
+      "Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo.",
+      "Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo."
     ],
     "omittedResponsibilities": [
       "Complete ordinary text recording, compatibility modes, complex visibility transitions and notifications."

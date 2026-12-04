@@ -655,7 +655,7 @@ export class SwNodes {
   }
 
   /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @param offset - Correction offset in the surviving node. @returns Detached native nodes. */
-  private DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
+  public DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
     const start = section.GetIndex();
     const end = section.EndOfSectionNode().GetIndex();
     const detached = this.nodeArray.slice(start, end + 1);
@@ -684,7 +684,7 @@ export class SwNodes {
   }
 
   /** Restores a complete section and re-registers its list and outline owners. @param index - Saved position. @param section - Actual detached nodes. @returns Nothing. */
-  private RestoreSection(index: number, section: readonly SwNode[]): void {
+  public RestoreSection(index: number, section: readonly SwNode[]): void {
     for (const [offset, node] of section.entries()) this.InsertNode(node, index + offset);
     for (const node of section) {
       if (!(node instanceof SwTextNode)) continue;

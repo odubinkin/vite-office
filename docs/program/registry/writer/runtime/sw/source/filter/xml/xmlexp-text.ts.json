@@ -29,9 +29,11 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/filter/xml/xmlexp-text.ts#projectBlock",
-        "vendor/libreoffice-reference/sw/source/filter/xml/xmlexp.cxx#SwXMLExport::CreateTextParagraphExport"
+        "vendor/libreoffice-reference/sw/source/filter/xml/xmlexp.cxx#SwXMLExport::CreateTextParagraphExport",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips"
       ],
-      "justification": "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams.",
+      "justification": "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams. Exports the represented section redline end through the existing structural marker projection.",
       "knownViolations": [],
       "localSymbols": [
         "exportWriterText",

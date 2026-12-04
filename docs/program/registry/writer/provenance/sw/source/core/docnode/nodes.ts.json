@@ -248,6 +248,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
         }
       ],
       "upstream": [
@@ -430,6 +434,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
           "marker": "testTdf150166"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
         }
       ]
     },
@@ -486,7 +494,8 @@
       "Retains and restores complete table node sections during table deletion history.",
       "Inserts a selected text section around existing nodes and uses the original section boundary repair without re-creating paragraphs.",
       "Re-inserts text-bearing redline ranges at new section boundaries after native ownership repair, retaining explicit standalone paragraph marker positions.",
-      "Restores section boundary pairs around the original text and precisely rebinds nested section formats."
+      "Restores section boundary pairs around the original text and precisely rebinds nested section formats.",
+      "Reuses complete structural section detachment and restoration for rejection of a tracked named section."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",

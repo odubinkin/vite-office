@@ -25,7 +25,11 @@ import {
   sectionParagraphs,
   type XMLBoundWriterFrames,
 } from "./xmltextframe";
-import { projectParagraphMarkers, projectStructuralRedline } from "./xmlexp-markers";
+import {
+  projectParagraphMarkers,
+  projectSectionEndRedline,
+  projectStructuralRedline,
+} from "./xmlexp-markers";
 import type { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
 import {
   CollectFlyAtFlyFrames,
@@ -310,7 +314,10 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
   if (!(block instanceof SwSectionNode) && !(block instanceof SwTableNode))
     return { kind: "paragraph", paragraph: projectParagraph(block, anchored) };
   const redlineStart = projectStructuralRedline(block);
-  const redlineEnd = projectStructuralRedline(block.EndOfSectionNode());
+  const redlineEnd =
+    block instanceof SwSectionNode
+      ? projectSectionEndRedline(block)
+      : projectStructuralRedline(block.EndOfSectionNode());
   const redlines = {
     ...(redlineStart ? { redlineStart } : {}),
     ...(redlineEnd ? { redlineEnd } : {}),

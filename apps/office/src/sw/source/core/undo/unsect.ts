@@ -1,4 +1,6 @@
 /** @fileoverview Writer section update history from the native unsect.cxx owner. */
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { SwUndoInsertSectionRedlines } from "./unredln-section";
 import { RES_BREAK, RES_CNTNT, RES_PAGEDESC } from "../../../inc/hintids";
 import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -34,6 +36,7 @@ export class SwUndoInsSection extends SwUndo {
   private readonly splits: SwUndoSplitNode[] = [];
   private movedPageAttributes: SfxItemSet | undefined;
   private readonly pointIsStart: boolean;
+  private readonly redlines: SwUndoInsertSectionRedlines;
 
   /** Captures the admitted range and section format. @param range - Original section edges. @param data - Authored section data. @param protect - Native section protection flag. @param layout - Represented format delta. @param cursor - Original shell cursor. @returns Reversible section insertion. */
   public constructor(
@@ -44,6 +47,9 @@ export class SwUndoInsSection extends SwUndo {
     cursor: SwUndoCursorState,
   ) {
     super("Insert Section", cursor, cursor);
+    this.redlines = new SwUndoInsertSectionRedlines(
+      range.start.GetDoc().GetIDocumentRedlineAccess(),
+    );
     this.pointIsStart =
       cursor.point.node === range.start && cursor.point.offset === range.startOffset;
   }
@@ -52,11 +58,13 @@ export class SwUndoInsSection extends SwUndo {
   public override Dispose(): void {
     for (const split of this.splits) split.Dispose();
     this.movedPageAttributes?.Dispose();
+    this.redlines.Dispose();
     super.Dispose();
   }
 
   /** Removes the inserted section and any empty paragraph, then rejoins the original text. @param context - Active Writer history context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.redlines.Remove();
     if (!this.section || !SectionUp(this.section))
       throw new Error("Writer insertion history lost its connected section.");
     if (this.emptyParagraph) {
@@ -65,10 +73,29 @@ export class SwUndoInsSection extends SwUndo {
     }
     const splitContext = this.SplitContext(context);
     for (const split of [...this.splits].reverse()) split.UndoWithContext(splitContext);
+    this.redlines.Restore();
+    if (this.redlines.HasChanges())
+      context.GetDoc().NotifyModelChange({ kind: "redline-table-changed" });
   }
 
   /** Inserts the section around its selected nodes or creates a new paragraph at the point. @param context - Active Writer history context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const manager = doc.GetIDocumentRedlineAccess();
+    const flags = manager.GetRedlineFlags();
+    this.redlines.Capture();
+    try {
+      manager.SetRedlineFlags((flags & ~RedlineFlags.ShowMask) | RedlineFlags.Ignore);
+      this.InsertSection(context);
+    } finally {
+      manager.SetRedlineFlags(flags);
+    }
+    if (this.section) this.redlines.Insert(this.section);
+    if (this.redlines.HasChanges()) doc.NotifyModelChange({ kind: "redline-table-changed" });
+  }
+
+  /** Inserts the section while recording for its internal paragraph splits is suspended. @param context - Active Writer history context. @returns Nothing. */
+  private InsertSection(context: SwUndoRedoContext): void {
     const doc = context.GetDoc();
     const nodes = doc.GetNodes();
     const { start, end, startOffset, endOffset } = this.range;

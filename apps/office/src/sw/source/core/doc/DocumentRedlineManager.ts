@@ -4,7 +4,7 @@ import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { FindAtPosition, SelectRedline } from "./DocumentRedlineManager-navigation";
 import type { SwPaM, SwPosition } from "../crsr/pam";
-import { InsertRedlineAuthor, SwRedlineTable, type SwRangeRedline } from "./docredln";
+import { InsertRedlineAuthor, SwRedlineTable, SwRangeRedline } from "./docredln";
 import type { SwDoc } from "./doc";
 
 /** Document-owned redline table and tracking flags. */
@@ -28,6 +28,30 @@ export class DocumentRedlineManager {
   /** Borrows the established document-local redline table. @returns Current table. */
   GetRedlineTable(): SwRedlineTable {
     return this.redlines;
+  }
+
+  /** Splits native changes that enclose a range inserted with recording off. @param first - Leading insertion bound. @param last - Trailing insertion bound. @returns Entries detached for undo. */
+  SplitRedline(first: SwPosition, last: SwPosition): readonly SwRangeRedline[] {
+    const detached: SwRangeRedline[] = [];
+    for (const range of [...this.redlines.entries()]) {
+      if (
+        !range.HasMark() ||
+        range.GetContentIdx() ||
+        range.Start().compare(first) > 0 ||
+        last.compare(range.End()) > 0
+      )
+        continue;
+      const keepStart = range.Start().compare(first) < 0;
+      const keepEnd = last.compare(range.End()) < 0;
+      this.redlines.Remove(range);
+      if (keepStart && keepEnd)
+        this.redlines.Insert(new SwRangeRedline(range.GetRedlineData().Clone(), range.End(), last));
+      if (keepStart) range.End().Assign(first);
+      else if (keepEnd) range.Start().Assign(last);
+      if (keepStart || keepEnd) this.redlines.Insert(range);
+      else detached.push(range);
+    }
+    return detached;
   }
 
   /** Finds the first ordered change of the requested type intersecting the node. @param node - Original document node. @param type - Redline family or Any. @returns Table index when found. */

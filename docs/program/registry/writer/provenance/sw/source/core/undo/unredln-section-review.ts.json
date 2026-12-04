@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/unredln-section-review.ts",
+    "upstreamPath": "sw/source/core/doc/DocumentRedlineManager.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "SwUndoReviewSection"
+    ],
+    "upstreamSymbols": [
+      "lcl_RejectRedline"
+    ],
+    "preservedResponsibilities": [
+      "Accepts the whole structural insertion or rejects its complete node section and restores its original nodes, tracked range and content owners on undo."
+    ],
+    "omittedResponsibilities": [
+      "Partial structural selection and complete native AppendRedline overlap and display behavior remain outside this review owner."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-section-review.ts",
+          "marker": "SwUndoReviewSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unredln-section-review.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "The TS review owner keeps complete section deletion in undo history while the redline manager retains its current review and range-selection responsibilities."
+    }
+  }
+}

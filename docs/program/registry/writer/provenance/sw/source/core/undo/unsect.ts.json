@@ -21,7 +21,8 @@
       "Records reversible section visibility and protection flag transitions against the original connected section index.",
       "Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo.",
       "CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update.",
-      "Records INSSECTION boundary creation, native paragraph splits and reversible empty section content."
+      "Records INSSECTION boundary creation, native paragraph splits and reversible empty section content.",
+      "Suspends redline recording during internal splits and retains the structural insertion and the adjusted original changes in INSSECTION history."
     ],
     "omittedResponsibilities": [
       "Full section frame item snapshots, link changes and format deletion history are outside this flag action."
@@ -51,6 +52,18 @@
         {
           "path": "apps/office/src/sw/source/core/undo/unsect.ts",
           "marker": "SwUndoInsSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "keeps the tracked paragraphs hidden inside a hidden section in both display modes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "replays a split existing redline with recording switched off"
         }
       ],
       "upstream": [
@@ -69,6 +82,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
           "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testRedlineInHiddenSection"
         }
       ]
     }

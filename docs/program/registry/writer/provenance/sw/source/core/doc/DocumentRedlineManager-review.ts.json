@@ -19,7 +19,8 @@
       "Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
       "Admits native formatting review and distinguishes a direct outer-layer decision, displayed-list inner-layer review, and whole-document traversal.",
       "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action.",
-      "Uses the native move identifier threshold to resolve an indexed move and its matching registered layers."
+      "Uses the native move identifier threshold to resolve an indexed move and its matching registered layers.",
+      "Recognizes the complete structural Insert Section range in the existing review resolver."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
@@ -53,6 +54,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
         }
       ],
       "upstream": [
@@ -63,6 +68,14 @@
         {
           "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
         }
       ]
     },

@@ -7,14 +7,17 @@
     "localPath": "apps/office/src/sw/source/core/doc/docredln.section.ts",
     "upstreamPath": "sw/source/core/doc/docredln.cxx",
     "localSymbols": [
-      "ReinsertSectionRedlines"
+      "ReinsertSectionRedlines",
+      "GetInsertedRedlineSection",
+      "GetSectionRedlineEnd"
     ],
     "upstreamSymbols": [
       "GetAllValidRanges",
       "SwRedlineTable::InsertWithValidRanges"
     ],
     "preservedResponsibilities": [
-      "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata."
+      "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
+      "Resolves complete inserted section ranges by the original section start and following-node positions."
     ],
     "omittedResponsibilities": [
       "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
@@ -36,6 +39,22 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
           "marker": "pinned tdf150166"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "retains a terminal inserted section through Worker and ODT roundtrips"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetInsertedRedlineSection"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetSectionRedlineEnd"
         }
       ],
       "upstream": [
@@ -46,6 +65,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
           "marker": "testTdf150166"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
         }
       ]
     },

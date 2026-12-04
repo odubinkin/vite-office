@@ -25,6 +25,11 @@ import {
   GetRedlineAuthor,
   InsertRedlineAuthor,
 } from "../../../source/core/doc/docredln";
+import {
+  GetInsertedRedlineSection,
+  GetSectionRedlineEnd,
+} from "../../../source/core/doc/docredln.section";
+import type { SwSectionNode } from "../../../source/core/docnode/ndsect";
 import { SwTableNode, type SwStartNode } from "../../../source/core/docnode/node";
 import type { SwTextNode } from "../../../source/core/txtnode/ndtxt";
 import {
@@ -37,7 +42,7 @@ import {
 type Endpoint = Readonly<{
   nodeIndex: number;
   offset: number;
-  boundary?: "start" | "end";
+  boundary?: "start" | "end" | "after";
   sectionDepth?: number;
 }>;
 /** Scalar components of the native local timestamp. */
@@ -102,16 +107,17 @@ export function encodeRedlines(
   const access = document.GetIDocumentRedlineAccess();
   const flags = access.GetRedlineFlags();
   const ranges: Range[] = [];
-  /** Maps a registered endpoint to the public graph's node ordering. @param position - Native position. @returns Primitive endpoint. */
-  function endpoint(position: SwPosition): Endpoint {
+  /** Maps a registered endpoint to the public graph's node ordering. @param position - Native position. @param inserted - Complete tracked section if applicable. @returns Primitive endpoint. */
+  function endpoint(position: SwPosition, inserted?: SwSectionNode): Endpoint {
     const node = position.GetNode();
-    const text = node.GetTextNode();
+    const after = inserted && node === GetSectionRedlineEnd(inserted);
+    const text = after ? null : node.GetTextNode();
     if (text) {
       const nodeIndex = owners.indexOf(text);
       if (nodeIndex < 0) throw new Error("Writer redline is missing its graph text owner.");
       return { nodeIndex, offset: position.GetContentIndex() };
     }
-    const section = node.IsEndNode() ? node.StartOfSectionNode() : node;
+    const section = after ? inserted : node.IsEndNode() ? node.StartOfSectionNode() : node;
     if (!section.IsStartNode() || !(section instanceof SwTableNode || section.GetSectionNode()))
       throw new Error("Writer redline is missing its graph structural owner.");
     const from = section.GetIndex();
@@ -129,7 +135,12 @@ export function encodeRedlines(
       current = current.StartOfSectionNode()
     )
       sectionDepth++;
-    return { nodeIndex, offset: 0, boundary: node.IsEndNode() ? "end" : "start", sectionDepth };
+    return {
+      nodeIndex,
+      offset: 0,
+      boundary: after ? "after" : node.IsEndNode() ? "end" : "start",
+      sectionDepth,
+    };
   }
   for (const range of access.GetRedlineTable().entries()) {
     const changes: Change[] = [];
@@ -162,9 +173,10 @@ export function encodeRedlines(
       });
     }
     const content = sections.get(range);
+    const inserted = GetInsertedRedlineSection(range);
     ranges.push({
-      point: endpoint(range.GetPoint()),
-      ...(range.HasMark() ? { mark: endpoint(range.GetMark()) } : {}),
+      point: endpoint(range.GetPoint(), inserted),
+      ...(range.HasMark() ? { mark: endpoint(range.GetMark(), inserted) } : {}),
       deleteLastPara: range.IsDeleteLastPara(),
       changes,
       ...(content === undefined ? {} : { content }),
@@ -234,7 +246,9 @@ export function restoreRedlines(
     if (endpoint.boundary !== undefined) {
       const depth = endpoint.sectionDepth;
       if (
-        (endpoint.boundary !== "start" && endpoint.boundary !== "end") ||
+        (endpoint.boundary !== "start" &&
+          endpoint.boundary !== "end" &&
+          endpoint.boundary !== "after") ||
         depth === undefined ||
         !Number.isInteger(depth) ||
         depth < 0 ||
@@ -250,6 +264,11 @@ export function restoreRedlines(
       }
       if (!(section instanceof SwTableNode || section.GetSectionNode()))
         throw new Error("Stored Writer redline boundary has no structural owner.");
+      if (endpoint.boundary === "after") {
+        const inserted = section.GetSectionNode();
+        if (!inserted) throw new Error("Stored Writer redline has no inserted section.");
+        return new SwPosition(GetSectionRedlineEnd(inserted));
+      }
       return new SwPosition(endpoint.boundary === "start" ? section : section.EndOfSectionNode());
     }
     return new SwPosition(node, endpoint.offset, "redline", "before");

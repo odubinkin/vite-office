@@ -21,12 +21,15 @@
         "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
         "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
-        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::SplitRedline",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#replays a split existing redline with recording switched off"
       ],
-      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Complete ordinary text recording, compatibility modes and complex visibility transitions remain outside this slice. Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity. Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo.",
+      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Complete ordinary text recording, compatibility modes and complex visibility transitions remain outside this slice. Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity. Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo. Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo.",
       "knownViolations": [],
       "localSymbols": [
-        "DocumentRedlineManager"
+        "DocumentRedlineManager",
+        "SplitRedline"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/doc/DocumentRedlineManager.cxx",

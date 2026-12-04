@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 398
+revision: 399
 origin:
   system: "manual"
 depends_on:
@@ -410,6 +410,16 @@ comments:
       Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
 
       Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
+  -
+    author: "CODER"
+    body: |-
+      Verified Writer tracked section insertion in the current native Insert Section and Manage Changes paths. SwUndoInsSection suspends recording while splitting paragraphs, binds one insertion at the section start and following node as in SwDoc::InsertSwSection, keeps the original recording mode for redo, and restores adjusted ranges on undo. The represented native SplitRedline path preserves the two surviving ends of enclosing changes with recording off. The represented own-insert-over-insert case discards enclosed changes by the same author without discarding their undo history.
+
+      Complete structural insertions can be accepted without moving the section, or rejected by deleting the represented complete structural range with retained original nodes and redlines in undo. Existing Worker graph transfer and ODT boundary markers retain terminal section insertions. Recorded the source behavior for rejection over pre-existing paragraphs in WRITER-870. Ported the hidden-section and redline visibility sequence from testRedlineInHiddenSection, including attachment of an independent tracked section range.
+
+      The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
+
+      Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
 
 events:
   -
@@ -866,9 +876,21 @@ events:
       Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
 
       Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T05:19:03.193Z"
+    author: "CODER"
+    body: |-
+      Verified Writer tracked section insertion in the current native Insert Section and Manage Changes paths. SwUndoInsSection suspends recording while splitting paragraphs, binds one insertion at the section start and following node as in SwDoc::InsertSwSection, keeps the original recording mode for redo, and restores adjusted ranges on undo. The represented native SplitRedline path preserves the two surviving ends of enclosing changes with recording off. The represented own-insert-over-insert case discards enclosed changes by the same author without discarding their undo history.
+
+      Complete structural insertions can be accepted without moving the section, or rejected by deleting the represented complete structural range with retained original nodes and redlines in undo. Existing Worker graph transfer and ODT boundary markers retain terminal section insertions. Recorded the source behavior for rejection over pre-existing paragraphs in WRITER-870. Ported the hidden-section and redline visibility sequence from testRedlineInHiddenSection, including attachment of an independent tracked section range.
+
+      The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
+
+      Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T05:05:43.001Z"
+doc_updated_at: "2026-12-04T05:19:03.193Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

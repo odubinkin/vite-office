@@ -1,5 +1,7 @@
 /** @fileoverview Section-bound redline ranges from docredln.cxx. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwPosition } from "../crsr/pam";
+import type { SwNode } from "../docnode/node";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwRangeRedline } from "./docredln";
@@ -72,4 +74,26 @@ export function ReinsertSectionRedlines(section: SwSectionNode): void {
       }
     }
   }
+}
+
+/** Native InsertSwSection ends its tracked range at the node after the end sentinel. @param section - Inserted named section. @returns First following node in the containing story. */
+export function GetSectionRedlineEnd(section: SwSectionNode): SwNode {
+  return section.GetNodes().at(section.EndOfSectionIndex() + 1);
+}
+
+/** Identifies a full named section insertion from its native boundary nodes. @param change - Live tracked range. @returns Original inserted section when completely covered. */
+export function GetInsertedRedlineSection(change: SwRangeRedline): SwSectionNode | undefined {
+  if (
+    change.GetRedlineData().GetType() !== RedlineType.Insert ||
+    change.GetContentIdx() ||
+    !change.HasMark()
+  )
+    return undefined;
+  const [start, end] = change.StartEnd();
+  const section = start.GetNode().GetSectionNode();
+  if (!section || end.GetContentIndex() !== 0) return undefined;
+  return end.GetNode() === GetSectionRedlineEnd(section) ||
+    end.GetNode() === section.EndOfSectionNode()
+    ? section
+    : undefined;
 }
