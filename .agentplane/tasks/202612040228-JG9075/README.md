@@ -1,10 +1,11 @@
 ---
 id: "202612040228-JG9075"
 title: "Connect native Calc Insert Cells and Delete Cells dialogs"
-status: "DOING"
+result_summary: "connected native Calc Insert Cells and Delete Cells dialogs and bounded structural history"
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -43,11 +44,16 @@ quality_review:
     - "output/calc-next/cellshift-provenance.log"
   findings:
     - "The new source UI ports exercise both dialogs, count and radio state, direct and typed dispatch, merge boundaries, exact selected strips and undo/redo. Targeted checks covered adjacent clipboard import, focus and structural operations."
-commit: null
+commit:
+  hash: "be013596e429e90c6631eecfdc392aa85a3bbf7e"
+  message: "✨ JG9075 calc: connect native cell shift dialogs and history"
 comments:
   -
     author: "CODER"
     body: "Start: connect native structural shift dialogs and typed commands."
+  -
+    author: "CODER"
+    body: "Verified: native Insert and Delete Cells dialogs, direct UNO shifts, bounded updates, merged spans and undo/redo. 80 targeted tests and repository checks passed."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "80 targeted Calc tests passed across 10 suites, including eight new dialog and shift tests. Typecheck, pinned resource, module boundary, file size, scoped lint, Prettier, JSDoc, provenance and diff checks passed. Implementation be013596e."
+  -
+    type: "status"
+    at: "2026-12-04T02:45:55.843Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Insert and Delete Cells dialogs, direct UNO shifts, bounded updates, merged spans and undo/redo. 80 targeted tests and repository checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T02:44:03.628Z"
+doc_updated_at: "2026-12-04T02:45:55.844Z"
 doc_updated_by: "CODER"
 description: "Expose original Insert Cell and Delete Cell menu routes, typed Flags arguments and native direction and count controls. Connect bounded shifts through the existing structural document and history owners and preserve row, column and named reference behavior."
 sections:
