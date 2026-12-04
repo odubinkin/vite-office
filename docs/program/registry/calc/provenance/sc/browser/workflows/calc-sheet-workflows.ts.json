@@ -47,7 +47,8 @@
       "Installs the original Data Subtotals slot in the native worksheet dispatcher.",
       "Shares the original subtotal removal dialog controller for repeated database operations.",
       "Registers the original slot and closes the modeless child when its worksheet session ends.",
-      "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle."
+      "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle.",
+      "Registers and releases the Descriptive Statistics child."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -270,6 +271,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
           "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [

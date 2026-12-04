@@ -16,7 +16,8 @@
       "id=\"period-spin\""
     ],
     "preservedResponsibilities": [
-      "Presents the source Data and Sampling Method groups, with both original modeless reference fields and live sampling controls."
+      "Presents the source Data and Sampling Method groups, with both original modeless reference fields and live sampling controls.",
+      "Reuses the same paired native HTML reference fields and preserves original Sampling widgets."
     ],
     "omittedResponsibilities": [
       "Native HTML range and numeric controls use the shared worksheet selection implementation. Browser redraw reflects actual worksheet edits while retaining the original Sampling result extent."
@@ -35,6 +36,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
           "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [

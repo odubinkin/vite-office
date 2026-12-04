@@ -36,7 +36,8 @@
       "FormulaCompiler::AddSubLine",
       "FormulaCompiler::Expression",
       "FormulaCompiler::IsOpCodeJumpCommand",
-      "lcl_GetRetFormat"
+      "lcl_GetRetFormat",
+      "FormulaCompiler::Factor("
     ],
     "preservedResponsibilities": [
       "Task199 adds the default-mode shared scalar arithmetic token-to-RPN subset over the existing FormulaTokenArray. Native recursive precedence, original token identities, prefix-plus elision, whitespace skipping, first-error virtual boundary, expression/token recursion limits, forced recalc retention and subtotal-return meaning are preserved for supported tokens. The base error hook remains the actual native empty operation. Unsupported opcode families, existing array-context tokens and implicit-intersection/matrix modes reject explicitly before RPN mutation. No text scanner, function/reference-operator grammar, formula-cell evaluation/recalc, ODS, UI, full compiler constructor/services, or broad parity is claimed. Existing token-array limit bounds emitted scalar RPN; native overflow paths requiring expansions are outside this subset. Scope reduction is explicit and broad flags remain unverified.",
@@ -58,7 +59,8 @@
       "Compiles the statistical and counting opcodes through the shared native variable-argument parser.",
       "Uses native English formula spelling for the original UI grammar and retains the source resource families for storage.",
       "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree.",
-      "Classifies ROW and COLUMN for native recalculation when a reference moves."
+      "Classifies ROW and COLUMN for native recalculation when a reference moves.",
+      "Handles descriptive formula calls through original byte arity and RPN compilation."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -181,6 +183,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [
@@ -275,6 +281,10 @@
         {
           "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
           "marker": "FormulaCompiler::EnableJumpCommandReorder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
         }
       ]
     }

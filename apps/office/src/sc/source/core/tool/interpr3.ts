@@ -4,6 +4,7 @@ import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { StackVar } from "../../../../formula/inc/token";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScValueIterator } from "../../../inc/dociter";
+import { SubtotalFlags } from "../../../inc/global";
 import type { ScInterpreter } from "./interpr4";
 
 /** A numeric value paired with its position before sorting. */
@@ -41,63 +42,96 @@ function quickSort(array: SortValue[], low: number, high: number): void {
   }
 }
 
-/** Reads numeric operands with the original distinction between direct values and referenced data. @param this - Active interpreter. @returns Numeric values in source order. */
-function GetNumberSequenceArray(this: ScInterpreter): number[] {
+/** Reads one numeric operand with the original distinction between direct values and referenced data. @param this - Active interpreter. @param values - Collected values. @param moments - Use the native CalculateSkew matrix and error policy. @returns Nothing. */
+function CollectNumberOperand(this: ScInterpreter, values: number[], moments: boolean): void {
   const type = this["pStack"].at(-1)?.GetType();
+  const flags = this["mnSubTotalFlags"];
+  const ignoreErrors = !moments && Boolean(flags & SubtotalFlags.IgnoreErrVal);
   switch (type) {
     case StackVar.svDouble:
-      return [this["GetDouble"]()];
+      values.push(this["GetDouble"]());
+      break;
     case StackVar.svSingleRef: {
       const address = this["PopSingleRef"]();
       const cell = new ScRefCellValue(this.mrDoc, address);
-      return cell.hasNumeric() ? [this["GetCellValue"](address, cell)] : [];
+      if (
+        ignoreErrors &&
+        (cell.getFormula()?.GetErrCode() ?? FormulaError.NONE) !== FormulaError.NONE
+      )
+        break;
+      if (cell.hasNumeric()) values.push(this["GetCellValue"](address, cell));
+      break;
     }
     case StackVar.svDoubleRef: {
       const range = this["PopDoubleRef"]();
-      if (this.GetError() !== FormulaError.NONE) return [];
-      range.PutInOrder();
-      const values: number[] = [];
-      const iterator = new ScValueIterator(this.mrContext, range);
+      if (this.GetError() !== FormulaError.NONE) break;
+      if (!moments) range.PutInOrder();
+      const iterator = new ScValueIterator(this.mrContext, range, flags);
       const output = { error: FormulaError.NONE, value: 0 };
-      if (iterator.GetFirst(output)) {
-        do {
-          values.push(output.value);
-        } while (output.error === FormulaError.NONE && iterator.GetNext(output));
-        this.SetError(output.error);
+      for (let more = iterator.GetFirst(output); more; more = iterator.GetNext(output)) {
+        if (ignoreErrors && output.error !== FormulaError.NONE) continue;
+        values.push(output.value);
+        if (output.error !== FormulaError.NONE) {
+          this.SetError(output.error);
+          break;
+        }
       }
-      return values;
+      break;
     }
     case StackVar.svMatrix:
     case StackVar.svExternalSingleRef:
     case StackVar.svExternalDoubleRef: {
       const matrix = GetLookupMatrix.call(this);
-      if (!matrix) return [];
-      const values: number[] = [];
+      if (!matrix) break;
       const size = { row: 0, column: 0 };
       matrix.GetDimensions(size);
       for (let col = 0; col < size.column; col++)
         for (let row = 0; row < size.row; row++) {
-          if (!matrix.IsValue(col, row)) continue;
+          if (moments ? matrix.IsStringOrEmpty(col, row) : !matrix.IsValue(col, row)) continue;
           const item = matrix.Get(col, row);
           try {
-            this.SetError(item.GetError());
+            const error = item.GetError();
+            if (ignoreErrors && error !== FormulaError.NONE) continue;
+            this.SetError(error);
             values.push(item.fVal);
           } finally {
             item.dispose();
           }
         }
-      return values;
+      break;
     }
     default:
       this["PopError"]();
       this.SetError(FormulaError.IllegalParameter);
-      return [];
   }
+}
+
+/** Collects the numeric sequence in the original argument order or the stack order used by moment calculations. @param this - Active interpreter. @param count - Native arity. @param moments - Use CalculateSkew traversal. @returns Collected operands. */
+export function GetNumberSequenceArray(
+  this: ScInterpreter,
+  count: number,
+  moments = false,
+): number[] {
+  const stack = this["pStack"];
+  if (!moments && count > 1) {
+    const start = stack.length - count;
+    for (let left = start, right = stack.length - 1; left < right; left++, right--) {
+      const first = stack[left];
+      const last = stack[right];
+      if (first && last) [stack[left], stack[right]] = [last, first];
+    }
+  }
+  const values: number[] = [];
+  while (count-- > 0) {
+    if (this.GetError() === FormulaError.NONE) CollectNumberOperand.call(this, values, moments);
+    else this["PopError"]();
+  }
+  return values;
 }
 
 /** Collects a required numeric sequence and keeps its original indexes through the native sort. @param this - Active interpreter. @returns Sorted values with their source indexes. */
 export function GetSortArray(this: ScInterpreter): SortValue[] {
-  const values = GetNumberSequenceArray.call(this);
+  const values = GetNumberSequenceArray.call(this, 1);
   if (values.length > this.mrDoc.GetSheetLimits().GetMaxRowCount() * 2)
     this.SetError(FormulaError.MatrixSize);
   else if (!values.length) this.SetError(FormulaError.NoValue);

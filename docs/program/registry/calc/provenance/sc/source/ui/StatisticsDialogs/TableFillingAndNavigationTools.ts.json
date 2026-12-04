@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "AddressWalkerWriter",
+      "IterateDataRange",
+      "FormatTemplateRange"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+    "upstreamSymbols": [
+      "AddressWalkerWriter::writeBoldString",
+      "AddressWalkerWriter::writeFormula",
+      "DataRangeByColumnIterator::get",
+      "DataRangeByRowIterator::get",
+      "FormulaTemplate::applyRange"
+    ],
+    "preservedResponsibilities": [
+      "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc."
+    ],
+    "omittedResponsibilities": [
+      "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "AddressWalkerWriter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeBoldString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataRangeByColumnIterator::get"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataRangeByRowIterator::get"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::applyRange("
+        }
+      ]
+    }
+  }
+}

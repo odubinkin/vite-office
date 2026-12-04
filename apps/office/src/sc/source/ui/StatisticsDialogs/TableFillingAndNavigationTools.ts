@@ -1,0 +1,143 @@
+/** @fileoverview Native range vectors, formula substitution and addressed statistical worksheet writer. */
+import { ESelection } from "../../../../editeng/inc/ESelection";
+import { EE_CHAR_WEIGHT } from "../../../../editeng/inc/eeitem";
+import { SvxCellHorJustify } from "../../../../editeng/inc/svxenum";
+import { SvxHorJustifyItem } from "../../../../editeng/source/items/justifyitem";
+import { SvxWeightItem } from "../../../../editeng/source/items/textitem";
+import { FormulaGrammar } from "../../../../formula/inc/grammar";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { FontWeight } from "../../../../tools/inc/fontenum";
+import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
+import type { ScDocument } from "../../../inc/document";
+import { ScFormulaCell } from "../../../inc/formulacell";
+import { ATTR_HOR_JUSTIFY } from "../../../inc/scitems";
+import type { ScDocShell } from "../docshell/docsh";
+import type { StatisticsGrouping } from "./StatisticsInputOutputDialog";
+
+/** Projects the native row or column iterator without allocating a list of all vectors. @param range - Input rectangle. @param groupedBy - Original orientation. @returns Input groups in worksheet order. */
+export function* IterateDataRange(
+  range: ScRange,
+  groupedBy: StatisticsGrouping,
+): Iterable<ScRange> {
+  const { aStart, aEnd } = range;
+  if (groupedBy === "columns") {
+    for (let col = aStart.Col(); col <= aEnd.Col(); col++)
+      yield new ScRange(col, aStart.Row(), aStart.Tab(), col, aEnd.Row(), aEnd.Tab());
+  } else {
+    for (let row = aStart.Row(); row <= aEnd.Row(); row++)
+      yield new ScRange(aStart.Col(), row, aStart.Tab(), aEnd.Col(), row, aEnd.Tab());
+  }
+}
+
+/** Formats one original formula-template range using the workbook address convention. @param doc - Source workbook. @param range - Input vector. @param threeDimensional - Explicit sheet reference flag. @returns Source range text. */
+export function FormatTemplateRange(
+  doc: ScDocument,
+  range: ScRange,
+  threeDimensional: boolean,
+): string {
+  const details = new ScAddress.Details(doc.GetAddressConvention(), 0, 0);
+  const value = range.Format(
+    doc,
+    threeDimensional ? ScRefFlags.RANGE_ABS_3D : ScRefFlags.RANGE_ABS,
+    details,
+  );
+  try {
+    return text(value);
+  } finally {
+    value.dispose();
+  }
+}
+
+/** Writes native worksheet values and keeps the original incremented repaint bounds. */
+export class AddressWalkerWriter {
+  private readonly doc: ScDocument;
+  private readonly current: ScAddress;
+  private readonly maximum: ScAddress;
+  private readonly origin: ScAddress;
+  private formulaRow: number;
+
+  /** Establishes the source output origin and document. @param position - Output start. @param shell - Original document functions owner. @returns Writer. */
+  constructor(
+    position: ScAddress,
+    private readonly shell: ScDocShell,
+  ) {
+    this.doc = shell.GetDocument();
+    this.origin = new ScAddress(position);
+    this.current = new ScAddress(position);
+    this.maximum = new ScAddress(position);
+    this.formulaRow = position.Row();
+  }
+
+  /** Moves the writer and includes its current endpoint in the native repaint range. @param columnOffset - Zero-based output column offset. @param rowOffset - Zero-based output row offset. @returns Whether the cell is inside the worksheet. */
+  MoveTo(columnOffset: number, rowOffset: number): boolean {
+    const col = this.origin.Col() + columnOffset;
+    const row = this.formulaRow + rowOffset;
+    this.current.SetCol(col);
+    this.current.SetRow(row);
+    this.maximum.SetCol(Math.max(this.maximum.Col(), col));
+    this.maximum.SetRow(Math.max(this.maximum.Row(), row));
+    return this.doc.ValidColRow(col, row) && !!this.doc.FetchTable(this.current.Tab());
+  }
+
+  /** Starts the source calculations one row below the headers. @returns Nothing. */
+  StartCalculations(): void {
+    this.formulaRow++;
+  }
+
+  /** Returns the original occupied navigation bounds, including the incremented endpoint. @returns Repaint range. */
+  GetRange(): ScRange {
+    return new ScRange(this.origin, this.maximum);
+  }
+
+  /** Writes the current label through ScDocFunc. @param value - Source label. @returns Nothing. */
+  WriteString(value: string): void {
+    const string = unicode(value);
+    try {
+      this.shell.GetDocFunc().SetStringCell(this.current, string, true);
+    } finally {
+      string.dispose();
+    }
+  }
+
+  /** Stores the source styled header as a native edit cell. @param value - Formatted source cell label. @returns Nothing. */
+  WriteBoldString(value: OUStringConstReference): void {
+    const engine = this.doc.GetEditEngine();
+    engine.SetTextCurrentDefaults(value);
+    const attributes = new SfxItemSet(engine.GetEmptyItemSet());
+    try {
+      attributes.Put(new SvxWeightItem(FontWeight.WEIGHT_BOLD, EE_CHAR_WEIGHT), true);
+      attributes.Put(new SvxHorJustifyItem(SvxCellHorJustify.Center, ATTR_HOR_JUSTIFY), true);
+      engine.QuickSetAttribs(attributes, new ESelection(0, 0, 0, value.getLength()));
+      const edit = engine.CreateTextObject();
+      try {
+        this.shell.GetDocFunc().SetEditCell(this.current, edit, true);
+      } finally {
+        edit.dispose();
+      }
+    } finally {
+      attributes.Dispose();
+    }
+  }
+
+  /** Compiles and adopts the live formula using the original merged grammar. @param value - Source English formula. @returns Nothing. */
+  WriteFormula(value: string): void {
+    const grammar = FormulaGrammar.mergeToGrammar(
+      FormulaGrammar.Grammar.GRAM_ENGLISH,
+      this.doc.GetAddressConvention(),
+    );
+    const formula = unicode(value);
+    try {
+      this.shell
+        .GetDocFunc()
+        .SetFormulaCell(
+          this.current,
+          new ScFormulaCell(this.doc, this.current, formula, grammar),
+          true,
+        );
+    } finally {
+      formula.dispose();
+    }
+  }
+}

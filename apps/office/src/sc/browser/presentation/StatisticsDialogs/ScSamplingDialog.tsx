@@ -1,16 +1,12 @@
 /** @fileoverview Native browser presentation of the Calc Sampling reference window. */
-import { useReducer, useRef, useState, type Ref } from "react";
+import { useReducer, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
-import { ScRange } from "../../../inc/address";
-import type {
-  SamplingField,
-  ScSamplingDialog as Model,
-} from "../../../source/ui/StatisticsDialogs/SamplingDialog";
+import type { ScRange } from "../../../inc/address";
+import type { ScSamplingDialog as Model } from "../../../source/ui/StatisticsDialogs/SamplingDialog";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 import { NumberSpin } from "./ScStatisticsSpinButton";
-import { useStatisticsReferenceInput } from "./use-statistics-reference-input";
+import { useStatisticsReferenceFields } from "./use-statistics-reference-fields";
 
-const fields = { input: "Input range:", output: "Results to:" } as const;
 const groupClass = "space-y-2 rounded border border-slate-200 px-3 pb-3";
 
 /** Original active child, reference owner and response handlers. */
@@ -35,91 +31,12 @@ export function ScSamplingDialog({
     (state: number) => state + 1,
     0,
   );
-  const [collapsed, setCollapsed] = useState<SamplingField>();
-  const active = useRef<SamplingField>("output");
-  const edits = useRef<Partial<Record<SamplingField, HTMLInputElement | null>>>({});
-
-  /** Publishes the active native reference after changing it. @param field - Active edit. @returns Nothing. */
-  function UpdateReference(field: SamplingField): void {
-    const range = field === "input" ? model.input : model.output && new ScRange(model.output);
-    onReference(range);
-    redraw();
-  }
-
-  useStatisticsReferenceInput(
+  const { Reference, collapsed, setCollapsed } = useStatisticsReferenceFields(
+    model,
     referenceInput,
-    model.document,
-    /** Applies a native grid reference to the active edit. @param range - Picked range. @returns Nothing. */
-    (range) => {
-      model.SetReference(active.current, range);
-      UpdateReference(active.current);
-    },
-    /** Reopens the original modeless window and restores field focus. @returns Nothing. */
-    () => {
-      setCollapsed(undefined);
-      edits.current[active.current]?.focus({ preventScroll: true });
-    },
+    onReference,
+    redraw,
   );
-
-  /** Renders one original reference edit with its matching grid picking button. @param field - Source widget. @returns Data field. */
-  function Reference(field: SamplingField): React.JSX.Element | null {
-    if (collapsed && collapsed !== field) return null;
-    return (
-      <div className="flex items-end gap-2">
-        <label className="grow">
-          {fields[field]}
-          <input
-            value={field === "input" ? model.inputText : model.outputText}
-            autoFocus={field === "output"}
-            className="office-input block w-full"
-            ref={
-              /** Retains the original reference edit. @param input - Native edit element. @returns Nothing. */
-              (input) => {
-                edits.current[field] = input;
-              }
-            }
-            onFocus={
-              /** Activates the original field and selects the existing text. @param event - Edit focus. @returns Nothing. */
-              (event) => {
-                active.current = field;
-                event.currentTarget.select();
-              }
-            }
-            onChange={
-              /** Updates the original referenced area. @param event - Range edit. @returns Nothing. */
-              (event) => {
-                active.current = field;
-                model.SetText(field, event.currentTarget.value);
-                UpdateReference(field);
-              }
-            }
-          />
-        </label>
-        <button
-          type="button"
-          className="office-dialog-secondary"
-          aria-label={
-            collapsed
-              ? "Expand dialog"
-              : field === "input"
-                ? "Select input range"
-                : "Select output range"
-          }
-          aria-expanded={!collapsed}
-          onClick={
-            /** Switches the original active ref edit and button state. @returns Nothing. */
-            () => {
-              active.current = field;
-              setCollapsed(collapsed ? undefined : field);
-              edits.current[field]?.focus({ preventScroll: true });
-            }
-          }
-        >
-          {collapsed ? "↕" : "↖"}
-        </button>
-      </div>
-    );
-  }
 
   const random = model.method === "random";
   const population = Math.max(1, model.GetPopulationSize());

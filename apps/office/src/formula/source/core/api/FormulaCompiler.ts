@@ -101,6 +101,11 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocStDevP,
   OpCode.ocVar,
   OpCode.ocVarP,
+  OpCode.ocModalValue,
+  OpCode.ocMedian,
+  OpCode.ocQuartile,
+  OpCode.ocKurt,
+  OpCode.ocSkew,
   OpCode.ocAverageIf,
   OpCode.ocMinIfs_MS,
   OpCode.ocMaxIfs_MS,
@@ -615,6 +620,11 @@ export class FormulaCompiler {
       op === OpCode.ocStDevP ||
       op === OpCode.ocVar ||
       op === OpCode.ocVarP ||
+      op === OpCode.ocModalValue ||
+      op === OpCode.ocMedian ||
+      op === OpCode.ocQuartile ||
+      op === OpCode.ocKurt ||
+      op === OpCode.ocSkew ||
       op === OpCode.ocAverageIf ||
       op === OpCode.ocMinIfs_MS ||
       op === OpCode.ocMaxIfs_MS ||

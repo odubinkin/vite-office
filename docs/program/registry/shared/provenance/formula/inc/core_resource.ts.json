@@ -12,7 +12,10 @@
     ],
     "upstreamSymbols": [
       "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF",
-      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML",
+      "\"MODE\"",
+      "\"QUARTILE\"",
+      "\"SKEW\""
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -24,7 +27,8 @@
       "The represented pre-OpenFormula resource retains the original plain MINIFS and MAXIFS spellings alongside common ODFF symbols.",
       "Publishes original DCOUNT and DCOUNTA function names in the represented formula grammars.",
       "Includes the original names for the represented statistical aggregates in the ODFF and OOXML symbol maps.",
-      "Provides the pinned native English function names alongside the separate serialized dialects."
+      "Provides the pinned native English function names alongside the separate serialized dialects.",
+      "Registers the descriptive function names in the native English and interoperable formula resources."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -78,6 +82,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [
@@ -104,6 +112,18 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH[]"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"MODE\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"QUARTILE\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"SKEW\""
         }
       ]
     }

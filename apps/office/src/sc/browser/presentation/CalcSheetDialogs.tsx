@@ -23,6 +23,7 @@ import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
+import { ScDescriptiveStatisticsDialog } from "./StatisticsDialogs/ScDescriptiveStatisticsDialog";
 import { ScSamplingDialog } from "./StatisticsDialogs/ScSamplingDialog";
 import { ScRandomNumberGeneratorDialog } from "./StatisticsDialogs/ScRandomNumberGeneratorDialog";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
@@ -88,6 +89,9 @@ interface CalcSheetDialogsProps {
   readonly statisticsDialogs: {
     readonly randomFill: ReturnType<CalcSheetWorkflows["randomFill"]["dialogs"]["GetSnapshot"]>;
     readonly sampling: ReturnType<CalcSheetWorkflows["sampling"]["dialogs"]["GetSnapshot"]>;
+    readonly descriptiveStatistics: ReturnType<
+      CalcSheetWorkflows["descriptiveStatistics"]["dialogs"]["GetSnapshot"]
+    >;
   };
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
@@ -134,7 +138,7 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
-  const { randomFill, sampling } = statisticsDialogs;
+  const { randomFill, sampling, descriptiveStatistics } = statisticsDialogs;
   const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
   const changeComment = useCalcDialog(changeCommentDialogs);
   const styleDialogs = sheetWorkflows.styleExample.dialogs;
@@ -475,6 +479,25 @@ export function CalcSheetDialogs({
           onAccept={
             /** Applies the original worksheet sampling method. @returns Nothing. */
             () => sheetWorkflows.sampling.Sample(sampling.id)
+          }
+        />
+      )}
+      {descriptiveStatistics && (
+        <ScDescriptiveStatisticsDialog
+          key={descriptiveStatistics.id}
+          model={descriptiveStatistics.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Publishes the active original reference. @param range - Selected range. @returns Nothing. */
+            (range) => onReference(descriptiveStatistics, range)
+          }
+          onClose={
+            /** Cancels the native modeless child. @returns Nothing. */
+            () => sheetWorkflows.descriptiveStatistics.Close()
+          }
+          onAccept={
+            /** Applies the native statistical calculation. @returns Nothing. */
+            () => sheetWorkflows.descriptiveStatistics.Calculate(descriptiveStatistics.id)
           }
         />
       )}

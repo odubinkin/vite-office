@@ -8,6 +8,8 @@ export enum OperationType {
   TransliterateText = 6,
   SetNormalString = 7,
   SetValue = 8,
+  SetString = 9,
+  SetTextEdit = 10,
   SetFormula = 11,
   ReplaceNoteText = 13,
   ChangeIndent = 26,

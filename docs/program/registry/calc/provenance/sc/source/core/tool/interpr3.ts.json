@@ -8,17 +8,20 @@
     "upstreamPath": "sc/source/core/tool/interpr3.cxx",
     "localSymbols": [
       "GetNumberSequenceArray",
-      "GetSortArray"
+      "GetSortArray",
+      "CollectNumberOperand"
     ],
     "upstreamSymbols": [
       "ScInterpreter::GetNumberSequenceArray",
-      "ScInterpreter::GetSortArray"
+      "ScInterpreter::GetSortArray",
+      "ScInterpreter::CalculateSkew("
     ],
     "preservedResponsibilities": [
-      "Collects numeric scalar, reference and matrix operands for FREQUENCY, and retains the original source index during the native numeric partition and pre-sort swaps."
+      "Collects numeric scalar, reference and matrix operands for FREQUENCY, and retains the original source index during the native numeric partition and pre-sort swaps.",
+      "Collects original direct, referenced and matrix operands and preserves the distinct traversal orders."
     ],
     "omittedResponsibilities": [
-      "Other statistical functions, reference lists, text coercion variants and subtotal flags remain outside the represented path."
+      "Reference lists and text-coercing array modes remain outside the represented numeric sequence."
     ],
     "evidence": {
       "local": [
@@ -33,6 +36,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-matrix-formulas.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [
@@ -43,6 +50,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
           "marker": "ScInterpreter::GetSortArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::CalculateSkew("
         }
       ]
     }

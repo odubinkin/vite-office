@@ -30,6 +30,7 @@ const surfaces = {
   formatobjectbar: "sc/uiconfig/scalc/toolbar/formatobjectbar.xml",
   textobjectbar: "sc/uiconfig/scalc/toolbar/textobjectbar.xml",
 } as const;
+const statisticsPopup = "sc/uiconfig/scalc/popupmenu/statisticsmenu.xml";
 const printRangesPopup = "sc/uiconfig/scalc/popupmenu/printranges.xml";
 const conditionalPopup = "sc/uiconfig/scalc/popupmenu/conditional.xml";
 const conditionalRulesPopup = "sc/uiconfig/scalc/popupmenu/conditional_easy.xml";
@@ -40,6 +41,7 @@ const catalogPaths = [
 ] as const;
 const paths = [
   ...Object.values(surfaces),
+  statisticsPopup,
   printRangesPopup,
   conditionalPopup,
   conditionalRulesPopup,
@@ -82,6 +84,7 @@ const urls = new Set<string>([".uno:Deselect", ".uno:ClearContents", ".uno:FontE
 const radioCommands = new Set<string>();
 for (const path of [
   ...Object.values(surfaces),
+  statisticsPopup,
   printRangesPopup,
   conditionalPopup,
   conditionalRulesPopup,
@@ -184,6 +187,10 @@ function withContextLabel(node: ResourceNode): ResourceNode {
   return placement;
 }
 const popupItems = new Map([
+  [
+    ".uno:StatisticsMenu",
+    buildResourceGraph(texts[statisticsPopup] as string, sourceToCommand, resolveMenuLabel).nodes,
+  ],
   [".uno:PrintRangesMenu", printRanges.nodes.map(withContextLabel)],
   [
     ".uno:ConditionalFormatMenu",
@@ -219,9 +226,8 @@ const projected = Object.fromEntries(
       const graph = buildResourceGraph(
         texts[path] as string,
         sourceToCommand,
-        /** Resolves native menu labels. @param url - Original menu identity. @returns Label. */ (
-          url,
-        ) => stripMnemonic(findEnglishLabel(url, ...catalogs)),
+        resolveMenuLabel,
+        name === "menubar" ? popupItems : undefined,
       );
       dispositions.push(
         ...graph.exclusions.map(

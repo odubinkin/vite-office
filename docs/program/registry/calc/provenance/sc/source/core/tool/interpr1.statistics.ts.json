@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
           "marker": "dispatches all native filtered and hidden-row SUBTOTAL selectors"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [
@@ -39,6 +47,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
           "marker": "ScInterpreter::ScMax"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScMedian("
         }
       ]
     },
@@ -53,10 +65,12 @@
     "localSymbols": [
       "ScSubTotal",
       "InterpretStatistics",
-      "GetStVarParams"
+      "GetStVarParams",
+      "InterpretStatisticOpcode"
     ],
     "preservedResponsibilities": [
-      "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance."
+      "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
+      "Dispatches the added native descriptive operations by their formula byte."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

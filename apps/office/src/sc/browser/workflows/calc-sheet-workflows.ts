@@ -21,6 +21,10 @@ import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-forma
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
 import { CalcSamplingWorkflow, createCalcSamplingSlot } from "./calc-sampling-workflow";
+import {
+  CalcDescriptiveStatisticsWorkflow,
+  createCalcDescriptiveStatisticsSlot,
+} from "./calc-descriptive-statistics-workflow";
 import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
@@ -143,6 +147,7 @@ export class CalcSheetWorkflows {
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly randomFill: CalcRandomFillWorkflow;
   readonly sampling: CalcSamplingWorkflow;
+  readonly descriptiveStatistics: CalcDescriptiveStatisticsWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -253,6 +258,7 @@ export class CalcSheetWorkflows {
       () => !this.HasSheetDialog();
     this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
     this.sampling = new CalcSamplingWorkflow(controller, canOpenData);
+    this.descriptiveStatistics = new CalcDescriptiveStatisticsWorkflow(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -407,6 +413,7 @@ export class CalcSheetWorkflows {
         createCalcFillSeriesSlot(),
         createCalcRandomFillSlot(),
         createCalcSamplingSlot(),
+        createCalcDescriptiveStatisticsSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -931,6 +938,7 @@ export class CalcSheetWorkflows {
     this.clipboard.Close();
     this.randomFill.Close();
     this.sampling.Close();
+    this.descriptiveStatistics.Close();
     const fillSeries = this.fillSeriesDialogs.GetSnapshot();
     if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
     this.merge.Close();

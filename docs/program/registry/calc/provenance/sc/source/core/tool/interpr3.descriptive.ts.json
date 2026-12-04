@@ -1,0 +1,68 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.descriptive.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InterpretDescriptiveStatistic",
+      "GetMedian",
+      "GetPercentile",
+      "CalculateSkewOrKurt"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScModalValue",
+      "ScInterpreter::ScMedian",
+      "ScInterpreter::ScQuartile",
+      "ScInterpreter::ScKurt",
+      "ScInterpreter::ScSkew"
+    ],
+    "preservedResponsibilities": [
+      "Evaluates MODE, MEDIAN, QUARTILE, KURT and SKEW with original quantile interpolation, sample corrections and error rules."
+    ],
+    "omittedResponsibilities": [
+      "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.descriptive.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original descriptive statistics responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.descriptive.ts",
+          "marker": "InterpretDescriptiveStatistic"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScModalValue("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScMedian("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScQuartile("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScKurt("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScSkew("
+        }
+      ]
+    }
+  }
+}

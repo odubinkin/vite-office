@@ -13,6 +13,7 @@ import { ScValueIterator } from "../../../inc/dociter";
 import { ScSubTotalFunc, SubtotalFlags } from "../../../inc/global";
 import { KahanSum } from "../../../inc/kahan";
 import type { ScMatrixToken } from "../../../inc/token";
+import { InterpretDescriptiveStatistic } from "./interpr3.descriptive";
 import type { ScInterpreter } from "./interpr4";
 import { IterateCount } from "./interpr6";
 import type { ScMatrix } from "./scmatrix";
@@ -229,6 +230,7 @@ export function InterpretStatistics(this: ScInterpreter, opcode: OpCode, count: 
 export function InterpretStatisticOpcode(this: ScInterpreter, token: FormulaToken): boolean {
   return (
     token instanceof FormulaByteToken &&
-    InterpretStatistics.call(this, token.GetOpCode(), token.GetByte())
+    (InterpretStatistics.call(this, token.GetOpCode(), token.GetByte()) ||
+      InterpretDescriptiveStatistic.call(this, token.GetOpCode(), token.GetByte()))
   );
 }

@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-fields.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "descriptive-statistics",
+    "capabilityIds": [
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-fields.tsx",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui"
+      ],
+      "justification": "Shares the modeless paired references and native grid gesture between the statistical children.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useStatisticsReferenceFields"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
+      "upstreamSymbols": [
+        "id=\"input-range-edit\"",
+        "id=\"output-range-edit\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

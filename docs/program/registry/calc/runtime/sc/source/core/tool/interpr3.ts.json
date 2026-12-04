@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "range-formula-execution",
     "capabilityIds": [
-      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d"
+      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,13 +19,15 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/interpr3.ts",
         "apps/office/src/sc/source/filter/xml/ods-matrix-formulas.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx"
       ],
-      "justification": "Collects numeric scalar, reference and matrix operands for FREQUENCY, and retains the original source index during the native numeric partition and pre-sort swaps.",
+      "justification": "Collects numeric scalar, reference and matrix operands for FREQUENCY, and retains the original source index during the native numeric partition and pre-sort swaps.\nZXGDVK: Collects original direct, referenced and matrix operands and preserves the distinct traversal orders.",
       "knownViolations": [],
       "localSymbols": [
         "GetNumberSequenceArray",
-        "GetSortArray"
+        "GetSortArray",
+        "CollectNumberOperand"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/interpr3.cxx",

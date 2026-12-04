@@ -44,6 +44,9 @@ import { SetNormalStringOperation } from "../operation/SetNormalStringOperation"
 import { SetValueOperation } from "../operation/SetValueOperation";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
+import type { EditTextObjectConstReference } from "../../../../editeng/inc/editobj";
+import { OperationType } from "../operation/Operation";
+import { SetTextCellOperation } from "../operation/SetTextCellOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
@@ -741,6 +744,30 @@ export class ScDocFunc {
   /** Dispatches the original numeric value operation. @param position - Cell position. @param value - Numeric cell value. @param interaction - User interaction. @returns Success. */
   SetValueCell(position: ScAddress, value: number, interaction: boolean): boolean {
     return new SetValueOperation(this, this.shell, position, value, !interaction).run();
+  }
+  /** Writes a literal string through the source document operation. @param position - Cell position. @param value - Source text. @param interaction - User interaction. @returns Success. */
+  SetStringCell(position: ScAddress, value: OUStringConstReference, interaction: boolean): boolean {
+    return new SetTextCellOperation(
+      this,
+      this.shell,
+      position,
+      { kind: OperationType.SetString, value },
+      !interaction,
+    ).run();
+  }
+  /** Copies native rich text through the source document operation. @param position - Cell position. @param value - Borrowed edit object. @param interaction - User interaction. @returns Success. */
+  SetEditCell(
+    position: ScAddress,
+    value: EditTextObjectConstReference,
+    interaction: boolean,
+  ): boolean {
+    return new SetTextCellOperation(
+      this,
+      this.shell,
+      position,
+      { kind: OperationType.SetTextEdit, value },
+      !interaction,
+    ).run();
   }
   /** Original formula dispatch consumes the prepared cell through its concrete operation. @param position - Cell position. @param cell - Transferred formula. @param interaction - User interaction. @returns Success. */
   SetFormulaCell(position: ScAddress, cell: ScFormulaCell, interaction: boolean): boolean {

@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScDescriptiveStatisticsDialog.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "descriptive-statistics",
+    "capabilityIds": [
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScDescriptiveStatisticsDialog.tsx",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui"
+      ],
+      "justification": "Projects the native Data and Grouped by controls, modeless reference selection and OK/Cancel buttons.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDescriptiveStatisticsDialog"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
+      "upstreamSymbols": [
+        "id=\"DescriptiveStatisticsDialog\"",
+        "id=\"groupedby-columns-radio\"",
+        "id=\"groupedby-rows-radio\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

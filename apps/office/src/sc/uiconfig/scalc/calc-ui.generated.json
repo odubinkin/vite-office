@@ -44,6 +44,10 @@
       "sha256": "810c86528767c4e390fd6650f1cb663f395ad76c0f920c175607db94b7bfd079"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/statisticsmenu.xml",
+      "sha256": "afe34c3266b936434d17fc61fef563910c1e15b05ad87537b097efe856999415"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/printranges.xml",
       "sha256": "28f7b269de76d1be4c4f5ca7b9132322d07f0b50ed1d900ebbd46f1cc0d84390"
     },
@@ -169,6 +173,12 @@
     ".uno:AlignVCenter": {
       "label": "Center Vertically",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:AnalysisOfVarianceDialog": {
+      "label": "Analysis of Variance (ANOVA)",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -449,6 +459,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:ChiSquareTestDialog": {
+      "label": "Chi-square Test",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:ChineseConversion": {
       "label": "Chinese Conversion",
       "showsDialog": true,
@@ -694,6 +710,18 @@
     ".uno:CopyHyperlinkLocation": {
       "label": "Copy Hyperlink Location",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:CorrelationDialog": {
+      "label": "Correlation",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:CovarianceDialog": {
+      "label": "Covariance",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -945,6 +973,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:DescriptiveStatisticsDialog": {
+      "label": "Descriptive Statistics",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:Deselect": {
       "label": "Undo Selection",
       "showsDialog": false,
@@ -1050,6 +1084,12 @@
       "shortcuts": [],
       "semantics": "radio"
     },
+    ".uno:ExponentialSmoothingDialog": {
+      "label": "Exponential Smoothing",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:ExportAsGraphic": {
       "label": "Export as Image",
       "showsDialog": false,
@@ -1089,6 +1129,12 @@
     ".uno:ExternalEdit": {
       "label": "Edit with External Tool",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FTestDialog": {
+      "label": "F-test",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -1256,6 +1302,12 @@
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
+    },
+    ".uno:FourierAnalysisDialog": {
+      "label": "Fourier Analysis",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
     },
     ".uno:FrameLineColor": {
       "label": "Border Color",
@@ -1858,6 +1910,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:MovingAverageDialog": {
+      "label": "Moving Average",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:NavigationBar": {
       "label": "Navigation Bar",
       "showsDialog": false,
@@ -2276,6 +2334,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:RegressionDialog": {
+      "label": "Regression",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:Remove": {
       "label": "Delete Sheet",
       "showsDialog": true,
@@ -2334,6 +2398,12 @@
     },
     ".uno:SafeMode": {
       "label": "Restart in Troubleshoot Mode",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:SamplingDialog": {
+      "label": "Sampling",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -2799,6 +2869,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:TTestDialog": {
+      "label": "Paired t-test",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:TabDialog": {
       "label": "Activation Order",
       "showsDialog": true,
@@ -3043,6 +3119,12 @@
     ".uno:WrapText": {
       "label": "Wrap Text",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:ZTestDialog": {
+      "label": "Z-test",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -4161,6 +4243,34 @@
             ],
             "kind": "menu",
             "label": "Group and Outline"
+          },
+          {
+            "id": ".uno:StatisticsMenu",
+            "items": [
+              { "commandUrl": ".uno:SamplingDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:DescriptiveStatisticsDialog",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:AnalysisOfVarianceDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:CorrelationDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:CovarianceDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:ExponentialSmoothingDialog",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:MovingAverageDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:RegressionDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:TTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:FTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ZTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ChiSquareTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:FourierAnalysisDialog", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Statistics"
           }
         ],
         "kind": "menu",
@@ -4618,14 +4728,6 @@
       "context": [".uno:DataMenu"],
       "entryKind": "menu",
       "sourceUrl": ".uno:DataTableMenu",
-      "sourcePath": "sc/uiconfig/scalc/menubar/menubar.xml",
-      "reason": "empty-policy-filtered-menu"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:DataMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:StatisticsMenu",
       "sourcePath": "sc/uiconfig/scalc/menubar/menubar.xml",
       "reason": "empty-policy-filtered-menu"
     },

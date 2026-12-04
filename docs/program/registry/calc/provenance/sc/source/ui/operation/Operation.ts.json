@@ -24,7 +24,8 @@
       "Retains the source numeric operation discriminator.",
       "Retains the original array operation's numeric discriminator.",
       "Adds the native simple fill operation identity.",
-      "Restores the original Fill Series operation discriminator."
+      "Restores the original Fill Series operation discriminator.",
+      "Keeps native string and rich-text cell operation identities."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -78,6 +79,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
         }
       ],
       "upstream": [
@@ -104,6 +109,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
           "marker": "FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "SetTextEdit,"
         }
       ]
     }

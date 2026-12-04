@@ -10335,3 +10335,15 @@ one over A1:A4 with results starting at A2, each later row can inherit A1.
 
 - [Native periodic read and write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L195)
 - [Calc overlapping input regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1056: Descriptive Statistics allows labels to overwrite its input
+
+The original dialog validates both references without checking their overlap.
+It writes the headers and calculation labels before creating the formulas.
+With A1:A4 as input and A1 as output, the labels replace A2:A4, and the mean
+formula in B2 uses the single numeric value still in A1. Undo restores the
+input and removes the report as one action.
+
+- [Native input validation](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx#L296)
+- [Native report write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx#L89)
+- [Calc overlapping report regression](../../apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx)
