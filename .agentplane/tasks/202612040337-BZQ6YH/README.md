@@ -1,10 +1,11 @@
 ---
 id: "202612040337-BZQ6YH"
 title: "Connect Calc Fill Sheets to native selected-sheet copy and dialog"
-status: "DOING"
+result_summary: "connected native Calc Fill Sheets, selected-tab copies, linked formulas and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "docs/program/calc-upstream-suspected-issues.md"
   findings:
     - "The same Insert Contents options and restrictions are used for Fill Mode, and formula, note, link, arithmetic and history cases are verified. Pinned quirks are exercised and recorded."
-commit: null
+commit:
+  hash: "532b17d760326efb57d7f12eee8ce91474cee858"
+  message: "✨ BZQ6YH calc: connect native Fill Sheets"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original Fill Sheets command, shared fill-mode dialog, actual tab copy and native history."
+  -
+    author: "CODER"
+    body: "Verified: 134 targeted Calc tests pass in 18 suites, including six Fill Sheets acceptance regressions. Static checks and evaluator review pass."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "134 targeted tests across 18 suites pass. Typecheck, resources, lint, format, JSDoc, dependency boundaries, file size and source provenance pass. Six pinned behaviors are documented in CALC-1022 through CALC-1027."
+  -
+    type: "status"
+    at: "2026-12-04T03:55:59.893Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 134 targeted Calc tests pass in 18 suites, including six Fill Sheets acceptance regressions. Static checks and evaluator review pass."
 doc_version: 3
-doc_updated_at: "2026-12-04T03:54:30.782Z"
+doc_updated_at: "2026-12-04T03:55:59.894Z"
 doc_updated_by: "CODER"
 description: "Expose original Fill Sheets command and source Fill mode. Use actual selected tabs and marked cells for native copy, linked formulas, arithmetic and skip-empty mixing with dedicated history."
 sections:
