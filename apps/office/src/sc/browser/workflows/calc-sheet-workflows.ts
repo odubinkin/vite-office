@@ -243,17 +243,17 @@ export class CalcSheetWorkflows {
       /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
-    const canOpenDataDialog =
+    const canOpenData =
       /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
       () => !this.HasSheetDialog();
-    this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenDataDialog);
-    this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenDataDialog);
-    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenDataDialog, this.subtotals);
-    this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenDataDialog);
-    this.dataForm = new CalcDataFormWorkflow(controller, canOpenDataDialog);
-    this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenDataDialog);
-    this.labelRanges = new CalcLabelRangeWorkflow(controller, canOpenDataDialog);
-    this.validation = new CalcValidationWorkflow(controller, canOpenDataDialog);
+    this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
+    this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
+    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
+    this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenData);
+    this.dataForm = new CalcDataFormWorkflow(controller, canOpenData);
+    this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenData);
+    this.labelRanges = new CalcLabelRangeWorkflow(controller, canOpenData);
+    this.validation = new CalcValidationWorkflow(controller, canOpenData);
     this.styleExample = new CalcStyleExampleWorkflow(
       controller,
       /** Shares ordinary sheet modal admission. @returns Whether available. */ () =>

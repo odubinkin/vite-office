@@ -11,6 +11,7 @@ import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
+import { ScUndoRepeatDB } from "../../source/ui/undo/undodat.repeat-db";
 import { ScUndoSubTotals } from "../../source/ui/undo/undodat.subtotals";
 import { UndoSort } from "../../source/ui/undo/undosort";
 import { ScUndoDataForm } from "../../source/ui/undo/undodat.dataform";
@@ -84,7 +85,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     this.SyncSheetView();
     return true;
   }
-  if (cursorAction instanceof ScUndoSubTotals) {
+  if (cursorAction instanceof ScUndoSubTotals || cursorAction instanceof ScUndoRepeatDB) {
     cursorAction.RestoreView(this.GetViewShell(), redo);
     this.SyncSheetView();
     return true;

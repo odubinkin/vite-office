@@ -70,24 +70,27 @@ export class CalcSubTotalsWorkflow {
   async Apply(view: ScViewFunc, param: ScSubTotalParam, sort?: ScSortParam): Promise<boolean> {
     const { controller } = this;
     const { shell } = controller;
-    const doc = shell.GetDocument();
     const tab = view.GetViewData().CurrentTabForData();
     const operation = new SubTotalsOperation(shell, tab, param, sort);
-    if (operation.NeedsRemoveConfirmation()) {
-      const answer = await this.dialogs.Request({ kind: "confirm" });
-      if (
-        answer.kind !== "accepted" ||
-        answer.result !== true ||
-        doc !== shell.GetDocument() ||
-        view !== controller.GetViewShell()
-      )
-        return false;
-    }
+    if (operation.NeedsRemoveConfirmation() && !(await this.ConfirmRemoval(view))) return false;
     const output = operation.Run();
     if (!output) return false;
     view.MarkRange(output, false);
     controller.SyncSheetView();
     return true;
+  }
+
+  /** Requests the original confirmation and verifies the active worksheet still owns it. @param view - Source worksheet view. @returns Whether the original row removal was accepted. */
+  async ConfirmRemoval(view: ScViewFunc): Promise<boolean> {
+    const { controller } = this;
+    const doc = controller.shell.GetDocument();
+    const answer = await this.dialogs.Request({ kind: "confirm" });
+    return (
+      answer.kind === "accepted" &&
+      answer.result === true &&
+      doc === controller.shell.GetDocument() &&
+      view === controller.GetViewShell()
+    );
   }
 
   /** Cancels any open subtotal dialogue on worksheet close. @returns Nothing. */

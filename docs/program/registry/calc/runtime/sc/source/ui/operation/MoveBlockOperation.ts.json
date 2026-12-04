@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "sort-dialog",
     "capabilityIds": [
-      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
         "apps/office/src/sc/source/ui/operation/MoveBlockOperation.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Copies the native rectangular sheet block through actual clipboard and Undo owners, retaining a separate Copy action.",
+      "justification": "Copies the native rectangular sheet block through actual clipboard and Undo owners, retaining a separate Copy action.\n5XVWAN: Retains clipboard rollback while honoring the copy recording flag of an enclosing database operation.",
       "knownViolations": [],
       "localSymbols": [
         "MoveBlockOperation",

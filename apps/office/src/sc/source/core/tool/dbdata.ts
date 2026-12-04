@@ -264,6 +264,21 @@ export class ScDBData {
     this.advancedSource = null;
   }
 
+  /** Checks whether the range retains active native filter entries. @returns Whether query criteria exist. */
+  HasQueryParam(): boolean {
+    return this.query.entries.length !== 0;
+  }
+
+  /** Checks the first native key used by Refresh Range. @returns Whether an ordered criterion is active. */
+  HasSortParam(): boolean {
+    return this.sort.maKeyState[0]?.bDoSort ?? false;
+  }
+
+  /** Checks the first native subtotal group used by Refresh Range. @returns Whether the group is active. */
+  HasSubTotalParam(): boolean {
+    return this.subtotal.aGroups[0]?.bActive ?? false;
+  }
+
   /** Copies native sort data and rebinds it to the parent range. @param output - Optional destination. @returns Independent sort parameter. */
   GetSortParam(output = new ScSortParam()): ScSortParam {
     output.assign(this.sort);

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "subtotals",
     "capabilityIds": [
-      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,13 +20,15 @@
         "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
-        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Connects the typed worksheet action, dialog answers and original removal confirmation.",
+      "justification": "Connects the typed worksheet action, dialog answers and original removal confirmation.\n5XVWAN: Routes the original outside-range confirmation through the live worksheet owner.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSubTotalsWorkflow",
-        "createCalcSubTotalSlot"
+        "createCalcSubTotalSlot",
+        "ConfirmRemoval"
       ],
       "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
       "upstreamSymbols": [

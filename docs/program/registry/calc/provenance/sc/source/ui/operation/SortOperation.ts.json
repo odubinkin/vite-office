@@ -11,12 +11,15 @@
     ],
     "upstreamPath": "sc/source/ui/operation/SortOperation.cxx",
     "upstreamSymbols": [
-      "SortOperation::runImplementation"
+      "SortOperation::runImplementation",
+      "SortOrderType::Random",
+      "pDBData->SetSortParam(mrSortParam)"
     ],
     "preservedResponsibilities": [
       "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.",
       "Applies native editing admission, boundary extras, direction, destination copy and descriptor retention.",
-      "Retains the original scoped sort and allows subtotal sorting to use a single history action."
+      "Retains the original scoped sort and allows subtotal sorting to use a single history action.",
+      "Allows the original random order without an active sort key and stores the caller's native descriptor."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -38,12 +41,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
           "marker": "SortOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "SortOrderType::Random"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "pDBData->SetSortParam(mrSortParam)"
         }
       ]
     }

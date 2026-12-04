@@ -11,11 +11,13 @@
     ],
     "upstreamPath": "sc/source/ui/undo/undosort.cxx",
     "upstreamSymbols": [
-      "UndoSort::Execute"
+      "UndoSort::Execute",
+      "STR_UNDO_SHUFFLE"
     ],
     "preservedResponsibilities": [
       "Reverses the original row permutation for Undo and restores the source marked range including the header.",
-      "Selects the original header and effective data area on both undo directions."
+      "Selects the original header and effective data area on both undo directions.",
+      "Displays the original Shuffle history caption and reuses the retained permutation for both directions."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -33,12 +35,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
           "marker": "UndoSort::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "STR_UNDO_SHUFFLE"
         }
       ]
     }

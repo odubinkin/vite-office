@@ -16,7 +16,7 @@ import { GetEmptyLinesInBlock } from "./table1.fill";
 import { DBShowRows } from "./table3.query";
 import type { ScTable } from "./table";
 
-const resultLabels = [
+const resultLabels: readonly (readonly [string, string])[] = [
   ["(empty)", "(empty)"],
   ["Average", "Grand Average"],
   ["Count", "Grand Count"],
@@ -29,7 +29,7 @@ const resultLabels = [
   ["Sum", "Grand Sum"],
   ["Var", "Grand Var"],
   ["Var", "Grand Var"],
-] as const;
+];
 
 /** Deferred formula coordinates for the original subtotal group row. */
 interface RowEntry {

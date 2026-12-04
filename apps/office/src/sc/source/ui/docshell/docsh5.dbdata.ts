@@ -23,13 +23,20 @@ export interface ScMakeDBRange {
   readonly previous: ScDBData | undefined;
 }
 
-/** Gets the named, sheet-local or temporary database range for the marked cells. @param doc - Workbook. @param marked - Original simple selection or cursor. @returns Resolved database and previous unnamed state. */
-export function GetDBData(doc: ScDocument, marked: ScRange): ScMakeDBRange {
+/** Looks up a native database from the exact rectangle or nearby cursor. @param doc - Workbook. @param marked - Original selection. @returns Borrowed definition. */
+export function FindDBData(doc: ScDocument, marked: ScRange): ScDBData | null {
   const [left, top, tab, right, bottom] = marked.GetVars();
   const collection = doc.GetDBCollection();
-  const candidate =
+  return (
     collection.GetDBAtArea(tab, left, top, right, bottom) ??
-    collection.GetDBNearCursor(marked.aStart);
+    collection.GetDBNearCursor(marked.aStart)
+  );
+}
+
+/** Gets the named, sheet-local or temporary database range for the marked cells. @param doc - Workbook. @param marked - Original simple selection or cursor. @returns Resolved database and previous unnamed state. */
+export function GetDBData(doc: ScDocument, marked: ScRange): ScMakeDBRange {
+  const tab = marked.aStart.Tab();
+  const candidate = FindDBData(doc, marked);
   const selected = !marked.aStart.equals(marked.aEnd);
   if (candidate) {
     const original = candidate.GetArea();

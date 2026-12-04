@@ -15,7 +15,8 @@
       "reverse",
       "MoveToDest",
       "equals",
-      "FromSubTotals"
+      "FromSubTotals",
+      "SortOrderType"
     ],
     "upstreamSymbols": [
       "ScSortParam::Clear",
@@ -23,13 +24,15 @@
       "ReorderParam::reverse",
       "ScSortParam::MoveToDest",
       "ScSortParam::operator==",
-      "ScSortParam::ScSortParam( const ScSubTotalParam&"
+      "ScSortParam::ScSortParam( const ScSubTotalParam&",
+      "meSortOrderType(r.meSortOrderType)"
     ],
     "preservedResponsibilities": [
       "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags.",
       "Retains the effective row permutation and reverses it for Undo.",
       "Retains native value comparison and moves copied sort keys and bounds to their new origin.",
-      "Prefixes the sort criteria with active group fields and appends distinct fields from the previous sort."
+      "Prefixes the sort criteria with active group fields and appends distinct fields from the previous sort.",
+      "Retains random sort type in the native database parameters and the original Shuffle history flag in the permutation."
     ],
     "omittedResponsibilities": [
       "Active sorting, non-content color sort and draw-object relocation are outside this ODS slice."
@@ -67,6 +70,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "SortOrderType"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -105,6 +116,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
           "marker": "ScSortParam::ScSortParam( const ScSubTotalParam&"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "meSortOrderType(r.meSortOrderType)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sortparam.hxx",
+          "marker": "mbShuffle"
         }
       ]
     }

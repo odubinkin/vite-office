@@ -9,7 +9,8 @@
     "subsystem": "quick-sort",
     "capabilityIds": [
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
-      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undosort.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Reverses the original row permutation for Undo and restores the source marked range including the header.\nFDEW9M: Selects the original header and effective data area on both undo directions.",
+      "justification": "Reverses the original row permutation for Undo and restores the source marked range including the header.\nFDEW9M: Selects the original header and effective data area on both undo directions.\n5XVWAN: Displays the original Shuffle history caption and reuses the retained permutation for both directions.",
       "knownViolations": [],
       "localSymbols": [
         "UndoSort",

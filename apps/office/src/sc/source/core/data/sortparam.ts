@@ -11,6 +11,12 @@ export enum ScSortNumberBehavior {
   INTEGER,
 }
 
+/** Original ordered or random worksheet permutation. */
+export enum SortOrderType {
+  Ordered,
+  Random,
+}
+
 /** Original individual sort key, with an absolute field on the native range axis. */
 export class ScSortKeyState {
   public nField = 0;
@@ -47,6 +53,7 @@ export class ScSortParam {
   public readonly aCollatorLocale = LanguageTag.convertToLocale(LANGUAGE_SYSTEM, false);
   public aCollatorAlgorithm = "";
   public nCompatHeader = 2;
+  public meSortOrderType = SortOrderType.Ordered;
 
   /** Initializes the original data area inclusion flags. @returns A default sort descriptor. */
   public constructor() {
@@ -145,6 +152,7 @@ export class ScSortParam {
       "bByRow",
       "bCaseSens",
       "eSortNumberBehavior",
+      "meSortOrderType",
       "bUserDef",
       "bInplace",
       "nDestTab",
@@ -179,7 +187,7 @@ export class ScSortParam {
 
 /** Native permutation, storing the original row or column at each destination position. */
 export class ReorderParam {
-  /** Captures the effective data rectangle and permutation for both history directions. @param maSortRange - Effective range after excluding the header. @param maOrderIndices - Original rows or columns in new order. @param mbHasHeaders - Whether the header was excluded. @param mbKeepQuery - Whether to carry hidden and filtered row flags. @param mbCellFormats - Whether cell formats follow their record. @param mbByRow - Native orientation. @returns Reorder descriptor. */
+  /** Captures the effective data rectangle and permutation for both history directions. @param maSortRange - Effective range after excluding the header. @param maOrderIndices - Original rows or columns in new order. @param mbHasHeaders - Whether the header was excluded. @param mbKeepQuery - Whether to carry hidden and filtered row flags. @param mbCellFormats - Whether cell formats follow their record. @param mbByRow - Native orientation. @param mbShuffle - Whether this is the native Shuffle action. @returns Reorder descriptor. */
   constructor(
     readonly maSortRange: ScRange,
     readonly maOrderIndices: readonly number[],
@@ -187,6 +195,7 @@ export class ReorderParam {
     readonly mbKeepQuery: boolean,
     readonly mbCellFormats: boolean,
     readonly mbByRow = true,
+    readonly mbShuffle = false,
   ) {}
 
   /** Returns the inverse permutation for the native undo action. @returns Reverse reorder descriptor. */
@@ -203,6 +212,7 @@ export class ReorderParam {
       this.mbKeepQuery,
       this.mbCellFormats,
       this.mbByRow,
+      this.mbShuffle,
     );
   }
 }

@@ -9,7 +9,8 @@
     "subsystem": "quick-sort",
     "capabilityIds": [
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
-      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,14 +20,16 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/table3.sort.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.\nFDEW9M: Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons.",
+      "justification": "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.\nFDEW9M: Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons.\n5XVWAN: Implements the native random permutation and passes it through the ordinary row or column reorder mechanism.",
       "knownViolations": [],
       "localSymbols": [
         "CreateReorderParam",
         "Sort",
-        "Reorder"
+        "Reorder",
+        "ShuffleIndices"
       ],
       "upstreamFile": "sc/source/core/data/table3.cxx",
       "upstreamSymbols": [

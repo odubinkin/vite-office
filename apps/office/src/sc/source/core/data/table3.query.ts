@@ -1,6 +1,7 @@
 /** @fileoverview Native sheet query evaluation and compressed AutoFilter row runs. */
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScDBData } from "../tool/dbdata";
 import type { ScTable } from "./table";
 import type { ScDocument } from "../../../inc/document";
 import { isQueryColorItem, type ScQueryParam } from "../tool/queryparam";
@@ -74,6 +75,21 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   }
   table.SetStreamValid(false);
   table.InvalidatePageBreaks();
+  return true;
+}
+
+/** Updates the original queried region and its database settings. @param doc - Workbook. @param database - Native range. @param query - Stored filter descriptor. @param advanced - Original criteria range. @returns Whether the filter ran. */
+export function ApplyStoredQuery(
+  doc: ScDocument,
+  database: ScDBData,
+  query: ScQueryParam,
+  advanced: ScRange | null,
+): boolean {
+  if (!Query(doc, query)) return false;
+  database.SetHeader(query.bHasHeader);
+  database.SetQueryParam(query);
+  database.SetAdvancedQuerySource(advanced);
+  doc.SetSubTotalCellsDirty(database.GetArea());
   return true;
 }
 

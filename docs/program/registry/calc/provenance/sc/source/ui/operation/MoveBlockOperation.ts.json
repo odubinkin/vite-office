@@ -14,7 +14,8 @@
       "MoveBlockOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Copies the native rectangular sheet block through actual clipboard and Undo owners, retaining a separate Copy action."
+      "Copies the native rectangular sheet block through actual clipboard and Undo owners, retaining a separate Copy action.",
+      "Retains clipboard rollback while honoring the copy recording flag of an enclosing database operation."
     ],
     "omittedResponsibilities": [
       "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice."
@@ -28,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

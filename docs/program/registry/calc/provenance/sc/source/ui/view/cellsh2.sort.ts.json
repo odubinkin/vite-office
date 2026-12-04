@@ -8,15 +8,19 @@
     "localSymbols": [
       "GetQuickSortRange",
       "GetQuickSortParam",
-      "CanQuickSort"
+      "CanQuickSort",
+      "GetShuffleParam",
+      "SID_SHUFFLE"
     ],
     "upstreamPath": "sc/source/ui/view/cellsh2.cxx",
     "upstreamSymbols": [
       "lcl_GetSortParam",
-      "case SID_SORT_ASCENDING:"
+      "case SID_SORT_ASCENDING:",
+      "case SID_SHUFFLE:"
     ],
     "preservedResponsibilities": [
-      "Keeps the original cursor fallback, header inference, range warning predicate and one active quick-sort key."
+      "Keeps the original cursor fallback, header inference, range warning predicate and one active quick-sort key.",
+      "Resolves original header detection and retained sort options for Shuffle."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -35,6 +39,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+          "marker": "GetShuffleParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -49,6 +61,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
           "marker": "ScDBFunc::GetDBData("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_SHUFFLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "Shuffle SID_SHUFFLE"
         }
       ]
     }

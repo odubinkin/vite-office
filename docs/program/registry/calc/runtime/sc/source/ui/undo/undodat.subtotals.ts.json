@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "subtotals",
     "capabilityIds": [
-      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
         "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Restores the original worksheet data and references, and reapplies the saved subtotal descriptor on Redo.",
+      "justification": "Restores the original worksheet data and references, and reapplies the saved subtotal descriptor on Redo.\n5XVWAN: Uses the shared sparse worksheet reference snapshot for the original subtotal history.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoSubTotals"

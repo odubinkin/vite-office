@@ -304,10 +304,10 @@ export class ScDocFunc {
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
 
-  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @returns Whether copying completed. */
-  MoveBlock(source: ScRange, target: ScAddress, cut: false): boolean {
+  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @param record - Whether to record copy history. @returns Whether copying completed. */
+  MoveBlock(source: ScRange, target: ScAddress, cut: false, record = true): boolean {
     void cut;
-    return new MoveBlockOperation(this.shell, source, target).Run();
+    return new MoveBlockOperation(this.shell, source, target, record).Run();
   }
 
   /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */

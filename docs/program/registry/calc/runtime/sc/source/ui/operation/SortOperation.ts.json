@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
       "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
-      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,9 +22,10 @@
         "apps/office/src/sc/source/ui/operation/SortOperation.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
-        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.\nFDEW9M: Applies native editing admission, boundary extras, direction, destination copy and descriptor retention.\nQHBVCR: Retains the original scoped sort and allows subtotal sorting to use a single history action.",
+      "justification": "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.\nFDEW9M: Applies native editing admission, boundary extras, direction, destination copy and descriptor retention.\nQHBVCR: Retains the original scoped sort and allows subtotal sorting to use a single history action.\n5XVWAN: Allows the original random order without an active sort key and stores the caller's native descriptor.",
       "knownViolations": [],
       "localSymbols": [
         "SortOperation",

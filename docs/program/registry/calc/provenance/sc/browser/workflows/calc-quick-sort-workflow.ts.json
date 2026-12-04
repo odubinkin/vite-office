@@ -9,7 +9,8 @@
     "responsibilities": [
       "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
       "Routes the original Sort and quick commands through shared range confirmation and native dispatch.",
-      "Regenerates existing subtotal rows when the original sort command targets an active group descriptor."
+      "Regenerates existing subtotal rows when the original sort command targets an active group descriptor.",
+      "Uses the shared native sort range confirmation for Shuffle and routes directly to the original sort operation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": []

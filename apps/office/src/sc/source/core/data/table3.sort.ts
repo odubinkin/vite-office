@@ -16,7 +16,7 @@ import { ReorderByRow } from "./column3.sort";
 import { ReorderByColumn } from "./table3.sort-columns";
 import { SetDirtyIncludingEmptyCells } from "./document10";
 import type { ScDocument } from "./document";
-import { ReorderParam, ScSortNumberBehavior, type ScSortParam } from "./sortparam";
+import { ReorderParam, ScSortNumberBehavior, SortOrderType, type ScSortParam } from "./sortparam";
 import { GetSortCollation } from "./sortcollator";
 import { CompareNatural } from "./table3.natural-sort";
 
@@ -88,6 +88,26 @@ function GetTextComparer(param: ScSortParam, lists?: ScUserList): (a: string, b:
   }
 }
 
+/** Shuffles the original row or column indices via the native sort permutation. @param start - First position. @param end - Last position. @param byRow - Original row orientation. @returns Shuffled source indices. */
+function ShuffleIndices(start: number, end: number, byRow: boolean): number[] {
+  const order = Array.from(
+    { length: end - start + 1 },
+    /** Initializes the original source index. @param _value - Uninitialized entry. @param index - Relative position. @returns Absolute source position. */
+    (_value, index) => start + index,
+  );
+  const last = end - start;
+  if (byRow && last > 255)
+    for (let i = 0; i + 4 <= last; i += 4) {
+      const other = Math.floor(Math.random() * last);
+      [order[i], order[other]] = [order[other] as number, order[i] as number];
+    }
+  for (let i = last; i > 0; i--) {
+    const other = Math.floor(Math.random() * (i + 1));
+    [order[i], order[other]] = [order[other] as number, order[i] as number];
+  }
+  return order;
+}
+
 /** Builds the source stable worksheet permutation before the worksheet is changed. @param doc - Document owning the key cells. @param range - Effective data rectangle. @param param - Original sort settings. @param keepQuery - Carry row visibility. @param lists - Configured user lists. @returns Stable permutation. */
 export function CreateReorderParam(
   doc: ScDocument,
@@ -97,14 +117,24 @@ export function CreateReorderParam(
   lists?: ScUserList,
 ): ReorderParam {
   const { aStart, aEnd } = range;
+  const byRow = param.bByRow;
+  const start = byRow ? aStart.Row() : aStart.Col();
+  const end = byRow ? aEnd.Row() : aEnd.Col();
+  if (param.meSortOrderType === SortOrderType.Random)
+    return new ReorderParam(
+      range,
+      ShuffleIndices(start, end, byRow),
+      param.bHasHeader,
+      keepQuery,
+      param.aDataAreaExtras.mbCellFormats,
+      byRow,
+      true,
+    );
   const keys = param.maKeyState.filter(
     /** Includes active native keys in their source order. @param key - Sort key. @returns Whether the key is active. */
     (key) => key.bDoSort,
   );
   const compareText = GetTextComparer(param, lists);
-  const byRow = param.bByRow;
-  const start = byRow ? aStart.Row() : aStart.Col();
-  const end = byRow ? aEnd.Row() : aEnd.Col();
   const records = [];
   for (let index = start; index <= end; index++) {
     const values = keys.map(

@@ -14,7 +14,8 @@
       "ScUndoSubTotals::Redo"
     ],
     "preservedResponsibilities": [
-      "Restores the original worksheet data and references, and reapplies the saved subtotal descriptor on Redo."
+      "Restores the original worksheet data and references, and reapplies the saved subtotal descriptor on Redo.",
+      "Uses the shared sparse worksheet reference snapshot for the original subtotal history."
     ],
     "omittedResponsibilities": [
       "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

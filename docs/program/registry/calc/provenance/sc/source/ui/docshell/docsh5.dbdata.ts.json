@@ -7,15 +7,18 @@
     "status": "mapped",
     "localSymbols": [
       "GetDBData",
-      "GetContiguousDataArea"
+      "GetContiguousDataArea",
+      "FindDBData"
     ],
     "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
     "upstreamSymbols": [
       "ScDocShell::GetDBData",
-      "ScDocShell::CancelAutoDBRange()"
+      "ScDocShell::CancelAutoDBRange()",
+      "tdf#168478"
     ],
     "preservedResponsibilities": [
-      "Finds a native named or contiguous range and retains the original sheet-local database for cancellation."
+      "Finds a native named or contiguous range and retains the original sheet-local database for cancellation.",
+      "Reuses exact or nearby database lookup for native refresh state and the other worksheet commands."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -34,6 +37,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+          "marker": "FindDBData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -44,6 +55,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::CancelAutoDBRange()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::GetDBData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "tdf#168478"
         }
       ]
     }

@@ -68,8 +68,8 @@ export class QueryOperation {
     );
   }
 
-  /** Captures native Undo and executes the out-of-place filter. @param database - Live source database. @returns Copied output rectangle. */
-  Run(database: ScDBData): ScRange {
+  /** Captures native Undo and executes the out-of-place filter. @param database - Live source database. @param record - Whether to add the original copy query action. @returns Copied output rectangle. */
+  Run(database: ScDBData, record = true): ScRange {
     const doc = this.shell.GetDocument();
     const previous = database.GetQueryParam();
     if (this.query.bDestPers && previous.bInplace && previous.entries.length)
@@ -99,8 +99,10 @@ export class QueryOperation {
     );
     try {
       const output = this.Copy(database);
-      this.shell.GetUndoManager().AddUndoAction(undo);
-      undo.Commit();
+      if (record) {
+        this.shell.GetUndoManager().AddUndoAction(undo);
+        undo.Commit();
+      } else undo.Dispose();
       this.shell.SetDocumentModified();
       return output;
     } catch (error) {

@@ -16,6 +16,8 @@ import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteratio
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
 import type { CalcClipboardWorkflow } from "../workflows/calc-clipboard-workflow";
 import { History, RepeatUndoAction } from "./calc-history";
+import type { CalcDatabaseRangeWorkflow } from "../workflows/calc-database-range-workflow";
+import { ScUndoRepeatDB } from "../../source/ui/undo/undodat.repeat-db";
 import { ScUndoAutoOutline } from "../../source/ui/undo/undodat";
 import { AutoOutline } from "../../source/ui/view/dbfunc3";
 import type { ScInputCfg } from "../../source/core/tool/inputopt";
@@ -118,6 +120,15 @@ export class CalcViewController {
   SetClipboardHistory(source: Pick<CalcClipboardWorkflow, "CanRepeatPaste" | "RepeatPaste">): void {
     this.clipboardHistory = source;
   }
+  private databaseHistory?: Pick<CalcDatabaseRangeWorkflow, "CanRepeatRefresh" | "Refresh">;
+
+  /** Connects native Repeat Range to the active worksheet data owner. @param source - Active database workflow. @returns Nothing. */
+  SetDatabaseHistory(
+    source: Pick<CalcDatabaseRangeWorkflow, "CanRepeatRefresh" | "Refresh">,
+  ): void {
+    this.databaseHistory = source;
+  }
+
   /** Reads whether the latest native worksheet action can be repeated. @returns Repeat eligibility. */
   CanRepeat(): boolean {
     if (this.mode !== ScInputMode.SC_INPUT_NONE) return false;
@@ -127,6 +138,7 @@ export class CalcViewController {
       action instanceof ScUndoTransliterate ||
       action instanceof ScUndoEnterMatrix ||
       action instanceof ScUndoAutoOutline ||
+      (action instanceof ScUndoRepeatDB && !!this.databaseHistory?.CanRepeatRefresh()) ||
       !!this.clipboardHistory?.CanRepeatPaste() ||
       RepeatUndoAction(this)
     );
@@ -136,6 +148,7 @@ export class CalcViewController {
     const clipboard = this.clipboardHistory?.RepeatPaste();
     if (clipboard) return clipboard;
     const action = this.shell.GetUndoManager().GetRepeatAction();
+    if (action instanceof ScUndoRepeatDB) return this.databaseHistory?.Refresh() ?? false;
     const repeated =
       action instanceof ScUndoSelectionStyle ||
       action instanceof ScUndoTransliterate ||

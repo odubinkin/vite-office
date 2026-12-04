@@ -8,7 +8,8 @@
     "localSymbols": [
       "CreateReorderParam",
       "Sort",
-      "Reorder"
+      "Reorder",
+      "ShuffleIndices"
     ],
     "upstreamPath": "sc/source/core/data/table3.cxx",
     "upstreamSymbols": [
@@ -16,11 +17,15 @@
       "ScTable::Sort",
       "ScTable::Reorder",
       "ScTable::Sort(",
-      "ScTable::SortReorderByColumn"
+      "ScTable::SortReorderByColumn",
+      "void lclShuffleArray",
+      "ScTable::DecoladeRow",
+      "SortOrderType::Ordered"
     ],
     "preservedResponsibilities": [
       "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.",
-      "Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons."
+      "Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons.",
+      "Implements the native random permutation and passes it through the ordinary row or column reorder mechanism."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -43,6 +48,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.ts",
+          "marker": "ShuffleIndices"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -61,6 +74,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
           "marker": "ScTable::SortReorderByColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "void lclShuffleArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::DecoladeRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "SortOrderType::Ordered"
         }
       ]
     }

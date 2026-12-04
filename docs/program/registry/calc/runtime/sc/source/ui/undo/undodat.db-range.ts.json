@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "database-repeat",
+    "capabilityIds": [
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx"
+      ],
+      "justification": "Shares original row geometry, full-width source cells and workbook reference snapshots between native database actions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDBRangeUndoState"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undodat.cxx",
+      "upstreamSymbols": [
+        "ScUndoSubTotals::Undo",
+        "ScUndoRepeatDB::Undo"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -10239,3 +10239,36 @@ the restored database order instead of reapplying the user's sort key.
 - [Native UISort passes the forced sort](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx#L186)
 - [Native Subtotals Redo uses the saved descriptor](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L722)
 - [Calc regression for regenerated subtotals](../../apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx)
+
+## CALC-1047: Shuffle can leave the next Sort command in random mode
+
+The original Shuffle stores its random order type in the database sort
+descriptor. Sort Ascending and Sort Descending copy that descriptor and
+replace the sort keys and direction while retaining the order type.
+They can therefore shuffle the row records again.
+
+- [Native quick and random sort slot preparation](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L395)
+- [Native sort descriptor persistence](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L271)
+- [Calc shuffle descriptor regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1048: Undo of Refresh Range can preserve copied filter output
+
+The original RepeatDB action snapshots the full source rows and workbook
+formula references. Undo restores those rows and database descriptors. Its
+destination handling covers size adjustment but has a TODO for filter data
+copied to another range. Fixed copied cells outside the saved rows can
+therefore survive Undo.
+
+- [Native Refresh Range undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L1555)
+- [Calc copied filter output regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1049: Undo of Refresh Range calculates a wrapped row insertion count
+
+When repeated database operations shorten the source range, the original
+ScUndoRepeatDB subtracts the old end from the new end and casts the negative
+difference to the unsigned SCSIZE insertion count. The Calc port preserves
+that calculation. Its bounded row insertion API rejects the resulting
+oversize count before the original snapshot contents are restored.
+
+- [Native size adjustment in ScUndoRepeatDB](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L1599)
+- [Calc shrinking subtotal range regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)

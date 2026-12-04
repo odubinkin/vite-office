@@ -44,7 +44,8 @@
       "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate.",
       "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime.",
       "Registers both quick-sort slots with shared Calc sheet dialog ownership.",
-      "Installs the original Data Subtotals slot in the native worksheet dispatcher."
+      "Installs the original Data Subtotals slot in the native worksheet dispatcher.",
+      "Shares the original subtotal removal dialog controller for repeated database operations."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -255,6 +256,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

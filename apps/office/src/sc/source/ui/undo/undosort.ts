@@ -37,6 +37,6 @@ export class UndoSort extends ScSimpleUndo {
 
   /** Returns the original sort history label. @returns Action label. */
   override GetComment(): string {
-    return "Sort";
+    return this.order.mbShuffle ? "Shuffle" : "Sort";
   }
 }

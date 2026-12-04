@@ -2,7 +2,12 @@
 import { ScAddress, ScRange } from "../../../inc/address";
 import { FillDir } from "../../../inc/global";
 import { GetEmptyLinesInBlock } from "../../core/data/table1.fill";
-import { ScSortKeyState, ScSortNumberBehavior, type ScSortParam } from "../../core/data/sortparam";
+import {
+  ScSortKeyState,
+  ScSortNumberBehavior,
+  SortOrderType,
+  type ScSortParam,
+} from "../../core/data/sortparam";
 import { GetContiguousDataArea, GetDBData, type ScMakeDBRange } from "../docshell/docsh5.dbdata";
 import { HasColHeader } from "./dbfunc.autofilter";
 import type { ScViewData } from "./viewdata";
@@ -10,6 +15,7 @@ import type { ScViewFunc } from "./viewfunc";
 
 export const SID_SORT_DESCENDING = 26351;
 export const SID_SORT_ASCENDING = 26352;
+export const SID_SHUFFLE = 26357;
 
 /** Selection made by the original Sort Range warning. */
 export interface ScQuickSortRange extends ScMakeDBRange {
@@ -73,5 +79,16 @@ export function GetQuickSortParam(
   key.bDoSort = true;
   key.nField = Math.max(param.nCol1, Math.min(data.GetCurX(), param.nCol2));
   key.bAscending = ascending;
+  return param;
+}
+
+/** Reads the original database sort options and overrides the shuffle fields only. @param view - Native sheet view. @param source - Resolved database range. @returns Owned shuffle descriptor. */
+export function GetShuffleParam(view: ScViewFunc, source: ScQuickSortRange): ScSortParam {
+  const data = view.GetViewData();
+  const param = source.database.GetSortParam();
+  param.nSourceTab = data.CurrentTabForData();
+  param.bHasHeader = HasColHeader(data.GetDocument(), source.database.GetArea());
+  param.bByRow = true;
+  param.meSortOrderType = SortOrderType.Random;
   return param;
 }

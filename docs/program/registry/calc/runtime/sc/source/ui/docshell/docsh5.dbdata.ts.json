@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "quick-sort",
     "capabilityIds": [
-      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,13 +19,15 @@
       "evidence": [
         "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Finds a native named or contiguous range and retains the original sheet-local database for cancellation.",
+      "justification": "Finds a native named or contiguous range and retains the original sheet-local database for cancellation.\n5XVWAN: Reuses exact or nearby database lookup for native refresh state and the other worksheet commands.",
       "knownViolations": [],
       "localSymbols": [
         "GetDBData",
-        "GetContiguousDataArea"
+        "GetContiguousDataArea",
+        "FindDBData"
       ],
       "upstreamFile": "sc/source/ui/docshell/docsh5.cxx",
       "upstreamSymbols": [

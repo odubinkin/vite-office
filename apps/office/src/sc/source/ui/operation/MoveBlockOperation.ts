@@ -22,11 +22,12 @@ class ScUndoCopyBlock extends ScUndoPaste {
 
 /** Copies a source block through native clipboard storage, including overlapping source and target. */
 export class MoveBlockOperation {
-  /** Captures the source rectangle and copy target. @param shell - Actual workbook shell. @param source - Source rectangle. @param target - Target upper-left address. @returns Operation. */
+  /** Captures the source rectangle and copy target. @param shell - Actual workbook shell. @param source - Source rectangle. @param target - Target upper-left address. @param record - Whether to record a separate Copy history action. @returns Operation. */
   constructor(
     private readonly shell: ScDocShell,
     private readonly source: ScRange,
     private readonly target: ScAddress,
+    private readonly record = true,
   ) {}
 
   /** Runs the original fixed single-sheet copy branch with native clipboard and history owners. @returns Whether copying completed. */
@@ -88,7 +89,8 @@ export class MoveBlockOperation {
         }
         throw error;
       }
-      shell.GetUndoManager().AddUndoAction(history);
+      if (this.record) shell.GetUndoManager().AddUndoAction(history);
+      else history.Dispose();
       return true;
     } finally {
       clip.Dispose();

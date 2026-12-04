@@ -83,7 +83,7 @@ async function open(menu = false) {
 }
 
 /** Selects one original grouping column by its current display name. @param dialog - Subtotals dialog. @param label - Column name. @returns Nothing. */
-function group(dialog: ReturnType<typeof within>, label: string): void {
+function group(dialog: Awaited<ReturnType<typeof open>>, label: string): void {
   chooseOption(dialog.getByRole<HTMLSelectElement>("combobox", { name: "Group by:" }), label);
 }
 

@@ -13,6 +13,8 @@ import {
   CanQuickSort,
   GetQuickSortParam,
   GetQuickSortRange,
+  GetShuffleParam,
+  SID_SHUFFLE,
   SID_SORT_ASCENDING,
   SID_SORT_DESCENDING,
 } from "../../source/ui/view/cellsh2.sort";
@@ -84,10 +86,13 @@ export class CalcQuickSortWorkflow {
         }
       }
       const general = request.GetSlot() === SID_SORT;
+      const shuffle = request.GetSlot() === SID_SHUFFLE;
       const data = controller.viewData;
       const param = general
         ? source.database.GetSortParam()
-        : GetQuickSortParam(view, source, request.GetSlot() === SID_SORT_ASCENDING);
+        : shuffle
+          ? GetShuffleParam(view, source)
+          : GetQuickSortParam(view, source, request.GetSlot() === SID_SORT_ASCENDING);
       try {
         if (general) {
           param.nSourceTab = data.CurrentTabForData();
@@ -120,7 +125,7 @@ export class CalcQuickSortWorkflow {
           }
         }
         const subtotal = source.database.GetSubTotalParam();
-        if (subtotal.aGroups[0]?.bActive && !subtotal.bRemoveOnly) {
+        if (!shuffle && subtotal.aGroups[0]?.bActive && !subtotal.bRemoveOnly) {
           await this.subtotals.Apply(view, subtotal, param);
         } else if (new ScDBDocFunc(shell).SortTab(param) && !param.bInplace)
           view.MarkRange(
@@ -167,6 +172,7 @@ export function createCalcQuickSortSlots(): SfxSlotDefinition<QuickSortTarget>[]
     [".uno:DataSort", SID_SORT, "Sort"],
     [".uno:SortAscending", SID_SORT_ASCENDING, "Sort Ascending"],
     [".uno:SortDescending", SID_SORT_DESCENDING, "Sort Descending"],
+    [".uno:Shuffle", SID_SHUFFLE, "Shuffle"],
   ] as const;
   return entries.map(
     /** Binds one source quick-sort slot. @param entry - Native metadata. @returns Sfx slot definition. */

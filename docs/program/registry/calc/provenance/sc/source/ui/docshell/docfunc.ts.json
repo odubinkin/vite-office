@@ -70,7 +70,8 @@
       "Dispatches the native whole-column paths through the actual document function owner.",
       "Passes marked ranges and original cell shift commands through the document function owner.",
       "Binds the Series operation on the original document function.",
-      "Routes the original sortable copy branch through the document function dispatcher."
+      "Routes the original sortable copy branch through the document function dispatcher.",
+      "Passes the native copy recording flag from the enclosing database action."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -252,6 +253,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

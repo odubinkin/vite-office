@@ -2,7 +2,7 @@
 import { ScAddress, ScRange } from "../../../inc/address";
 import { HasAttrFlags } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
-import { ScSortParam } from "../../core/data/sortparam";
+import { ScSortParam, SortOrderType } from "../../core/data/sortparam";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScEditableTester } from "../docshell/editable";
 import { UndoSort } from "../undo/undosort";
@@ -107,7 +107,7 @@ export class SortOperation {
           shell.ErrorMessage("There is not enough space on the sheet to paste the data.");
           return false;
         }
-        if (!shell.GetDocFunc().MoveBlock(source, target, false)) return false;
+        if (!shell.GetDocFunc().MoveBlock(source, target, false, this.record)) return false;
         local.MoveToDest();
         tab = param.nDestTab;
       }
@@ -123,7 +123,10 @@ export class SortOperation {
         return false;
       }
 
-      if (range && local.maKeyState[0]?.bDoSort) {
+      if (
+        range &&
+        (local.meSortOrderType === SortOrderType.Random || local.maKeyState[0]?.bDoSort)
+      ) {
         const top = range.aStart.Row();
         const hiddenEnd: [number] = [top];
         const keepQuery =

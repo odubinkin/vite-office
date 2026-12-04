@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
       "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
-      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,9 +22,11 @@
         "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx"
       ],
-      "justification": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.\nFDEW9M: Routes the original Sort and quick commands through shared range confirmation and native dispatch.\nQHBVCR: Regenerates existing subtotal rows when the original sort command targets an active group descriptor.",
+      "justification": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.\nFDEW9M: Routes the original Sort and quick commands through shared range confirmation and native dispatch.\nQHBVCR: Regenerates existing subtotal rows when the original sort command targets an active group descriptor.\n5XVWAN: Uses the shared native sort range confirmation for Shuffle and routes directly to the original sort operation.",
       "knownViolations": [],
       "localSymbols": [
         "CalcQuickSortWorkflow",

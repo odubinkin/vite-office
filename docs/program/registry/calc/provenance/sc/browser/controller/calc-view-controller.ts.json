@@ -75,7 +75,8 @@
       "Owns the browser frame child alongside the shared native input handler and view data.",
       "Admits simple fill through the existing Calc repeat command owner.",
       "Retains the modal owner and retires its request when the document is replaced.",
-      "Binds current clipboard repeat execution to the original worksheet command provider."
+      "Binds current clipboard repeat execution to the original worksheet command provider.",
+      "Routes the native Repeat command to the active worksheet database owner after Refresh Range."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -342,6 +343,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetDatabaseHistory"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

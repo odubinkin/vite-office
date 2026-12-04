@@ -32,7 +32,8 @@
       "Uses the Fill Sheets action's tab group and repeats its options with current view marks.",
       "Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.",
       "Restores the active source sheet and range after browser invocation of native sort history.",
-      "Restores the marked area and sheet through the browser history dispatcher."
+      "Restores the marked area and sheet through the browser history dispatcher.",
+      "Applies the original native refreshed range selection in the shared browser history lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -179,6 +180,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [

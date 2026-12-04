@@ -11,7 +11,8 @@
       "CAP-9771b324-e4ec-4662-a937-6951667be7e4",
       "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
       "CAP-58495395-9b67-4736-8662-ea348a76560f",
-      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40"
+      "CAP-5f947f6d-685e-4839-80ac-f4a51fb01d40",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +23,11 @@
         "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
         "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx"
       ],
-      "justification": "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.",
+      "justification": "Restores worksheet filter header flags, row visibility and query parameters with native AutoFilter and query history actions.\n5XVWAN: Reuses the stored filter execution path between ordinary filter Redo and Refresh Range.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoAutoFilter",

@@ -33,7 +33,8 @@
       "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db",
       "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f",
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
-      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -63,9 +64,10 @@
         "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view. Projects native fill block selection after history and applies Repeat to the currently marked area. Refreshes the current worksheet view and Navigator after unlink history. Refreshes the Calc view after the original independent link registration and cell history. Refreshes the active browser sheet view after native sheet-link history. Updates the visible sheet after linked-source history.\nGM1T3K: Restores or repeats native whole-row history against the actual browser worksheet.\nG5XJGB: Reconciles the browser view and repeats with its actual native column selection.\nJG9075: Repeats cell shifts from the active worksheet and range.\nBZQ6YH: Uses the Fill Sheets action's tab group and repeats its options with current view marks.\nW3P18H: Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.\n6SE87B: Restores the active source sheet and range after browser invocation of native sort history.\nQHBVCR: Restores the marked area and sheet through the browser history dispatcher.",
+      "justification": "Projects native Undo and Redo into the active browser sheet, cursor and mark state after the document action runs. Browser viewport and input state remain with the existing Calc view controller. Reflects automatic outline history on the active worksheet, including the source redo selection. Refreshes the worksheet after native array-formula history. Projects native cut and paste history block selection in the live browser view. Projects native fill block selection after history and applies Repeat to the currently marked area. Refreshes the current worksheet view and Navigator after unlink history. Refreshes the Calc view after the original independent link registration and cell history. Refreshes the active browser sheet view after native sheet-link history. Updates the visible sheet after linked-source history.\nGM1T3K: Restores or repeats native whole-row history against the actual browser worksheet.\nG5XJGB: Reconciles the browser view and repeats with its actual native column selection.\nJG9075: Repeats cell shifts from the active worksheet and range.\nBZQ6YH: Uses the Fill Sheets action's tab group and repeats its options with current view marks.\nW3P18H: Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.\n6SE87B: Restores the active source sheet and range after browser invocation of native sort history.\nQHBVCR: Restores the marked area and sheet through the browser history dispatcher.\n5XVWAN: Applies the original native refreshed range selection in the shared browser history lifecycle.",
       "knownViolations": [],
       "localSymbols": [
         "History",
