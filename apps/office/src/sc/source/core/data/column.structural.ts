@@ -1,5 +1,8 @@
 /** @fileoverview Original vertical row operations on the represented ScColumn stores. */
 import { ScAddress } from "../../../inc/address";
+import type { EndListeningContext } from "../../../inc/listenercontext";
+import { SfxHintId } from "../../../../svl/inc/hint";
+import { BroadcastCells } from "./column3";
 import { ProcessFormula } from "../../../inc/mtvcellfunc";
 import { element_type_empty } from "../../../inc/mtvelements";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
@@ -59,5 +62,46 @@ export function DeleteRow(
     this["maCellTextAttrs"].resize(rows);
   } finally {
     autoCalc.Dispose();
+  }
+}
+
+/** Ends native listening on the surviving formula or its whole joined group. @param this - Actual column. @param context - Shared end-listening owner. @param row - Member row. @returns Nothing. */
+export function EndListeningGroup(this: ScColumn, context: EndListeningContext, row: number): void {
+  const cell = this.GetFormulaCell(row);
+  if (!cell) return;
+  if (!cell.IsShared()) {
+    cell.EndListeningTo(context);
+    return;
+  }
+  const first = cell.GetSharedTopRow();
+  const cells = this.GetCellStore();
+  ProcessFormula(
+    cells.position(first).first,
+    cells,
+    first,
+    first + cell.GetSharedLength() - 1,
+    /** Ends one actual group member's listeners. @param position - Store row. @param member - Formula. @returns Nothing. */
+    (position, member) => {
+      void position;
+      member.EndListeningTo(context);
+    },
+  );
+}
+
+/** Broadcasts dirty reference-position-sensitive formulas after all structural listeners restart. @param this - Actual column. @returns Nothing. */
+export function BroadcastRecalcOnRefMove(this: ScColumn): void {
+  const calc = new AutoCalcSwitch(this.GetDoc(), false);
+  try {
+    const rows: number[] = [];
+    ProcessFormula(
+      this.GetCellStore(),
+      /** Collects affected existing formulas before any broadcast. @param row - Store row. @param cell - Formula. @returns Nothing. */
+      (row, cell) => {
+        if (cell.GetDirty() && cell.GetCode().IsRecalcModeOnRefMove()) rows.push(row);
+      },
+    );
+    BroadcastCells.call(this, rows, SfxHintId.ScDataChanged);
+  } finally {
+    calc.Dispose();
   }
 }

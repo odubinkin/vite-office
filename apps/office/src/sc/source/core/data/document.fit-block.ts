@@ -5,6 +5,7 @@ import { ATTR_MERGE_FLAG } from "../../../inc/scitems";
 import type { ScMergeFlagAttr } from "../../../inc/attrib";
 import type { ScDocument } from "../../../inc/document";
 import type { ScOutlineArray } from "./olinetab";
+import { TestInsertRow } from "./table2.rows";
 
 /** Geometry of the original axis operations in native application order. */
 export interface ScFitBlockIntervals {
@@ -49,29 +50,9 @@ export function CanInsertRow(doc: ScDocument, range: ScRange): boolean {
   ordered.PutInOrder();
   const [left, top, first, right, bottom, last] = ordered.GetVars();
   const size = bottom - top + 1;
-  const firstLost = doc.MaxRow() + 1 - size;
   for (let tab = first; tab <= last && tab < doc.GetTableCount(); tab++) {
     const table = doc.FetchTable(tab);
-    if (!table) continue;
-    if (
-      left === 0 &&
-      right === doc.MaxCol() &&
-      !TestInsertSpace(table.GetOutlineTable()?.GetRowArray(), size, doc.MaxRow())
-    )
-      return false;
-    const allocated = table.GetAllocatedColumnsCount();
-    for (let col = left; col < Math.min(right + 1, allocated); col++) {
-      const column = table.FetchColumn(col);
-      if (column && !column.IsEmptyData(Math.max(top, firstLost), doc.MaxRow())) return false;
-      const flags = table.GetColumnData(col).GetPattern(firstLost)?.GetItem(ATTR_MERGE_FLAG) as
-        ScMergeFlagAttr | undefined;
-      if (flags?.IsVerOverlapped()) return false;
-    }
-    if (right >= allocated) {
-      const flags = table.GetColumnData(right).GetPattern(firstLost)?.GetItem(ATTR_MERGE_FLAG) as
-        ScMergeFlagAttr | undefined;
-      if (flags?.IsVerOverlapped()) return false;
-    }
+    if (table && !TestInsertRow.call(table, left, right, top, size)) return false;
   }
   return true;
 }

@@ -43,7 +43,6 @@ import {
 } from "../../../inc/global";
 import type { EndListeningContext, StartListeningContext } from "../../../inc/listenercontext";
 import type { ScMarkData } from "../../../inc/markdata";
-
 import { ScMultiSelIter } from "../../../inc/markmulti";
 import type { ColumnBlockPosition } from "../../../inc/mtvelements";
 import type {
@@ -62,6 +61,7 @@ import {
 } from "./table.formula-admission";
 import * as table1 from "./table1";
 import * as table2 from "./table2";
+import { InsertRow, DeleteRow } from "./table2.rows";
 import { DoAutoOutline } from "./table2.outline";
 import * as table5 from "./table5";
 import * as table7 from "./table7";
@@ -240,6 +240,8 @@ export class ScTable {
   InvalidatePageBreaks(): void {
     this.mbPageBreaksValid = false;
   }
+  InsertRow = InsertRow;
+  DeleteRow = DeleteRow;
   UndoToTable = table2.UndoToTable;
   RemoveManualBreaks = table5.RemoveManualBreaks;
   HasManualBreaks = table5.HasManualBreaks;

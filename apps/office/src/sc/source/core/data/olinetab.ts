@@ -3,13 +3,35 @@ export const SC_OL_MAXDEPTH = 7;
 
 /** One inclusive outline interval and its independent collapsed and control visibility flags. */
 export class ScOutlineEntry {
-  /** Constructs a native inclusive interval. @param start - First index. @param end - Last index. @param hidden - Collapsed state. @returns Group. */
+  /** Constructs a native inclusive interval. @param first - First index. @param last - Last index. @param hidden - Collapsed state. @returns Group. */
   constructor(
-    readonly start: number,
-    readonly end: number,
+    private first: number,
+    private last: number,
     public hidden = false,
   ) {}
   visible = true;
+  /** Reads the group's first coordinate. @returns First coordinate. */
+  get start(): number {
+    return this.first;
+  }
+  /** Reads the group's inclusive last coordinate. @returns Last coordinate. */
+  get end(): number {
+    return this.last;
+  }
+  /** Moves the existing group with its hidden and visible flags. @param delta - Displacement. @returns Nothing. */
+  Move(delta: number): void {
+    this.first += delta;
+    this.last += delta;
+  }
+  /** Updates the native start and size together. @param start - New first coordinate. @param size - Group size. @returns Nothing. */
+  SetPosSize(start: number, size: number): void {
+    this.first = start;
+    this.last = start + size - 1;
+  }
+  /** Updates the native group size without moving its start. @param size - Group size. @returns Nothing. */
+  SetSize(size: number): void {
+    this.SetPosSize(this.first, size);
+  }
 }
 
 /** One axis of a sheet outline with start-ordered, nonoverlapping entries per level. */
@@ -24,6 +46,46 @@ export class ScOutlineArray {
   /** Borrows one level in native start order. @param level - Zero-based level. @returns Entries. */
   GetEntries(level: number): readonly ScOutlineEntry[] {
     return this.collections[level] ?? [];
+  }
+
+  /** Expands a group across inserted coordinates according to its original hidden state. @param start - First inserted position. @param size - Inserted count. @returns Nothing. */
+  InsertSpace(start: number, size: number): void {
+    for (const entries of this.collections)
+      for (const entry of entries) {
+        if (entry.start >= start) entry.Move(size);
+        else if (entry.end >= start || (entry.end + 1 >= start && !entry.hidden))
+          entry.SetSize(entry.end - entry.start + 1 + size);
+      }
+  }
+
+  /** Shrinks or removes outline groups and reports whether undo needs the original outline. @param start - First deleted position. @param size - Deleted count. @returns Whether to retain outline history. */
+  DeleteSpace(start: number, size: number): boolean {
+    const end = start + size - 1;
+    let retain = false,
+      removed = false;
+    for (const entries of this.collections)
+      for (let index = 0; index < entries.length;) {
+        const entry = entries[index] as ScOutlineEntry;
+        if (entry.end >= start) {
+          if (entry.start > end) entry.Move(-size);
+          else if (entry.start < start && entry.end >= end)
+            entry.SetSize(entry.end - entry.start + 1 - size);
+          else {
+            retain = true;
+            if (entry.start >= start && entry.end <= end) {
+              entries.splice(index, 1);
+              removed = true;
+              continue;
+            }
+            if (entry.start >= start) entry.SetPosSize(start, entry.end - end);
+            else entry.SetSize(start - entry.start);
+          }
+        }
+        ++index;
+      }
+    if (removed)
+      while (this.collections.length && !this.collections.at(-1)?.length) this.collections.pop();
+    return retain;
   }
 
   /** Copies the tree at its existing levels, including transient visibility. @param source - Source groups. @returns Nothing. */

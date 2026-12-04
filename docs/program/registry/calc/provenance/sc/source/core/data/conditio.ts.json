@@ -11,7 +11,8 @@
       "ScCondDateFormatEntry",
       "ScColorFormatCache",
       "ScConditionalFormat",
-      "ScConditionalFormatList"
+      "ScConditionalFormatList",
+      "InsertRow"
     ],
     "upstreamSymbols": [
       "ScFormatEntry",
@@ -19,7 +20,9 @@
       "ScColorFormatCache",
       "ScConditionalFormat",
       "ScConditionalFormatList",
-      "ScConditionalFormat::GetData"
+      "ScConditionalFormat::GetData",
+      "ScConditionalFormat::InsertRow",
+      "ScConditionalFormatList::InsertRow"
     ],
     "preservedResponsibilities": [
       "TaskKVGGCR ports substantive native conditional-format copy owners with real date-entry enum/style state,polymorphic cloning,key-ordered unique list ownership,range value assignment,copy-as-move ordering and sheet-local deletion. Real ScColorFormatCache subscribes through existing area-slot owners,keeps a listening superset when ranges shrink,invalidates actual borrowed values on changes and ends subscriptions on Dying. Clone binds ranges before entries and temporary documents do not register live listeners. Native default IsEqual remains false for date entries. Calendar/date evaluation,condition-expression entry families,painting,repaint Idle,full table copy/paste orchestration and XML transport,nondefault styles and broad native service/parity remain unported. JS Map iteration orders the represented nonreentrant traversal by native key;reentrant collection mutation/iterator equivalence is not certified. No fake formatter,empty collection facade or alternate workbook is introduced.",
@@ -27,7 +30,8 @@
       "The native implicit SvtListener base destructor is bound through super.Dispose even when the derived temporary-cache destructor skips area work. Real inherited registrations are observed through an independently alive broadcaster. Native private destination-copy constructor logic remains internal to Clone;public constructors accept only empty or same-document copy forms. Unsigned32 keys and unsigned16 entry positions preserve native argument narrowing.",
       "The condition collection resolves the first available scale color independently from the condition style.",
       "Evaluates all original date periods from the native null date and signed calendar, with the original start/end rendering cache.",
-      "GetData evaluates the first matching nonempty style, color scale and data bar independently in native entry order."
+      "GetData evaluates the first matching nonempty style, color scale and data bar independently in native entry order.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
     ],
     "omittedResponsibilities": [
       "Full conditional-format evaluation,style resolution,painting,Idle integration,other entry families and reentrant collection traversal remain unverified;task76 is not complete."
@@ -57,6 +61,10 @@
         {
           "path": "apps/office/e2e/calc/xlsx-date-conditions.spec.ts",
           "marker": "evaluates and round-trips a tomorrow date rule"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.ts",
+          "marker": "InsertRow"
         }
       ],
       "upstream": [
@@ -91,6 +99,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
           "marker": "ScConditionalFormat::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormat::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormatList::InsertRow"
         }
       ]
     }

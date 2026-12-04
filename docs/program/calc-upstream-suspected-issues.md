@@ -9753,3 +9753,26 @@ boundary. Calc preserves this ordering for the represented filter criteria.
 
 - [Native database reference adjustment](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L1279)
 - [Native filter field loop](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L705)
+
+## CALC-1005: Deleting the tail of a hidden outline can skip the original outline snapshot
+
+When a row deletion removes the bottom of a group and ends exactly at its
+last row, the outline shrinks without setting the flag that requests the
+original outline for undo. Inserting rows after the shortened group expands it
+only if the group is visible. A hidden group can therefore stay shortened
+after the inverse insertion. Calc preserves the native flag and insertion rule.
+
+- [Native outline insertion and deletion cases](../../vendor/libreoffice-reference/sc/source/core/data/olinetab.cxx#L603)
+- [Calc row operation regression](../../apps/office/src/sc/source/core/data/document.rows.test.ts)
+
+## CALC-1006: An empty sheet mark updates references without shifting cell storage
+
+Supplying a sheet mark sets the initial reference-update interval to all
+existing sheets. If the mark contains no selected sheets, the native interval
+finder leaves those initial bounds in place. Insertion and deletion still run
+their reference phase over that interval, whereas the later storage loop
+visits only selected sheets. Calc preserves the distinction. Normal sheet
+selections provide at least one selected tab.
+
+- [Native first selected interval and operation staging](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1240)
+- [Calc empty mark regression](../../apps/office/src/sc/source/core/data/document.rows.test.ts)

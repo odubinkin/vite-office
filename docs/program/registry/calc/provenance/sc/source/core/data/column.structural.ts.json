@@ -7,14 +7,18 @@
     "status": "mapped",
     "localSymbols": [
       "InsertRow",
-      "DeleteRow"
+      "DeleteRow",
+      "EndListeningGroup",
+      "BroadcastRecalcOnRefMove"
     ],
     "upstreamPath": "sc/source/core/data/column.cxx",
     "upstreamSymbols": [
-      "ScColumn::InsertRow"
+      "ScColumn::InsertRow",
+      "ScColumn::BroadcastRecalcOnRefMove"
     ],
     "preservedResponsibilities": [
-      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary."
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
     ],
     "omittedResponsibilities": [
       "The document owns structural reference dispatch and listener sequencing. The table owns row geometry and sheet-wide services.",
@@ -37,6 +41,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
           "marker": "reports the joined deletion boundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.ts",
+          "marker": "EndListeningGroup"
         }
       ],
       "upstream": [
@@ -47,6 +55,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
           "marker": "ScColumn::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::BroadcastRecalcOnRefMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::EndListeningGroup"
         }
       ]
     },

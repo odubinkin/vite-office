@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.rows.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.rows.ts",
+        "apps/office/src/sc/source/core/data/document.rows.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+      ],
+      "justification": "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InsertRow",
+        "DeleteRow"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/document.cxx",
+      "upstreamSymbols": [
+        "ScDocument::InsertRow",
+        "ScDocument::DeleteRow"
+      ]
+    }
+  }
+}

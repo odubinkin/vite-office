@@ -56,7 +56,6 @@ import {
   ScPatternAttr,
   type ScPatternStyleReference,
 } from "../../../inc/patattr";
-
 import { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
 import type { ScTable } from "../../../inc/table";
@@ -70,6 +69,7 @@ import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
 import { CanFitBlock } from "./document.fit-block";
+import { InsertRow, DeleteRow } from "./document.rows";
 import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
@@ -333,6 +333,8 @@ export class ScDocument {
   ExtendOverlapped = document10.ExtendOverlapped;
   ExtendMergeRange = document10.ExtendMergeRange;
   CanFitBlock = CanFitBlock;
+  InsertRow = InsertRow;
+  DeleteRow = DeleteRow;
   HasMultipleDataCells = document10.HasMultipleDataCells;
   ApplySelectionStyle = documen3.ApplySelectionStyle;
   GetSelectionStyle = documen3.GetSelectionStyle;

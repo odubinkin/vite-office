@@ -1,0 +1,73 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table2.rows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertRow",
+      "DeleteRow"
+    ],
+    "upstreamPath": "sc/source/core/data/table2.cxx",
+    "upstreamSymbols": [
+      "ScTable::InsertRow",
+      "ScTable::DeleteRow",
+      "ScTable::TestInsertRow"
+    ],
+    "preservedResponsibilities": [
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+    ],
+    "omittedResponsibilities": [
+      "Horizontal structural changes, view and undo commands, FitBlock execution and linked-area sizing remain at their original follow-on owners.",
+      "Native drawing, LOK comment notifications and chart refresh are outside this represented row mutation path."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.rows.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "in testCondFormatInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "keeps marked-sheet chunks independent"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "restarts a formula group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertRow"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table2.rows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps original structural formula responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

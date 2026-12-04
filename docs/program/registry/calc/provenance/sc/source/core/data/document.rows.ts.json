@@ -1,0 +1,68 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.rows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertRow",
+      "DeleteRow"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::InsertRow",
+      "ScDocument::DeleteRow"
+    ],
+    "preservedResponsibilities": [
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+    ],
+    "omittedResponsibilities": [
+      "Horizontal structural changes, view and undo commands, FitBlock execution and linked-area sizing remain at their original follow-on owners.",
+      "Native drawing, LOK comment notifications and chart refresh are outside this represented row mutation path."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "in testCondFormatInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "keeps marked-sheet chunks independent"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "restarts a formula group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteRow"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.rows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps original structural formula responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

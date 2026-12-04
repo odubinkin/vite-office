@@ -64,7 +64,9 @@
       "SetChangeViewSettings",
       "GetPrintArea",
       "FindAreaPos",
-      "GetNextPos"
+      "GetNextPos",
+      "InsertRow",
+      "DeleteRow"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -94,7 +96,9 @@
       "ScDocument::SetAnonymousDBData",
       "ScDocument::InsertTabs",
       "ScDocument::FindAreaPos",
-      "ScDocument::GetNextPos"
+      "ScDocument::GetNextPos",
+      "ScDocument::InsertRow",
+      "ScDocument::DeleteRow"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -159,7 +163,8 @@
       "Makes selection data available through the original workbook owner and whole-column state query.",
       "Exposes original formula completion entries through the workbook owner.",
       "Binds the native transfer operation to the actual Calc document.",
-      "Exposes the original admission test on the workbook."
+      "Exposes the original admission test on the workbook.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -537,6 +542,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertRow"
         }
       ],
       "upstream": [
@@ -883,6 +892,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::CanFitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteRow"
         }
       ]
     }
