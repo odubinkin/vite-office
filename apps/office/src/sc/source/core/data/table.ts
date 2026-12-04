@@ -79,12 +79,10 @@ export class ScTable {
   IsScenario(): boolean {
     return this.bScenario;
   }
-
   /** Assigns original sheet scenario state. @param scenario - Whether this is a scenario sheet. @returns Nothing. */
   SetScenario(scenario: boolean): void {
     this.bScenario = scenario;
   }
-
   /** Reports original scenario activation. @returns Whether active. */
   IsActiveScenario(): boolean {
     return this.bActiveScenario;
