@@ -4,7 +4,7 @@ title: "Connect Calc Data Form worksheet record editing"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-04T05:14:23.010Z"
+  updated_by: "CODER"
+  note: "110 distinct targeted Calc tests passed across 14 suites, including six new Data Form scenarios and a final 48-case scalar and UI replay. Static checks and 43 source and runtime markers passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-04T05:14:37.093Z"
+  updated_by: "EVALUATOR"
+  note: "The original Data Form opens through the native Calc slot and edits worksheet records with source-aligned history."
+  evaluated_sha: "b7e72828200700a63c2674147aeaa7142f51ce84"
+  blueprint_digest: "de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393"
+  evidence_refs:
+    - ".agentplane/tasks/202612040505-W3P18H/README.md"
+    - ".agentplane/tasks/202612040505-W3P18H/quality/20261204-051437093-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612040505-W3P18H/quality/20261204-051437093-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612040505-W3P18H/quality/20261204-051437093-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612040505-W3P18H/blueprint/resolved-snapshot.json"
+    - "output/calc-next/dataform-final-tests.log"
+    - "output/calc-next/dataform-final-scalar-tests.log"
+    - "output/calc-next/dataform-provenance.log"
+  findings:
+    - "The ported A1:A10 scenario and five record and history regressions passed, with the affected scalar input, merge and consolidation consumers."
 commit: null
 comments:
   -
@@ -37,8 +55,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the original Calc Data Form UI to native worksheet record access and history."
+  -
+    type: "verify"
+    at: "2026-12-04T05:14:23.010Z"
+    author: "CODER"
+    state: "ok"
+    note: "110 distinct targeted Calc tests passed across 14 suites, including six new Data Form scenarios and a final 48-case scalar and UI replay. Static checks and 43 source and runtime markers passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:14:18.495Z"
+doc_updated_at: "2026-12-04T05:14:23.068Z"
 doc_updated_by: "CODER"
 description: "Expose the pinned ScDataFormDlg through the Data menu and existing native worksheet scalar and row owners. Implement the original range inference, record navigation, New and Restore, deletion and history contracts. Port the pinned Data Form UITest and test only affected Calc suites."
 sections:
@@ -53,6 +77,36 @@ sections:
   Verify Steps: "Port the pinned blank-sheet A1:A10 Data Form dialog UI test. Verify explicit and cursor-discovered ranges, hidden columns, field editing, record scrolling, New, Previous, Next, Restore, Delete, and native Undo and Redo outcomes. Run affected Calc suites for Data Form, scalar input, row deletion, consolidation, worksheet dialogs and clipboard undo. Verify typecheck, scoped lint, format, JSDoc, Calc resources, module boundaries, size, provenance and whitespace."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-04T05:14:23.010Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 110 distinct targeted Calc tests passed across 14 suites, including six new Data Form scenarios and a final 48-case scalar and UI replay. Static checks and 43 source and runtime markers passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:14:18.495Z, excerpt_hash=sha256:ca3b982afff1161520db882ce95334a63661a73618df2ce95b44842deaa4f438
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040505-W3P18H/blueprint/resolved-snapshot.json
+    - old_digest: de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393
+    - current_digest: de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612040505-W3P18H
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612040505-W3P18H
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -92,6 +146,36 @@ Port the pinned blank-sheet A1:A10 Data Form dialog UI test. Verify explicit and
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-04T05:14:23.010Z — VERIFY — ok
+
+By: CODER
+
+Note: 110 distinct targeted Calc tests passed across 14 suites, including six new Data Form scenarios and a final 48-case scalar and UI replay. Static checks and 43 source and runtime markers passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:14:18.495Z, excerpt_hash=sha256:ca3b982afff1161520db882ce95334a63661a73618df2ce95b44842deaa4f438
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040505-W3P18H/blueprint/resolved-snapshot.json
+- old_digest: de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393
+- current_digest: de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612040505-W3P18H
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612040505-W3P18H
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

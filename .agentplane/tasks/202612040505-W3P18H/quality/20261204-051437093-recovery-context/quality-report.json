@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040505-W3P18H",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T05:14:37.093Z",
+  "verdict": "pass",
+  "summary": "The original Data Form opens through the native Calc slot and edits worksheet records with source-aligned history.",
+  "evaluated_sha": "b7e72828200700a63c2674147aeaa7142f51ce84",
+  "blueprint_digest": "de83d5a33b1a605e3a69fefaab12b936b8ccc66b0c62ff254fe84ad845e81393",
+  "findings": [
+    "The ported A1:A10 scenario and five record and history regressions passed, with the affected scalar input, merge and consolidation consumers."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040505-W3P18H/README.md",
+    "output/calc-next/dataform-final-tests.log",
+    "output/calc-next/dataform-final-scalar-tests.log",
+    "output/calc-next/dataform-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The native disabled browser Help control and original Data Form history quirks are recorded."
+  ]
+}
