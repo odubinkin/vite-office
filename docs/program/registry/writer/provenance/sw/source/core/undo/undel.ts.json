@@ -96,6 +96,18 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
           "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "FromTable"
         }
       ],
       "upstream": [
@@ -150,6 +162,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
           "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
         }
       ]
     },
@@ -160,7 +176,8 @@
       "SwUndoDelete",
       "SwUndoJoinParagraphs",
       "SwUndoUnfloatFly",
-      "DetachCopyOfTextRange"
+      "DetachCopyOfTextRange",
+      "FromTable"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoDelete, SwUndoDelete::SwUndoDelete, SwUndoDelete::SaveContent, SwUndoDelete::CanGrouping and the bounded SwUndoDeleteDirection, SwUndoDeleteGroup, SwUndoDelete contract remain intentionally omitted."
@@ -179,7 +196,8 @@
       "Restores the consumed paragraph in its original named section and its original marks and redline endpoints before replaying any supported physical text change.",
       "Retains the original section-deletion nodes and registered content positions across the temporary ODT save transition without registering a user undo action.",
       "Uses native section-splice history for enclosed tables, preserving original node identity and cell content marks on Undo and Redo.",
-      "Retains the leading table sentinel, original node ranges and native point direction for structural-start Delete, Undo and Redo."
+      "Retains the leading table sentinel, original node ranges and native point direction for structural-start Delete, Undo and Redo.",
+      "Shares native table-start DeleteRange history between ordinary deletion, acceptance, and reversible ODT saving."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",

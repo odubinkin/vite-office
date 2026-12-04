@@ -95,6 +95,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "exports automatic styles used by a table in a mixed deletion from deleted_table.fodt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
         }
       ],
       "upstream": [
@@ -164,7 +172,8 @@
       "Copies multi-paragraph deletions with complete named sections into the saved redline area, retains original live nodes and content indices across export, and restores imported named sections through the native range move.",
       "Copies a whole recorded deletion into the table-only ODF deletion section, then moves the imported table to its original collapse anchor and repairs adjacent ranges.",
       "Stores selected text and complete tables in one native ODT deletion payload and restores both endpoint text and original moved table nodes from the saved section.",
-      "The original deleted_table.fodt fixture verifies that table automatic styles are available within the ODT deletion payload."
+      "The original deleted_table.fodt fixture verifies that table automatic styles are available within the ODT deletion payload.",
+      "Copies a leading structural range into the native redline section, preserves its original model during save and restores the table sentinel from the ODT deletion payload."
     ],
     "omittedResponsibilities": [
       "Desktop edit tracking, redline undo and complex show/hide transitions."

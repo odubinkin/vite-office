@@ -17,7 +17,7 @@ import {
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwTableNode } from "../docnode/node";
 import type { SwRangeRedline } from "./docredln";
-import { GetDeleteAndJoinNodes } from "./docedt";
+import { GetDeleteAndJoinNodes, GetDeleteFromTableNodes } from "./docedt";
 
 /** Native single, selected range, filtered list or document review path. */
 export type SwRedlineReviewMode = "direct" | "range" | "list" | "document" | "move";
@@ -31,6 +31,8 @@ export interface SwRedlineReviewRange {
   readonly structural: boolean;
   readonly section?: SwSectionNode | SwTableNode;
   readonly wholeRange?: boolean;
+  /** A live table sentinel serves as the leading boundary of DeleteRange. */
+  readonly tableStart?: boolean;
   /** Structural boundary used by the native deletion before any paragraph join. */
   readonly sectionEdge?: "prefix" | "suffix";
   readonly stored?: boolean;
@@ -255,6 +257,23 @@ export function ResolveRedlineReviewRange(
       section: wholeSection,
       mode,
     };
+  }
+  if (change.GetRedlineData().GetType() === RedlineType.Delete && !change.GetContentIdx()) {
+    const lastText = last.GetNode().GetTextNode();
+    const selected = lastText && GetDeleteFromTableNodes(first.GetNode(), lastText);
+    if (selected && lastText) {
+      if (selected.some(IsProtectedContent)) return undefined;
+      return {
+        change,
+        first: { node: lastText, offset: 0 },
+        last: { node: lastText, offset: last.GetContentIndex() },
+        removeText: accept,
+        structural: false,
+        tableStart: true,
+        wholeRange: last.compare(change.End()) === 0,
+        mode,
+      };
+    }
   }
   if (inserted && accept && !IsReviewableTextRange(first, last)) {
     const content = GetAllValidSectionRedlineRanges(first, last);

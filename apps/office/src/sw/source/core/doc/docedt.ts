@@ -31,11 +31,27 @@ export function IsNamedSectionBoundary(node: SwNode): boolean {
 
 /** Admits text endpoints with complete named sections and tables between them. @param first - Leading node. @param last - Trailing node. @returns Original interval or undefined at a partial structural boundary. */
 export function GetDeleteAndJoinNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
-  if (!first.IsTextNode() || !last.IsTextNode() || first.GetNodes() !== last.GetNodes())
+  if (!first.IsTextNode()) return undefined;
+  return GetDeletionNodes(first, last);
+}
+
+/** Validates the native interval from an entire leading table to a text node in its story. @param first - Structural beginning. @param last - Trailing text boundary. @returns Original restriction-checked interval or absence. */
+export function GetDeleteFromTableNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
+  if (
+    !(first instanceof SwTableNode) ||
+    first.StartOfSectionNode().FindTableNode() !== last.FindTableNode()
+  )
     return undefined;
+  return GetDeletionNodes(first, last);
+}
+
+/** Walks supported complete native nodes through the trailing text boundary. @param first - Selected start. @param last - Trailing text node. @returns Original interval or absence. */
+function GetDeletionNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
+  if (!last.IsTextNode() || first.GetNodes() !== last.GetNodes()) return undefined;
   const nodes = first.GetNodes();
   const start = first.GetIndex();
   const end = last.GetIndex();
+  if (start > end) return undefined;
   for (let index = start; index <= end; ++index) {
     const node = nodes.at(index);
     if (node instanceof SwTableNode) {

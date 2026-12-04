@@ -52,6 +52,18 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
           "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "partitions extended tracked deletion when the leading table and the last text have different owners"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docedt.ts",
+          "marker": "GetDeleteFromTableNodes"
         }
       ],
       "upstream": [
@@ -70,6 +82,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
           "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/eddel.cxx",
+          "marker": "SwEditShell::DeleteSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
         }
       ]
     },
@@ -78,7 +102,8 @@
       "sw_GetJoinFlags",
       "sw_JoinText",
       "GetDeleteAndJoinNodes",
-      "IsNamedSectionBoundary"
+      "IsNamedSectionBoundary",
+      "GetDeleteFromTableNodes"
     ],
     "omittedResponsibilities": [
       "Full native structural history, node-index/ring/bookmark/redline/field/layout and CopyAttr/CutImpl/InsertHint ownership remain unverified."
@@ -88,7 +113,8 @@
       "S3HW1E HTML38: original SwContentNode CanJoinNext/CanJoinPrev admission preserves native node-kind, terminal sentinel, strict GetSpaceLeft capacity and successful output assignment; the browser join helpers still require adjacent content after the node removal. Native SwTextNode JoinNext/JoinPrev retain the correct current owner and consume actual previous/next paragraph content via owned Cut fragments and registered index transfers. The established portable AppendTextNode/JoinTextNodes adapter retains its source for existing undo-node storage and remains a distinct copy contract; native consumers explicitly select transfer, without replacing or faking the document/hint graph. SplitNode explicitly assigns its supplied native position to the trailing start even for before affinity, preserving other marker affinity and the established trailing-node return. Clone construction is extracted only into the existing responsibility fragment; private hint/empty-list flags remain copied by their real owner. Native HTML CallParser double-split/final boundary joins and target attribute snapshots, automatic text/table layout, table token reading/insertion and final model/filter/UI reconciliation remain pending. No whole-module, C++ allocation/ABI or unrepresented structural/redline/physical lifetime certificate is claimed; browser file UI/autosave/recovery deviations remain unchanged.",
       "Resolves the original node interval for DeleteAndJoin with complete named section boundaries and an unchanged text owner at both endpoints.",
       "Admits two text endpoints separated by named section sentinels in the same story while retaining structural barriers for tables and unrelated stories.",
-      "Admits a constructed table as a complete nested node range between original text endpoints while preserving the partial section and table-cell barrier."
+      "Admits a constructed table as a complete nested node range between original text endpoints while preserving the partial section and table-cell barrier.",
+      "Admits a complete leading table and complete nested blocks before the native text boundary in the same story."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/docedt.cxx",

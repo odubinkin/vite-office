@@ -156,6 +156,14 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
           "marker": "MoveDeleteBoundary"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
         }
       ],
       "upstream": [
@@ -279,7 +287,8 @@
       "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries.",
       "Dispatches complete-table save removal through the original table node and reversible structural splice.",
       "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks.",
-      "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range."
+      "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range.",
+      "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

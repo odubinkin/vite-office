@@ -816,3 +816,179 @@ it("groups removal of the table at the end of the current cell from tdf155685", 
     session.Close();
   }
 });
+
+it("records, saves and reviews extended Select All from a leading table", /** Covers the native structural-start deletion across dispatch, visibility, ODT, and undo. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("First paragraph");
+  const final = doc.nodes.MakeTextNode("Last paragraph");
+  const table = doc.nodes.MakeTableNodeBefore(first, "Leading table", {});
+  table.AddColumnWidth(3000);
+  const cell = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  assert(cell);
+  cell.SetText("Table content");
+  const point = new SwPosition(first, 2);
+  const access = doc.GetIDocumentRedlineAccess();
+  const changes = access.GetRedlineTable();
+  const original = doc.nodes.entries().slice();
+  const workbench = render(<WriterWorkbench isActive view={view} />);
+  let reopened: SwDoc | undefined;
+  let worker: SwDoc | undefined;
+  try {
+    act(
+      /** Selects and records one deletion with a structural start through the edit shell. @returns Nothing. */
+      () => {
+        shell.SetCursor(point);
+        expect(view.Execute(WRITER_COMMAND_IDS.trackChanges).status).toBe("executed");
+        expect(view.Execute(WRITER_COMMAND_IDS.selectAll).status).toBe("executed");
+        expect(shell.ExtendedSelectedAll()?.[0]).toBe(table.GetTableNode());
+      },
+    );
+    const editor = workbench.container.querySelector(
+      `[role="textbox"][data-writer-node-index="${cell.GetIndex()}"]`,
+    );
+    assert(editor);
+    const deletion = new InputEvent("beforeinput", {
+      bubbles: true,
+      cancelable: true,
+      inputType: "deleteContentForward",
+    });
+    fireEvent(editor, deletion);
+    expect(deletion.defaultPrevented).toBe(true);
+    expect(doc.nodes.entries()).toEqual(original);
+    expect(changes.entries()).toHaveLength(1);
+    expect(shell.GetActiveParagraph()).toBe(final);
+    const deleted = changes.entries()[0];
+    assert(deleted);
+    expect(deleted.Start().GetNode()).toBe(table.GetTableNode());
+    expect(deleted.End().GetNode()).toBe(final);
+    expect(deleted.End().GetContentIndex()).toBe(final.Len());
+    toggle(session);
+    expect(rows("Leading table")).toHaveLength(0);
+    expect(
+      workbench.container.querySelector(
+        `[role="textbox"][data-writer-node-index="${first.GetIndex()}"]`,
+      ),
+    ).toHaveTextContent("First paragraph");
+    expect(
+      workbench.container.querySelector(
+        `[role="textbox"][data-writer-node-index="${final.GetIndex()}"]`,
+      ),
+    ).toHaveTextContent("Last paragraph");
+    toggle(session);
+    expect(rows("Leading table")).toHaveLength(1);
+
+    worker = decodeWriterDocument(structuredClone(encodeWriterDocument(doc)));
+    const bytes = await writeOdtDocument(worker, metadata);
+    const archive = await DocumentArchive.open(bytes);
+    const xml = await archive.readTextEntry("content.xml");
+    const payload = /<text:deletion>([\s\S]*?)<\/text:deletion>/u.exec(xml)?.[1];
+    expect(payload).toContain("Leading table");
+    expect(payload).toContain("Last<text:s/>paragraph");
+    expect(xml.split("</text:tracked-changes>")[1]).not.toContain("Leading table");
+    const direct = await writeOdtDocument(doc, metadata);
+    expect(doc.nodes.entries()).toEqual(original);
+    expect(changes.entries()[0]).toBe(deleted);
+    expect(deleted.Start().GetNode()).toBe(table.GetTableNode());
+
+    for (const written of [bytes, direct]) {
+      reopened = (await readOdtDocument(written, metadata)).document;
+      const restored = reopened.GetIDocumentRedlineAccess().GetRedlineTable().entries()[0];
+      assert(restored);
+      expect(restored.Start().GetNode()).toBe(reopened.GetTables()[0]?.GetTableNode());
+      expect(restored.End().GetNode().GetTextNode()?.GetText()).toBe("Last paragraph");
+      reopened.Dispose();
+      reopened = undefined;
+    }
+
+    act(
+      /** Exercises rejection, restoration, and a subsequent physical acceptance. @returns Nothing. */
+      () => {
+        point.Assign(cell, 1);
+        shell.SetCursor(point);
+        expect(view.Execute(WRITER_COMMAND_IDS.rejectTrackedChange).status).toBe("executed");
+        expect(changes.entries()).toHaveLength(0);
+        expect(doc.nodes.entries()).toEqual(original);
+        expect(shell.Undo()).toBe(true);
+        point.Assign(cell, 1);
+        shell.SetCursor(point);
+        expect(view.Execute(WRITER_COMMAND_IDS.acceptTrackedChange).status).toBe("executed");
+        expect(doc.GetTables()).toHaveLength(0);
+        expect(doc.paragraphs).toEqual([final]);
+        expect(final.GetText()).toBe("");
+        expect(shell.Undo()).toBe(true);
+        expect(doc.nodes.entries()).toEqual(original);
+        expect(changes.entries()[0]).toBe(deleted);
+        expect(shell.Redo()).toBe(true);
+        expect(final.GetText()).toBe("");
+      },
+    );
+    expect(rows("Leading table")).toHaveLength(0);
+  } finally {
+    reopened?.Dispose();
+    worker?.Dispose();
+    point.Dispose();
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("partitions extended tracked deletion when the leading table and the last text have different owners", /** Reuses the native tdf134436 graph to exercise GetAllValidRanges' structural start. @returns Nothing. */ () => {
+  const xml = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/tdf134436.fodt",
+    "utf8",
+  ).replaceAll("office:document", "office:document-content");
+  const doc = importWriterXml(undefined, xml, metadata).document;
+  const { session, workbench } = mountTableDocument(doc);
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const changes = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+  const table = doc.GetTables()[0];
+  const cell = table?.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+  const [middle, last] = doc.paragraphs;
+  assert(table && cell && middle && last);
+  const original = doc.nodes.entries().slice();
+  const start = new SwPosition(middle);
+  try {
+    act(
+      /** Applies the pinned invalid-range split with native text coordinates. @returns Nothing. */
+      () => {
+        shell.SetCursor(start);
+        expect(view.Execute(WRITER_COMMAND_IDS.trackChanges).status).toBe("executed");
+        expect(view.Execute(WRITER_COMMAND_IDS.selectAll).status).toBe("executed");
+        expect(shell.ExtendedSelectedAll()?.[0]).toBe(table.GetTableNode());
+        expect(shell.DelRight()).toBe(true);
+      },
+    );
+    const entries = changes.entries().slice();
+    expect(
+      entries.map(
+        /** Reads the owner and UTF-16 bounds of each pending deletion. @param entry - Live change. @returns Native coordinates. */
+        (entry) => [
+          entry.Start().GetNodeIndex(),
+          entry.Start().GetContentIndex(),
+          entry.End().GetNodeIndex(),
+          entry.End().GetContentIndex(),
+        ],
+      ),
+    ).toEqual([[cell.GetIndex(), 0, cell.GetIndex(), 1]]);
+    expect(middle.GetText()).toBe("b");
+    expect(doc.nodes.entries()).toEqual(original);
+    act(
+      /** Verifies one valid group can be undone and replayed. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+        expect(changes.entries()).toHaveLength(0);
+        expect(shell.Redo()).toBe(true);
+        expect(changes.entries()).toEqual(entries);
+      },
+    );
+  } finally {
+    start.Dispose();
+    workbench.unmount();
+    session.Close();
+  }
+});

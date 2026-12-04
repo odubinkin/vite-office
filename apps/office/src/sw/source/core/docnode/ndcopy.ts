@@ -42,9 +42,9 @@ function CopyBlocks(
   return textCount;
 }
 
-/** Copies a selected native text range for the redline move, preserving attributes and complete named sections. @param first - Leading paragraph. @param from - Leading selected offset. @param last - Trailing paragraph. @param to - Trailing selected offset. @param target - Saved redline section. @returns Paired original and copied text nodes. */
+/** Copies a selected native text range for the redline move, preserving attributes and complete named sections. @param first - Leading paragraph or complete table. @param from - Leading selected offset. @param last - Trailing paragraph. @param to - Trailing selected offset. @param target - Saved redline section. @returns Paired original and copied text nodes. */
 export function CopyTextRangeToSection(
-  first: SwTextNode,
+  first: SwTextNode | SwTableNode,
   from: number,
   last: SwTextNode,
   to: number,
@@ -62,11 +62,12 @@ export function CopyTextRangeToSection(
   if (!(placeholder instanceof SwTextNode))
     throw new Error("Writer saved section needs a paragraph.");
   CopyBlocks(direct, target, placeholder, copies);
-  const leading = copies.get(first);
+  const leading = first instanceof SwTextNode ? copies.get(first) : undefined;
   const trailing = copies.get(last);
-  if (!leading || !trailing) throw new Error("Writer could not copy the redline text endpoints.");
+  if (!trailing || (first instanceof SwTextNode && !leading))
+    throw new Error("Writer could not copy the redline text endpoints.");
   trailing.EraseText(to);
-  leading.EraseText(0, from);
+  leading?.EraseText(0, from);
   nodes.removeTextNode(placeholder);
   return copies;
 }

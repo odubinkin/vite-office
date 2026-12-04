@@ -332,20 +332,22 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
       ? shell.ExtendedSelectedAll()
       : undefined;
   if (extended?.[1].length) return DeleteTrailingTables(shell, extended[1], direction);
+  const first = extended?.[0];
+  const table = first?.FindTableNode();
+  const leadingTable = table === first ? (table ?? undefined) : undefined;
   if (shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
     return RecordDeletionAtCursor(
       shell,
       direction,
       direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
+      leadingTable,
     );
   const before = shell.CaptureCursorState();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
   const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
   if (mark !== undefined || cursor.IsMultiSelection()) {
-    const first = extended?.[0];
-    const leadingTable = first?.FindTableNode();
-    if (leadingTable && leadingTable === first) {
+    if (leadingTable) {
       try {
         if (
           cursor.End().GetNode().FindTableNode() !==

@@ -668,3 +668,49 @@ it("exports automatic styles used by a table in a mixed deletion from deleted_ta
   assert(style);
   expect(saved).toContain(`style:name="${style}" style:family="table"`);
 });
+
+it("moves a saved table-start range back before a surviving paragraph suffix", /** Exercises the non-content CopyToSection and ALLFLYS MoveFromSection branches. @returns Completion. */ async () => {
+  const doc = new SwDoc();
+  const [ending] = doc.paragraphs;
+  assert(ending);
+  ending.SetText("Deleted|retained");
+  const table = doc.nodes.MakeTableNodeBefore(ending, "Leading", {});
+  table.AddColumnWidth(3000);
+  const cell = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  assert(cell);
+  cell.SetText("Cell");
+  const start = new SwPosition(table.GetTableNode());
+  const end = new SwPosition(ending, "Deleted".length);
+  doc
+    .GetIDocumentRedlineAccess()
+    .GetRedlineTable()
+    .Insert(
+      new SwRangeRedline(
+        new SwRedlineData(
+          RedlineType.Delete,
+          InsertRedlineAuthor("Writer"),
+          new DateTime(DateTime.SYSTEM),
+          0,
+          "",
+        ),
+        end,
+        start,
+      ),
+    );
+  start.Dispose();
+  end.Dispose();
+  const xml = await roundTrip(
+    doc,
+    /** Checks the live deletion boundary before and after transport and import. @param candidate - Current Writer graph. @returns Nothing. */ (
+      candidate,
+    ) => {
+      const redline = candidate.GetIDocumentRedlineAccess().GetRedlineTable().entries()[0];
+      expect(redline?.Start().GetNode()).toBe(candidate.GetTables()[0]?.GetTableNode());
+      expect(redline?.End().GetNode()).toBe(candidate.paragraphs[0]);
+      expect(redline?.End().GetContentIndex()).toBe("Deleted".length);
+      expect(candidate.paragraphs[0]?.GetText()).toBe("Deleted|retained");
+    },
+  );
+  expect(xml.split("</text:tracked-changes>")[1]).toContain("|retained");
+  expect(xml.split("</text:tracked-changes>")[1]).not.toContain("Deleted");
+});

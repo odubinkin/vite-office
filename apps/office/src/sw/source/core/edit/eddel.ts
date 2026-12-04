@@ -117,7 +117,6 @@ export function createWriterDeleteFromTableAction(
   const range = new SwPaM(cursor.GetPoint(), cursor.GetMark());
   const last = range.End().GetNode() as SwTextNode;
   const end = range.End().GetContentIndex();
-  const after = createWriterCollapsedCursorState(last, 0, before.pendingCharacterItems);
   const first = cursor.Start().GetNode() as SwTextNode;
   const restored = {
     ...before,
@@ -127,18 +126,8 @@ export function createWriterDeleteFromTableAction(
   };
   try {
     range.Start().Assign(table);
-    return new SwUndoDelete(
-      last,
-      0,
-      last.GetText().slice(0, end),
-      direction,
-      undefined,
-      restored,
-      after,
-      range,
-    );
+    return SwUndoDelete.FromTable(range, direction, restored);
   } finally {
-    after.pendingCharacterItems.Dispose();
     range.Dispose();
   }
 }

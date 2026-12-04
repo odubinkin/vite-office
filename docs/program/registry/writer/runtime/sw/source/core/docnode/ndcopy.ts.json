@@ -26,9 +26,11 @@
         "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores original section deletion nodes if ODT export fails after hiding the changes",
         "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#preserves adjacent inline and nested deletion boundaries when saving ODT",
         "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
-        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order"
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#records, saves and reviews extended Select All from a leading table",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#moves a saved table-start range back before a surviving paragraph suffix"
       ],
-      "justification": "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes. Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding. Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract. Copies a complete table into the saved redline section, preserving table metadata and pairing original cell text owners with the copied ones.",
+      "justification": "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes. Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding. Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract. Copies a complete table into the saved redline section, preserving table metadata and pairing original cell text owners with the copied ones. Copies complete leading table blocks and selected trailing text into redline storage, without inserting an artificial preceding paragraph.",
       "knownViolations": [],
       "localSymbols": [
         "CopyNodes",

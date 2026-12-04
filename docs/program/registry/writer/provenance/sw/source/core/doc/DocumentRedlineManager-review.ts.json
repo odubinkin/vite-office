@@ -27,7 +27,8 @@
       "Admits native text review with same-owner endpoints around complete named sections and resolves selected rejection before the covered changes.",
       "Resolves a table-start to table-end structural redline as one review range independent of row and column editing markers.",
       "Admits a mixed text deletion whose selected interior contains complete table nodes for the native accept and reject paths.",
-      "The original redline_table.fodt fixture verifies the visible text and anchored-frame display when a table inside a text deletion is hidden or shown."
+      "The original redline_table.fodt fixture verifies the visible text and anchored-frame display when a table inside a text deletion is hidden or shown.",
+      "Admits review of a deletion with a native leading table sentinel and trailing text boundary. Acceptance calls the structural DeleteRange path and rejection keeps the original graph."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
@@ -117,6 +118,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
           "marker": "merges the visible text around the deleted table from redline_table.fodt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
         }
       ],
       "upstream": [

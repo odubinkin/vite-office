@@ -38,7 +38,13 @@ import { SwContentNode, type SwNode, type SwTableNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { GetDeleteAndJoinNodes, PrepareJoinNext, sw_GetJoinFlags, sw_JoinText } from "./docedt";
+import {
+  GetDeleteAndJoinNodes,
+  GetDeleteFromTableNodes,
+  PrepareJoinNext,
+  sw_GetJoinFlags,
+  sw_JoinText,
+} from "./docedt";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -741,20 +747,35 @@ export class DocumentContentOperationsManager {
   private MoveWholeTextRange(range: SwPaM, position: SwPosition): SwPosition {
     const start = range.Start(),
       end = range.End();
-    const first = this.GetTextNode(start, "move"),
-      last = this.GetTextNode(end, "move");
+    const leading = start.GetNode();
+    const last = this.GetTextNode(end, "move");
+    const first = leading.GetTextNode();
     const target = this.GetTextNode(position, "move destination");
     if (
       start.GetContentIndex() !== 0 ||
       end.GetContentIndex() !== last.Len() ||
-      first.StartOfSectionNode() !== last.StartOfSectionNode() ||
-      (first.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
-      !GetDeleteAndJoinNodes(first, last)
+      leading.StartOfSectionNode() !== last.StartOfSectionNode() ||
+      (leading.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
+      (!GetDeleteAndJoinNodes(leading, last) &&
+        (position.GetContentIndex() !== 0 || !GetDeleteFromTableNodes(leading, last)))
     )
       throw new Error(
         "Writer ALLFLYS move requires complete text and structural nodes within one owner.",
       );
     const offset = position.GetContentIndex();
+    if (!first) {
+      const prefix = new SwNodeRange(leading, last);
+      try {
+        if (!this.MoveNodeRange(prefix, target))
+          throw new Error("Writer could not relocate the saved leading table and paragraphs.");
+      } finally {
+        prefix.Dispose();
+      }
+      const lastStyle = last.Len() ? last.GetTextFormatColl() : undefined;
+      const inserted = this.MoveTextBoundary(last, target, offset);
+      if (lastStyle) target.ChgFormatColl(lastStyle, false);
+      return inserted;
+    }
     const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);
     const firstStyle = copyFirstStyle ? first.GetTextFormatColl() : undefined;
     if (first === last) {

@@ -13,7 +13,7 @@ import type { SwStartNode, SwTableNode } from "../docnode/node";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { GetWholeTableRedline } from "./docredln.section";
 import { CopyTableToSection, CopyTextRangeToSection } from "../docnode/ndcopy";
-import { GetDeleteAndJoinNodes } from "./docedt";
+import { GetDeleteAndJoinNodes, GetDeleteFromTableNodes } from "./docedt";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import {
@@ -350,9 +350,13 @@ export class SwRangeRedline extends SwPaM {
     const start = this.Start();
     const end = this.End();
     const table = GetWholeTableRedline(this);
-    const source = start.GetNode().GetTextNode();
+    const leading = start.GetNode();
+    const source = leading.GetTextNode() ?? leading.FindTableNode();
     const lastNode = end.GetNode().GetTextNode();
-    const selected = table ? undefined : GetDeleteAndJoinNodes(start.GetNode(), end.GetNode());
+    const selected = table
+      ? undefined
+      : (GetDeleteAndJoinNodes(leading, end.GetNode()) ??
+        GetDeleteFromTableNodes(leading, end.GetNode()));
     if (
       !table &&
       (!source ||
@@ -396,7 +400,7 @@ export class SwRangeRedline extends SwPaM {
     const section = nodes.MakeTextSection(
       nodes.GetEndOfRedlines(),
       SwStartNodeType.SwNormalStartNode,
-      source.GetTextFormatColl(),
+      source.GetTextNode()?.GetTextFormatColl() ?? lastNode.GetTextFormatColl(),
     );
     try {
       if (source === lastNode) {
@@ -506,7 +510,7 @@ export class SwRangeRedline extends SwPaM {
     if (this.GetSectionTable()) return true;
     const content = this.GetSectionText();
     return (
-      !!content && (!requireText || content.source !== content.last || content.source.Len() !== 0)
+      !!content && (!requireText || content.source !== content.last || content.last.Len() !== 0)
     );
   }
 
@@ -536,7 +540,8 @@ export class SwRangeRedline extends SwPaM {
     if (!section || !target || this.HasMark() || this.deleteLastPara) return undefined;
     const nodes = section.GetNodes();
     const content = nodes.entries().slice(section.GetIndex() + 1, section.EndOfSectionIndex());
-    const source = content[0]?.GetTextNode();
+    const first = content[0];
+    const source = first?.GetTextNode() ?? first?.FindTableNode();
     const last = content.at(-1)?.GetTextNode();
     if (
       !source ||
@@ -544,7 +549,8 @@ export class SwRangeRedline extends SwPaM {
       target.StartOfSectionNode() === section ||
       source.StartOfSectionNode() !== section ||
       last.StartOfSectionNode() !== section ||
-      !GetDeleteAndJoinNodes(source, last)
+      (!GetDeleteAndJoinNodes(source, last) &&
+        (this.GetPoint().GetContentIndex() !== 0 || !GetDeleteFromTableNodes(source, last)))
     )
       return undefined;
     return { section, target, source, last };
@@ -600,6 +606,7 @@ export class SwRangeRedline extends SwPaM {
         const end = operations.MoveRange(move, point, SwMoveFlags.ALLFLYS);
         try {
           end.nContent.SetAffinity("before");
+          if (source === source.FindTableNode()) start.Assign(source);
           this.Assign(end, start);
         } finally {
           end.Dispose();

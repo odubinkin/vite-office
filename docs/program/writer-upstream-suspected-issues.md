@@ -7647,6 +7647,13 @@ tracked deletions. The portable regression exercises this node graph. The
 observation follows the pinned source and has not been reproduced in a native
 LibreOffice executable.
 
+The same advancement occurs when the range starts on a leading table
+sentinel and ends in the final nested section. `GetAllValidRanges` starts at
+the first cell, records its text, then skips the body paragraph when the
+next candidate ends in the other owner. The Writer test reuses the pinned
+`tdf134436.fodt` document with change recording enabled. That variation was
+derived from source.
+
 - [Recorded deletion routing](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L4410)
 - [Candidate admission and advancement](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L505)
 - [Section-end cursor movement](../../vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#L1148)
@@ -7686,3 +7693,27 @@ definition for its browser lookup.
 - [Original flat XML fixture](../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/table-at-end-of-cell.fodt#L122)
 - [Native style insertion and lookup](../../vendor/libreoffice-reference/xmloff/source/style/xmlstyle.cxx#L228)
 - [Writer automatic style lookup](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlfmt.cxx#L1073)
+
+### WRITER-876 — Hiding changes can leave text after a deleted leading table visible
+
+`DeleteAndJoinWithRedlineImpl` retains one range when a selection starts on
+the table node and ends in text with the same section owner. Frame
+invalidation hides the table. The interactive `HideIterator` explicitly
+skips any deletion that starts on a table. Its debug assertion expects the
+range to end at offset zero of the text node it is visiting, although the
+recorded range can end at a nonzero offset later in the same owner. The layout
+comment describes table-start redlines as import-only, but the extended
+Select All deletion path also assigns the table node as the start.
+
+Writer keeps the following text visible while hiding the leading table in
+this case. The ODT save pass uses a separate node move and writes both the
+table and the selected text in the deletion payload. The browser tests cover
+these two paths. The LibreOffice debug assertion was identified in the pinned
+source and has not been reproduced in a native executable.
+
+- [Extended Select All deletion](../../vendor/libreoffice-reference/sw/source/core/edit/eddel.cxx#L101)
+- [Table-only hiding in the layout](../../vendor/libreoffice-reference/sw/source/core/layout/wsfrm.cxx#L4677)
+- [Table-start frame invalidation](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L150)
+- [Table-start branch of the interactive hide iterator](../../vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#L154)
+- [Saved redline content copy](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L1997)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)

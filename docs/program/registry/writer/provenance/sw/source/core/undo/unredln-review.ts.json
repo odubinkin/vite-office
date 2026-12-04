@@ -24,7 +24,8 @@
       "Delegates a complete tracked section range to structural review while retaining the current review group.",
       "Partitions invalid clipped structural remainders before insertion in the tracked table and rebinds the current source redline positions for each replay. Partial physical rejection keeps the source ranges in the native overlap history.",
       "Applies structural edge rejection through node-history deletion, retains the selected prefix's surviving text paragraph and restores the exact original redline on undo.",
-      "Reattaches the clipped redline fragments using live positions after a cross-owner join and repartitions fragments at named section boundaries."
+      "Reattaches the clipped redline fragments using live positions after a cross-owner join and repartitions fragments at named section boundaries.",
+      "Accepts expanded table-start deletion bounds through the structural SwUndoDelete path and restores the original redline on Undo."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and stored-section overlap resolution remain open."
@@ -90,6 +91,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
         }
       ],
       "upstream": [

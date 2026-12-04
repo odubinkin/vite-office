@@ -3,26 +3,35 @@ import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { CollectRecordDeletion } from "../../core/doc/DocumentRedlineManager-delete";
 import { collectDeleteRanges } from "../../core/edit/eddel";
+import type { SwTableNode } from "../../core/docnode/node";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwUndoDeleteDirection } from "../../core/undo/undel";
 import { SwUndoRecordedDelete } from "../../core/undo/unredln-delete";
 import type { SwWrtShell } from "./wrtsh1";
 
-/** Records the selected text or one adjacent text or paragraph boundary. @param shell - Writer editing shell. @param direction - Native delete direction. @param grapheme - Existing grapheme boundary resolver. @returns Whether deletion was recorded. */
+/** Records the selected text or one adjacent text or paragraph boundary. @param shell - Writer editing shell. @param direction - Native delete direction. @param grapheme - Existing grapheme boundary resolver. @param table - Actual structural start of extended Select All. @returns Whether deletion was recorded. */
 export function RecordDeletionAtCursor(
   shell: SwWrtShell,
   direction: SwUndoDeleteDirection,
   grapheme: (text: string, offset: number) => number,
+  table?: SwTableNode,
 ): boolean {
   if (shell.GetViewOptions().IsReadonly() || shell.HasReadonlyTableSelection()) return false;
   const cursor = shell.GetCursor(),
     ranges = collectDeleteRanges(cursor);
+  if (table) ranges[0]?.Start().Assign(table);
   if (!ranges.length && !cursor.HasMark() && !cursor.IsMultiSelection()) {
     const adjacent = AdjacentDeleteRange(shell, cursor.GetPoint(), direction, grapheme);
     if (adjacent) ranges.push(adjacent);
   }
   try {
-    const plan = CollectRecordDeletion(ranges);
+    const access = shell.GetDoc().GetIDocumentRedlineAccess();
+    const caret = table
+      ? direction === "backspace" && !access.IsHideRedlines()
+        ? cursor.Start()
+        : cursor.End()
+      : undefined;
+    const plan = CollectRecordDeletion(ranges, caret);
     if (!plan) return false;
     const before = shell.CaptureCursorState();
     try {
@@ -35,7 +44,7 @@ export function RecordDeletionAtCursor(
   }
 }
 
-/** Builds the native adjacent range, skipping deletions hidden by the active layout. @param shell - Current shell. @param point - Original caret. @param direction - Backspace or Delete. @param grapheme - Existing grapheme boundary resolver. @returns Actual native range if a visible boundary exists. */
+/** Builds the native adjacent range, skipping deletions hidden by the active layout. @param shell - Current shell. @param point - Original caret. @param direction - Backspace or Delete. @param grapheme - Existing grapheme boundary resolver. @param table - Actual structural start of extended Select All. @returns Actual native range if a visible boundary exists. */
 function AdjacentDeleteRange(
   shell: SwWrtShell,
   point: SwPosition,

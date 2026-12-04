@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 408
+revision: 409
 origin:
   system: "manual"
 depends_on:
@@ -512,6 +512,16 @@ comments:
       Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
 
       Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Record extended Select All from a leading Writer table. The browser Delete path and ordinary core command share the actual table sentinel. A valid same-owner deletion is one native redline. A cross-owner range advances from the first cell through the native invalid-range partition; the tdf134436 fixture variation preserves the omitted next paragraph as documented in WRITER-873.
+
+      The leading-table change is reviewable, restoring the actual model and original change identity on Undo and repeating the physical deletion on Redo. ODT stores complete table blocks and selected trailing text in the same deletion payload, preserves live nodes while writing, and reconstructs the original table sentinel and text endpoint through direct import and Worker transport. A second regression covers reinserting the saved prefix ahead of the visible suffix in the original trailing paragraph.
+
+      WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
+
+      Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
 
 events:
   -
@@ -1090,9 +1100,21 @@ events:
       Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
 
       Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
+  -
+    type: "comment"
+    at: "2026-12-04T07:35:11.684Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Record extended Select All from a leading Writer table. The browser Delete path and ordinary core command share the actual table sentinel. A valid same-owner deletion is one native redline. A cross-owner range advances from the first cell through the native invalid-range partition; the tdf134436 fixture variation preserves the omitted next paragraph as documented in WRITER-873.
+
+      The leading-table change is reviewable, restoring the actual model and original change identity on Undo and repeating the physical deletion on Redo. ODT stores complete table blocks and selected trailing text in the same deletion payload, preserves live nodes while writing, and reconstructs the original table sentinel and text endpoint through direct import and Worker transport. A second regression covers reinserting the saved prefix ahead of the visible suffix in the original trailing paragraph.
+
+      WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
+
+      Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T07:19:34.238Z"
+doc_updated_at: "2026-12-04T07:35:11.684Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

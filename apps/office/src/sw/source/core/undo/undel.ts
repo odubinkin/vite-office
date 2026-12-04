@@ -131,6 +131,31 @@ export class SwUndoDelete extends SwUndo {
     this.m_pHistory = history.Count() === 0 ? undefined : history;
   }
 
+  /** Captures the DeleteRange history when only the trailing boundary is text. @param range - Native structural range. @param direction - Key direction. @param before - Cursor to restore on undo. @returns Original delete action. */
+  public static FromTable(
+    range: SwPaM,
+    direction: SwUndoDeleteDirection,
+    before: SwUndoCursorState,
+  ): SwUndoDelete {
+    const last = range.End().GetNode() as SwTextNode;
+    const end = range.End().GetContentIndex();
+    const after = createWriterCollapsedCursorState(last, 0, before.pendingCharacterItems);
+    try {
+      return new SwUndoDelete(
+        last,
+        0,
+        last.GetText().slice(0, end),
+        direction,
+        undefined,
+        before,
+        after,
+        range,
+      );
+    } finally {
+      after.pendingCharacterItems.Dispose();
+    }
+  }
+
   /** Collapses the live range for export while retaining its original nodes and position owners. @param change - Live range. @param paragraphs - Original and saved nodes. @returns Callback restoring the live document after export. */
   public static DetachCopyOfTextRange(
     change: SwRangeRedline,
@@ -138,32 +163,36 @@ export class SwUndoDelete extends SwUndo {
   ): () => void {
     const start = change.Start();
     const end = change.End();
-    const first = start.GetNode().GetTextNode() as SwTextNode;
+    const leading = start.GetNode();
+    const first = leading.GetTextNode();
     const last = end.GetNode().GetTextNode() as SwTextNode;
     const from = start.GetContentIndex();
     const to = end.GetContentIndex();
     const leadingAffinity = start.nContent.GetAffinity();
     const trailingAffinity = end.nContent.GetAffinity();
     const forward = change.GetPoint() === end;
-    const doc = first.GetDoc();
+    const doc = leading.GetDoc();
     const range = new SwPaM(change.GetPoint(), change.GetMark());
     range.GetPoint().SetOwnerKind("redline");
     range.GetMark().SetOwnerKind("redline");
-    const pending = first.GetCharacterItemsAt(from);
-    const collapsed = createWriterCollapsedCursorState(first, from, pending);
+    const target = first ?? last;
+    const pending = target.GetCharacterItemsAt(from);
+    const collapsed = createWriterCollapsedCursorState(target, from, pending);
     pending.Dispose();
     try {
       sw_GetJoinFlags(range);
-      const deletion = new SwUndoDelete(
-        first,
-        from,
-        first.GetText().slice(from),
-        "delete",
-        undefined,
-        collapsed,
-        collapsed,
-        range,
-      );
+      const deletion = first
+        ? new SwUndoDelete(
+            first,
+            from,
+            first.GetText().slice(from),
+            "delete",
+            undefined,
+            collapsed,
+            collapsed,
+            range,
+          )
+        : SwUndoDelete.FromTable(range, "delete", collapsed);
       const restorePositions: (() => void)[] = [];
       for (const entry of doc.GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
         if (entry === change) continue;
@@ -206,15 +235,15 @@ export class SwUndoDelete extends SwUndo {
             RestoreCursor: (state) => state.pendingCharacterItems.Dispose(),
           });
           for (const restore of restorePositions) restore();
-          const leading = new SwPosition(first, from, "redline", leadingAffinity);
+          const start = new SwPosition(leading, from, "redline", leadingAffinity);
           const trailing = new SwPosition(last, to, "redline", trailingAffinity);
           try {
-            change.Assign(forward ? trailing : leading, forward ? leading : trailing);
+            change.Assign(forward ? trailing : start, forward ? start : trailing);
             change.GetPoint().SetOwnerKind("redline");
             change.GetMark().SetOwnerKind("redline");
           } finally {
             trailing.Dispose();
-            leading.Dispose();
+            start.Dispose();
           }
         } finally {
           deletion.Dispose();

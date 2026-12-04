@@ -54,7 +54,17 @@ class SwUndoRedline extends SwUndo {
     if (span.rejectFormatting) this.formatting = new SwUndoRejectRedlineFormat(change);
     if (span.removeText && span.reconcileOverlaps) this.overlaps = new SwUndoReviewOverlaps();
     if (span.sectionEdge) this.edgeDeletion = new SwUndoDeleteSectionEdge(span);
-    if (
+    if (span.removeText && span.tableStart) {
+      const end = new SwPosition(last.node, last.offset);
+      // Native lcl_AcceptRedline passes the trailing boundary as the PaM point for DeleteRange.
+      const range = new SwPaM(end, change.Start());
+      try {
+        this.deletion = SwUndoDelete.FromTable(range, "delete", before);
+      } finally {
+        range.Dispose();
+        end.Dispose();
+      }
+    } else if (
       span.removeText &&
       span.sectionEdge !== "suffix" &&
       (first.node !== last.node || first.offset < last.offset)
@@ -125,7 +135,7 @@ class SwUndoRedline extends SwUndo {
       table = manager.GetRedlineTable(),
       { change, first, last } = this.span,
       start =
-        this.span.sectionEdge === "prefix"
+        this.span.sectionEdge === "prefix" || this.span.tableStart
           ? change.Start().clone()
           : new SwPosition(first.node, first.offset),
       end =
