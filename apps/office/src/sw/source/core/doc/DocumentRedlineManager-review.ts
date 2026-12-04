@@ -8,7 +8,7 @@ import { CollectTableRedlines } from "./DocumentRedlineManager-table-review";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwUndoCursorPosition } from "../undo/undobj";
 import type { DocumentRedlineManager } from "./DocumentRedlineManager";
-import { GetInsertedRedlineSection } from "./docredln.section";
+import { GetAllValidSectionRedlineRanges, GetInsertedRedlineSection } from "./docredln.section";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwRangeRedline } from "./docredln";
 
@@ -23,6 +23,7 @@ export interface SwRedlineReviewRange {
   readonly removeText: boolean;
   readonly structural: boolean;
   readonly section?: SwSectionNode;
+  readonly wholeRange?: boolean;
   readonly stored?: boolean;
   readonly rejectFormatting?: boolean;
   readonly formatLayer?: "outer" | "inner";
@@ -73,14 +74,49 @@ export function CollectRedlineReview(
   }
   if (!textSelection && cells === undefined && candidates.length === 1 && candidates[0])
     return ResolveRedlineReviewGroup(candidates[0], accept, "direct", false);
+  // The native range command first processes the change containing the selection start.
+  // A physical rejection inside that section already trims every intersecting record.
+  if (!accept && textSelection && IsReviewableTextRange(start, end)) {
+    const containing = manager.GetRedline(start);
+    if (
+      containing &&
+      GetInsertedRedlineSection(containing) &&
+      end.compare(containing.End()) <= 0 &&
+      candidates.every(
+        /** Leaves stored redlines to the regular visibility pass. @param range - Review candidate. @returns Whether the range is in the document body. */
+        (range) => !range.GetContentIdx(),
+      )
+    )
+      candidates = [containing];
+  }
   const result: SwRedlineReviewRange[] = [];
   const exposeStored = candidates.some(
     /** Saved text can shift the original selection during the Show pass. @param change - Candidate change. @returns Whether saved text must be exposed. */
     (change) => change.GetContentIdx() !== undefined,
   );
   for (const change of candidates) {
-    const first = textSelection && change.Start().compare(start) < 0 ? start : change.Start(),
-      last = textSelection && change.End().compare(end) > 0 ? end : change.End();
+    let first = textSelection && change.Start().compare(start) < 0 ? start : change.Start();
+    let last = textSelection && change.End().compare(end) > 0 ? end : change.End();
+    if (textSelection && GetInsertedRedlineSection(change)) {
+      const firstNode = first.GetNode().GetTextNode();
+      const lastNode = last.GetNode().GetTextNode();
+      const atStart =
+        first === change.Start() ||
+        (firstNode &&
+          first.GetContentIndex() === 0 &&
+          first.GetNodeIndex() === change.Start().GetNodeIndex() + 1);
+      const atEnd =
+        last === change.End() ||
+        (lastNode &&
+          last.GetContentIndex() === lastNode.Len() &&
+          last.GetNodeIndex() === change.End().GetNodeIndex() - 1 &&
+          change.End().GetNode().IsEndNode());
+      // The source expands an endpoint only to a directly adjacent structural redline boundary.
+      if (atStart && atEnd) {
+        first = change.Start();
+        last = change.End();
+      }
+    }
     const review = ResolveRedlineReviewRange(
       change,
       accept,
@@ -198,6 +234,54 @@ export function ResolveRedlineReviewRange(
       mode,
     };
   }
+  if (inserted && accept && !IsReviewableTextRange(first, last)) {
+    const content = GetAllValidSectionRedlineRanges(first, last);
+    const leading = content?.[0]?.start;
+    const trailing = content?.at(-1)?.end;
+    if (!leading || !trailing || IsProtectedContent(inserted)) return undefined;
+    const nodes = inserted
+      .GetNodes()
+      .entries()
+      .slice(leading.node.GetIndex(), trailing.node.GetIndex() + 1);
+    if (
+      nodes.some(
+        /** Admits only writable section content in the selected range. @param node - Actual document node. @returns Whether content is protected. */
+        (node) => node.IsTextNode() && IsProtectedContent(node),
+      )
+    )
+      return undefined;
+    return { change, first: leading, last: trailing, removeText: false, structural: false, mode };
+  }
+  if (
+    !inserted &&
+    change.GetRedlineData().GetType() === RedlineType.Insert &&
+    !change.GetContentIdx() &&
+    change.HasMark() &&
+    first.compare(change.Start()) === 0 &&
+    last.compare(change.End()) === 0
+  ) {
+    const text = first.GetNode().GetTextNode();
+    const section = text?.StartOfSectionNode().GetSectionNode();
+    if (text && section && last.GetNode() === section.EndOfSectionNode()) {
+      if (IsProtectedContent(text)) return undefined;
+      // DelFullPara refuses deletion when the range would consume the section's content.
+      const refusesFullParagraphDeletion =
+        section.EndOfSectionIndex() - section.GetIndex() - 2 <=
+        last.GetNodeIndex() - first.GetNodeIndex();
+      if (accept || refusesFullParagraphDeletion) {
+        const caret = { node: text, offset: first.GetContentIndex() };
+        return {
+          change,
+          first: caret,
+          last: caret,
+          removeText: false,
+          structural: false,
+          wholeRange: true,
+          mode,
+        };
+      }
+    }
+  }
   const data = change.GetRedlineData(),
     type = data.GetType(),
     formatting =
@@ -255,6 +339,7 @@ export function ResolveRedlineReviewRange(
     !IsReviewableTextRange(first, last)
   )
     return undefined;
+  if (inserted && removeText) reconcileOverlaps = true;
   const entries = first.GetNode().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
   if (
     removeText &&
@@ -298,6 +383,7 @@ export function ShowRedlinesForReview(
     /** Keeps only clipped boundaries registered during expansion. @param range - Original draft decision. @returns Optional tracked endpoints. */
     (range) => {
       const { change, first, last } = range;
+      if (range.section || range.wholeRange) return { first: undefined, last: undefined };
       return {
         first:
           first.node === change.Start().GetNode() &&

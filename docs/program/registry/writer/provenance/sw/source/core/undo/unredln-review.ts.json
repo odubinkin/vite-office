@@ -21,7 +21,8 @@
       "Reviews whole-document changes from the end of the live table with a single cursor and undo group, reconciling independent overlaps and retaining both original and revealed change identities.",
       "Groups formatting reset and prior-attribute application with native review, preserving the original and remaining stacked identities.",
       "Reviews indexed move groups in the native reverse table order, including matching resumed layers, and retains each original identity for undo.",
-      "Delegates a complete tracked section range to structural review while retaining the current review group."
+      "Delegates a complete tracked section range to structural review while retaining the current review group.",
+      "Partitions invalid clipped structural remainders before insertion in the tracked table and rebinds the current source redline positions for each replay. Partial physical rejection keeps the source ranges in the native overlap history."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and stored-section overlap resolution remain open."
@@ -59,6 +60,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "review decision partitions the residual section insertion into valid text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "restores an overlapping change after partial section rejection"
         }
       ],
       "upstream": [
@@ -73,6 +82,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "InsertWithValidRanges"
         }
       ]
     },

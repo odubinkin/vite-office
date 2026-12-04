@@ -24,14 +24,17 @@
         "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
         "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
         "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#reviews one tracked section insertion independently of its paragraph splits",
-        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips"
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#GetAllValidRanges",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#review decision partitions the residual section insertion into valid text ranges"
       ],
-      "justification": "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata. Resolves complete inserted section ranges by the original section start and following-node positions.",
+      "justification": "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata. Resolves complete inserted section ranges by the original section start and following-node positions. Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting.",
       "knownViolations": [],
       "localSymbols": [
         "ReinsertSectionRedlines",
         "GetInsertedRedlineSection",
-        "GetSectionRedlineEnd"
+        "GetSectionRedlineEnd",
+        "GetAllValidSectionRedlineRanges"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/doc/docredln.cxx",

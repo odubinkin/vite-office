@@ -9,7 +9,8 @@
     "localSymbols": [
       "ReinsertSectionRedlines",
       "GetInsertedRedlineSection",
-      "GetSectionRedlineEnd"
+      "GetSectionRedlineEnd",
+      "GetAllValidSectionRedlineRanges"
     ],
     "upstreamSymbols": [
       "GetAllValidRanges",
@@ -17,7 +18,8 @@
     ],
     "preservedResponsibilities": [
       "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
-      "Resolves complete inserted section ranges by the original section start and following-node positions."
+      "Resolves complete inserted section ranges by the original section start and following-node positions.",
+      "Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting."
     ],
     "omittedResponsibilities": [
       "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
@@ -55,6 +57,14 @@
         {
           "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
           "marker": "GetSectionRedlineEnd"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "review decision partitions the residual section insertion into valid text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetAllValidSectionRedlineRanges"
         }
       ],
       "upstream": [
@@ -69,6 +79,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
           "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
         }
       ]
     },

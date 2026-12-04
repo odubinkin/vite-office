@@ -7605,3 +7605,14 @@ insertion. Undoing the insertion rejoins the original paragraphs.
 
 - [Insertion range construction](../../vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#L318)
 - [Full insertion rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L797)
+
+### WRITER-871 — Rejecting a section suffix may remove the mark and retain the text
+
+When a complete insertion redline starts in text and ends at its containing
+section's end sentinel, `lcl_RejectRedline` removes the mark and attempts
+`DelFullPara`. In a one-paragraph section, the node-count guard refuses that
+deletion. The rejection still succeeds and retains the text. Writer preserves
+that guard for the represented terminal suffix.
+
+- [Rejection path](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
+- [Full-paragraph deletion guard](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)

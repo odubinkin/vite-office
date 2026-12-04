@@ -7,7 +7,11 @@ import {
   ResolveRedlineReviewRange,
   type SwRedlineReviewRange,
 } from "../doc/DocumentRedlineManager-review";
-import type { SwRangeRedline } from "../doc/docredln";
+import {
+  GetAllValidSectionRedlineRanges,
+  GetInsertedRedlineSection,
+} from "../doc/docredln.section";
+import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwUndoRedlineEntries } from "./unredln-entries";
 import { SwUndoRejectRedlineFormat } from "./unredln-format";
@@ -25,7 +29,7 @@ import {
 
 /** Owns the original review range and the native inner deletion, if any. */
 class SwUndoRedline extends SwUndo {
-  private readonly original: SwRedlineSaveData;
+  private original: SwRedlineSaveData | undefined;
   private readonly formatting: SwUndoRejectRedlineFormat | undefined;
   private readonly deletion: SwUndoDelete | undefined;
   private readonly textCaret: SwUndoCursorState["point"];
@@ -43,10 +47,6 @@ class SwUndoRedline extends SwUndo {
   ) {
     super("");
     const { change, first, last } = span;
-    this.original = new SwRedlineSaveData(
-      change,
-      first.node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable(),
-    );
     this.textCaret = first;
     this.pending = before.pendingCharacterItems.Clone();
     if (span.rejectFormatting) this.formatting = new SwUndoRejectRedlineFormat(change);
@@ -108,7 +108,7 @@ class SwUndoRedline extends SwUndo {
     this.deletion?.UndoWithContext(context);
     this.overlaps?.Restore();
     this.formatting?.Undo();
-    this.original.Restore();
+    this.original?.Restore();
   }
 
   /** Applies native boundary selection cases and retains unresolved left and right ranges. @param context - Writer undo context. @returns Nothing. */
@@ -119,21 +119,16 @@ class SwUndoRedline extends SwUndo {
       start = new SwPosition(first.node, first.offset),
       end = new SwPosition(last.node, last.offset);
     try {
+      this.original = new SwRedlineSaveData(change, table);
       this.original.Remove();
       let index = 0;
-      for (const [left, right] of [
-        [change.Start(), start],
-        [end, change.End()],
-      ] as const) {
-        if (left.compare(right) >= 0) continue;
-        this.remainders.Insert(
-          table,
-          index++,
-          left,
-          right,
-          /** Copies the original change data on first insertion. @returns Owned redline metadata. */ () =>
-            change.GetRedlineData().Clone(),
-        );
+      if (!this.span.wholeRange) {
+        for (const [left, right] of [
+          [change.Start(), start],
+          [end, change.End()],
+        ] as const) {
+          index = this.InsertRemainder(table, index, left, right);
+        }
       }
       const data = change.GetRedlineData();
       const retainOuter = this.span.formatLayer === "inner";
@@ -191,6 +186,38 @@ class SwUndoRedline extends SwUndo {
     }
   }
 
+  /** Re-inserts each valid remainder of a clipped native section range. @param table - Live redline table. @param index - First remainder slot. @param first - Leading remainder position. @param last - Trailing remainder position. @returns Next remainder slot. */
+  private InsertRemainder(
+    table: SwRedlineTable,
+    index: number,
+    first: SwPosition,
+    last: SwPosition,
+  ): number {
+    if (first.compare(last) >= 0) return index;
+    const change = this.span.change;
+    const copy =
+      /** Retains the source author's complete metadata chain. @returns Owned redline metadata. */
+      () => change.GetRedlineData().Clone();
+    if (
+      !GetInsertedRedlineSection(change) ||
+      first.GetNode().StartOfSectionNode() === last.GetNode().StartOfSectionNode()
+    ) {
+      this.remainders.Insert(table, index, first, last, copy);
+      return index + 1;
+    }
+    for (const range of GetAllValidSectionRedlineRanges(first, last) ?? []) {
+      const start = new SwPosition(range.start.node, range.start.offset, "redline", "before");
+      const end = new SwPosition(range.end.node, range.end.offset, "redline", "before");
+      try {
+        this.remainders.Insert(table, index++, start, end, copy);
+      } finally {
+        end.Dispose();
+        start.Dispose();
+      }
+    }
+    return index;
+  }
+
   /** Releases retained history and the original redline if detached. @returns Nothing. */
   public override Dispose(): void {
     this.remainders.Dispose();
@@ -199,7 +226,7 @@ class SwUndoRedline extends SwUndo {
     this.tableReview?.Dispose();
     this.deletion?.Dispose();
     this.formatting?.Dispose();
-    this.original.Dispose();
+    this.original?.Dispose();
     super.Dispose();
   }
 }

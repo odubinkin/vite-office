@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 399
+revision: 400
 origin:
   system: "manual"
 depends_on:
@@ -420,6 +420,16 @@ comments:
       The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
 
       Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
+  -
+    author: "CODER"
+    body: |-
+      Verified partial review of a tracked Writer section in the native Accept and Reject slots. Acceptance updates only the selected portion, including when the selection enters the section from outside. Physical rejection in one writable section text interval reconciles overlapping changes, and Undo retains the original text, redline identities and overlap endpoints. Remaining redlines are partitioned into valid section-local text intervals rather than retaining invalid cross-section endpoints. Replaying insertion and review rebinds the current native structural owner.
+
+      The complete text selection on a terminal section imported from ODT expands to its adjacent native structural bounds. A remaining insertion suffix ending at its own section sentinel preserves the documented full-paragraph deletion guard. Its rejection removes the mark while retaining the text when the native guard refuses deletion. Recorded this source behavior in WRITER-871.
+
+      Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
+
+      Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
 
 events:
   -
@@ -888,9 +898,21 @@ events:
       The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
 
       Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
+  -
+    type: "comment"
+    at: "2026-12-04T05:30:38.923Z"
+    author: "CODER"
+    body: |-
+      Verified partial review of a tracked Writer section in the native Accept and Reject slots. Acceptance updates only the selected portion, including when the selection enters the section from outside. Physical rejection in one writable section text interval reconciles overlapping changes, and Undo retains the original text, redline identities and overlap endpoints. Remaining redlines are partitioned into valid section-local text intervals rather than retaining invalid cross-section endpoints. Replaying insertion and review rebinds the current native structural owner.
+
+      The complete text selection on a terminal section imported from ODT expands to its adjacent native structural bounds. A remaining insertion suffix ending at its own section sentinel preserves the documented full-paragraph deletion guard. Its rejection removes the mark while retaining the text when the native guard refuses deletion. Recorded this source behavior in WRITER-871.
+
+      Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
+
+      Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T05:19:03.193Z"
+doc_updated_at: "2026-12-04T05:30:38.923Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

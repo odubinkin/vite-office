@@ -1,8 +1,10 @@
 /** @fileoverview Exercises tracked section insertion through the original Writer commands. */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
+import { DateTime } from "../../../tools/source/datetime/datetime";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { SwPosition } from "../../source/core/crsr/pam";
+import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import {
   GetInsertedRedlineSection,
   GetSectionRedlineEnd,
@@ -291,6 +293,315 @@ it("absorbs an enclosed insertion by the same author and restores it on undo", /
     );
     expect(table.entries()).toEqual([previous]);
     expect(previous.End().GetContentIndex()).toBe(text.Len());
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
+
+it.each([true, false])(
+  "%s review decision partitions the residual section insertion into valid text ranges",
+  /** Selects the middle of a native structural change and checks review and repeated history. @param accept - Whether the selected text survives. @returns Completion. */
+  async (accept) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const text = doc.paragraphs[0];
+    assert(text);
+    text.SetText("Left abcde Right");
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    const first = new SwPosition(text, 5);
+    const last = new SwPosition(text, 10);
+    try {
+      shell.SetPaM(last, first);
+      view.Execute(commands.trackChanges);
+      render(<WriterWorkbench view={view} isActive />);
+      await insertSection(view);
+      const [original] = table.entries();
+      assert(original);
+      const section = GetInsertedRedlineSection(original);
+      const middle = doc.paragraphs[1];
+      assert(section && middle);
+      const start = new SwPosition(middle, 1);
+      const end = new SwPosition(middle, 4);
+      try {
+        act(
+          /** Applies the original selected-range command inside the section. @returns Nothing. */
+          () => {
+            shell.SetPaM(end, start);
+            expect(
+              view.Execute(accept ? commands.acceptTrackedChange : commands.rejectTrackedChange)
+                .status,
+            ).toBe("executed");
+          },
+        );
+      } finally {
+        end.Dispose();
+        start.Dispose();
+      }
+      const residuals = [...table.entries()];
+      expect(residuals).toHaveLength(2);
+      expect(middle.GetText()).toBe(accept ? "abcde" : "ae");
+      expect(middle.FindSectionNode()).toBe(section);
+      for (const [index, range] of residuals.entries()) {
+        const offset = index === 0 ? 0 : accept ? 4 : 1;
+        expect(range.Start().GetNode()).toBe(middle);
+        expect(range.End().GetNode()).toBe(middle);
+        expect(range.Start().GetContentIndex()).toBe(offset);
+        expect(range.End().GetContentIndex()).toBe(offset + 1);
+        expect(range.GetRedlineData().GetAuthor()).toBe(original.GetRedlineData().GetAuthor());
+      }
+
+      const title = "Partial section review";
+      const reopened = await readOdtDocument(await writeOdtDocument(doc, { title }), { title });
+      try {
+        const saved = reopened.document.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+        expect(saved).toHaveLength(2);
+        for (const range of saved) {
+          expect(range.Start().GetNode().GetTextNode()).not.toBeNull();
+          expect(range.Start().GetNode()).toBe(range.End().GetNode());
+          expect(
+            range.Start().GetNode().FindSectionNode()?.GetSection().GetFormat().GetName(),
+          ).toBe("Section1");
+        }
+      } finally {
+        reopened.document.Dispose();
+      }
+      act(
+        /** Restores the structural record, undoes insertion and replays both actions. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          expect(table.entries()).toEqual([original]);
+          expect(middle.GetText()).toBe("abcde");
+          expect(shell.Undo()).toBe(true);
+          expect(table.entries()).toHaveLength(0);
+          expect(shell.Redo()).toBe(true);
+          expect(table.entries()[0]).toBe(original);
+          expect(shell.Redo()).toBe(true);
+          expect(table.entries()).toEqual(residuals);
+          expect(shell.Undo()).toBe(true);
+          expect(table.entries()[0]?.Start().GetNode()).toBe(middle.FindSectionNode());
+        },
+      );
+    } finally {
+      last.Dispose();
+      first.Dispose();
+      cleanup();
+      session.Close();
+    }
+  },
+);
+
+it("accepts a selection entering a tracked section from outside", /** Exercises the structural leading edge while leaving the section's unselected suffix tracked. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const text = doc.paragraphs[0];
+  assert(text);
+  text.SetText("Left abcde Right");
+  const first = new SwPosition(text, 5);
+  const last = new SwPosition(text, 10);
+  try {
+    shell.SetPaM(last, first);
+    view.Execute(commands.trackChanges);
+    render(<WriterWorkbench view={view} isActive />);
+    await insertSection(view);
+    const middle = doc.paragraphs[1];
+    assert(middle);
+    const outside = new SwPosition(text, 2);
+    const inside = new SwPosition(middle, 2);
+    try {
+      act(
+        /** Accepts the selected intersecting portion using the original command. @returns Nothing. */
+        () => {
+          shell.SetPaM(inside, outside);
+          expect(view.Execute(commands.acceptTrackedChange).status).toBe("executed");
+        },
+      );
+    } finally {
+      outside.Dispose();
+      inside.Dispose();
+    }
+    const ranges = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    expect(ranges).toHaveLength(1);
+    expect(ranges[0]?.Start().GetNode()).toBe(middle);
+    expect(ranges[0]?.Start().GetContentIndex()).toBe(2);
+    expect(ranges[0]?.End().GetNode()).toBe(middle);
+    expect(ranges[0]?.End().GetContentIndex()).toBe(5);
+    expect(middle.GetText()).toBe("abcde");
+    expect(text.GetText()).toBe("Left ");
+  } finally {
+    first.Dispose();
+    last.Dispose();
+    cleanup();
+    session.Close();
+  }
+});
+
+it("expands a full text selection to adjacent imported section boundaries", /** Pins lcl_AdjustRedlineRange for a complete ODT selection bounded by section sentinels. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const text = doc.paragraphs[0];
+  assert(text);
+  text.SetText("Outer Section");
+  try {
+    const from = new SwPosition(text, 6);
+    const to = new SwPosition(text, text.Len());
+    shell.SetPaM(to, from);
+    to.Dispose();
+    from.Dispose();
+    view.Execute(commands.trackChanges);
+    const workbench = render(<WriterWorkbench view={view} isActive />);
+    await insertSection(view);
+    workbench.unmount();
+    const file = await writeOdtDocument(doc, { title: "Terminal section review" });
+    await session.docShell.Load(file, session.docShell.GetDocumentState());
+    const loaded = shell.GetDoc();
+    const table = loaded.GetIDocumentRedlineAccess().GetRedlineTable();
+    const [imported] = table.entries();
+    assert(imported);
+    const section = GetInsertedRedlineSection(imported);
+    const middle = loaded.paragraphs[1];
+    assert(section && middle);
+    expect(imported.End().GetNode()).toBe(section.EndOfSectionNode());
+    const startText = new SwPosition(middle, 0);
+    const endText = new SwPosition(middle, middle.Len());
+    try {
+      act(
+        /** Rejects by the complete text selection, without supplying a redline ID. @returns Nothing. */
+        () => {
+          shell.SetPaM(endText, startText);
+          expect(view.Execute(commands.rejectTrackedChange).status).toBe("executed");
+        },
+      );
+    } finally {
+      endText.Dispose();
+      startText.Dispose();
+    }
+    expect(loaded.paragraphs).toHaveLength(1);
+    expect(table.entries()).toHaveLength(0);
+    act(
+      /** Restores the complete imported structural change. @returns Nothing. */
+      () => expect(shell.Undo()).toBe(true),
+    );
+    expect(table.entries()).toEqual([imported]);
+    expect(middle.FindSectionNode()).toBe(section);
+
+    const startPrefix = new SwPosition(middle, 0);
+    const endPrefix = new SwPosition(middle, 2);
+    try {
+      act(
+        /** Accepts an initial portion and leaves the trailing source sentinel in the valid range. @returns Nothing. */
+        () => {
+          shell.SetPaM(endPrefix, startPrefix);
+          expect(view.Execute(commands.acceptTrackedChange).status).toBe("executed");
+        },
+      );
+    } finally {
+      endPrefix.Dispose();
+      startPrefix.Dispose();
+    }
+    const [suffix] = table.entries();
+    assert(suffix);
+    expect(suffix.Start().GetContentIndex()).toBe(2);
+    expect(suffix.End().GetNode()).toBe(section.EndOfSectionNode());
+    for (const command of [commands.acceptTrackedChange, commands.rejectTrackedChange]) {
+      const caret = new SwPosition(middle, 3);
+      try {
+        act(
+          /** Reviews the complete suffix at a caret inside the tracked text. @returns Nothing. */
+          () => {
+            shell.SetCursor(caret);
+            expect(view.Execute(command).status).toBe("executed");
+          },
+        );
+      } finally {
+        caret.Dispose();
+      }
+      expect(table.entries()).toHaveLength(0);
+      expect(middle.GetText()).toBe("Section");
+      act(
+        /** Restores the same terminal remainder to repeat the decision. @returns Nothing. */
+        () => expect(shell.Undo()).toBe(true),
+      );
+      expect(table.entries()).toEqual([suffix]);
+    }
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
+
+it("restores an overlapping change after partial section rejection", /** Verifies physical deletion uses the native overlap history without dropping the containing section. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const text = doc.paragraphs[0];
+  assert(text);
+  text.SetText("Left abcde Right");
+  try {
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    const a = new SwPosition(text, 7);
+    const b = new SwPosition(text, 8);
+    const overlap = new SwRangeRedline(
+      new SwRedlineData(
+        RedlineType.Delete,
+        InsertRedlineAuthor("Other Writer"),
+        new DateTime(DateTime.SYSTEM),
+        0,
+        "",
+      ),
+      b,
+      a,
+    );
+    table.Insert(overlap);
+    a.Dispose();
+    b.Dispose();
+
+    const first = new SwPosition(text, 5);
+    const last = new SwPosition(text, 10);
+    shell.SetPaM(last, first);
+    last.Dispose();
+    first.Dispose();
+    view.Execute(commands.trackChanges);
+    render(<WriterWorkbench view={view} isActive />);
+    await insertSection(view);
+    const [original] = table.entries();
+    const middle = doc.paragraphs[1];
+    assert(original && middle);
+    expect(table.entries()).toEqual([original, overlap]);
+
+    const partialStart = new SwPosition(middle, 1);
+    const partialEnd = new SwPosition(middle, 4);
+    try {
+      act(
+        /** Rejects the selected inserted text together with its overlapping deletion record. @returns Nothing. */
+        () => {
+          shell.SetPaM(partialEnd, partialStart);
+          expect(view.Execute(commands.rejectTrackedChange).status).toBe("executed");
+        },
+      );
+    } finally {
+      partialEnd.Dispose();
+      partialStart.Dispose();
+    }
+    expect(middle.GetText()).toBe("ae");
+    expect(table.entries()).toHaveLength(2);
+    expect(table.entries()).not.toContain(overlap);
+    act(
+      /** Restores the selected text and both source records at their exact boundaries. @returns Nothing. */
+      () => expect(shell.Undo()).toBe(true),
+    );
+    expect(middle.GetText()).toBe("abcde");
+    expect(table.entries()).toEqual([original, overlap]);
+    expect(overlap.Start().GetNode()).toBe(middle);
+    expect(overlap.Start().GetContentIndex()).toBe(2);
+    expect(overlap.End().GetContentIndex()).toBe(3);
   } finally {
     cleanup();
     session.Close();

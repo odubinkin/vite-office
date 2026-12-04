@@ -17,15 +17,18 @@ interface ContentRange {
   end: ContentBound;
 }
 
-/** Partitions live text at the actual matching section boundaries. @param change - Source change after reparents. @returns Nonempty text ranges or undefined for a table crossing. */
-function GetAllValidRanges(change: SwRangeRedline): ContentRange[] | undefined {
-  const [start, end] = change.StartEnd();
+/** Partitions live text at the actual matching section boundaries. @param start - Leading native position. @param end - Trailing native position. @param stopAtTable - Keep table changes under the original table owner. @returns Nonempty text ranges or undefined for an excluded table crossing. */
+export function GetAllValidSectionRedlineRanges(
+  start: SwPosition,
+  end: SwPosition,
+  stopAtTable = false,
+): ContentRange[] | undefined {
   const nodes = start.GetNode().GetNodes();
   const ranges: ContentRange[] = [];
   let current: ContentRange | undefined;
   for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); ++index) {
     const node = nodes.at(index);
-    if (node.FindTableNode()) return undefined;
+    if (stopAtTable && node.FindTableNode()) return undefined;
     const text = node.GetTextNode();
     if (!text) continue;
     const first = node === start.GetNode() ? start.GetContentIndex() : 0;
@@ -55,7 +58,7 @@ export function ReinsertSectionRedlines(section: SwSectionNode): void {
     const startInside = first < start.GetNodeIndex() && start.GetNodeIndex() < last;
     const endInside = first < end.GetNodeIndex() && end.GetNodeIndex() < last;
     if (startInside === endInside) continue;
-    const ranges = GetAllValidRanges(change);
+    const ranges = GetAllValidSectionRedlineRanges(start, end, true);
     // A standalone paragraph marker keeps its positions on either side of the new section.
     const retained = ranges?.[0];
     if (!ranges || !retained) continue;
