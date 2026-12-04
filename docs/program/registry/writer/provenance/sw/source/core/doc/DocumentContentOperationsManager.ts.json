@@ -128,6 +128,18 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
           "marker": "DetachCopyOfTable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
         }
       ],
       "upstream": [
@@ -243,7 +255,8 @@
       "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo.",
       "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled.",
       "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries.",
-      "Dispatches complete-table save removal through the original table node and reversible structural splice."
+      "Dispatches complete-table save removal through the original table node and reversible structural splice.",
+      "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

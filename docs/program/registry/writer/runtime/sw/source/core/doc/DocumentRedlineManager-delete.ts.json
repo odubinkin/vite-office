@@ -27,9 +27,12 @@
         "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#GetAllValidRanges",
         "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#records selected deletion through named sections",
         "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#skips the incompatible native candidate",
-        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#cancels the current author's selected section insertion"
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#cancels the current author's selected section insertion",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#records and accepts a deletion spanning text and a complete table",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#keeps the pinned paragraph-start fallback",
+        "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts#physically deletes an enclosed complete table without undo storage"
       ],
-      "justification": "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths. Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action.",
+      "justification": "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths. Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action. Records one deletion around a complete table when the native text endpoints have the same owner and applies the original invalid-range partition against differing owners.",
       "knownViolations": [],
       "localSymbols": [
         "CollectRecordDeletion"

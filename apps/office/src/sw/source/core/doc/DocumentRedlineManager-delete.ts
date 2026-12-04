@@ -41,7 +41,7 @@ export function CollectRecordDeletion(selections: readonly SwPaM[]): SwRecordDel
   for (const range of ordered) {
     const start = range.Start(),
       end = range.End();
-    const nodes = GetDeleteAndJoinNodes(start, end);
+    const nodes = GetDeleteAndJoinNodes(start.GetNode(), end.GetNode());
     if (!nodes || nodes.some(IsProtectedContent)) return undefined;
 
     let next = start;

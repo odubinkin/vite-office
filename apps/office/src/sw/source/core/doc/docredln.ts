@@ -13,7 +13,7 @@ import type { SwStartNode, SwTableNode } from "../docnode/node";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { GetWholeTableRedline } from "./docredln.section";
 import { CopyTableToSection, CopyTextRangeToSection } from "../docnode/ndcopy";
-import { GetDeleteAndJoinNodes, IsNamedSectionBoundary } from "./docedt";
+import { GetDeleteAndJoinNodes } from "./docedt";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import {
@@ -352,7 +352,7 @@ export class SwRangeRedline extends SwPaM {
     const table = GetWholeTableRedline(this);
     const source = start.GetNode().GetTextNode();
     const lastNode = end.GetNode().GetTextNode();
-    const selected = table ? undefined : GetDeleteAndJoinNodes(start, end);
+    const selected = table ? undefined : GetDeleteAndJoinNodes(start.GetNode(), end.GetNode());
     if (
       !table &&
       (!source ||
@@ -544,10 +544,7 @@ export class SwRangeRedline extends SwPaM {
       target.StartOfSectionNode() === section ||
       source.StartOfSectionNode() !== section ||
       last.StartOfSectionNode() !== section ||
-      content.some(
-        /** Checks saved text and complete named sections. @param node - Saved section child. @returns Whether movement is unsupported. */
-        (node) => !node.IsTextNode() && !IsNamedSectionBoundary(node),
-      )
+      !GetDeleteAndJoinNodes(source, last)
     )
       return undefined;
     return { section, target, source, last };

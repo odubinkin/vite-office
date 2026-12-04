@@ -36,13 +36,7 @@ import { SwContentNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import {
-  GetDeleteAndJoinNodes,
-  IsNamedSectionBoundary,
-  PrepareJoinNext,
-  sw_GetJoinFlags,
-  sw_JoinText,
-} from "./docedt";
+import { GetDeleteAndJoinNodes, PrepareJoinNext, sw_GetJoinFlags, sw_JoinText } from "./docedt";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -487,7 +481,7 @@ export class DocumentContentOperationsManager {
       last = this.GetTextNode(end, "deletion");
     const startOffset = start.GetContentIndex(),
       endOffset = end.GetContentIndex();
-    const selected = GetDeleteAndJoinNodes(start, end);
+    const selected = GetDeleteAndJoinNodes(first, last);
     if (!selected)
       throw new Error(
         "Writer DeleteAndJoin requires text nodes in one section or across named sections in a common story.",
@@ -496,7 +490,10 @@ export class DocumentContentOperationsManager {
     const survivor = joinPrev ? last : first;
     const removedNode = joinPrev ? first : last;
     const oldParent = removedNode.StartOfSectionNode();
-    const hasSectionBoundaries = selected.some(IsNamedSectionBoundary);
+    const hasSectionBoundaries = selected.some(
+      /** Detects a splice that must retain or release complete structural nodes. @param node - Original node. @returns Whether structure is present. */
+      (node) => !node.IsTextNode(),
+    );
     const apply =
       /** Deletes the selected contents and joins the surviving paragraph. @returns Whether deleted. */
       () => {
@@ -539,7 +536,7 @@ export class DocumentContentOperationsManager {
     }
   }
 
-  /** Moves named-section deletion nodes and places the losing paragraph next to its survivor. @param range - Live selected text. @param first - Leading paragraph. @param last - Trailing paragraph. @param joinPrev - Whether the trailing paragraph survives. @returns Detached original ranges, including the paragraph still waiting to be joined. */
+  /** Moves complete selected structural nodes and places the losing paragraph next to its survivor. @param range - Live selected text. @param first - Leading paragraph. @param last - Trailing paragraph. @param joinPrev - Whether the trailing paragraph survives. @returns Detached original ranges, including the paragraph still waiting to be joined. */
   private DeleteSectionNodes(
     range: SwPaM,
     first: SwTextNode,
@@ -706,10 +703,10 @@ export class DocumentContentOperationsManager {
       end.GetContentIndex() !== last.Len() ||
       first.StartOfSectionNode() !== last.StartOfSectionNode() ||
       (first.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
-      !GetDeleteAndJoinNodes(start, end)
+      !GetDeleteAndJoinNodes(first, last)
     )
       throw new Error(
-        "Writer ALLFLYS move requires complete text nodes and named sections within one owner.",
+        "Writer ALLFLYS move requires complete text and structural nodes within one owner.",
       );
     const offset = position.GetContentIndex();
     const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);

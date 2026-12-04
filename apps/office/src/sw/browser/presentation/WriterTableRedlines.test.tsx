@@ -10,6 +10,8 @@ import { RES_PRINT } from "../../inc/hintids";
 import { DocumentArchive } from "../../../package/source/zippackage/document-archive";
 import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import type { SwDoc } from "../../source/core/doc/doc";
+import { SectionType, SwSectionData } from "../../source/core/docnode/section";
 import type { SwNode } from "../../source/core/docnode/node";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
@@ -451,3 +453,235 @@ it.each(["text", "table", "end"] as const)(
     }
   },
 );
+
+it.each([false, true])(
+  "records and accepts a deletion spanning text and a complete table, trailing survivor %s",
+  /** Drives actual tracked deletion and review through Writer's text selection and verifies the stored ODT graph. @param joinPrev - Whether the leading paragraph is selected from its start. @returns Completion. */
+  async (joinPrev) => {
+    const source = createWriterDocumentSession();
+    const { view } = source;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const first = doc.paragraphs[0];
+    assert(first);
+    first.SetText("Left selected");
+    const last = doc.nodes.MakeTextNode("removed Right");
+    const table = doc.nodes.MakeTableNode("Between endpoints", {}, first);
+    const row = doc.nodes.AppendTableRow(table, 2);
+    const wrapper = joinPrev
+      ? doc.nodes.InsertTextSection(
+          table.GetTableNode(),
+          new SwSectionData(SectionType.Content, "Table wrapper"),
+          undefined,
+          table.GetTableNode(),
+        )
+      : undefined;
+    const cell = row.GetTabBoxes()[0]?.GetParagraphs()[0];
+    const other = row.GetTabBoxes()[1]?.GetParagraphs()[0];
+    assert(cell && other);
+    cell.SetText("Marked cell");
+    other.SetText("Second cell");
+    const nodes = doc.nodes;
+    const originalNodes = nodes.entries();
+    const access = doc.GetIDocumentRedlineAccess();
+    const changes = access.GetRedlineTable();
+    const start = new SwPosition(first, joinPrev ? 0 : 4);
+    const end = new SwPosition(last, 7);
+    const bookmarkStart = new SwPosition(cell, 1);
+    const bookmarkEnd = new SwPosition(cell, 4);
+    const bookmarkRange = new SwPaM(bookmarkEnd, bookmarkStart);
+    const mounted = render(<WriterWorkbench isActive view={view} />);
+    let reopened: SwDoc | undefined;
+    let worker: SwDoc | undefined;
+    try {
+      const bookmark = doc.GetIDocumentMarkAccess().MakeBookmark(bookmarkRange, "Table selection");
+      assert(bookmark);
+      act(
+        /** Turns on native change recording and deletes the selected text range. @returns Nothing. */
+        () => {
+          expect(view.Execute(WRITER_COMMAND_IDS.trackChanges).status).toBe("executed");
+          shell.SetPaM(end, start);
+          expect(shell.DeleteSelection()).toBe(true);
+        },
+      );
+      const original = changes.entries()[0];
+      assert(original);
+      expect(changes.entries()).toHaveLength(1);
+      expect(original.Start().GetNode()).toBe(first);
+      expect(original.End().GetNode()).toBe(last);
+      expect(original.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+      expect(doc.GetTables()).toEqual([table]);
+
+      toggle(source);
+      expect(rows("Between endpoints")).toHaveLength(0);
+      expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveTextContent(
+        joinPrev ? "Right" : "Left Right",
+      );
+      toggle(source);
+      expect(rows("Between endpoints")).toHaveLength(1);
+
+      const bytes = await writeOdtDocument(doc, metadata);
+      const archive = await DocumentArchive.open(bytes);
+      const content = await archive.readTextEntry("content.xml");
+      const payload = /<text:deletion>([\s\S]*?)<\/text:deletion>/u.exec(content)?.[1];
+      expect(payload).toContain('<table:table table:name="Between endpoints"');
+      expect(payload).toContain('<text:bookmark-start text:name="Table selection"');
+      if (wrapper) expect(payload).toContain('<text:section text:name="Table wrapper"');
+      expect(content.split("</text:tracked-changes>")[1]).not.toContain("Between endpoints");
+      expect(nodes.entries()).toEqual(originalNodes);
+      expect(doc.GetIDocumentMarkAccess().FindMark("Table selection")).toBe(bookmark);
+      expect(changes.entries()).toEqual([original]);
+      expect(original.Start().GetNode()).toBe(first);
+      expect(original.End().GetNode()).toBe(last);
+      let reopenedBytes = bytes;
+      if (joinPrev) {
+        worker = decodeWriterDocument(structuredClone(encodeWriterDocument(doc)));
+        reopenedBytes = await writeOdtDocument(worker, metadata);
+      }
+      reopened = (await readOdtDocument(reopenedBytes, metadata)).document;
+      const restoredTable = reopened.GetTables()[0];
+      const restoredRange = reopened.GetIDocumentRedlineAccess().GetRedlineTable().entries()[0];
+      assert(restoredTable && restoredRange);
+      const restoredCells = restoredTable.GetTabLines()[0]?.GetTabBoxes();
+      expect(restoredCells?.[0]?.GetParagraphs()[0]?.GetText()).toBe("Marked cell");
+      expect(restoredCells?.[1]?.GetParagraphs()[0]?.GetText()).toBe("Second cell");
+      expect(
+        restoredTable.GetTableNode().FindSectionNode()?.GetSection().GetSectionData().name,
+      ).toBe(wrapper ? "Table wrapper" : undefined);
+      expect(restoredRange.Start().GetContentIndex()).toBe(start.GetContentIndex());
+      expect(restoredRange.End().GetContentIndex()).toBe(7);
+      expect(restoredRange.Start().GetNode().GetTextNode()?.GetText()).toBe("Left selected");
+      expect(restoredRange.End().GetNode().GetTextNode()?.GetText()).toBe("removed Right");
+      expect(
+        reopened
+          .GetIDocumentMarkAccess()
+          .FindMark("Table selection")
+          ?.GetMarkStart()
+          .GetNode()
+          .FindTableNode(),
+      ).toBe(restoredTable.GetTableNode());
+
+      act(
+        /** Applies the single whole range through native Writer change review. @returns Nothing. */
+        () => {
+          shell.SetCursor(start);
+          expect(view.Execute(WRITER_COMMAND_IDS.acceptTrackedChange).status).toBe("executed");
+        },
+      );
+      expect(doc.GetTables()).toHaveLength(0);
+      const survivor = joinPrev ? last : first;
+      expect(doc.paragraphs).toEqual([survivor]);
+      expect(survivor.GetText()).toBe(joinPrev ? " Right" : "Left Right");
+      expect(changes.entries()).toHaveLength(0);
+      act(
+        /** Restores the original table, text endpoints, and cell mark. @returns Nothing. */
+        () => expect(shell.Undo()).toBe(true),
+      );
+      expect(doc.GetTables()).toEqual([table]);
+      expect(nodes.entries()).toEqual(originalNodes);
+      expect(changes.entries()).toEqual([original]);
+      expect(
+        doc.GetIDocumentMarkAccess().FindMark("Table selection")?.GetMarkStart().GetNode(),
+      ).toBe(cell);
+      act(
+        /** Replays accept, then verifies ordinary deletion after undoing the recording. @returns Nothing. */
+        () => {
+          expect(shell.Redo()).toBe(true);
+          expect(doc.GetTables()).toHaveLength(0);
+          expect(shell.Undo()).toBe(true);
+          expect(shell.Undo()).toBe(true);
+          expect(view.Execute(WRITER_COMMAND_IDS.trackChanges).status).toBe("executed");
+          expect(access.IsRedlineOn()).toBe(false);
+          start.Assign(first, joinPrev ? 0 : 4);
+          end.Assign(last, 7);
+          shell.SetPaM(end, start);
+          expect(shell.DeleteSelection()).toBe(true);
+        },
+      );
+      expect(doc.GetTables()).toHaveLength(0);
+      expect(doc.paragraphs).toEqual([survivor]);
+      expect(changes.entries()).toHaveLength(0);
+      act(
+        /** Restores the selected table after ordinary Delete. @returns Nothing. */
+        () => expect(shell.Undo()).toBe(true),
+      );
+      expect(nodes.entries()).toEqual(originalNodes);
+    } finally {
+      reopened?.Dispose();
+      worker?.Dispose();
+      bookmarkRange.Dispose();
+      bookmarkEnd.Dispose();
+      bookmarkStart.Dispose();
+      end.Dispose();
+      start.Dispose();
+      mounted.unmount();
+      source.Close();
+    }
+  },
+);
+
+it("keeps the pinned paragraph-start fallback when a cross-owner deletion reaches a section's final table", /** Exercises the i60396 correction and the resulting valid reversed bounds. @returns Nothing. */ () => {
+  const source = createWriterDocumentSession();
+  const shell = source.view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("Left selected");
+  const last = doc.nodes.MakeTextNode("removed Right");
+  const table = doc.nodes.MakeTableNode("Section's final table", {}, first);
+  const row = doc.nodes.AppendTableRow(table, 2);
+  const left = row.GetTabBoxes()[0]?.GetParagraphs()[0];
+  const right = row.GetTabBoxes()[1]?.GetParagraphs()[0];
+  assert(left && right);
+  left.SetText("First cell");
+  right.SetText("Second cell");
+  doc.nodes.InsertTextSection(
+    first,
+    new SwSectionData(SectionType.Content, "Section ending with a table"),
+    undefined,
+    table.GetTableNode(),
+  );
+  const start = new SwPosition(first, 4);
+  const end = new SwPosition(last, 7);
+  try {
+    expect(source.view.Execute(WRITER_COMMAND_IDS.trackChanges).status).toBe("executed");
+    shell.SetPaM(end, start);
+    expect(shell.DeleteSelection()).toBe(true);
+    const entries = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    expect(entries).toHaveLength(4);
+    expect(entries[0]?.Start().GetNode()).toBe(first);
+    expect(entries[0]?.Start().GetContentIndex()).toBe(0);
+    expect(entries[0]?.End().GetNode()).toBe(first);
+    expect(entries[0]?.End().GetContentIndex()).toBe(4);
+    expect(entries[1]?.Start().GetNode()).toBe(left);
+    expect(entries[2]?.Start().GetNode()).toBe(right);
+    expect(entries[3]?.Start().GetNode()).toBe(last);
+    expect(entries[3]?.End().GetContentIndex()).toBe(7);
+  } finally {
+    end.Dispose();
+    start.Dispose();
+    source.Close();
+  }
+});
+
+it("merges the visible text around the deleted table from redline_table.fodt", /** Ports testRedlineTables' visible merged text and its anchored-frame show transition. @returns Nothing. */ () => {
+  const doc = loadFixture("redline_table.fodt");
+  const { session, workbench } = mountTableDocument(doc);
+  const first = doc.paragraphs[0];
+  assert(first);
+  const paragraph = `[role="textbox"][data-writer-node-index="${first.GetIndex()}"]`;
+  try {
+    if (!doc.GetIDocumentRedlineAccess().IsHideRedlines()) toggle(session);
+    expect(rows("Table1")).toHaveLength(0);
+    expect(workbench.container.querySelector(paragraph)).toHaveTextContent("foar");
+    toggle(session);
+    const restored = screen.getAllByRole("table", { name: "Table1" });
+    expect(restored.length).toBeGreaterThan(0);
+    expect(restored[0]).toHaveTextContent("FRAME");
+    expect(workbench.container.querySelector(paragraph)).toHaveTextContent("foo");
+    expect(doc.GetTables()).toHaveLength(1);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});

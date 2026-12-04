@@ -7651,3 +7651,23 @@ LibreOffice executable.
 - [Candidate admission and advancement](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L505)
 - [Section-end cursor movement](../../vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#L1148)
 - [Writer regression](../../apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx)
+
+### WRITER-874 — Recorded deletion can select a prefix before a section's final table
+
+When an invalid deletion range starts outside a table and the current
+section's last content node belongs to a table, `GetAllValidRanges` backs up
+to the preceding content node and puts the candidate end at offset zero.
+The validity check requires compatible section owners and distinct endpoints.
+It can therefore emit the reversed interval when the original start is later
+in that same paragraph. `AppendRedline` reads the ordered bounds.
+
+For a selection starting at offset four in a section's leading paragraph,
+continuing through its final table and ending in the following section, that
+candidate records offsets zero through four of the leading paragraph. The
+remaining candidates cover the selected cells and the following text. Writer's
+portable test preserves this result from the pinned source. It has not been
+reproduced in a native LibreOffice executable.
+
+- [Section-end correction and candidate admission](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L529)
+- [Normalized append endpoints](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L2537)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)

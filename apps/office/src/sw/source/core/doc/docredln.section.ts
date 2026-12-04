@@ -17,7 +17,7 @@ interface ContentRange {
   end: ContentBound;
 }
 
-/** Partitions an invalid redline using each native section end and the clipped last content position. @param start - Leading native position. @param end - Trailing native position. @returns Nonempty valid ranges in the named-section text graph. */
+/** Partitions an invalid redline using each native section end and the clipped last content position. @param start - Leading native position. @param end - Trailing native position. @returns Valid ranges for text, named sections, and tables. */
 export function GetAllValidRedlineRanges(start: SwPosition, end: SwPosition): ContentRange[] {
   const nodes = start.GetNode().GetNodes();
   const limit = end.GetNodeIndex();
@@ -31,15 +31,35 @@ export function GetAllValidRedlineRanges(start: SwPosition, end: SwPosition): Co
     const from = first === start.GetNode() ? start.GetContentIndex() : 0;
     let lastIndex = first.EndOfSectionIndex() - 1;
     while (lastIndex > index && !nodes.at(lastIndex).GetTextNode()) --lastIndex;
-    if (lastIndex > limit) lastIndex = FindClippedSectionEnd(first, limit);
+    let atParagraphStart = false;
+    if (!first.FindTableNode()) {
+      // i60396: an outside range cannot end inside the section's final table.
+      for (
+        let table = nodes.at(lastIndex).FindTableNode();
+        table;
+        table = nodes.at(lastIndex).FindTableNode()
+      ) {
+        lastIndex = table.GetIndex() - 1;
+        while (lastIndex > index && !nodes.at(lastIndex).GetTextNode()) --lastIndex;
+        atParagraphStart = true;
+      }
+    }
+    if (lastIndex > limit) {
+      lastIndex = FindClippedSectionEnd(first, limit);
+      atParagraphStart = false;
+    }
     const last = nodes.at(lastIndex).GetTextNode();
     if (last && first.StartOfSectionNode() === last.StartOfSectionNode()) {
-      const to = last === end.GetNode() ? end.GetContentIndex() : last.Len();
-      if (first !== last || from < to)
-        ranges.push({
-          start: { node: first, offset: from },
-          end: { node: last, offset: to },
-        });
+      const to = atParagraphStart ? 0 : last === end.GetNode() ? end.GetContentIndex() : last.Len();
+      if (first !== last || from !== to) {
+        const leading = { node: first, offset: from };
+        const trailing = { node: last, offset: to };
+        ranges.push(
+          first === last && to < from
+            ? { start: trailing, end: leading }
+            : { start: leading, end: trailing },
+        );
+      }
     }
     index = lastIndex + 1;
   }

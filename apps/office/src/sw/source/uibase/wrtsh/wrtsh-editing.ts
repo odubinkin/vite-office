@@ -318,7 +318,7 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
         mark !== undefined &&
         !cursor.IsMultiSelection() &&
         !before.tableSelection &&
-        GetDeleteAndJoinNodes(start, end) !== undefined
+        GetDeleteAndJoinNodes(first, last) !== undefined
       ) {
         const selection = new SwPaM(point, mark);
         try {

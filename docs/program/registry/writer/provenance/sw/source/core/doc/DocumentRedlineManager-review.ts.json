@@ -25,7 +25,9 @@
       "Preserves the native full-paragraph deletion guard for a tracked suffix ending at its own section sentinel, and retains whole structural bounds across exposure of saved changes.",
       "Resolves native insertion rejection at a leading section start or a trailing section sentinel, with the full-paragraph deletion guard and text protection.",
       "Admits native text review with same-owner endpoints around complete named sections and resolves selected rejection before the covered changes.",
-      "Resolves a table-start to table-end structural redline as one review range independent of row and column editing markers."
+      "Resolves a table-start to table-end structural redline as one review range independent of row and column editing markers.",
+      "Admits a mixed text deletion whose selected interior contains complete table nodes for the native accept and reject paths.",
+      "The original redline_table.fodt fixture verifies the visible text and anchored-frame display when a table inside a text deletion is hidden or shown."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
@@ -99,6 +101,22 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "merges the visible text around the deleted table from redline_table.fodt"
         }
       ],
       "upstream": [
@@ -141,6 +159,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx",
+          "marker": "testRedlineTables"
         }
       ]
     },

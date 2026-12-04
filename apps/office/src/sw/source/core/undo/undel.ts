@@ -3,7 +3,7 @@
 import type { SwRangeRedline } from "../doc/docredln";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUndoReviewOverlaps } from "./unredln-overlap";
-import { GetDeleteAndJoinNodes, IsNamedSectionBoundary, sw_GetJoinFlags } from "../doc/docedt";
+import { GetDeleteAndJoinNodes, sw_GetJoinFlags } from "../doc/docedt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./undobj1";
@@ -70,12 +70,17 @@ export class SwUndoDelete extends SwUndo {
     if (selection !== undefined) {
       const end = selection.End(),
         last = end.GetNode() as SwTextNode;
-      const selected = GetDeleteAndJoinNodes(selection.Start(), end);
+      const selected = GetDeleteAndJoinNodes(selection.Start().GetNode(), last);
       if (!selected || selected.length < 2)
         throw new Error(
           "SwUndoDelete requires text nodes in one section or across named sections in a common story, with distinct endpoints.",
         );
-      if (selected.some(IsNamedSectionBoundary)) {
+      if (
+        selected.some(
+          /** Detects structural nodes requiring separately retained native ranges. @param node - Original selected node. @returns Whether structure is present. */
+          (node) => !node.IsTextNode(),
+        )
+      ) {
         this.m_pNodeRangeHistory = new SwDeleteNodeRangeHistory();
         this.m_pSectionRedlines = new SwUndoReviewOverlaps();
         this.m_aSelectedNodes = [paragraph, last];

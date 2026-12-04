@@ -644,3 +644,27 @@ it("restores two saved whole tables at the same ODT anchor in original order", /
   expect([...content.matchAll(/<text:deletion>/gu)]).toHaveLength(2);
   expect(content.split("</text:tracked-changes>")[1]).not.toContain("<table:table ");
 });
+
+it("exports automatic styles used by a table in a mixed deletion from deleted_table.fodt", /** Ports testDeletedTableAutostylesExport through the browser document transfer and ODT round trip. @returns Completion. */ async () => {
+  const content = readFileSync(`${fixtures}/deleted_table.fodt`, "utf8").replaceAll(
+    "office:document",
+    "office:document-content",
+  );
+  const { document } = importWriterXml(undefined, content, metadata);
+  const saved = await roundTrip(
+    document,
+    /** Ensures the original deletion still covers the table after import and Worker transfer. @param model - Restored Writer model. @returns Nothing. */
+    (model) => {
+      const table = model.GetTables()[0]?.GetTableNode();
+      const change = model.GetIDocumentRedlineAccess().GetRedlineTable().entries()[0];
+      assert(table && change);
+      expect(change.Start().GetNodeIndex()).toBeLessThan(table.GetIndex());
+      expect(change.End().GetNodeIndex()).toBeGreaterThan(table.EndOfSectionIndex());
+    },
+  );
+  const deletion = /<text:deletion>([\s\S]*?)<\/text:deletion>/u.exec(saved)?.[1];
+  assert(deletion);
+  const style = /<table:table [^>]*table:style-name="([^"]+)"/u.exec(deletion)?.[1];
+  assert(style);
+  expect(saved).toContain(`style:name="${style}" style:family="table"`);
+});

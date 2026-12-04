@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 406
+revision: 407
 origin:
   system: "manual"
 depends_on:
@@ -492,6 +492,14 @@ comments:
       Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
 
       Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete text across complete Writer tables. The existing Delete command now admits text endpoints around complete native table subtrees and uses the existing structural deletion, join, redline, and undo machinery. Tracked deletions preserve the table and marks on display and review, and preserve the table payload and its automatic styles through ODT and the Worker. Both join directions, ordinary deletion, no-undo deletion, repeat history, and visibility/review are covered.
+
+      Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
+
+      Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
 
 events:
   -
@@ -1046,9 +1054,19 @@ events:
       Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
 
       Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T06:58:45.486Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete text across complete Writer tables. The existing Delete command now admits text endpoints around complete native table subtrees and uses the existing structural deletion, join, redline, and undo machinery. Tracked deletions preserve the table and marks on display and review, and preserve the table payload and its automatic styles through ODT and the Worker. Both join directions, ordinary deletion, no-undo deletion, repeat history, and visibility/review are covered.
+
+      Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
+
+      Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T06:43:41.862Z"
+doc_updated_at: "2026-12-04T06:58:45.486Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

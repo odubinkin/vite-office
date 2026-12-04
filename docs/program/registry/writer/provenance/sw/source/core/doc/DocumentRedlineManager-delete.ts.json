@@ -15,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion.",
-      "Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action."
+      "Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action.",
+      "Records one deletion around a complete table when the native text endpoints have the same owner and applies the original invalid-range partition against differing owners."
     ],
     "omittedResponsibilities": [
       "Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths."
@@ -41,6 +42,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "cancels the current author's selected section insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
         }
       ],
       "upstream": [

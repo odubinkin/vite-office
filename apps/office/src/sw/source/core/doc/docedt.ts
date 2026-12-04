@@ -2,7 +2,7 @@
 import type { SwDocStat } from "./docstat";
 import { CountWords } from "../txtnode/txtedt";
 import type { SwPaM, SwPosition } from "../crsr/pam";
-import type { SwNode } from "../docnode/node";
+import { SwTableNode, type SwNode } from "../docnode/node";
 import { GetNamedSectionBoundary } from "../docnode/nodes.section";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -29,22 +29,22 @@ export function IsNamedSectionBoundary(node: SwNode): boolean {
   return GetNamedSectionBoundary(node) !== null;
 }
 
-/** Admits text endpoints separated only by text and named section boundaries. @param first - Leading position. @param last - Trailing position. @returns Original selected nodes or undefined at an unsupported structural barrier. */
-export function GetDeleteAndJoinNodes(first: SwPosition, last: SwPosition): SwNode[] | undefined {
-  const start = first.GetNode(),
-    end = last.GetNode();
-  if (!start.GetTextNode() || !end.GetTextNode() || start.GetNodes() !== end.GetNodes())
+/** Admits text endpoints with complete named sections and tables between them. @param first - Leading node. @param last - Trailing node. @returns Original interval or undefined at a partial structural boundary. */
+export function GetDeleteAndJoinNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
+  if (!first.IsTextNode() || !last.IsTextNode() || first.GetNodes() !== last.GetNodes())
     return undefined;
-  const selected = start
-    .GetNodes()
-    .entries()
-    .slice(first.GetNodeIndex(), last.GetNodeIndex() + 1);
-  return selected.every(
-    /** Checks the native model families allowed within this splice. @param node - Original document node. @returns Whether text or a named section boundary. */
-    (node) => node.GetTextNode() !== null || IsNamedSectionBoundary(node),
-  )
-    ? selected
-    : undefined;
+  const nodes = first.GetNodes();
+  const start = first.GetIndex();
+  const end = last.GetIndex();
+  for (let index = start; index <= end; ++index) {
+    const node = nodes.at(index);
+    if (node instanceof SwTableNode) {
+      const tableEnd = node.EndOfSectionIndex();
+      if (tableEnd >= end || !node.GetTable().GetTabSortBoxes().size()) return undefined;
+      index = tableEnd;
+    } else if (!node.IsTextNode() && !IsNamedSectionBoundary(node)) return undefined;
+  }
+  return nodes.entries().slice(start, end + 1);
 }
 
 /** Joins the next registered body text node using native survivor and direct-property preparation. Actual CutImpl/InsertHint ownership and nontext graph families remain unverified. @param range - Corrected point at the first boundary. @param joinPrev - Whether the trailing node survives. @returns Whether text nodes joined. */

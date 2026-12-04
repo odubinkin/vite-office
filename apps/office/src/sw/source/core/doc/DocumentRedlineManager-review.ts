@@ -541,7 +541,7 @@ function IsReviewableTextRange(
   allowSections = false,
 ): boolean {
   return (
-    GetDeleteAndJoinNodes(first, last)?.every(
+    GetDeleteAndJoinNodes(first.GetNode(), last.GetNode())?.every(
       /** Requires writable original nodes in the represented families. @param node - Native node. @returns Whether the node can be reviewed. */
       (node) => (allowSections || node.GetTextNode() !== null) && !IsProtectedContent(node),
     ) ?? false

@@ -1,6 +1,6 @@
 /** @fileoverview Checks native body-text cross deletion/survivor/history/force contracts from literal fixtures without upstream invocation. */
 import { FontWeight } from "../../../../tools/inc/fontenum";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { SwDoc } from "../../core/doc/doc";
 import { sw_GetJoinFlags, sw_JoinText } from "../../core/doc/docedt";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
@@ -395,7 +395,31 @@ describe("native join flags and body-text kernel", /** Registers direct core and
       b.Dispose();
     },
   );
-  it("rejects a section-spanning kernel and history constructor without partial deletion", /** Protects existing table/section nodes from unsupported body-text deletion. @returns Nothing. */ () => {
+  it("physically deletes an enclosed complete table without undo storage", /** Checks complete model deletion when no history retains the table. @returns Nothing. */ () => {
+    const { doc, first, last } = fixture();
+    const table = doc.nodes.MakeTableNode("Selected table", {}, first);
+    const row = doc.nodes.AppendTableRow(table, 1);
+    const cell = row.GetTabBoxes()[0]?.GetParagraphs()[0];
+    assert(cell);
+    cell.SetText("Deleted cell");
+    const a = new SwPosition(first, 2);
+    const b = new SwPosition(last, 2);
+    const range = new SwPaM(b, a);
+    doc.GetUndoManager().DoUndo(false);
+    try {
+      expect(doc.GetDocumentContentOperationsManager().DeleteAndJoin(range)).toBe(true);
+      expect(doc.GetTables()).toHaveLength(0);
+      expect(doc.paragraphs).toEqual([first]);
+      expect(first.GetText()).toBe("abgh");
+      expect(doc.nodes.indexOfOrUndefined(cell)).toBeUndefined();
+      expect(doc.GetUndoManager().GetUndoNodes().Count()).toBe(0);
+    } finally {
+      range.Dispose();
+      b.Dispose();
+      a.Dispose();
+    }
+  });
+  it("rejects a span containing an unfinished table before changing either paragraph", /** Preserves the body around a table builder that has no attached cells. @returns Nothing. */ () => {
     const { doc, first, last } = fixture();
     doc.nodes.MakeTableNode("table", {}, first);
     const a = new SwPosition(first, 1),

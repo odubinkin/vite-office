@@ -96,6 +96,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
         }
       ],
       "upstream": [
@@ -170,7 +182,8 @@
       "Uses native cell read-only state before inserting at the cursor.",
       "Deletes the selected native fly using the original layout payload.",
       "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points.",
-      "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history."
+      "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history.",
+      "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",
