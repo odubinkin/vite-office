@@ -28,6 +28,34 @@ export enum FillDir {
   FILL_TO_LEFT,
 }
 
+/** Original Calc sequence mode values. */
+export enum FillCmd {
+  FILL_SIMPLE,
+  FILL_LINEAR,
+  FILL_GROWTH,
+  FILL_DATE,
+  FILL_AUTO,
+}
+
+/** Original calendar units, including the internal end-of-month series. */
+export enum FillDateCmd {
+  FILL_DAY,
+  FILL_WEEKDAY,
+  FILL_MONTH,
+  FILL_END_OF_MONTH,
+  FILL_YEAR,
+}
+
+/** Original sequence options shared by the command, workbook and history owners. */
+export interface FillSeriesOptions {
+  readonly direction: FillDir;
+  readonly command: FillCmd;
+  readonly unit: FillDateCmd;
+  readonly start: number;
+  readonly step: number;
+  readonly limit: number;
+}
+
 /** Original UInt8 column/row flags; typed bit operations allow only the four mask bits. */
 export enum CRFlags {
   NONE = 0x00,

@@ -6,14 +6,19 @@
     "localPath": "apps/office/src/sc/source/core/data/table4.ts",
     "status": "mapped",
     "localSymbols": [
-      "FillSimple"
+      "FillSimple",
+      "HasHiddenFillCells",
+      "SetPatternAreaCondFormat",
+      "FillSeriesSimple"
     ],
     "upstreamPath": "sc/source/core/data/table4.cxx",
     "upstreamSymbols": [
-      "void ScTable::FillSeries("
+      "void ScTable::FillSeries(",
+      "ScTable::FillSeriesSimple"
     ],
     "preservedResponsibilities": [
-      "Copies complete source patterns and cell values over the visible fill-axis runs with native blank-source and formula behavior."
+      "Copies complete source patterns and cell values over the visible fill-axis runs with native blank-source and formula behavior.",
+      "Shares original visibility and pattern handling across represented series modes."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +32,28 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.ts",
+          "marker": "HasHiddenFillCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
           "marker": "void ScTable::FillSeries("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::IsDataFiltered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeriesSimple"
         }
       ]
     }

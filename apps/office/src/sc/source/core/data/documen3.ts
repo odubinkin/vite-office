@@ -7,10 +7,14 @@ import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTableProtection } from "./tabprotection";
 import { FillSimple as FillTableSimple } from "./table4";
+import { FillAuto as FillTableAuto } from "./table4.fill-auto";
+import { FillSeries as FillTableSeries } from "./table4.fill-series";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
 import {
   CellType,
+  FillCmd,
   FillDir,
+  type FillSeriesOptions,
   ScLinkMode,
   type ScScenarioFlags,
   UpdateRefMode,
@@ -585,29 +589,48 @@ export function GetFormulaEntries(this: ScDocument): ScFormulaEntry[] {
   return entries;
 }
 
-/** Fills the marked sheets with the native simple fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @returns Nothing. */
+/** Sets the initial number in the active source corner when supplied. @param doc - Workbook. @param area - Original fill block or captured source. @param options - Direction and start value. @returns Nothing. */
+export function SetFillStart(doc: ScDocument, area: ScRange, options: FillSeriesOptions): void {
+  if (options.start === Number.MAX_VALUE) return;
+  doc.SetValue(
+    new ScAddress(
+      options.direction === FillDir.FILL_TO_LEFT ? area.aEnd.Col() : area.aStart.Col(),
+      options.direction === FillDir.FILL_TO_TOP ? area.aEnd.Row() : area.aStart.Row(),
+      area.aStart.Tab(),
+    ),
+    options.start,
+  );
+}
+
+/** Fills the marked sheets with the native Fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @param series - Sequence options if present. @returns Nothing. */
 export function Fill(
   this: ScDocument,
   source: ScRange,
   marks: ScMarkData,
   count: number,
   direction: FillDir,
+  series?: FillSeriesOptions,
 ): void {
   const range = new ScRange(source);
+  const edge = new ScRange(source);
   switch (direction) {
     case FillDir.FILL_TO_BOTTOM:
+      edge.aEnd.SetRow(edge.aStart.Row());
       range.aStart.IncRow(1);
       range.aEnd.IncRow(count);
       break;
     case FillDir.FILL_TO_RIGHT:
+      edge.aEnd.SetCol(edge.aStart.Col());
       range.aStart.IncCol(1);
       range.aEnd.IncCol(count);
       break;
     case FillDir.FILL_TO_TOP:
+      edge.aStart.SetRow(edge.aEnd.Row());
       range.aStart.IncRow(-count);
       range.aEnd.IncRow(-1);
       break;
     case FillDir.FILL_TO_LEFT:
+      edge.aStart.SetCol(edge.aEnd.Col());
       range.aStart.IncCol(-count);
       range.aEnd.IncCol(-1);
       break;
@@ -618,7 +641,11 @@ export function Fill(
     if (tab >= this.GetTableCount()) break;
     const table = this.FetchTable(tab);
     if (!table) continue;
-    if (count > 0) FillTableSimple(table, tab, source, range, direction);
+    if (series?.command === FillCmd.FILL_AUTO) FillTableAuto(table, tab, source, count, direction);
+    else if (series && series.command !== FillCmd.FILL_SIMPLE)
+      FillTableSeries(table, tab, source, count, series);
+    else if (range.aStart.Col() <= range.aEnd.Col() && range.aStart.Row() <= range.aEnd.Row())
+      FillTableSimple(table, tab, edge, range, direction);
     this.RefreshAutoFilter(
       marked.aStart.Col(),
       marked.aStart.Row(),

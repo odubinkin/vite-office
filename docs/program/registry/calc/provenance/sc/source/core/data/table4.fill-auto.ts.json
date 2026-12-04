@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillAuto",
+      "FillAnalyse"
+    ],
+    "upstreamPath": "sc/source/core/data/table4.cxx",
+    "upstreamSymbols": [
+      "ScTable::FillAuto",
+      "ScTable::FillAnalyse"
+    ],
+    "preservedResponsibilities": [
+      "Extends original scalar, text, localized list and calendar AutoFill patterns with source attributes."
+    ],
+    "omittedResponsibilities": [
+      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Series responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAuto"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAnalyse"
+        }
+      ]
+    }
+  }
+}

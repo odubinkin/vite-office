@@ -100,6 +100,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
           "marker": "grows both axes"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "FillCmd"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
@@ -146,6 +154,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
           "marker": "SC_TEXT_CSV_FILTER_NAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum FillCmd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum FillDateCmd"
         }
       ]
     },
@@ -160,7 +176,10 @@
       "ScCloneFlags",
       "ScPasteFunc",
       "InsCellCmd",
-      "SC_TEXT_CSV_FILTER_NAME"
+      "SC_TEXT_CSV_FILTER_NAME",
+      "FillCmd",
+      "FillDateCmd",
+      "FillSeriesOptions"
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -172,7 +191,8 @@
       "Exposes the native database query operator and connector enum order.",
       "Exposes the original input mode values for the worksheet input bridge.",
       "Preserves native directional values and declaration order.",
-      "Shares the native Calc CSV filter identifier across linked ranges and source opening."
+      "Shares the native Calc CSV filter identifier across linked ranges and source opening.",
+      "Restores native series and calendar enums shared by model, dialog and history."
     ],
     "status": "mapped",
     "upstreamPath": "sc/inc/global.hxx",
@@ -185,7 +205,9 @@
       "ScInputMode",
       "ScPasteFunc",
       "InsCellCmd",
-      "SC_TEXT_CSV_FILTER_NAME"
+      "SC_TEXT_CSV_FILTER_NAME",
+      "enum FillCmd",
+      "enum FillDateCmd"
     ]
   }
 }

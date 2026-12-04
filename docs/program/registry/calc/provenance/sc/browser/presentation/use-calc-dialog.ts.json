@@ -12,7 +12,8 @@
       "Includes the character picker in the existing Calc modal ownership check.",
       "Includes Edit Links in the existing modal worksheet input gate.",
       "Includes External Data in the standard Calc modal input gate.",
-      "Publishes the active cell-shift modal to the worksheet's shared focus and input admission."
+      "Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
+      "Includes Fill Series in native modal focus and inert state."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -55,6 +56,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
           "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [

@@ -34,7 +34,8 @@
       "Routes the native file-link actions from the mounted workbook.",
       "Mounts the current original cell-shift request alongside native sheet dialogs.",
       "Passes native shift sensitivity and options to the current Paste Special request.",
-      "Passes Fill Mode through the shared Insert Contents dialog request."
+      "Passes Fill Mode through the shared Insert Contents dialog request.",
+      "Mounts the Fill Series modal through the existing sheet host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -197,6 +198,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
           "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [

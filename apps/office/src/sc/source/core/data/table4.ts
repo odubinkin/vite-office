@@ -35,8 +35,22 @@ function hasHidden(runs: readonly AxisRun[], first: number, last: number): boole
   return runs.length !== 1 || runs[0]?.[0] !== first || runs[0][1] !== last;
 }
 
+/** Applies the original IsDataFiltered visibility rule to both axes. @param table - Worksheet. @param left - First column. @param top - First row. @param right - Last column. @param bottom - Last row. @returns Whether any coordinate is hidden. */
+export function HasHiddenFillCells(
+  table: ScTable,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+): boolean {
+  const end: [number] = [top];
+  if (table.RowHidden(top, undefined, end) || end[0] < bottom) return true;
+  end[0] = left;
+  return table.ColHidden(left, undefined, end) || end[0] < right;
+}
+
 /** Assigns the complete source pattern and extends its conditional format ranges. @param table - Sheet. @param tab - Sheet index. @param column - Destination column. @param first - Destination first row. @param last - Destination last row. @param pattern - Source pattern. @returns Nothing. */
-function SetPatternAreaCondFormat(
+export function SetPatternAreaCondFormat(
   table: ScTable,
   tab: number,
   column: number,
@@ -65,7 +79,7 @@ function SetPatternAreaCondFormat(
 }
 
 /** Writes one source cell through the native content owner, updating relative formula addresses. @param table - Sheet. @param source - Owned copy of the source cell. @param dest - Destination coordinate. @returns Nothing. */
-function FillSeriesSimple(table: ScTable, source: ScCellValue, dest: ScAddress): void {
+export function FillSeriesSimple(table: ScTable, source: ScCellValue, dest: ScAddress): void {
   const col = dest.Col();
   const row = dest.Row();
   switch (source.getType()) {

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "status-bar",
     "capabilityIds": [
-      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115"
+      "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,11 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/tool/subtotal.ts",
-        "apps/office/src/sc/source/core/data/documen4.selection.test.ts"
+        "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx"
       ],
-      "justification": "Accumulates source status functions and reports original empty and error results.",
+      "justification": "Accumulates source status functions and reports original empty and error results.\nSQ8CJS: Accumulates native status counts for contiguous homogeneous values.",
       "knownViolations": [],
       "localSymbols": [
         "ScFunctionData"

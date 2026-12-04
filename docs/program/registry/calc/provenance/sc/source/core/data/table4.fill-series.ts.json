@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table4.fill-series.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillSeries",
+      "DecompValueString"
+    ],
+    "upstreamPath": "sc/source/core/data/table4.cxx",
+    "upstreamSymbols": [
+      "ScTable::FillSeries",
+      "lcl_DecompValueString"
+    ],
+    "preservedResponsibilities": [
+      "Applies the native arithmetic, geometric, calendar, formatted text and stop conditions with sorted visibility."
+    ],
+    "omittedResponsibilities": [
+      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table4.fill-series.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Series responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-series.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "lcl_DecompValueString"
+        }
+      ]
+    }
+  }
+}

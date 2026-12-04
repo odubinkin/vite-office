@@ -20,13 +20,13 @@ export class ScFunctionData {
     return this.error;
   }
 
-  /** Accumulates one visible value or a count of selected rows. @param next - Numeric value or span count. @returns Nothing. */
-  update(next: number): void {
+  /** Accumulates one visible value or a count of selected rows. @param next - Numeric value or selected rows. @param occurrences - Number of occupied values in a count-only block. @returns Nothing. */
+  update(next: number, occurrences = 1): void {
     if (this.error) return;
     switch (this.func) {
       case Func.CNT:
       case Func.CNT2:
-        ++this.count;
+        this.count += occurrences;
         break;
       case Func.SELECTION_COUNT:
         this.count += next;

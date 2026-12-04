@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-fill-series-workflow.ts",
+    "status": "local-only",
+    "rationale": "Binds the original Fill Series Sfx slot to the native selection and option model while the browser owns its asynchronous modal lifecycle.",
+    "responsibilities": [
+      "Binds the original Fill Series Sfx slot to the native selection and option model while the browser owns its asynchronous modal lifecycle."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the original Fill Series Sfx slot to the native selection and option model while the browser owns its asynchronous modal lifecycle."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-fill-series-workflow.ts",
+          "marker": "createCalcFillSeriesSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

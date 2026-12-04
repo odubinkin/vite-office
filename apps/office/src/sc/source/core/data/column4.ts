@@ -42,10 +42,15 @@ import {
   formula_element_callbacks,
   celltextattr_element_callbacks,
 } from "../../../inc/mtvelements";
-import { delayed_delete_vector_iterator } from "../../../../external/mdds/include/mdds/multi_type_vector/delayed_delete_vector";
+import {
+  delayed_delete_vector,
+  delayed_delete_vector_iterator,
+} from "../../../../external/mdds/include/mdds/multi_type_vector/delayed_delete_vector";
 import type { ScColumn } from "../../../inc/column";
+import { SfxHintId } from "../../../../svl/inc/hint";
+import { DeleteCells, StartListeners } from "./column3";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
-import type { StartListeningContext, EndListeningContext } from "../../../inc/listenercontext";
+import { EndListeningContext, StartListeningContext } from "../../../inc/listenercontext";
 
 /** Counts occupied typed blocks until the source result becomes multiple. @param this - Actual column. @param first - First row. @param last - Last row. @param firstData - Output row for a data cell. @returns Source occupancy state. */
 export function HasDataCellsInRange(
@@ -558,4 +563,58 @@ export function GetUnprotectedCells(
     if (!(pattern.GetItem(ATTR_PROTECTION) as ScProtectionAttr).GetProtection())
       ranges.Join(new ScRange(col, row, tab, col, Math.min(last, end[0]), tab));
   }
+}
+
+/** Writes a contiguous numeric range through the original ScColumn::SetValues stores. @param column - Target column. @param first - First row. @param values - Numeric replacements. @returns Nothing. */
+export function SetValues(column: ScColumn, first: number, values: readonly number[]): void {
+  const doc = column.GetDoc();
+  const last = first + values.length - 1;
+  if (values.length === 0 || !doc.ValidRow(first) || !doc.ValidRow(last)) return;
+  const range = new ScRange(
+    column.GetCol(),
+    first,
+    column.GetTab(),
+    column.GetCol(),
+    last,
+    column.GetTab(),
+  );
+  const survivingGroups: ScAddress[] = [];
+  if (!column.IsEmptyData(first, last)) {
+    const context = new EndListeningContext(doc);
+    EndListeningIntersectedGroups.call(column, context, first, last, survivingGroups);
+    context.purgeEmptyBroadcasters();
+    const position = new ColumnBlockPosition();
+    column.InitBlockPosition(position);
+    DeleteCells.call(
+      column,
+      position,
+      first,
+      last,
+      InsertDeleteFlags.VALUE |
+        InsertDeleteFlags.DATETIME |
+        InsertDeleteFlags.STRING |
+        InsertDeleteFlags.FORMULA,
+    );
+  }
+  const numbers = new delayed_delete_vector(0, values);
+  const attrs = celltextattr_block.create_block(values.length);
+  try {
+    column.GetCellStore().set(first, numbers.begin(), numbers.end(), double_element_callbacks);
+    column
+      .GetCellAttrStore()
+      .set(
+        first,
+        celltextattr_block.begin(attrs),
+        celltextattr_block.end(attrs),
+        celltextattr_element_callbacks,
+      );
+  } finally {
+    celltextattr_block.delete_block(attrs);
+    numbers.dispose();
+  }
+  if (survivingGroups.length) {
+    for (const address of survivingGroups) column.SetNeedsListeningGroup(address.Row());
+    StartListeners.call(column, new StartListeningContext(doc), false);
+  }
+  doc.BroadcastCells(range, SfxHintId.ScDataChanged);
 }

@@ -38,7 +38,8 @@
       "Makes the native whole-row slots available to live worksheet commands.",
       "Makes the native structural slots available to the browser command dispatcher.",
       "Registers and closes the worksheet's original cell-shift slots and their dialog owner.",
-      "Binds Fill Sheets to the worksheet Sfx slot table."
+      "Binds Fill Sheets to the worksheet Sfx slot table.",
+      "Admits and releases the Series dialog through the native sheet workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -225,6 +226,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
           "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [

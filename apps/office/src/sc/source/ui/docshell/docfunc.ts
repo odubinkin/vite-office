@@ -62,10 +62,16 @@ import {
 } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
-import { type FillDir, HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
+import {
+  type FillDir,
+  type FillSeriesOptions,
+  HasAttrFlags,
+  InsertDeleteFlags,
+} from "../../../inc/global";
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillSeriesOperation } from "../operation/FillSeriesOperation";
 import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
@@ -81,6 +87,16 @@ export class ScDocFunc {
   /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
   FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
+  }
+
+  /** Dispatches the native Series operation. @param range - Selected block. @param marks - Selected sheets. @param options - Native sequence parameters. @param api - Quiet API mode. @returns Whether filled. */
+  FillSeries(
+    range: ScRange,
+    marks: ScMarkData | null,
+    options: FillSeriesOptions,
+    api: boolean,
+  ): boolean {
+    return new FillSeriesOperation(this, this.shell, range, marks, options, api).run();
   }
 
   /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @param extra - Native additional insertion count. @returns First affected position, or absence if rejected. */

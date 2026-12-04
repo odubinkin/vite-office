@@ -10026,3 +10026,25 @@ protected destination. Calc preserves the original admission paths.
 - [Native cursor and marked editability](../../vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx#L355)
 - [Native Fill Sheets editability and destination loop](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1695)
 - [Calc protection regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1028: Fill Series can open for a filtered selection and then leave it unchanged
+
+The cell-shell slot enables Fill Series for both simple and simple-filtered
+selections. The view execution accepts only the simple selection type.
+A filtered selection can therefore show the dialog, accept the inputs and
+leave its cells unchanged. Calc preserves the two original checks.
+
+- [Native command state](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx#L108)
+- [Native view execution check](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1461)
+- [Calc filtered range regression](../../apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx)
+
+## CALC-1029: AutoFill treats a date seed as constant when its first two dates match
+
+The date analyzer validates the rest of the seed only when the first two
+dates differ. Two equal first dates select a day series with zero increment.
+Fill Series then starts at the first date and can replace later seed cells
+whose dates differ. Calc preserves the analysis and fill order.
+
+- [Native repeated first dates branch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L584)
+- [Native AutoFill series dispatch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1187)
+- [Calc first equal dates regression](../../apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx)

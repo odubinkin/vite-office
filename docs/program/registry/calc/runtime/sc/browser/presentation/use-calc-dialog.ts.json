@@ -13,7 +13,8 @@
       "CAP-c163b900-ac4c-4933-94d3-18a49cb420ca",
       "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
       "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
-      "CAP-363955d0-3f84-4993-9052-590b884b5541"
+      "CAP-363955d0-3f84-4993-9052-590b884b5541",
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -27,9 +28,10 @@
         "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx"
       ],
-      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection. Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs. Includes the character picker in the existing Calc modal ownership check. Includes Edit Links in the existing modal worksheet input gate. Includes External Data in the standard Calc modal input gate.\nJG9075: Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
+      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection. Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs. Includes the character picker in the existing Calc modal ownership check. Includes Edit Links in the existing modal worksheet input gate. Includes External Data in the standard Calc modal input gate.\nJG9075: Publishes the active cell-shift modal to the worksheet's shared focus and input admission.\nSQ8CJS: Includes Fill Series in native modal focus and inert state.",
       "knownViolations": [],
       "localSymbols": [
         "useCalcDialog",

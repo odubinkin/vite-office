@@ -8,7 +8,8 @@
     "upstreamPath": "sc/source/ui/operation/Operation.cxx",
     "localSymbols": [
       "Operation",
-      "OperationType"
+      "OperationType",
+      "FillSeries"
     ],
     "upstreamSymbols": [
       "Operation::run"
@@ -22,7 +23,8 @@
       "Retains the original numeric SetValue operation discriminator.",
       "Retains the source numeric operation discriminator.",
       "Retains the original array operation's numeric discriminator.",
-      "Adds the native simple fill operation identity."
+      "Adds the native simple fill operation identity.",
+      "Restores the original Fill Series operation discriminator."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -72,6 +74,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
@@ -94,6 +100,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
           "marker": "FillSimple,"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "FillSeries"
         }
       ]
     }

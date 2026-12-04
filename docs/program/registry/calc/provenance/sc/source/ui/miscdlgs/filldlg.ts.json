@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/filldlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CheckFillSeriesValues",
+      "ParseFillNumber"
+    ],
+    "upstreamPath": "sc/source/ui/miscdlgs/filldlg.cxx",
+    "upstreamSymbols": [
+      "ScFillSeriesDlg::CheckValues"
+    ],
+    "preservedResponsibilities": [
+      "Validates original localized values and the missing start or increment inference."
+    ],
+    "omittedResponsibilities": [
+      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/filldlg.ts",
+          "marker": "CheckFillSeriesValues"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/filldlg.cxx",
+          "marker": "ScFillSeriesDlg::CheckValues"
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "directional-fill",
     "capabilityIds": [
-      "CAP-9472e100-044c-462b-876a-12b92f0776eb"
+      "CAP-9472e100-044c-462b-876a-12b92f0776eb",
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,17 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/table4.ts",
         "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx"
       ],
-      "justification": "Copies complete source patterns and cell values over the visible fill-axis runs with native blank-source and formula behavior.",
+      "justification": "Copies complete source patterns and cell values over the visible fill-axis runs with native blank-source and formula behavior.\nSQ8CJS: Shares original visibility and pattern handling across represented series modes.",
       "knownViolations": [],
       "localSymbols": [
-        "FillSimple"
+        "FillSimple",
+        "HasHiddenFillCells",
+        "SetPatternAreaCondFormat",
+        "FillSeriesSimple"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table4.cxx",

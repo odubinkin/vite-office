@@ -13,6 +13,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
           "marker": "ports testSelectionFunction for disjoint selections, hidden rows, cursor and sheet groups"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
@@ -36,7 +40,8 @@
       "ScFunctionData"
     ],
     "preservedResponsibilities": [
-      "Accumulates source status functions and reports original empty and error results."
+      "Accumulates source status functions and reports original empty and error results.",
+      "Accumulates native status counts for contiguous homogeneous values."
     ],
     "omittedResponsibilities": [
       "This source partition covers tracked change display within the existing browser document model."

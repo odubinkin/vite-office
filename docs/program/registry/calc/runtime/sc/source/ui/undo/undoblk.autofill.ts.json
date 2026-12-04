@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "directional-fill",
     "capabilityIds": [
-      "CAP-9472e100-044c-462b-876a-12b92f0776eb"
+      "CAP-9472e100-044c-462b-876a-12b92f0776eb",
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,14 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undoblk.autofill.ts",
         "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx"
       ],
-      "justification": "Undoes the grouped block snapshot and replays or repeats the original directional fill.",
+      "justification": "Undoes the grouped block snapshot and replays or repeats the original directional fill.\nSQ8CJS: Reuses original Autofill history for source snapshots and the native current-selection Repeat.",
       "knownViolations": [],
       "localSymbols": [
-        "ScUndoAutoFill"
+        "ScUndoAutoFill",
+        "Repeat"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/undoblk3.cxx",

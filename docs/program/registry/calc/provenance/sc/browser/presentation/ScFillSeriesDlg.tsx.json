@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScFillSeriesDlg.tsx",
+    "status": "local-only",
+    "rationale": "Presents original Direction, Series Type, Time Unit, value inputs and invalid-value warning with browser controls.",
+    "responsibilities": [
+      "Presents original Direction, Series Type, Time Unit, value inputs and invalid-value warning with browser controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents original Direction, Series Type, Time Unit, value inputs and invalid-value warning with browser controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScFillSeriesDlg.tsx",
+          "marker": "ScFillSeriesDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

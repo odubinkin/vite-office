@@ -13,12 +13,20 @@
         {
           "path": "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
           "marker": "ports testSelectionFunction for disjoint selections, hidden rows, cursor and sheet groups"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
           "marker": "ScDocument::GetSelectionFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::UpdateSelectionFunction"
         }
       ]
     },
@@ -31,7 +39,8 @@
       "GetSelectionFunction"
     ],
     "preservedResponsibilities": [
-      "Walks selected sheet cell-store spans with the source mark admission, hidden-row semantics and allocated column boundary."
+      "Walks selected sheet cell-store spans with the source mark admission, hidden-row semantics and allocated column boundary.",
+      "Scans visible typed blocks for the original selection aggregate without wrapper materialization."
     ],
     "omittedResponsibilities": [
       "This source partition covers tracked change display within the existing browser document model."

@@ -2,10 +2,18 @@
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { SingleColumnSpanSet, type RowSpan } from "../../../inc/columnspanset";
-import { CellType, ScSubTotalFunc as Func } from "../../../inc/global";
+import { ScSubTotalFunc as Func } from "../../../inc/global";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScFunctionData } from "../tool/subtotal";
-import { ScHorizontalCellIterator } from "./dociter";
+import type { base_element_block } from "../../../../external/mdds/include/mdds/multi_type_vector/types";
+import {
+  formula_block,
+  numeric_block,
+  element_type_empty,
+  element_type_formula,
+  element_type_numeric,
+} from "../../../inc/mtvelements";
+import { ParseBlock, type CellStoreNode } from "../../../inc/mtvfunctions";
 import type { ScDocument } from "./document";
 
 /** Original GetSelectionFunction result. @param document - Actual workbook. @param func - Status aggregate. @param cursor - Current cell. @param mark - Current marks. @returns Numeric result or undefined on error. */
@@ -35,36 +43,41 @@ export function GetSelectionFunction(
       }
       const spans: RowSpan[] = [];
       selected.getSpans(spans);
-      for (const { mnRow1, mnRow2 } of spans) {
-        if (func === Func.SELECTION_COUNT) {
-          const end: [number] = [mnRow1];
-          for (let row = mnRow1; row <= mnRow2; row = end[0] + 1) {
-            if (!table.RowHidden(row, undefined, end))
-              data.update(Math.min(mnRow2, end[0]) - row + 1);
-          }
-          continue;
-        }
-        const iterator = new ScHorizontalCellIterator(document, tab, col, mnRow1, col, mnRow2);
-        const x: [number] = [col],
-          y: [number] = [mnRow1];
-        let cell;
-        while ((cell = iterator.GetNext(x, y))) {
-          if (table.RowHidden(y[0])) continue;
+      const cells = table.FetchColumn(col)?.GetCellStore();
+      if (!cells) continue;
+      let position = cells.cbegin();
+      const action = {
+        /** Accumulates a borrowed native block without projecting individual cell wrappers. @param node - Store node. @param offset - First value index. @param count - Visible value count. @returns Nothing. */
+        call(node: CellStoreNode, offset: number, count: number) {
+          if (data.HasError() || node.type === element_type_empty) return;
           if (func === Func.CNT2) {
-            data.update(0);
-            continue;
+            data.update(0, count);
+            return;
           }
-          const formula = cell.getFormula();
-          if (formula && formula.GetErrCode() !== FormulaError.NONE) {
-            if (func === Func.CNT) continue;
-            return undefined;
+          const block = node.data as base_element_block;
+          if (node.type === element_type_numeric) {
+            if (func === Func.CNT) data.update(0, count);
+            else
+              for (let index = offset; index < offset + count && !data.HasError(); ++index)
+                data.update(numeric_block.at(block, index));
+          } else if (node.type === element_type_formula) {
+            for (let index = offset; index < offset + count && !data.HasError(); ++index) {
+              const formula = formula_block.at(block, index);
+              if (!formula) continue;
+              if (formula.GetErrCode() !== FormulaError.NONE) {
+                if (func !== Func.CNT) data.SetError();
+              } else if (formula.IsValue()) data.update(formula.GetValue());
+            }
           }
-          const number = formula?.IsValue()
-            ? formula.GetValue()
-            : cell.getType() === CellType.CELLTYPE_VALUE
-              ? cell.getDouble()
-              : undefined;
-          if (number !== undefined) data.update(number);
+        },
+      };
+      for (const { mnRow1, mnRow2 } of spans) {
+        const end: [number] = [mnRow1];
+        for (let row = mnRow1; row <= mnRow2; row = end[0] + 1) {
+          if (table.RowHidden(row, undefined, end)) continue;
+          const last = Math.min(mnRow2, end[0]);
+          if (func === Func.SELECTION_COUNT) data.update(last - row + 1);
+          else position = ParseBlock(position, cells, action, row, last);
           if (data.HasError()) return undefined;
         }
       }

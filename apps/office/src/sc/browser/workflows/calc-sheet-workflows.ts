@@ -12,6 +12,7 @@ import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
+import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
@@ -125,6 +126,7 @@ export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
   readonly autoFilter: CalcAutoFilterWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
+  readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
@@ -378,6 +380,7 @@ export class CalcSheetWorkflows {
         ...createCalcStructuralEditSlots(),
         ...createCalcCellShiftSlots(),
         createCalcFillSheetsSlot(),
+        createCalcFillSeriesSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -706,6 +709,7 @@ export class CalcSheetWorkflows {
       this.autoFilter.dialogs.GetSnapshot() ||
       this.autoFilter.standard.GetSnapshot() ||
       this.clipboard.dialogs.GetSnapshot() ||
+      this.fillSeriesDialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
       this.clearContents.dialogs.GetSnapshot() ||
       this.cellShift.dialogs.GetSnapshot() ||
@@ -930,6 +934,8 @@ export class CalcSheetWorkflows {
     this.options.Close();
     this.autoFilter.Close();
     this.clipboard.Close();
+    const fillSeries = this.fillSeriesDialogs.GetSnapshot();
+    if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
     this.merge.Close();
     this.clearContents.Close();
     this.cellShift.Close();
