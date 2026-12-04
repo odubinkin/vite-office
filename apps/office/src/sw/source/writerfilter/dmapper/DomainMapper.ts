@@ -169,6 +169,7 @@ export class DomainMapper implements Properties, Stream {
     this.impl.PushProperties(C.CONTEXT_CHARACTER);
   }
   /** Original run context pop. @returns Nothing. */ endCharacterGroup(): void {
+    this.impl.GetStreamState().redlines.EndCharacterGroup();
     this.impl.PopProperties(C.CONTEXT_CHARACTER);
   }
   /** Original numbering resource-table callback retains native import flags and manager ownership. Other table producers remain with their existing owners. @param id - Table identity. @param table - Native reference. @returns Nothing. */
@@ -532,7 +533,7 @@ export class DomainMapper implements Properties, Stream {
   }
   /** Native consumed modifier handlers preserve script families and typed UNO values. @param modifier - Modifier. @returns Nothing. */
   sprm(modifier: Sprm): void {
-    if (this.impl.GetStreamState().redlines.sprm(modifier)) return;
+    if (this.impl.GetStreamState().redlines.HandleRedline(this, modifier)) return;
     if (this.sdt.sprm(modifier) || this.tableRanges.sprm(modifier)) return;
     const context = this.impl.GetTopContext();
     if (!context || resolveTextEffect(modifier, context)) return;

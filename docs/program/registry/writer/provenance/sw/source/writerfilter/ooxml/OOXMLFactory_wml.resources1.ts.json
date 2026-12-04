@@ -17,7 +17,8 @@
       "Includes the original writing style, link and sorting token-resources from pinned native generation.",
       "Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document.",
       "Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
-      "Adds the original resource ID lookup rows for the represented revision definitions."
+      "Adds the original resource ID lookup rows for the represented revision definitions.",
+      "Admits corresponding native previous character-format resource identities."
     ],
     "omittedResponsibilities": [
       "Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open."

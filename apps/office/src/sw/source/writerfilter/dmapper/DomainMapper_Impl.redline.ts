@@ -6,11 +6,11 @@ import { PropertyState } from "../../../../udkapi/com/sun/star/beans/PropertySta
 import { PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 import { SwPaM } from "../../core/crsr/pam";
 import { SwXTextRange } from "../../core/unocore/unoobj2";
+import { NumberingPropertySequence } from "../../core/unocore/unosett-properties";
 import type { SwXText } from "../../core/unocore/unotext";
 import {
   resolveReturnedReference,
   type Id,
-  type Properties,
   type Sprm,
   type Value,
 } from "../inc/dmapper/resourcemodel";
@@ -18,31 +18,65 @@ import { NS_ooxml as N } from "../inc/ooxml/resourceids";
 import { ConvertDateStringToDateTime } from "./ConversionHelper";
 import { getPropertyName, PropertyIds as P } from "./PropertyIds";
 import { RedlineParams } from "./PropertyMap";
+import type { DomainMapper } from "./DomainMapper";
+import { ContextType } from "./DomainMapper_Impl";
+import { cppu_detail_getUnoType_PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 
 const insertToken = getNamespacedToken("doc:ins");
 const deleteToken = getNamespacedToken("doc:del");
+const formatToken = getNamespacedToken("doc:mod");
 
 /** Owns the native active run stack and pending paragraph marker for the current text stream. */
-export class DomainMapperRedlines implements Properties {
+export class DomainMapperRedlines {
   private readonly m_aRedlines: RedlineParams[] = [];
   private m_pParaMarkerRedline: RedlineParams | undefined;
   private m_currentRedline: RedlineParams | undefined;
+  private m_runFormatRedline: RedlineParams | undefined;
 
-  /** Handles the original start, paragraph marker, and end redline modifiers. @param modifier - Source SPRM. @returns Whether the modifier belongs to this owner. */
-  sprm(modifier: Sprm): boolean {
+  /** Dispatches original tracked-content and run-format modifiers. @param mapper - Native mapper and context owner. @param modifier - Source SPRM. @returns Whether the modifier belongs to this owner. */
+  HandleRedline(mapper: DomainMapper, modifier: Sprm): boolean {
     const id = modifier.getId();
+    if (id === N.LN_CT_RPrChange_rPr && this.m_currentRedline) {
+      const previous = mapper.impl.PushProperties(ContextType.CONTEXT_CHARACTER);
+      try {
+        resolveReturnedReference(modifier.getProps(), mapper);
+        const values = previous.GetPropertyValues();
+        const sequence = new NumberingPropertySequence(
+          {
+            /** Finds an original property at its logical byte address. @param offset - Native offset. @returns Borrowed property. */
+            get: (offset) => values[offset / 48],
+          },
+          values.length,
+        );
+        try {
+          this.m_currentRedline.m_aRevertProperties.assign(sequence);
+        } finally {
+          sequence.dispose();
+        }
+      } finally {
+        mapper.impl.PopProperties(ContextType.CONTEXT_CHARACTER);
+      }
+      return true;
+    }
     if (id === N.LN_endtrackchange) {
       const previous = this.m_aRedlines.pop();
       if (!previous) throw new Error("OOXML endtrackchange has no starting redline");
       previous.dispose();
       return true;
     }
-    if (id !== N.LN_trackchange && id !== N.LN_paratrackchange) return false;
+    const formatting = id === N.LN_EG_RPrContent_rPrChange;
+    if (!formatting && id !== N.LN_trackchange && id !== N.LN_paratrackchange) return false;
     const current = new RedlineParams();
+    if (formatting) current.m_nToken = formatToken;
     this.m_currentRedline = current;
     try {
-      resolveReturnedReference(modifier.getProps(), this);
-      if (current.m_nToken !== insertToken && current.m_nToken !== deleteToken)
+      resolveReturnedReference(modifier.getProps(), {
+        /** Collects the metadata of the current revision. @param id - Native attribute. @param value - Typed value. @returns Nothing. */
+        attribute: (id, value) => this.attribute(id, value),
+        /** Reads previous formatting through the normal mapper property routes. @param nested - Native revision property. @returns Nothing. */
+        sprm: (nested) => mapper.sprm(nested),
+      });
+      if (!formatting && current.m_nToken !== insertToken && current.m_nToken !== deleteToken)
         throw new Error(`Unsupported OOXML text redline token: ${current.m_nToken}`);
     } catch (error) {
       current.dispose();
@@ -50,15 +84,24 @@ export class DomainMapperRedlines implements Properties {
     } finally {
       this.m_currentRedline = undefined;
     }
-    if (id === N.LN_paratrackchange) {
+    if (formatting) {
+      this.EndCharacterGroup();
+      this.m_runFormatRedline = current;
+    } else if (id === N.LN_paratrackchange) {
       this.m_pParaMarkerRedline?.dispose();
       this.m_pParaMarkerRedline = current;
     } else this.m_aRedlines.push(current);
     return true;
   }
 
+  /** Drops run-scoped formatting when leaving its original character group. @returns Nothing. */
+  EndCharacterGroup(): void {
+    this.m_runFormatRedline?.dispose();
+    this.m_runFormatRedline = undefined;
+  }
+
   /** Stores author, date and original fast token on the change currently being read. @param id - Native attribute. @param value - Native value. @returns Nothing. */
-  attribute(id: Id, value: Value): void {
+  private attribute(id: Id, value: Value): void {
     const current = this.m_currentRedline;
     if (!current) return;
     if (id === N.LN_token) current.m_nToken = value.getInt();
@@ -76,6 +119,7 @@ export class DomainMapperRedlines implements Properties {
     try {
       if (range.GetPaM().Start().compare(range.GetPaM().End()) === 0) return;
       for (const data of this.m_aRedlines) this.CreateRedline(range, data);
+      if (this.m_runFormatRedline) this.CreateRedline(range, this.m_runFormatRedline);
     } finally {
       range.dispose();
     }
@@ -101,7 +145,12 @@ export class DomainMapperRedlines implements Properties {
 
   /** Calls XRedline with the original type and metadata properties. @param range - Live Writer range. @param data - Parsed native parameters. @returns Nothing. */
   private CreateRedline(range: SwXTextRange, data: RedlineParams): void {
-    const type = data.m_nToken === insertToken ? "Insert" : "Delete";
+    const type =
+      data.m_nToken === formatToken
+        ? "Format"
+        : data.m_nToken === insertToken
+          ? "Insert"
+          : "Delete";
     const date = ConvertDateStringToDateTime(
       data.m_sDate.getStr().subarray(0, data.m_sDate.getLength()),
     );
@@ -113,6 +162,13 @@ export class DomainMapperRedlines implements Properties {
     const values = [
       [P.PROP_REDLINE_AUTHOR, new Any([data.m_sAuthor.pData], "OUString")],
       [P.PROP_REDLINE_DATE_TIME, new Any(date, cppu_detail_getUnoType_DateTime)],
+      [
+        P.PROP_REDLINE_REVERT_PROPERTIES,
+        new Any(data.m_aRevertProperties.getAddress(), [
+          "Sequence",
+          cppu_detail_getUnoType_PropertyValue,
+        ]),
+      ],
     ] as const;
     const properties = values.map(
       /** Creates original native property values. @param value - Property ID and typed Any. @returns Owned property. */ ([
@@ -130,6 +186,7 @@ export class DomainMapperRedlines implements Properties {
 
   /** Discards unclosed source changes. @returns Nothing. */
   dispose(): void {
+    this.EndCharacterGroup();
     this.m_pParaMarkerRedline?.dispose();
     this.m_pParaMarkerRedline = undefined;
     for (const data of this.m_aRedlines.splice(0)) data.dispose();

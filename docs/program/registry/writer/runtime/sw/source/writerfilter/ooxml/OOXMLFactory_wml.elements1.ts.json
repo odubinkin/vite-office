@@ -16,7 +16,7 @@
       "defaultStatus": "unverified",
       "divergenceClass": "B",
       "sourceResponsibility": "aligned",
-      "justification": "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.\nDOCX text revisions checkpoint: Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions.",
+      "justification": "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.\nDOCX text revisions checkpoint: Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions.\nDOCX run-format revisions checkpoint: Admits the original CT_RPrChange and CT_RPrOriginal child definitions.",
       "evidence": [
         "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory_wml.elements1.ts",
         "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory_wml.elements.ts",

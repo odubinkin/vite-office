@@ -700,6 +700,7 @@ export class DocxAttributeOutput extends AttributeOutputBase {
   /** Native untracked-property completion prepends properties before pending text. @returns Nothing. */
   EndRunProperties(): void {
     this.WriteCollectedRunProperties();
+    this.Redlines.Redline(this);
     this.m_pSerializer.mergeTopMarks(11);
     this.m_pSerializer.endElementNS(w, token("rPr"));
     this.m_pSerializer.mergeTopMarks(10, MergeMarks.PREPEND);

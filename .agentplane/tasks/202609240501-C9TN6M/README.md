@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 385
+revision: 386
 origin:
   system: "manual"
 depends_on:
@@ -238,6 +238,18 @@ comments:
       - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
 
       Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX character-format revisions checkpoint.
+
+      - Admit the original generated CT_RPrChange and CT_RPrOriginal contexts. Capture prior character properties in a separate mapper context, using the original UNO revert sequence and automatic style ownership. The format revision applies only to its character group.
+      - Layer a new format change over the containing text revision without discarding the insertion or deletion. Preserve the native fold for dated same-author changes with equal insertion ranges. A foreign-author change round trips with both layers and rejects to its prior native character items without changing the adjacent run.
+      - Write previous character formatting in the native run properties change element, using the original date path and default revision sequence number. Preserve the native empty-payload behavior recorded in WRITER-860.
+      - Port the pinned tdf143911 assertions with the complete tdf126206.docx input, actual Manage Changes rejection and undo, and check original previous bold formatting. Synthetic package cases verify meaningful weight restoration over an insertion and the equal-range same-author fold.
+      - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
+
+      Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
 
 events:
   -
@@ -496,9 +508,23 @@ events:
       - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
 
       Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:39:34.998Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX character-format revisions checkpoint.
+
+      - Admit the original generated CT_RPrChange and CT_RPrOriginal contexts. Capture prior character properties in a separate mapper context, using the original UNO revert sequence and automatic style ownership. The format revision applies only to its character group.
+      - Layer a new format change over the containing text revision without discarding the insertion or deletion. Preserve the native fold for dated same-author changes with equal insertion ranges. A foreign-author change round trips with both layers and rejects to its prior native character items without changing the adjacent run.
+      - Write previous character formatting in the native run properties change element, using the original date path and default revision sequence number. Preserve the native empty-payload behavior recorded in WRITER-860.
+      - Port the pinned tdf143911 assertions with the complete tdf126206.docx input, actual Manage Changes rejection and undo, and check original previous bold formatting. Synthetic package cases verify meaningful weight restoration over an insertion and the equal-range same-author fold.
+      - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
+
+      Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T01:20:09.226Z"
+doc_updated_at: "2026-12-04T01:39:34.998Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

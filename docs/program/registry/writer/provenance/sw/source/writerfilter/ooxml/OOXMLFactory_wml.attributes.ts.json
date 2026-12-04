@@ -17,7 +17,8 @@
       "Includes the original attributes needed by active writing style, link identity and style pane sorting resources.",
       "Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document.",
       "Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
-      "Adds the original run and paragraph-mark revision metadata attributes from CT_RunTrackChange and CT_ParaTrackChange."
+      "Adds the original run and paragraph-mark revision metadata attributes from CT_RunTrackChange and CT_ParaTrackChange.",
+      "Admits the original CT_RPrChange author/date metadata."
     ],
     "omittedResponsibilities": [
       "Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open."

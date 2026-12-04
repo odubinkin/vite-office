@@ -136,6 +136,8 @@ export const defines = {
   "1769978": "CT_RunTrackChange",
   "1769868": "CT_ParaTrackChange",
   "1770163": "CT_delText",
+  "1769951": "CT_RPrChange",
+  "1769953": "CT_RPrOriginal",
   "1769626": "CT_DocRsids",
   "1769786": "CT_LongHexNumber",
   "1769761": "CT_Language",

@@ -134,7 +134,8 @@
       "Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document.",
       "Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
       "The pinned factory definitions for view, revision display, line-break restrictions, color mapping, text scale and row table-property exceptions are present at their generated native IDs.",
-      "Adds the native tokenproperty, start/end revision modifier and clearProps action order for CT_RunTrackChange and CT_ParaTrackChange, plus the deletion-text stream."
+      "Adds the native tokenproperty, start/end revision modifier and clearProps action order for CT_RunTrackChange and CT_ParaTrackChange, plus the deletion-text stream.",
+      "Admits the original format-change and previous character-format definition names and IDs."
     ],
     "omittedResponsibilities": [
       "Unconsumed native interfaces, component services, C++ ABI and native memory/thread/performance contracts remain outside this consumed binding.",

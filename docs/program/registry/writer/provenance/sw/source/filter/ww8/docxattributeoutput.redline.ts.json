@@ -12,10 +12,12 @@
     "upstreamSymbols": [
       "DocxAttributeOutput::StartRedline",
       "DocxAttributeOutput::EndRedline",
-      "GetRedlineTypeForTextToken"
+      "GetRedlineTypeForTextToken",
+      "DocxAttributeOutput::Redline"
     ],
     "preservedResponsibilities": [
-      "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens."
+      "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens.",
+      "Serializes the leading character-format change as rPrChange with author, date and prior character attributes. The represented native sequence number defaults to zero."
     ],
     "omittedResponsibilities": [
       "Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open."
@@ -43,6 +45,10 @@
         {
           "path": "sw/source/filter/ww8/ww8atr.cxx",
           "marker": "AttributeOutputBase::GetParagraphMarkerRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf143911"
         }
       ]
     },

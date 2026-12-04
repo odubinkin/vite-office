@@ -21,7 +21,8 @@
       "Dispatches original Asian and complex-script fonts for run and style serialization.",
       "Delegates row and cell formatting to the table output owner and selects the current page descriptor before content emission.",
       "Ports the original cell background output position between cell merges and cell margins.",
-      "Splits actual Writer text runs at tracked range boundaries as well as the original attribute and bookmark boundaries."
+      "Splits actual Writer text runs at tracked range boundaries as well as the original attribute and bookmark boundaries.",
+      "Emits native run properties for a character-format revision even when the current formatting has no represented direct items."
     ],
     "omittedResponsibilities": [
       "Nested and floating tables, links, bookmarks and page fidelity remain open."

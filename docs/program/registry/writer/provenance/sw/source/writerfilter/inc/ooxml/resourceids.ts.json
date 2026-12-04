@@ -214,7 +214,8 @@
       "The original CT_Lvl_pPr resource is available to the numbering callback owner and agrees with the generated WML table.",
       "Publishes the pinned generated CT_TcPrBase resource ID 93179 consumed by the stylesheet handler.",
       "Exposes the same generated settings and three revision viewing IDs already in the native Word parser tables.",
-      "Admits the fixed token, trackchange, endtrackchange and paratrackchange resource IDs."
+      "Admits the fixed token, trackchange, endtrackchange and paratrackchange resource IDs.",
+      "Retains the original run-format revision resource IDs."
     ],
     "omittedResponsibilities": [
       "DOCX document-model mapping, export and shell/UI integration are still being implemented in the same cohesive task.",

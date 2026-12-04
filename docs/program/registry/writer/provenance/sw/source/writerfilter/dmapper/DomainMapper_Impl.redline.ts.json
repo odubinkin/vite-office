@@ -16,7 +16,8 @@
       "DomainMapper_Impl::RemoveTopRedline"
     ],
     "preservedResponsibilities": [
-      "Creates represented run and paragraph-marker insertion/deletion redlines over actual XTextRange values, with native author, date and Epoch fallback."
+      "Creates represented run and paragraph-marker insertion/deletion redlines over actual XTextRange values, with native author, date and Epoch fallback.",
+      "Captures previous character properties in a separate native mapper context and records the run-format layer after text revisions. Paragraph-property and marker-format revisions are outside this checkpoint."
     ],
     "omittedResponsibilities": [
       "Moves, prior formatting and broader native layering and overlap normalization remain outside the represented text range operations."
@@ -40,6 +41,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport20.cxx",
           "marker": "tdf89991_revisionView"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf143911"
         }
       ]
     },

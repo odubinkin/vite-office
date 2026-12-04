@@ -12,6 +12,10 @@ import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
 import { createWriterDocument } from "../../source/core/doc/doc";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { GetRedlineAuthor } from "../../source/core/doc/docredln";
+import { FontWeight } from "../../../tools/inc/fontenum";
+import { RES_CHRATR_WEIGHT } from "../../inc/hintids";
+import { effectiveItem } from "../../source/core/unocore/unocrsrhelper";
+import type { SvxWeightItem } from "../../../editeng/source/items/textitem";
 import { unicode } from "../../source/core/unocore/unocrsrhelper";
 import { DocxExport } from "../../source/filter/ww8/docxexport";
 import { SwXTextDocument } from "../../source/uibase/uno/unotxdoc";
@@ -303,5 +307,163 @@ it("ports pinned tdf146171 invalid change dates across a DOCX save and reload", 
     }
   } finally {
     input.Dispose();
+  }
+});
+
+it("ports pinned tdf143911 and restores the previous bold run from Manage Changes", /** Verifies the original tdf126206.docx fixture through the live view and Word export. @returns Completion. */ async () => {
+  const file = "tdf126206.docx";
+  const bytes = new Uint8Array(
+    readFileSync(`../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/${file}`),
+  );
+  const session = createWriterDocumentSession();
+  const view = session.view;
+  const workbench = render(<WriterWorkbench isActive view={view} />);
+  try {
+    await act(
+      /** Opens the original Word document through Writer's shell. @returns Completion. */ async () => {
+        await session.docShell.OpenDocx(bytes, session.docShell.GetDocumentState(), {
+          kind: "input",
+          name: file,
+          filterId: "Office Open XML Text",
+          source: { kind: "external", reference: bytes },
+        });
+      },
+    );
+    const document = session.docShell.GetDoc();
+    const node = document.paragraphs[0];
+    assert(node);
+    const table = document.GetIDocumentRedlineAccess().GetRedlineTable();
+    const format = table.entries()[0];
+    assert(format);
+    expect(table.entries()).toHaveLength(1);
+    const offset = format.Start().GetContentIndex();
+    expect(node.GetText().slice(offset, format.End().GetContentIndex())).toBe("ipsum");
+    expect(format.GetRedlineData().GetType()).toBe(RedlineType.Format);
+    const weight =
+      /** Reads the actual effective character property. @param position - Text offset. @returns Weight. */ (
+        position: number,
+      ): FontWeight =>
+        (effectiveItem(node, position, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight();
+    const currentWeight = weight(offset);
+    const neighborWeight = weight(offset - 1);
+    const archive = await DocumentArchive.open(await session.docShell.SerializeDocx());
+    const output = new DOMParser().parseFromString(
+      await archive.readTextEntry("word/document.xml"),
+      "application/xml",
+    );
+    const prior = output.getElementsByTagName("w:rPrChange")[0];
+    expect(prior?.getElementsByTagName("w:b")).toHaveLength(1);
+    expect(prior?.parentElement?.parentElement?.getElementsByTagName("w:t")[0]?.textContent).toBe(
+      "ipsum",
+    );
+    act(
+      /** Opens the normal review dialog. @returns Nothing. */ () => {
+        view.Execute(Commands.acceptTrackedChanges);
+      },
+    );
+    const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+    fireEvent.click(review.getByRole("button", { name: "Formatted" }));
+    fireEvent.click(review.getByRole("button", { name: "Reject" }));
+    expect(table.entries()).toHaveLength(0);
+    expect(weight(offset)).toBe(FontWeight.WEIGHT_BOLD);
+    expect(weight(offset - 1)).toBe(neighborWeight);
+    act(
+      /** Replays the formatting history through the actual Writer shell. @returns Nothing. */ () => {
+        expect(view.GetWrtShell().Undo()).toBe(true);
+      },
+    );
+    expect(weight(offset)).toBe(currentWeight);
+    expect(table.entries()).toHaveLength(1);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("round-trips run formatting above an insertion without applying it to neighboring text", /** Checks registered revision layers and the property context at its boundary. @returns Completion. */ async () => {
+  const source = createWriterDocument();
+  try {
+    const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
+      <w:ins w:id="1" w:author="Ada"><w:r><w:t>plain</w:t></w:r><w:r><w:rPr><w:rPrChange w:id="2" w:author="Lin"><w:rPr><w:b/></w:rPr></w:rPrChange></w:rPr><w:t>changed</w:t></w:r><w:r><w:t>after</w:t></w:r></w:ins>
+      <w:r><w:t>end</w:t></w:r></w:p></w:body></w:document>`;
+    const input = await withPart(await DocxExport.WriteDocument(source), xml, "word/document.xml");
+    const first = await importOOXML(input, {});
+    try {
+      const reopened = await importOOXML(await DocxExport.WriteDocument(first), {});
+      const session = createWriterDocumentSession();
+      session.docShell.ReplaceDocument(reopened, session.docShell.GetDocumentState(), {
+        kind: "untitled",
+        name: "Run formatting",
+      });
+      try {
+        const ranges = reopened.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+        expect(
+          ranges.map(
+            /** Reads the represented revision stack and endpoints. @param range - Existing redline. @returns Change type and endpoints. */ (
+              range,
+            ) => [
+              range.GetRedlineData().GetType(),
+              range.GetRedlineData().GetNext()?.GetType(),
+              range.Start().GetContentIndex(),
+              range.End().GetContentIndex(),
+            ],
+          ),
+        ).toEqual([
+          [RedlineType.Insert, undefined, 0, 5],
+          [RedlineType.Format, RedlineType.Insert, 5, 12],
+          [RedlineType.Insert, undefined, 12, 17],
+        ]);
+        const node = reopened.paragraphs[0];
+        assert(node);
+        const cursor = new SwPosition(node, 6);
+        try {
+          session.view.GetWrtShell().SetCursor(cursor);
+        } finally {
+          cursor.Dispose();
+        }
+        expect((effectiveItem(node, 6, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
+          FontWeight.WEIGHT_NORMAL,
+        );
+        expect(session.view.Execute(Commands.rejectTrackedChange).status).toBe("executed");
+        expect((effectiveItem(node, 6, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
+          FontWeight.WEIGHT_BOLD,
+        );
+        expect((effectiveItem(node, 12, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
+          FontWeight.WEIGHT_NORMAL,
+        );
+      } finally {
+        session.Close();
+      }
+    } finally {
+      first.Dispose();
+    }
+  } finally {
+    source.Dispose();
+  }
+});
+
+it("folds a dated same-author format change covering exactly its insertion", /** Covers the native equal-range same-author combination rule. @returns Completion. */ async () => {
+  const carrier = createWriterDocument();
+  try {
+    const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
+      <w:ins w:id="1" w:author="Ada" w:date="2025-04-05T06:07:08Z"><w:r><w:rPr><w:b/><w:rPrChange w:id="2" w:author="Ada" w:date="2025-04-05T06:08:08Z"><w:rPr/></w:rPrChange></w:rPr><w:t>inserted</w:t></w:r></w:ins>
+      </w:p></w:body></w:document>`;
+    const bytes = await withPart(await DocxExport.WriteDocument(carrier), xml, "word/document.xml");
+    const doc = await importOOXML(bytes, {});
+    try {
+      const ranges = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+      expect(ranges).toHaveLength(1);
+      expect(ranges[0]?.GetRedlineData().GetType()).toBe(RedlineType.Insert);
+      expect(ranges[0]?.GetRedlineData().GetNext()).toBeUndefined();
+      const node = doc.paragraphs[0];
+      assert(node);
+      expect((effectiveItem(node, 1, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
+        FontWeight.WEIGHT_BOLD,
+      );
+    } finally {
+      doc.Dispose();
+    }
+  } finally {
+    carrier.Dispose();
   }
 });

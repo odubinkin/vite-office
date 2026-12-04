@@ -5,6 +5,8 @@ import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { GetRedlineAuthor, type SwRedlineData } from "../../core/doc/docredln";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { DateTimeToOUString } from "../../../../tools/source/datetime/datetimeutils";
+import type { DocxAttributeOutput } from "./docxattributeoutput";
+import { WriteRunPropertyItems } from "./docxattributeoutput.paragraph";
 
 const w = token("w");
 
@@ -76,6 +78,36 @@ export class DocxRedlineOutput {
         ? "delText"
         : "t",
     );
+  }
+
+  /** Emits the retained previous character formatting in the current run's property change. @param output - Native attribute writer. @returns Nothing. */
+  Redline(output: DocxAttributeOutput): void {
+    const data = this.Run;
+    if (!data || data.GetType() !== RedlineType.Format) return;
+    const serializer = output.GetSerializer();
+    const change = token("rPrChange");
+    const author = GetRedlineAuthor(data.GetAuthor());
+    const stamp = data.GetTimeStamp();
+    const attrs = [FSNS(w, token("id")), "0", FSNS(w, token("author")), author] as const;
+    if (stamp.GetDate() === 19700101) serializer.startElementNS(w, change, ...attrs);
+    else
+      serializer.startElementNS(
+        w,
+        change,
+        ...attrs,
+        FSNS(w, token("date")),
+        DateTimeToOUString(stamp),
+      );
+    const previous = data.GetExtraData()?.GetItemSet();
+    if (previous) {
+      serializer.startElementNS(w, token("rPr"));
+      output.InitCollectedRunProperties();
+      WriteRunPropertyItems(output, previous);
+      output.WriteCollectedRunProperties();
+      serializer.mergeTopMarks(11);
+      serializer.endElementNS(w, token("rPr"));
+    }
+    serializer.endElementNS(w, change);
   }
 
   /** Writes original paragraph-mark deletion and insertion metadata inside paragraph run properties. @param serializer - Current part. @param node - Original paragraph. @returns Nothing. */

@@ -160,7 +160,8 @@
       "Original section page numbering and unsigned8 break type delegate to the same-source numbering responsibility shard because the complete source helper plus callbacks exceed the enforced1000-line limit. Preserve optional restart0, unsigned16 entry values, omission of custom/unknown page formats and all source numbering mappings, including WRITER620 Iroha width mismatch. Full numbering-level/part/root/drawing and main-text/filter/model/UI export remains unported or unverified.",
       "Original escapement uses the actual current item set, style identity and binary32 height arithmetic, half-away-from-zero rounding, native auto super/sub proportions and optional font-size has-value semantics. Native shading/highlight, hidden and script-hint callbacks and original no-op optical/axis output consume real items. Positive inline-heading paragraph-property orchestration remains unbound; no private state injection is used to qualify that path. Full OutputItem/OutputItemSet/script/paragraph/main-text/numbering-part/filter/model/UI paths remain unfinished. Original schema order and UTF16 segment helpers move unchanged to the same-source run shard at the enforced1000-line boundary. WRITER621 retains invalid raw-item proportional-height output without changing normal UNO rejection.",
       "Applies original character theme metadata to collected run font attributes.",
-      "Uses the native revision wrapper ordering around the existing deferred run serializer."
+      "Uses the native revision wrapper ordering around the existing deferred run serializer.",
+      "Writes a run-format revision before closing run properties, including runs whose current properties are empty."
     ],
     "omittedResponsibilities": [
       "Complete native ABI/interfaces and full format orchestration remain unverified; see explicit admission scope.",

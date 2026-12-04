@@ -1,7 +1,7 @@
 /** @fileoverview Consumed SwUnoCursorHelper property and CR insertion contracts from pinned unocrsrhelper.cxx; canonical nodes/items remain the only state. */
 import { SvxHyphenZoneItem } from "../../../../editeng/source/items/paraitem";
 import { SetParaListAutoFormat, GetParaListAutoFormat } from "./unoobj-listautofmt";
-import { StylePool } from "../../../../svl/source/items/stylepool";
+import { releaseStyleHandle, StylePool } from "../../../../svl/source/items/stylepool";
 import { SwAutoStyleFamily } from "../../../inc/istyleaccess";
 
 import { UnknownPropertyException } from "../../../../cppu/inc/com/sun/star/beans/UnknownPropertyException";
@@ -60,22 +60,94 @@ import {
   DateTime as UnoDateTime,
   cppu_detail_getUnoType_DateTime as dateTimeType,
 } from "../../../../offapi/com/sun/star/util/DateTime";
-import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../doc/docredln";
+import {
+  InsertRedlineAuthor,
+  REDLINE_FORMAT_RANGES,
+  SwRangeRedline,
+  SwRedlineData,
+  SwRedlineExtraData_FormatColl,
+} from "../doc/docredln";
+import { NumberingPropertySequence, readNumberingProperty } from "./unosett-properties";
+import { cppu_detail_getUnoType_PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
+import { READONLY } from "../../../../udkapi/com/sun/star/beans/PropertyAttribute";
 
-/** Admits the represented text insertion and deletion forms of the native XRedline helper. @param pam - Native text selection. @param name - Original redline type name. @param properties - Native property values. @returns Nothing. */
+/** Captures the previous character attributes in the native automatic style pool. @param doc - Actual Writer document. @param value - Source property sequence. @returns Owned previous-format record. */
+function makeFormatRedlineExtra(
+  doc: import("../doc/doc").SwDoc,
+  value: Any,
+): SwRedlineExtraData_FormatColl | undefined {
+  const sequence = new NumberingPropertySequence();
+  const items = new SfxItemSet(doc.GetAttrPool(), REDLINE_FORMAT_RANGES);
+  try {
+    if (!value.extract(sequence.getAddress(), ["Sequence", cppu_detail_getUnoType_PropertyValue]))
+      return undefined;
+    for (let index = 0; index < sequence.getLength(); ++index) {
+      const property = readNumberingProperty(sequence, index);
+      try {
+        const name = text(property.Name);
+        if (name === "CharStyleName") {
+          items.Put(SetCharStyle(doc, property.Value), true);
+          continue;
+        }
+        const entry = SwUnoPropertyMap.get(name);
+        if (
+          !entry ||
+          ((entry.attributes ?? 0) & READONLY) !== 0 ||
+          !items
+            .GetRanges()
+            .some(
+              /** Checks the accepted native character range. @param range - Original Which bounds. @returns Whether it contains the property item. */ ([
+                first,
+                last,
+              ]) => first <= entry.which && entry.which <= last,
+            )
+        )
+          break;
+        const prior =
+          items.GetItemIfSet(entry.which, false) ??
+          doc.GetAttrPool().GetPoolDefaultItem(entry.which);
+        items.Put(putItem(prior, entry, property.Value), true);
+      } finally {
+        property.dispose();
+      }
+    }
+    if (!items.Count()) return undefined;
+    const handle = doc
+      .GetIStyleAccess()
+      .getAutomaticStyle(items, SwAutoStyleFamily.AUTO_STYLE_CHAR);
+    try {
+      return new SwRedlineExtraData_FormatColl(handle);
+    } finally {
+      releaseStyleHandle(handle);
+    }
+  } finally {
+    items.Dispose();
+    sequence.dispose();
+  }
+}
+
+/** Admits represented text and character-format changes through the native XRedline helper. @param pam - Native text selection. @param name - Original redline type name. @param properties - Native property values. @returns Nothing. */
 export function makeRedline(pam: SwPaM, name: string, properties: readonly PropertyValue[]): void {
   const type =
-    name === "Insert" ? RedlineType.Insert : name === "Delete" ? RedlineType.Delete : undefined;
+    name === "Insert"
+      ? RedlineType.Insert
+      : name === "Delete"
+        ? RedlineType.Delete
+        : name === "Format"
+          ? RedlineType.Format
+          : undefined;
   if (type === undefined || !pam.HasMark() || pam.Start().compare(pam.End()) === 0)
     illegal("Invalid text redline range or type");
   const stamp = new UnoDateTime();
   let author = 0;
   let comment = "";
+  let revert: Any | undefined;
   const moved: [number] = [0];
   for (const property of properties) {
     const key = text(property.Name);
     if (key === "RedlineDateTime") property.Value.extract(stamp, dateTimeType);
     if (key === "RedlineMoved") property.Value.extract(moved, "sal_uInt32");
+    if (key === "RedlineRevertProperties") revert = property.Value;
     if (key !== "RedlineAuthor" && key !== "RedlineComment") continue;
     const value = new OUString();
     try {
@@ -87,11 +159,68 @@ export function makeRedline(pam: SwPaM, name: string, properties: readonly Prope
       value.dispose();
     }
   }
-  const data = new SwRedlineData(type, author, new DateTime(stamp), moved[0], comment);
+  const doc = pam.Start().GetNode().GetDoc();
+  const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+  const underlay =
+    type === RedlineType.Format
+      ? table
+          .entries()
+          .filter(
+            /** Finds the existing text change or format layer covering the new format. @param candidate - Existing redline. @returns Whether it can carry the new layer. */ (
+              candidate,
+            ) =>
+              candidate.HasMark() &&
+              candidate.Start().compare(pam.Start()) <= 0 &&
+              pam.End().compare(candidate.End()) <= 0,
+          )
+          .at(-1)
+      : undefined;
+  const original = underlay?.GetRedlineData();
+  const equal =
+    underlay &&
+    underlay.Start().compare(pam.Start()) === 0 &&
+    underlay.End().compare(pam.End()) === 0;
+  const previousFormat = original?.GetType() === RedlineType.Format;
+  if (
+    original &&
+    ((previousFormat && original.GetNext()) ||
+      (equal &&
+        original.GetType() === RedlineType.Insert &&
+        original.GetAuthor() === author &&
+        original.GetTimeStamp().GetDate() !== 19700101))
+  )
+    return;
+  const extra =
+    revert && type === RedlineType.Format ? makeFormatRedlineExtra(doc, revert) : undefined;
+  const data = new SwRedlineData(
+    type,
+    author,
+    new DateTime(stamp),
+    moved[0],
+    comment,
+    previousFormat ? undefined : original?.Clone(),
+  );
+  const savedFormat = equal && previousFormat ? original.GetExtraData() : undefined;
+  if (savedFormat) data.SetExtraData(savedFormat);
+  if (extra) {
+    if (!savedFormat) data.SetExtraData(extra);
+    extra.Dispose();
+  }
+  if (previousFormat && !equal && original.GetAuthor() === author && original.CanCombine(data)) {
+    data.Dispose();
+    return;
+  }
   const range = new SwRangeRedline(data, pam.End(), pam.Start());
   range.End().nContent.SetAffinity("before");
   range.Start().nContent.SetAffinity("before");
-  const table = pam.Start().GetNode().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
+  if (underlay && original) {
+    if (underlay.Start().compare(range.Start()) < 0)
+      table.Insert(new SwRangeRedline(original.Clone(), range.Start(), underlay.Start()));
+    if (range.End().compare(underlay.End()) < 0)
+      table.Insert(new SwRangeRedline(original.Clone(), underlay.End(), range.End()));
+    table.Remove(underlay);
+    underlay.Dispose();
+  }
   const previous = table.entries().at(-1);
   if (
     previous &&

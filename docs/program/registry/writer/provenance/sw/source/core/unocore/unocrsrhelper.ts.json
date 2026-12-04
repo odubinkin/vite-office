@@ -48,7 +48,8 @@
       "Dispatches member-aware writes to the concrete native item instead of flattening numeric subclasses.",
       "The Writer NumberingStartValue UNO property activates restart when a rule exists and clears the explicit start for negative inputs.",
       "A paragraph PageDescName preserves the page-number offset when assigning an existing page style and resets the break and page descriptor item for an empty name.",
-      "Imports the represented XRedline Insert and Delete ranges using registered positions and native metadata. Adjacent compatible ranges combine. Full native AppendRedline overlap normalization remains open."
+      "Imports the represented XRedline Insert and Delete ranges using registered positions and native metadata. Adjacent compatible ranges combine. Full native AppendRedline overlap normalization remains open.",
+      "Builds native prior character items from the XRedline revert sequence. Layers the format over a containing text revision and retains the native same-author equal-insertion fold."
     ],
     "omittedResponsibilities": [
       "Only the current canonical Writer core slice is represented. Full UNO service metadata/query interfaces, listeners, interactive undo/actions, Unicode cursor navigation, layout, unsupported character/table/conditional styles, ranges in unsupported sections, expanded bookmarks and wider properties remain unverified or unported. DomainMapper, OOXML package parser and export are outside this task; no whole-module parity claim."

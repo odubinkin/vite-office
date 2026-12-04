@@ -7474,3 +7474,14 @@ lookup depth.
 
 - [Original deleted-text lookup](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4051)
 - [Original recursive revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4515)
+
+### WRITER-860 — DOCX can omit the previous run properties from a format revision
+
+The native run formatter emits `w:rPrChange` for a format redline.
+It emits the nested `w:rPr` only when that redline has a retained
+formatting item set. The pinned export tests record validation errors
+for revisions with no nested properties. Writer retains the same
+condition.
+
+- [Original format revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4390)
+- [Pinned validation observation](../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport25.cxx#L608)

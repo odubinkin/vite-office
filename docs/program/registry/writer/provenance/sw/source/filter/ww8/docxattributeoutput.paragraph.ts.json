@@ -9,7 +9,7 @@
       "OutputParagraphProperties",
       "ParaAdjust",
       "OutputStyleParagraphProperties",
-      "WriteParagraphMarkerProperties"
+      "WriteRunPropertyItems"
     ],
     "upstreamPath": "sw/source/filter/ww8/docxattributeoutput.cxx",
     "upstreamSymbols": [
@@ -25,7 +25,8 @@
       "Writes the selected native paragraph mark items inside rPr immediately before section properties. Shares western and East Asian size, weight and posture, keeps complex-script fields independent, and resolves terminal style hints. Redline marker markup remains outside the represented path.",
       "Writes paragraph and named-style tab deltas in the original paragraph property position with the effective inherited item and the source relative-indent offset.",
       "Overlays keepNext for the first paragraph of table rows selected by the original keep and split emulation, without changing the paragraph item set.",
-      "Emits deletion and insertion revision metadata for tracked paragraph marks through the actual paragraph run properties."
+      "Emits deletion and insertion revision metadata for tracked paragraph marks through the actual paragraph run properties.",
+      "Shares native character item writing between the paragraph marker and the prior-format item set."
     ],
     "omittedResponsibilities": [
       "Relative indentation units and full section output remain open."

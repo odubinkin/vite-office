@@ -190,7 +190,8 @@
       "Applies source Word compatibility flags and publishes the typed document interop sequence on successful DOCX load.",
       "Applies resolved text defaults during the original settings-table callback.",
       "Routes paragraph tab lists and paragraph-default resources through their original property callbacks.",
-      "Dispatches the original trackchange, paratrackchange and endtrackchange modifiers to the active substream."
+      "Dispatches the original trackchange, paratrackchange and endtrackchange modifiers to the active substream.",
+      "Dispatches the original run-format revision and closes its owner at the character group boundary."
     ],
     "omittedResponsibilities": [
       "Whole native module interfaces/ABI and unconsumed responsibilities are not claimed.",

@@ -256,7 +256,7 @@ function WriteParagraphProperties(
   if (verticalAlign instanceof SvxParaVertAlignItem) output.ParaVerticalAlign(verticalAlign);
   if (marker) {
     output.StartRunProperties();
-    WriteParagraphMarkerProperties(output, marker);
+    WriteRunPropertyItems(output, marker);
     if (node) output.Redlines.ParagraphMarkerRedline(serializer, node);
     output.EndRunProperties();
   }
@@ -264,8 +264,8 @@ function WriteParagraphProperties(
   serializer.endElementNS(w, properties);
 }
 
-/** Emits the native marker set, visiting terminal automatic formatting separately. @param output - DOCX attributes. @param items - Selected marker set. @returns Nothing. */
-function WriteParagraphMarkerProperties(output: DocxAttributeOutput, items: SfxItemSet): void {
+/** Emits a native character property set, visiting automatic formatting separately. @param output - DOCX attributes. @param items - Selected character items. @returns Nothing. */
+export function WriteRunPropertyItems(output: DocxAttributeOutput, items: SfxItemSet): void {
   const owner = output.GetExport(),
     previous = owner.m_pISet;
   owner.m_pISet = items;
@@ -313,7 +313,7 @@ function WriteParagraphMarkerProperties(output: DocxAttributeOutput, items: SfxI
           break;
         case H.RES_TXTATR_AUTOFMT: {
           const style = (item as SwFormatAutoFormat<number>).GetStyleHandle();
-          if (style) WriteParagraphMarkerProperties(output, style);
+          if (style) WriteRunPropertyItems(output, style);
           break;
         }
         case H.RES_TXTATR_CHARFMT: {

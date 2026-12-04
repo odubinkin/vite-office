@@ -41,6 +41,7 @@ import {
   type WW8SepInfo,
 } from "./docxattributeoutput.section";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { EndURL, StartURL, type DocxBookmarks } from "./docxattributeoutput.hyperlink";
 import { SwWW8AttrIter } from "./wrtw8nds";
 import type { SvxKerningItem } from "../../../../editeng/inc/kernitem";
@@ -211,7 +212,7 @@ function Out_SwTextNode(
       ) => change.start <= start && end <= change.end,
     );
     output.StartRun(redline?.data ?? null, start);
-    if (items.length || charSlot !== 0x0fff) {
+    if (items.length || charSlot !== 0x0fff || redline?.data.GetType() === RedlineType.Format) {
       output.StartRunProperties();
       if (styles && charSlot !== 0x0fff)
         serializer.singleElementNS(
