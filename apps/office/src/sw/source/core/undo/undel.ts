@@ -23,6 +23,7 @@ import {
   GetUndoTextNode,
   SwUndo,
   SwRedlineSaveData,
+  createWriterCollapsedCursorState,
   createWriterUndoCursorState,
   type SwUndoCursorState,
   type SwUndoRedoContext,
@@ -96,6 +97,101 @@ export class SwUndoDelete extends SwUndo {
             this.m_aUndoNodeIds.push(undoNodes.RetainNode(node));
     }
     this.m_pHistory = history.Count() === 0 ? undefined : history;
+  }
+
+  /** Collapses the live range for export while retaining its original nodes and position owners. @param change - Live range. @param paragraphs - Original and saved nodes. @returns Callback restoring the live document after export. */
+  public static DetachCopyOfTextRange(
+    change: SwRangeRedline,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    const start = change.Start();
+    const end = change.End();
+    const first = start.GetNode().GetTextNode() as SwTextNode;
+    const last = end.GetNode().GetTextNode() as SwTextNode;
+    const from = start.GetContentIndex();
+    const to = end.GetContentIndex();
+    const leadingAffinity = start.nContent.GetAffinity();
+    const trailingAffinity = end.nContent.GetAffinity();
+    const forward = change.GetPoint() === end;
+    const doc = first.GetDoc();
+    const range = new SwPaM(change.GetPoint(), change.GetMark());
+    range.GetPoint().SetOwnerKind("redline");
+    range.GetMark().SetOwnerKind("redline");
+    const pending = first.GetCharacterItemsAt(from);
+    const collapsed = createWriterCollapsedCursorState(first, from, pending);
+    pending.Dispose();
+    try {
+      sw_GetJoinFlags(range);
+      const deletion = new SwUndoDelete(
+        first,
+        from,
+        first.GetText().slice(from),
+        "delete",
+        undefined,
+        collapsed,
+        collapsed,
+        range,
+      );
+      const restorePositions: (() => void)[] = [];
+      for (const entry of doc.GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
+        if (entry === change) continue;
+        for (const bound of entry.HasMark()
+          ? [entry.GetPoint(), entry.GetMark()]
+          : [entry.GetPoint()]) {
+          const node = bound.GetNode().GetTextNode();
+          if (!node || !paragraphs.has(node)) continue;
+          const offset = bound.GetContentIndex();
+          restorePositions.push(
+            /** Restores adjacent redline positions at their original boundaries. @returns Nothing. */
+            () => bound.Assign(node, offset),
+          );
+        }
+      }
+      for (const [source, copy] of paragraphs) {
+        const all = source.SaveRedlineContentIndices(0, source.Len(), true);
+        restorePositions.push(
+          /** Returns the original registered content owners to this paragraph. @returns Nothing. */
+          () => all(source, 0),
+        );
+        const leading = source === first ? from : 0;
+        const trailing = source === last ? to : source.Len();
+        source.SaveRedlineContentIndices(
+          leading,
+          trailing,
+          source !== first && source !== last,
+        )(copy, 0);
+      }
+      deletion.DeleteSelection(range);
+      change.GetPoint().Assign(range.GetPoint());
+      change.GetPoint().nContent.SetAffinity("before");
+      change.DeleteMark();
+      return /** Restores the saved model without adding a visible undo action. @returns Nothing. */ () => {
+        try {
+          deletion.UndoWithContext({
+            /** Supplies the original native document. @returns Document. */
+            GetDoc: () => doc,
+            /** The registered cursor positions are restored along with other text owners. @param state - Temporary undo cursor state. @returns Nothing. */
+            RestoreCursor: (state) => state.pendingCharacterItems.Dispose(),
+          });
+          for (const restore of restorePositions) restore();
+          const leading = new SwPosition(first, from, "redline", leadingAffinity);
+          const trailing = new SwPosition(last, to, "redline", trailingAffinity);
+          try {
+            change.Assign(forward ? trailing : leading, forward ? leading : trailing);
+            change.GetPoint().SetOwnerKind("redline");
+            change.GetMark().SetOwnerKind("redline");
+          } finally {
+            trailing.Dispose();
+            leading.Dispose();
+          }
+        } finally {
+          deletion.Dispose();
+        }
+      };
+    } finally {
+      collapsed.pendingCharacterItems.Dispose();
+      range.Dispose();
+    }
   }
 
   /** Deletes a whole tracked deletion through the native delete action. @param range - Exact tracked span. @returns Whether text was deleted. */

@@ -7,6 +7,7 @@ import { SwUndoDelete } from "../undo/undel";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUndoReviewOverlaps } from "../undo/unredln-overlap";
 import type { SwUndoCursorState } from "../undo/undobj";
+import type { SwRangeRedline } from "./docredln";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../fields/chpfld";
 import { SwPageNumberField } from "../fields/docufld.pagenumber";
@@ -98,7 +99,7 @@ export class DocumentContentOperationsManager {
     return format;
   }
 
-  /** Moves a represented native interval with its complete nested table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */
+  /** Moves a represented native interval with its complete named and table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */
   public MoveNodeRange(range: SwNodeRange, destination: SwNode): boolean {
     return this.document.GetNodes().MoveNodes(range, destination);
   }
@@ -653,6 +654,14 @@ export class DocumentContentOperationsManager {
     return fragment.text.length;
   }
 
+  /** Collapses the live change with its native deletion history for export. @param change - Live range. @param paragraphs - Original and saved nodes. @returns Callback restoring the live document after export. */
+  public DetachCopyOfTextRange(
+    change: SwRangeRedline,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    return SwUndoDelete.DetachCopyOfTextRange(change, paragraphs);
+  }
+
   /** Moves native text while retaining owned attributes. ALLFLYS also moves complete saved redline paragraphs and their paragraph anchors. @param source - Source range. @param target - Destination before removal. @param flags - Native movement flags. @returns Destination after the move. */
   public MoveRange(source: SwPaM, target: SwPosition, flags = SwMoveFlags.DEFAULT): SwPosition {
     if (flags & SwMoveFlags.ALLFLYS) return this.MoveWholeTextRange(source, target);
@@ -681,21 +690,16 @@ export class DocumentContentOperationsManager {
     const first = this.GetTextNode(start, "move"),
       last = this.GetTextNode(end, "move");
     const target = this.GetTextNode(position, "move destination");
-    const nodes = first.GetNodes();
     if (
       start.GetContentIndex() !== 0 ||
       end.GetContentIndex() !== last.Len() ||
       first.StartOfSectionNode() !== last.StartOfSectionNode() ||
       (first.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
-      nodes
-        .entries()
-        .slice(first.GetIndex(), last.GetIndex() + 1)
-        .some(
-          /** Validates connected text before taking apart the destination. @param node - Original interval node. @returns Whether structural movement is required. */
-          (node) => !node.IsTextNode() || node.StartOfSectionNode() !== first.StartOfSectionNode(),
-        )
+      !GetDeleteAndJoinNodes(start, end)
     )
-      throw new Error("Writer ALLFLYS move requires complete text nodes within one section.");
+      throw new Error(
+        "Writer ALLFLYS move requires complete text nodes and named sections within one owner.",
+      );
     const offset = position.GetContentIndex();
     const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);
     const firstStyle = copyFirstStyle ? first.GetTextFormatColl() : undefined;

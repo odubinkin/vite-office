@@ -802,7 +802,7 @@ export class SwNodes {
     return node;
   }
 
-  /** Moves the represented contiguous range of text and complete table sections to a connected destination, retaining actual node and content indices. @param range - Source half-open interval. @param destination - Existing node before which to insert. @returns Whether the range was moved. */
+  /** Moves text and complete named or table sections to a connected destination, retaining actual node and content indices. @param range - Source half-open interval. @param destination - Existing node before which to insert. @returns Whether the range was moved. */
   public MoveNodes(range: SwNodeRange, destination: SwNode): boolean {
     if (
       destination.GetNodes() !== this ||
@@ -815,13 +815,13 @@ export class SwNodes {
     const target = destination.GetIndex();
     if (first >= last || (first <= target && target <= last)) return false;
     const moved = this.nodeArray.slice(first, last);
-    const children: (SwTextNode | SwTableNode)[] = [];
+    const children: SwSectionBlock[] = [];
     const section = range.aStart.GetNode().StartOfSectionNode();
     const parent = destination.StartOfSectionNode();
     for (let index = first; index < last;) {
       const node = this.at(index);
       if (node.StartOfSectionNode() !== section) return false;
-      if (node instanceof SwTableNode) {
+      if (node instanceof SwTableNode || node instanceof SwSectionNode) {
         const end = node.EndOfSectionNode().GetIndex();
         if (end >= last) return false;
         index = end + 1;
@@ -839,6 +839,7 @@ export class SwNodes {
     else this.nodeArray.copyWithin(target + moved.length, target, first);
     for (const [offset, node] of moved.entries()) this.nodeArray[insertion + offset] = node;
     for (const node of children) node.SetStartOfSection(parent);
+    ReparentSectionFormats(this, insertion, insertion + moved.length);
     for (const node of moved)
       if (node instanceof SwTextNode) {
         node.AddToList();

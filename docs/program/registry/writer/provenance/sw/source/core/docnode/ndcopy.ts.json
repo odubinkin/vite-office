@@ -8,13 +8,15 @@
     "upstreamPath": "sw/source/core/docnode/ndcopy.cxx",
     "localSymbols": [
       "CopyNodes",
-      "MakeTableCopy"
+      "MakeTableCopy",
+      "CopyTextRangeToSection"
     ],
     "upstreamSymbols": [
       "SwTableNode::MakeCopy"
     ],
     "preservedResponsibilities": [
-      "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes."
+      "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes.",
+      "Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract."
     ],
     "omittedResponsibilities": [
       "Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding."
@@ -28,6 +30,22 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndcopy.ts",
+          "marker": "CopyTextRangeToSection"
         }
       ],
       "upstream": [
@@ -42,6 +60,18 @@
         {
           "path": "sw/source/core/unocore/unotext.cxx",
           "marker": "SwXText::copyText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::CopyNodes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::CopyToSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "IsCopyIsMove"
         }
       ]
     }

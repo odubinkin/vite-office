@@ -59,6 +59,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned testExportingUnknownStyleInRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
         }
       ],
       "upstream": [
@@ -116,7 +128,8 @@
       "Restores saved deletions spanning text paragraphs through MoveRange with ALLFLYS and retains floating anchor ownership.",
       "Applies the retained previous-format items and named or pooled collections while preserving the native trailing paragraph boundary.",
       "Uses the same connected text-section admission for visibility and review and restores neighboring bounds in the original table order.",
-      "Exposes the native retained paragraph-style name and pool identity and the represented prior paragraph item ranges."
+      "Exposes the native retained paragraph-style name and pool identity and the represented prior paragraph item ranges.",
+      "Copies multi-paragraph deletions with complete named sections into the saved redline area, retains original live nodes and content indices across export, and restores imported named sections through the native range move."
     ],
     "omittedResponsibilities": [
       "Desktop edit tracking, redline undo and complex show/hide transitions."

@@ -4,6 +4,7 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTableBox } from "../table/swtable";
 import { RES_CNTNT } from "../../../inc/hintids";
 import { SwSectionNode } from "./ndsect";
+import type { SwSectionBlock } from "./nodes";
 import { SwTOXBaseSection } from "../inc/doctxm";
 import { GetUniqueTOXBaseName } from "../doc/doctxm";
 
@@ -15,28 +16,75 @@ export function CopyNodes(source: SwStartNode, target: SwStartNode, before: SwNo
     (source.GetIndex() <= target.GetIndex() && target.GetIndex() < source.EndOfSectionIndex())
   )
     throw new Error("Writer section copy needs distinct text sections in the same document.");
+  return CopyBlocks(nodes.GetSectionBlocks(source), target, before);
+}
+
+/** Copies complete native blocks with optional tracking of copied text paragraphs. @param blocks - Direct source nodes. @param target - Destination owner. @param before - Insertion boundary. @param copies - Map used when the native copy represents a move. @returns Copied paragraph count. */
+function CopyBlocks(
+  blocks: readonly SwSectionBlock[],
+  target: SwStartNode,
+  before: SwNode,
+  copies?: Map<SwTextNode, SwTextNode>,
+): number {
+  const nodes = target.GetNodes();
   let textCount = 0;
-  for (const block of nodes.GetSectionBlocks(source)) {
+  for (const block of blocks) {
     if (block instanceof SwTextNode) {
       const copy = block.CloneTo(nodes);
       copy.SetStartOfSection(target);
       nodes.insertTextNodeAfter(nodes.at(before.GetIndex() - 1), copy);
+      copies?.set(block, copy);
       textCount++;
-    } else if (block instanceof SwSectionNode) textCount += MakeSectionCopy(block, before);
+    } else if (block instanceof SwSectionNode) textCount += MakeSectionCopy(block, before, copies);
     else MakeTableCopy(block, before);
   }
   return textCount;
 }
 
-/** Recursively copies a named section and its owned format without the source node index. @param original - Source section. @param before - Destination boundary. @returns Count of copied text nodes. */
-function MakeSectionCopy(original: SwSectionNode, before: SwNode): number {
+/** Copies a selected native text range for the redline move, preserving attributes and complete named sections. @param first - Leading paragraph. @param from - Leading selected offset. @param last - Trailing paragraph. @param to - Trailing selected offset. @param target - Saved redline section. @returns Paired original and copied text nodes. */
+export function CopyTextRangeToSection(
+  first: SwTextNode,
+  from: number,
+  last: SwTextNode,
+  to: number,
+  target: SwStartNode,
+): Map<SwTextNode, SwTextNode> {
+  const nodes = target.GetNodes();
+  const start = first.GetIndex();
+  const end = last.GetIndex();
+  const direct = nodes.GetSectionBlocks(first.StartOfSectionNode()).filter(
+    /** Keeps direct blocks enclosed by both text endpoints. @param block - Original direct block. @returns Whether the block is copied. */
+    (block) => start <= block.GetIndex() && block.GetIndex() <= end,
+  );
+  const copies = new Map<SwTextNode, SwTextNode>();
+  const placeholder = nodes.at(target.GetIndex() + 1);
+  if (!(placeholder instanceof SwTextNode))
+    throw new Error("Writer saved section needs a paragraph.");
+  CopyBlocks(direct, target, placeholder, copies);
+  const leading = copies.get(first);
+  const trailing = copies.get(last);
+  if (!leading || !trailing) throw new Error("Writer could not copy the redline text endpoints.");
+  trailing.EraseText(to);
+  leading.EraseText(0, from);
+  nodes.removeTextNode(placeholder);
+  return copies;
+}
+
+/** Recursively copies a named section and its owned format without the source node index. @param original - Source section. @param before - Destination boundary. @param copies - Map used when the copy represents a move. @returns Count of copied text nodes. */
+function MakeSectionCopy(
+  original: SwSectionNode,
+  before: SwNode,
+  copies?: Map<SwTextNode, SwTextNode>,
+): number {
   const source = original.GetSection();
   const data = source.GetSectionData();
   const doc = before.GetDoc();
   const tox = source instanceof SwTOXBaseSection ? source.tox.Clone(doc.GetTOXType()) : undefined;
-  const name = tox
-    ? GetUniqueTOXBaseName(doc, tox.type, data.name)
-    : doc.GetUniqueSectionName(data.name);
+  const name = copies
+    ? data.name
+    : tox
+      ? GetUniqueTOXBaseName(doc, tox.type, data.name)
+      : doc.GetUniqueSectionName(data.name);
   if (tox) tox.name = name;
   const copyData = data.Clone();
   copyData.name = name;
@@ -46,7 +94,7 @@ function MakeSectionCopy(original: SwSectionNode, before: SwNode): number {
     if (item.Which() !== RES_CNTNT) format.SetFormatAttr(item);
   }
   const initial = doc.GetNodes().at(copy.GetIndex() + 1) as SwTextNode;
-  const count = CopyNodes(original, copy, initial);
+  const count = CopyBlocks(doc.GetNodes().GetSectionBlocks(original), copy, initial, copies);
   if (count) doc.GetNodes().removeTextNode(initial);
   return count || 1;
 }

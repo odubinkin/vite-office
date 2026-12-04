@@ -1,5 +1,10 @@
 /** @fileoverview LibreOffice ODT redline fixtures through native Writer nodes and Worker transfer. */
-import { GetRedlineAuthor } from "../../core/doc/docredln";
+import {
+  GetRedlineAuthor,
+  InsertRedlineAuthor,
+  SwRangeRedline,
+  SwRedlineData,
+} from "../../core/doc/docredln";
 import { readFileSync } from "node:fs";
 import { assert, expect, it } from "vitest";
 import { DocumentArchive } from "../../../../package/source/zippackage/document-archive";
@@ -10,7 +15,9 @@ import {
   decodeWriterDocument,
   encodeWriterDocument,
 } from "../../../browser/filter/xml/writer-document-codec";
-import type { SwDoc } from "../../core/doc/doc";
+import { SwDoc } from "../../core/doc/doc";
+import { SectionType, SwSectionData } from "../../core/docnode/section";
+import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SwTableNode } from "../../core/docnode/node";
 import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
@@ -360,3 +367,233 @@ it.each([true, false])(
     );
   },
 );
+
+/** Builds two independent deleted ranges, each wrapping a named section that carries an ordinary bookmark. @returns Native nodes and redlines used by export. */
+function sectionDeletions() {
+  const document = new SwDoc();
+  const first = document.paragraphs[0];
+  assert(first);
+  first.SetText("Keep removed");
+  const inside = document.nodes.MakeTextNode("first section text");
+  const last = document.nodes.MakeTextNode("removed tail");
+  const second = document.nodes.MakeTextNode("removed second");
+  const secondInside = document.nodes.MakeTextNode("second section text");
+  const secondLast = document.nodes.MakeTextNode("removed end");
+  document.nodes.InsertTextSection(
+    second,
+    new SwSectionData(SectionType.Content, "Retained parent"),
+    undefined,
+    secondLast,
+  );
+  const ranges = [];
+  for (const [leading, from, middle, trailing, author] of [
+    [first, 4, inside, last, "First author"],
+    [second, 0, secondInside, secondLast, "Second author"],
+  ] as const) {
+    const section = document.nodes.InsertTextSection(
+      middle,
+      new SwSectionData(SectionType.Content, author),
+      undefined,
+      middle,
+    );
+    const child = document.nodes.InsertTextSection(
+      middle,
+      new SwSectionData(SectionType.Content, author + " child"),
+      undefined,
+      middle,
+    );
+    leading.ChgFormatColl(document.MakeTextFormatColl(author + " leading"), false);
+    middle.ChgFormatColl(document.MakeTextFormatColl(author + " nested"), false);
+    trailing.ChgFormatColl(document.MakeTextFormatColl(author + " trailing"), false);
+    const start = new SwPosition(leading, from);
+    const end = new SwPosition(trailing, 7);
+    const bookmarkStart = new SwPosition(middle, 0);
+    const bookmarkEnd = new SwPosition(middle, 5);
+    const mark = new SwPaM(bookmarkEnd, bookmarkStart);
+    try {
+      const bookmark = document.GetIDocumentMarkAccess().MakeBookmark(mark, author);
+      assert(bookmark);
+      const change = new SwRangeRedline(
+        new SwRedlineData(
+          RedlineType.Delete,
+          InsertRedlineAuthor(author),
+          new DateTime(DateTime.SYSTEM),
+          0,
+          "",
+        ),
+        end,
+        start,
+      );
+      document.GetIDocumentRedlineAccess().GetRedlineTable().Insert(change);
+      ranges.push({ leading, from, middle, trailing, author, section, child, bookmark, change });
+    } finally {
+      mark.Dispose();
+      bookmarkEnd.Dispose();
+      bookmarkStart.Dispose();
+      end.Dispose();
+      start.Dispose();
+    }
+  }
+  return { document, ranges };
+}
+
+it("saves multi-paragraph deletions and named sections in native ODT change payloads", /** Verifies the ODT deletion payload, exact live restoration, and the reopening path. @returns Completion. */ async () => {
+  const { document, ranges } = sectionDeletions();
+  const originalNodes = document.nodes.entries();
+  let reopened: SwDoc | undefined;
+  try {
+    const output = await writeOdtDocument(document, metadata);
+    const archive = await DocumentArchive.open(output);
+    const content = await archive.readTextEntry("content.xml");
+    const body = content.split("</text:tracked-changes>")[1];
+    assert(body);
+    expect(body).not.toContain('text:name="First author"');
+    expect(body).not.toContain('text:name="Second author"');
+    expect(body).toContain("Keep");
+    expect(body).toContain("tail");
+    expect(body).toContain("end");
+    const payloads = [...content.matchAll(/<text:deletion>([\s\S]*?)<\/text:deletion>/gu)];
+    expect(payloads).toHaveLength(2);
+    expect(payloads[0]?.[1]).toContain('<text:section text:name="First author"');
+    expect(payloads[1]?.[1]).toContain('<text:section text:name="Second author"');
+    expect(payloads[0]?.[1]).toContain('<text:bookmark-start text:name="First author"/>');
+    expect(payloads[1]?.[1]).toContain('<text:bookmark-start text:name="Second author"/>');
+    expect(document.nodes.entries()).toEqual(originalNodes);
+    for (const range of ranges) {
+      expect(range.change.HasMark()).toBe(true);
+      expect(range.change.Start().GetNode()).toBe(range.leading);
+      expect(range.change.Start().GetContentIndex()).toBe(range.from);
+      expect(range.change.End().GetNode()).toBe(range.trailing);
+      expect(range.change.End().GetContentIndex()).toBe(7);
+      expect(range.middle.FindSectionNode()).toBe(range.child);
+      expect(range.child.StartOfSectionNode()).toBe(range.section);
+      expect(range.leading.GetTextFormatColl().GetName()).toBe(range.author + " leading");
+      expect(range.trailing.GetTextFormatColl().GetName()).toBe(range.author + " trailing");
+      expect(document.GetIDocumentMarkAccess().FindMark(range.author)).toBe(range.bookmark);
+      expect(range.bookmark.GetMarkStart().GetNode()).toBe(range.middle);
+    }
+    reopened = (await readOdtDocument(output, metadata)).document;
+    const changes = reopened.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    expect(changes).toHaveLength(2);
+    for (const [index, change] of changes.entries()) {
+      const original = ranges[index];
+      assert(original);
+      expect(change.HasMark()).toBe(true);
+      expect(change.GetContentStart()).toBeUndefined();
+      expect(change.Start().GetContentIndex()).toBe(original.from);
+      expect(change.End().GetContentIndex()).toBe(7);
+      expect(change.Start().GetNode().GetTextNode()?.GetText()).toBe(original.leading.GetText());
+      expect(change.End().GetNode().GetTextNode()?.GetText()).toBe(original.trailing.GetText());
+      expect(change.Start().GetNode().GetTextNode()?.GetTextFormatColl().GetName()).toBe(
+        original.author + " leading",
+      );
+      expect(change.End().GetNode().GetTextNode()?.GetTextFormatColl().GetName()).toBe(
+        original.author + " trailing",
+      );
+      const bookmark = reopened.GetIDocumentMarkAccess().FindMark(original.author);
+      const text = bookmark?.GetMarkStart().GetNode().GetTextNode();
+      expect(text?.GetText()).toBe(original.middle.GetText());
+      expect(text?.GetTextFormatColl().GetName()).toBe(original.author + " nested");
+      const owner = text?.FindSectionNode();
+      expect(owner?.GetSection().GetSectionData().name).toBe(original.author + " child");
+      expect(owner?.StartOfSectionNode().GetSectionNode()?.GetSection().GetSectionData().name).toBe(
+        original.author,
+      );
+      expect(
+        owner
+          ?.StartOfSectionNode()
+          .StartOfSectionNode()
+          .GetSectionNode()
+          ?.GetSection()
+          .GetSectionData().name,
+      ).toBe(index === 1 ? "Retained parent" : undefined);
+    }
+  } finally {
+    reopened?.Dispose();
+    document.Dispose();
+  }
+});
+
+it("restores original section deletion nodes if ODT export fails after hiding the changes", /** Exercises the native save restoration order and the temporary undo lifetime. @returns Nothing. */ () => {
+  const { document, ranges } = sectionDeletions();
+  const originalNodes = document.nodes.entries();
+  const undo = document.GetUndoManager();
+  try {
+    expect(
+      /** Throws during serialization with both original ranges temporarily hidden. @returns Nothing. */
+      () =>
+        document.GetIDocumentRedlineAccess().WithRedlinesHiddenForExport(
+          document,
+          /** Checks temporary redline state before interrupting serialization. @returns Never. */ () => {
+            if (
+              !ranges.every(
+                /** Confirms the native ranges have been moved to saved deletion sections. @param range - Original change. @returns Whether collapsed for export. */
+                ({ change }) => !change.HasMark() && change.GetContentStart() !== undefined,
+              )
+            )
+              throw new Error("Export did not collapse both changes.");
+            throw new Error("ODT serialization interrupted");
+          },
+        ),
+    ).toThrow("ODT serialization interrupted");
+    expect(document.nodes.entries()).toEqual(originalNodes);
+    expect(undo.DoesUndo()).toBe(true);
+    expect(undo.GetUndoActionCount()).toBe(0);
+    expect(undo.GetUndoNodes().Count()).toBe(0);
+    for (const range of ranges) {
+      expect(range.change.Start().GetNode()).toBe(range.leading);
+      expect(range.change.End().GetNode()).toBe(range.trailing);
+      expect(range.change.GetContentStart()).toBeUndefined();
+    }
+  } finally {
+    document.Dispose();
+  }
+});
+
+it("preserves adjacent inline and nested deletion boundaries when saving ODT", /** Checks the original and reopened tables for a shared native boundary. @returns Completion. */ async () => {
+  const { document, ranges } = sectionDeletions();
+  const first = ranges[0];
+  assert(first);
+  const start = new SwPosition(first.trailing, 7);
+  const end = new SwPosition(first.trailing, 8);
+  let reopened: SwDoc | undefined;
+  let worker: SwDoc | undefined;
+  try {
+    const inline = new SwRangeRedline(
+      new SwRedlineData(
+        RedlineType.Delete,
+        InsertRedlineAuthor("Inline"),
+        new DateTime(DateTime.SYSTEM),
+        0,
+        "",
+      ),
+      end,
+      start,
+    );
+    const table = document.GetIDocumentRedlineAccess().GetRedlineTable();
+    table.Insert(inline);
+    worker = decodeWriterDocument(structuredClone(encodeWriterDocument(document)));
+    const output = await writeOdtDocument(worker, metadata);
+    for (const tableOwner of [
+      document,
+      (reopened = (await readOdtDocument(output, metadata)).document),
+    ]) {
+      const [nested, character] = tableOwner
+        .GetIDocumentRedlineAccess()
+        .GetRedlineTable()
+        .entries();
+      assert(nested && character);
+      expect(nested.End().compare(character.Start())).toBe(0);
+      expect(character.Start().GetContentIndex()).toBe(7);
+      expect(character.End().GetContentIndex()).toBe(8);
+      expect(character.End().GetNode().GetTextNode()?.GetText()).toBe("removed tail");
+    }
+    expect(table.entries()[1]).toBe(inline);
+  } finally {
+    reopened?.Dispose();
+    worker?.Dispose();
+    end.Dispose();
+    start.Dispose();
+    document.Dispose();
+  }
+});

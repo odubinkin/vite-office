@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 404
+revision: 405
 origin:
   system: "manual"
 depends_on:
@@ -472,6 +472,16 @@ comments:
       Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
 
       The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
+  -
+    author: "CODER"
+    body: |-
+      Progress: native ODT save and reopen for multi-paragraph Writer deletions containing complete named sections.
+
+      SwRangeRedline::CopyToSection now copies the selected paragraph portions and their complete nested sections into the saved redline nodes. Section names and paragraph styles follow the pinned copy-is-move path. The browser save uses native deletion history without publishing a user Undo action, so its original nodes, section formats, redline boundaries, and bookmark positions survive either successful serialization or an interrupted write. Native ALLFLYS restores imported named sections into the target section and rebinds their format ancestry. The adjacent inline/structural change round trip also runs through the browser Worker transfer model.
+
+      Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
 
 events:
   -
@@ -1002,9 +1012,21 @@ events:
       Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
 
       The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
+  -
+    type: "comment"
+    at: "2026-12-04T06:30:56.542Z"
+    author: "CODER"
+    body: |-
+      Progress: native ODT save and reopen for multi-paragraph Writer deletions containing complete named sections.
+
+      SwRangeRedline::CopyToSection now copies the selected paragraph portions and their complete nested sections into the saved redline nodes. Section names and paragraph styles follow the pinned copy-is-move path. The browser save uses native deletion history without publishing a user Undo action, so its original nodes, section formats, redline boundaries, and bookmark positions survive either successful serialization or an interrupted write. Native ALLFLYS restores imported named sections into the target section and rebinds their format ancestry. The adjacent inline/structural change round trip also runs through the browser Worker transfer model.
+
+      Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T06:16:45.621Z"
+doc_updated_at: "2026-12-04T06:30:56.542Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

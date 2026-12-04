@@ -100,6 +100,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "MoveWholeTextRange"
         }
       ],
       "upstream": [
@@ -158,6 +174,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
           "marker": "SwNodes::MoveNodes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::MoveRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
         }
       ]
     },
@@ -169,7 +193,8 @@
       "DeleteSection",
       "MoveNodeRange",
       "AppendTextNode",
-      "DeleteAndJoin"
+      "DeleteAndJoin",
+      "MoveWholeTextRange"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -199,7 +224,8 @@
       "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors.",
       "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text.",
       "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo.",
-      "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled."
+      "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled.",
+      "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

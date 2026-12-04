@@ -6,7 +6,8 @@
     "localPath": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
     "localSymbols": [
       "DocumentRedlineManager",
-      "SplitRedline"
+      "SplitRedline",
+      "WithRedlinesHiddenForExport"
     ],
     "status": "mapped",
     "evidence": {
@@ -34,6 +35,22 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
           "marker": "SplitRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
+          "marker": "WithRedlinesHiddenForExport"
         }
       ],
       "upstream": [
@@ -52,6 +69,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "DocumentRedlineManager::SplitRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::CopyToSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
         }
       ]
     },
@@ -66,7 +95,8 @@
       "Applies the original two hide passes for represented deletions and restores the save visibility and Undo state.",
       "Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity.",
       "Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo.",
-      "Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo."
+      "Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo.",
+      "Restores all multi-paragraph save operations in reverse before freeing their temporary node sections and then shows the remaining inline saved ranges."
     ],
     "omittedResponsibilities": [
       "Complete ordinary text recording, compatibility modes, complex visibility transitions and notifications."

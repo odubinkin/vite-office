@@ -260,6 +260,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
         }
       ],
       "upstream": [
@@ -508,7 +520,8 @@
       "Re-inserts text-bearing redline ranges at new section boundaries after native ownership repair, retaining explicit standalone paragraph marker positions.",
       "Restores section boundary pairs around the original text and precisely rebinds nested section formats.",
       "Reuses complete structural section detachment and restoration for rejection of a tracked named section.",
-      "Detaches balanced native node intervals without losing their node identity, layout invalidation or list and outline lifecycle."
+      "Detaches balanced native node intervals without losing their node identity, layout invalidation or list and outline lifecycle.",
+      "Moves complete named sections and rebinds their format ancestry alongside the existing text and table ownership policies."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",

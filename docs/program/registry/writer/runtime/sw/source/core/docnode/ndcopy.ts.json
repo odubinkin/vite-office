@@ -18,13 +18,20 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/ndcopy.ts",
         "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
-        "sw/source/core/docnode/ndcopy.cxx"
+        "sw/source/core/docnode/ndcopy.cxx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#SwNodes::CopyNodes",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::CopyToSection",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#IsCopyIsMove",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#saves multi-paragraph deletions and named sections in native ODT change payloads",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores original section deletion nodes if ODT export fails after hiding the changes",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#preserves adjacent inline and nested deletion boundaries when saving ODT"
       ],
-      "justification": "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes. Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding.",
+      "justification": "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes. Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding. Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract.",
       "knownViolations": [],
       "localSymbols": [
         "CopyNodes",
-        "MakeTableCopy"
+        "MakeTableCopy",
+        "CopyTextRangeToSection"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/ndcopy.cxx",

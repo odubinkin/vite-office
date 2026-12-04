@@ -60,6 +60,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "DetachCopyOfTextRange"
         }
       ],
       "upstream": [
@@ -98,6 +114,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
         }
       ]
     },
@@ -107,7 +131,8 @@
       "SwUndoDeleteGroup",
       "SwUndoDelete",
       "SwUndoJoinParagraphs",
-      "SwUndoUnfloatFly"
+      "SwUndoUnfloatFly",
+      "DetachCopyOfTextRange"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoDelete, SwUndoDelete::SwUndoDelete, SwUndoDelete::SaveContent, SwUndoDelete::CanGrouping and the bounded SwUndoDeleteDirection, SwUndoDeleteGroup, SwUndoDelete contract remain intentionally omitted."
@@ -123,7 +148,8 @@
       "Integrates retained native layout removal with the active shell history and anchor caret.",
       "Groups the original text or table node move and the removal of the empty fly, preserving source node identity and selection when undo restores the fly.",
       "Moves whole named sections and their marks to the undo array between the two original paragraph endpoints and restores the subtree before rolling back the paragraph history.",
-      "Restores the consumed paragraph in its original named section and its original marks and redline endpoints before replaying any supported physical text change."
+      "Restores the consumed paragraph in its original named section and its original marks and redline endpoints before replaying any supported physical text change.",
+      "Retains the original section-deletion nodes and registered content positions across the temporary ODT save transition without registering a user undo action."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",
