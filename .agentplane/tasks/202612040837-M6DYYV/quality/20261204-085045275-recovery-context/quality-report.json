@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040837-M6DYYV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T08:50:45.275Z",
+  "verdict": "pass",
+  "summary": "Both original native two-variable dialogs, normal formula fixtures and Calc checks passed.",
+  "evaluated_sha": "be4fd41a1d4c47809974169ca56b3e2ceeb2d53e",
+  "blueprint_digest": "72ad036e537f142a4d33951536a78cf5f5299769534c75c2cfde42561667c7fa",
+  "findings": [
+    "Both original report scenarios, matrix cell history and shared reference focus pass. CALC-1062 records the original F-Test label mismatch."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040837-M6DYYV/README.md",
+    "output/calc-next/ftzt-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
