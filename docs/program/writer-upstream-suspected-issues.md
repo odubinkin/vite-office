@@ -7628,3 +7628,26 @@ tail and restores the original paragraph through Undo.
 
 - [Structural rejection branch](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
 - [Full-paragraph deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)
+
+### WRITER-873 — Recorded deletion can skip text when a section ends in a nested section
+
+`DeleteAndJoinWithRedlineImpl` calls `GetAllValidRanges` when the selected text
+endpoints have different section owners. In the body, `GoEndSection` backs up
+from the current owner's end sentinel to the nearest content node, including
+content in a final nested section. The candidate then fails `HasValidRange`
+because its two text endpoints have different owners. The loop advances beyond
+that candidate even when it did not emit a redline.
+
+An initialized example starts in the direct paragraph of a section whose final
+child is a nested section and ends partway through the first paragraph
+following the outer section. The invalid candidate covers the remainder of the
+leading paragraph and the nested content. Only the selected prefix of the
+following paragraph is recorded. Writer preserves that result for incoming
+tracked deletions. The portable regression exercises this node graph. The
+observation follows the pinned source and has not been reproduced in a native
+LibreOffice executable.
+
+- [Recorded deletion routing](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L4410)
+- [Candidate admission and advancement](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L505)
+- [Section-end cursor movement](../../vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#L1148)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx)

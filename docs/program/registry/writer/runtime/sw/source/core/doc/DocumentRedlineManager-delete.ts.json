@@ -20,9 +20,16 @@
         "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
-        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx"
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::AppendRedline",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::HasValidRange",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#GetAllValidRanges",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#records selected deletion through named sections",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#skips the incompatible native candidate",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#cancels the current author's selected section insertion"
       ],
-      "justification": "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths.",
+      "justification": "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths. Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action.",
       "knownViolations": [],
       "localSymbols": [
         "CollectRecordDeletion"

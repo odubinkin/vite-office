@@ -14,7 +14,8 @@
       "CompressRedlines"
     ],
     "preservedResponsibilities": [
-      "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion."
+      "Partitions selected native cell-local or ordinary text intervals into original existing deletions, recorded deletion ranges, and cancellation of the current author’s own insertion.",
+      "Uses the native section-range admission before recording pending deletions and resolves current-author section insertions through the physical redline review action."
     ],
     "omittedResponsibilities": [
       "Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths."
@@ -28,6 +29,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "records selected deletion through named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "skips the incompatible native candidate"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "cancels the current author's selected section insertion"
         }
       ],
       "upstream": [
@@ -38,6 +51,22 @@
         {
           "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "CompressRedlines"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::AppendRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
         }
       ]
     },

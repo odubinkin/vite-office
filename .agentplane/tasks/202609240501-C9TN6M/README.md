@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 403
+revision: 404
 origin:
   system: "manual"
 depends_on:
@@ -460,6 +460,18 @@ comments:
       Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
 
       Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer records selected deletions that cross named sections through the existing Track Changes command.
+
+      The recording path uses DeleteAndJoinWithRedlineImpl's valid-range admission and its named section-end partitioning. A valid range can contain complete nested sections while keeping the same owner at both endpoints. The hidden display merges those paragraphs with their original content owners. Current-author section insertion cancellation and surrounding pending deletions share one undo action. Each retained redline has a valid section owner after Undo/Redo. Separate section-local deletion ranges were saved to genuine ODT and reopened with their original section names and exact selected text.
+
+      WRITER-873 records the pinned candidate advancement when a section ends with a nested section. The portable test preserves the omission indicated by the pinned sources. A native LibreOffice executable was not used to reproduce the observation.
+
+      Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
 
 events:
   -
@@ -976,9 +988,23 @@ events:
       Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
 
       Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
+  -
+    type: "comment"
+    at: "2026-12-04T06:16:45.621Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer records selected deletions that cross named sections through the existing Track Changes command.
+
+      The recording path uses DeleteAndJoinWithRedlineImpl's valid-range admission and its named section-end partitioning. A valid range can contain complete nested sections while keeping the same owner at both endpoints. The hidden display merges those paragraphs with their original content owners. Current-author section insertion cancellation and surrounding pending deletions share one undo action. Each retained redline has a valid section owner after Undo/Redo. Separate section-local deletion ranges were saved to genuine ODT and reopened with their original section names and exact selected text.
+
+      WRITER-873 records the pinned candidate advancement when a section ends with a nested section. The portable test preserves the omission indicated by the pinned sources. A native LibreOffice executable was not used to reproduce the observation.
+
+      Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T06:06:45.484Z"
+doc_updated_at: "2026-12-04T06:16:45.621Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

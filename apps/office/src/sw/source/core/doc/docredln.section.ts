@@ -1,7 +1,7 @@
 /** @fileoverview Section-bound redline ranges from docredln.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwPosition } from "../crsr/pam";
-import type { SwNode } from "../docnode/node";
+import { SwStartNode, type SwNode } from "../docnode/node";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwRangeRedline } from "./docredln";
@@ -17,7 +17,56 @@ interface ContentRange {
   end: ContentBound;
 }
 
-/** Partitions live text at the actual matching section boundaries. @param start - Leading native position. @param end - Trailing native position. @param stopAtTable - Keep table changes under the original table owner. @returns Nonempty text ranges or undefined for an excluded table crossing. */
+/** Partitions an invalid redline using each native section end and the clipped last content position. @param start - Leading native position. @param end - Trailing native position. @returns Nonempty valid ranges in the named-section text graph. */
+export function GetAllValidRedlineRanges(start: SwPosition, end: SwPosition): ContentRange[] {
+  const nodes = start.GetNode().GetNodes();
+  const limit = end.GetNodeIndex();
+  const ranges: ContentRange[] = [];
+  for (let index = start.GetNodeIndex(); index <= limit;) {
+    const first = nodes.at(index).GetTextNode();
+    if (!first) {
+      ++index;
+      continue;
+    }
+    const from = first === start.GetNode() ? start.GetContentIndex() : 0;
+    let lastIndex = first.EndOfSectionIndex() - 1;
+    while (lastIndex > index && !nodes.at(lastIndex).GetTextNode()) --lastIndex;
+    if (lastIndex > limit) lastIndex = FindClippedSectionEnd(first, limit);
+    const last = nodes.at(lastIndex).GetTextNode();
+    if (last && first.StartOfSectionNode() === last.StartOfSectionNode()) {
+      const to = last === end.GetNode() ? end.GetContentIndex() : last.Len();
+      if (first !== last || from < to)
+        ranges.push({
+          start: { node: first, offset: from },
+          end: { node: last, offset: to },
+        });
+    }
+    index = lastIndex + 1;
+  }
+  return ranges;
+}
+
+/** Walks to the clipped section end while jumping over complete nested sections. @param start - Original leading paragraph. @param limit - Node carrying the trailing bound. @returns Last content node reached by the native walk. */
+function FindClippedSectionEnd(start: SwTextNode, limit: number): number {
+  const nodes = start.GetNodes();
+  let index = start.GetIndex();
+  let last = index;
+  while (index < limit) {
+    const node = nodes.at(index);
+    if (node instanceof SwStartNode) {
+      const end = node.EndOfSectionIndex();
+      if (end >= limit) break;
+      index = end + 1;
+      continue;
+    }
+    if (node.GetTextNode()) last = index;
+    ++index;
+  }
+  if (index === limit && nodes.at(limit).GetTextNode()) return limit;
+  return last;
+}
+
+/** Projects surviving live text into section-local fragments following a node move. @param start - Leading native position. @param end - Trailing native position. @param stopAtTable - Keep table changes under the original table owner. @returns Nonempty text ranges or undefined for an excluded table crossing. */
 export function GetAllValidSectionRedlineRanges(
   start: SwPosition,
   end: SwPosition,

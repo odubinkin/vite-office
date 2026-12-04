@@ -21,14 +21,23 @@
         "vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#CheckParaRedlineMerge",
         "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx",
         "apps/office/src/sw/browser/presentation/WriterSearchRedlines.test.tsx",
-        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::HasValidRange",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#records selected deletion through named sections",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#skips the incompatible native candidate",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#cancels the current author's selected section insertion"
       ],
-      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search, regex replacement captures and adjacent text frames in the body, table cells and other connected stories. Structural frames and change-recording replacements remain separate work. Skips complete deleted table sections between merged text owners.",
+      "justification": "Represents visible paragraph extents across tracked text and paragraph deletions for search, regex replacement captures and adjacent text frames in the body, table cells and other connected stories. Structural frames and change-recording replacements remain separate work. Skips complete deleted table sections between merged text owners. Includes the text members enclosed by named section sentinels when one valid deletion covers the entire section within its merged paragraph.",
       "knownViolations": [],
-      "localSymbols": ["CheckParaRedlineMerge", "MergedPara"],
+      "localSymbols": [
+        "CheckParaRedlineMerge",
+        "MergedPara"
+      ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/text/redlnitr.cxx",
-      "upstreamSymbols": ["CheckParaRedlineMerge"]
+      "upstreamSymbols": [
+        "CheckParaRedlineMerge"
+      ]
     }
   }
 }

@@ -10,7 +10,8 @@
       "ReinsertSectionRedlines",
       "GetInsertedRedlineSection",
       "GetSectionRedlineEnd",
-      "GetAllValidSectionRedlineRanges"
+      "GetAllValidSectionRedlineRanges",
+      "GetAllValidRedlineRanges"
     ],
     "upstreamSymbols": [
       "GetAllValidRanges",
@@ -19,7 +20,8 @@
     "preservedResponsibilities": [
       "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
       "Resolves complete inserted section ranges by the original section start and following-node positions.",
-      "Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting."
+      "Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting.",
+      "Walks the native section end and clips invalid incoming deletion redlines. The pinned rejected-candidate advancement is retained when an outer section ends in a nested section."
     ],
     "omittedResponsibilities": [
       "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
@@ -65,6 +67,22 @@
         {
           "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
           "marker": "GetAllValidSectionRedlineRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "records selected deletion through named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "skips the incompatible native candidate"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "cancels the current author's selected section insertion"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetAllValidRedlineRanges"
         }
       ],
       "upstream": [
@@ -83,6 +101,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "GetAllValidRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx",
+          "marker": "GoEndSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
         }
       ]
     },

@@ -4,6 +4,7 @@ import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwPosition } from "../crsr/pam";
 import type { SwRecordDeletion } from "../doc/DocumentRedlineManager-delete";
+import { GetAllValidSectionRedlineRanges } from "../doc/docredln.section";
 import { SwRedlineData, type SwRedlineTable } from "../doc/docredln";
 import {
   createWriterCollapsedCursorState,
@@ -61,18 +62,25 @@ export class SwUndoRecordedDelete extends SwUndo {
             new SwPosition(last.node, last.offset),
           ] as const,
       );
+    const partitions: SwPosition[] = [];
     try {
       this.ownInsert?.RedoWithContext(this.ModelContext(context));
       const data = new SwRedlineData(RedlineType.Delete, this.plan.author, this.timestamp, 0, "");
       const combine = !(access.GetRedlineFlags() & RedlineFlags.DontCombineRedlines);
       const candidates: { start: SwPosition; end: SwPosition; data: SwRedlineData }[] = [];
       for (const [start, end] of ranges) {
-        const combined = combine ? this.MergeAdjacent(table, start, end, data) : data;
-        const previous = candidates.at(-1);
-        if (previous && previous.end.compare(start) >= 0) {
-          if (previous.end.compare(end) < 0) previous.end.Assign(end);
-          if (previous.start.compare(start) > 0) previous.start.Assign(start);
-        } else candidates.push({ start, end, data: combined });
+        if (start.compare(end) >= 0) continue;
+        if (start.GetNode().StartOfSectionNode() === end.GetNode().StartOfSectionNode()) {
+          this.AppendCandidate(candidates, table, start, end, data, combine);
+          continue;
+        }
+        for (const part of GetAllValidSectionRedlineRanges(start, end) ?? []) {
+          const first = new SwPosition(part.start.node, part.start.offset);
+          const last = new SwPosition(part.end.node, part.end.offset);
+          // These positions must outlive combination and insertion along with original endpoints.
+          partitions.push(first, last);
+          this.AppendCandidate(candidates, table, first, last, data, combine);
+        }
       }
       for (const [index, candidate] of candidates.entries())
         this.inserted.Insert(
@@ -85,6 +93,7 @@ export class SwUndoRecordedDelete extends SwUndo {
         );
       this.SetAfterCursorPosition(caret);
     } finally {
+      for (const position of partitions) position.Dispose();
       for (const [start, end] of ranges) {
         end.Dispose();
         start.Dispose();
@@ -102,6 +111,27 @@ export class SwUndoRecordedDelete extends SwUndo {
     super.Dispose();
   }
 
+  /** Groups compatible pending ranges only within a valid section owner. @param candidates - Collected pending ranges. @param table - Live redline table. @param start - Leading position. @param end - Trailing position. @param data - Metadata of the deletion. @param combine - Whether native redlines may be combined. @returns Nothing. */
+  private AppendCandidate(
+    candidates: { start: SwPosition; end: SwPosition; data: SwRedlineData }[],
+    table: SwRedlineTable,
+    start: SwPosition,
+    end: SwPosition,
+    data: SwRedlineData,
+    combine: boolean,
+  ): void {
+    const combined = combine ? this.MergeAdjacent(table, start, end, data) : data;
+    const previous = candidates.at(-1);
+    if (
+      previous &&
+      previous.start.GetNode().StartOfSectionNode() === start.GetNode().StartOfSectionNode() &&
+      previous.end.compare(start) >= 0
+    ) {
+      if (previous.end.compare(end) < 0) previous.end.Assign(end);
+      if (previous.start.compare(start) > 0) previous.start.Assign(start);
+    } else candidates.push({ start, end, data: combined });
+  }
+
   /** Extends a new deletion over compatible adjacent native ranges. @param table - Live redline table. @param start - Leading bound, expanded in place. @param end - Trailing bound, expanded in place. @param data - New deletion metadata. @returns Metadata of the first matching source change when present. */
   private MergeAdjacent(
     table: SwRedlineTable,
@@ -111,7 +141,13 @@ export class SwUndoRecordedDelete extends SwUndo {
   ): SwRedlineData {
     let original = data;
     for (const change of [...table.entries()]) {
-      if (change.GetContentIdx() || !change.HasMark() || !data.CanCombine(change.GetRedlineData()))
+      if (
+        change.GetContentIdx() ||
+        !change.HasMark() ||
+        change.Start().GetNode().StartOfSectionNode() !== start.GetNode().StartOfSectionNode() ||
+        change.End().GetNode().StartOfSectionNode() !== end.GetNode().StartOfSectionNode() ||
+        !data.CanCombine(change.GetRedlineData())
+      )
         continue;
       if (change.End().compare(start) === 0) {
         start.Assign(change.Start());

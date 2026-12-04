@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { assert, expect, it } from "vitest";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { RedlineType } from "../../../svx/inc/ctredlin";
+import { SectionType, SwSectionData } from "../../source/core/docnode/section";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import {
@@ -604,6 +605,279 @@ it("restores an overlapping change after partial section rejection", /** Verifie
     expect(overlap.End().GetContentIndex()).toBe(3);
   } finally {
     cleanup();
+    session.Close();
+  }
+});
+
+it.each([false, true])(
+  "records selected deletion through named sections with different endpoint owners %s",
+  /** Exercises DeleteAndJoinWithRedlineImpl recording, display, review, and grouped history. @param crosses - Whether native valid-range partitioning is required. @returns Completion. */
+  async (crosses) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const first = doc.paragraphs[0];
+    assert(first);
+    first.SetText("left removed");
+    const middle = doc.nodes.MakeTextNode("section contents");
+    const last = doc.nodes.MakeTextNode("removed right");
+    const section = doc.nodes.InsertTextSection(
+      middle,
+      new SwSectionData(SectionType.Content, "Nested"),
+      undefined,
+      middle,
+    );
+    if (crosses) {
+      doc.nodes.InsertTextSection(
+        first,
+        new SwSectionData(SectionType.Content, "Leading"),
+        undefined,
+        first,
+      );
+      doc.nodes.InsertTextSection(
+        last,
+        new SwSectionData(SectionType.Content, "Trailing"),
+        undefined,
+        last,
+      );
+    }
+    const start = new SwPosition(first, 4);
+    const end = new SwPosition(last, 7);
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    try {
+      render(<WriterWorkbench view={view} isActive />);
+      act(
+        /** Records the selected deletion with the original shell command. @returns Nothing. */
+        () => {
+          expect(view.Execute(commands.trackChanges).status).toBe("executed");
+          shell.SetPaM(end, start);
+          expect(shell.DeleteSelection()).toBe(true);
+        },
+      );
+      const recorded = [...table.entries()];
+      expect(recorded).toHaveLength(crosses ? 3 : 1);
+      expect(recorded[0]?.Start().GetNode()).toBe(first);
+      expect(recorded[0]?.Start().GetContentIndex()).toBe(4);
+      expect(recorded.at(-1)?.End().GetNode()).toBe(last);
+      expect(recorded.at(-1)?.End().GetContentIndex()).toBe(7);
+      for (const range of recorded) {
+        expect(range.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+        expect(range.Start().GetNode().StartOfSectionNode()).toBe(
+          range.End().GetNode().StartOfSectionNode(),
+        );
+      }
+      expect(doc.paragraphs).toEqual([first, middle, last]);
+      expect(middle.GetText()).toBe("section contents");
+      if (crosses) {
+        const title = "Deletion across sections";
+        const reopened = await readOdtDocument(await writeOdtDocument(doc, { title }), { title });
+        try {
+          const access = reopened.document.GetIDocumentRedlineAccess();
+          access.ShowChanges();
+          const changes = access.GetRedlineTable().entries();
+          expect(changes).toHaveLength(3);
+          const names = ["Leading", "Nested", "Trailing"];
+          const texts = [" removed", "section contents", "removed"];
+          for (const [index, change] of changes.entries()) {
+            const from = change.Start();
+            const to = change.End();
+            expect(change.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+            expect(from.GetNode()).toBe(to.GetNode());
+            expect(from.GetNode().FindSectionNode()?.GetSection().GetSectionData().name).toBe(
+              names[index],
+            );
+            const text = from.GetNode().GetTextNode()?.GetText();
+            expect(text?.slice(from.GetContentIndex(), to.GetContentIndex())).toBe(texts[index]);
+          }
+        } finally {
+          reopened.document.Dispose();
+        }
+      }
+      act(
+        /** Checks one original undo action and the hidden display mode. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          expect(table.entries()).toHaveLength(0);
+          expect(shell.Redo()).toBe(true);
+          expect(table.entries()).toEqual(recorded);
+          expect(view.Execute(commands.showTrackedChanges).status).toBe("executed");
+        },
+      );
+      expect(doc.GetIDocumentRedlineAccess().IsHideRedlines()).toBe(true);
+      expect(screen.queryByText("section contents")).not.toBeInTheDocument();
+      if (!crosses)
+        expect(screen.getByRole("textbox", { name: "Writer document text" })).toHaveTextContent(
+          "left right",
+        );
+      act(
+        /** Applies all recorded deletion ranges through Writer review. @returns Nothing. */
+        () => expect(view.Execute(commands.acceptAllTrackedChanges).status).toBe("executed"),
+      );
+      expect(table.entries()).toHaveLength(0);
+      if (crosses) {
+        expect(middle.GetText()).toBe("");
+        expect(last.GetText()).toBe(" right");
+      } else {
+        expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+        expect(first.GetText()).toBe("left right");
+      }
+      act(
+        /** Restores the recorded work without recreating the original section. @returns Nothing. */
+        () => expect(shell.Undo()).toBe(true),
+      );
+      expect(middle.FindSectionNode()).toBe(section);
+      expect(table.entries()).toEqual(recorded);
+    } finally {
+      cleanup();
+      end.Dispose();
+      start.Dispose();
+      session.Close();
+    }
+  },
+);
+
+it("skips the incompatible native candidate when an owner ends in a nested section", /** Retains the pinned GetAllValidRanges section-end behavior. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("left marked");
+  const child = doc.nodes.MakeTextNode("nested marked");
+  const last = doc.nodes.MakeTextNode("right marked");
+  doc.nodes.InsertTextSection(
+    first,
+    new SwSectionData(SectionType.Content, "Parent"),
+    undefined,
+    child,
+  );
+  doc.nodes.InsertTextSection(
+    child,
+    new SwSectionData(SectionType.Content, "Final child"),
+    undefined,
+    child,
+  );
+  const start = new SwPosition(first, 4);
+  const end = new SwPosition(last, 5);
+  try {
+    expect(view.Execute(commands.trackChanges).status).toBe("executed");
+    shell.SetPaM(end, start);
+    expect(shell.DeleteSelection()).toBe(true);
+    const changes = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    expect(changes).toHaveLength(1);
+    expect(changes[0]?.Start().GetNode()).toBe(last);
+    expect(changes[0]?.Start().GetContentIndex()).toBe(0);
+    expect(changes[0]?.End().GetContentIndex()).toBe(5);
+  } finally {
+    end.Dispose();
+    start.Dispose();
+    session.Close();
+  }
+});
+
+it("cancels the current author's selected section insertion while recording surrounding deletions", /** Covers AppendRedline's same-author cancellation using a live document and grouped history. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("retain before");
+  const middle = doc.nodes.MakeTextNode("new section");
+  const last = doc.nodes.MakeTextNode("after retain");
+  const section = doc.nodes.InsertTextSection(
+    middle,
+    new SwSectionData(SectionType.Content, "Author's section"),
+    undefined,
+    middle,
+  );
+  const access = doc.GetIDocumentRedlineAccess();
+  const table = access.GetRedlineTable();
+  const sectionStart = new SwPosition(section);
+  const sectionEnd = new SwPosition(GetSectionRedlineEnd(section));
+  const start = new SwPosition(first, 7);
+  const end = new SwPosition(last, 5);
+  try {
+    expect(view.Execute(commands.trackChanges).status).toBe("executed");
+    const insertion = new SwRangeRedline(
+      new SwRedlineData(
+        RedlineType.Insert,
+        access.GetRedlineAuthor(),
+        new DateTime(DateTime.SYSTEM),
+        0,
+        "",
+      ),
+      sectionEnd,
+      sectionStart,
+    );
+    table.Insert(insertion);
+    shell.SetPaM(end, start);
+    expect(shell.DeleteSelection()).toBe(true);
+    expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+    expect(doc.paragraphs).toEqual([first, last]);
+    const recorded = [...table.entries()];
+    expect(recorded).toHaveLength(2);
+    expect(recorded[0]?.Start().GetNode()).toBe(first);
+    expect(recorded[0]?.Start().GetContentIndex()).toBe(7);
+    expect(recorded[1]?.End().GetNode()).toBe(last);
+    expect(recorded[1]?.End().GetContentIndex()).toBe(5);
+    for (const range of recorded) expect(range.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+    expect(shell.Undo()).toBe(true);
+    expect(doc.paragraphs).toEqual([first, middle, last]);
+    expect(middle.FindSectionNode()).toBe(section);
+    expect(table.entries()).toEqual([insertion]);
+    expect(shell.Redo()).toBe(true);
+    expect(table.entries()).toEqual(recorded);
+  } finally {
+    end.Dispose();
+    start.Dispose();
+    sectionEnd.Dispose();
+    sectionStart.Dispose();
+    session.Close();
+  }
+});
+
+it("keeps a complete nested section in one of the partitioned redlines", /** Checks clipping uses a compatible owner end rather than splitting at every inner sentinel. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const first = doc.paragraphs[0];
+  assert(first);
+  first.SetText("retain marked");
+  const child = doc.nodes.MakeTextNode("child paragraph");
+  const tail = doc.nodes.MakeTextNode("parent tail");
+  const last = doc.nodes.MakeTextNode("outside retain");
+  doc.nodes.InsertTextSection(
+    first,
+    new SwSectionData(SectionType.Content, "Parent"),
+    undefined,
+    tail,
+  );
+  doc.nodes.InsertTextSection(
+    child,
+    new SwSectionData(SectionType.Content, "Child"),
+    undefined,
+    child,
+  );
+  const start = new SwPosition(first, 6);
+  const end = new SwPosition(last, 7);
+  try {
+    expect(view.Execute(commands.trackChanges).status).toBe("executed");
+    shell.SetPaM(end, start);
+    expect(shell.DeleteSelection()).toBe(true);
+    const changes = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    expect(changes).toHaveLength(2);
+    expect(changes[0]?.Start().GetNode()).toBe(first);
+    expect(changes[0]?.End().GetNode()).toBe(tail);
+    expect(changes[0]?.End().GetContentIndex()).toBe(tail.Len());
+    expect(changes[1]?.Start().GetNode()).toBe(last);
+    expect(changes[1]?.End().GetContentIndex()).toBe(7);
+  } finally {
+    end.Dispose();
+    start.Dispose();
     session.Close();
   }
 });
