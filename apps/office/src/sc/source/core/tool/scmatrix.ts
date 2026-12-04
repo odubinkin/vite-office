@@ -689,6 +689,54 @@ export class ScMatrix {
   Get(nC: number, nR: number): ScMatrixValue {
     return this.pImpl.Get(nC, nR);
   }
+  /** Copies matrix values in native column order with the original text marker. @param emptyAsZero - Original empty element policy. @returns Typed values including native NaN error payloads. */
+  GetDoubleArray(emptyAsZero = true): Float64Array {
+    const dimensions = { column: 0, row: 0 };
+    this.GetDimensions(dimensions);
+    const values = new Float64Array(dimensions.column * dimensions.row);
+    const marker = CreateDoubleError(FormulaError.ElementNaN);
+    let index = 0;
+    for (let col = 0; col < dimensions.column; col++)
+      for (let row = 0; row < dimensions.row; row++, index++) {
+        const value = this.Get(col, row);
+        try {
+          values[index] =
+            value.nType === ScMatValType.String ||
+            (!emptyAsZero && ScMatrix.IsNonValueType(value.nType))
+              ? marker
+              : ScMatrix.IsNonValueType(value.nType)
+                ? 0
+                : value.fVal;
+        } finally {
+          value.dispose();
+        }
+      }
+    return values;
+  }
+
+  /** Multiplies the original typed matrix vector while preserving text exclusion and numeric error payloads. @param values - Running products with matched dimensions. @returns Nothing. */
+  MergeDoubleArrayMultiply(values: Float64Array): void {
+    const dimensions = { column: 0, row: 0 };
+    this.GetDimensions(dimensions);
+    const marker = CreateDoubleError(FormulaError.ElementNaN);
+    let index = 0;
+    for (let col = 0; col < dimensions.column; col++)
+      for (let row = 0; row < dimensions.row; row++, index++) {
+        const previous = values[index] as number;
+        if (GetDoubleErrorValue(previous) === FormulaError.ElementNaN) continue;
+        const value = this.Get(col, row);
+        try {
+          if (value.nType === ScMatValType.String) values[index] = marker;
+          else if (Number.isFinite(previous)) {
+            const operand = ScMatrix.IsNonValueType(value.nType) ? 0 : value.fVal;
+            values[index] = Number.isFinite(operand) ? previous * operand : operand;
+          }
+        } finally {
+          value.dispose();
+        }
+      }
+  }
+
   /** Original coordinate IsStringOrEmpty delegate. @param nC - Column. @param nR - Row. @returns Original query. */
   IsStringOrEmpty(nC: number, nR: number): boolean {
     return this.pImpl.IsStringOrEmpty(nC, nR);

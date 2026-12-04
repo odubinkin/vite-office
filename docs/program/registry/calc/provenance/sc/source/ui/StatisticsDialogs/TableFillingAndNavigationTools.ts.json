@@ -23,11 +23,13 @@
       "AddressWalkerWriter::writeFormulas",
       "AddressWalkerWriter::writeValue",
       "FormulaTemplate::applyAddress",
-      "DataCellIterator::getRelative"
+      "DataCellIterator::getRelative",
+      "FormulaTemplate::getTemplate"
     ],
     "preservedResponsibilities": [
       "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.",
-      "Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes."
+      "Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.",
+      "Formats source-qualified and unqualified workbook addresses for the original formula substitutions."
     ],
     "omittedResponsibilities": [
       "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
@@ -45,6 +47,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "FormatTemplateAddress"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -83,6 +93,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
           "marker": "DataCellIterator::getRelative"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::getTemplate"
         }
       ]
     }

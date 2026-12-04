@@ -23,7 +23,7 @@ export function NumberSpin({
   readonly value: number;
   readonly disabled?: boolean;
   readonly horizontal?: boolean;
-  readonly onChange: (value: number) => void;
+  readonly onChange?: (value: number) => void;
 }): React.JSX.Element {
   const [draft, setDraft] = useState<string>();
   const [editing, setEditing] = useState(false);
@@ -33,7 +33,7 @@ export function NumberSpin({
   function Step(direction: number): void {
     const next = Math.min(settings.max, Math.max(settings.min, value + direction * settings.step));
     setDraft(next.toFixed(settings.digits));
-    onChange(next);
+    onChange?.(next);
   }
   return (
     <div className={horizontal ? "grid grid-cols-[1fr_10rem] items-center gap-3" : undefined}>
@@ -69,7 +69,7 @@ export function NumberSpin({
               setDraft(
                 bounded === number ? event.currentTarget.value : bounded.toFixed(settings.digits),
               );
-              onChange(bounded);
+              onChange?.(bounded);
             }
           }
           onFocus={

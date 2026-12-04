@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "analysis-of-variance",
+    "capabilityIds": [
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+      ],
+      "justification": "Uses original inverse quadratic interpolation and compensated bracketing with native convergence thresholds.",
+      "knownViolations": [],
+      "localSymbols": [
+        "IterateInverse"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr3.cxx",
+      "upstreamSymbols": [
+        "lcl_IterateInverse",
+        "lcl_HasChangeOfSign"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

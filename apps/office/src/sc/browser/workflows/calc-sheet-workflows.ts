@@ -19,7 +19,7 @@ import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
-import { HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
+import { CloseStatisticalDialogs, HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
 import { CalcSamplingWorkflow, createCalcSamplingSlot } from "./calc-sampling-workflow";
 import {
   CalcDescriptiveStatisticsWorkflow,
@@ -33,6 +33,7 @@ import {
   CalcSeriesStatisticsWorkflows,
   createCalcSeriesStatisticsSlots,
 } from "./calc-series-statistics-workflows";
+import { CalcAnovaWorkflow, createCalcAnovaSlot } from "./calc-anova-workflow";
 import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
@@ -158,6 +159,7 @@ export class CalcSheetWorkflows {
   readonly descriptiveStatistics: CalcDescriptiveStatisticsWorkflow;
   readonly matrixComparison: CalcMatrixComparisonWorkflows;
   readonly seriesStatistics: CalcSeriesStatisticsWorkflows;
+  readonly anova: CalcAnovaWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -271,6 +273,7 @@ export class CalcSheetWorkflows {
     this.descriptiveStatistics = new CalcDescriptiveStatisticsWorkflow(controller, canOpenData);
     this.matrixComparison = new CalcMatrixComparisonWorkflows(controller, canOpenData);
     this.seriesStatistics = new CalcSeriesStatisticsWorkflows(controller, canOpenData);
+    this.anova = new CalcAnovaWorkflow(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -428,6 +431,7 @@ export class CalcSheetWorkflows {
         createCalcDescriptiveStatisticsSlot(),
         ...createCalcMatrixComparisonSlots(),
         ...createCalcSeriesStatisticsSlots(),
+        createCalcAnovaSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -950,13 +954,7 @@ export class CalcSheetWorkflows {
     this.options.Close();
     this.autoFilter.Close();
     this.clipboard.Close();
-    this.randomFill.Close();
-    this.sampling.Close();
-    this.descriptiveStatistics.Close();
-    this.matrixComparison.Close();
-    this.seriesStatistics.Close();
-    const fillSeries = this.fillSeriesDialogs.GetSnapshot();
-    if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
+    CloseStatisticalDialogs(this);
     this.merge.Close();
     this.clearContents.Close();
     this.cellShift.Close();

@@ -1,0 +1,320 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+    "capabilityId": "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+    "suite": "calc",
+    "subsystem": "analysis-of-variance",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates the original single- and two-factor ANOVA workbook reports",
+    "assertions": [
+      "The modeless original ANOVA command exposes input and output ranges, factor type, grouping, significance and disabled replication.",
+      "The original summary and analysis tables use live formulas and one native compound action.",
+      "The original Fisher right tail and inverse, SUMPRODUCT and DEVSQ evaluate through actual worksheet formula owners."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original statistics controls share the modeless worksheet reference and native HTML form implementation."
+    },
+    "gaps": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation.",
+      "The scalar and direct matrix operand path is represented. Source forced array-expression expansion and external reference unions are outside this block."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"SUMPRODUCT\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"DEVSQ\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.FDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.FINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScDevSq()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::GetStVarParams"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetBetaDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_GetBetaHelperContFrac("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_getLanczosSum("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_IterateInverse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_HasChangeOfSign("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScFDist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScFInv()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetFDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScSumProduct()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::GetDoubleArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::MergeDoubleArrayMultiply"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::AnovaSingleFactor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::AnovaTwoFactor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::FactorChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::applyAddress"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::getTemplate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"radio-single-factor\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"groupedby-rows-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"alpha-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"rows-per-sample-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"AnalysisOfVarianceDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"alpha-adjustment\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"radio-two-factor\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_ANALYSIS_OF_VARIANCE_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "AnalysisOfVarianceDialog SID_ANALYSIS_OF_VARIANCE_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/anova.py",
+          "marker": "def test_statistic_anova"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/tdf76731.py",
+          "marker": "def test_tdf76731_anova"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/functions_statistical.cxx",
+          "marker": "StatisticalFunctionsTest::testStatisticalFormulasFODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"alpha-adjustment\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"rows-per-sample-spin\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AddOpCode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+          "marker": "GetBetaDist"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+          "marker": "IterateInverse"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.f-distribution.ts",
+          "marker": "InterpretRightTailF"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.ts",
+          "marker": "ScSumProduct"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "GetDoubleArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.ts",
+          "marker": "ScAnalysisOfVarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "FormatTemplateAddress"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsSpinButton.tsx",
+          "marker": "NumberSpin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScAnalysisOfVarianceDialog.tsx",
+          "marker": "ScAnalysisOfVarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-anova-workflow.ts",
+          "marker": "CalcAnovaWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "CloseStatisticalDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the original tdf76731 workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "writes the two-factor report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "uses the original mixed local and qualified sheet references"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.f-distribution.test.ts",
+          "marker": "calculates original legacy and current right-tailed Fisher"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.f-distribution.test.ts",
+          "marker": "retains the source SUMPRODUCT error masks"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"fdist\","
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040819-P3P3C8/README.md",
+          "marker": "Connect Calc one- and two-factor ANOVA with live analysis tables and F statistics"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1061"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-analysis-of-variance",
+    "scopeLimitations": [
+      "Original modeless ANOVA report layouts and native formula responsibilities used by the report."
+    ]
+  }
+}

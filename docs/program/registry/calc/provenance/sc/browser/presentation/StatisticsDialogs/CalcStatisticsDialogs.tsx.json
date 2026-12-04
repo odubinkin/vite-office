@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
     "responsibilities": [
-      "Hosts reference ownership and responses for the existing tools and both original series dialogs."
+      "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
+      "Mounts the original modeless ANOVA request through the shared worksheet reference host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": []

@@ -33,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -59,6 +63,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
           "marker": "ScInterpreter::CalculatePearsonCovar("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScDevSq()"
         }
       ]
     },
@@ -79,7 +87,8 @@
     "preservedResponsibilities": [
       "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
       "Dispatches the added native descriptive operations by their formula byte.",
-      "Dispatches the original paired statistical family using source opcodes."
+      "Dispatches the original paired statistical family using source opcodes.",
+      "Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

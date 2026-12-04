@@ -11,7 +11,8 @@
       "Checks Sampling child ownership together with the existing original dialog requests.",
       "Includes the active Descriptive Statistics dialog in the modeless lifecycle.",
       "Includes both comparison windows in the shared sheet child admission.",
-      "Shares existing modeless admission with the source series child windows."
+      "Shares existing modeless admission with the source series child windows.",
+      "Coordinates admission and teardown of the original modeless ANOVA window."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +43,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "CloseStatisticalDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": []

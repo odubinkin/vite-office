@@ -111,6 +111,12 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocCovarianceP,
   OpCode.ocCovarianceS,
   OpCode.ocPearson,
+  OpCode.ocSumProduct,
+  OpCode.ocDevSq,
+  OpCode.ocFDist,
+  OpCode.ocFDist_RT,
+  OpCode.ocFInv,
+  OpCode.ocFInv_RT,
   OpCode.ocAverageIf,
   OpCode.ocMinIfs_MS,
   OpCode.ocMaxIfs_MS,
@@ -635,6 +641,12 @@ export class FormulaCompiler {
       op === OpCode.ocCovarianceP ||
       op === OpCode.ocCovarianceS ||
       op === OpCode.ocPearson ||
+      op === OpCode.ocSumProduct ||
+      op === OpCode.ocDevSq ||
+      op === OpCode.ocFDist ||
+      op === OpCode.ocFDist_RT ||
+      op === OpCode.ocFInv ||
+      op === OpCode.ocFInv_RT ||
       op === OpCode.ocAverageIf ||
       op === OpCode.ocMinIfs_MS ||
       op === OpCode.ocMaxIfs_MS ||

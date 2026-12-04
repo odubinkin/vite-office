@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetBetaDist",
+      "GetBetaHelperContFrac",
+      "GetLanczosSum"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::GetBetaDist",
+      "lcl_GetBetaHelperContFrac",
+      "lcl_getLanczosSum"
+    ],
+    "preservedResponsibilities": [
+      "Preserves native continued fraction, density and logarithmic beta normalization and the positive Lanczos gamma computation."
+    ],
+    "omittedResponsibilities": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original ANOVA responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+          "marker": "GetBetaDist"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetBetaDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_GetBetaHelperContFrac("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_getLanczosSum("
+        }
+      ]
+    }
+  }
+}

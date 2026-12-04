@@ -9,7 +9,8 @@
     "subsystem": "matrix-comparison",
     "capabilityIds": [
       "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
-      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,11 @@
         "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
         "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
         "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
-        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui"
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui"
       ],
-      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.\nGDWQC6: Keeps native Data, Grouped by and optional Parameters structure in the shared window.",
+      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.\nGDWQC6: Keeps native Data, Grouped by and optional Parameters structure in the shared window.\nP3P3C8: Provides the source Type grouping and disabled orientation controls within the shared statistics layout.",
       "knownViolations": [],
       "localSymbols": [
         "ScStatisticsInputOutputDialog"

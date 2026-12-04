@@ -18,7 +18,11 @@
       "\"SKEW\"",
       "\"CORREL\"",
       "\"COVAR\"",
-      "\"PEARSON\""
+      "\"PEARSON\"",
+      "\"SUMPRODUCT\"",
+      "\"DEVSQ\"",
+      "\"LEGACY.FDIST\"",
+      "\"LEGACY.FINV\""
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -32,7 +36,8 @@
       "Includes the original names for the represented statistical aggregates in the ODFF and OOXML symbol maps.",
       "Provides the pinned native English function names alongside the separate serialized dialects.",
       "Registers the descriptive function names in the native English and interoperable formula resources.",
-      "Registers original paired function spellings in native English, ODF and OOXML."
+      "Registers original paired function spellings in native English, ODF and OOXML.",
+      "Registers native and legacy ANOVA formula names in the source grammar families."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -94,6 +99,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -144,6 +153,22 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"PEARSON\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"SUMPRODUCT\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"DEVSQ\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.FDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.FINV\""
         }
       ]
     }

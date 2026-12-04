@@ -13,6 +13,8 @@ import { ScValueIterator } from "../../../inc/dociter";
 import { ScSubTotalFunc, SubtotalFlags } from "../../../inc/global";
 import { KahanSum } from "../../../inc/kahan";
 import type { ScMatrixToken } from "../../../inc/token";
+import { InterpretRightTailF } from "./interpr3.f-distribution";
+import { ScSumProduct } from "./interpr5";
 import { InterpretPairedStatistic } from "./interpr3.paired";
 import { InterpretDescriptiveStatistic } from "./interpr3.descriptive";
 import type { ScInterpreter } from "./interpr4";
@@ -194,7 +196,8 @@ export function InterpretStatistics(this: ScInterpreter, opcode: OpCode, count: 
     opcode === OpCode.ocVar ||
     opcode === OpCode.ocVarP ||
     opcode === OpCode.ocStDev ||
-    opcode === OpCode.ocStDevP
+    opcode === OpCode.ocStDevP ||
+    opcode === OpCode.ocDevSq
   ) {
     const values: number[] = [];
     const sum = new KahanSum(0);
@@ -210,7 +213,8 @@ export function InterpretStatistics(this: ScInterpreter, opcode: OpCode, count: 
     );
     const population = opcode === OpCode.ocVarP || opcode === OpCode.ocStDevP;
     const divisor = values.length - Number(!population);
-    if (divisor <= 0) this.SetError(FormulaError.DivisionByZero);
+    if (opcode === OpCode.ocDevSq ? !values.length : divisor <= 0)
+      this.SetError(FormulaError.DivisionByZero);
     let squared = 0;
     if (this.GetError() === FormulaError.NONE) {
       const mean = sum.get() / values.length;
@@ -219,7 +223,7 @@ export function InterpretStatistics(this: ScInterpreter, opcode: OpCode, count: 
         squared += delta * delta;
       }
     }
-    const result = squared / Math.max(1, divisor);
+    const result = opcode === OpCode.ocDevSq ? squared : squared / Math.max(1, divisor);
     this["PushDouble"](
       opcode === OpCode.ocStDev || opcode === OpCode.ocStDevP ? Math.sqrt(result) : result,
     );
@@ -229,10 +233,17 @@ export function InterpretStatistics(this: ScInterpreter, opcode: OpCode, count: 
 
 /** Uses native byte arity for the extra aggregate functions. @param this - Interpreter. @param token - Formula opcode token. @returns Whether dispatched. */
 export function InterpretStatisticOpcode(this: ScInterpreter, token: FormulaToken): boolean {
+  if (!(token instanceof FormulaByteToken)) return false;
+  const opcode = token.GetOpCode(),
+    count = token.GetByte();
+  if (opcode === OpCode.ocSumProduct) {
+    ScSumProduct.call(this, count);
+    return true;
+  }
   return (
-    token instanceof FormulaByteToken &&
-    (InterpretStatistics.call(this, token.GetOpCode(), token.GetByte()) ||
-      InterpretDescriptiveStatistic.call(this, token.GetOpCode(), token.GetByte()) ||
-      InterpretPairedStatistic.call(this, token.GetOpCode(), token.GetByte()))
+    InterpretStatistics.call(this, opcode, count) ||
+    InterpretDescriptiveStatistic.call(this, opcode, count) ||
+    InterpretPairedStatistic.call(this, opcode, count) ||
+    InterpretRightTailF.call(this, opcode, count)
   );
 }

@@ -16,6 +16,8 @@ export interface StatisticsInputOutputDialogProps {
   readonly onAccept: () => void;
   readonly dataOptions?: ReactNode;
   readonly parameters?: ReactNode;
+  readonly typeOptions?: ReactNode;
+  readonly groupingDisabled?: boolean;
 }
 
 const groupClass = "space-y-2 rounded border border-slate-200 px-3 pb-3";
@@ -30,6 +32,8 @@ export function ScStatisticsInputOutputDialog({
   onAccept,
   dataOptions,
   parameters,
+  typeOptions,
+  groupingDisabled,
 }: StatisticsInputOutputDialogProps): React.JSX.Element {
   const [, redraw] = useReducer(
     /** Updates the visible native draft. @param revision - Current revision. @returns Next revision. */
@@ -74,6 +78,12 @@ export function ScStatisticsInputOutputDialog({
           {Reference("output")}
           {!collapsed && dataOptions}
         </fieldset>
+        {!collapsed && typeOptions && (
+          <fieldset className={groupClass}>
+            <legend>Type</legend>
+            {typeOptions}
+          </fieldset>
+        )}
         {!collapsed && (
           <fieldset className={groupClass}>
             <legend>Grouped by</legend>
@@ -85,6 +95,7 @@ export function ScStatisticsInputOutputDialog({
                     type="radio"
                     name="descriptive-statistics-grouped-by"
                     checked={model.groupedBy === grouping}
+                    disabled={groupingDisabled}
                     onChange={
                       /** Changes the original calculation orientation. @returns Nothing. */
                       () => {

@@ -10393,3 +10393,15 @@ Smoothing, this includes the initial value and every sampled input value.
 - [Native Moving Average formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx#L99)
 - [Native Exponential Smoothing formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx#L91)
 - [Calc output-sheet series regression](../../apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx)
+
+## CALC-1061: Single-factor ANOVA can combine data from different sheets in one report
+
+The original group-summary formulas substitute ranges without sheet names.
+The within-group and total sum-of-squares formulas use explicit input sheet
+names. When the report is placed on another sheet, the summary uses values
+on the output sheet and the sum-of-squares formulas use the selected input
+sheet. The Calc port preserves both original reference forms.
+
+- [Native group-summary references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L153)
+- [Native group sum-of-squares references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L290)
+- [Calc cross-sheet ANOVA regression](../../apps/office/src/sc/browser/presentation/calc-anova.test.tsx)

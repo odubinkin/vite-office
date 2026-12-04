@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import type { ScRange } from "../../../inc/address";
 import type { CalcSheetWorkflows } from "../../workflows/calc-sheet-workflows";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
+import { ScAnalysisOfVarianceDialog } from "./ScAnalysisOfVarianceDialog";
 import { ScSeriesStatisticsDialog } from "./ScSeriesStatisticsDialog";
 import { correlationTitle } from "../../../source/ui/StatisticsDialogs/CorrelationDialog";
 import { covarianceTitle } from "../../../source/ui/StatisticsDialogs/CovarianceDialog";
@@ -30,6 +31,7 @@ export interface CalcStatisticsDialogRequests {
   readonly exponentialSmoothing: ReturnType<
     CalcSheetWorkflows["seriesStatistics"]["exponentialSmoothing"]["dialogs"]["GetSnapshot"]
   >;
+  readonly anova: ReturnType<CalcSheetWorkflows["anova"]["dialogs"]["GetSnapshot"]>;
 }
 
 /** Mounts the source statistical child selected by the sheet workflow. @param props - Active child and native reference bindings. @returns Statistics dialog hosts. */
@@ -52,6 +54,7 @@ export function CalcStatisticsDialogs({
     covariance,
     movingAverage,
     exponentialSmoothing,
+    anova,
   } = statisticsDialogs;
   const comparison = correlation ?? covariance;
   const comparisonWorkflow = correlation
@@ -137,6 +140,25 @@ export function CalcStatisticsDialogs({
           onGenerate={
             /** Handles Apply and OK through the worksheet document function. @param close - Whether to close on success. @returns Nothing. */
             (close) => sheetWorkflows.randomFill.Generate(randomFill.id, close)
+          }
+        />
+      )}
+      {anova && (
+        <ScAnalysisOfVarianceDialog
+          key={anova.id}
+          model={anova.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Publishes the original ANOVA reference. @param range - Selected range. @returns Nothing. */
+            (range) => onReference(anova, range)
+          }
+          onClose={
+            /** Cancels the original ANOVA child. @returns Nothing. */
+            () => sheetWorkflows.anova.Close()
+          }
+          onAccept={
+            /** Applies the selected original factor analysis. @returns Nothing. */
+            () => sheetWorkflows.anova.Calculate(anova.id)
           }
         />
       )}

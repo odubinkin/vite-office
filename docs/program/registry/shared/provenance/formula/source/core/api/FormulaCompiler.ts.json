@@ -61,7 +61,8 @@
       "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree.",
       "Classifies ROW and COLUMN for native recalculation when a reference moves.",
       "Handles descriptive formula calls through original byte arity and RPN compilation.",
-      "Compiles paired formula calls with the original parameter byte."
+      "Compiles paired formula calls with the original parameter byte.",
+      "Compiles the ANOVA functions with native byte arity and parameter order."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -192,6 +193,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [

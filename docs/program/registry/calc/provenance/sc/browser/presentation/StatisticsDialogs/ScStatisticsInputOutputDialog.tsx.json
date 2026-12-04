@@ -15,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.",
-      "Keeps native Data, Grouped by and optional Parameters structure in the shared window."
+      "Keeps native Data, Grouped by and optional Parameters structure in the shared window.",
+      "Provides the source Type grouping and disabled orientation controls within the shared statistics layout."
     ],
     "omittedResponsibilities": [
       "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
@@ -38,6 +39,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -60,6 +65,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
           "marker": "id=\"smoothing-factor-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"radio-single-factor\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"groupedby-rows-radio\""
         }
       ]
     }

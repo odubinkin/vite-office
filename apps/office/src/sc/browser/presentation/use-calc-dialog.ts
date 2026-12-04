@@ -56,6 +56,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
   const exponentialSmoothing = useCalcDialog(
     workflows.seriesStatistics.exponentialSmoothing.dialogs,
   );
+  const anova = useCalcDialog(workflows.anova.dialogs);
   const changeDialog = useCalcDialog(workflows.showChanges.dialogs);
   const validity = useCalcDialog(workflows.validation.dialogs);
   const filterDialog = useCalcDialog(workflows.autoFilter.standard);
@@ -76,6 +77,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     covariance ??
     movingAverage ??
     exponentialSmoothing ??
+    anova ??
     validity ??
     changeDialog ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
@@ -95,6 +97,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
       covariance,
       movingAverage,
       exponentialSmoothing,
+      anova,
     },
     changeDialog,
     validity,

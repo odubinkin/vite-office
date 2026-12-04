@@ -31,10 +31,18 @@ export function* IterateDataRange(
   }
 }
 
-/** Formats the original precise point inside a statistical formula template. @param doc - Workbook. @param position - Source address. @returns Displayed absolute cell reference. */
-export function FormatTemplateAddress(doc: ScDocument, position: ScAddress): string {
+/** Formats the original precise point inside a statistical formula template. @param doc - Workbook. @param position - Source address. @param threeDimensional - Whether to include the worksheet. @returns Displayed absolute cell reference. */
+export function FormatTemplateAddress(
+  doc: ScDocument,
+  position: ScAddress,
+  threeDimensional = false,
+): string {
   const details = new ScAddress.Details(doc.GetAddressConvention(), 0, 0);
-  const value = position.Format(ScRefFlags.ADDR_ABS, doc, details);
+  const value = position.Format(
+    threeDimensional ? ScRefFlags.ADDR_ABS_3D : ScRefFlags.ADDR_ABS,
+    doc,
+    details,
+  );
   try {
     return text(value);
   } finally {

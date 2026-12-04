@@ -50,7 +50,8 @@
       "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle.",
       "Registers and releases the Descriptive Statistics child.",
       "Registers and releases both command children within the source worksheet lifecycle.",
-      "Owns and releases source statistical series children from the worksheet lifecycle."
+      "Owns and releases source statistical series children from the worksheet lifecycle.",
+      "Registers ANOVA and delegates statistical window teardown through the existing worksheet lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -285,6 +286,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
