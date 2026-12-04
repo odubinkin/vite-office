@@ -1,10 +1,11 @@
 ---
 id: "202612040442-1RWK1F"
 title: "Connect Calc consolidation dialog and native range operation"
-status: "DOING"
+result_summary: "Connected native Calc consolidation to the modeless range dialog and verified 178 targeted tests."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/consolidation-provenance.log"
   findings:
     - "Both original UI regressions and dynamic linked history pass. The pinned import token-count and source validation edge cases are recorded."
-commit: null
+commit:
+  hash: "446205991bf58138c11fccfd8f4bae875568ce0c"
+  message: "✨ 1RWK1F calc: connect native data consolidation"
 comments:
   -
     author: "CODER"
     body: "Start: connect the pinned Consolidate reference dialog and operation to existing document state."
+  -
+    author: "CODER"
+    body: "Verified: original consolidation UI and linked history scenarios, scoped Calc checks, and source evidence passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "178 distinct targeted Calc tests passed across 16 suites. The final shared modeless UI run passed all 36 scenarios. Static checks and 116 registry markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T05:04:39.621Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original consolidation UI and linked history scenarios, scoped Calc checks, and source evidence passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:01:53.907Z"
+doc_updated_at: "2026-12-04T05:04:39.622Z"
 doc_updated_by: "CODER"
 description: "Expose the existing ODS-backed ScConsolidateParam through the original Data Consolidate reference dialog. Port ScConsData, ScDocShell execution and the native transaction and history needed for positional and label-based summaries and linked sources. Verify pinned UI cases and targeted Calc suites only."
 sections:
