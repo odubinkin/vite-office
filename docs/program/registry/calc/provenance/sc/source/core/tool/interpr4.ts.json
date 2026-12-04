@@ -31,7 +31,8 @@
       "ScInterpreter::AssertFormulaMatrix",
       "case ocBad",
       "IsErrFunc",
-      "CreateMatrixFromDoubleRef("
+      "CreateMatrixFromDoubleRef(",
+      "case ocAbs"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -55,7 +56,8 @@
       "Dispatches the statistical and counting opcodes with native error-aware handling for COUNT and COUNTA.",
       "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling.",
       "Retains the calculated aggregate format so source subtotal cells can inherit the original amount format.",
-      "Uses the original 2D reference materialization through its matrix-interpreter owner."
+      "Uses the original 2D reference materialization through its matrix-interpreter owner.",
+      "Evaluates the original absolute value opcode on worksheet numeric operands."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim."
@@ -177,6 +179,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -279,6 +285,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "CreateMatrixFromDoubleRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocAbs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr2.cxx",
+          "marker": "ScInterpreter::ScAbs()"
         }
       ]
     }

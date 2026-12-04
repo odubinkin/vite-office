@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
       "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
-      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +23,10 @@
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
         "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
       ],
-      "justification": "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.\nGDWQC6: Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.\nP3P3C8: Formats source-qualified and unqualified workbook addresses for the original formula substitutions.",
+      "justification": "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.\nGDWQC6: Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.\nP3P3C8: Formats source-qualified and unqualified workbook addresses for the original formula substitutions.\nM6DYYV: Enters fixed array formulas through the original document-function operation and undo owner.",
       "knownViolations": [],
       "localSymbols": [
         "AddressWalkerWriter",
@@ -32,7 +34,8 @@
         "FormatTemplateRange",
         "WriteFormulas",
         "FormatTemplateAddress",
-        "IterateDataCells"
+        "IterateDataCells",
+        "WriteMatrixFormula"
       ],
       "upstreamFile": "sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
       "upstreamSymbols": [

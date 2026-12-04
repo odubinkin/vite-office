@@ -22,7 +22,12 @@
       "\"SUMPRODUCT\"",
       "\"DEVSQ\"",
       "\"LEGACY.FDIST\"",
-      "\"LEGACY.FINV\""
+      "\"LEGACY.FINV\"",
+      "\"ABS\"",
+      "\"LEGACY.NORMSDIST\"",
+      "\"LEGACY.NORMSINV\"",
+      "\"COM.MICROSOFT.NORM.S.DIST\"",
+      "\"COM.MICROSOFT.NORM.S.INV\""
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -37,7 +42,8 @@
       "Provides the pinned native English function names alongside the separate serialized dialects.",
       "Registers the descriptive function names in the native English and interoperable formula resources.",
       "Registers original paired function spellings in native English, ODF and OOXML.",
-      "Registers native and legacy ANOVA formula names in the source grammar families."
+      "Registers native and legacy ANOVA formula names in the source grammar families.",
+      "Registers original absolute value and standard normal formula identities and file format aliases."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -103,6 +109,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -169,6 +179,26 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"LEGACY.FINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ABS\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.NORMSDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.NORMSINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.NORM.S.DIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.NORM.S.INV\""
         }
       ]
     }

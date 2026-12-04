@@ -13,6 +13,7 @@ import { ScValueIterator } from "../../../inc/dociter";
 import { ScSubTotalFunc, SubtotalFlags } from "../../../inc/global";
 import { KahanSum } from "../../../inc/kahan";
 import type { ScMatrixToken } from "../../../inc/token";
+import { InterpretStandardNormal } from "./interpr3.normal-distribution";
 import { InterpretRightTailF } from "./interpr3.f-distribution";
 import { ScSumProduct } from "./interpr5";
 import { InterpretPairedStatistic } from "./interpr3.paired";
@@ -244,6 +245,7 @@ export function InterpretStatisticOpcode(this: ScInterpreter, token: FormulaToke
     InterpretStatistics.call(this, opcode, count) ||
     InterpretDescriptiveStatistic.call(this, opcode, count) ||
     InterpretPairedStatistic.call(this, opcode, count) ||
-    InterpretRightTailF.call(this, opcode, count)
+    InterpretRightTailF.call(this, opcode, count) ||
+    InterpretStandardNormal.call(this, opcode, count)
   );
 }

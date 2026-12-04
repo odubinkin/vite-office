@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "matrix-comparison",
     "capabilityIds": [
-      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
       ],
-      "justification": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.",
+      "justification": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.\nM6DYYV: Admits the shared output operation of the original two-variable and paired range children.",
       "knownViolations": [],
       "localSymbols": [
         "CalcStatisticsInputOutputWorkflow"

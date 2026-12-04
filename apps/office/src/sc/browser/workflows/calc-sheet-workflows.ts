@@ -34,6 +34,10 @@ import {
   createCalcSeriesStatisticsSlots,
 } from "./calc-series-statistics-workflows";
 import { CalcAnovaWorkflow, createCalcAnovaSlot } from "./calc-anova-workflow";
+import {
+  CalcTwoVariableStatisticsWorkflows,
+  createCalcTwoVariableStatisticsSlots,
+} from "./calc-two-variable-statistics-workflows";
 import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
@@ -160,6 +164,7 @@ export class CalcSheetWorkflows {
   readonly matrixComparison: CalcMatrixComparisonWorkflows;
   readonly seriesStatistics: CalcSeriesStatisticsWorkflows;
   readonly anova: CalcAnovaWorkflow;
+  readonly twoVariableStatistics: CalcTwoVariableStatisticsWorkflows;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -210,15 +215,11 @@ export class CalcSheetWorkflows {
       /** Invalidates the native Sidebar and Function List bindings. @returns Nothing. */ () =>
         dispatcher.Invalidate("calc-sidebar"),
     );
-    this.textCommands = new CalcTextWorkflows(
-      controller,
-      /** Admits one native dialog at a time. @returns Availability. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.cellFormat = new CalcCellFormatWorkflow(
-      controller,
-      /** Checks modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
-    );
+    const canOpenData =
+      /** Applies the shared input-dialog admission. @returns Whether the worksheet dialog can open. */
+      () => !this.HasSheetDialog();
+    this.textCommands = new CalcTextWorkflows(controller, canOpenData);
+    this.cellFormat = new CalcCellFormatWorkflow(controller, canOpenData);
     this.pageStyles = new CalcPageStyleWorkflow(
       controller,
       /** Checks whether the sheet workflow currently permits opening Calc Options. @returns Whether the dialog can open. */ () =>
@@ -265,15 +266,13 @@ export class CalcSheetWorkflows {
       /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
-    const canOpenData =
-      /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
-      () => !this.HasSheetDialog();
     this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
     this.sampling = new CalcSamplingWorkflow(controller, canOpenData);
     this.descriptiveStatistics = new CalcDescriptiveStatisticsWorkflow(controller, canOpenData);
     this.matrixComparison = new CalcMatrixComparisonWorkflows(controller, canOpenData);
     this.seriesStatistics = new CalcSeriesStatisticsWorkflows(controller, canOpenData);
     this.anova = new CalcAnovaWorkflow(controller, canOpenData);
+    this.twoVariableStatistics = new CalcTwoVariableStatisticsWorkflows(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -432,6 +431,7 @@ export class CalcSheetWorkflows {
         ...createCalcMatrixComparisonSlots(),
         ...createCalcSeriesStatisticsSlots(),
         createCalcAnovaSlot(),
+        ...createCalcTwoVariableStatisticsSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],

@@ -40,6 +40,24 @@ function GetGamma(argument: number): number {
   return argument < 1 ? gamma / argument : gamma;
 }
 
+/** Evaluates the native positive-argument log gamma function from the shared Lanczos helper. @param value - Positive argument. @returns Log gamma. */
+export function GetLogGamma(value: number): number {
+  if (value >= maxGammaArgument) {
+    const shifted = value + lanczosShift;
+    return Math.log(GetLanczosSum(value)) + (value - 0.5) * Math.log(shifted) - shifted;
+  }
+  if (value >= 0.5) return Math.log(GetGamma(value));
+  const raised = value + 2;
+  const shifted = raised + lanczosShift;
+  return (
+    Math.log(GetLanczosSum(raised)) +
+    (raised - 0.5) * Math.log(shifted) -
+    shifted -
+    Math.log1p(value) -
+    Math.log(value)
+  );
+}
+
 /** Calculates the original beta function or its logarithm from shared Lanczos factors. @param alpha - First shape. @param beta - Second shape. @param logarithm - Whether to retain logarithmic form. @returns Beta normalizer. */
 function GetBeta(alpha: number, beta: number, logarithm: boolean): number {
   const a = Math.max(alpha, beta),

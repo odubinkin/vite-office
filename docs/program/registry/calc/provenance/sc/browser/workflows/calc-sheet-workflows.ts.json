@@ -51,7 +51,8 @@
       "Registers and releases the Descriptive Statistics child.",
       "Registers and releases both command children within the source worksheet lifecycle.",
       "Owns and releases source statistical series children from the worksheet lifecycle.",
-      "Registers ANOVA and delegates statistical window teardown through the existing worksheet lifecycle."
+      "Registers ANOVA and delegates statistical window teardown through the existing worksheet lifecycle.",
+      "Registers the F-Test and Z-Test worksheet slots with the shared modeless admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -290,6 +291,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [

@@ -12,6 +12,7 @@ import { FontWeight } from "../../../../tools/inc/fontenum";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { ScFormulaCell } from "../../../inc/formulacell";
+import { ScMarkData } from "../../../inc/markdata";
 import { ATTR_HOR_JUSTIFY } from "../../../inc/scitems";
 import type { ScDocShell } from "../docshell/docsh";
 import type { StatisticsGrouping } from "./StatisticsInputOutputDialog";
@@ -176,6 +177,32 @@ export class AddressWalkerWriter {
       .SetFormulaCell(this.current, this.CreateFormulaCell(this.current, value), true);
   }
 
+  /** Writes a fixed-size original array formula at the current address. @param value - Worksheet formula. @param columns - Array width. @param rows - Array height. @returns Nothing. */
+  WriteMatrixFormula(value: string, columns = 1, rows = 1): void {
+    const end = new ScAddress(
+      this.current.Col() + columns - 1,
+      this.current.Row() + rows - 1,
+      this.current.Tab(),
+    );
+    if (!this.doc.ValidColRow(end.Col(), end.Row())) return;
+    const marks = new ScMarkData(this.doc.GetSheetLimits());
+    marks.SelectTable(this.current.Tab(), true);
+    const formula = unicode(value);
+    try {
+      this.shell
+        .GetDocFunc()
+        .EnterMatrix(
+          new ScRange(this.current, end),
+          marks,
+          formula,
+          this.GetFormulaGrammar(),
+          false,
+        );
+    } finally {
+      formula.dispose();
+    }
+  }
+
   /** Compiles the bounded formula vector and writes it as one native column operation. The writer remains at the first row. @param values - Source formula series. @returns Nothing. */
   WriteFormulas(values: Iterable<string>): void {
     const cells: ScFormulaCell[] = [];
@@ -198,15 +225,19 @@ export class AddressWalkerWriter {
 
   /** Prepares an actual original Calc formula cell with the document address convention. @param position - Destination. @param value - Source formula. @returns Compiled formula owner. */
   private CreateFormulaCell(position: ScAddress, value: string): ScFormulaCell {
-    const grammar = FormulaGrammar.mergeToGrammar(
-      FormulaGrammar.Grammar.GRAM_ENGLISH,
-      this.doc.GetAddressConvention(),
-    );
     const formula = unicode(value);
     try {
-      return new ScFormulaCell(this.doc, position, formula, grammar);
+      return new ScFormulaCell(this.doc, position, formula, this.GetFormulaGrammar());
     } finally {
       formula.dispose();
     }
+  }
+
+  /** Selects the native English worksheet grammar with the document's address convention. @returns Original writer grammar. */
+  private GetFormulaGrammar(): ReturnType<typeof FormulaGrammar.mergeToGrammar> {
+    return FormulaGrammar.mergeToGrammar(
+      FormulaGrammar.Grammar.GRAM_ENGLISH,
+      this.doc.GetAddressConvention(),
+    );
   }
 }

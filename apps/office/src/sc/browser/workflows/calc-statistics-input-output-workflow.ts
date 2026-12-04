@@ -8,7 +8,9 @@ import type { ScViewData } from "../../source/ui/view/viewdata";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Owns a native statistical input/output child request. */
-export class CalcStatisticsInputOutputWorkflow<Model extends ScStatisticsInputOutputDialog> {
+export class CalcStatisticsInputOutputWorkflow<
+  Model extends Pick<ScStatisticsInputOutputDialog, "CalculateInputAndWriteToOutput">,
+> {
   readonly dialogs = new SfxDialogController<Model, true>();
 
   /** Connects the dialog and live workbook. @param controller - Source Calc view. @param canOpen - Shared dialog admission. @param createModel - Original dialog constructor. @returns Workflow. */

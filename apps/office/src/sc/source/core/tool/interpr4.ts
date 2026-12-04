@@ -815,6 +815,7 @@ export class ScInterpreter {
         this.PushWithoutError(new FormulaErrorToken(FormulaError.NotAvailable));
       } else if (op === OpCode.ocFrequency)
         ScFrequency.call(this, (token as FormulaByteToken).GetByte());
+      else if (op === OpCode.ocAbs) this.PushDouble(Math.abs(this.GetDouble()));
       else if (op === OpCode.ocSqrt) {
         const number = this.GetDouble();
         if (number < 0) this.SetError(FormulaError.IllegalArgument);

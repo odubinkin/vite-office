@@ -3,13 +3,14 @@ import { useReducer, type ReactNode, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import type { ScStatisticsInputOutputDialog as Model } from "../../../source/ui/StatisticsDialogs/StatisticsInputOutputDialog";
+import { ScStatisticsTwoVariableDialog } from "../../../source/ui/StatisticsDialogs/StatisticsTwoVariableDialog";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 import { useStatisticsReferenceFields } from "./use-statistics-reference-fields";
 
 /** Active source child, worksheet picker and native response bindings. */
 export interface StatisticsInputOutputDialogProps {
   readonly title: string;
-  readonly model: Model;
+  readonly model: Model | ScStatisticsTwoVariableDialog;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
   readonly onReference: (range: ScRange | undefined) => void;
   readonly onClose: () => void;
@@ -74,7 +75,14 @@ export function ScStatisticsInputOutputDialog({
       <div className="office-dialog-body flex flex-col gap-3">
         <fieldset className={groupClass}>
           <legend>Data</legend>
-          {Reference("input")}
+          {model instanceof ScStatisticsTwoVariableDialog ? (
+            <>
+              {Reference("variable1")}
+              {Reference("variable2")}
+            </>
+          ) : (
+            Reference("input")
+          )}
           {Reference("output")}
           {!collapsed && dataOptions}
         </fieldset>

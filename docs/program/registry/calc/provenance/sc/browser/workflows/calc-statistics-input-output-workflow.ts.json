@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.",
     "responsibilities": [
-      "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs."
+      "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.",
+      "Admits the shared output operation of the original two-variable and paired range children."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": []

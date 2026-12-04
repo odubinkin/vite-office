@@ -8,16 +8,19 @@
     "localSymbols": [
       "GetBetaDist",
       "GetBetaHelperContFrac",
-      "GetLanczosSum"
+      "GetLanczosSum",
+      "GetLogGamma"
     ],
     "upstreamPath": "sc/source/core/tool/interpr3.cxx",
     "upstreamSymbols": [
       "ScInterpreter::GetBetaDist",
       "lcl_GetBetaHelperContFrac",
-      "lcl_getLanczosSum"
+      "lcl_getLanczosSum",
+      "ScInterpreter::GetLogGamma("
     ],
     "preservedResponsibilities": [
-      "Preserves native continued fraction, density and logarithmic beta normalization and the positive Lanczos gamma computation."
+      "Preserves native continued fraction, density and logarithmic beta normalization and the positive Lanczos gamma computation.",
+      "Provides the original positive-domain Lanczos log-gamma helper to the normalized gamma evaluator."
     ],
     "omittedResponsibilities": [
       "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
@@ -36,6 +39,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+          "marker": "GetLogGamma"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -50,6 +61,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
           "marker": "lcl_getLanczosSum("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetLogGamma("
         }
       ]
     }

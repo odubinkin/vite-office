@@ -58,6 +58,7 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocNotAvail,
   OpCode.ocMatRef,
   OpCode.ocSqrt,
+  OpCode.ocAbs,
   OpCode.ocIsError,
   OpCode.ocIsErr,
   OpCode.ocIsNA,
@@ -113,6 +114,10 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocPearson,
   OpCode.ocSumProduct,
   OpCode.ocDevSq,
+  OpCode.ocStdNormDist,
+  OpCode.ocStdNormDist_MS,
+  OpCode.ocSNormInv,
+  OpCode.ocSNormInv_MS,
   OpCode.ocFDist,
   OpCode.ocFDist_RT,
   OpCode.ocFInv,
@@ -598,6 +603,7 @@ export class FormulaCompiler {
     } else if (
       (!this.mbJumpCommandReorder && isOpCodeJumpCommand(op)) ||
       op === OpCode.ocSqrt ||
+      op === OpCode.ocAbs ||
       op === OpCode.ocIsError ||
       op === OpCode.ocIsErr ||
       op === OpCode.ocIsNA ||
@@ -643,6 +649,10 @@ export class FormulaCompiler {
       op === OpCode.ocPearson ||
       op === OpCode.ocSumProduct ||
       op === OpCode.ocDevSq ||
+      op === OpCode.ocStdNormDist ||
+      op === OpCode.ocStdNormDist_MS ||
+      op === OpCode.ocSNormInv ||
+      op === OpCode.ocSNormInv_MS ||
       op === OpCode.ocFDist ||
       op === OpCode.ocFDist_RT ||
       op === OpCode.ocFInv ||

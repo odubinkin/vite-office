@@ -16,7 +16,8 @@
     "preservedResponsibilities": [
       "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.",
       "Keeps native Data, Grouped by and optional Parameters structure in the shared window.",
-      "Provides the source Type grouping and disabled orientation controls within the shared statistics layout."
+      "Provides the source Type grouping and disabled orientation controls within the shared statistics layout.",
+      "Projects the original data frame with both references and the source grouping choices through a shared native form."
     ],
     "omittedResponsibilities": [
       "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
@@ -43,6 +44,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -73,6 +78,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
           "marker": "id=\"groupedby-rows-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+          "marker": "id=\"variable1-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ztestdialog.ui",
+          "marker": "id=\"variable2-range-edit\""
         }
       ]
     }

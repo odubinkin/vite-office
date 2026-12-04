@@ -11,7 +11,8 @@
       "FormatTemplateRange",
       "WriteFormulas",
       "FormatTemplateAddress",
-      "IterateDataCells"
+      "IterateDataCells",
+      "WriteMatrixFormula"
     ],
     "upstreamPath": "sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
     "upstreamSymbols": [
@@ -24,12 +25,14 @@
       "AddressWalkerWriter::writeValue",
       "FormulaTemplate::applyAddress",
       "DataCellIterator::getRelative",
-      "FormulaTemplate::getTemplate"
+      "FormulaTemplate::getTemplate",
+      "AddressWalkerWriter::writeMatrixFormula"
     ],
     "preservedResponsibilities": [
       "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.",
       "Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.",
-      "Formats source-qualified and unqualified workbook addresses for the original formula substitutions."
+      "Formats source-qualified and unqualified workbook addresses for the original formula substitutions.",
+      "Enters fixed array formulas through the original document-function operation and undo owner."
     ],
     "omittedResponsibilities": [
       "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
@@ -55,6 +58,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "WriteMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -97,6 +108,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
           "marker": "FormulaTemplate::getTemplate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeMatrixFormula"
         }
       ]
     }

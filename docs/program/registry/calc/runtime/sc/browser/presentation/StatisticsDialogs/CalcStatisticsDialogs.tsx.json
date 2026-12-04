@@ -9,7 +9,8 @@
     "subsystem": "statistical-series",
     "capabilityIds": [
       "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
-      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
         "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
       ],
-      "justification": "Hosts reference ownership and responses for the existing tools and both original series dialogs.\nP3P3C8: Mounts the original modeless ANOVA request through the shared worksheet reference host.",
+      "justification": "Hosts reference ownership and responses for the existing tools and both original series dialogs.\nP3P3C8: Mounts the original modeless ANOVA request through the shared worksheet reference host.\nM6DYYV: Mounts the original F-Test and Z-Test modeless children in the active Calc worksheet host.",
       "knownViolations": [],
       "localSymbols": [
         "CalcStatisticsDialogs"

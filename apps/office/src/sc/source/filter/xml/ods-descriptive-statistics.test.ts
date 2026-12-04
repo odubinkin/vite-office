@@ -26,6 +26,10 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
   ["f.inv.rt", 16, "COM.MICROSOFT."],
   ["devsq", 8],
   ["sumproduct", 7, "", "array"],
+  ["normsdist", 3, "LEGACY."],
+  ["normsinv", 4, "LEGACY."],
+  ["norm.s.dist", 14, "COM.MICROSOFT."],
+  ["norm.s.inv", 12, "COM.MICROSOFT."],
 ] as const) {
   it(`recalculates the pinned ${name}.fods function cells`, /** Replays the original numeric and error cases for the implemented function. @returns Nothing. */ () => {
     const source = readFileSync(
@@ -54,7 +58,7 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
               !formula.includes("DEVSQ({1;-2;3;1/0;5})") &&
               !formula.endsWith(";a)") &&
               !(
-                (name === "fdist" || name === "finv") &&
+                (name === "fdist" || name === "finv" || name.startsWith("norm")) &&
                 cell.hasAttributeNS(table, "number-matrix-rows-spanned")
               ) &&
               (name !== "sumproduct" ||

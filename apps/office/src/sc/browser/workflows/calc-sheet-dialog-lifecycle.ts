@@ -36,6 +36,7 @@ export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
     workflows.matrixComparison.IsOpen() ||
     workflows.seriesStatistics.IsOpen() ||
     workflows.anova.dialogs.GetSnapshot() ||
+    workflows.twoVariableStatistics.IsOpen() ||
     workflows.merge.dialogs.GetSnapshot() ||
     workflows.clearContents.dialogs.GetSnapshot() ||
     workflows.cellShift.dialogs.GetSnapshot() ||
@@ -53,6 +54,7 @@ export function CloseStatisticalDialogs(workflows: CalcSheetWorkflows): void {
   workflows.matrixComparison.Close();
   workflows.seriesStatistics.Close();
   workflows.anova.Close();
+  workflows.twoVariableStatistics.Close();
   const fillSeries = workflows.fillSeriesDialogs.GetSnapshot();
   if (fillSeries) workflows.fillSeriesDialogs.Cancel(fillSeries.id);
 }

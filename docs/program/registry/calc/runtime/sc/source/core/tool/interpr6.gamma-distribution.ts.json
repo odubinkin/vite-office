@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "two-variable-statistics",
+    "capabilityIds": [
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx"
+      ],
+      "justification": "Preserves the original normalized upper incomplete gamma and split continued fraction and series behavior used to resolve the standard normal tail.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetUpRegIGamma",
+        "GetGammaContFraction",
+        "GetGammaSeries"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr6.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::GetUpRegIGamma",
+        "ScInterpreter::GetGammaContFraction",
+        "ScInterpreter::GetGammaSeries"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

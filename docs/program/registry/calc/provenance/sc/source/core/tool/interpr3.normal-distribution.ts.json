@@ -1,0 +1,67 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InterpretStandardNormal",
+      "gaussinv",
+      "integralPhi"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScStdNormDist()",
+      "ScInterpreter::ScStdNormDist_MS()",
+      "ScInterpreter::ScSNormInv()",
+      "ScInterpreter::gaussinv",
+      "ScInterpreter::integralPhi"
+    ],
+    "preservedResponsibilities": [
+      "Uses the original inverse coefficients and worksheet domain rules. The erfc probability uses the equivalent half-shape normalized gamma integral in the JavaScript runtime."
+    ],
+    "omittedResponsibilities": [
+      "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+          "marker": "InterpretStandardNormal"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScStdNormDist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScStdNormDist_MS()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScSNormInv()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::gaussinv("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::integralPhi("
+        }
+      ]
+    }
+  }
+}

@@ -10405,3 +10405,14 @@ sheet. The Calc port preserves both original reference forms.
 - [Native group-summary references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L153)
 - [Native group sum-of-squares references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L290)
 - [Calc cross-sheet ANOVA regression](../../apps/office/src/sc/browser/presentation/calc-anova.test.tsx)
+
+## CALC-1062: F-Test right-tail probability label uses the left-tail inequality
+
+The F-Test report labels both one-sided probabilities with `F<=f`.
+The right-tail formula uses `FDIST`, which returns the upper-tail
+probability. The left-tail formula subtracts that result from one.
+The Calc port preserves the original labels and formulas.
+
+- [Native F-Test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L339)
+- [Native F-Test report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx#L130)
+- [Calc F-Test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)

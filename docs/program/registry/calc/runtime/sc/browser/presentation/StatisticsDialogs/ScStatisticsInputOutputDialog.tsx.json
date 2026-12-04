@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
       "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
-      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -26,9 +27,12 @@
         "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
         "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
         "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
-        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui"
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ztestdialog.ui"
       ],
-      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.\nGDWQC6: Keeps native Data, Grouped by and optional Parameters structure in the shared window.\nP3P3C8: Provides the source Type grouping and disabled orientation controls within the shared statistics layout.",
+      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.\nGDWQC6: Keeps native Data, Grouped by and optional Parameters structure in the shared window.\nP3P3C8: Provides the source Type grouping and disabled orientation controls within the shared statistics layout.\nM6DYYV: Projects the original data frame with both references and the source grouping choices through a shared native form.",
       "knownViolations": [],
       "localSymbols": [
         "ScStatisticsInputOutputDialog"

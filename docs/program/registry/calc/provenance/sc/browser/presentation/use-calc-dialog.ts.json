@@ -24,7 +24,8 @@
       "Shares the worksheet reference owner with the new statistical child.",
       "Selects either comparison request through the existing worksheet reference owner.",
       "Selects either series request through Calc's modeless worksheet reference owner.",
-      "Binds the ANOVA child to the original worksheet reference owner."
+      "Binds the ANOVA child to the original worksheet reference owner.",
+      "Makes the active two-variable report own the worksheet references."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -119,6 +120,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [

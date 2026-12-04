@@ -14,7 +14,8 @@
       "id=\"output-range-edit\""
     ],
     "preservedResponsibilities": [
-      "Shares the modeless paired references and native grid gesture between the statistical children."
+      "Shares the modeless paired references and native grid gesture between the statistical children.",
+      "Preserves original active-edit worksheet picking, selection, and focus restoration for three fields."
     ],
     "omittedResponsibilities": [
       "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
         }
       ],
       "upstream": [
@@ -43,6 +48,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
           "marker": "id=\"output-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog, GetEditFocusHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::SetReference"
         }
       ]
     }

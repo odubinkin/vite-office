@@ -32,6 +32,12 @@ export interface CalcStatisticsDialogRequests {
     CalcSheetWorkflows["seriesStatistics"]["exponentialSmoothing"]["dialogs"]["GetSnapshot"]
   >;
   readonly anova: ReturnType<CalcSheetWorkflows["anova"]["dialogs"]["GetSnapshot"]>;
+  readonly fTest: ReturnType<
+    CalcSheetWorkflows["twoVariableStatistics"]["fTest"]["dialogs"]["GetSnapshot"]
+  >;
+  readonly zTest: ReturnType<
+    CalcSheetWorkflows["twoVariableStatistics"]["zTest"]["dialogs"]["GetSnapshot"]
+  >;
 }
 
 /** Mounts the source statistical child selected by the sheet workflow. @param props - Active child and native reference bindings. @returns Statistics dialog hosts. */
@@ -55,7 +61,11 @@ export function CalcStatisticsDialogs({
     movingAverage,
     exponentialSmoothing,
     anova,
+    fTest,
+    zTest,
   } = statisticsDialogs;
+  const twoVariable = fTest ?? zTest;
+  const twoVariableWorkflow = sheetWorkflows.twoVariableStatistics[fTest ? "fTest" : "zTest"];
   const comparison = correlation ?? covariance;
   const comparisonWorkflow = correlation
     ? sheetWorkflows.matrixComparison.correlation
@@ -140,6 +150,26 @@ export function CalcStatisticsDialogs({
           onGenerate={
             /** Handles Apply and OK through the worksheet document function. @param close - Whether to close on success. @returns Nothing. */
             (close) => sheetWorkflows.randomFill.Generate(randomFill.id, close)
+          }
+        />
+      )}
+      {twoVariable && (
+        <ScStatisticsInputOutputDialog
+          key={twoVariable.request.title}
+          title={twoVariable.request.title}
+          model={twoVariable.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Highlights the original selected variable or output. @param range - Current reference. @returns Nothing. */
+            (range) => onReference(twoVariable, range)
+          }
+          onClose={
+            /** Cancels the active native two-variable child. @returns Nothing. */
+            () => twoVariableWorkflow.Close()
+          }
+          onAccept={
+            /** Writes the native two-variable report. @returns Nothing. */
+            () => twoVariableWorkflow.Calculate(twoVariable.id)
           }
         />
       )}
