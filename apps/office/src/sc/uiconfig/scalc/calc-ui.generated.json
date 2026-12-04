@@ -16,6 +16,10 @@
       "sha256": "644283bbaecdd426c9dc42c44ed817099b9d167f8e3f9a835667bc71984d0956"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/rowheader.xml",
+      "sha256": "05ecb923e1f4246462b0bb3ac9af448c75fe41cc8cc9e7f3986aa2deadc7ddac"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/sheettab.xml",
       "sha256": "a7ab4f18a4123a266b434f740028b4654b1d4ec26ff7a8ee48f567e9d21e0eb5"
     },
@@ -3208,6 +3212,28 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:ClearArrows", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FillModeEnd", "kind": "command", "visible": true }
+    ],
+    "rowheader": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:RowHeight", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SetOptimalRowHeight", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:HideRow", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ShowRow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
     ],
     "sheettab": [
       { "commandUrl": ".uno:Insert", "kind": "command", "visible": true },

@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "deletes disjoint marked sheets together and recovers cross-sheet references and RTL"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "CaptureReferenceOwners"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
         }
       ],
       "upstream": [
@@ -51,12 +59,14 @@
     ],
     "localSymbols": [
       "ScRefUndoData",
-      "CaptureDeleteReferences"
+      "CaptureDeleteReferences",
+      "CaptureReferenceOwners"
     ],
     "preservedResponsibilities": [
       "Retains original and moved formula references and Detective operation positions for both directions of history.",
       "Captures formula and reference owners before tab deletion and restores them after insertion.",
-      "Snapshots surviving formula and named reference owners once for the original sheet set."
+      "Snapshots surviving formula and named reference owners once for the original sheet set.",
+      "Captures the native names, databases, labels and validation owners used by row edit history."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

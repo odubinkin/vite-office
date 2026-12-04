@@ -22,6 +22,7 @@ const surfaces = {
   cell: "sc/uiconfig/scalc/popupmenu/cell.xml",
   celledit: "sc/uiconfig/scalc/popupmenu/celledit.xml",
   audit: "sc/uiconfig/scalc/popupmenu/audit.xml",
+  rowheader: "sc/uiconfig/scalc/popupmenu/rowheader.xml",
   sheettab: "sc/uiconfig/scalc/popupmenu/sheettab.xml",
   menubar: "sc/uiconfig/scalc/menubar/menubar.xml",
   standardbar: "sc/uiconfig/scalc/toolbar/standardbar.xml",

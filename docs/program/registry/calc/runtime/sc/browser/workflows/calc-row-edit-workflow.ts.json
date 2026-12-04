@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx"
+      ],
+      "justification": "Registers the native whole-row slot IDs with the active browser Sfx command stack.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcRowEditSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

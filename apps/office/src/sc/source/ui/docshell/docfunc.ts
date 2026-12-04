@@ -72,11 +72,25 @@ import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
+import { RunRowCellsOperation, type RowCellCommand } from "../operation/RowCellsOperation";
+
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
   /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
   FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
+  }
+
+  /** Dispatches the whole-row paths of the native cell operations. @param ranges - Selected rows. @param marks - Original sheet selection. @param command - Whole-row command. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @returns First affected row, or absence if rejected. */
+  EditRows(
+    ranges: readonly ScRange[],
+    marks: ScMarkData,
+    command: RowCellCommand,
+    multi = false,
+    record = true,
+  ): number | undefined {
+    if (!ranges.length) return;
+    return RunRowCellsOperation(this.shell, ranges, marks, command, multi, record);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */

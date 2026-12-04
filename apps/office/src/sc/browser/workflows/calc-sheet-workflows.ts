@@ -119,6 +119,7 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
+import { createCalcRowEditSlots } from "./calc-row-edit-workflow";
 import { createCalcDimensionSlots } from "./calc-dimension-workflow";
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
@@ -369,6 +370,7 @@ export class CalcSheetWorkflows {
           }),
         ),
         ...createCalcDimensionSlots(),
+        ...createCalcRowEditSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],

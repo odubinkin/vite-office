@@ -534,6 +534,7 @@ export class FormulaCompiler {
     if (this.mpArr.GetCodeError() !== FormulaError.NONE) return;
     const op = this.mpToken.GetOpCode();
     if (FormulaCompiler.IsOpCodeVolatile(op)) this.mpArr.SetExclusiveRecalcModeAlways();
+    else if (op === OpCode.ocColumn || op === OpCode.ocRow) this.mpArr.SetRecalcModeOnRefMove();
     const logical = op === OpCode.ocTrue || op === OpCode.ocFalse;
     const logicalResult =
       logical ||

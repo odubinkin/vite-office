@@ -57,7 +57,8 @@
       "Emits a native ocBad operand into the original RPN so database removal keeps the original formula spelling and evaluation error.",
       "Compiles the statistical and counting opcodes through the shared native variable-argument parser.",
       "Uses native English formula spelling for the original UI grammar and retains the source resource families for storage.",
-      "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree."
+      "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree.",
+      "Classifies ROW and COLUMN for native recalculation when a reference moves."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -172,6 +173,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
         }
       ],
       "upstream": [

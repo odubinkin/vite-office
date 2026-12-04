@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ExecuteRowCommand",
+      "CanSelectRowHeader"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfunc.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::InsertCells",
+      "ScViewFunc::DeleteMulti"
+    ],
+    "preservedResponsibilities": [
+      "Routes a simple or disjoint row edit from the actual native selection and checks row-header protection."
+    ],
+    "omittedResponsibilities": [
+      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
+      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+          "marker": "ExecuteRowCommand"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteMulti"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
+          "marker": "ScHeaderControl::IsSelectionAllowed"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
+    }
+  }
+}

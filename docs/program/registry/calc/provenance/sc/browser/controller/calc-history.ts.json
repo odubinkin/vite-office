@@ -25,7 +25,8 @@
       "Refreshes the current worksheet view and Navigator after unlink history.",
       "Refreshes the Calc view after the original independent link registration and cell history.",
       "Refreshes the active browser sheet view after native sheet-link history.",
-      "Updates the visible sheet after linked-source history."
+      "Updates the visible sheet after linked-source history.",
+      "Restores or repeats native whole-row history against the actual browser worksheet."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -144,6 +145,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
         }
       ],
       "upstream": [

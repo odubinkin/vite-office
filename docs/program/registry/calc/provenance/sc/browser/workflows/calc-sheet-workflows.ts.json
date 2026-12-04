@@ -34,7 +34,8 @@
       "Routes the original slot through the same Calc document shell and exclusive modeless dialog admission.",
       "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission.",
       "Includes Edit Links in the worksheet modal owner admission.",
-      "Includes the linked area workflow in Calc modal admission."
+      "Includes the linked area workflow in Calc modal admission.",
+      "Makes the native whole-row slots available to live worksheet commands."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -205,6 +206,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
         }
       ],
       "upstream": [

@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoRows",
+      "ScUndoRowEdit"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
+    "upstreamSymbols": [
+      "ScUndoInsertCells::DoChange",
+      "ScUndoDeleteCells::DoChange",
+      "ScUndoDeleteMulti::Undo"
+    ],
+    "preservedResponsibilities": [
+      "Replays native shifts with sparse formula and reference undo, plus a separate snapshot of deleted rows."
+    ],
+    "omittedResponsibilities": [
+      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
+      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+          "marker": "ScUndoRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteMulti::Undo"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95",
+    "capabilityId": "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc whole-row insertion above and below and row deletion from native sheet and row-header commands",
+    "assertions": [
+      "Uses the native Sheet menu and row-header popup placement with the original Sfx slot identities.",
+      "Moves selected rows on their original sheets, respects native protection, and handles crossed merge spans.",
+      "Undo, redo and Repeat use original row geometry and retain deleted contents and changed references."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Generated source menus and worksheet commands use the shared browser popup and Sfx presentation contracts."
+    },
+    "gaps": [
+      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
+      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteMulti"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
+          "marker": "ScHeaderControl::IsSelectionAllowed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteMulti::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx",
+          "marker": "ScRefUndoData::ScRefUndoData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FID_INS_ROWS_BEFORE"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf83901"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf138710"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf90694"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf143940"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf140027"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:InsertRowsMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/rowheader.xml",
+          "marker": ".uno:InsertRowsBefore"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/RowCellsOperation.ts",
+          "marker": "RunRowCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/RowMerges.ts",
+          "marker": "GetRowMergeChanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+          "marker": "ExecuteRowCommand"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+          "marker": "ScUndoRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
+          "marker": "CaptureReferenceOwners"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "EditRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
+          "marker": "createCalcRowEditSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "CalcCellContextMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/menubar/menubar.ts",
+          "marker": "calcRowHeaderPopupItems"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf138710"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf90694"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf143940"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf140027"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "keeps the later winner on redo"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040123-GM1T3K/README.md",
+          "marker": "Connect Calc whole-row commands and undo to native menus"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-whole-row-edit",
+    "scopeLimitations": [
+      "Whole worksheet rows in the existing desktop-style Calc browser view."
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx"
+      ],
+      "justification": "Replays native shifts with sparse formula and reference undo, plus a separate snapshot of deleted rows.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoRows",
+        "ScUndoRowEdit"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/undo/undoblk.cxx",
+      "upstreamSymbols": [
+        "ScUndoInsertCells::DoChange",
+        "ScUndoDeleteCells::DoChange",
+        "ScUndoDeleteMulti::Undo"
+      ]
+    }
+  }
+}
