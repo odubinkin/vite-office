@@ -2,6 +2,7 @@
 import type { SwDocStat } from "./docstat";
 import { CountWords } from "../txtnode/txtedt";
 import type { SwPaM, SwPosition } from "../crsr/pam";
+import { SwEndNode, type SwNode } from "../docnode/node";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RES_BREAK, RES_CHRATR_BEGIN, RES_CHRATR_END, RES_PAGEDESC } from "../../../inc/hintids";
@@ -20,6 +21,37 @@ export function sw_GetJoinFlags(range: SwPaM): { joinText: boolean; joinPrev: bo
   if (start.GetContentIndex() === 0 && last.Len() !== end.GetContentIndex()) exchange = !exchange;
   if (exchange) range.Exchange();
   return { joinText: true, joinPrev: range.GetPoint() === start };
+}
+
+/** Identifies the transparent named section sentinels in native text deletion. @param node - Node in the selected interval. @returns Whether this is a named section boundary. */
+export function IsNamedSectionBoundary(node: SwNode): boolean {
+  return (
+    node.GetSectionNode() !== null ||
+    (node instanceof SwEndNode && node.StartOfSectionNode().GetSectionNode() !== null)
+  );
+}
+
+/** Admits text endpoints in one owner with any complete named sections between them. @param first - Leading position. @param last - Trailing position. @returns Original selected nodes or undefined at an unsupported structural barrier. */
+export function GetDeleteAndJoinNodes(first: SwPosition, last: SwPosition): SwNode[] | undefined {
+  const start = first.GetNode(),
+    end = last.GetNode();
+  if (
+    !start.GetTextNode() ||
+    !end.GetTextNode() ||
+    start.GetNodes() !== end.GetNodes() ||
+    start.StartOfSectionNode() !== end.StartOfSectionNode()
+  )
+    return undefined;
+  const selected = start
+    .GetNodes()
+    .entries()
+    .slice(first.GetNodeIndex(), last.GetNodeIndex() + 1);
+  return selected.every(
+    /** Checks the native model families allowed within this splice. @param node - Original document node. @returns Whether text or a named section boundary. */
+    (node) => node.GetTextNode() !== null || IsNamedSectionBoundary(node),
+  )
+    ? selected
+    : undefined;
 }
 
 /** Joins the next registered body text node using native survivor and direct-property preparation. Actual CutImpl/InsertHint ownership and nontext graph families remain unverified. @param range - Corrected point at the first boundary. @param joinPrev - Whether the trailing node survives. @returns Whether text nodes joined. */

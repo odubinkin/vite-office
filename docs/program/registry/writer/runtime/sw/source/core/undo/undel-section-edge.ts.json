@@ -21,12 +21,15 @@
         "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects the complete suffix at its sentinel when enough paragraphs survive",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DelFullPara",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteRangeImplImpl",
-        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete"
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects selected text around whole nested sections",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled"
       ],
-      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
+      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review. Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections.",
       "knownViolations": [],
       "localSymbols": [
-        "SwUndoDeleteSectionEdge"
+        "SwUndoDeleteSectionEdge",
+        "SwDeleteNodeRangeHistory"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/undo/undel.cxx",

@@ -206,3 +206,161 @@ it("rejects the complete suffix at its sentinel when enough paragraphs survive",
     session.Close();
   }
 });
+
+it.each([false, true])(
+  "rejects selected text around whole nested sections, trailing paragraph survives %s",
+  /** Follows lcl_RejectRedline's two-text-bound decision through the mounted Writer command. @param joinPrev - Whether the unselected suffix supplies the paragraph owner. @returns Nothing. */
+  (joinPrev) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const [outerStart, first, nestedStart, bookmarked, nestedEnd, last, outerEnd] = makeParagraphs(
+      shell,
+      [
+        "Keep before",
+        "left part",
+        "Remove before inner",
+        "Marked text",
+        "Remove after inner",
+        "right part",
+        "Keep after",
+      ],
+    );
+    assert(outerStart && first && nestedStart && bookmarked && nestedEnd && last && outerEnd);
+    const outer = doc.nodes.InsertTextSection(
+      outerStart,
+      new SwSectionData(SectionType.Content, "Outer"),
+      undefined,
+      outerEnd,
+    );
+    const nested = doc.nodes.InsertTextSection(
+      nestedStart,
+      new SwSectionData(SectionType.Content, "Nested"),
+      undefined,
+      nestedEnd,
+    );
+    const inner = doc.nodes.InsertTextSection(
+      bookmarked,
+      new SwSectionData(SectionType.Content, "Inner"),
+      undefined,
+      bookmarked,
+    );
+    const original = trackSection(outer);
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    const marks = doc.GetIDocumentMarkAccess();
+    const from = new SwPosition(bookmarked, 1);
+    const to = new SwPosition(bookmarked, 5);
+    const mark = new SwPaM(to, from);
+    const survivor = joinPrev ? last : first;
+    const loser = joinPrev ? first : last;
+    const startOffset = joinPrev ? 0 : 4;
+    try {
+      assert(marks.MakeBookmark(mark, "Nested bookmark"));
+      render(<WriterWorkbench view={view} isActive />);
+      act(
+        /** Rejects just the selected part of the tracked section. @returns Nothing. */
+        () => {
+          select(shell, first, startOffset, last, 5);
+          expect(view.Execute(commands.rejectTrackedChange).status).toBe("executed");
+        },
+      );
+      const assertDeleted =
+        /** Checks the surviving model throughout the history cycle. @returns Nothing. */ () => {
+          expect(doc.paragraphs.slice(1)).toEqual([outerStart, survivor, outerEnd]);
+          expect(survivor.GetText()).toBe(joinPrev ? " part" : "left part");
+          expect(survivor.StartOfSectionNode()).toBe(outer);
+          for (const removed of [loser, nested, inner])
+            expect(doc.nodes.indexOfOrUndefined(removed)).toBeUndefined();
+          expect(marks.FindMark("Nested bookmark")).toBeUndefined();
+          expect(table.entries()).toHaveLength(2);
+        };
+      assertDeleted();
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      for (let repeat = 0; repeat < 2; ++repeat) {
+        act(
+          /** Restores the exact native section owners and text boundaries. @returns Nothing. */
+          () => expect(shell.Undo()).toBe(true),
+        );
+        expect(doc.paragraphs.slice(1)).toEqual([
+          outerStart,
+          first,
+          nestedStart,
+          bookmarked,
+          nestedEnd,
+          last,
+          outerEnd,
+        ]);
+        expect([first.GetText(), last.GetText()]).toEqual(["left part", "right part"]);
+        expect(nested.StartOfSectionNode()).toBe(outer);
+        expect(inner.StartOfSectionNode()).toBe(nested);
+        expect(bookmarked.StartOfSectionNode()).toBe(inner);
+        expect(table.entries()).toEqual([original]);
+        const restored = marks.FindMark("Nested bookmark");
+        expect(restored?.GetMarkStart().GetNode()).toBe(bookmarked);
+        expect(restored?.GetMarkStart().GetContentIndex()).toBe(1);
+        expect(restored?.GetMarkEnd().GetContentIndex()).toBe(5);
+        act(
+          /** Reapplies the deletion against the restored original nodes. @returns Nothing. */
+          () => expect(shell.Redo()).toBe(true),
+        );
+        assertDeleted();
+      }
+      act(
+        /** Accepts the same selection after restoring the tracked insertion. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          select(shell, first, startOffset, last, 5);
+          expect(view.Execute(commands.acceptTrackedChange).status).toBe("executed");
+        },
+      );
+      expect(table.entries()).toHaveLength(2);
+      expect(nested.StartOfSectionNode()).toBe(outer);
+      expect(inner.StartOfSectionNode()).toBe(nested);
+      expect(marks.FindMark("Nested bookmark")?.GetMarkStart().GetNode()).toBe(bookmarked);
+    } finally {
+      cleanup();
+      mark.Dispose();
+      to.Dispose();
+      from.Dispose();
+      doc.Dispose();
+    }
+  },
+);
+
+it("deletes complete section nodes between text endpoints with undo disabled", /** Verifies the native DeleteRange path without an owning SwUndoDelete. @returns Nothing. */ () => {
+  const shell = createWriterDocumentSession().view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const [first, middle, last] = makeParagraphs(shell, ["left", "marked", "right"]);
+  assert(first && middle && last);
+  const section = doc.nodes.InsertTextSection(
+    middle,
+    new SwSectionData(SectionType.Content, "Between"),
+    undefined,
+    middle,
+  );
+  const start = new SwPosition(first, 2);
+  const end = new SwPosition(last, 2);
+  const markStart = new SwPosition(middle, 1);
+  const markEnd = new SwPosition(middle, 3);
+  const selection = new SwPaM(end, start);
+  const mark = new SwPaM(markEnd, markStart);
+  try {
+    assert(doc.GetIDocumentMarkAccess().MakeBookmark(mark, "Deleted bookmark"));
+    doc.GetUndoManager().DoUndo(false);
+    expect(doc.GetDocumentContentOperationsManager().DeleteAndJoin(selection)).toBe(true);
+    expect(doc.paragraphs.slice(1)).toEqual([first]);
+    expect(first.GetText()).toBe("leght");
+    expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+    expect(doc.GetIDocumentMarkAccess().FindMark("Deleted bookmark")).toBeUndefined();
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  } finally {
+    mark.Dispose();
+    selection.Dispose();
+    markEnd.Dispose();
+    markStart.Dispose();
+    end.Dispose();
+    start.Dispose();
+    doc.Dispose();
+  }
+});

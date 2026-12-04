@@ -30,7 +30,13 @@ import { SwContentNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { PrepareJoinNext, sw_GetJoinFlags, sw_JoinText } from "./docedt";
+import {
+  GetDeleteAndJoinNodes,
+  IsNamedSectionBoundary,
+  PrepareJoinNext,
+  sw_GetJoinFlags,
+  sw_JoinText,
+} from "./docedt";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -461,7 +467,7 @@ export class DocumentContentOperationsManager {
     return true;
   }
 
-  /** Deletes a registered body-text selection and joins its boundaries in native order. Nontext sections/redlines/marks and native Undo construction remain outside this kernel. @param range - Actual selected range. @returns Whether deleted. */
+  /** Deletes a registered body-text selection and joins its boundaries in native order. Complete named sections can be removed between the registered text endpoints. @param range - Actual selected range. @returns Whether deleted. */
   public DeleteAndJoin(range: SwPaM): boolean {
     if (!range.HasMark()) return false;
     const { joinText, joinPrev } = sw_GetJoinFlags(range);
@@ -472,18 +478,38 @@ export class DocumentContentOperationsManager {
       last = this.GetTextNode(end, "deletion");
     const startOffset = start.GetContentIndex(),
       endOffset = end.GetContentIndex();
-    const selected = this.document.nodes.entries().slice(first.GetIndex(), last.GetIndex() + 1);
-    if (
-      selected.some(
-        /** Rejects unimplemented structural selection before mutation. @param node - Selected node. @returns Unsupported node or section. */
-        (node) => !(node instanceof SwTextNode),
-      )
-    )
-      throw new Error("Writer DeleteAndJoin requires text nodes in one section.");
+    const selected = GetDeleteAndJoinNodes(start, end);
+    if (!selected)
+      throw new Error(
+        "Writer DeleteAndJoin requires text nodes in one section at the endpoints and only complete named sections in between.",
+      );
+    const nodes = this.document.GetNodes();
+    const removesSection = selected.some(IsNamedSectionBoundary);
+    if (removesSection) {
+      const firstRemoved = first.GetIndex() + 1;
+      const limit = last.GetIndex();
+      const survivor = joinPrev ? last : first;
+      const target = joinPrev ? end : start;
+      const finalRemoved = nodes.at(limit - 1);
+      const lower = new SwPosition(nodes.at(firstRemoved));
+      const upper = new SwPosition(finalRemoved, finalRemoved.GetTextNode()?.Len() ?? 0);
+      const removed = new SwPaM(upper, lower);
+      try {
+        this.document.GetIDocumentMarkAccess().DeleteMarks(first, last, startOffset, endOffset);
+        PaMCorrAbs(removed, target);
+      } finally {
+        removed.Dispose();
+        upper.Dispose();
+        lower.Dispose();
+      }
+      nodes.DestroyDetachedSection(
+        nodes.DetachNodeRange(firstRemoved, limit, survivor, target.GetContentIndex()),
+      );
+    }
     first.EraseText(startOffset);
     last.EraseText(0, endOffset);
-    for (const node of selected.slice(1, -1))
-      this.document.nodes.removeTextNode(node as SwTextNode);
+    if (!removesSection)
+      for (const node of selected.slice(1, -1)) nodes.removeTextNode(node as SwTextNode);
     range.GetPoint().Assign(first, startOffset);
     sw_JoinText(range, joinPrev);
     const survivor = joinPrev ? last : first;

@@ -7,16 +7,18 @@
     "status": "mapped",
     "classification": "upstream-mechanism",
     "localSymbols": [
-      "SwUndoDeleteSectionEdge"
+      "SwUndoDeleteSectionEdge",
+      "SwDeleteNodeRangeHistory"
     ],
     "upstreamSymbols": [
       "SwUndoDelete::SwUndoDelete"
     ],
     "preservedResponsibilities": [
-      "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review."
+      "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
+      "Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections."
     ],
     "omittedResponsibilities": [
-      "Desktop Fieldmark guards, page-break transfer to an immediately following table, and generic cross-section DeleteAndJoin are outside this edge implementation."
+      "Desktop Fieldmark guards, page-break transfer to an immediately following table, and DeleteAndJoin with text endpoints in different section owners are outside this edge implementation."
     ],
     "evidence": {
       "local": [
@@ -31,6 +33,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+          "marker": "SwDeleteNodeRangeHistory"
         }
       ],
       "upstream": [

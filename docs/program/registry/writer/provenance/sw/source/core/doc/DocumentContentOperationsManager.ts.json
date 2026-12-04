@@ -80,6 +80,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DeleteAndJoin"
         }
       ],
       "upstream": [
@@ -122,6 +134,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::AppendTextNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
         }
       ]
     },
@@ -132,7 +152,8 @@
       "GetCorrPosition",
       "DeleteSection",
       "MoveNodeRange",
-      "AppendTextNode"
+      "AppendTextNode",
+      "DeleteAndJoin"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -160,7 +181,8 @@
       "The represented contiguous caption text range delegates to actual SwNodes movement with stable node and text positions.",
       "Creates a Standard paragraph at the original successor when the merge's append position is a table structural end.",
       "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors.",
-      "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text."
+      "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text.",
+      "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

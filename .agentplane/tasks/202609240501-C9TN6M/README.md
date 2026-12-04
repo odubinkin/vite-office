@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 401
+revision: 402
 origin:
   system: "manual"
 depends_on:
@@ -440,6 +440,16 @@ comments:
       859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
 
       Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer redline review around whole named sections between two text endpoints.
+
+      The pinned SwRangeRedline::HasValidRange requires a shared section owner at the original endpoints. The lcl_RejectRedline two-content-endpoint branch calls DeleteAndJoin. The supported node interval now admits balanced complete named sections before SwUndoDelete moves their actual nodes to undo storage, and the join preserves the native surviving paragraph in both directions. Undo restores node identity, section ancestry, the original tracked insertion, and bookmark bounds. Accepting the same selected insertion preserves the nested sections. The no-undo deletion path removes the complete sections and their bookmarks before joining. The test coverage uses the Writer workbench and command dispatch, plus the direct document operation for the undo-disabled branch.
+
+      Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
+
+      The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
 
 events:
   -
@@ -932,9 +942,21 @@ events:
       859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
 
       Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
+  -
+    type: "comment"
+    at: "2026-12-04T05:53:57.483Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer redline review around whole named sections between two text endpoints.
+
+      The pinned SwRangeRedline::HasValidRange requires a shared section owner at the original endpoints. The lcl_RejectRedline two-content-endpoint branch calls DeleteAndJoin. The supported node interval now admits balanced complete named sections before SwUndoDelete moves their actual nodes to undo storage, and the join preserves the native surviving paragraph in both directions. Undo restores node identity, section ancestry, the original tracked insertion, and bookmark bounds. Accepting the same selected insertion preserves the nested sections. The no-undo deletion path removes the complete sections and their bookmarks before joining. The test coverage uses the Writer workbench and command dispatch, plus the direct document operation for the undo-disabled branch.
+
+      Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
+
+      The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T05:40:57.093Z"
+doc_updated_at: "2026-12-04T05:53:57.483Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

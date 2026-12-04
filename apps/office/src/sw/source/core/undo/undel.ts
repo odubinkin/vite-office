@@ -1,7 +1,7 @@
 /** @fileoverview Implements bounded Writer delete and join undo payloads from pinned undel.cxx. */
 
 import type { SwRangeRedline } from "../doc/docredln";
-import { sw_GetJoinFlags } from "../doc/docedt";
+import { GetDeleteAndJoinNodes, IsNamedSectionBoundary, sw_GetJoinFlags } from "../doc/docedt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./undobj1";
@@ -9,6 +9,7 @@ import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwNodeRange } from "../../../inc/ndindex";
 import type { SwNode } from "../docnode/node";
+import { SwDeleteNodeRangeHistory } from "./undel-section-edge";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
 import type { SfxUndoAction } from "../../../../svl/source/undo/undo";
@@ -41,6 +42,7 @@ export class SwUndoDelete extends SwUndo {
   private m_nEndContent = 0;
   private m_aSelectedNodes: readonly SwTextNode[] | undefined;
   private readonly m_aUndoNodeIds: number[] = [];
+  private readonly m_pNodeRangeHistory: SwDeleteNodeRangeHistory | undefined;
   private afterRecorded = false;
   private redline: SwRedlineSaveData | undefined;
 
@@ -64,19 +66,15 @@ export class SwUndoDelete extends SwUndo {
     if (selection !== undefined) {
       const end = selection.End(),
         last = end.GetNode() as SwTextNode;
-      const selected = paragraph
-        .GetNodes()
-        .entries()
-        .slice(paragraph.GetIndex(), last.GetIndex() + 1);
-      if (
-        selected.length < 2 ||
-        selected.some(
-          /** Validates the current registered structural history profile. @param node - Selected model node. @returns Unsupported family/section. */
-          (node) => !(node instanceof SwTextNode),
-        )
-      )
-        throw new Error("SwUndoDelete selection requires text nodes in one section.");
-      this.m_aSelectedNodes = selected as SwTextNode[];
+      const selected = GetDeleteAndJoinNodes(selection.Start(), end);
+      if (!selected || selected.length < 2)
+        throw new Error(
+          "SwUndoDelete requires two distinct text nodes in one section at the endpoints and only complete named sections in between.",
+        );
+      if (selected.some(IsNamedSectionBoundary)) {
+        this.m_pNodeRangeHistory = new SwDeleteNodeRangeHistory();
+        this.m_aSelectedNodes = [paragraph, last];
+      } else this.m_aSelectedNodes = selected as SwTextNode[];
       this.m_nEndContent = end.GetContentIndex();
       this.m_aEndStr = last.GetText().slice(0, this.m_nEndContent);
       this.m_bJoinNext = selection.GetPoint() === end;
@@ -88,9 +86,9 @@ export class SwUndoDelete extends SwUndo {
       history.AddColl(paragraph.GetTextFormatColl(), paragraph.GetIndex(), paragraph.GetNodeType());
       history.AddColl(last.GetTextFormatColl(), last.GetIndex(), last.GetNodeType());
       const undoNodes = paragraph.GetDoc().GetUndoManager().GetUndoNodes();
-      for (const node of selected)
+      for (const node of this.m_aSelectedNodes)
         if (node !== (this.m_bJoinNext ? paragraph : last))
-          this.m_aUndoNodeIds.push(undoNodes.RetainNode(node as SwTextNode));
+          this.m_aUndoNodeIds.push(undoNodes.RetainNode(node));
     }
     this.m_pHistory = history.Count() === 0 ? undefined : history;
   }
@@ -196,6 +194,7 @@ export class SwUndoDelete extends SwUndo {
   public override Dispose(): void {
     const undoNodes = this.paragraph.GetDoc().GetUndoManager().GetUndoNodes();
     for (const id of this.m_aUndoNodeIds.splice(0)) undoNodes.Release(id);
+    this.m_pNodeRangeHistory?.Dispose(this.paragraph.GetDoc());
     this.m_aSelectedNodes = undefined;
     this.m_aEndStr = undefined;
     this.m_pHistory?.Dispose();
@@ -242,6 +241,15 @@ export class SwUndoDelete extends SwUndo {
         this.m_pFlyHistory ??= new SwHistory();
         this.m_pFlyHistory.AddDeleteFly(format);
       }
+    }
+    if (this.m_pNodeRangeHistory) {
+      const target = this.m_bJoinNext ? start : end;
+      this.m_pNodeRangeHistory.Move(
+        doc.GetNodes().at(start.GetNodeIndex() + 1),
+        end.GetNode(),
+        { node: target.GetNode() as SwTextNode, offset: target.GetContentIndex() },
+        range,
+      );
     }
     return doc.GetDocumentContentOperationsManager().DeleteAndJoin(range);
   }
@@ -296,6 +304,7 @@ export class SwUndoDelete extends SwUndo {
       if (nodes.indexOfOrUndefined(node) === undefined) nodes.insertTextNodeAfter(previous, node);
       previous = node;
     }
+    this.m_pNodeRangeHistory?.Restore(context.GetDoc());
     this.m_pFlyHistory?.Rollback(context.GetDoc());
     this.m_pFlyHistory = undefined;
     this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);

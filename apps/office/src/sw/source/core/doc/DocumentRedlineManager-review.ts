@@ -15,6 +15,7 @@ import {
 } from "./docredln.section";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwRangeRedline } from "./docredln";
+import { GetDeleteAndJoinNodes } from "./docedt";
 
 /** Native single, selected range, filtered list or document review path. */
 export type SwRedlineReviewMode = "direct" | "range" | "list" | "document" | "move";
@@ -82,7 +83,7 @@ export function CollectRedlineReview(
     return ResolveRedlineReviewGroup(candidates[0], accept, "direct", false);
   // The native range command first processes the change containing the selection start.
   // A physical rejection inside that section already trims every intersecting record.
-  if (!accept && textSelection && IsReviewableTextRange(start, end)) {
+  if (!accept && textSelection && IsReviewableTextRange(start, end, true)) {
     const containing = manager.GetRedline(start);
     if (
       containing &&
@@ -318,7 +319,7 @@ export function ResolveRedlineReviewRange(
         ))) ||
     change.IsDeleteLastPara() ||
     (!stored && (!formatting || removeText) && (!change.HasMark() || first.compare(last) >= 0)) ||
-    !IsReviewableTextRange(first, last)
+    !IsReviewableTextRange(first, last, !stored && !formatting)
   )
     return undefined;
   if (inserted && removeText) reconcileOverlaps = true;
@@ -516,18 +517,16 @@ function SupportsReviewStack(change: SwRangeRedline): boolean {
   return true;
 }
 
-/** Checks supported native text boundaries. @param first - Native start. @param last - Native end. @returns Whether this is ordinary editable text. */
-function IsReviewableTextRange(first: SwPosition, last: SwPosition): boolean {
-  const start = first.GetNode(),
-    end = last.GetNode(),
-    section = start.StartOfSectionNode();
-  if (end.StartOfSectionNode() !== section) return false;
-  return start
-    .GetNodes()
-    .entries()
-    .slice(first.GetNodeIndex(), last.GetNodeIndex() + 1)
-    .every(
-      /** Requires the represented text section and its writable original nodes. @param node - Native node. @returns Whether the node can be reviewed. */
-      (node) => node.GetTextNode() !== null && !IsProtectedContent(node),
-    );
+/** Checks writable text and complete named sections within a native review. @param first - Native start. @param last - Native end. @param allowSections - Whether named sections are represented for this review. @returns Whether the range can be reviewed. */
+function IsReviewableTextRange(
+  first: SwPosition,
+  last: SwPosition,
+  allowSections = false,
+): boolean {
+  return (
+    GetDeleteAndJoinNodes(first, last)?.every(
+      /** Requires writable original nodes in the represented families. @param node - Native node. @returns Whether the node can be reviewed. */
+      (node) => (allowSections || node.GetTextNode() !== null) && !IsProtectedContent(node),
+    ) ?? false
+  );
 }
