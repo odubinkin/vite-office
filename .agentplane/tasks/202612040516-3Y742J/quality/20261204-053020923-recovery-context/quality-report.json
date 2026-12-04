@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040516-3Y742J",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T05:30:20.923Z",
+  "verdict": "pass",
+  "summary": "Calc Handle Duplicate Records uses the original data range, comparison controls and typed worksheet actions.",
+  "evaluated_sha": "65d73dab9c2118197e101d6ebab7905429128372",
+  "blueprint_digest": "bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0",
+  "findings": [
+    "The transferred tdf85976 fixture, grouped history, mixed values and final no-data warning all pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040516-3Y742J/README.md",
+    "output/calc-next/duplicates-final-tests.log",
+    "output/calc-next/duplicates-final-dialog-tests.log",
+    "output/calc-next/duplicates-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The original active-sheet typed request, checklist indicator and formula error representation are recorded."
+  ]
+}

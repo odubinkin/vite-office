@@ -4,7 +4,7 @@ title: "Connect Calc Duplicate Records dialog and native range actions"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-04T05:30:03.378Z"
+  updated_by: "CODER"
+  note: "79 distinct related Calc scenarios passed across 15 suites, including all seven Duplicate Records cases on the final dialog. Static checks and 45 registry markers passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-04T05:30:20.923Z"
+  updated_by: "EVALUATOR"
+  note: "Calc Handle Duplicate Records uses the original data range, comparison controls and typed worksheet actions."
+  evaluated_sha: "65d73dab9c2118197e101d6ebab7905429128372"
+  blueprint_digest: "bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0"
+  evidence_refs:
+    - ".agentplane/tasks/202612040516-3Y742J/README.md"
+    - ".agentplane/tasks/202612040516-3Y742J/quality/20261204-053020923-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612040516-3Y742J/quality/20261204-053020923-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612040516-3Y742J/quality/20261204-053020923-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612040516-3Y742J/blueprint/resolved-snapshot.json"
+    - "output/calc-next/duplicates-final-tests.log"
+    - "output/calc-next/duplicates-final-dialog-tests.log"
+    - "output/calc-next/duplicates-provenance.log"
+  findings:
+    - "The transferred tdf85976 fixture, grouped history, mixed values and final no-data warning all pass."
 commit: null
 comments:
   -
@@ -37,8 +55,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the original Duplicate Records options and native range actions."
+  -
+    type: "verify"
+    at: "2026-12-04T05:30:03.378Z"
+    author: "CODER"
+    state: "ok"
+    note: "79 distinct related Calc scenarios passed across 15 suites, including all seven Duplicate Records cases on the final dialog. Static checks and 45 registry markers passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:29:52.177Z"
+doc_updated_at: "2026-12-04T05:30:03.578Z"
 doc_updated_by: "CODER"
 description: "Expose the pinned Handle Duplicate Records dialog with native typed record comparisons, selection and undoable cell shifts. Use existing database range discovery and application configuration owners. Port tdf85976 and verify only affected Calc modules."
 sections:
@@ -53,6 +77,36 @@ sections:
   Verify Steps: "Port tdf85976 using its original ODS and checked fields. Verify native defaults and cancel persistence, typed request ranges and options, typed cell equality, empty and error distinctions, row and column selection and removal, grouped undo, source range discovery and no-data warning. Run targeted Calc database ranges, cell shifts, selection and relevant shared dialog suites only. Check typecheck, scoped lint, format, JSDoc, resources, module boundaries, size, provenance and whitespace."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-04T05:30:03.378Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 79 distinct related Calc scenarios passed across 15 suites, including all seven Duplicate Records cases on the final dialog. Static checks and 45 registry markers passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:29:52.177Z, excerpt_hash=sha256:9623a2b57c4bb9efcea3053576098ef9ee4ce74305bcf46a0b5c8b7e331ba087
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040516-3Y742J/blueprint/resolved-snapshot.json
+    - old_digest: bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0
+    - current_digest: bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612040516-3Y742J
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612040516-3Y742J
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -92,6 +146,36 @@ Port tdf85976 using its original ODS and checked fields. Verify native defaults 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-04T05:30:03.378Z — VERIFY — ok
+
+By: CODER
+
+Note: 79 distinct related Calc scenarios passed across 15 suites, including all seven Duplicate Records cases on the final dialog. Static checks and 45 registry markers passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:29:52.177Z, excerpt_hash=sha256:9623a2b57c4bb9efcea3053576098ef9ee4ce74305bcf46a0b5c8b7e331ba087
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040516-3Y742J/blueprint/resolved-snapshot.json
+- old_digest: bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0
+- current_digest: bc93eef771c92847c3125170ed75f5e1d03b9f4957a35bc68f699d009bd49ce0
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612040516-3Y742J
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612040516-3Y742J
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
