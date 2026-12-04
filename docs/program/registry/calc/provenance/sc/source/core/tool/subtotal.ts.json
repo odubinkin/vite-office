@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
         }
       ],
       "upstream": [
@@ -27,6 +31,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
           "marker": "ScFunctionData::getResult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "WelfordRunner::update"
         }
       ]
     },
@@ -34,14 +42,16 @@
     "upstreamPath": "sc/source/core/tool/subtotal.cxx",
     "upstreamSymbols": [
       "ScFunctionData::update",
-      "ScFunctionData::getResult"
+      "ScFunctionData::getResult",
+      "WelfordRunner::update"
     ],
     "localSymbols": [
       "ScFunctionData"
     ],
     "preservedResponsibilities": [
       "Accumulates source status functions and reports original empty and error results.",
-      "Accumulates native status counts for contiguous homogeneous values."
+      "Accumulates native status counts for contiguous homogeneous values.",
+      "Provides native product, deviation, and variance accumulators for range consolidation."
     ],
     "omittedResponsibilities": [
       "This source partition covers tracked change display within the existing browser document model."

@@ -1,4 +1,5 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { DoConsolidate } from "./docsh5.consolidate";
 import { UpdateTableLinks } from "./tablink";
 import { ResolveSpilledOutputs } from "./docsh5.spill";
 import { ERRCODE_NONE, ErrCodeMsg } from "../../../../comphelper/inc/errcode";
@@ -234,6 +235,7 @@ export class ScDocShell extends SfxObjectShell {
   private Changed(): void {
     this.Broadcast(new SfxHint(SfxHintId.DocChanged));
   }
+  DoConsolidate = DoConsolidate;
   /** Reconciles blocked and materialized matrix outputs after a worksheet edit. @returns Nothing. */
   ResolveSpilledOutputs(): void {
     ResolveSpilledOutputs(this.document);

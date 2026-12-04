@@ -34,6 +34,15 @@ export class ScArea {
   }
 }
 
+/** Enumerates valid global names followed by named database ranges. @param doc - Active workbook. @returns Native area names and coordinates. */
+export function* ScAreaNameIterator(doc: ScDocument): IterableIterator<readonly [string, ScRange]> {
+  for (const entry of doc.GetRangeName() ?? []) {
+    const range = new ScRange();
+    if (entry.IsValidReference(range)) yield [entry.name, range];
+  }
+  for (const entry of doc.GetDBCollection().getNamedDBs()) yield [entry.GetName(), entry.GetArea()];
+}
+
 /** Original static token and reference conversion members; unconsumed naming/API/formatting members remain unported. */
 export const ScRangeStringConverter = {
   /** Reads a single-sheet area, retaining the destination value on failure. @param area - Destination. @param source - Range list. @param doc - Workbook. @param convention - Address convention. @param offset - In/out token offset. @returns Whether the area was assigned. */
@@ -290,6 +299,45 @@ export enum RutlNameScope {
 
 /** Native named-reference lookup for the current sheet and position. */
 export const ScRangeUtil = {
+  /** Retains the original first-colon cut used by the Consolidate destination. @param source - Range text. @returns Leading position text. */
+  CutPosString(source: string): string {
+    const colon = source.indexOf(":");
+    return colon < 0 ? source : source.slice(0, colon);
+  },
+
+  /** Projects the original sheet-qualified reference onto each sheet between its endpoints. @param source - Original input. @param doc - Source workbook. @returns Ordered areas or undefined if the qualified parse fails. */
+  IsAbsTabArea(source: string, doc: ScDocument): ScArea[] | undefined {
+    if (!source.includes(".")) return;
+    const separator = source.indexOf(":");
+    const first = separator < 0 ? source : source.slice(0, separator);
+    const last = separator < 0 ? source : source.slice(separator + 1);
+    const start = this.IsAbsPos(first, doc, 0)?.range.aStart;
+    if (!start) return;
+    const end = this.IsAbsPos(last, doc, start.Tab())?.range.aStart;
+    if (!end) return;
+    const areas: ScArea[] = [];
+    for (let tab = start.Tab(); tab <= end.Tab(); ++tab)
+      areas.push(new ScArea(tab, start.Col(), start.Row(), end.Col(), end.Row()));
+    return areas;
+  },
+
+  /** Reads an already normalized Consolidate list entry into its original source area. @param source - List reference. @param doc - Workbook. @param tab - Current sheet. @returns Parsed area or the native default on failure. */
+  MakeArea(source: string, doc: ScDocument, tab: number): ScArea {
+    const point = source.indexOf(".");
+    const expanded =
+      point >= 0 && !source.includes(":") ? source + ":" + source.slice(point + 1) : source;
+    const range = this.IsAbsArea(expanded, doc, tab)?.range;
+    return range
+      ? new ScArea(
+          range.aStart.Tab(),
+          range.aStart.Col(),
+          range.aStart.Row(),
+          range.aEnd.Col(),
+          range.aEnd.Row(),
+        )
+      : new ScArea();
+  },
+
   /** Resolves and formats an absolute range relative to the default sheet. @param source - Original range reference. @param doc - Reference workbook. @param tab - Default sheet. @param details - Workbook address convention. @returns Coordinates and normalized text. */
   IsAbsArea(
     source: string,

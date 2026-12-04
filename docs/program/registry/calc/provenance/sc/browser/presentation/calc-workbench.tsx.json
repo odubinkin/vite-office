@@ -66,7 +66,8 @@
       "Wires original completion and keyboard candidate travel into the browser workbench.",
       "Attaches native formula completion and quick help to the two spreadsheet editing surfaces.",
       "Connects the native formula child to the active worksheet reference selection and modeless overlay.",
-      "Projects top editor focus requests and the current native view height using the existing controlled workbench."
+      "Projects top editor focus requests and the current native view height using the existing controlled workbench.",
+      "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -268,7 +269,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
-          "marker": "sheetWorkflows.functionWizard.dialogs"
+          "marker": "useCalcReferenceDialogs"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
@@ -281,6 +282,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
           "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
         }
       ],
       "upstream": [

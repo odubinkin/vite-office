@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/consdlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScConsolidateDlg",
+      "SelectArea",
+      "SetReference",
+      "Accept"
+    ],
+    "upstreamPath": "sc/source/ui/dbgui/consdlg.cxx",
+    "upstreamSymbols": [
+      "ScConsolidateDlg::Init",
+      "ScConsolidateDlg::SetReference",
+      "ScConsolidateDlg::VerifyEdit",
+      "ScConsolidateDlg::LbPosToFunc"
+    ],
+    "preservedResponsibilities": [
+      "Initializes saved document settings, verifies source references, and emits the typed completion."
+    ],
+    "omittedResponsibilities": [
+      "Window management and reference selection use the existing Calc browser grid and request host."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/consdlg.ts",
+          "marker": "ScConsolidateDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::VerifyEdit"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::LbPosToFunc"
+        }
+      ]
+    }
+  }
+}

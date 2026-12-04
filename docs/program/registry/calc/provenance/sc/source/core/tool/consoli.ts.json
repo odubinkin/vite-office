@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/consoli.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScConsData",
+      "AddFields",
+      "AddData",
+      "AddName",
+      "GetInsertCount",
+      "OutputToDocument"
+    ],
+    "upstreamPath": "sc/source/core/tool/consoli.cxx",
+    "upstreamSymbols": [
+      "ScConsData::AddFields",
+      "ScConsData::AddData",
+      "ScConsData::AddName",
+      "ScConsData::GetInsertCount",
+      "ScConsData::OutputToDocument"
+    ],
+    "preservedResponsibilities": [
+      "Accumulates the original matched labels and values, aligned source references, and collapsed detail outlines."
+    ],
+    "omittedResponsibilities": [
+      "Window management and reference selection use the existing Calc browser grid and request host."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/consoli.ts",
+          "marker": "ScConsData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddFields"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::GetInsertCount"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::OutputToDocument"
+        }
+      ]
+    }
+  }
+}

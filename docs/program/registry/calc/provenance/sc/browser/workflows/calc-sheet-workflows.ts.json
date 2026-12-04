@@ -39,7 +39,8 @@
       "Makes the native structural slots available to the browser command dispatcher.",
       "Registers and closes the worksheet's original cell-shift slots and their dialog owner.",
       "Binds Fill Sheets to the worksheet Sfx slot table.",
-      "Admits and releases the Series dialog through the native sheet workflow."
+      "Admits and releases the Series dialog through the native sheet workflow.",
+      "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -230,6 +231,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
         }
       ],
       "upstream": [

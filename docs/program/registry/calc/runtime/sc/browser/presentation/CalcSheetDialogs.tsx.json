@@ -34,7 +34,8 @@
       "CAP-363955d0-3f84-4993-9052-590b884b5541",
       "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
       "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db",
-      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -68,9 +69,10 @@
         "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx"
       ],
-      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook. Mounts the requested worksheet External Data dialog. Routes the native file-link actions from the mounted workbook.\nJG9075: Mounts the current original cell-shift request alongside native sheet dialogs.\nKNZAG7: Passes native shift sensitivity and options to the current Paste Special request.\nBZQ6YH: Passes Fill Mode through the shared Insert Contents dialog request.\nSQ8CJS: Mounts the Fill Series modal through the existing sheet host.",
+      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook. Mounts the requested worksheet External Data dialog. Routes the native file-link actions from the mounted workbook.\nJG9075: Mounts the current original cell-shift request alongside native sheet dialogs.\nKNZAG7: Passes native shift sensitivity and options to the current Paste Special request.\nBZQ6YH: Passes Fill Mode through the shared Insert Contents dialog request.\nSQ8CJS: Mounts the Fill Series modal through the existing sheet host.\n1RWK1F: Presents the original consolidation child dialog within the native Calc browser sheet workflow host.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDialogs"

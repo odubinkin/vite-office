@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScConsolidateDlg.tsx",
+    "status": "local-only",
+    "rationale": "Presents the original function selector, range list, reference inputs and options expander through native HTML controls.",
+    "responsibilities": [
+      "Presents the original function selector, range list, reference inputs and options expander through native HTML controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original function selector, range list, reference inputs and options expander through native HTML controls."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScConsolidateDlg.tsx",
+          "marker": "ScConsolidateDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

@@ -9,7 +9,8 @@
     "subsystem": "status-bar",
     "capabilityIds": [
       "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
-      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
         "apps/office/src/sc/source/core/tool/subtotal.ts",
         "apps/office/src/sc/source/core/data/documen4.selection.test.ts",
         "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx"
       ],
-      "justification": "Accumulates source status functions and reports original empty and error results.\nSQ8CJS: Accumulates native status counts for contiguous homogeneous values.",
+      "justification": "Accumulates source status functions and reports original empty and error results.\nSQ8CJS: Accumulates native status counts for contiguous homogeneous values.\n1RWK1F: Provides native product, deviation, and variance accumulators for range consolidation.",
       "knownViolations": [],
       "localSymbols": [
         "ScFunctionData"

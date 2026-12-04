@@ -10071,3 +10071,48 @@ configuration sentinel and distinguishes it from an explicitly empty list.
 
 - [Native SortList configuration reader](../../vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx#L426)
 - [Calc preference sentinel regression](../../apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx)
+
+## CALC-1032: Consolidation keeps the accepted reference options after rejecting the output
+
+Linked consolidation rejects sources on the destination sheet that end at
+or below the destination row. The document shell returns before writing
+cells. The caller still switches to the destination sheet and stores the
+requested parameters. Calc preserves that sequence.
+
+- [Native linked consolidation admission](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L655)
+- [Native command keeps the consolidation parameters](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L2125)
+- [Calc rejected reference regression](../../apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx)
+
+## CALC-1033: Consolidation expands the undo snapshot along the opposite heading axis
+
+A column label consumes an extra output row, and a row label consumes an
+extra output column. The native undo snapshot expands the column end for
+column labels and the row end for row labels. With only one heading flag
+enabled, a small output can therefore leave a modified cell outside the
+captured region. Calc preserves the native snapshot bounds.
+
+- [Native consolidation undo area](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L718)
+- [Native output offsets](../../vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx#L397)
+
+## CALC-1034: Consolidation range helpers split at the first literal colon or dot
+
+The Consolidate dialog's native range utilities use a literal first colon
+or dot when splitting ranges and qualifying endpoints. The source marks
+all three helpers as broken. Calc preserves the literal delimiter checks
+and the fallback through the document's address parser.
+
+- [Native Consolidate-only range helpers](../../vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx#L36)
+- [Native dialog source validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx#L382)
+
+
+## CALC-1035: ODS consolidation can append default sources when sheet names are quoted
+
+The consolidation import allocates its area array using the swapped token
+separator and quote described in CALC-349. It then parses the addresses
+with the normal token arguments and ignores parse failures. In the pinned
+Consolidate UI workbook, saving two sources with quoted sheet names and
+reopening creates five source entries. The last three are default areas
+at the first cell of the first sheet. Calc preserves the native import.
+
+- [Native source count and parse loop](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLConsolidationContext.cxx#L86)
+- [Calc consolidation ODS regression](../../apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx)

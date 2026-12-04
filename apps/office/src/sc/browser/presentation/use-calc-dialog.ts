@@ -21,3 +21,44 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const externalData = useCalcDialog(workflows.controller.links.externalData.dialogs);
   return character ?? hyperlink ?? characterMap ?? cellShift ?? fillSeries ?? links ?? externalData;
 }
+
+/** Subscribes to native modeless requests and identifies the grid reference owner. @param workflows - Original Calc dialog owners. @returns Individual requests and the active reference owner. */
+export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
+  const printDialog = useCalcDialog(workflows.printDialogs);
+  const condEditor = useCalcDialog(workflows.conditionals.editors);
+  const nameDialog = useCalcDialog(workflows.nameDialogs);
+  const nameManager = useCalcDialog(workflows.nameManagerDialogs);
+  const databaseDialog = useCalcDialog(workflows.databaseRanges.dialogs);
+  const labelRanges = useCalcDialog(workflows.labelRanges.dialogs);
+  const consolidation = useCalcDialog(workflows.consolidation.dialogs);
+  const changeDialog = useCalcDialog(workflows.showChanges.dialogs);
+  const validity = useCalcDialog(workflows.validation.dialogs);
+  const filterDialog = useCalcDialog(workflows.autoFilter.standard);
+  const functionDialog = useCalcDialog(workflows.functionWizard.dialogs);
+  const referenceDialog =
+    functionDialog ??
+    filterDialog ??
+    printDialog ??
+    condEditor ??
+    nameDialog ??
+    nameManager ??
+    labelRanges ??
+    consolidation ??
+    validity ??
+    changeDialog ??
+    (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
+  return {
+    printDialog,
+    condEditor,
+    nameDialog,
+    nameManager,
+    databaseDialog,
+    labelRanges,
+    consolidation,
+    changeDialog,
+    validity,
+    filterDialog,
+    functionDialog,
+    referenceDialog,
+  };
+}

@@ -22,6 +22,10 @@ import {
 } from "./calc-database-range-workflow";
 import { CalcSidebarController } from "./calc-sidebar";
 import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
+import {
+  CalcConsolidationWorkflow,
+  createCalcConsolidationSlots,
+} from "./calc-consolidation-workflow";
 import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
   CalcDeleteContentsWorkflow,
@@ -128,6 +132,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly consolidation: CalcConsolidationWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
   readonly sidebar: CalcSidebarController;
@@ -230,6 +235,12 @@ export class CalcSheetWorkflows {
     this.databaseRanges = new CalcDatabaseRangeWorkflow(
       controller,
       /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.consolidation = new CalcConsolidationWorkflow(
+      controller,
+      dispatcher,
+      /** Shares the original reference dialog admission. @returns Whether Consolidate can open. */ () =>
         !this.HasSheetDialog(),
     );
     this.labelRanges = new CalcLabelRangeWorkflow(
@@ -352,6 +363,7 @@ export class CalcSheetWorkflows {
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),
+        ...createCalcConsolidationSlots(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -704,6 +716,7 @@ export class CalcSheetWorkflows {
       this.nameDialogs.GetSnapshot() ||
       this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
+      this.consolidation.dialogs.GetSnapshot() ||
       this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
@@ -943,6 +956,7 @@ export class CalcSheetWorkflows {
     this.conditionals.Close();
     this.databaseRanges.Close();
     this.labelRanges.Close();
+    this.consolidation.Close();
     this.functionWizard.Close();
     this.validation.Close();
     this.showChanges.Close();

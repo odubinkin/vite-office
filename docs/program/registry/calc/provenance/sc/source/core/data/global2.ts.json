@@ -8,14 +8,17 @@
     "upstreamPath": "sc/source/core/data/global2.cxx",
     "localSymbols": [
       "ConvertStringToValue",
-      "isEmptyString"
+      "isEmptyString",
+      "ScConsolidateParam"
     ],
     "upstreamSymbols": [
       "ScGlobal::ConvertStringToValue",
-      "isEmptyString"
+      "isEmptyString",
+      "ScConsolidateParam::operator=="
     ],
     "preservedResponsibilities": [
-      "Original string conversion policy and literal unambiguous date/time state machine use actual RTL numeric parsing, tools Date values and nonthreaded formatter context. Native fractional-second scaling and conversion-status gate are retained (CALC-522/523). No host date parser, alternate evaluator or synthetic formatter is supplied. Full native and compiled differential parity remain unverified."
+      "Original string conversion policy and literal unambiguous date/time state machine use actual RTL numeric parsing, tools Date values and nonthreaded formatter context. Native fractional-second scaling and conversion-status gate are retained (CALC-522/523). No host date parser, alternate evaluator or synthetic formatter is supplied. Full native and compiled differential parity remain unverified.",
+      "Uses the native owned source areas, destination options and equality contract."
     ],
     "omittedResponsibilities": [
       "Other global2 responsibilities, rich-edit extraction and full workbook/filter/UI orchestration remain unported."
@@ -29,6 +32,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/global2.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/global2.ts",
+          "marker": "ScConsolidateParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
         }
       ],
       "upstream": [
@@ -39,6 +50,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
           "marker": "testFuncParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScConsolidateParam::operator=="
         }
       ]
     }

@@ -18,6 +18,7 @@ import type { ScRange } from "../../inc/address";
 import { ScPrintAreasDlg, type ScPrintReferenceInput } from "./ScPrintAreasDlg";
 import { ScNameManagerDlg, ScNamePasteDlg } from "./namedlg/ScNameDialogs";
 import { ScNameCreateDlg } from "./namedlg/ScNameCreateDlg";
+import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
 import { ScNameDefDlg } from "./namedlg/ScNameDefDlg";
@@ -77,6 +78,7 @@ interface CalcSheetDialogsProps {
   readonly databaseDialog: ReturnType<
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
+  readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
     CalcSheetWorkflows["functionWizard"]["dialogs"]["GetSnapshot"]
@@ -109,6 +111,7 @@ export function CalcSheetDialogs({
   namePaste,
   createNames,
   labelRanges,
+  consolidation,
   databaseDialog,
   validity,
   optionsDialog,
@@ -420,6 +423,27 @@ export function CalcSheetDialogs({
             /** Selects the chosen database name in the worksheet. @param name - Native name. @returns Dialog completion. */ (
               name,
             ) => sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, name)
+          }
+        />
+      )}
+      {consolidation && (
+        <ScConsolidateDlg
+          key={consolidation.id}
+          model={consolidation.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Highlights the active source or destination. @param range - Picked reference. @returns Nothing. */ (
+              range,
+            ) => onReference(consolidation, range)
+          }
+          onCancel={
+            /** Cancels the original modeless child window. @returns Nothing. */ () =>
+              sheetWorkflows.consolidation.dialogs.Cancel(consolidation.id)
+          }
+          onAccept={
+            /** Returns the original typed consolidation item. @param item - Confirmed item. @returns Nothing. */ (
+              item,
+            ) => sheetWorkflows.consolidation.dialogs.Complete(consolidation.id, item)
           }
         />
       )}

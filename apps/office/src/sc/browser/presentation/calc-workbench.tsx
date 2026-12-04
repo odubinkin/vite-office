@@ -57,7 +57,7 @@ import {
   resolveCalcCommandArguments,
   useCalcCommandSource,
 } from "./calc-workbench-keys";
-import { useCalcDialog, useCalcSecondaryDialogs } from "./use-calc-dialog";
+import { useCalcDialog, useCalcReferenceDialogs, useCalcSecondaryDialogs } from "./use-calc-dialog";
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
@@ -94,33 +94,26 @@ export function CalcWorkbench({
   const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
   const mergeDialog = useCalcDialog(sheetWorkflows.merge.dialogs);
   const protectionDialog = useCalcDialog(sheetWorkflows.protection.dialogs);
-  const printDialog = useCalcDialog(sheetWorkflows.printDialogs);
-  const condEditor = useCalcDialog(sheetWorkflows.conditionals.editors);
+  const {
+    printDialog,
+    condEditor,
+    nameDialog,
+    nameManager,
+    databaseDialog,
+    labelRanges,
+    consolidation,
+    changeDialog,
+    validity,
+    filterDialog,
+    functionDialog,
+    referenceDialog,
+  } = useCalcReferenceDialogs(sheetWorkflows);
   const conditionalModal = useCalcDialog(sheetWorkflows.conditionals.dialogs);
-  const nameDialog = useCalcDialog(sheetWorkflows.nameDialogs);
-  const nameManager = useCalcDialog(sheetWorkflows.nameManagerDialogs);
   const createNames = useCalcDialog(sheetWorkflows.createNamesDialogs);
   const namePaste = useCalcDialog(sheetWorkflows.namePasteDialogs);
   const optionsDialog = useCalcDialog(sheetWorkflows.options.dialogs);
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
-  const databaseDialog = useCalcDialog(sheetWorkflows.databaseRanges.dialogs);
-  const labelRanges = useCalcDialog(sheetWorkflows.labelRanges.dialogs);
-  const changeDialog = useCalcDialog(sheetWorkflows.showChanges.dialogs);
-  const validity = useCalcDialog(sheetWorkflows.validation.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
-  const filterDialog = useCalcDialog(sheetWorkflows.autoFilter.standard);
-  const functionDialog = useCalcDialog(sheetWorkflows.functionWizard.dialogs);
-  const referenceDialog =
-    functionDialog ??
-    filterDialog ??
-    printDialog ??
-    condEditor ??
-    nameDialog ??
-    nameManager ??
-    labelRanges ??
-    validity ??
-    changeDialog ??
-    (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
@@ -976,6 +969,7 @@ export function CalcWorkbench({
           namePaste,
           createNames,
           labelRanges,
+          consolidation,
           databaseDialog,
           validity,
           optionsDialog,
