@@ -10,7 +10,8 @@
       "ScUndoIndent",
       "ScUndoPaste",
       "ScUndoPasteOptions",
-      "ScUndoListNames"
+      "ScUndoListNames",
+      "GetRepeatOptions"
     ],
     "upstreamSymbols": [
       "ScUndoIndent::Undo",
@@ -18,7 +19,8 @@
       "ScUndoPaste::DoChange",
       "ScUndoPaste::Undo",
       "ScUndoPaste::Redo",
-      "ScUndoListNames::DoChange"
+      "ScUndoListNames::DoChange",
+      "ScUndoPaste::Repeat"
     ],
     "preservedResponsibilities": [
       "TaskQMVA57 connects native 200-twip indentation,width caps,alignment coercion,filtered working marks and ScUndoIndent to the existing shared Writer toolbar. Actual row-height/manual flags and independent hidden/filtered segments drive native height/hide/show requests,geometry documents,keyboard skipping,compressed grid projection and ODS. The common ScMetricInputDlg accepts original dialog/current/default/unit/digits/range inputs for both axes. Shared XMLMeasurePropHdl preserves original signed scalar saturation,Any assignment and typed extraction;Calc indentation uses original signed16 HMM and UInt16 twip boundaries. Default-view unprotected/unmerged scalar cells only;optimal/device sizing,global undo enablement,UNO service/argument transform graphs,protection,drawing,outline,alternate views and complete native parity remain unverified. Existing primary save/open/no-recovery policies remain. Only related module tests run between all-app checkpoint40 and planned checkpoint50.",
@@ -28,7 +30,8 @@
       "ScUndoListNames owns before and after sheets, restores the two-column cell and attribute block, and recalculates touched row heights. Drawing objects are outside the current block snapshot.",
       "Uses the native Calc undo base for attaching automatic draw undo.",
       "Restores changed references outside the paste range when the paste belongs to a Cut.",
-      "Restores the original paste selection after move and paste history."
+      "Restores the original paste selection after move and paste history.",
+      "Publishes retained original paste options for a repeat using the current owned clipboard."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -78,6 +81,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "moves a complete matrix and preserves the two native cut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
         }
       ],
       "upstream": [
@@ -108,6 +115,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
           "marker": "ScMultiBlockUndo::ShowBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::Repeat"
         }
       ]
     }

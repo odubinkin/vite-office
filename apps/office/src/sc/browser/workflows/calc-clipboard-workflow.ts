@@ -1,4 +1,7 @@
 /** @fileoverview Browser projection of Calc Cut, Copy, Paste and Paste Unformatted slots. */
+import { SfxListUndoAction, type SfxUndoAction } from "../../../svl/source/undo/undo";
+import { ScUndoPaste } from "../../source/ui/undo/undoblk";
+import type { ScDocShell } from "../../source/ui/docshell/docsh";
 import { SfxBoolItem } from "../../../svl/source/items/cenumitm";
 import { SID_SC_INPUT_REPLCELLSWARN } from "../../source/ui/optdlg/tplayout";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
@@ -8,7 +11,6 @@ import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
 import { SvStream } from "../../../tools/source/stream/stream";
 import { ScImportExport } from "../../source/ui/docshell/impex";
 import { GetTextToColumnsRange, ImportTextToColumns } from "../../source/ui/view/cellsh2";
-import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { scPasteResourcesEnglish } from "../../inc/globstr";
@@ -19,6 +21,7 @@ import { ScMarkType, ScPasteFlags, type ScViewData } from "../../source/ui/inc/v
 import {
   defaultPasteSpecial,
   GetInsContentsCmdBits,
+  type PasteCellShiftState,
   type ScInsertContentsResponse,
   type ScInsertContentsState,
 } from "../../source/ui/miscdlgs/inscodlg";
@@ -37,11 +40,13 @@ import {
   ExportClipboardText,
   ImportClipboardText,
 } from "../../source/ui/view/viewfun3.transfer";
-import { GetMultiSourcePasteTarget } from "../../source/ui/view/viewfun3.multisource";
-import { GetMultiRangePasteTargets } from "../../source/ui/view/viewfun3.multirange";
-import { HasOccupiedDestination } from "../../source/ui/view/cliputil.ranges";
+import {
+  FID_INS_CELL_CONTENTS,
+  GetInsertContentsOptions,
+  GetPasteSpecialShiftState,
+} from "../../source/ui/view/cellsh1.paste-special";
+import { PasteOwned, type OwnedPasteOptions } from "./calc-clipboard-paste";
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
-import { GetSingleRangePasteTarget } from "../../source/ui/view/viewfun3.target";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { CalcEditClipboard, editRichFormat, type EditClipboardFormat } from "./calc-edit-clipboard";
 import {
@@ -84,20 +89,34 @@ interface OwnedTransfer extends Transfer {
   readonly source: ScDocument;
 }
 
-/** Options for the native clip-only commands in the Paste Special menu. */
-interface OwnedPasteOptions {
-  readonly flags?: InsertDeleteFlags;
-  readonly transpose?: boolean;
-  readonly asLink?: boolean;
-  readonly operation?: ScPasteFunc;
-  readonly skipEmpty?: boolean;
+/** Finds the original shifted paste under its structural and local clipboard history. @param action - Current history action. @returns Paste repeat options when this group owns a shift. */
+function GetShiftedPaste(
+  action: SfxUndoAction<ScDocShell> | undefined,
+): OwnedPasteOptions | undefined {
+  if (action instanceof ScUndoPaste) {
+    const { flags, options } = action.GetRepeatOptions();
+    if (options.eMoveMode !== InsCellCmd.INS_NONE)
+      return {
+        flags,
+        move: options.eMoveMode,
+        operation: options.nFunction,
+        transpose: options.bTranspose,
+        skipEmpty: options.bSkipEmptyCells,
+        asLink: options.bAsLink,
+      };
+  }
+  if (action instanceof SfxListUndoAction)
+    for (let index = action.GetActionCount() - 1; index >= 0; --index) {
+      const found = GetShiftedPaste(action.GetUndoAction(index));
+      if (found) return found;
+    }
 }
 
 /** The source paste slots share the clipboard read and selection validation. */
 type PasteRequest =
   | { readonly kind: "normal"; readonly transfer?: Transfer; readonly enter?: boolean }
   | { readonly kind: "unformatted" | "special" | "textImport" }
-  | ({ readonly kind: "owned" } & OwnedPasteOptions);
+  | ({ readonly kind: "owned" | "repeat" | "insertContents" } & OwnedPasteOptions);
 
 /** Native source separator selection, separate from the final filter option flags. */
 export type TextImportSeparatorMode = "detected" | "separated" | "fixed";
@@ -135,7 +154,11 @@ export type PasteConfirmation = "replace" | "larger";
 type PasteDialogRequest =
   | ({ readonly kind: "text" } & PasteTextRequest)
   | { readonly kind: PasteConfirmation }
-  | { readonly kind: "special"; readonly initial: ScInsertContentsState }
+  | {
+      readonly kind: "special";
+      readonly initial: ScInsertContentsState;
+      readonly shift: PasteCellShiftState;
+    }
   | { readonly kind: "format"; readonly formats?: readonly EditClipboardFormat[] };
 
 /** The warning checkbox applies independently of the Yes or No response. */
@@ -293,6 +316,19 @@ export class CalcClipboardWorkflow {
           ) => workflow.Paste({ kind: "owned", transpose: true }),
       },
       {
+        commandUrl: ".uno:InsertContents",
+        slotId: FID_INS_CELL_CONTENTS,
+        label: "Paste Special",
+        /** Admits native clipboard input on the active worksheet. @param workflow - Calc clipboard. @returns Native slot state. */
+        getState: (workflow) => ({ enabled: workflow.CanUseCells() }),
+        /** Resolves the native parameterized clipboard request or shows the original dialog. @param workflow - Calc clipboard. @param request - Source Sfx request. @returns Completion. */
+        execute: (workflow, request) => {
+          if (!request.GetArgs().length) return workflow.PasteSpecial();
+          const options = GetInsertContentsOptions(request);
+          return options ? workflow.Paste({ kind: "insertContents", ...options }) : false;
+        },
+      },
+      {
         commandUrl: ".uno:PasteSpecial",
         slotId: 5311,
         label: "Paste Special",
@@ -318,6 +354,7 @@ export class CalcClipboardWorkflow {
     private readonly canOpen: () => boolean,
     private readonly dispatcher: SfxDispatcher,
   ) {
+    controller.SetClipboardHistory(this);
     this.edit = new CalcEditClipboard(
       controller,
       canOpen,
@@ -330,6 +367,25 @@ export class CalcClipboardWorkflow {
           : undefined;
       },
     );
+  }
+
+  /** Checks whether the active history action can repeat a structural paste. @returns Native repeat availability. */
+  CanRepeatPaste(): boolean {
+    return (
+      this.CanUseCells() &&
+      Boolean(GetShiftedPaste(this.controller.shell.GetUndoManager().GetRepeatAction()))
+    );
+  }
+
+  /** Repeats the complete shifted paste with the current owned browser clipboard. @returns Completion, or absence for a different history action. */
+  RepeatPaste(): Promise<boolean> | undefined {
+    if (!this.CanUseCells()) return;
+    const options = GetShiftedPaste(this.controller.shell.GetUndoManager().GetRepeatAction());
+    if (options)
+      return this.Paste({ kind: "repeat", ...options }).then(
+        /** Projects the clipboard dispatch result. @param result - Native command result. @returns Whether pasted. */
+        (result) => result === true,
+      );
   }
 
   /** Returns the source slot shell. @returns Shell. */
@@ -627,14 +683,15 @@ export class CalcClipboardWorkflow {
       ) {
         const chosen =
           kind === "special"
-            ? await this.PasteSpecialOptions()
-            : kind === "owned"
+            ? await this.PasteSpecialOptions(owned.clip)
+            : kind === "owned" || kind === "repeat" || kind === "insertContents"
               ? request
               : undefined;
         if ((kind === "special" && !chosen) || !current()) return false;
         return await this.PasteOwnedTransfer(owned.clip, doc, current, chosen);
       }
-      if (kind === "owned" || !transfer.plainText) return false;
+      if (kind === "owned" || kind === "repeat" || kind === "insertContents" || !transfer.plainText)
+        return false;
       if (kind === "special") {
         const response = await this.dialogs.Request({ kind: "format" });
         if (response.kind !== "accepted" || !current()) return false;
@@ -803,9 +860,19 @@ export class CalcClipboardWorkflow {
     );
   }
 
-  /** Collects source choices and retains the original dialog options between requests. @returns Confirmed native options. */
-  private async PasteSpecialOptions(): Promise<OwnedPasteOptions | undefined> {
-    const response = await this.dialogs.Request({ kind: "special", initial: this.special });
+  /** Collects source choices and retains the original dialog options between requests. @param clip - Current owned clipboard. @returns Confirmed native options. */
+  private async PasteSpecialOptions(clip: ScDocument): Promise<OwnedPasteOptions | undefined> {
+    const shift = GetPasteSpecialShiftState(this.controller.viewData, clip);
+    const move = this.special.move;
+    const initial = {
+      ...this.special,
+      move:
+        (move === InsCellCmd.INS_CELLSDOWN && !shift.down) ||
+        (move === InsCellCmd.INS_CELLSRIGHT && !shift.right)
+          ? InsCellCmd.INS_NONE
+          : move,
+    };
+    const response = await this.dialogs.Request({ kind: "special", initial, shift });
     if (
       response.kind !== "accepted" ||
       typeof response.result !== "object" ||
@@ -821,6 +888,7 @@ export class CalcClipboardWorkflow {
       transpose: selection.transpose,
       operation: accepted ? selection.operation : this.special.operation,
       asLink: selection.asLink,
+      move: selection.move,
     };
     return accepted
       ? {
@@ -829,6 +897,7 @@ export class CalcClipboardWorkflow {
           operation: selection.operation,
           asLink: selection.asLink,
           skipEmpty: selection.skipEmpty,
+          move: selection.move,
         }
       : undefined;
   }
@@ -843,14 +912,21 @@ export class CalcClipboardWorkflow {
     if (options) {
       const values = CreateMatrixPasteSpecialClip(clip);
       try {
-        return await this.PasteOwned(values ?? clip, doc, current, options);
+        return await PasteOwned(
+          this.controller,
+          this.confirmPaste,
+          values ?? clip,
+          doc,
+          current,
+          options,
+        );
       } finally {
         values?.Dispose();
       }
     }
     const parameter = clip.GetClipParam();
     if (parameter.isMultiRange())
-      return this.PasteOwned(clip, doc, current, {
+      return PasteOwned(this.controller, this.confirmPaste, clip, doc, current, {
         flags: calcCellClipboardFlags & ~InsertDeleteFlags.FORMULA,
       });
     if (!parameter.maOriginMatrixRanges.empty()) {
@@ -870,79 +946,21 @@ export class CalcClipboardWorkflow {
       const remainder = CreateNonMatrixPasteClip(clip, parameter.maOriginalRange);
       if (!remainder) return false;
       try {
-        return await this.PasteOwned(remainder, doc, current, { skipEmpty: true });
+        return await PasteOwned(this.controller, this.confirmPaste, remainder, doc, current, {
+          skipEmpty: true,
+        });
       } finally {
         remainder.Dispose();
       }
     }
-    return this.PasteOwned(clip, doc, current);
+    return PasteOwned(this.controller, this.confirmPaste, clip, doc, current);
   }
 
-  /** Implements the native confirmation sequence for internal paste. @param clip - In-workbook clipboard. @param doc - Active document. @param current - Revalidates the initiating view after a modal. @param native - Native clip-only options. @returns Whether pasted. */
-  private async PasteOwned(
-    clip: ScDocument,
-    doc: ScDocument,
-    current: () => boolean,
-    {
-      flags = calcCellClipboardFlags,
-      transpose = false,
-      asLink = false,
-      operation = ScPasteFunc.NONE,
-      skipEmpty = false,
-    }: OwnedPasteOptions = {},
-  ): Promise<boolean> {
-    if (flags === InsertDeleteFlags.NONE) return false;
-    const data = this.controller.viewData;
-    if (clip.GetClipParam().isMultiRange()) {
-      const target = GetMultiSourcePasteTarget(this.controller.GetViewShell(), clip, transpose);
-      if (!target) return false;
-      if (
-        operation === ScPasteFunc.NONE &&
-        flags & InsertDeleteFlags.CONTENTS &&
-        HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
-        (!(await this.ConfirmReplacement()) || !current())
-      )
-        return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation, asLink);
-    }
-    if (data.GetMarkData().IsMultiMarked()) {
-      const targets = GetMultiRangePasteTargets(this.controller.GetViewShell(), clip, transpose);
-      if (!targets) return false;
-      if (
-        operation === ScPasteFunc.NONE &&
-        flags & InsertDeleteFlags.CONTENTS &&
-        HasOccupiedDestination(doc, targets.marks, targets.ranges) &&
-        (!(await this.ConfirmReplacement()) || !current())
-      )
-        return false;
-      return this.PasteDocument(clip, flags, transpose, skipEmpty, operation, asLink);
-    }
-    if (data.SelectionForbidsPaste(clip)) return false;
-    const target = GetSingleRangePasteTarget(data, clip, transpose, asLink);
-    if (!target) return false;
-    if (target.needsConfirmation && (!(await this.Confirm("larger")) || !current())) return false;
-    if (target.error) {
-      this.controller.shell.ErrorMessage(target.error);
-      return false;
-    }
-    if (
-      operation === ScPasteFunc.NONE &&
-      flags & InsertDeleteFlags.CONTENTS &&
-      HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
-      (!(await this.ConfirmReplacement()) || !current())
-    )
-      return false;
-
-    return this.PasteDocument(
-      clip,
-      flags,
-      transpose,
-      skipEmpty,
-      operation,
-      asLink,
-      target.needsConfirmation,
-    );
-  }
+  /** Presents the original browser confirmation for a clipboard operation. @param kind - Native warning. @returns Whether to proceed. */
+  private readonly confirmPaste =
+    /** Keeps replacement choices with the existing browser admission. @param kind - Native warning. @returns Whether to proceed. */
+    (kind: PasteConfirmation) =>
+      kind === "replace" ? this.ConfirmReplacement() : this.Confirm(kind);
 
   /** Collects a native confirmation and the application input preference. @param kind - Active warning. @returns Whether to proceed. */
   private async Confirm(kind: PasteConfirmation): Promise<boolean> {
@@ -958,36 +976,5 @@ export class CalcClipboardWorkflow {
         new SfxBoolItem(SID_SC_INPUT_REPLCELLSWARN, false),
       ]);
     return response.result.accepted;
-  }
-
-  /** Pastes a native clip and publishes the resulting selection. @param clip - Actual clipboard document. @param flags - Original insertion mask. @param transpose - Original transpose flag. @param skipEmpty - Original skip-empty option. @param operation - Native paste arithmetic. @param asLink - Native reference mode. @param largerConfirmed - Whether the larger selection question was accepted. @returns Whether pasted. */
-  private PasteDocument(
-    clip: ScDocument,
-    flags: InsertDeleteFlags,
-    transpose: boolean,
-    skipEmpty: boolean,
-    operation: ScPasteFunc,
-    asLink: boolean,
-    largerConfirmed = false,
-  ): boolean {
-    const { shell } = this.controller;
-    const generation = shell.GetContentGeneration();
-    const ok = this.controller
-      .GetViewShell()
-      .PasteFromClip(
-        flags,
-        clip,
-        operation,
-        skipEmpty,
-        transpose,
-        asLink,
-        InsCellCmd.INS_NONE,
-        InsertDeleteFlags.NONE,
-        false,
-        largerConfirmed,
-      );
-    const applied = ok || generation !== shell.GetContentGeneration();
-    if (applied) this.controller.SyncSheetView();
-    return applied;
   }
 }

@@ -20,7 +20,8 @@
       "CAP-987eacb3-72e6-4f51-862a-2aefb4d5c245",
       "CAP-28eb6471-6554-4eec-8449-ab3cdb57df11",
       "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
-      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -43,9 +44,12 @@
         "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "vendor/libreoffice-reference/sc/sdi/tabvwsh.sdi",
+        "vendor/libreoffice-reference/sc/sdi/editsh.sdi"
       ],
-      "justification": "TaskSRFT0T implements original ScViewOptions19boolean fields/defaults/copy and genuine document/view value boundaries;object modes,color,drawing-grid aggregate,configuration/window services and full equality remain explicitly unported. Native View Headers26242 and Show Formulas26250 accept slot bools or invert;headers initially change only the view,formula copies the entire represented view options into the document. Grid25018 ignores arguments,creates selected tab-data slots,changes only current-sheet bShowGrid and marks the document modified without adding history or committing input. Genuine shared Writer View menus/Sfx bindings render native checked states;header offsets and scroll geometry disappear,implicit grid lines hide while real cell frames remain,formula output reads source before cached errors. Shared quote-key canonicalization consumes original QUOTELEFT accelerator. Browser redraw/invalidation projects native paint/resize callbacks;no fake window/modificator/configuration service or alternate model. Native view-settings XML persistence and complete parity remain unported;Writer IO/no-recovery deviations remain. Declares the native workbook protection slot identity. Declares the tracked comment slot identity. Declares the original New and Update slot identities. Exposes original checked AutoInput and native column selection state and commands.",
+      "justification": "TaskSRFT0T implements original ScViewOptions19boolean fields/defaults/copy and genuine document/view value boundaries;object modes,color,drawing-grid aggregate,configuration/window services and full equality remain explicitly unported. Native View Headers26242 and Show Formulas26250 accept slot bools or invert;headers initially change only the view,formula copies the entire represented view options into the document. Grid25018 ignores arguments,creates selected tab-data slots,changes only current-sheet bShowGrid and marks the document modified without adding history or committing input. Genuine shared Writer View menus/Sfx bindings render native checked states;header offsets and scroll geometry disappear,implicit grid lines hide while real cell frames remain,formula output reads source before cached errors. Shared quote-key canonicalization consumes original QUOTELEFT accelerator. Browser redraw/invalidation projects native paint/resize callbacks;no fake window/modificator/configuration service or alternate model. Native view-settings XML persistence and complete parity remain unported;Writer IO/no-recovery deviations remain. Declares the native workbook protection slot identity. Declares the tracked comment slot identity. Declares the original New and Update slot identities. Exposes original checked AutoInput and native column selection state and commands.\nKNZAG7: Uses the original Repeat slot with an asynchronous result for browser clipboard acquisition.",
       "knownViolations": [],
       "localSymbols": [
         "calcViewCommands",

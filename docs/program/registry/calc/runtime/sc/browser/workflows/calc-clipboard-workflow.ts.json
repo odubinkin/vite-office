@@ -17,7 +17,8 @@
       "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
       "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
       "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
-      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19",
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -35,16 +36,19 @@
         "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx"
       ],
-      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity. Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner. Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer. Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation. Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics. The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command. Passes arithmetic choices into native paste and preserves the source overwrite-admission rule. Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership.",
+      "justification": "Routes real browser clipboard and menu events to source slots, native clipboard documents and paste confirmations. Paste Only uses the original Text, Number and Formula slots and requires a current in-workbook clipboard identity. Dispatches Cut, Copy, Paste and Paste Special to the active edit or worksheet command owner. Routes native clipboard payloads into ordinary origin and member paste or a static Paste Special transfer. Uses the original disjoint clipboard branch and one confirmation, publishing a successful edit through the shell generation. Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics. The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command. Passes arithmetic choices into native paste and preserves the source overwrite-admission rule. Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership.\nKNZAG7: Routes the original dialog, typed request, and compound paste repeat through owned clipboard admission.",
       "knownViolations": [],
       "localSymbols": [
         "CalcClipboardWorkflow",
         "TryPasteOnEnter",
         "GetCopySource",
         "CancelPasteMode",
-        "ConfirmReplacement"
+        "ConfirmReplacement",
+        "CanRepeatPaste",
+        "RepeatPaste"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

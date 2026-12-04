@@ -14,6 +14,7 @@ import { RotateTransliteration } from "../../../unotools/source/i18n/caserotate"
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoTransliterate } from "../../source/ui/undo/undoblk.transliteration";
 import { ScUndoSelectionStyle } from "../../source/ui/undo/undoblk";
+import type { CalcClipboardWorkflow } from "../workflows/calc-clipboard-workflow";
 import { History, RepeatUndoAction } from "./calc-history";
 import { ScUndoAutoOutline } from "../../source/ui/undo/undodat";
 import { AutoOutline } from "../../source/ui/view/dbfunc3";
@@ -111,6 +112,12 @@ export class CalcViewController {
     if (request.IsDone()) this.SyncSheetView();
     return result;
   }
+  private clipboardHistory?: Pick<CalcClipboardWorkflow, "CanRepeatPaste" | "RepeatPaste">;
+
+  /** Connects Repeat with the current worksheet clipboard owner. @param source - Active clipboard workflow. @returns Nothing. */
+  SetClipboardHistory(source: Pick<CalcClipboardWorkflow, "CanRepeatPaste" | "RepeatPaste">): void {
+    this.clipboardHistory = source;
+  }
   /** Reads whether the latest native worksheet action can be repeated. @returns Repeat eligibility. */
   CanRepeat(): boolean {
     if (this.mode !== ScInputMode.SC_INPUT_NONE) return false;
@@ -120,11 +127,14 @@ export class CalcViewController {
       action instanceof ScUndoTransliterate ||
       action instanceof ScUndoEnterMatrix ||
       action instanceof ScUndoAutoOutline ||
+      !!this.clipboardHistory?.CanRepeatPaste() ||
       RepeatUndoAction(this)
     );
   }
   /** Repeats the retained action against the current selection. @returns Whether applied. */
-  Repeat(): boolean {
+  Repeat(): boolean | Promise<boolean> {
+    const clipboard = this.clipboardHistory?.RepeatPaste();
+    if (clipboard) return clipboard;
     const action = this.shell.GetUndoManager().GetRepeatAction();
     const repeated =
       action instanceof ScUndoSelectionStyle ||

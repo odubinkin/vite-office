@@ -9898,3 +9898,26 @@ original clear and snapshot masks.
 - [Native area-link snapshot and structural refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L343)
 - [Native FitBlock clear](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1960)
 - [Calc link history regression](../../apps/office/src/sc/browser/presentation/calc-links.test.tsx)
+
+## CALC-1017: Paste Special compares cut and paste coordinates on the destination sheet
+
+For a same-workbook cut, Paste Special builds both overlap rectangles with the
+destination sheet index. If the source and destination have intersecting cell
+coordinates on two different sheets, the dialog can disable both shift
+directions even though the actual areas are on different sheets. Calc
+preserves the original overlap test.
+
+- [Native source and destination rectangles](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L1624)
+- [Calc cross-sheet cut regression](../../apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx)
+
+## CALC-1018: Paste Special checks shift capacity using the untransposed clipboard
+
+The dialog checks the sheet edges with the original clipboard dimensions
+before the user chooses the paste options. Toggling Transpose leaves the
+radio sensitivity unchanged. An enabled direction can fail later if the
+transposed clipboard reaches an occupied part of the sheet edge. Calc
+preserves the original preview and operation checks.
+
+- [Native dialog capacity check](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L1607)
+- [Native transpose and paste preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1107)
+- [Calc transpose sensitivity regression](../../apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx)

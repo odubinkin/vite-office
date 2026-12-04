@@ -14,6 +14,8 @@ import { ScUndoPaste, ScUndoPasteOptions } from "../undo/undoblk";
 import { AdjustBlockHeight } from "./viewfun2";
 import { PasteMultiRangesFromClip } from "./viewfun3.multisource";
 import { PasteFromClipToMultiRanges } from "./viewfun3.multirange";
+import type { PasteCellShift } from "../miscdlgs/inscodlg";
+import { PasteWithCellShift } from "./viewfun3.shift";
 import { GetSingleRangePasteTarget } from "./viewfun3.target";
 import { ScDocAttrIterator } from "../../../inc/dociter";
 import { ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
@@ -38,7 +40,9 @@ export function PasteFromClip(
   if (
     (!IsClipboardPasteMask(flags) && !(asLink && flags === F.ALL)) ||
     (undoExtra !== F.NONE && undoExtra !== F.ATTRIB) ||
-    move !== InsCellCmd.INS_NONE ||
+    (move !== InsCellCmd.INS_NONE &&
+      move !== InsCellCmd.INS_CELLSDOWN &&
+      move !== InsCellCmd.INS_CELLSRIGHT) ||
     allowDialogs
   )
     throw Error("Nondefault native paste services are not implemented");
@@ -61,8 +65,13 @@ export function PasteFromClip(
       operation,
       asLink,
       transposeFlags,
+      move,
     );
-  if (data.GetMarkData().IsMultiMarked())
+  if (data.GetMarkData().IsMultiMarked()) {
+    if (move !== InsCellCmd.INS_NONE) {
+      this.ErrorMessage(R.STR_MSSG_PASTEFROMCLIP_0);
+      return false;
+    }
     return PasteFromClipToMultiRanges.call(
       this,
       flags,
@@ -73,6 +82,7 @@ export function PasteFromClip(
       operation,
       asLink,
     );
+  }
   if (parameter.mbCutMode) {
     if (
       transpose ||
@@ -101,6 +111,7 @@ export function PasteFromClip(
       largerConfirmed,
       operation,
       asLink,
+      move,
     );
 
   const range = parameter.getWholeRange();
@@ -123,13 +134,14 @@ export function PasteFromClip(
       largerConfirmed,
       operation,
       asLink,
+      move,
     );
   } finally {
     transformed.Dispose();
   }
 }
 
-/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @param operation - Native arithmetic command. @param asLink - Native reference mode. @returns Whether pasted. */
+/** Applies the source-ready clipboard through the original paste transaction. @param this - Active view. @param flags - Native insertion flags. @param clip - Prepared clipboard. @param skipEmpty - Preserve destination cells under empty source cells. @param transpose - Original transposition flag for Undo. @param undoFlags - Normalized clipboard snapshot mask. @param largerConfirmed - Whether the host accepted a larger source. @param operation - Native arithmetic command. @param asLink - Native reference mode. @param move - Original structural direction. @returns Whether pasted. */
 function PastePrepared(
   this: ScViewFunc,
   flags: F,
@@ -140,8 +152,9 @@ function PastePrepared(
   largerConfirmed: boolean,
   operation: ScPasteFunc,
   asLink: boolean,
+  move: PasteCellShift,
 ): boolean {
-  const target = GetSingleRangePasteTarget(this.GetViewData(), clip, false, asLink);
+  const target = GetSingleRangePasteTarget(this.GetViewData(), clip, false, asLink, move);
   if (!target) return false;
   if (target.needsConfirmation && !largerConfirmed)
     throw Error("Native larger-clipboard confirmation dialog was not accepted");
@@ -149,6 +162,42 @@ function PastePrepared(
     this.ErrorMessage(target.error);
     return false;
   }
+  return PasteWithCellShift(
+    this,
+    clip,
+    target.range,
+    target.marks,
+    move,
+    /** Runs the remaining native paste phases after any structural insertion. @returns Whether pasted. */
+    () =>
+      PasteIntoSingleRange.call(
+        this,
+        target,
+        flags,
+        clip,
+        skipEmpty,
+        transpose,
+        undoFlags,
+        operation,
+        asLink,
+        move,
+      ),
+  );
+}
+
+/** Applies the completed target through the native clipboard, attributes and undo phases. @param this - Active worksheet. @param target - Validated destination range and marks. @param flags - Copy flags. @param clip - Prepared clipboard. @param skipEmpty - Whether to preserve destination cells. @param transpose - Original transpose choice. @param undoFlags - History copy mask. @param operation - Arithmetic. @param asLink - Reference mode. @param move - Structural shift for Repeat. @returns Whether pasted. */
+function PasteIntoSingleRange(
+  this: ScViewFunc,
+  target: NonNullable<ReturnType<typeof GetSingleRangePasteTarget>>,
+  flags: F,
+  clip: ScDocument,
+  skipEmpty: boolean,
+  transpose: boolean,
+  undoFlags: F,
+  operation: ScPasteFunc,
+  asLink: boolean,
+  move: PasteCellShift,
+): boolean {
   const { range: user, marks: filteredMark, destinations } = target;
   const [startCol, startRow, startTab, endCol, endRow, endTab] = user.GetVars();
   const data = this.GetViewData();
@@ -272,6 +321,7 @@ function PastePrepared(
     options.bSkipEmptyCells = keepEmpty;
     options.bTranspose = transpose;
     options.bAsLink = asLink;
+    options.eMoveMode = move;
     const action = new ScUndoPaste(
       shell,
       new ScRangeList(

@@ -38,7 +38,8 @@
       "Declares the native workbook protection slot identity.",
       "Declares the tracked comment slot identity.",
       "Declares the original New and Update slot identities.",
-      "Exposes original checked AutoInput and native column selection state and commands."
+      "Exposes original checked AutoInput and native column selection state and commands.",
+      "Uses the original Repeat slot with an asynchronous result for browser clipboard acquisition."
     ],
     "omittedResponsibilities": [
       "Object modes,color,drawing-grid aggregation,configuration,window services,view-settings XML persistence and complete parity remain unported."
@@ -128,6 +129,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
         }
       ],
       "upstream": [
@@ -198,6 +203,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "SfxBoolItem AutoComplete FID_AUTOCOMPLETE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_REPEAT"
         }
       ]
     },

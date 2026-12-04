@@ -1,5 +1,15 @@
 /** @fileoverview Paste Special content and preset state from inscodlg.cxx and Common.xcs. */
-import { InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
+import { InsCellCmd, InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
+
+/** Original directions accepted by the Paste Special dialog. */
+export type PasteCellShift =
+  InsCellCmd.INS_NONE | InsCellCmd.INS_CELLSDOWN | InsCellCmd.INS_CELLSRIGHT;
+
+/** Source widget sensitivity for the live clipboard and worksheet. */
+export interface PasteCellShiftState {
+  readonly down: boolean;
+  readonly right: boolean;
+}
 
 /** The represented original Paste Special options. */
 export interface ScInsertContentsState {
@@ -9,6 +19,7 @@ export interface ScInsertContentsState {
   readonly transpose: boolean;
   readonly asLink: boolean;
   readonly operation: ScPasteFunc;
+  readonly move: PasteCellShift;
 }
 
 /** The dialog returns its option state even when it is closed without pasting. */
@@ -27,6 +38,7 @@ export const defaultPasteSpecial: ScInsertContentsState = {
   transpose: false,
   asLink: false,
   operation: ScPasteFunc.NONE,
+  move: InsCellCmd.INS_NONE,
 };
 
 /** Original preset labels and the options they replace. */

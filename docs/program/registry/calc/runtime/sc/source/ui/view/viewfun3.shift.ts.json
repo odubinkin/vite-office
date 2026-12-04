@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "capabilityIds": [
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx"
+      ],
+      "justification": "Executes the real bounded insertion before applying clipboard cells and retains both original effects under one history entry.",
+      "knownViolations": [],
+      "localSymbols": [
+        "PasteWithCellShift"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/viewfun3.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::PasteFromClip"
+      ]
+    }
+  }
+}

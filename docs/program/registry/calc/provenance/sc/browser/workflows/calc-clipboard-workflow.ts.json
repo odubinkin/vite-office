@@ -17,7 +17,8 @@
       "Routes native disjoint clipboard identity into aligned source copy and packed paste with normal source-value semantics.",
       "The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command.",
       "Passes arithmetic choices into native paste and preserves the source overwrite-admission rule.",
-      "Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership."
+      "Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership.",
+      "Routes the original dialog, typed request, and compound paste repeat through owned clipboard admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -74,7 +75,7 @@
           "marker": "ports testTdf166791_PasteArrayOriginCellRefShifting"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
           "marker": "GetMultiRangePasteTargets"
         },
         {
@@ -90,7 +91,7 @@
           "marker": "packs row-wise source blocks"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
           "marker": "GetSingleRangePasteTarget"
         },
         {
@@ -112,6 +113,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
         }
       ],
       "upstream": [

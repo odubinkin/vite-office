@@ -1,4 +1,6 @@
 /** @fileoverview ScViewFunc rectangular clipboard destination geometry and filtered marks. */
+import { InsCellCmd } from "../../../inc/global";
+import type { PasteCellShift } from "../miscdlgs/inscodlg";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
@@ -16,12 +18,13 @@ interface SingleRangePasteTarget {
   readonly error?: string;
 }
 
-/** Computes the original clipboard destination and any required larger-source confirmation. @param data - Worksheet view. @param clip - Clipboard source. @param transpose - Whether the caller is previewing transposed clipboard dimensions. @param asLink - Native reference mode. @returns Destination range, working marks and filtered row runs. */
+/** Computes the original clipboard destination and any required larger-source confirmation. @param data - Worksheet view. @param clip - Clipboard source. @param transpose - Whether the caller is previewing transposed clipboard dimensions. @param asLink - Native reference mode. @param move - Native shift mode. @returns Destination range, working marks and filtered row runs. */
 export function GetSingleRangePasteTarget(
   data: ScViewData,
   clip: ScDocument,
   transpose = false,
   asLink = false,
+  move: PasteCellShift = InsCellCmd.INS_NONE,
 ): SingleRangePasteTarget | undefined {
   const doc = data.GetDocument();
   const activeMarks = data.GetMarkData();
@@ -41,7 +44,7 @@ export function GetSingleRangePasteTarget(
   let error: string | undefined;
   const fragments = new ScRangeList();
 
-  if (filtered && asLink)
+  if (filtered && (asLink || move !== InsCellCmd.INS_NONE))
     return {
       range,
       marks,

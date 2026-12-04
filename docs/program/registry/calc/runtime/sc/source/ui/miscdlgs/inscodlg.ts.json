@@ -11,7 +11,8 @@
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
-      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19",
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,12 +24,15 @@
         "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx#ScInsertContentsDlg::GetInsContentsCmdBits",
         "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx"
       ],
-      "justification": "Models the original Paste Special content selection, registry defaults and four clipboard quick presets. Retains the native None default and numeric operation identity. Stores the current Paste Special link option and its default.",
+      "justification": "Models the original Paste Special content selection, registry defaults and four clipboard quick presets. Retains the native None default and numeric operation identity. Stores the current Paste Special link option and its default.\nKNZAG7: Retains the source move defaults, option values and preset resets in the original dialog model.",
       "knownViolations": [],
       "localSymbols": [
-        "GetInsContentsCmdBits"
+        "GetInsContentsCmdBits",
+        "PasteCellShift"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/miscdlgs/inscodlg.cxx",

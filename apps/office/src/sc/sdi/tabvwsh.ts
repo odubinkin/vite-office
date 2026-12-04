@@ -140,7 +140,7 @@ export interface CalcViewCommandTarget {
   ExecuteCellProtection(request: SfxRequest): boolean;
   SelectUnprotectedCells(): boolean;
   CanRepeat(): boolean;
-  Repeat(): boolean;
+  Repeat(): boolean | Promise<boolean>;
   ExecuteCellStyle(request: SfxRequest): number | undefined;
   GetViewOptionState(option: CalcViewOption): boolean;
   ExecuteViewOption(option: CalcViewOption, request: SfxRequest): void;
