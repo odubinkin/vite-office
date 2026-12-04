@@ -10048,3 +10048,26 @@ whose dates differ. Calc preserves the analysis and fill order.
 - [Native repeated first dates branch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L584)
 - [Native AutoFill series dispatch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1187)
 - [Calc first equal dates regression](../../apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx)
+
+## CALC-1030: Cancelling Copy List consumes the page's copy action
+
+When the Sort Lists source is a rectangle, Copy opens the Rows or Columns
+dialog. Cancelling that dialog appends no lists. The original routine still
+sets the copy-completed flag, and the calling button handler disables Copy.
+The page's Reset does not clear the flag. Calc preserves the flag's
+lifetime within the open Options request.
+
+- [Native copy direction and completed flag](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx#L351)
+- [Native Reset copy sensitivity](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx#L183)
+- [Calc cancelled Copy regression](../../apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx)
+
+## CALC-1031: A sole Sort List named NULL reloads the localized defaults
+
+The Sort Lists preference stores the application's complete list strings.
+On reload, the reader interprets a single string equal to `NULL` as the
+request for localized default lists. This collides with a configuration
+containing one literal user list named `NULL`. Calc preserves the native
+configuration sentinel and distinguishes it from an explicitly empty list.
+
+- [Native SortList configuration reader](../../vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx#L426)
+- [Calc preference sentinel regression](../../apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx)

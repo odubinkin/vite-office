@@ -10,11 +10,37 @@ const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFun
 const lastFunctions = "org.openoffice.Office.Calc/Input/LastFunctions";
 const favouriteFunctions = "org.openoffice.Office.Calc/Input/FavouriteFunctions";
 const autoInput = "org.openoffice.Office.Calc/Input/AutoInput";
+const sortList = "org.openoffice.Office.Calc/SortList/List";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
 
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the native ordered SortList/List value from the application profile. @returns Stored lists or absence. */
+    getSortLists() {
+      const stored = getPreference(sortList);
+      if (stored === null) return undefined;
+      try {
+        const lists: unknown = JSON.parse(stored);
+        return Array.isArray(lists) &&
+          lists.every(
+            /** Verifies the native string sequence. @param list - Configuration member. @returns Whether a list string. */
+            (list) => typeof list === "string",
+          )
+          ? lists
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    /** Commits the original full list sequence. @param lists - Configured strings. @returns Nothing. */
+    putSortLists(lists) {
+      try {
+        globalThis.localStorage?.setItem(sortList, JSON.stringify(lists));
+      } catch {
+        // The active configuration still owns the accepted values.
+      }
+    },
     /** Reads the original LastFunctions list from the browser application profile. @returns Valid IDs or absence. */
     getLastFunctions() {
       return getFunctionIds(lastFunctions);

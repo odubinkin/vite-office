@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/userlist.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUserListData",
+      "ScUserList",
+      "GetSubIndex",
+      "AddDefaults",
+      "GetData"
+    ],
+    "upstreamPath": "sc/source/core/tool/userlist.cxx",
+    "upstreamSymbols": [
+      "ScUserListData::GetSubIndex",
+      "ScUserList::GetData",
+      "ScUserList::AddDefaults"
+    ],
+    "preservedResponsibilities": [
+      "Keeps native text tokenization, locale uppercase, exact-case precedence, and ordered system calendar defaults."
+    ],
+    "omittedResponsibilities": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+          "marker": "ScUserListData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::GetSubIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::AddDefaults"
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@
 import { UpdateRefAreaLinks } from "./documen8.arealink";
 import { Color, COL_AUTO } from "../../../../tools/inc/color";
 import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScUserList } from "../../../inc/userlist";
 import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
@@ -602,7 +603,7 @@ export function SetFillStart(doc: ScDocument, area: ScRange, options: FillSeries
   );
 }
 
-/** Fills the marked sheets with the native Fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @param series - Sequence options if present. @returns Nothing. */
+/** Fills the marked sheets with the native Fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @param series - Sequence options if present. @param lists - Active application sort lists. @returns Nothing. */
 export function Fill(
   this: ScDocument,
   source: ScRange,
@@ -610,6 +611,7 @@ export function Fill(
   count: number,
   direction: FillDir,
   series?: FillSeriesOptions,
+  lists?: ScUserList,
 ): void {
   const range = new ScRange(source);
   const edge = new ScRange(source);
@@ -641,7 +643,8 @@ export function Fill(
     if (tab >= this.GetTableCount()) break;
     const table = this.FetchTable(tab);
     if (!table) continue;
-    if (series?.command === FillCmd.FILL_AUTO) FillTableAuto(table, tab, source, count, direction);
+    if (series?.command === FillCmd.FILL_AUTO)
+      FillTableAuto(table, tab, source, count, direction, lists);
     else if (series && series.command !== FillCmd.FILL_SIMPLE)
       FillTableSeries(table, tab, source, count, series);
     else if (range.aStart.Col() <= range.aEnd.Col() && range.aStart.Row() <= range.aEnd.Row())

@@ -65,6 +65,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ]
     },
@@ -78,7 +82,8 @@
       "Connects the browser application profile to the retained Calc and svtools configuration owners and source paths.",
       "Persists the original application preference independently of the workbook.",
       "Loads typed recent-function configuration from the browser application profile independently of the workbook.",
-      "Stores original recent and favorite function ID lists independently of workbook storage."
+      "Stores original recent and favorite function ID lists independently of workbook storage.",
+      "Retains the original office-wide SortList/List setting in native browser storage through the application's configuration boundary."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

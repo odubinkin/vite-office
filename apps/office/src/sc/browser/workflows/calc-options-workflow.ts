@@ -6,6 +6,9 @@ import { ScTpCalcOptions } from "../../source/ui/optdlg/tpcalc";
 import { ScTpFormulaOptions } from "../../source/ui/optdlg/tpformula";
 import { ScTpLayoutOptions } from "../../source/ui/optdlg/tplayout";
 import { ScTpContentOptions } from "../../source/ui/optdlg/tpview";
+import { ScRange } from "../../inc/address";
+import { ScUserListItem } from "../../source/ui/app/uiitems.userlist";
+import { ScTpUserLists } from "../../source/ui/optdlg/tpusrlst";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Native page drafts scoped to one Options request. */
@@ -14,6 +17,7 @@ interface ScOptionsRequest {
   readonly view: ScTpContentOptions;
   readonly calculate: ScTpCalcOptions;
   readonly formula: ScTpFormulaOptions;
+  readonly sortLists: ScTpUserLists;
 }
 
 /** Runs the source options slot against the active document. */
@@ -74,8 +78,17 @@ export class CalcOptionsWorkflow {
       doc.GetCalcConfig(),
       doc.GetDocOptions().IsWriteCalcConfig(),
     );
+    const range = new ScRange();
+    this.controller.viewData.GetSimpleArea(range);
+    range.PutInOrder();
+    const sortLists = new ScTpUserLists(
+      new ScUserListItem(this.controller.scModule.GetAppOptions().GetUserList()),
+      doc,
+      this.controller.viewData.CurrentTabForData(),
+      range,
+    );
     try {
-      const response = await this.dialogs.Request({ layout, view, calculate, formula });
+      const response = await this.dialogs.Request({ layout, view, calculate, formula, sortLists });
       if (response.kind !== "accepted" || !response.result || shell.GetDocument() !== doc)
         return true;
       const viewChanged = this.controller.scModule.ModifyViewOptions(
@@ -94,8 +107,9 @@ export class CalcOptionsWorkflow {
       const highlighting = view.GetChangedColumnRowHighlighting();
       const displayChanged =
         highlighting !== undefined && display.SetColumnRowHighlighting(highlighting);
+      const sortChanged = this.controller.scModule.ModifyUserLists(sortLists.FillItemSet());
       if (inputChanged || viewChanged || calculationChanged) this.controller.SyncSheetView();
-      else if (displayChanged) this.controller.Changed();
+      else if (displayChanged || sortChanged) this.controller.Changed();
       return true;
     } finally {
       formula.Dispose();

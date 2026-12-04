@@ -1,7 +1,7 @@
 /** @fileoverview Original Fill Series source selection, editability, and Autofill history ownership. */
 import { ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { FillDir, InsertDeleteFlags, type FillSeriesOptions } from "../../../inc/global";
+import { FillCmd, FillDir, InsertDeleteFlags, type FillSeriesOptions } from "../../../inc/global";
 import { ScMarkData } from "../../../inc/markdata";
 import { Fill, SetFillStart } from "../../core/data/documen3";
 import { GetEmptyLinesInBlock } from "../../core/data/table1.fill";
@@ -85,7 +85,11 @@ export class FillSeriesOperation extends Operation {
         doc.CopyToDocument(snapshot, InsertDeleteFlags.AUTOFILL, false, undo, marks);
       }
       SetFillStart(doc, area, options);
-      Fill.call(doc, source, marks, count, direction, options);
+      const lists =
+        options.command === FillCmd.FILL_AUTO
+          ? this.shell.GetAppOptions().GetUserList()
+          : undefined;
+      Fill.call(doc, source, marks, count, direction, options, lists);
       this.docFunc.AdjustRowHeight(area, true, this.mbApi);
       if (undo)
         history.AddUndoAction(

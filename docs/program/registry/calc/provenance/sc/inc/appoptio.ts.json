@@ -57,6 +57,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetUserList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ],
       "upstream": [
@@ -87,6 +95,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
           "marker": "GetFavouritesList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "ScGlobal::GetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "ScGlobal::SetUserList"
         }
       ]
     },
@@ -103,14 +119,17 @@
       "GetDetectiveAuto",
       "SetDetectiveAuto",
       "GetStatusFunc",
-      "SetStatusFunc"
+      "SetStatusFunc",
+      "GetUserList",
+      "SetUserList"
     ],
     "preservedResponsibilities": [
       "Owns the default-on Calc application preference independently of workbook state.",
       "Owns the original application status function bitset and base default.",
       "Stores the original default-enabled AutoInput preference in the Calc application owner.",
       "Owns the original recent function IDs, defaults and copies inside Calc application options.",
-      "Retains the original application-scoped favorite function identity set."
+      "Retains the original application-scoped favorite function identity set.",
+      "Owns the original application preference alongside the existing browser Calc host options."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

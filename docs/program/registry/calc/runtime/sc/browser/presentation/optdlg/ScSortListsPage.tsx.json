@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/optdlg/ScSortListsPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-lists",
+    "capabilityIds": [
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/optdlg/ScSortListsPage.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx"
+      ],
+      "justification": "Renders the original list box, entries editor, range input, and copy, edit and removal responses using native browser controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSortListsPage",
+        "ScSortListsPrompt"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

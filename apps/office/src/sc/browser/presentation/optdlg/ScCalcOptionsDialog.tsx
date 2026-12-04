@@ -1,4 +1,6 @@
 /** @fileoverview Native HTML host for the Calc contribution to the Options tree. */
+import { ScSortListsPage, ScSortListsPrompt, type SortListsPrompt } from "./ScSortListsPage";
+import type { ScTpUserLists } from "../../../source/ui/optdlg/tpusrlst";
 import { ScGeneralPage } from "./ScGeneralPage";
 import type { ScTpLayoutOptions } from "../../../source/ui/optdlg/tplayout";
 import { useReducer, useState } from "react";
@@ -25,7 +27,7 @@ const criteria = [
   ["literal", "No wildcards or regular expressions in formulas"],
 ] as const;
 /** Pages contributed by Calc to the Options tree. */
-type Page = "General" | "View" | "Calculate" | "Formula";
+type Page = "General" | "View" | "Calculate" | "Formula" | "Sort Lists";
 
 /** Options request with drafts and native modal responses. */
 interface Props {
@@ -33,6 +35,7 @@ interface Props {
   readonly view: ScTpContentOptions;
   readonly calculate: ScTpCalcOptions;
   readonly formula: ScTpFormulaOptions;
+  readonly sortLists: ScTpUserLists;
   readonly onCancel: () => void;
   readonly onAccept: () => void;
 }
@@ -43,12 +46,14 @@ export function ScCalcOptionsDialog({
   view,
   calculate,
   formula,
+  sortLists,
   onCancel,
   onAccept,
 }: Props): React.JSX.Element {
   const [page, setPage] = useState<Page>("Calculate");
   const [error, setError] = useState("");
   const [details, setDetails] = useState(false);
+  const [sortPrompt, setSortPrompt] = useState<SortListsPrompt>();
   const [expanded, setExpanded] = useState(true);
   const [, refresh] = useReducer(
     /** Advances the revision to refresh the native options view. @param value - Previous revision. @returns New render revision. */ (
@@ -74,8 +79,8 @@ export function ScCalcOptionsDialog({
       <form
         role="dialog"
         aria-label={title}
-        aria-modal={!details}
-        inert={details}
+        aria-modal={!details && !sortPrompt}
+        inert={details || Boolean(sortPrompt)}
         className="fixed left-1/2 top-1/2 z-50 w-[52rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-lg border border-slate-300 bg-white p-4 text-sm shadow-xl"
         noValidate
         onKeyDown={
@@ -118,7 +123,7 @@ export function ScCalcOptionsDialog({
               </button>
               {expanded && (
                 <div role="group" className="ml-3 space-y-1">
-                  {(["General", "View", "Calculate", "Formula"] as const).map(
+                  {(["General", "View", "Calculate", "Formula", "Sort Lists"] as const).map(
                     /** Renders a page in the Calc options tree. @param name - Page caption. @returns Tree item. */
                     (name) => (
                       <button
@@ -130,7 +135,10 @@ export function ScCalcOptionsDialog({
                         onClick={
                           /** Selects the requested page after validating the current draft. @returns Nothing. */
                           () => {
-                            if (name !== page && validate()) setPage(name);
+                            if (name !== page && validate()) {
+                              if (page === "Sort Lists") sortLists.ApplyDraft();
+                              setPage(name);
+                            }
                           }
                         }
                       >
@@ -149,6 +157,8 @@ export function ScCalcOptionsDialog({
               <ViewPage model={view} refresh={refresh} />
             ) : page === "Calculate" ? (
               <CalculatePage model={calculate} refresh={refresh} error={error} />
+            ) : page === "Sort Lists" ? (
+              <ScSortListsPage model={sortLists} refresh={refresh} setPrompt={setSortPrompt} />
             ) : (
               <>
                 <fieldset className={groupClass}>
@@ -241,6 +251,7 @@ export function ScCalcOptionsDialog({
                 if (page === "Calculate") calculate.Reset();
                 else if (page === "Formula") formula.Reset();
                 else if (page === "View") view.Reset();
+                else if (page === "Sort Lists") sortLists.Reset();
                 else layout.Reset();
                 setError("");
                 refresh();
@@ -257,6 +268,15 @@ export function ScCalcOptionsDialog({
           </button>
         </div>
       </form>
+      {sortPrompt && (
+        <ScSortListsPrompt
+          prompt={sortPrompt}
+          close={
+            /** Returns to the original Options page. @returns Nothing. */ () =>
+              setSortPrompt(undefined)
+          }
+        />
+      )}
       {details && (
         <FormulaDetails
           model={formula}

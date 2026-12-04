@@ -40,7 +40,8 @@
       "Collects workbook names, named database ranges and original text from row and column labels.",
       "Applies the source edge and directional extent only on selected sheets and refreshes AutoFilter.",
       "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
-      "Projects the original marked-sheet Fill dispatcher and active start corner."
+      "Projects the original marked-sheet Fill dispatcher and active start corner.",
+      "Passes live application list preferences to the native AutoFill worksheet operation."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -118,6 +119,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ],
       "upstream": [

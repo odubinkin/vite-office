@@ -23,6 +23,7 @@ import { ScInterpreter } from "../../core/tool/interpr4";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
+import type { ScUserListItem } from "./uiitems.userlist";
 import type { ScInputHandler } from "../inc/inputhdl";
 /** Application profile owners used by the native worksheet display slots. */
 export interface ScWorksheetDisplayProfiles {
@@ -110,6 +111,14 @@ export class ScModule {
     shell.SetDocumentModified();
     return true;
   }
+  /** Applies the original list preference without changing workbook contents. @param item - Changed Sort Lists item. @returns Whether the application preference was updated. */
+  ModifyUserLists(item: ScUserListItem | undefined): boolean {
+    const lists = item?.GetUserList();
+    if (!lists) return false;
+    this.appOptions.SetUserList(lists);
+    return true;
+  }
+
   /** Toggles the original application AutoInput preference. @param request - Original slot request. @returns Nothing. */
   ExecuteAutoComplete(request: SfxRequest): void {
     this.appOptions.SetAutoComplete(!this.appOptions.GetAutoComplete());

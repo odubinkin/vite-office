@@ -14,7 +14,8 @@
       "MakeScenario",
       "ModifyScenario",
       "Undo",
-      "Redo"
+      "Redo",
+      "GetAppOptions"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -55,7 +56,8 @@
       "Exposes matrix-output reconciliation on the live shell.",
       "Updates a tracked comment as document content without creating a separate Undo action.",
       "Rebuilds the live link clients from adopted workbook metadata.",
-      "Uses the canonical CSV filter identifier also used by area-link refresh."
+      "Uses the canonical CSV filter identifier also used by area-link refresh.",
+      "Lends active Calc application options to the represented document operation owner."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -197,6 +199,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "updates an existing external area"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ],
       "upstream": [

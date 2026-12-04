@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "fill",
     "capabilityIds": [
-      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/operation/FillSeriesOperation.ts",
         "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx"
       ],
-      "justification": "Owns editability, source geometry, original start value, range snapshots and mutation.",
+      "justification": "Owns editability, source geometry, original start value, range snapshots and mutation.\n4FN58D: Uses the active application sort lists for original Series AutoFill.",
       "knownViolations": [],
       "localSymbols": [
         "FillSeriesOperation",

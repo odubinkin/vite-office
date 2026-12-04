@@ -290,6 +290,85 @@ export enum RutlNameScope {
 
 /** Native named-reference lookup for the current sheet and position. */
 export const ScRangeUtil = {
+  /** Resolves and formats an absolute range relative to the default sheet. @param source - Original range reference. @param doc - Reference workbook. @param tab - Default sheet. @param details - Workbook address convention. @returns Coordinates and normalized text. */
+  IsAbsArea(
+    source: string,
+    doc: ScDocument,
+    tab: number,
+    details: Readonly<InstanceType<typeof ScAddress.Details>> = new ScAddress.Details(
+      doc.GetAddressConvention(),
+    ),
+  ): { range: ScRange; text: string } | undefined {
+    if (ScRangeStringConverter.IndexOf(source, 35, 0) >= 0) return;
+    const range = new ScRange(0, 0, tab);
+    const value = unicode(source);
+    try {
+      if (!(range.Parse(value, doc, details) & ScRefFlags.VALID)) return;
+      const start = range.aStart.Format(
+        ScRefFlags.VALID |
+          ScRefFlags.COL_ABS |
+          ScRefFlags.ROW_ABS |
+          ScRefFlags.TAB_ABS |
+          ScRefFlags.TAB_3D,
+        doc,
+        details,
+      );
+      try {
+        const end = range.aEnd.Format(
+          ScRefFlags.VALID |
+            ScRefFlags.COL_ABS |
+            ScRefFlags.ROW_ABS |
+            ScRefFlags.TAB_ABS |
+            (range.aEnd.Tab() === tab ? 0 : ScRefFlags.TAB_3D),
+          doc,
+          details,
+        );
+        try {
+          return { range, text: text(start) + ":" + text(end) };
+        } finally {
+          end.dispose();
+        }
+      } finally {
+        start.dispose();
+      }
+    } finally {
+      value.dispose();
+    }
+  },
+
+  /** Resolves and formats a single absolute cell relative to the default sheet. @param source - Original cell reference. @param doc - Reference workbook. @param tab - Current sheet. @param details - Workbook address convention. @returns Coordinate and normalized text. */
+  IsAbsPos(
+    source: string,
+    doc: ScDocument,
+    tab: number,
+    details: Readonly<InstanceType<typeof ScAddress.Details>> = new ScAddress.Details(
+      doc.GetAddressConvention(),
+    ),
+  ): { range: ScRange; text: string } | undefined {
+    if (ScRangeStringConverter.IndexOf(source, 35, 0) >= 0) return;
+    const address = new ScAddress(0, 0, tab);
+    const value = unicode(source);
+    try {
+      if (!(address.Parse(value, doc, details) & ScRefFlags.VALID)) return;
+      const output = address.Format(
+        ScRefFlags.VALID |
+          ScRefFlags.COL_ABS |
+          ScRefFlags.ROW_ABS |
+          ScRefFlags.TAB_ABS |
+          ScRefFlags.TAB_3D,
+        doc,
+        details,
+      );
+      try {
+        return { range: new ScRange(address), text: text(output) };
+      } finally {
+        output.dispose();
+      }
+    } finally {
+      value.dispose();
+    }
+  },
+
   /** Resolves a named or database area, retaining the output on failure. @param name - Name box spelling. @param doc - Workbook. @param current - Current cell. @param range - Output range. @param scope - Native lookup scope. @param useCurrent - Resolve relative coordinates from the cursor. @returns Whether the name is a valid reference. */
   MakeRangeFromName(
     name: string,

@@ -1,6 +1,6 @@
 /** @fileoverview Native FillAuto and FillAnalyse for numeric, date and text source patterns. */
 import { getDaysInMonth } from "../../../../comphelper/source/misc/date";
-import { CalendarWrapper } from "../../../../unotools/source/i18n/calendarwrapper";
+import { ScUserList, type ScUserListData } from "../../../inc/userlist";
 import { approxEqual, approxSub } from "../../../../sal/inc/rtl/math";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { Date, type DateConstReference } from "../../../../tools/source/datetime/tdate";
@@ -30,72 +30,30 @@ interface Sequence {
   readonly step: number;
   readonly value: number;
   readonly unit?: FillDateCmd;
-  readonly list?: readonly string[];
+  readonly list?: ScUserListData;
   readonly digits?: number;
 }
 
-/** Resolves bequeathed native built-in sort lists from the current number-format locale. @param table - Worksheet. @returns Ordered localized short and full lists. */
-function GetCalendarLists(table: ScTable): string[][] {
-  const locale = table.GetDoc().GetFormatTable().GetLocaleData().getMyLocale();
-  const lists: string[][] = [];
-  const wrapper = new CalendarWrapper();
-  const ids = wrapper.getAllCalendars(locale);
-  try {
-    for (const id of ids) {
-      wrapper.loadCalendar(id, locale);
-      const calendar = wrapper.getLoadedCalendar();
-      for (const rows of [calendar.days, calendar.months])
-        for (const style of ["abbreviated", "full"] as const)
-          lists.push(
-            rows.map(
-              /** Supplies the localized calendar name. @param item - Original date resource. @returns Name. */
-              (item) => item[style],
-            ),
-          );
-    }
-    return lists;
-  } finally {
-    for (const id of ids) id.dispose();
-    wrapper.dispose();
+/** Tests the steps within the exact list selected by the first source cell. @param list - Native list matched by the first source. @param strings - Original source entries. @returns Matching cyclic sequence. */
+function AnalyseLists(list: ScUserListData, strings: readonly string[]): Sequence | undefined {
+  const first = strings[0];
+  if (first === undefined) return;
+  const match = list.GetSubIndex(first);
+  if (!match) return;
+  const value = match.index;
+  if (strings.length === 1) return { value, step: 1, list };
+  const count = list.GetSubCount();
+  let previous = value;
+  let step = 0;
+  for (let index = 1; index < strings.length; ++index) {
+    const next = list.GetSubIndex(strings[index] as string);
+    if (!next) return;
+    const difference = (next.index - previous + count) % count;
+    if (index === 1) step = difference;
+    else if (difference !== step) return;
+    previous = next.index;
   }
-}
-
-/** Detects regular native list steps with exact-case list preference. @param lists - Localized user-list resources. @param strings - Source row or column. @returns Matching cyclic continuation. */
-function AnalyseLists(lists: string[][], strings: readonly string[]): Sequence | undefined {
-  const matches =
-    /** Searches the original calendar lists. @param exact - Whether case must match. @returns The first matching list and step. */
-    (exact: boolean): Sequence | undefined => {
-      for (const list of lists) {
-        const indices = strings.map(
-          /** Indexes one source string in the user list. @param value - Original source. @returns Item index or -1. */
-          (value) =>
-            list.findIndex(
-              /** Tests original exact or case-insensitive fallback. @param item - List value. @returns Whether it matches. */
-              (item) =>
-                exact ? item === value : item.toLocaleUpperCase() === value.toLocaleUpperCase(),
-            ),
-        );
-        if (
-          indices.some(
-            /** Detects absent items. @param index - Item index. @returns Whether absent. */ (
-              index,
-            ) => index < 0,
-          )
-        )
-          continue;
-        const first = indices[0] as number;
-        const step =
-          indices.length > 1 ? ((indices[1] as number) - first + list.length) % list.length : 1;
-        if (
-          indices.every(
-            /** Checks the native repeatable progression, including wrap. @param value - Item position. @param index - Source element. @returns Whether it fits. */
-            (value, index) => value === (first + step * index) % list.length,
-          )
-        )
-          return { step, value: first, list };
-      }
-    };
-  return matches(true) ?? matches(false);
+  return { value, step, list };
 }
 
 /** Determines whether a date falls at the end of its actual calendar month. @param value - Date sample. @returns Whether at month end. */
@@ -145,8 +103,12 @@ function AnalyseDates(origin: DateConstReference, values: number[]): Sequence | 
     : { value, step, unit };
 }
 
-/** Inspects a source line for a regular native progression. @param table - Worksheet. @param samples - Original source line in coordinate order. @returns Native continuation if inferred. */
-function FillAnalyse(table: ScTable, samples: readonly Sample[]): Sequence | undefined {
+/** Inspects a source line for a regular native progression. @param table - Worksheet. @param samples - Original source line in coordinate order. @param lists - Application sort lists. @returns Native continuation if inferred. */
+function FillAnalyse(
+  table: ScTable,
+  samples: readonly Sample[],
+  lists: ScUserList,
+): Sequence | undefined {
   const first = samples[0];
   if (!first) return;
   if (
@@ -181,8 +143,9 @@ function FillAnalyse(table: ScTable, samples: readonly Sample[]): Sequence | und
     if (string === undefined) return;
     strings.push(string);
   }
-  const list = AnalyseLists(GetCalendarLists(table), strings);
-  if (list || strings.length < 2) return list;
+  const list = strings[0] === undefined ? undefined : lists.GetData(strings[0]);
+  if (list) return AnalyseLists(list, strings);
+  if (strings.length < 2) return;
 
   const firstNumber = DecompValueString(strings[0] as string);
   const secondNumber = DecompValueString(strings[1] as string);
@@ -205,13 +168,14 @@ function FillAnalyse(table: ScTable, samples: readonly Sample[]): Sequence | und
   return { value: firstNumber.value, step, digits };
 }
 
-/** Extends the native seed pattern beyond its captured source. @param table - Destination sheet. @param tab - Sheet index. @param source - Original populated source block. @param count - Number of additional target positions. @param direction - Native direction. @returns Nothing. */
+/** Extends the native seed pattern beyond its captured source. @param table - Destination sheet. @param tab - Sheet index. @param source - Original populated source block. @param count - Number of additional target positions. @param direction - Native direction. @param lists - Application sort lists. @returns Nothing. */
 export function FillAuto(
   table: ScTable,
   tab: number,
   source: ScRange,
   count: number,
   direction: FillDir,
+  lists = new ScUserList(),
 ): void {
   if (!count) return;
   const [left, top, , right, bottom] = source.GetVars();
@@ -255,7 +219,7 @@ export function FillAuto(
           col,
         });
       }
-      const sequence = FillAnalyse(table, samples);
+      const sequence = FillAnalyse(table, samples, lists);
       if (!forward) samples.reverse();
       let written = 0;
       for (let inner = next; forward ? inner <= last : inner >= last; inner += delta) {
@@ -268,10 +232,9 @@ export function FillAuto(
         ++written;
         if (sequence?.list) {
           const coordinate = (forward ? samples.length + written - 1 : -written) * sequence.step;
-          const index =
-            (((sequence.value + coordinate) % sequence.list.length) + sequence.list.length) %
-            sequence.list.length;
-          SetFillText(table, col, row, sequence.list[index] as string);
+          const length = sequence.list.GetSubCount();
+          const index = (((sequence.value + coordinate) % length) + length) % length;
+          SetFillText(table, col, row, sequence.list.GetSubStr(index));
         } else if (sequence) {
           continue;
         } else if (sample.value.getType() === CellType.CELLTYPE_VALUE) {

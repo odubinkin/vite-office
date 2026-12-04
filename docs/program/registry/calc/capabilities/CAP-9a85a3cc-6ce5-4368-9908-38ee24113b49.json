@@ -19,7 +19,7 @@
       "rationale": "The original Fill Series radio groups, input validation and warning use native browser controls and Sfx slot ownership."
     },
     "gaps": [
-      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook.",
+      "Desktop drawing, sparkline and merge-pattern editing are not complete in the current browser workbook.",
       "Calendar-list, numeric, date, string and formula paths use the existing locale, workbook and history owners."
     ],
     "upstream": {

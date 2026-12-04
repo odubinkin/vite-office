@@ -215,6 +215,10 @@ export class ScDocShell extends SfxObjectShell {
   SetAppOptions(options: ScAppOptions): void {
     this.appOptions = options;
   }
+  /** Borrows the original application options for document operations that consume preferences. @returns Current options owner. */
+  GetAppOptions(): ScAppOptions {
+    return this.appOptions;
+  }
   /** Marks drawing-only changes without triggering formula refresh. @returns Nothing. */
   SetDrawModified(): void {
     this.SetModified(true, true);

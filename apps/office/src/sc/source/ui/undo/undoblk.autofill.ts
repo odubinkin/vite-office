@@ -64,7 +64,9 @@ export class ScUndoAutoFill extends ScSimpleUndo {
   protected override RedoAction(shell: ScDocShell): void {
     const doc = shell.GetDocument();
     if (this.series) SetFillStart(doc, this.source, this.series);
-    Fill.call(doc, this.source, this.marks, this.count, this.direction, this.series);
+    const lists =
+      this.series?.command === FillCmd.FILL_AUTO ? shell.GetAppOptions().GetUserList() : undefined;
+    Fill.call(doc, this.source, this.marks, this.count, this.direction, this.series, lists);
     shell.GetDocFunc().AdjustRowHeight(this.area, true, true);
   }
 

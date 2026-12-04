@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUserListItem"
+    ],
+    "upstreamPath": "sc/source/ui/app/uiitems.cxx",
+    "upstreamSymbols": [
+      "ScUserListItem::Clone",
+      "ScUserListItem::SetUserList"
+    ],
+    "preservedResponsibilities": [
+      "Copies the native list configuration into the original typed Sfx item."
+    ],
+    "omittedResponsibilities": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Sort Lists responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+          "marker": "ScUserListItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScUserListItem::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScUserListItem::SetUserList"
+        }
+      ]
+    }
+  }
+}

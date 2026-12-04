@@ -1,0 +1,256 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
+    "capabilityId": "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
+    "suite": "calc",
+    "subsystem": "sort-lists",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Sort Lists manages native case-sensitive list settings for Fill Series and AutoFill",
+    "assertions": [
+      "Shows the original Sort Lists options and copies strings from the requested row or column ranges.",
+      "Uses the original localized defaults and persists accepted lists with the native profile property.",
+      "Picks the first exact-case list before insensitive matches and drives native cyclic AutoFill and history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original Calc options and secondary prompts use native browser inputs and the existing application preference store."
+    },
+    "gaps": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately.",
+      "Application list changes are retained in the existing browser preference profile."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/userlist.hxx",
+          "marker": "class SC_DLLPUBLIC ScUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::GetSubIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::AddDefaults"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "ScGlobal::GetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "ScGlobal::SetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "ScAppCfg::ReadSortListCfg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "SortListCommitHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::IsAbsArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::IsAbsPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScUserListItem::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScUserListItem::SetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "ScGlobal::SetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::CopyListFromArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::MakeListStr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAnalyse"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAuto"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Fill("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx",
+          "marker": "FillSeriesOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Redo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/tdf79983_sort_lists_case_sensitive.py",
+          "marker": "test_tdf79983_sort_list_case_sensitive"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/optsortlists.ui",
+          "marker": "id=\"copyfrom\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/colorrowdialog.ui",
+          "marker": "ColOrRowDialog"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/inc/userlist.ts",
+          "marker": "ScUserList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+          "marker": "ScUserListData"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetUserList"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "ScAppCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeutl.ts",
+          "marker": "IsAbsArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+          "marker": "ScUserListItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ModifyUserLists"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpusrlst.ts",
+          "marker": "ScTpUserLists"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+          "marker": "AnalyseLists"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "Fill"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillSeriesOperation.ts",
+          "marker": "FillSeriesOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.autofill.ts",
+          "marker": "ScUndoAutoFill"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcAppConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
+          "marker": "CalcOptionsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ScCalcOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScSortListsPage.tsx",
+          "marker": "ScSortListsPage"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "prefers the first exact-case list"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "keeps New, Modify, Discard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "asks for row order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "retains the original consumed Copy action"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "interprets the original NULL sentinel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "recovers an invalid Copy reference"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040427-4FN58D/README.md",
+          "marker": "Connect Calc Sort Lists options and native AutoFill list usage"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1030"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1031"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-sort-lists",
+    "scopeLimitations": [
+      "Ordered application sort-list preferences and their native AutoFill consumer."
+    ]
+  }
+}

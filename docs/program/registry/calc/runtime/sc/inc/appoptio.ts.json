@@ -12,7 +12,8 @@
       "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
       "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
       "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
-      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,16 +26,20 @@
         "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/global.cxx"
       ],
-      "justification": "Owns the default-on Calc application preference independently of workbook state. Stores the original default-enabled AutoInput preference in the Calc application owner. Owns the original recent function IDs, defaults and copies inside Calc application options. Retains the original application-scoped favorite function identity set.",
+      "justification": "Owns the default-on Calc application preference independently of workbook state. Stores the original default-enabled AutoInput preference in the Calc application owner. Owns the original recent function IDs, defaults and copies inside Calc application options. Retains the original application-scoped favorite function identity set.\n4FN58D: Owns the original application preference alongside the existing browser Calc host options.",
       "knownViolations": [],
       "localSymbols": [
         "ScAppOptions",
         "GetDetectiveAuto",
         "SetDetectiveAuto",
         "GetStatusFunc",
-        "SetStatusFunc"
+        "SetStatusFunc",
+        "GetUserList",
+        "SetUserList"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/inc/appoptio.hxx",

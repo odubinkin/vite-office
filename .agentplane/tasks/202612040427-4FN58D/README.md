@@ -4,7 +4,7 @@ title: "Connect Calc Sort Lists options and native AutoFill list usage"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 7
+revision: 8
 origin:
   system: "manual"
 depends_on:
@@ -41,7 +41,7 @@ events:
     to: "DOING"
     note: "Start: connect the native Sort Lists option page, app preferences, range copy and AutoFill lookup."
 doc_version: 3
-doc_updated_at: "2026-12-04T04:27:47.177Z"
+doc_updated_at: "2026-12-04T04:40:38.071Z"
 doc_updated_by: "CODER"
 description: "Connect the original Sort Lists options page, configurable case-sensitive list ownership, copying lists from marked cells and the AutoFill consumer."
 sections:
@@ -56,7 +56,16 @@ sections:
     <!-- BEGIN VERIFICATION RESULTS -->
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert the task implementation commit to remove the Sort Lists option page and restore default locale AutoFill. Existing Calc sheet and file operations need no migration."
-  Findings: ""
+  Findings: |-
+    The Calc Options tree exposes the original Sort Lists page, including list selection, New, Discard, Add, Modify, Delete confirmation, Reset, source reference parsing and Copy orientation. Copy uses the active workbook selection and source cell string results. Accepted options persist through the original application option key without changing document modification state.
+
+    The native ScUserList and ScUserListData owners expose built-in calendar lists, stored custom lists and exact-case-first lookup. Native AutoFill and its history action read the application-owned list and use the source fill behavior. The transferred tdf79983 scenario covers marked cells, the Options flow, AutoFill and Undo.
+
+    CALC-1030 records the copy control lifecycle after cancelling the orientation request. CALC-1031 records the singleton NULL storage sentinel. Preserving tests cover both behaviors. Data Sort execution is separately owned.
+
+    - The targeted Calc run passed 131 tests in 14 suites. Sort Lists and range utility tests were rerun after the final lint and reference cleanup.
+    - Typecheck, scoped ESLint, Prettier, JSDoc, Calc resources, dependency boundaries, file size and whitespace passed. Scoped registry evidence resolved 116 markers across two capability records and 17 runtime records with zero semantic violations.
+    - Checks are recorded in `output/calc-next/sortlists-final-tests.log`, `output/calc-next/sortlists-retest.log` and `output/calc-next/sortlists-provenance.log`.
 id_source: "generated"
 ---
 ## Summary
@@ -87,3 +96,13 @@ Trace pinned ScUserList, app config and ScTpUserLists with the local and pinned 
 Revert the task implementation commit to remove the Sort Lists option page and restore default locale AutoFill. Existing Calc sheet and file operations need no migration.
 
 ## Findings
+
+The Calc Options tree exposes the original Sort Lists page, including list selection, New, Discard, Add, Modify, Delete confirmation, Reset, source reference parsing and Copy orientation. Copy uses the active workbook selection and source cell string results. Accepted options persist through the original application option key without changing document modification state.
+
+The native ScUserList and ScUserListData owners expose built-in calendar lists, stored custom lists and exact-case-first lookup. Native AutoFill and its history action read the application-owned list and use the source fill behavior. The transferred tdf79983 scenario covers marked cells, the Options flow, AutoFill and Undo.
+
+CALC-1030 records the copy control lifecycle after cancelling the orientation request. CALC-1031 records the singleton NULL storage sentinel. Preserving tests cover both behaviors. Data Sort execution is separately owned.
+
+- The targeted Calc run passed 131 tests in 14 suites. Sort Lists and range utility tests were rerun after the final lint and reference cleanup.
+- Typecheck, scoped ESLint, Prettier, JSDoc, Calc resources, dependency boundaries, file size and whitespace passed. Scoped registry evidence resolved 116 markers across two capability records and 17 runtime records with zero semantic violations.
+- Checks are recorded in `output/calc-next/sortlists-final-tests.log`, `output/calc-next/sortlists-retest.log` and `output/calc-next/sortlists-provenance.log`.

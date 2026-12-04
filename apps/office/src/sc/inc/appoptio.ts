@@ -2,10 +2,23 @@
 
 import { OpCode } from "../../formula/inc/opcode";
 import { ScSubTotalFunc } from "./global";
+import { ScUserList } from "./userlist";
 
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
+  private userLists: ScUserList | undefined;
+
+  /** Borrows the original application list owner, defaulted from the system locale. @returns Current sort lists. */
+  GetUserList(): ScUserList {
+    return (this.userLists ??= new ScUserList());
+  }
+
+  /** Copies the entire user list configuration on acceptance. @param lists - Current configured lists. @returns Nothing. */
+  SetUserList(lists: ScUserList): void {
+    this.userLists = new ScUserList(lists);
+  }
+
   private autoComplete = true;
   private favourites: ReadonlySet<number> = new Set();
   private lastFunctions: readonly number[] = [

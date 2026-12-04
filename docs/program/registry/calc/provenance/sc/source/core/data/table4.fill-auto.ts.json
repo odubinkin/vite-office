@@ -7,7 +7,8 @@
     "status": "mapped",
     "localSymbols": [
       "FillAuto",
-      "FillAnalyse"
+      "FillAnalyse",
+      "AnalyseLists"
     ],
     "upstreamPath": "sc/source/core/data/table4.cxx",
     "upstreamSymbols": [
@@ -15,7 +16,8 @@
       "ScTable::FillAnalyse"
     ],
     "preservedResponsibilities": [
-      "Extends original scalar, text, localized list and calendar AutoFill patterns with source attributes."
+      "Extends original scalar, text, localized list and calendar AutoFill patterns with source attributes.",
+      "Runs the original case-prioritized list lookup and cyclic stepping on the AutoFill source."
     ],
     "omittedResponsibilities": [
       "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
@@ -34,6 +36,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+          "marker": "AnalyseLists"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ],
       "upstream": [
