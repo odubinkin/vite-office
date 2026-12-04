@@ -4,7 +4,7 @@ title: "Connect Calc consolidation dialog and native range operation"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -19,11 +19,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-04T05:01:53.799Z"
+  updated_by: "CODER"
+  note: "178 distinct targeted Calc tests passed across 16 suites. The final shared modeless UI run passed all 36 scenarios. Static checks and 116 registry markers passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-04T05:02:02.511Z"
+  updated_by: "EVALUATOR"
+  note: "The original Calc Consolidate command executes through a typed modeless reference dialog with copied or linked results."
+  evaluated_sha: "446205991bf58138c11fccfd8f4bae875568ce0c"
+  blueprint_digest: "2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5"
+  evidence_refs:
+    - ".agentplane/tasks/202612040442-1RWK1F/README.md"
+    - ".agentplane/tasks/202612040442-1RWK1F/quality/20261204-050202511-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612040442-1RWK1F/quality/20261204-050202511-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612040442-1RWK1F/quality/20261204-050202511-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612040442-1RWK1F/blueprint/resolved-snapshot.json"
+    - "output/calc-next/consolidation-final-tests.log"
+    - "output/calc-next/consolidation-final-reference-tests.log"
+    - "output/calc-next/consolidation-provenance.log"
+  findings:
+    - "Both original UI regressions and dynamic linked history pass. The pinned import token-count and source validation edge cases are recorded."
 commit: null
 comments:
   -
@@ -37,8 +55,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the pinned Consolidate reference dialog and operation to existing document state."
+  -
+    type: "verify"
+    at: "2026-12-04T05:01:53.799Z"
+    author: "CODER"
+    state: "ok"
+    note: "178 distinct targeted Calc tests passed across 16 suites. The final shared modeless UI run passed all 36 scenarios. Static checks and 116 registry markers passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:01:42.538Z"
+doc_updated_at: "2026-12-04T05:01:53.907Z"
 doc_updated_by: "CODER"
 description: "Expose the existing ODS-backed ScConsolidateParam through the original Data Consolidate reference dialog. Port ScConsData, ScDocShell execution and the native transaction and history needed for positional and label-based summaries and linked sources. Verify pinned UI cases and targeted Calc suites only."
 sections:
@@ -53,6 +77,36 @@ sections:
   Verify Steps: "Port pinned Calc consolidation UI tests for source and destination range selection, previewed options, execution, reopening and Undo. Verify positional and labeled summaries, dynamic linked values and row outlines, validation and existing ODS settings. Run targeted consolidation, ODS what-if, subtotal, reference dialog, document outline and undo suites. Check typecheck, scoped lint, format, JSDoc, Calc resources and registry provenance, dependencies, file size and whitespace."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-04T05:01:53.799Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 178 distinct targeted Calc tests passed across 16 suites. The final shared modeless UI run passed all 36 scenarios. Static checks and 116 registry markers passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:01:42.538Z, excerpt_hash=sha256:784dff286d61fe752d56907ae03d75ce86f00eea802840a9b6f07e390b8c34be
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040442-1RWK1F/blueprint/resolved-snapshot.json
+    - old_digest: 2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5
+    - current_digest: 2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612040442-1RWK1F
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612040442-1RWK1F
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
@@ -94,6 +148,36 @@ Port pinned Calc consolidation UI tests for source and destination range selecti
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-04T05:01:53.799Z — VERIFY — ok
+
+By: CODER
+
+Note: 178 distinct targeted Calc tests passed across 16 suites. The final shared modeless UI run passed all 36 scenarios. Static checks and 116 registry markers passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T05:01:42.538Z, excerpt_hash=sha256:784dff286d61fe752d56907ae03d75ce86f00eea802840a9b6f07e390b8c34be
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040442-1RWK1F/blueprint/resolved-snapshot.json
+- old_digest: 2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5
+- current_digest: 2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612040442-1RWK1F
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612040442-1RWK1F
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan

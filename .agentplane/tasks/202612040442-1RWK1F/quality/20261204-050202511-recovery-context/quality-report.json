@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040442-1RWK1F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T05:02:02.511Z",
+  "verdict": "pass",
+  "summary": "The original Calc Consolidate command executes through a typed modeless reference dialog with copied or linked results.",
+  "evaluated_sha": "446205991bf58138c11fccfd8f4bae875568ce0c",
+  "blueprint_digest": "2252d8b8b072adb0cf0346ceeec32cbea30b9d1311481b081cae95c867012ae5",
+  "findings": [
+    "Both original UI regressions and dynamic linked history pass. The pinned import token-count and source validation edge cases are recorded."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040442-1RWK1F/README.md",
+    "output/calc-next/consolidation-final-tests.log",
+    "output/calc-next/consolidation-final-reference-tests.log",
+    "output/calc-next/consolidation-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The existing browser worksheet hosts the native modeless references and retains the upstream ODS token-count behavior."
+  ]
+}
