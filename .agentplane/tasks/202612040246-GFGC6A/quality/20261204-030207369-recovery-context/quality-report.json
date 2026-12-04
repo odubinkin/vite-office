@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040246-GFGC6A",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T03:02:07.369Z",
+  "verdict": "pass",
+  "summary": "Area-link Update and Modify, native FitBlock, formula growth, structural history and ODS persistence verified.",
+  "evaluated_sha": "8e9cf2ae1aaa028c3536f56c6ad1f1df55fcb331",
+  "blueprint_digest": "69bd6201ec89396a40e1e54aeab5fb8221f8a8ed29537c73409fc98bdf52563b",
+  "findings": [
+    "71 targeted tests pass. Pinned graph and source markers cover FitBlock, reference owners and registered area-link history. The original three suspected behaviors are recorded and preserved."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040246-GFGC6A/README.md",
+    "output/calc-next/fitblock-final-calc.log",
+    "output/calc-next/fitblock-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
