@@ -65,6 +65,11 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF: ReadonlyMap<OpCode, string
   [OpCode.ocQuartile, "QUARTILE"],
   [OpCode.ocKurt, "KURT"],
   [OpCode.ocSkew, "SKEW"],
+  [OpCode.ocCorrel, "CORREL"],
+  [OpCode.ocCovar, "COVAR"],
+  [OpCode.ocCovarianceP, "COM.MICROSOFT.COVARIANCE.P"],
+  [OpCode.ocCovarianceS, "COM.MICROSOFT.COVARIANCE.S"],
+  [OpCode.ocPearson, "PEARSON"],
   [OpCode.ocAverageIf, "AVERAGEIF"],
   [OpCode.ocMinIfs_MS, "COM.MICROSOFT.MINIFS"],
   [OpCode.ocMaxIfs_MS, "COM.MICROSOFT.MAXIFS"],
@@ -94,6 +99,8 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF: ReadonlyMap<OpCode, string
   ...RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF,
   [OpCode.ocMinIfs_MS, "MINIFS"],
   [OpCode.ocMaxIfs_MS, "MAXIFS"],
+  [OpCode.ocCovarianceP, "COVARIANCE.P"],
+  [OpCode.ocCovarianceS, "COVARIANCE.S"],
 ]);
 
 /** Native OOXML symbols for the same implemented scalar and aggregate opcodes. */
@@ -156,6 +163,11 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML: ReadonlyMap<OpCode, strin
   [OpCode.ocQuartile, "QUARTILE"],
   [OpCode.ocKurt, "KURT"],
   [OpCode.ocSkew, "SKEW"],
+  [OpCode.ocCorrel, "CORREL"],
+  [OpCode.ocCovar, "COVAR"],
+  [OpCode.ocCovarianceP, "_xlfn.COVARIANCE.P"],
+  [OpCode.ocCovarianceS, "_xlfn.COVARIANCE.S"],
+  [OpCode.ocPearson, "PEARSON"],
   [OpCode.ocAverageIf, "AVERAGEIF"],
   [OpCode.ocMinIfs_MS, "_xlfn.MINIFS"],
   [OpCode.ocMaxIfs_MS, "_xlfn.MAXIFS"],

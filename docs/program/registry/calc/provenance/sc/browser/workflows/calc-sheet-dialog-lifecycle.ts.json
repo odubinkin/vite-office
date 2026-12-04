@@ -9,7 +9,8 @@
     "responsibilities": [
       "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
       "Checks Sampling child ownership together with the existing original dialog requests.",
-      "Includes the active Descriptive Statistics dialog in the modeless lifecycle."
+      "Includes the active Descriptive Statistics dialog in the modeless lifecycle.",
+      "Includes both comparison windows in the shared sheet child admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": []

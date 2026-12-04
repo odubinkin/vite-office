@@ -106,7 +106,7 @@ it("ports test_descriptive_statistics through the original Data Statistics subme
   fireEvent.click(screen.getByRole("menuitem", { name: "Data" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Statistics" }));
   expect(screen.getByRole("menuitem", { name: /^Sampling/u })).toBeEnabled();
-  expect(screen.queryByRole("menuitem", { name: /^Correlation/u })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: /^Regression/u })).toBeNull();
   fireEvent.click(screen.getByRole("menuitem", { name: /^Descriptive Statistics/u }));
   const dialog = within(screen.getByRole("dialog", { name: "Descriptive Statistics" }));
   const inputEdit = dialog.getByRole("textbox", { name: "Input range:" });

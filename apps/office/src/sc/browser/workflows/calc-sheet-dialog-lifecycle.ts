@@ -33,6 +33,7 @@ export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
     workflows.randomFill.dialogs.GetSnapshot() ||
     workflows.sampling.dialogs.GetSnapshot() ||
     workflows.descriptiveStatistics.dialogs.GetSnapshot() ||
+    workflows.matrixComparison.IsOpen() ||
     workflows.merge.dialogs.GetSnapshot() ||
     workflows.clearContents.dialogs.GetSnapshot() ||
     workflows.cellShift.dialogs.GetSnapshot() ||

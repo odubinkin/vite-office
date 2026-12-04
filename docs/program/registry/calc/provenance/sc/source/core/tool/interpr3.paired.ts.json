@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.paired.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalculatePearsonCovar",
+      "InterpretPairedStatistic",
+      "NumericPairs"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::CalculatePearsonCovar",
+      "ScInterpreter::ScCorrel()",
+      "ScInterpreter::ScCovarianceP()",
+      "ScInterpreter::ScCovarianceS()"
+    ],
+    "preservedResponsibilities": [
+      "Pairs typed observations by matrix coordinates using the original compensated, centered two-pass formulas and error rules."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.paired.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original matrix comparison responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.paired.ts",
+          "marker": "CalculatePearsonCovar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::CalculatePearsonCovar("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCorrel()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCovarianceP()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCovarianceS()"
+        }
+      ]
+    }
+  }
+}

@@ -23,6 +23,9 @@ import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
+import { correlationTitle } from "../../source/ui/StatisticsDialogs/CorrelationDialog";
+import { covarianceTitle } from "../../source/ui/StatisticsDialogs/CovarianceDialog";
+import { ScStatisticsInputOutputDialog } from "./StatisticsDialogs/ScStatisticsInputOutputDialog";
 import { ScDescriptiveStatisticsDialog } from "./StatisticsDialogs/ScDescriptiveStatisticsDialog";
 import { ScSamplingDialog } from "./StatisticsDialogs/ScSamplingDialog";
 import { ScRandomNumberGeneratorDialog } from "./StatisticsDialogs/ScRandomNumberGeneratorDialog";
@@ -92,6 +95,12 @@ interface CalcSheetDialogsProps {
     readonly descriptiveStatistics: ReturnType<
       CalcSheetWorkflows["descriptiveStatistics"]["dialogs"]["GetSnapshot"]
     >;
+    readonly correlation: ReturnType<
+      CalcSheetWorkflows["matrixComparison"]["correlation"]["dialogs"]["GetSnapshot"]
+    >;
+    readonly covariance: ReturnType<
+      CalcSheetWorkflows["matrixComparison"]["covariance"]["dialogs"]["GetSnapshot"]
+    >;
   };
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
@@ -138,7 +147,12 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
-  const { randomFill, sampling, descriptiveStatistics } = statisticsDialogs;
+  const { randomFill, sampling, descriptiveStatistics, correlation, covariance } =
+    statisticsDialogs;
+  const comparison = correlation ?? covariance;
+  const comparisonWorkflow = correlation
+    ? sheetWorkflows.matrixComparison.correlation
+    : sheetWorkflows.matrixComparison.covariance;
   const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
   const changeComment = useCalcDialog(changeCommentDialogs);
   const styleDialogs = sheetWorkflows.styleExample.dialogs;
@@ -498,6 +512,26 @@ export function CalcSheetDialogs({
           onAccept={
             /** Applies the native statistical calculation. @returns Nothing. */
             () => sheetWorkflows.descriptiveStatistics.Calculate(descriptiveStatistics.id)
+          }
+        />
+      )}
+      {comparison && (
+        <ScStatisticsInputOutputDialog
+          key={correlation ? "correlation" : "covariance"}
+          title={correlation ? correlationTitle : covarianceTitle}
+          model={comparison.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Publishes the original active comparison reference. @param range - Selected range. @returns Nothing. */
+            (range) => onReference(comparison, range)
+          }
+          onClose={
+            /** Cancels the original comparison child. @returns Nothing. */
+            () => comparisonWorkflow.Close()
+          }
+          onAccept={
+            /** Writes the original comparison output. @returns Nothing. */
+            () => comparisonWorkflow.Calculate(comparison.id)
           }
         />
       )}

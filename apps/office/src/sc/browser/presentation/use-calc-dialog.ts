@@ -50,6 +50,8 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
   const randomFill = useCalcDialog(workflows.randomFill.dialogs);
   const sampling = useCalcDialog(workflows.sampling.dialogs);
   const descriptiveStatistics = useCalcDialog(workflows.descriptiveStatistics.dialogs);
+  const correlation = useCalcDialog(workflows.matrixComparison.correlation.dialogs);
+  const covariance = useCalcDialog(workflows.matrixComparison.covariance.dialogs);
   const changeDialog = useCalcDialog(workflows.showChanges.dialogs);
   const validity = useCalcDialog(workflows.validation.dialogs);
   const filterDialog = useCalcDialog(workflows.autoFilter.standard);
@@ -66,6 +68,8 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     randomFill ??
     sampling ??
     descriptiveStatistics ??
+    correlation ??
+    covariance ??
     validity ??
     changeDialog ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
@@ -77,7 +81,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     databaseDialog,
     labelRanges,
     consolidation,
-    statisticsDialogs: { randomFill, sampling, descriptiveStatistics },
+    statisticsDialogs: { randomFill, sampling, descriptiveStatistics, correlation, covariance },
     changeDialog,
     validity,
     filterDialog,

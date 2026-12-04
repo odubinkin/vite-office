@@ -9,7 +9,8 @@
     "subsystem": "formula-bar-autosum",
     "capabilityIds": [
       "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2",
-      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,9 +21,10 @@
         "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
         "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx"
       ],
-      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.\nZXGDVK: Dispatches the added native descriptive operations by their formula byte.",
+      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.\nZXGDVK: Dispatches the added native descriptive operations by their formula byte.\nSKQEM9: Dispatches the original paired statistical family using source opcodes.",
       "knownViolations": [],
       "localSymbols": [
         "ScSubTotal",

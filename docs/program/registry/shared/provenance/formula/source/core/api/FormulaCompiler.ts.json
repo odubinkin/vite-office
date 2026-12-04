@@ -60,7 +60,8 @@
       "Uses native English formula spelling for the original UI grammar and retains the source resource families for storage.",
       "Preserves native scalar execution RPN and emits original FAP function tokens for the wizard structure tree.",
       "Classifies ROW and COLUMN for native recalculation when a reference moves.",
-      "Handles descriptive formula calls through original byte arity and RPN compilation."
+      "Handles descriptive formula calls through original byte arity and RPN compilation.",
+      "Compiles paired formula calls with the original parameter byte."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -187,6 +188,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

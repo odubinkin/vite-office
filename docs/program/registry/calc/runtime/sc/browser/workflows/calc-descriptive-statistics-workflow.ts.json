@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "descriptive-statistics",
     "capabilityIds": [
-      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
         "apps/office/src/sc/browser/workflows/calc-descriptive-statistics-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
-        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx"
       ],
-      "justification": "Binds the original modeless slot and shared reference session to the document command.",
+      "justification": "Binds the original modeless slot and shared reference session to the document command.\nSKQEM9: Shares the original statistics input/output workspace lifecycle without changing the Descriptive Statistics slot.",
       "knownViolations": [],
       "localSymbols": [
         "CalcDescriptiveStatisticsWorkflow",

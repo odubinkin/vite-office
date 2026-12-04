@@ -15,7 +15,8 @@
       "id=\"groupedby-rows-radio\""
     ],
     "preservedResponsibilities": [
-      "Projects the native Data and Grouped by controls, modeless reference selection and OK/Cancel buttons."
+      "Projects the native Data and Grouped by controls, modeless reference selection and OK/Cancel buttons.",
+      "Reuses the shared modeless reference and grouping controls with original Descriptive Statistics title."
     ],
     "omittedResponsibilities": [
       "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
@@ -34,6 +35,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

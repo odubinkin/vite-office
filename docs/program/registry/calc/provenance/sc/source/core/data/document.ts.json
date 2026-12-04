@@ -79,7 +79,8 @@
       "Sort",
       "GetAnonymousDBData",
       "GetTotalsRowBelow",
-      "SetTotalsRowBelow"
+      "SetTotalsRowBelow",
+      "RoundValueAsShown"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -194,7 +195,8 @@
       "Binds the original separate fill routes to the workbook.",
       "Exposes the native worksheet scalar string contracts on the document instance.",
       "Keeps the native document sort contract and the document-temporary database range owner.",
-      "Reads and writes the original sheet summary direction through document methods."
+      "Reads and writes the original sheet summary direction through document methods.",
+      "Binds original Calc format-based rounding to the document owner."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -632,6 +634,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "RoundValueAsShown"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [
@@ -1034,6 +1044,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::SetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::RoundValueAsShown("
         }
       ]
     }

@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [
@@ -51,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
           "marker": "ScInterpreter::ScMedian("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::CalculatePearsonCovar("
         }
       ]
     },
@@ -70,7 +78,8 @@
     ],
     "preservedResponsibilities": [
       "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
-      "Dispatches the added native descriptive operations by their formula byte."
+      "Dispatches the added native descriptive operations by their formula byte.",
+      "Dispatches the original paired statistical family using source opcodes."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

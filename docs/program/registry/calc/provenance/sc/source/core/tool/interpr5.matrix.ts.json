@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CreateMatrixFromDoubleRef",
+      "GetMatrix"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr5.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::CreateMatrixFromDoubleRef",
+      "ScInterpreter::GetMatrix()"
+    ],
+    "preservedResponsibilities": [
+      "Materializes original local and external matrices, retaining pair geometry, text, blanks, encoded errors and optional number-format precision."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original matrix comparison responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+          "marker": "CreateMatrixFromDoubleRef"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::CreateMatrixFromDoubleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::GetMatrix()"
+        }
+      ]
+    }
+  }
+}

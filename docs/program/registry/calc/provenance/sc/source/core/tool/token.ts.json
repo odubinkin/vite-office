@@ -97,7 +97,8 @@
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
       "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
       "Uses native token ownership traversal during no-reference-update sorting.",
-      "Constructs the native formula byte tokens for descriptive functions."
+      "Constructs the native formula byte tokens for descriptive functions.",
+      "Constructs native byte tokens for paired statistical functions."
     ],
     "omittedResponsibilities": [
       "Task82 user-authorized GC adaptation removes inherited FormulaToken ownership counters/policies/delete hooks and Boost runtime. Semantic fields/value cleanup remain unchanged; native tests explicitly omit only removed base count/policy columns. Direct JS token references retain identity and no FAP cascading deletion or GC finalizer is introduced. Original C++ memory bookkeeping is intentionally outside parity claims; existing shared string owners remain a separate unchanged boundary.",
@@ -273,6 +274,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

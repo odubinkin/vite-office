@@ -1,0 +1,312 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+    "capabilityId": "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+    "suite": "calc",
+    "subsystem": "matrix-comparison",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates the original live Correlation and Covariance report matrices",
+    "assertions": [
+      "Both pinned Statistics commands open the modeless source range and grouping controls.",
+      "The native report preserves ordered axis labels, the populated lower triangle, live formulas and grouped history.",
+      "The shared paired interpreter retains coordinate masking, original precision and formula error behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native browser radios and text inputs project the source layout through Calc's existing modeless worksheet reference lifecycle."
+    },
+    "gaps": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled.",
+      "Matrix allocation uses the existing portable backing store. Whole-axis trim attributes are consumed if supplied, while compiler annotation remains a separate concern."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"CORREL\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COVAR\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"PEARSON\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::CalculatePearsonCovar("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCorrel()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCovarianceP()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScCovarianceS()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "CreateMatrixFromDoubleRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::CreateMatrixFromDoubleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::GetMatrix()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::RoundValueAsShown("
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/numbers/zformat.cxx",
+          "marker": "SvNumberformat::GetRoundFractionValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/numbers/zformat.cxx",
+          "marker": "SvNumberformat::GetThousandDivisorPrecision"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svl/zformat.hxx",
+          "marker": "GetFormatIntegerDigits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx",
+          "marker": "ScMatrixComparisonGenerator::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx",
+          "marker": "lclWriteCorrelationFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+          "marker": "ScStatisticsInputOutputDialog::MakeColumnRangeList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/CorrelationDialog.cxx",
+          "marker": "ScCorrelationDialog::getTemplate()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/CovarianceDialog.cxx",
+          "marker": "ScCovarianceDialog::getTemplate()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"CorrelationDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
+          "marker": "id=\"CovarianceDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"groupedby-columns-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_CORRELATION_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_COVARIANCE_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "CorrelationDialog SID_CORRELATION_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "CovarianceDialog SID_COVARIANCE_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/correlation.py",
+          "marker": "def test_statistic_correlation_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/correlation.py",
+          "marker": "def test_statistic_correlation_row"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/covariance.py",
+          "marker": "def test_statistic_covariance_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/covariance.py",
+          "marker": "def test_statistic_covariance_row"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/functions_statistical.cxx",
+          "marker": "StatisticalFunctionsTest::testStatisticalFormulasFODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"groupedby-columns-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
+          "marker": "id=\"groupedby-rows-radio\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AddOpCode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.paired.ts",
+          "marker": "CalculatePearsonCovar"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "Interpret"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+          "marker": "CreateMatrixFromDoubleRef"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "RoundValueAsShown"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.rounding.ts",
+          "marker": "RoundValueAsShown"
+        },
+        {
+          "path": "apps/office/src/svl/source/numbers/zformat.ts",
+          "marker": "GetRoundFractionValue"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.ts",
+          "marker": "ScMatrixComparisonGenerator"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/CorrelationDialog.ts",
+          "marker": "ScCorrelationDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/CovarianceDialog.ts",
+          "marker": "ScCovarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScDescriptiveStatisticsDialog.tsx",
+          "marker": "ScDescriptiveStatisticsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-descriptive-statistics-workflow.ts",
+          "marker": "CalcDescriptiveStatisticsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+          "marker": "CalcStatisticsInputOutputWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-matrix-comparison-workflows.ts",
+          "marker": "CalcMatrixComparisonWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "retains the original comparison formulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.paired.test.ts",
+          "marker": "pairs values by coordinate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.paired.test.ts",
+          "marker": "uses the original two-pass sums"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"covariance.s\", 7"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040751-SKQEM9/README.md",
+          "marker": "Connect Calc Correlation and Covariance comparison dialogs and live paired statistics"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1057"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1058"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-matrix-comparison",
+    "scopeLimitations": [
+      "Original Correlation and Covariance modeless reports and native paired statistical function path."
+    ]
+  }
+}

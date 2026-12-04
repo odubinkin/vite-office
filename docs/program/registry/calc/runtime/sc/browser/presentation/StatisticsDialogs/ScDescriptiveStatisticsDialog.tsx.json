@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "descriptive-statistics",
     "capabilityIds": [
-      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScDescriptiveStatisticsDialog.tsx",
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
-        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui"
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx"
       ],
-      "justification": "Projects the native Data and Grouped by controls, modeless reference selection and OK/Cancel buttons.",
+      "justification": "Projects the native Data and Grouped by controls, modeless reference selection and OK/Cancel buttons.\nSKQEM9: Reuses the shared modeless reference and grouping controls with original Descriptive Statistics title.",
       "knownViolations": [],
       "localSymbols": [
         "ScDescriptiveStatisticsDialog"

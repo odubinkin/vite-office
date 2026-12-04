@@ -21,6 +21,7 @@ import { type ScPersonData } from "../../../inc/postit";
 import { ScRangePairList } from "../../../inc/rangelst";
 import { ScDBCollection, type ScDBData } from "../../../inc/dbdata";
 import * as documentGeometry from "./document.geometry";
+import { RoundValueAsShown } from "./documen4.rounding";
 import { ScCalcConfig } from "../../../inc/calcconfig";
 import { ScInterpreter } from "../inc/interpre";
 import { HardRecalcState, ScDocumentMode } from "./document.modes";
@@ -711,6 +712,7 @@ export class ScDocument {
   }
   GetColDefault = documentGeometry.GetColDefault;
   GetNumberFormat = documentGeometry.GetNumberFormat;
+  RoundValueAsShown = RoundValueAsShown;
   IsMerged = document10.IsMerged;
   /** Native document.cxx single-cell number-format dispatch. @param position - Cell. @param key - Formatter key. @returns Nothing. */
   SetNumberFormat(position: ScAddress, key: number): void {

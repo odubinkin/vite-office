@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-matrix-comparison-workflows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcMatrixComparisonWorkflows",
+      "createCalcMatrixComparisonSlots"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_CORRELATION_DIALOG:",
+      "case SID_COVARIANCE_DIALOG:"
+    ],
+    "preservedResponsibilities": [
+      "Registers the original Calc comparison command slots and modeless children."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-matrix-comparison-workflows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original matrix comparison responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-matrix-comparison-workflows.ts",
+          "marker": "CalcMatrixComparisonWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_CORRELATION_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_COVARIANCE_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "CorrelationDialog SID_CORRELATION_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "CovarianceDialog SID_COVARIANCE_DIALOG"
+        }
+      ]
+    }
+  }
+}

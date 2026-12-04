@@ -14,7 +14,8 @@
       "case SID_DESCRIPTIVE_STATISTICS_DIALOG:"
     ],
     "preservedResponsibilities": [
-      "Binds the original modeless slot and shared reference session to the document command."
+      "Binds the original modeless slot and shared reference session to the document command.",
+      "Shares the original statistics input/output workspace lifecycle without changing the Descriptive Statistics slot."
     ],
     "omittedResponsibilities": [
       "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

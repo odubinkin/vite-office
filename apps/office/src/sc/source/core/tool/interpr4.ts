@@ -24,6 +24,7 @@ import {
   ScMatrixFormulaCellToken,
 } from "../../../inc/token";
 import { ScMatrix } from "./scmatrix";
+import { CreateMatrixFromDoubleRef } from "./interpr5.matrix";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { RangeColumnSpanSet } from "../../../inc/columnspanset";
 import { ScValueIterator } from "../../../inc/dociter";
@@ -681,38 +682,6 @@ export class ScInterpreter {
       left = this.GetDouble();
     this.PushDouble(subtract ? approxSub(left, right) : approxAdd(left, right));
   }
-  /** Materializes the range returned by a matrix formula. @param range - Native referenced area. @returns Matrix result. */
-  private MatrixFromRange(range: ScRange): ScMatrix {
-    const { aStart: start, aEnd: end } = range;
-    const matrix = new ScMatrix(end.Col() - start.Col() + 1, end.Row() - start.Row() + 1);
-    if (!matrix.ValidColRow(end.Col() - start.Col(), end.Row() - start.Row())) return matrix;
-    for (let col = start.Col(); col <= end.Col(); col++)
-      for (let row = start.Row(); row <= end.Row(); row++) {
-        const cell = new ScRefCellValue(this.mrDoc, new ScAddress(col, row, start.Tab()));
-        const c = col - start.Col(),
-          r = row - start.Row();
-        const formula = cell.getFormula();
-        const error = formula?.GetErrCode() ?? FormulaError.NONE;
-        if (error !== FormulaError.NONE) matrix.PutError(error, c, r);
-        else if (cell.hasEmptyValue()) matrix.PutEmpty(c, r);
-        else if (formula) {
-          if (formula.IsValue()) matrix.PutDouble(formula.GetValue(), c, r);
-          else matrix.PutString(formula.GetString(), c, r);
-        } else if (cell.getType() === CellType.CELLTYPE_STRING)
-          matrix.PutString(cell.getSharedString() as SharedStringConstReference, c, r);
-        else if (cell.getType() === CellType.CELLTYPE_EDIT) {
-          const value = unicode(this.GetCellString(cell));
-          const shared = this.mrDoc.GetSharedStringPool().intern(value);
-          try {
-            matrix.PutString(shared, c, r);
-          } finally {
-            shared.dispose();
-            value.dispose();
-          }
-        } else matrix.PutDouble(cell.getDouble(), c, r);
-      }
-    return matrix;
-  }
   /** Produces the original matrix result and its scalar upper-left projection. @param matrix - Matrix result. @returns Nothing. */
   private QueryMatrixType(matrix: ScMatrix | null): void {
     if (!matrix) {
@@ -927,9 +896,10 @@ export class ScInterpreter {
         address = new ScAddress();
       if (this.nGlobalError === FormulaError.NONE) {
         if (this.bMatrixFormula || this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula) {
-          if (range.aStart.Tab() === range.aEnd.Tab())
-            this.QueryMatrixType(this.MatrixFromRange(range));
-          else this.SetError(FormulaError.NoRef);
+          if (range.aStart.Tab() === range.aEnd.Tab()) {
+            const matrix = CreateMatrixFromDoubleRef.call(this, range);
+            if (matrix) this.QueryMatrixType(matrix);
+          } else this.SetError(FormulaError.NoRef);
         } else if (this.DoubleRefToPosSingleRef(range, address)) this.PushCellResultToken(address);
       }
     }

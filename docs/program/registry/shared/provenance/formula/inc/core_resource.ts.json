@@ -15,7 +15,10 @@
       "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML",
       "\"MODE\"",
       "\"QUARTILE\"",
-      "\"SKEW\""
+      "\"SKEW\"",
+      "\"CORREL\"",
+      "\"COVAR\"",
+      "\"PEARSON\""
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -28,7 +31,8 @@
       "Publishes original DCOUNT and DCOUNTA function names in the represented formula grammars.",
       "Includes the original names for the represented statistical aggregates in the ODFF and OOXML symbol maps.",
       "Provides the pinned native English function names alongside the separate serialized dialects.",
-      "Registers the descriptive function names in the native English and interoperable formula resources."
+      "Registers the descriptive function names in the native English and interoperable formula resources.",
+      "Registers original paired function spellings in native English, ODF and OOXML."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -86,6 +90,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [
@@ -124,6 +132,18 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"SKEW\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"CORREL\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COVAR\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"PEARSON\""
         }
       ]
     }

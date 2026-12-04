@@ -44,7 +44,8 @@
       "Hosts native subtotals in the common sheet dialog lifecycle.",
       "Hosts the source modeless child with the existing Calc worksheet picker.",
       "Hosts both modeless statistical reference requests through the existing worksheet lifecycle.",
-      "Mounts the Descriptive Statistics reference dialog in the existing worksheet host."
+      "Mounts the Descriptive Statistics reference dialog in the existing worksheet host.",
+      "Mounts both source comparison windows in the original modeless worksheet host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -247,6 +248,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

@@ -25,6 +25,10 @@ import {
   CalcDescriptiveStatisticsWorkflow,
   createCalcDescriptiveStatisticsSlot,
 } from "./calc-descriptive-statistics-workflow";
+import {
+  CalcMatrixComparisonWorkflows,
+  createCalcMatrixComparisonSlots,
+} from "./calc-matrix-comparison-workflows";
 import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
@@ -148,6 +152,7 @@ export class CalcSheetWorkflows {
   readonly randomFill: CalcRandomFillWorkflow;
   readonly sampling: CalcSamplingWorkflow;
   readonly descriptiveStatistics: CalcDescriptiveStatisticsWorkflow;
+  readonly matrixComparison: CalcMatrixComparisonWorkflows;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -259,6 +264,7 @@ export class CalcSheetWorkflows {
     this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
     this.sampling = new CalcSamplingWorkflow(controller, canOpenData);
     this.descriptiveStatistics = new CalcDescriptiveStatisticsWorkflow(controller, canOpenData);
+    this.matrixComparison = new CalcMatrixComparisonWorkflows(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -414,6 +420,7 @@ export class CalcSheetWorkflows {
         createCalcRandomFillSlot(),
         createCalcSamplingSlot(),
         createCalcDescriptiveStatisticsSlot(),
+        ...createCalcMatrixComparisonSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -939,6 +946,7 @@ export class CalcSheetWorkflows {
     this.randomFill.Close();
     this.sampling.Close();
     this.descriptiveStatistics.Close();
+    this.matrixComparison.Close();
     const fillSeries = this.fillSeriesDialogs.GetSnapshot();
     if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
     this.merge.Close();

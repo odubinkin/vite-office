@@ -48,7 +48,8 @@
       "Shares the original subtotal removal dialog controller for repeated database operations.",
       "Registers the original slot and closes the modeless child when its worksheet session ends.",
       "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle.",
-      "Registers and releases the Descriptive Statistics child."
+      "Registers and releases the Descriptive Statistics child.",
+      "Registers and releases both command children within the source worksheet lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -275,6 +276,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
         }
       ],
       "upstream": [

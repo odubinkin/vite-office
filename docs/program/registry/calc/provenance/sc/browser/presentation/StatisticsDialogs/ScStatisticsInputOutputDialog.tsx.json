@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "ScStatisticsInputOutputDialog"
+    ],
+    "upstreamPath": "sc/uiconfig/scalc/ui/correlationdialog.ui",
+    "upstreamSymbols": [
+      "id=\"CorrelationDialog\"",
+      "id=\"groupedby-columns-radio\""
+    ],
+    "preservedResponsibilities": [
+      "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original matrix comparison responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"CorrelationDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
+          "marker": "id=\"CovarianceDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"groupedby-columns-radio\""
+        }
+      ]
+    }
+  }
+}

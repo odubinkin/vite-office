@@ -10347,3 +10347,26 @@ input and removes the report as one action.
 - [Native input validation](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx#L296)
 - [Native report write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx#L89)
 - [Calc overlapping report regression](../../apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx)
+
+## CALC-1057: Correlation and Covariance use output-sheet data in cross-sheet reports
+
+The original comparison generator builds its vectors on the input sheet,
+then substitutes them without explicit sheet qualifiers. When a report is
+placed on a different sheet, its formulas resolve the corresponding
+coordinates on that sheet. The Calc port preserves those implicit
+references.
+
+- [Native formula substitution](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx#L27)
+- [Native range formatting](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx#L68)
+- [Calc cross-sheet comparison regression](../../apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx)
+
+## CALC-1058: CORREL can underflow while combining individually valid variances
+
+The original Pearson calculation checks each centered sum of squares
+against the minimum normal double before multiplying the sums under the
+square root. For vectors containing 1e-100, 2e-100, and 3e-100, both sums
+pass that check, but their product underflows to zero. CORREL returns the
+nonfinite-result error even when the two vectors are identical.
+
+- [Native Pearson denominator and underflow check](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L5060)
+- [Calc paired-statistics regression](../../apps/office/src/sc/source/core/tool/interpr3.paired.test.ts)
