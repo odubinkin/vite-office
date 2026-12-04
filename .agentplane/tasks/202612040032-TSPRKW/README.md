@@ -1,10 +1,11 @@
 ---
 id: "202612040032-TSPRKW"
 title: "Port Calc column storage for vertical structural edits"
-status: "DOING"
+result_summary: "Ported native vertical column storage shifts and canonical attribute inheritance. Verified formula positions and group seam after deletion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "b07fd5e4b"
   findings:
     - "Native predecessor and tail formatting, store ownership and row capacity, and deletion group rejoining are covered."
-commit: null
+commit:
+  hash: "b07fd5e4bfff1d3b1e173f34ddc688c095aa895c"
+  message: "✨ TSPRKW calc: port vertical column storage shifts"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 42 focused tests, application typecheck, lint, formatting, source provenance, and boundary checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "42 targeted Calc tests passed. Application typecheck, scoped lint and format, JSDoc, size, boundaries and canonical provenance passed."
+  -
+    type: "status"
+    at: "2026-12-04T00:41:24.692Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 42 focused tests, application typecheck, lint, formatting, source provenance, and boundary checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T00:39:49.755Z"
+doc_updated_at: "2026-12-04T00:41:24.693Z"
 doc_updated_by: "CODER"
 description: "Port native attribute run inheritance and vertical row insertion and deletion across the Calc column block stores and refresh physical formula positions and groups at that ownership boundary. Establish the storage prerequisite for document reference orchestration and area-link resize."
 sections:
