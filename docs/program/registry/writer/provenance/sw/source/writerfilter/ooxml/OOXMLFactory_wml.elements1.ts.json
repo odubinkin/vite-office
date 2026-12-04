@@ -14,7 +14,8 @@
       "factoryCreateElementMapInner"
     ],
     "preservedResponsibilities": [
-      "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup."
+      "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.",
+      "Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions."
     ],
     "omittedResponsibilities": [
       "Only the representation of generated element lookup data is covered."
@@ -29,12 +30,20 @@
         {
           "path": "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory_wml.elements1.ts",
           "marker": "elements1"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
         }
       ],
       "upstream": [
         {
           "path": "sw/source/writerfilter/ooxml/factoryimpl_ns.py",
           "marker": "factoryCreateElementMapInner"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_ParaTrackChange"
         }
       ]
     }

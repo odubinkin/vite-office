@@ -532,6 +532,7 @@ export class DomainMapper implements Properties, Stream {
   }
   /** Native consumed modifier handlers preserve script families and typed UNO values. @param modifier - Modifier. @returns Nothing. */
   sprm(modifier: Sprm): void {
+    if (this.impl.GetStreamState().redlines.sprm(modifier)) return;
     if (this.sdt.sprm(modifier) || this.tableRanges.sprm(modifier)) return;
     const context = this.impl.GetTopContext();
     if (!context || resolveTextEffect(modifier, context)) return;

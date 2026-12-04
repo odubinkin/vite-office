@@ -13,7 +13,8 @@
       "SubstreamContext"
     ],
     "preservedResponsibilities": [
-      "Isolates the currently imported section's appended text, paragraph range and open field and bookmark positions."
+      "Isolates the currently imported section's appended text, paragraph range and open field and bookmark positions.",
+      "Owns the active redline stack and pending paragraph mark in the same text substream used by the existing append operations."
     ],
     "omittedResponsibilities": [
       "The broader native substream state for shapes, annotations and note stories is outside the supported page-story path."
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
         }
       ],
       "upstream": [

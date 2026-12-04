@@ -102,6 +102,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.tabs.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
         }
       ],
       "upstream": [
@@ -154,7 +158,8 @@
       "DomainMapper::lcl_sprm",
       "DomainMapper::lcl_attribute",
       "DomainMapper::ProcessDeferredStyleCharacterProperties",
-      "DomainMapper::processDeferredCharacterProperties"
+      "DomainMapper::processDeferredCharacterProperties",
+      "DomainMapper::HandleRedline"
     ],
     "preservedResponsibilities": [
       "Consumed paragraph/run groups, native CR finish protocol, three script families, typed character/paragraph properties and style toggle semantics. Imported-style values are read through DomainMapper_Impl, not Writer pooled-style UNO defaults. The represented non-numbered paragraph/run slice is partial; style application, numbering/table/section/theme managers and unconsumed property cases remain pending.",
@@ -184,7 +189,8 @@
       "Uses source theme run attributes to apply actual font families and original interoperability identifiers.",
       "Applies source Word compatibility flags and publishes the typed document interop sequence on successful DOCX load.",
       "Applies resolved text defaults during the original settings-table callback.",
-      "Routes paragraph tab lists and paragraph-default resources through their original property callbacks."
+      "Routes paragraph tab lists and paragraph-default resources through their original property callbacks.",
+      "Dispatches the original trackchange, paratrackchange and endtrackchange modifiers to the active substream."
     ],
     "omittedResponsibilities": [
       "Whole native module interfaces/ABI and unconsumed responsibilities are not claimed.",

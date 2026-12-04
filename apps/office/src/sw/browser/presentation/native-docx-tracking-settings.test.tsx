@@ -1,14 +1,17 @@
 /** @fileoverview Exercises the document properties, DOCX package and live Writer tracking controls. */
 import { readFileSync } from "node:fs";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { assert, expect, it } from "vitest";
 import { Any } from "../../../cppu/inc/com/sun/star/uno/Any";
+import { RedlineType } from "../../../svx/inc/ctredlin";
 import {
   DocumentArchive,
   DocumentArchiveWriter,
 } from "../../../package/source/zippackage/document-archive";
 import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
 import { createWriterDocument } from "../../source/core/doc/doc";
+import { SwPosition } from "../../source/core/crsr/pam";
+import { GetRedlineAuthor } from "../../source/core/doc/docredln";
 import { unicode } from "../../source/core/unocore/unocrsrhelper";
 import { DocxExport } from "../../source/filter/ww8/docxexport";
 import { SwXTextDocument } from "../../source/uibase/uno/unotxdoc";
@@ -17,14 +20,18 @@ import { WRITER_COMMAND_IDS as Commands } from "../../uiconfig/swriter/menubar/m
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WriterWorkbench } from "./writer-view";
 
-/** Replaces the settings part of a native package with independent WordprocessingML. @param bytes - Generated DOCX. @param xml - Complete Word settings part. @returns Complete DOCX package. */
-async function withSettings(bytes: Uint8Array, xml: string): Promise<Uint8Array> {
+/** Replaces a native package part with independent WordprocessingML. @param bytes - Generated DOCX. @param xml - Complete replacement part. @param name - Target part. @returns Complete DOCX package. */
+async function withPart(
+  bytes: Uint8Array,
+  xml: string,
+  name = "word/settings.xml",
+): Promise<Uint8Array> {
   const source = await DocumentArchive.open(bytes);
   const output = new DocumentArchiveWriter();
   for (const part of source.getEntryNames()) {
     output.putNextEntry(
       part,
-      part === "word/settings.xml" ? new TextEncoder().encode(xml) : await source.readEntry(part),
+      part === name ? new TextEncoder().encode(xml) : await source.readEntry(part),
     );
   }
   return output.finish();
@@ -93,7 +100,7 @@ it.each([
     try {
       const xml = `<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${settings}</w:settings>`;
       const imported = await importOOXML(
-        await withSettings(await DocxExport.WriteDocument(source), xml),
+        await withPart(await DocxExport.WriteDocument(source), xml),
         {},
       );
       try {
@@ -113,22 +120,16 @@ it.each([
   },
 );
 
-it("ports pinned tdf89991 revisionView settings and updates both menu checks after opening DOCX", /** Uses the original settings part in an editable body because the source tracked content is outside the imported slice. @returns Completion. */ async () => {
+it("ports pinned tdf89991 and displays the original tracked changes after opening DOCX", /** Opens the complete native input and exercises visibility, review, export settings and new recording. @returns Completion. */ async () => {
   const file = "tdf89991.docx";
-  const fixture = await DocumentArchive.open(
-    new Uint8Array(
-      readFileSync(`../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/${file}`),
-    ),
+  const bytes = new Uint8Array(
+    readFileSync(`../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/${file}`),
   );
   const session = createWriterDocumentSession();
   const workbench = render(<WriterWorkbench isActive view={session.view} />);
   try {
     expect(session.view.QueryState(Commands.trackChanges).checked).toBe(false);
     expect(session.view.QueryState(Commands.showTrackedChanges).checked).toBe(true);
-    const bytes = await withSettings(
-      await session.docShell.SerializeDocx(),
-      await fixture.readTextEntry("word/settings.xml"),
-    );
     await act(
       /** Installs the imported document in the active Writer view. @returns Completion. */ async () => {
         await session.docShell.OpenDocx(bytes, session.docShell.GetDocumentState(), {
@@ -144,6 +145,7 @@ it("ports pinned tdf89991 revisionView settings and updates both menu checks aft
     expect(xml).toContain('<w:revisionView w:insDel="0" w:formatting="0"/>');
     expect(xml).toContain("<w:trackRevisions/>");
     expect(xml).toMatch(/<w:compatSetting[^>]*w:name="compatibilityMode"[^>]*w:val="12"/u);
+    expect(workbench.container.textContent).not.toContain("Integer sodales tincidunt tristique.");
     fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     const trackingMenu = screen.getByRole("menuitem", { name: "Track Changes" });
     trackingMenu.focus();
@@ -156,16 +158,102 @@ it("ports pinned tdf89991 revisionView settings and updates both menu checks aft
     expect(show).toHaveAttribute("aria-checked", "false");
     fireEvent.click(show);
     expect(session.view.QueryState(Commands.showTrackedChanges).checked).toBe(true);
+    expect(workbench.container.textContent).toContain("Integer sodales tincidunt tristique.");
+    const table = session.docShell.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
+    const original = table.entries().length;
+    expect(original).toBeGreaterThan(15);
+    expect(
+      table
+        .entries()
+        .some(
+          /** Finds the imported paragraph mark deletion. @param change - Imported entry. @returns Whether it joins consecutive paragraphs. */ (
+            change,
+          ) =>
+            change.GetRedlineData().GetType() === RedlineType.Delete &&
+            change.Start().GetNode() !== change.End().GetNode() &&
+            change.Start().GetContentIndex() === change.Start().GetNode().GetTextNode()?.Len(),
+        ),
+    ).toBe(true);
     act(
-      /** Types through the original shell using the imported recording state. @returns Nothing. */ () => {
-        expect(session.view.GetWrtShell().Insert("New revision")).toBe(true);
+      /** Opens the view's actual review child. @returns Nothing. */ () => {
+        session.view.Execute(Commands.acceptTrackedChanges);
       },
     );
-    expect(
-      session.docShell.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries(),
-    ).toHaveLength(1);
+    const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+    const rows = review.getAllByRole("row");
+    expect(rows).toHaveLength(original + 1);
+    const first = table.entries()[0];
+    assert(first);
+    const firstOffset = first.Start().GetContentIndex();
+    expect(first.GetRedlineData().GetType()).toBe(RedlineType.Insert);
+    assert(rows[1]);
+    fireEvent.click(within(rows[1]).getByRole("button"));
+    fireEvent.click(review.getByRole("button", { name: "Accept" }));
+    expect(table.entries()).toHaveLength(original - 1);
+    expect(table.entries()).not.toContain(first);
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Manage Changes" }), { key: "Escape" });
+    act(
+      /** Types through the original shell using the imported recording state. @returns Nothing. */ () => {
+        const shell = session.view.GetWrtShell();
+        expect(shell.Undo()).toBe(true);
+        expect(table.entries()[0]?.Start().GetContentIndex()).toBe(firstOffset);
+        const node = shell.GetDoc().paragraphs.at(-1);
+        assert(node);
+        const position = new SwPosition(node, node.Len());
+        try {
+          shell.UpdateCursor(position);
+          expect(shell.Insert("New revision")).toBe(true);
+        } finally {
+          position.Dispose();
+        }
+      },
+    );
+    expect(table.entries()).toHaveLength(original + 1);
   } finally {
     workbench.unmount();
     session.Close();
+  }
+});
+
+it("imports inline insertions and deletions, retaining the Epoch fallback and exact boundaries", /** Checks the real package pipeline and native redline range owners. @returns Completion. */ async () => {
+  const source = createWriterDocument();
+  try {
+    const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
+      <w:r><w:t>before</w:t></w:r>
+      <w:ins w:id="1" w:author="Ada"><w:r><w:t>add</w:t></w:r><w:r><w:t>ed</w:t></w:r></w:ins>
+      <w:r><w:t>-</w:t></w:r>
+      <w:del w:id="2" w:author="Lin" w:date="2025-04-05T06:07:08Z"><w:r><w:delText>gone</w:delText></w:r></w:del>
+      <w:r><w:t>after</w:t></w:r></w:p></w:body></w:document>`;
+    const input = await withPart(await DocxExport.WriteDocument(source), xml, "word/document.xml");
+    const doc = await importOOXML(input, {});
+    try {
+      const node = doc.paragraphs[0];
+      assert(node);
+      expect(node.GetText()).toBe("beforeadded-goneafter");
+      const ranges = doc.GetIDocumentRedlineAccess().GetRedlineTable().entries();
+      expect(
+        ranges.map(
+          /** Reads actual registered positions and imported metadata. @param range - Real Writer redline. @returns Identity and offsets. */ (
+            range,
+          ) => {
+            const data = range.GetRedlineData();
+            return [
+              data.GetType(),
+              GetRedlineAuthor(data.GetAuthor()),
+              data.GetTimeStamp().GetDate(),
+              range.Start().GetContentIndex(),
+              range.End().GetContentIndex(),
+            ];
+          },
+        ),
+      ).toEqual([
+        [RedlineType.Insert, "Ada", 19700101, 6, 11],
+        [RedlineType.Delete, "Lin", 20250405, 12, 16],
+      ]);
+    } finally {
+      doc.Dispose();
+    }
+  } finally {
+    source.Dispose();
   }
 });

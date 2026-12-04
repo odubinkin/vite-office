@@ -54,6 +54,56 @@ import { SwFormatCharFormat, SwFormatINetFormat, SwFormatRuby } from "../txtnode
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SwFormatAutoFormat } from "../txtnode/txatbase";
 import { SwUnoPropertyMap, type SwUnoPropertyEntry } from "./unomap";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { DateTime } from "../../../../tools/source/datetime/datetime";
+import {
+  DateTime as UnoDateTime,
+  cppu_detail_getUnoType_DateTime as dateTimeType,
+} from "../../../../offapi/com/sun/star/util/DateTime";
+import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../doc/docredln";
+
+/** Admits the represented text insertion and deletion forms of the native XRedline helper. @param pam - Native text selection. @param name - Original redline type name. @param properties - Native property values. @returns Nothing. */
+export function makeRedline(pam: SwPaM, name: string, properties: readonly PropertyValue[]): void {
+  const type =
+    name === "Insert" ? RedlineType.Insert : name === "Delete" ? RedlineType.Delete : undefined;
+  if (type === undefined || !pam.HasMark() || pam.Start().compare(pam.End()) === 0)
+    illegal("Invalid text redline range or type");
+  const stamp = new UnoDateTime();
+  let author = 0;
+  let comment = "";
+  const moved: [number] = [0];
+  for (const property of properties) {
+    const key = text(property.Name);
+    if (key === "RedlineDateTime") property.Value.extract(stamp, dateTimeType);
+    if (key === "RedlineMoved") property.Value.extract(moved, "sal_uInt32");
+    if (key !== "RedlineAuthor" && key !== "RedlineComment") continue;
+    const value = new OUString();
+    try {
+      if (property.Value.extract(value, "OUString")) {
+        if (key === "RedlineAuthor") author = InsertRedlineAuthor(text(value));
+        else comment = text(value);
+      }
+    } finally {
+      value.dispose();
+    }
+  }
+  const data = new SwRedlineData(type, author, new DateTime(stamp), moved[0], comment);
+  const range = new SwRangeRedline(data, pam.End(), pam.Start());
+  range.End().nContent.SetAffinity("before");
+  range.Start().nContent.SetAffinity("before");
+  const table = pam.Start().GetNode().GetDoc().GetIDocumentRedlineAccess().GetRedlineTable();
+  const previous = table.entries().at(-1);
+  if (
+    previous &&
+    previous.End().compare(range.Start()) === 0 &&
+    previous.Start().GetNode().StartOfSectionNode() ===
+      range.End().GetNode().StartOfSectionNode() &&
+    previous.GetRedlineData().CanCombine(data)
+  ) {
+    previous.End().Assign(range.End().GetNode(), range.End().GetContentIndex());
+    range.Dispose();
+  } else table.Insert(range);
+}
 /** Native argument failure, with the real generated exception value. @param message - Original message input. @returns The represented native operation result. */
 export function illegal(message: string): never {
   const value = unicode(message);

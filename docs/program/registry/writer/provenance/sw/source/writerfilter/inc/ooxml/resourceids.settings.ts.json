@@ -39,7 +39,7 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
-          "marker": "pinned tdf89991 revisionView"
+          "marker": "pinned tdf89991"
         }
       ],
       "upstream": [

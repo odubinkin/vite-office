@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+    "upstreamPath": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+    "localSymbols": [
+      "DomainMapperRedlines"
+    ],
+    "upstreamSymbols": [
+      "DomainMapper_Impl::CreateRedline",
+      "DomainMapper_Impl::CheckRedline",
+      "DomainMapper_Impl::CheckParaMarkerRedline",
+      "DomainMapper_Impl::RemoveTopRedline"
+    ],
+    "preservedResponsibilities": [
+      "Creates represented run and paragraph-marker insertion/deletion redlines over actual XTextRange values, with native author, date and Epoch fallback."
+    ],
+    "omittedResponsibilities": [
+      "Moves, prior formatting and broader native layering and overlap normalization remain outside the represented text range operations."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+          "marker": "DomainMapperRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+          "marker": "void DomainMapper_Impl::CreateRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport20.cxx",
+          "marker": "tdf89991_revisionView"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original mapper redline responsibilities grouped within the local source size limit."
+    }
+  }
+}

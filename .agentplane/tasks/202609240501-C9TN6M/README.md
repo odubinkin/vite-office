@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 383
+revision: 384
 origin:
   system: "manual"
 depends_on:
@@ -216,6 +216,17 @@ comments:
       - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
 
       Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked text checkpoint.
+
+      - Admit the native generated CT_RunTrackChange, CT_ParaTrackChange and CT_delText definitions, with the original tokenproperty and trackchange action ordering. The mapper keeps active run changes and pending paragraph-mark changes with the real text substream.
+      - Apply run insertions and deletions to the canonical Writer table through the represented XRedline range operation. Preserve original author and converted date, Epoch fallback for a missing or zero date, adjacent compatible range metadata and paragraph separators. The model carries registered positions into the existing Show Tracked Changes and Manage Changes commands.
+      - The complete pinned tdf89991.docx replaces the preceding settings-only test package. Check original settings export, hidden and shown deleted text, tracked paragraph marker, actual review rows, acceptance and Undo, and subsequent tracked typing. A separate in-memory DOCX checks exact inline range offsets, adjacent runs, author and date fallback.
+      - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
+
+      Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
 
 events:
   -
@@ -448,9 +459,22 @@ events:
       - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
 
       Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T00:57:06.701Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked text checkpoint.
+
+      - Admit the native generated CT_RunTrackChange, CT_ParaTrackChange and CT_delText definitions, with the original tokenproperty and trackchange action ordering. The mapper keeps active run changes and pending paragraph-mark changes with the real text substream.
+      - Apply run insertions and deletions to the canonical Writer table through the represented XRedline range operation. Preserve original author and converted date, Epoch fallback for a missing or zero date, adjacent compatible range metadata and paragraph separators. The model carries registered positions into the existing Show Tracked Changes and Manage Changes commands.
+      - The complete pinned tdf89991.docx replaces the preceding settings-only test package. Check original settings export, hidden and shown deleted text, tracked paragraph marker, actual review rows, acceptance and Undo, and subsequent tracked typing. A separate in-memory DOCX checks exact inline range offsets, adjacent runs, author and date fallback.
+      - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
+
+      Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T00:44:00.225Z"
+doc_updated_at: "2026-12-04T00:57:06.701Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

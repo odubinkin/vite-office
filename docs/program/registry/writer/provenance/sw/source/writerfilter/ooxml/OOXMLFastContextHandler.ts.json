@@ -38,6 +38,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.drawing.test.ts",
           "marker": "n783638"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
         }
       ],
       "upstream": [
@@ -72,6 +76,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/GraphicImport.cxx",
           "marker": "LN_CT_Anchor_allowOverlap"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/factoryimpl_ns.py",
+          "marker": "tokenproperty"
         }
       ]
     },
@@ -109,7 +117,8 @@
       "Dispatches the generated handleHdrFtr action to the current document part.",
       "Consumes the square wrap token, native anchor distance defaults and overlap flag on the existing embedded picture context.",
       "V4DQJW as-character graphic checkpoint. The WordprocessingDrawing context recognizes wp:inline and consumes its size, effect extents and embedded relationship before the mapper creates a native raster object.",
-      "Resolves static drawing token identities from the token modules before the generated Writer factories initialize."
+      "Resolves static drawing token identities from the token modules before the generated Writer factories initialize.",
+      "Handles the original tokenproperty action by inserting the fast token as LN_token on the current property set."
     ],
     "omittedResponsibilities": [
       "Complete DOCX model loading/export, missing native context owners and existing UI integration remain pending.",

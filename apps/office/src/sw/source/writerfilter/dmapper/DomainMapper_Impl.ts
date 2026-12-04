@@ -245,7 +245,7 @@ export class DomainMapper_Impl {
   private readonly contexts: Context[] = [];
   private readonly m_StreamStateStack: StreamState[] = [];
   /** Borrows the original active substream. @returns Current native stream state. */
-  private GetStreamState(): StreamState {
+  GetStreamState(): StreamState {
     const state = this.m_StreamStateStack.at(-1);
     if (!state) throw new Error("assert(!m_StreamStateStack.empty())");
     return state;
@@ -857,8 +857,9 @@ export class DomainMapper_Impl {
       return;
     }
     if (value.getLength()) this.processDeferredCharacterProperties();
-    const range = this.body.appendTextPortion(value, properties?.GetPropertyValues() ?? []);
-    range.dispose();
+    this.GetStreamState().redlines.CheckRedline(
+      this.body.appendTextPortion(value, properties?.GetPropertyValues() ?? []),
+    );
   }
   /** Native finishParagraph extracts Char-prefixed values into ListAutoFormat while retaining the original direct properties. The caller owns this value vector. @param properties - Actual paragraph context. @returns Owned generated values. */
   GetParagraphPropertyValues(properties: PropertyMap | null): PropertyValue[] {
@@ -930,6 +931,7 @@ export class DomainMapper_Impl {
             section.SetStartingNode(paragraph.GetPaM().Start().GetNode().GetTextNode());
         }
         this.FinishParagraphNumbering(paragraph, context, numbering);
+        this.GetStreamState().redlines.CheckParaMarkerRedline(paragraph, this.body);
       } finally {
         paragraph.Release();
       }

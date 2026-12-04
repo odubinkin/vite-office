@@ -3,6 +3,10 @@ import { SettingsResourceIds } from "./resourceids.settings";
 
 /** Exact original generated resource IDs for the represented Writer DOCX slice. */
 export const NS_ooxml = Object.freeze({
+  LN_token: 90002,
+  LN_trackchange: 90004,
+  LN_endtrackchange: 92166,
+  LN_paratrackchange: 92610,
   LN_CT_SdtPr_alias: 92648,
   LN_CT_SdtPr_lock: 92649,
   LN_CT_SdtPr_tag: 92656,
