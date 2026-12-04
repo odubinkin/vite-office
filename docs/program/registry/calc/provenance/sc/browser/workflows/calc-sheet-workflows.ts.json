@@ -45,7 +45,8 @@
       "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime.",
       "Registers both quick-sort slots with shared Calc sheet dialog ownership.",
       "Installs the original Data Subtotals slot in the native worksheet dispatcher.",
-      "Shares the original subtotal removal dialog controller for repeated database operations."
+      "Shares the original subtotal removal dialog controller for repeated database operations.",
+      "Registers the original slot and closes the modeless child when its worksheet session ends."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -210,7 +211,7 @@
           "marker": "breaks and restores ODS area link registrations"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
           "marker": "links.IsOpen()"
         },
         {
@@ -260,6 +261,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
           "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+    "status": "local-only",
+    "rationale": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
+    "responsibilities": [
+      "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

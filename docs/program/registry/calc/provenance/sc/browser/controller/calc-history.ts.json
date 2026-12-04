@@ -33,7 +33,8 @@
       "Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.",
       "Restores the active source sheet and range after browser invocation of native sort history.",
       "Restores the marked area and sheet through the browser history dispatcher.",
-      "Applies the original native refreshed range selection in the shared browser history lifecycle."
+      "Applies the original native refreshed range selection in the shared browser history lifecycle.",
+      "Preserves the original active worksheet selection during compound numeric history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -184,6 +185,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
           "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

@@ -41,7 +41,8 @@
       "Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host.",
       "Mounts the Sort Range warning with the existing Calc dialog host.",
       "Hosts both original sort dialogs through existing native modal lifecycle.",
-      "Hosts native subtotals in the common sheet dialog lifecycle."
+      "Hosts native subtotals in the common sheet dialog lifecycle.",
+      "Hosts the source modeless child with the existing Calc worksheet picker."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -232,6 +233,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

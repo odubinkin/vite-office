@@ -47,6 +47,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
   const databaseDialog = useCalcDialog(workflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(workflows.labelRanges.dialogs);
   const consolidation = useCalcDialog(workflows.consolidation.dialogs);
+  const randomFill = useCalcDialog(workflows.randomFill.dialogs);
   const changeDialog = useCalcDialog(workflows.showChanges.dialogs);
   const validity = useCalcDialog(workflows.validation.dialogs);
   const filterDialog = useCalcDialog(workflows.autoFilter.standard);
@@ -60,6 +61,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     nameManager ??
     labelRanges ??
     consolidation ??
+    randomFill ??
     validity ??
     changeDialog ??
     (databaseDialog?.request.kind === "define" ? databaseDialog : undefined);
@@ -71,6 +73,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     databaseDialog,
     labelRanges,
     consolidation,
+    randomFill,
     changeDialog,
     validity,
     filterDialog,

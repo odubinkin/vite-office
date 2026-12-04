@@ -23,7 +23,8 @@
       "EditWholeCells",
       "ShiftCells",
       "FillSeries",
-      "MoveBlock"
+      "MoveBlock",
+      "SetValueCells"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -43,7 +44,8 @@
       "ScDocFunc::InsertCells",
       "ScDocFunc::DeleteCells",
       "ScDocFunc::FillSeries",
-      "ScDocFunc::MoveBlock"
+      "ScDocFunc::MoveBlock",
+      "ScDocFunc::SetValueCells"
     ],
     "preservedResponsibilities": [
       "TaskGWT2KJ enables native SID_CELL_FORMAT_RESET26067 through existing shared Writer Clear menu/shortcut,ScCellShell,ScViewFunc,ScDocFunc and original concrete DeleteCell/DeleteContent operation owners. Actual ScAttrArray::DeleteHardAttr clears direct item ids except merge/merge flags,retains unbound style names and source parent itemsets,reuses default patterns and re-searches coalesced runs. Source table deletion visits only allocated columns;default-column tails remain unchanged. Actual ScUndoDeleteContents owns attribute snapshots,marks,flags and native Delete history;scalar text/numbers/formulas and listeners remain with original cell owners. Independently authored ODS and repeated package reopen exercise cleared properties. Only the represented plain-cell/default-sheet-view HARDATTR|EDITATTR path is supported;rich edit,style resolution,protection,matrix/merged-range expansion,conditional formatting,drawing,alternate views and full native service/parity are unverified. Existing browser primary saving/open/no-recovery policies remain.",
@@ -71,7 +73,8 @@
       "Passes marked ranges and original cell shift commands through the document function owner.",
       "Binds the Series operation on the original document function.",
       "Routes the original sortable copy branch through the document function dispatcher.",
-      "Passes the native copy recording flag from the enclosing database action."
+      "Passes the native copy recording flag from the enclosing database action.",
+      "Records a single original column's previous values and uses the native contiguous storage write."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -257,6 +260,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
           "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetValueCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [
@@ -343,6 +354,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::MoveBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetValueCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::SetValues"
         }
       ]
     }

@@ -18,7 +18,8 @@
       "Subscribes to the active Data Form request for native worksheet modal input and focus restoration.",
       "Subscriptions retain the native modal admission and document focus for the Duplicate Records workflow.",
       "Includes the warning in Calc workbench modal admission and focus restoration.",
-      "Synchronizes the subtotal modal with the Calc view."
+      "Synchronizes the subtotal modal with the Calc view.",
+      "Subscribes to the original modeless range input and feeds native worksheet picking."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -89,6 +90,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

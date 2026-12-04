@@ -69,7 +69,8 @@
       "Projects top editor focus requests and the current native view height using the existing controlled workbench.",
       "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog.",
       "Subscribes the active worksheet to the temporary sort preview.",
-      "Limits pale blue grid highlighting to the pending sort-range warning."
+      "Limits pale blue grid highlighting to the pending sort-range warning.",
+      "Exposes the source modeless reference request to the actual worksheet canvas."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -296,6 +297,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

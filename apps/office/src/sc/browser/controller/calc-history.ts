@@ -13,6 +13,7 @@ import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
 import { ScUndoRepeatDB } from "../../source/ui/undo/undodat.repeat-db";
 import { ScUndoSubTotals } from "../../source/ui/undo/undodat.subtotals";
+import { UndoSetCells } from "../../source/ui/undo/undocell2";
 import { UndoSort } from "../../source/ui/undo/undosort";
 import { ScUndoDataForm } from "../../source/ui/undo/undodat.dataform";
 import { ScUndoConsolidate } from "../../source/ui/undo/undodat.consolidate";
@@ -124,6 +125,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     return true;
   }
   if (
+    cursorAction instanceof UndoSetCells ||
     cursorAction instanceof ScUndoWidthOrHeight ||
     cursorAction instanceof ScUndoShowHideTab ||
     cursorAction instanceof ScUndoRenameTab ||

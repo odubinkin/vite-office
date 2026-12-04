@@ -19,6 +19,8 @@ import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
+import { HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
+import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
@@ -138,6 +140,7 @@ export class CalcSheetWorkflows {
   readonly autoFilter: CalcAutoFilterWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
+  readonly randomFill: CalcRandomFillWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -246,6 +249,7 @@ export class CalcSheetWorkflows {
     const canOpenData =
       /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
       () => !this.HasSheetDialog();
+    this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -398,6 +402,7 @@ export class CalcSheetWorkflows {
         ...createCalcCellShiftSlots(),
         createCalcFillSheetsSlot(),
         createCalcFillSeriesSlot(),
+        createCalcRandomFillSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -702,42 +707,7 @@ export class CalcSheetWorkflows {
   }
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   HasSheetDialog(): boolean {
-    return Boolean(
-      this.controller.links.IsOpen() ||
-      this.showChanges.IsOpen() ||
-      this.changeComment.IsOpen() ||
-      this.styleExample.dialogs.GetSnapshot() ||
-      this.tabDialogs.GetSnapshot() ||
-      this.dialogs.GetSnapshot() ||
-      this.metricDialogs.GetSnapshot() ||
-      this.printDialogs.GetSnapshot() ||
-      this.cellFormat.IsOpenDialog() ||
-      this.textCommands.IsOpen() ||
-      this.pageStyles.pageStyleDialogs.GetSnapshot() ||
-      this.pageStyles.headerFooterDialogs.GetSnapshot() ||
-      this.managing ||
-      this.creatingNames ||
-      this.namePasteDialogs.GetSnapshot() ||
-      this.nameDialogs.GetSnapshot() ||
-      this.databaseRanges.dialogs.GetSnapshot() ||
-      this.labelRanges.dialogs.GetSnapshot() ||
-      this.consolidation.dialogs.GetSnapshot() ||
-      this.dataForm.dialogs.GetSnapshot() ||
-      this.quickSort.IsOpen() ||
-      this.duplicateRecords.dialogs.GetSnapshot() ||
-      this.functionWizard.dialogs.GetSnapshot() ||
-      this.validation.dialogs.GetSnapshot() ||
-      this.autoFilter.dialogs.GetSnapshot() ||
-      this.autoFilter.standard.GetSnapshot() ||
-      this.clipboard.dialogs.GetSnapshot() ||
-      this.fillSeriesDialogs.GetSnapshot() ||
-      this.merge.dialogs.GetSnapshot() ||
-      this.clearContents.dialogs.GetSnapshot() ||
-      this.cellShift.dialogs.GetSnapshot() ||
-      this.protection.IsOpen() ||
-      this.options.dialogs.GetSnapshot() ||
-      this.conditionals.IsOpen(),
-    );
+    return Boolean(this.managing || this.creatingNames) || HasOpenSheetDialog(this);
   }
   /** Applies a level or group button through the active Calc shell. @param control - Native outline window action. @returns Nothing. */
   OutlineControl(control: ScOutlineControl): void {
@@ -955,6 +925,7 @@ export class CalcSheetWorkflows {
     this.options.Close();
     this.autoFilter.Close();
     this.clipboard.Close();
+    this.randomFill.Close();
     const fillSeries = this.fillSeriesDialogs.GetSnapshot();
     if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
     this.merge.Close();

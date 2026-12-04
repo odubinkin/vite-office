@@ -23,6 +23,7 @@ import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
+import { ScRandomNumberGeneratorDialog } from "./StatisticsDialogs/ScRandomNumberGeneratorDialog";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
@@ -83,6 +84,7 @@ interface CalcSheetDialogsProps {
   readonly databaseDialog: ReturnType<
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
+  readonly randomFill: ReturnType<CalcSheetWorkflows["randomFill"]["dialogs"]["GetSnapshot"]>;
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -117,6 +119,7 @@ export function CalcSheetDialogs({
   createNames,
   labelRanges,
   consolidation,
+  randomFill,
   databaseDialog,
   validity,
   optionsDialog,
@@ -448,6 +451,25 @@ export function CalcSheetDialogs({
             /** Applies the original record operation. @param command - Native operation. @returns Whether worksheet data changed. */ (
               command,
             ) => sheetWorkflows.dataForm.Apply(dataForm.request, command)
+          }
+        />
+      )}
+      {randomFill && (
+        <ScRandomNumberGeneratorDialog
+          key={randomFill.id}
+          model={randomFill.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Publishes the original picked range. @param range - Worksheet reference. @returns Nothing. */
+            (range) => onReference(randomFill, range)
+          }
+          onClose={
+            /** Closes the original modeless child. @returns Nothing. */
+            () => sheetWorkflows.randomFill.Close()
+          }
+          onGenerate={
+            /** Handles Apply and OK through the worksheet document function. @param close - Whether to close on success. @returns Nothing. */
+            (close) => sheetWorkflows.randomFill.Generate(randomFill.id, close)
           }
         />
       )}

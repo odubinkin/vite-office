@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcRandomFillWorkflow",
+      "createCalcRandomFillSlot"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches the original child window toggle and keeps the workflow open after Apply."
+    ],
+    "omittedResponsibilities": [
+      "The standard MT19937 engine words and unsigned conversion are verified. JavaScript distribution transformations are portable and a repeated seed reproduces the same local sequence. Different C++ standard library implementations can generate different distribution sequences."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original random generator responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+          "marker": "CalcRandomFillWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "RandomNumberGeneratorDialog SID_RANDOM_NUMBER_GENERATOR_DIALOG"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScRandomNumberGeneratorDialog.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "random-fill",
+    "capabilityIds": [
+      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScRandomNumberGeneratorDialog.tsx",
+        "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui"
+      ],
+      "justification": "Presents the original ordered Data, distribution and Options controls with a modeless worksheet reference input.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScRandomNumberGeneratorDialog"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+      "upstreamSymbols": [
+        "id=\"RandomNumberGeneratorDialog\"",
+        "id=\"distribution-combo\"",
+        "id=\"enable-rounding-check\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

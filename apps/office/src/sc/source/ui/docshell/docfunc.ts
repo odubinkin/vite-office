@@ -16,6 +16,8 @@ import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangen
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { SetValues } from "../../core/data/column4";
+import { UndoSetCells } from "../undo/undocell2";
 import { MoveBlockOperation } from "../operation/MoveBlockOperation";
 import { TransliterateTextOperation } from "../operation/TransliterateTextOperation";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
@@ -303,6 +305,32 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Writes native numeric values in one worksheet column and records their previous cells. @param position - First written cell. @param values - Numeric replacements. @returns Whether the column was written. */
+  SetValueCells(position: ScAddress, values: readonly number[]): boolean {
+    const doc = this.shell.GetDocument();
+    const [col, first, tab] = position.GetVars();
+    const table = doc.FetchTable(tab);
+    if (
+      !table ||
+      !values.length ||
+      !doc.ValidColRow(col, first) ||
+      !doc.ValidRow(first + values.length - 1)
+    )
+      return false;
+    const undo = new UndoSetCells(doc, position, values);
+    try {
+      SetValues(table.CreateColumnIfNotExists(col), first, values);
+    } catch (error) {
+      undo.UndoWithContext(this.shell);
+      undo.Dispose();
+      throw error;
+    }
+    this.shell.GetUndoManager().AddUndoAction(undo);
+    table.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+    return true;
+  }
 
   /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @param record - Whether to record copy history. @returns Whether copying completed. */
   MoveBlock(source: ScRange, target: ScAddress, cut: false, record = true): boolean {

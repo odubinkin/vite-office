@@ -10272,3 +10272,33 @@ oversize count before the original snapshot contents are restored.
 
 - [Native size adjustment in ScUndoRepeatDB](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L1599)
 - [Calc shrinking subtotal range regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1050: The Cauchy generator displays Sigma but uses the default scale
+
+The original distribution change handler shows both Median and Sigma. The
+Cauchy dispatch constructs the distribution from the first parameter alone,
+so changing Sigma leaves its scale and seeded output unchanged.
+
+- [Native Cauchy dispatch](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L206)
+- [Native Cauchy parameter controls](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L435)
+- [Calc Cauchy parameter regression](../../apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.test.ts)
+
+## CALC-1051: High Decimal places settings can round to the left of the decimal point
+
+The original widget accepts decimal place counts through 255. The generator
+casts that setting to a signed eight-bit value before rounding, so values
+from 128 through 255 become negative. A setting of 255 rounds to tens.
+
+- [Native rounding adjustment](../../vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui#L10)
+- [Native signed conversion](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L183)
+- [Calc decimal places regression](../../apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx)
+
+## CALC-1052: Bulk input history broadcasts one extra row
+
+The original UndoSetCells copies the saved values and then constructs an
+inclusive notification range by incrementing its last row by the full
+number of values. This also notifies the row after the replaced cells
+when it exists within the sheet.
+
+- [Native history notification extent](../../vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx#L23)
+- [Calc bulk history regression](../../apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx)

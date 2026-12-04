@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "random-fill",
+    "capabilityIds": [
+      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+      ],
+      "justification": "Dispatches the original child window toggle and keeps the workflow open after Apply.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcRandomFillWorkflow",
+        "createCalcRandomFillSlot"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}
