@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040356-SQ8CJS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T04:25:12.565Z",
+  "verdict": "pass",
+  "summary": "Fill Series is connected to the original Calc dialog, operation and shared Autofill history.",
+  "evaluated_sha": "22736cdaa4aa729e136b4f7a8f7f221f5d1a7920",
+  "blueprint_digest": "6d4b624f3f80c08a8b4376f27fc0bb81983798c8733897eb719f601fd7b824f8",
+  "findings": [
+    "The typed request, per-sheet fills, original date and filter behavior, warning and complete-column fill and undo pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040356-SQ8CJS/README.md",
+    "output/calc-next/fillseries-final-script-tests.log",
+    "output/calc-next/fillseries-final-tests.log",
+    "output/calc-next/fillseries-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Custom sort lists, desktop sparkline transfer and complete merged-pattern AutoFill are separate source owners."
+  ]
+}
