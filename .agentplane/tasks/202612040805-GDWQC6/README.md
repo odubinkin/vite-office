@@ -1,10 +1,11 @@
 ---
 id: "202612040805-GDWQC6"
 title: "Connect Calc Moving Average and Exponential Smoothing with native formula series"
-status: "DOING"
+result_summary: "Connected Moving Average and Exponential Smoothing with native series formulas, input trimming, bulk history and live Alpha."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/smoothing-findings.md"
   findings:
     - "The four pinned dialogs and the original repaint, clipping, and cross-sheet behavior are covered by working regressions."
-commit: null
+commit:
+  hash: "0cb5d08737c4b462f80ea5599f51fdf5e41a30c6"
+  message: "✨ GDWQC6 calc: connect Moving Average and Exponential Smoothing series"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 67 targeted Calc tests in 11 suites, a 17-case repeat, static checks and 58 provenance markers passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "67 targeted Calc tests across 11 suites, a 17-case repeat, static checks and 58 provenance markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T08:19:17.311Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 67 targeted Calc tests in 11 suites, a 17-case repeat, static checks and 58 provenance markers passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T08:17:20.663Z"
+doc_updated_at: "2026-12-04T08:19:17.312Z"
 doc_updated_by: "CODER"
 description: "Port the two original modeless series tools, native contiguous formula adoption and history, and the original used-data trimming contract. Preserve live formula output and all pinned dialog regressions."
 sections:
