@@ -1,10 +1,11 @@
 ---
 id: "202612040532-6SE87B"
 title: "Connect native Calc quick sort and row reordering"
-status: "DOING"
+result_summary: "Both original 500-row fixtures passed; 135 distinct scoped tests, 70 provenance markers and static checks passed."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "output/calc-next/quick-sort-provenance.log"
   findings:
     - "Both original stableSorting sequences pass. The final 44-case run includes recovered inline-matrix initialization and protected, merged and matrix range admission."
-commit: null
+commit:
+  hash: "08e5a7a3dcb02b86e112f305e11fd2be6d09f04c"
+  message: "✨ 6SE87B calc: connect native quick sort"
 comments:
   -
     author: "CODER"
     body: "Start: connect pinned Calc quick sort actions, row order and history."
+  -
+    author: "CODER"
+    body: "Verified: connected both native quick-sort commands with range confirmation, stable row permutation and native Undo/Redo."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "135 distinct affected scenarios across 24 suites passed across the regression run and final focused reruns. All 44 final focused cases, static checks and 70 provenance markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T05:53:11.887Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: connected both native quick-sort commands with range confirmation, stable row permutation and native Undo/Redo."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:50:24.721Z"
+doc_updated_at: "2026-12-04T05:53:11.889Z"
 doc_updated_by: "CODER"
 description: "Implement the native worksheet Sort Ascending and Sort Descending commands and extension confirmation, reusing DB range and ScSortParam ownership. Port the source in-place row sort, stable comparison, cell permutation and undo path. Run only affected Calc tests."
 sections:
