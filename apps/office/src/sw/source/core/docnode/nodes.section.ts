@@ -87,6 +87,15 @@ export function GetSectionDeletionRanges(
   let end = last.GetIndex() + (joinPrev ? 0 : 1);
   while (GetNamedSectionBoundary(nodes.at(start - 1))) --start;
   while (GetNamedSectionBoundary(nodes.at(end))) ++end;
+  return GetBalancedDeletionRanges(nodes, start, end);
+}
+
+/** Finds removable balanced intervals while keeping section boundaries with unselected contents. @param nodes - Native owning array. @param start - First candidate index. @param end - Exclusive candidate limit. @returns Original intervals in document order. */
+export function GetBalancedDeletionRanges(
+  nodes: SwNodes,
+  start: number,
+  end: number,
+): SwDeletedNodeRange[] {
   const ranges: { index: number; nodes: SwNode[] }[] = [];
   let current: { index: number; nodes: SwNode[] } | undefined;
   for (let index = start; index < end; ++index) {

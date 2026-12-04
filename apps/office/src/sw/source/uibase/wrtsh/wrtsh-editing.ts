@@ -20,7 +20,11 @@ import {
 } from "../../core/undo/undel";
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
 import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
-import { createWriterDeleteSelectionOperation } from "../../core/edit/eddel";
+import {
+  createWriterDeleteFromTableAction,
+  createWriterDeleteSelectionOperation,
+} from "../../core/edit/eddel";
+import type { SwTableNode } from "../../core/docnode/node";
 import {
   createWriterReadFragmentAction,
   createWriterReadTextOperation,
@@ -285,8 +289,49 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
   );
 }
 
+/** Removes the trailing tables before deleting the corrected selection, as in native DeleteSel. @param shell - Active Writer shell. @param tables - Trailing tables in reverse document order. @param direction - Original key direction. @returns Whether the document changed. */
+function DeleteTrailingTables(
+  shell: SwWrtShell,
+  tables: readonly SwTableNode[],
+  direction: SwUndoDeleteDirection,
+): boolean {
+  return shell.RunNotificationTransaction(
+    /** Keeps the separately removed native tables in the same undo unit as the remaining selection. @returns Whether anything was deleted. */
+    () => {
+      const undo = shell.GetDoc().GetUndoManager();
+      const cursor = shell.GetCursor();
+      const range = new SwPaM(cursor.GetPoint(), cursor.GetMark());
+      undo.StartUndo("Delete");
+      try {
+        for (const table of tables) {
+          const before = shell.CaptureCursorState();
+          try {
+            shell.ApplyAction(new SwUndoDeleteTable(table, before));
+          } finally {
+            before.pendingCharacterItems.Dispose();
+          }
+        }
+        if (range.GetPoint().compare(range.GetMark()) !== 0) {
+          shell.SetPaM(range.GetPoint(), range.GetMark());
+          DeleteAtCursor(shell, direction);
+        }
+        return true;
+      } finally {
+        undo.EndUndo();
+        range.Dispose();
+      }
+    },
+  );
+}
+
 /** Deletes the active selection or one adjacent grapheme. @param direction - Logical direction. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirection): boolean {
+  const cursor = shell.GetCursor();
+  const extended =
+    cursor.HasMark() && !cursor.IsMultiSelection() && shell.StartsWith_() !== "none"
+      ? shell.ExtendedSelectedAll()
+      : undefined;
+  if (extended?.[1].length) return DeleteTrailingTables(shell, extended[1], direction);
   if (shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
     return RecordDeletionAtCursor(
       shell,
@@ -294,11 +339,26 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
       direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
     );
   const before = shell.CaptureCursorState();
-  const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
   const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
   if (mark !== undefined || cursor.IsMultiSelection()) {
+    const first = extended?.[0];
+    const leadingTable = first?.FindTableNode();
+    if (leadingTable && leadingTable === first) {
+      try {
+        if (
+          cursor.End().GetNode().FindTableNode() !==
+          leadingTable.StartOfSectionNode().FindTableNode()
+        )
+          return false;
+        return shell.ApplyAction(
+          createWriterDeleteFromTableAction(cursor, leadingTable, direction, before),
+        );
+      } finally {
+        before.pendingCharacterItems.Dispose();
+      }
+    }
     const target =
       before.tableSelection === true
         ? (before.point.node

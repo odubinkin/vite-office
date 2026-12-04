@@ -140,6 +140,22 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
           "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DeleteFromTable"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "MoveDeleteBoundary"
         }
       ],
       "upstream": [
@@ -210,6 +226,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
         }
       ]
     },
@@ -223,7 +243,9 @@
       "AppendTextNode",
       "DeleteAndJoin",
       "MoveWholeTextRange",
-      "DetachCopyOfTable"
+      "DetachCopyOfTable",
+      "DeleteFromTable",
+      "MoveDeleteBoundary"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -256,7 +278,8 @@
       "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled.",
       "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries.",
       "Dispatches complete-table save removal through the original table node and reversible structural splice.",
-      "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks."
+      "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks.",
+      "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

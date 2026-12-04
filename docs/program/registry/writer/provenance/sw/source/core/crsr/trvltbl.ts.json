@@ -33,7 +33,8 @@
       "Finds the native outline at or before the cursor, including its outline-level limit and document extras boundary.",
       "Uses the section and cell owners to find an eligible table cursor entry.",
       "Checks effective protection on selected cells or ordinary Writer cursor ranges.",
-      "Applies protection of enclosing section owners when resolving editability."
+      "Applies protection of enclosing section owners when resolving editability.",
+      "Scans named section endings for complete trailing table owners in ExtendedSelectedAll and preserves their reverse document order."
     ],
     "omittedResponsibilities": [
       "Full native cursor-shell and table contracts remain unverified."
@@ -103,6 +104,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
         }
       ],
       "upstream": [
@@ -185,6 +194,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
           "marker": "SwCursorShell::HasReadonlySel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "SwCursorShell::ExtendedSelectedAll"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "EndsWith"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     }

@@ -22,9 +22,14 @@
         "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::DelCopyOfSection",
         "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::MoveFromSection",
         "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
-        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order"
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::DelTable",
+        "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#GoInNode",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx#testTdf155685",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#groups removal of the table at the end of the current cell from tdf155685",
+        "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts#deletes leading and consecutive trailing tables in one extended selection"
       ],
-      "justification": "Retains and restores the original table section, attached content history and cursor during complete table deletion. Keeps original table nodes and content indices across temporary export, including a terminal section's save anchor paragraph.",
+      "justification": "Retains and restores the original table section, attached content history and cursor during complete table deletion. Keeps original table nodes and content indices across temporary export, including a terminal section's save anchor paragraph. Corrects positions to the end of surviving text when a separately deleted trailing table selects the previous node.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoDeleteTable",

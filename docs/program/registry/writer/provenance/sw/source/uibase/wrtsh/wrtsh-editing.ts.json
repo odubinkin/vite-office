@@ -108,6 +108,18 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
           "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
         }
       ],
       "upstream": [
@@ -146,6 +158,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::DelTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     },
@@ -183,7 +207,8 @@
       "Deletes the selected native fly using the original layout payload.",
       "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points.",
       "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history.",
-      "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints."
+      "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints.",
+      "Routes extended Select All to structural-start deletion and groups separately deleted trailing tables with the corrected remaining selection."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

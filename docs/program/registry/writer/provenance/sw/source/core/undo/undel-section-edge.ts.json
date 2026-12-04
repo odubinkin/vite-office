@@ -16,7 +16,8 @@
     "preservedResponsibilities": [
       "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
       "Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections.",
-      "Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels."
+      "Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels.",
+      "Restores a temporarily moved final paragraph before applying the restored section content indices."
     ],
     "omittedResponsibilities": [
       "Desktop Fieldmark guards and page-break transfer to an immediately following table are outside the covered section-only node graphs."
@@ -54,6 +55,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
         }
       ],
       "upstream": [
@@ -68,6 +73,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
         }
       ]
     },

@@ -144,6 +144,10 @@
         {
           "path": "apps/office/src/sw/source/writerfilter/rtftok/rtf-table-direction.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
         }
       ],
       "upstream": [
@@ -238,6 +242,22 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/xml/xmltbli.cxx",
           "marker": "nPercentWidth"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/xml/xmltbli.cxx",
+          "marker": "SwXMLTableCellContext_Impl::endFastElement"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/xml/xmlfmt.cxx",
+          "marker": "SwXMLImport::FindAutomaticStyle"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/xmlstyle.cxx",
+          "marker": "SvXMLStylesContext_Impl::BuildNameIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     },
@@ -277,7 +297,8 @@
       "Restores the original native vertical master and covered signs, materializes reserved covered slots and clips outstanding spans at final-row truncation. The original default TABLE_ROW_KEEP covered style behavior is retained (WRITER387).",
       "Keeps table-local grid and cursor ownership while recursively importing real nested ODF table sections through the cell text context.",
       "Applies ODF brush and writing-direction attributes to original Writer table, row and cell formats.",
-      "Restores the native table width percent and its column reference values before cell construction."
+      "Restores the native table width percent and its column reference values before cell construction.",
+      "Discards the synthetic final text paragraph of an imported cell ending with a nested table. Accepts duplicate automatic table style keys and uses the first definition for deterministic browser lookup."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmltbli.cxx",

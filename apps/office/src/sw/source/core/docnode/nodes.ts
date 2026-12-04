@@ -643,13 +643,13 @@ export class SwNodes {
     return this.DetachSection(section, target, offset);
   }
   /** Moves a complete table section into Writer undo storage while correcting live text positions. @param section - Connected table node. @param target - Legal caret outside the table. @returns Detached native nodes. */
-  public DetachTableSection(section: SwTableNode, target: SwTextNode): readonly SwNode[] {
+  public DetachTableSection(section: SwTableNode, target: SwPosition): readonly SwNode[] {
     const start = this.indexOf(section);
-    const end = section.EndOfSectionIndex();
-    const destination = this.indexOf(target);
-    if (destination >= start && destination <= end)
+    const destination = target.GetNodeIndex();
+    const paragraph = target.GetNode().GetTextNode();
+    if (!paragraph || (destination >= start && destination <= section.EndOfSectionIndex()))
       throw new Error("Writer table history needs a surviving content position.");
-    return this.DetachSection(section, target);
+    return this.DetachSection(section, paragraph, target.GetContentIndex());
   }
   /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @param offset - Correction offset in the surviving node. @returns Detached native nodes. */
   public DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {

@@ -12,7 +12,7 @@ import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import type { SwDoc } from "../../source/core/doc/doc";
 import { SectionType, SwSectionData } from "../../source/core/docnode/section";
-import type { SwNode } from "../../source/core/docnode/node";
+import { SwTableNode, type SwNode } from "../../source/core/docnode/node";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
@@ -681,6 +681,137 @@ it("merges the visible text around the deleted table from redline_table.fodt", /
     expect(workbench.container.querySelector(paragraph)).toHaveTextContent("foo");
     expect(doc.GetTables()).toHaveLength(1);
   } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("deletes a leading table and restores the final section selection from tdf134436", /** Ports the pinned Select All / Delete / Undo / Redo command sequence. @returns Nothing. */ () => {
+  const xml = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/tdf134436.fodt",
+    "utf8",
+  ).replaceAll("office:document", "office:document-content");
+  const doc = importWriterXml(undefined, xml, metadata).document;
+  const { session, workbench } = mountTableDocument(doc);
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const original = doc.nodes.entries().slice();
+  const table = doc.GetTables()[0];
+  const final = doc.paragraphs.at(-1);
+  const section = final?.StartOfSectionNode();
+  assert(table && final && section && section.GetSectionNode());
+  try {
+    act(
+      /** Dispatches the literal upstream command sequence through Writer view slots. @returns Nothing. */
+      () => {
+        for (let i = 0; i < 3; ++i)
+          expect(view.Execute(WRITER_COMMAND_IDS.selectAll).status).toBe("executed");
+      },
+    );
+    expect(shell.ExtendedSelectedAll()?.[0]).toBe(table.GetTableNode());
+    const point = shell.getShellCursor().GetPoint().GetNodeIndex();
+    const cell = workbench.container.querySelector(
+      `[role="textbox"][data-writer-node-index="${point}"]`,
+    );
+    assert(cell);
+    const input = new InputEvent("beforeinput", {
+      bubbles: true,
+      cancelable: true,
+      inputType: "deleteContentForward",
+    });
+    fireEvent(cell, input);
+    expect(input.defaultPrevented).toBe(true);
+    expect(rows("Table1")).toHaveLength(0);
+    expect(doc.GetTables()).toHaveLength(0);
+    expect(doc.paragraphs).toEqual([final]);
+    expect(final.StartOfSectionNode()).toBe(section);
+    act(
+      /** Restores the original nodes and executes Delete on the restored range. @returns Nothing. */
+      () => {
+        expect(shell.Undo()).toBe(true);
+        expect(doc.nodes.entries()).toEqual(original);
+        expect(shell.getShellCursor().GetPoint().GetNode()).toBe(final);
+        expect(shell.DelRight()).toBe(true);
+      },
+    );
+    expect(doc.GetTables()).toHaveLength(0);
+    expect(doc.paragraphs).toEqual([final]);
+    expect(final.StartOfSectionNode()).not.toBe(section);
+    for (let i = 0; i < 2; ++i) {
+      act(
+        /** Checks restored node identity and repeatable section deletion on redo. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          expect(doc.nodes.entries()).toEqual(original);
+          expect(shell.Redo()).toBe(true);
+          expect(doc.nodes.indexOfOrUndefined(section)).toBeUndefined();
+        },
+      );
+    }
+    expect(rows("Table1")).toHaveLength(0);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});
+
+it("groups removal of the table at the end of the current cell from tdf155685", /** Ports the nested table Delete / Undo / Redo regression. @returns Nothing. */ () => {
+  const xml = readFileSync(
+    "../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/table-at-end-of-cell.fodt",
+    "utf8",
+  ).replaceAll("office:document", "office:document-content");
+  const doc = importWriterXml(undefined, xml, metadata).document;
+  const { session, workbench } = mountTableDocument(doc);
+  const shell = session.view.GetWrtShell();
+  const outer = doc.GetTables()[0];
+  assert(outer);
+  const inner = doc.nodes.entries().find(
+    /** Finds the nested table that is excluded from the direct body table list. @param node - Native graph entry. @returns Whether this is the nested table. */
+    (node) => node instanceof SwTableNode && node !== outer.GetTableNode(),
+  );
+  assert(inner);
+  const first = outer.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+  const body = outer.GetTabLines()[1]?.GetTabBoxes()[1]?.GetParagraphs()[0];
+  assert(first && body);
+  body.SetText("Cell text");
+  const cursor = new SwPosition(first);
+  try {
+    act(
+      /** Enters the fourth outer cell and selects its text and nested table. @returns Nothing. */
+      () => {
+        shell.SetCursor(cursor);
+        for (let i = 0; i < 3; ++i) expect(shell.GoNextCell()).toBe(true);
+        shell.SelectAll();
+      },
+    );
+    expect(
+      shell.ExtendedSelectedAll()?.[1].map(
+        /** Captures original structural owners without serializing their document graph. @param table - Selected table. @returns Actual index. */
+        (table) => table.GetIndex(),
+      ),
+    ).toEqual([inner.GetIndex()]);
+    const original = doc.nodes.entries().slice();
+    expect(shell.ExtendedSelectedAll()?.[0]?.GetTextNode()).toBe(body);
+    act(
+      /** Confirms that the selected trailing table is removed as one history unit. @returns Nothing. */
+      () => expect(shell.DelRight()).toBe(true),
+    );
+    expect(doc.nodes.indexOfOrUndefined(inner)).toBeUndefined();
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+    expect(body.GetText()).toBe("");
+    act(
+      /** Restores the nested table and reapplies the same native deletion. @returns Nothing. */
+      () => {
+        expect(shell.Undo()).toBe(true);
+        expect(doc.nodes.entries()).toEqual(original);
+        expect(doc.nodes.indexOfOrUndefined(inner)).toBeDefined();
+        expect(body.GetText()).toBe("Cell text");
+        expect(shell.Redo()).toBe(true);
+      },
+    );
+    expect(doc.nodes.indexOfOrUndefined(inner)).toBeUndefined();
+  } finally {
+    cursor.Dispose();
     workbench.unmount();
     session.Close();
   }

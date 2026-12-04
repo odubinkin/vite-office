@@ -1,7 +1,7 @@
 /** @fileoverview Owns marked Writer selection deletion and flat-table cell boundaries from native eddel.cxx. */
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SwPaM, SwPosition } from "../crsr/pam";
-import { SwTableBoxStartNode } from "../docnode/node";
+import { SwTableBoxStartNode, SwTableNode } from "../docnode/node";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwUndoDelete, type SwUndoDeleteDirection } from "../undo/undel";
@@ -104,6 +104,42 @@ export function createWriterDeleteSelectionOperation(
     };
   } finally {
     for (const range of ranges) range.Dispose();
+  }
+}
+
+/** Maps extended Select All's first ordinary position to the leading table sentinel. @param cursor - Actual visible selection. @param table - First table in the story. @param direction - Deletion key direction. @param before - Current shell state. @returns Native structural deletion action. */
+export function createWriterDeleteFromTableAction(
+  cursor: SwPaM,
+  table: SwTableNode,
+  direction: SwUndoDeleteDirection,
+  before: SwUndoCursorState,
+): SwUndoDelete {
+  const range = new SwPaM(cursor.GetPoint(), cursor.GetMark());
+  const last = range.End().GetNode() as SwTextNode;
+  const end = range.End().GetContentIndex();
+  const after = createWriterCollapsedCursorState(last, 0, before.pendingCharacterItems);
+  const first = cursor.Start().GetNode() as SwTextNode;
+  const restored = {
+    ...before,
+    activeParagraph: last,
+    point: { node: last, offset: end },
+    mark: { node: first, offset: cursor.Start().GetContentIndex() },
+  };
+  try {
+    range.Start().Assign(table);
+    return new SwUndoDelete(
+      last,
+      0,
+      last.GetText().slice(0, end),
+      direction,
+      undefined,
+      restored,
+      after,
+      range,
+    );
+  } finally {
+    after.pendingCharacterItems.Dispose();
+    range.Dispose();
   }
 }
 

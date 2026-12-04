@@ -5,7 +5,6 @@
 
 import { SwUndoDelete } from "../undo/undel";
 import { SwUndoDeleteTable } from "../undo/undel-table";
-import type { SwTableNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUndoReviewOverlaps } from "../undo/unredln-overlap";
 import type { SwUndoCursorState } from "../undo/undobj";
@@ -20,7 +19,11 @@ import { SetAttrMode } from "../../../inc/swtypes";
 import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
-import { GetSectionDeletionRanges, type SwDeletedNodeRange } from "../docnode/nodes.section";
+import {
+  GetBalancedDeletionRanges,
+  GetSectionDeletionRanges,
+  type SwDeletedNodeRange,
+} from "../docnode/nodes.section";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
@@ -29,10 +32,9 @@ import { SwTextField, isOrdinaryTextField, type SwTextFieldValue } from "../../.
 import { SwTextAnnotationField } from "../../../inc/txtannotationfld";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
 import type { SwPostItField } from "../fields/docufld";
-import type { SwNode } from "../docnode/node";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { SwPaM, SwPosition } from "../crsr/pam";
-import { SwContentNode } from "../docnode/node";
+import { SwContentNode, type SwNode, type SwTableNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -533,6 +535,50 @@ export class DocumentContentOperationsManager {
       );
     } finally {
       changes.Dispose();
+    }
+  }
+
+  /** Deletes from a leading table node to a trailing text position without joining. @param range - Native structural selection. @param sectionEnd - Last enclosing section boundary consumed by forward deletion. @param retain - Optional original node retention for undo. @returns Whether deleted. */
+  public DeleteFromTable(
+    range: SwPaM,
+    sectionEnd: SwNode | undefined,
+    retain?: (ranges: readonly SwDeletedNodeRange[]) => void,
+  ): boolean {
+    const start = range.Start();
+    const end = range.End();
+    const first = start.GetNode();
+    if (first.FindTableNode() !== first) return false;
+    const last = this.GetTextNode(end, "deletion");
+    const nodes = this.document.GetNodes();
+    if (last.FindTableNode() !== first.StartOfSectionNode().FindTableNode()) return false;
+    const count = end.GetContentIndex();
+    if (sectionEnd) this.MoveDeleteBoundary(last, nodes.at(sectionEnd.GetIndex() + 1));
+    const removals = GetBalancedDeletionRanges(nodes, first.GetIndex(), last.GetIndex());
+    const target = new SwPosition(last);
+    try {
+      last.EraseText(0, count);
+      PaMCorrAbs(range, target);
+      for (const entry of removals.slice().reverse()) {
+        const removed = nodes.DetachNodeRange(entry.index, entry.index + entry.nodes.length, last);
+        if (!retain) nodes.DestroyDetachedSection(removed);
+      }
+      retain?.(removals);
+      range.GetPoint().Assign(target);
+      range.DeleteMark();
+      return true;
+    } finally {
+      target.Dispose();
+    }
+  }
+
+  /** Moves the surviving text boundary across section sentinels for deletion and its inverse. @param paragraph - Surviving native text node. @param destination - Node following its new position. @returns Nothing. */
+  public MoveDeleteBoundary(paragraph: SwTextNode, destination: SwNode): void {
+    const move = new SwNodeRange(paragraph, 0, paragraph, 1);
+    try {
+      if (!this.document.GetNodes().MoveNodes(move, destination))
+        throw new Error("Writer could not move the deletion boundary.");
+    } finally {
+      move.Dispose();
     }
   }
 

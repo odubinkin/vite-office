@@ -389,8 +389,11 @@ export abstract class SwCursorShell extends SwViewShell {
       nodes = parent.GetNodes(),
       first = nodes.at(parent.GetIndex() + 1),
       last = nodes.at(parent.EndOfSectionNode().GetIndex() - 1);
+    let trailing = last;
+    while (trailing.IsEndNode() && trailing.StartOfSectionNode().GetSectionNode())
+      trailing = nodes.at(trailing.GetIndex() - 1);
     return first instanceof SwTableNode ||
-      (last.IsEndNode() && last.StartOfSectionNode() instanceof SwTableNode)
+      (trailing.IsEndNode() && trailing.StartOfSectionNode() instanceof SwTableNode)
       ? "table"
       : "none";
   }
@@ -440,10 +443,13 @@ export abstract class SwCursorShell extends SwViewShell {
       return undefined;
     const tables: SwTableNode[] = [];
     let node = nodes.at(parent.EndOfSectionNode().GetIndex() - 1);
-    while (node.IsEndNode() && node.StartOfSectionNode() instanceof SwTableNode) {
-      const table = node.StartOfSectionNode() as SwTableNode;
-      tables.push(table);
-      node = nodes.at(table.GetIndex() - 1);
+    while (node.IsEndNode() && parent.GetIndex() < node.GetIndex()) {
+      const start = node.StartOfSectionNode();
+      if (start instanceof SwTableNode) {
+        tables.push(start);
+        node = nodes.at(start.GetIndex() - 1);
+      } else if (start.GetSectionNode()) node = nodes.at(node.GetIndex() - 1);
+      else break;
     }
     return [nodes.at(parent.GetIndex() + 1), tables];
   }

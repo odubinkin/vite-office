@@ -7671,3 +7671,18 @@ reproduced in a native LibreOffice executable.
 - [Section-end correction and candidate admission](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L529)
 - [Normalized append endpoints](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L2537)
 - [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)
+
+### WRITER-875 — Automatic table style lookup accepts duplicate definitions
+
+The pinned `table-at-end-of-cell.fodt` fixture contains two identical blocks
+of automatic table, column and cell styles with the same family/name keys.
+`SvXMLStylesContext_Impl::AddStyle` retains duplicates. The indexed lookup used
+by `SwXMLImport::FindAutomaticStyle` sorts without a stable ordering for equal
+keys and returns one matching entry. Identical definitions give the same
+result. Conflicting definitions do not have a guaranteed winner in that
+implementation. Writer accepts the original fixture and uses the first parsed
+definition for its browser lookup.
+
+- [Original flat XML fixture](../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/table-at-end-of-cell.fodt#L122)
+- [Native style insertion and lookup](../../vendor/libreoffice-reference/xmloff/source/style/xmlstyle.cxx#L228)
+- [Writer automatic style lookup](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlfmt.cxx#L1073)

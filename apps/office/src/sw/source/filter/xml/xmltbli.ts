@@ -137,8 +137,8 @@ export class SwXMLTableImport extends SvXMLImport {
     style: OdfTableStyle,
   ): void {
     const key = `${style.family}:${name}`;
-    if (this.tableStyles.has(key)) throw new Error(`Duplicate ODF table style: ${name}`);
-    this.tableStyles.set(key, style);
+    // Native automatic-style lookup accepts duplicate names. Keep the first source definition.
+    if (!this.tableStyles.has(key)) this.tableStyles.set(key, style);
   }
 
   /** Resolves a native table master page name, admitting unused builtins. @param name - Source style reference. @returns Native descriptor name if resolvable. */
@@ -515,12 +515,14 @@ export class SwXMLTableImport extends SvXMLImport {
       const content = source?.GetContentNodes();
       const trailing = cursor.GetPaM().GetPoint().GetNode().GetTextNode();
       const previous = trailing?.GetNodes().entries()[trailing.GetIndex() - 1];
-      const followsSection =
-        previous?.IsEndNode() && previous.StartOfSectionNode().GetSectionNode() !== null;
-      if (!followsSection && content?.at(-2)?.IsTextNode()) this.textImport.DeleteParagraph();
+      const previousStart = previous?.IsEndNode() ? previous.StartOfSectionNode() : undefined;
+      const followsBlock =
+        previousStart &&
+        (previousStart.FindTableNode() === previousStart || previousStart.GetSectionNode());
+      if (!followsBlock && content?.at(-2)?.IsTextNode()) this.textImport.DeleteParagraph();
       this.textImport.SetCursor(context.oldCursor);
       cursor.dispose();
-      if (followsSection && trailing?.Len() === 0)
+      if (followsBlock && trailing?.Len() === 0)
         trailing.GetNodes().RemoveNode(trailing.GetIndex(), 1, true);
       context.oldCursor = undefined;
     }

@@ -10,7 +10,7 @@ import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./u
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwNodeRange } from "../../../inc/ndindex";
-import type { SwNode } from "../docnode/node";
+import type { SwNode, SwTableNode } from "../docnode/node";
 import { SwDeleteNodeRangeHistory } from "./undel-section-edge";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
@@ -47,6 +47,9 @@ export class SwUndoDelete extends SwUndo {
   private readonly m_aUndoNodeIds: number[] = [];
   private readonly m_pNodeRangeHistory: SwDeleteNodeRangeHistory | undefined;
   private readonly m_pSectionRedlines: SwUndoReviewOverlaps | undefined;
+  private m_pTableStart: SwTableNode | undefined;
+  private m_pTrailingSectionEnd: SwNode | undefined;
+  private m_pOriginalSectionEnd: SwNode | undefined;
   private afterRecorded = false;
   private redline: SwRedlineSaveData | undefined;
 
@@ -67,7 +70,31 @@ export class SwUndoDelete extends SwUndo {
     this.m_aSttStr = deletedText;
     const history = new SwHistory();
     history.CopyAttr(paragraph.GetpSwpHints(), paragraph.GetIndex(), 0, paragraph.Len(), true);
-    if (selection !== undefined) {
+    const startNode = selection?.Start().GetNode();
+    const table = startNode?.FindTableNode();
+    if (selection && table && table === startNode) {
+      const first = table;
+      const end = selection.End();
+      this.m_pTableStart = first;
+      this.m_bJoinNext = selection.GetPoint() === end;
+      this.m_nEndContent = end.GetContentIndex();
+      this.m_pNodeRangeHistory = new SwDeleteNodeRangeHistory();
+      this.m_pSectionRedlines = new SwUndoReviewOverlaps();
+      if (this.m_bJoinNext) {
+        const nodes = first.GetNodes();
+        for (let index = paragraph.GetIndex() + 1; index + 1 < nodes.Count(); ++index) {
+          const candidate = nodes.at(index);
+          if (
+            !candidate.IsEndNode() ||
+            !candidate.StartOfSectionNode().GetSectionNode() ||
+            candidate.StartOfSectionNode().GetIndex() < first.GetIndex()
+          )
+            break;
+          this.m_pOriginalSectionEnd ??= candidate;
+          this.m_pTrailingSectionEnd = candidate;
+        }
+      }
+    } else if (selection !== undefined) {
       const end = selection.End(),
         last = end.GetNode() as SwTextNode;
       const selected = GetDeleteAndJoinNodes(selection.Start().GetNode(), last);
@@ -319,10 +346,21 @@ export class SwUndoDelete extends SwUndo {
     if (this.m_aSelectedNodes !== undefined) {
       this.UndoSelectedNodes(context);
     } else {
-      const node = GetUndoTextNode(context.GetDoc(), this.paragraph);
+      const doc = context.GetDoc();
+      const node = GetUndoTextNode(doc, this.paragraph);
+      const sectionEnd = this.m_pOriginalSectionEnd;
+      const restoreBoundary =
+        /** Returns the surviving paragraph to its original enclosing section. @returns Nothing. */
+        () => {
+          if (sectionEnd)
+            doc.GetDocumentContentOperationsManager().MoveDeleteBoundary(node, sectionEnd);
+        };
+      this.m_pNodeRangeHistory?.Restore(doc, restoreBoundary);
       node.ClearSwpHintsArr(true);
-      node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
-      this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);
+      if (this.m_aSttStr) node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
+      this.m_pFlyHistory?.Rollback(doc);
+      this.m_pFlyHistory = undefined;
+      this.m_pHistory?.TmpRollback(doc, 0, false);
     }
     this.m_pSectionRedlines?.Restore();
     this.redline?.Restore();
@@ -358,11 +396,13 @@ export class SwUndoDelete extends SwUndo {
       /** Captures content and moves the original nodes to the undo array. @returns Whether the selection was deleted. */
       () => {
         nodeHistory.SaveSelection(range);
-        return manager.DeleteAndJoin(
-          range,
+        const retain =
           /** Retains the moved original nodes with their saved offsets. @param ranges - Original node intervals. @returns Nothing. */
-          (ranges) => nodeHistory.Retain(doc, ranges),
-        );
+          (ranges: Parameters<SwDeleteNodeRangeHistory["Retain"]>[1]) =>
+            nodeHistory.Retain(doc, ranges);
+        return this.m_pTableStart
+          ? manager.DeleteFromTable(range, this.m_pTrailingSectionEnd, retain)
+          : manager.DeleteAndJoin(range, retain);
       };
     const redlines = doc.GetIDocumentRedlineAccess();
     const table = redlines.GetRedlineTable();
@@ -370,14 +410,17 @@ export class SwUndoDelete extends SwUndo {
       return apply();
     const crossSection =
       start.GetNode().StartOfSectionNode() !== end.GetNode().StartOfSectionNode();
-    const consumed = crossSection ? (this.m_bJoinNext ? end : start).GetNode().GetTextNode() : null;
+    const consumed =
+      crossSection && !this.m_pTableStart
+        ? (this.m_bJoinNext ? end : start).GetNode().GetTextNode()
+        : null;
     return this.m_pSectionRedlines.Delete(
       table,
       undefined,
       start,
       end,
       apply,
-      crossSection,
+      crossSection && !this.m_pTableStart,
       consumed ?? undefined,
     );
   }
@@ -386,12 +429,14 @@ export class SwUndoDelete extends SwUndo {
   protected override RedoImpl(context: SwUndoRedoContext): void {
     this.redline?.Remove();
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
-    if (this.m_aSelectedNodes !== undefined) {
-      const last = this.m_aSelectedNodes[this.m_aSelectedNodes.length - 1] as SwTextNode;
-      const point = new SwPosition(this.paragraph, this.start, "redline"),
+    if (this.m_aSelectedNodes !== undefined || this.m_pTableStart) {
+      const selected = this.m_aSelectedNodes;
+      const last = selected?.at(-1) ?? this.paragraph;
+      const point = new SwPosition(this.m_pTableStart ?? this.paragraph, this.start, "redline"),
         mark = new SwPosition(last, this.m_nEndContent, "redline"),
         range = new SwPaM(point, mark);
       try {
+        if (this.m_pTableStart && this.m_bJoinNext) range.Exchange();
         this.DeleteSelection(range);
         if (!this.afterRecorded) this.SetAfterDelete(range.GetPoint());
       } finally {

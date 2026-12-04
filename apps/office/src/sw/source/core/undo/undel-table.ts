@@ -164,12 +164,13 @@ export class SwUndoDeleteTable extends SwUndo {
       }
       this.content.Save(table);
       this.position = table.GetIndex();
-      forward.Assign(target, 0);
+      const offset = target === previous ? target.Len() : 0;
+      forward.Assign(target, offset);
       PaMCorrAbs(range, forward);
       this.sectionId = doc
         .GetUndoManager()
         .GetUndoNodes()
-        .RetainSection(nodes.DetachTableSection(table, target));
+        .RetainSection(nodes.DetachTableSection(table, forward));
       this.SetAfterCursorPosition(forward);
     } finally {
       range.Dispose();

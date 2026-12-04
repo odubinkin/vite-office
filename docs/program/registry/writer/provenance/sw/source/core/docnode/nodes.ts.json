@@ -272,6 +272,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
         }
       ],
       "upstream": [
@@ -462,6 +470,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
           "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::DelTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx",
+          "marker": "GoInNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     },
@@ -521,7 +541,8 @@
       "Restores section boundary pairs around the original text and precisely rebinds nested section formats.",
       "Reuses complete structural section detachment and restoration for rejection of a tracked named section.",
       "Detaches balanced native node intervals without losing their node identity, layout invalidation or list and outline lifecycle.",
-      "Moves complete named sections and rebinds their format ancestry alongside the existing text and table ownership policies."
+      "Moves complete named sections and rebinds their format ancestry alongside the existing text and table ownership policies.",
+      "Preserves the native backward content-end correction when detaching a trailing table node range."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",

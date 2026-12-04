@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 407
+revision: 408
 origin:
   system: "manual"
 depends_on:
@@ -500,6 +500,18 @@ comments:
       Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
 
       Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete extended Select All at Writer table edges. A leading table is included through its structural sentinel. The native deletion direction determines whether a trailing named section is retained or removed. Trailing tables, including a nested table at the end of an outer cell, are removed in reverse node order and grouped in one Undo unit with the remaining selected text. Backward caret correction reuses the end of the actual previous text node. Undo and Redo preserve original node identities and repeat the original section decision.
+
+      The unmodified LibreOffice fixtures in testTdf134436 and testTdf155685 now drive Writer tests. The first uses the browser Delete input after three Select All dispatches. The second opens the original nested table fixture, enters the fourth cell and tests the grouped deletion with an added nonempty text run for content-end correction. ODT import discards the synthetic final paragraph after a nested table and accepts duplicate automatic table style keys. WRITER-875 documents the native lack of guaranteed ordering for conflicting definitions and the browser's first-definition choice.
+
+      The targeted run also exposed a baseline test import-order failure in three table suites. Reproduced the same SwUnoCursor initialization failure on the parent revision and moved the document import ahead of cursor-dependent test helpers. All three suites now run.
+
+      Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
+
+      Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
 
 events:
   -
@@ -1064,9 +1076,23 @@ events:
       Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
 
       Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
+  -
+    type: "comment"
+    at: "2026-12-04T07:19:34.238Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete extended Select All at Writer table edges. A leading table is included through its structural sentinel. The native deletion direction determines whether a trailing named section is retained or removed. Trailing tables, including a nested table at the end of an outer cell, are removed in reverse node order and grouped in one Undo unit with the remaining selected text. Backward caret correction reuses the end of the actual previous text node. Undo and Redo preserve original node identities and repeat the original section decision.
+
+      The unmodified LibreOffice fixtures in testTdf134436 and testTdf155685 now drive Writer tests. The first uses the browser Delete input after three Select All dispatches. The second opens the original nested table fixture, enters the fourth cell and tests the grouped deletion with an added nonempty text run for content-end correction. ODT import discards the synthetic final paragraph after a nested table and accepts duplicate automatic table style keys. WRITER-875 documents the native lack of guaranteed ordering for conflicting definitions and the browser's first-definition choice.
+
+      The targeted run also exposed a baseline test import-order failure in three table suites. Reproduced the same SwUnoCursor initialization failure on the parent revision and moved the document import ahead of cursor-dependent test helpers. All three suites now run.
+
+      Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
+
+      Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T06:58:45.486Z"
+doc_updated_at: "2026-12-04T07:19:34.238Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

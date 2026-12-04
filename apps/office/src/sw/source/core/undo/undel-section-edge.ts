@@ -69,11 +69,12 @@ export class SwDeleteNodeRangeHistory extends SwUndoSaveContent {
     }
   }
 
-  /** Restores original nodes and their saved content indices. @param doc - Owning document. @returns Nothing. */
-  public Restore(doc: SwDoc): void {
+  /** Restores original nodes and their saved content indices. @param doc - Owning document. @param restoreBoundary - Restores a temporarily moved boundary before restoring its content indices. @returns Nothing. */
+  public Restore(doc: SwDoc, restoreBoundary?: () => void): void {
     const undoNodes = doc.GetUndoManager().GetUndoNodes();
     for (const { index, id } of this.detached.splice(0))
       doc.GetNodes().RestoreSection(index, undoNodes.TakeSection(id));
+    restoreBoundary?.();
     this.m_pHistory?.Rollback(doc);
     this.m_pHistory = undefined;
   }

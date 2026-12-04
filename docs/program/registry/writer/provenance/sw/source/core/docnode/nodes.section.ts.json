@@ -11,7 +11,8 @@
       "SectionUp",
       "ReparentSectionFormats",
       "GetNamedSectionBoundary",
-      "GetSectionDeletionRanges"
+      "GetSectionDeletionRanges",
+      "GetBalancedDeletionRanges"
     ],
     "upstreamSymbols": [
       "SwNodes::SectionUpDown",
@@ -20,7 +21,8 @@
     "preservedResponsibilities": [
       "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges.",
       "Raises a named section by removing its matching boundary pair and repairing node and section-format parents.",
-      "Finds the original disjoint node intervals removed by DeleteAndJoin, including complete sections that empty when the consumed paragraph changes owners."
+      "Finds the original disjoint node intervals removed by DeleteAndJoin, including complete sections that empty when the consumed paragraph changes owners.",
+      "Balances complete detached intervals against named sections retained at the end of a structural-start deletion."
     ],
     "evidence": {
       "local": [
@@ -55,6 +57,14 @@
         {
           "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
           "marker": "GetSectionDeletionRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetBalancedDeletionRanges"
         }
       ],
       "upstream": [
@@ -77,6 +87,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
           "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
         }
       ]
     },

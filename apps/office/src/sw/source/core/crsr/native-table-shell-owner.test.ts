@@ -1,7 +1,7 @@
 /** @fileoverview Verifies table cursor and document insertion owners using only local native nodes. */
+import { SwDoc } from "../doc/doc";
 import { expect, it, vi } from "vitest";
 import { SwCursorShell } from "./trvltbl";
-import { SwDoc } from "../doc/doc";
 import { SwTableBox } from "../table/swtable";
 import type { SwTableBoxStartNode } from "../docnode/node";
 import { SwPosition } from "./pam";

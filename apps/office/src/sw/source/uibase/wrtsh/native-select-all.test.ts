@@ -367,3 +367,35 @@ it("native repeated Select All on table-only text retains original box rings and
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
   f.shell.Close();
 });
+
+it("deletes leading and consecutive trailing tables in one extended selection", /** Checks native trailing table order and repeatable restoration with a leading table sentinel. @returns Nothing. */ () => {
+  const f = fixture();
+  const leading = f.doc.nodes.MakeTableNodeBefore(f.body, "Leading", {});
+  leading.AddColumnWidth(6000);
+  f.doc.nodes.AppendTableRow(leading, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Lead");
+  for (const name of ["Previous tail", "Last tail"]) {
+    const table = f.doc.nodes.MakeTableNode(name);
+    table.AddColumnWidth(6000);
+    f.doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText(name);
+  }
+  place(f, f.body);
+  f.edit.SelectAll();
+  const original = f.doc.nodes.entries().slice();
+  expect(f.doc.GetTables()).toHaveLength(4);
+  expect(f.shell.ExtendedSelectedAll()?.[1]).toHaveLength(2);
+  try {
+    expect(f.shell.DelRight()).toBe(true);
+    expect(f.doc.GetTables()).toHaveLength(0);
+    expect(f.doc.paragraphs).toEqual([f.after]);
+    expect(f.after.GetText()).toBe("");
+    expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+    expect(f.shell.Undo()).toBe(true);
+    expect(f.doc.nodes.entries()).toEqual(original);
+    expect(f.after.GetText()).toBe("After");
+    expect(f.shell.Redo()).toBe(true);
+    expect(f.doc.GetTables()).toHaveLength(0);
+    expect(f.after.GetText()).toBe("");
+  } finally {
+    f.shell.Close();
+  }
+});
