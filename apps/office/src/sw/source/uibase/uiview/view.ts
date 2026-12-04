@@ -392,6 +392,8 @@ export class SwView {
         return this.navigator.MoveContent("comment", forward);
       case SwNavigationElement.RepeatSearch:
         return this.search.RepeatSearch(!forward);
+      case SwNavigationElement.IndexEntry:
+        return this.navigator.GotoNxtPrvTOXMark(forward);
     }
   }
 

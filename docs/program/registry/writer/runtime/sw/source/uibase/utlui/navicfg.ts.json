@@ -34,9 +34,11 @@
         "vendor/libreoffice-reference/sw/source/uibase/inc/swcont.hxx#enum class ContentTypeId",
         "apps/office/src/sw/source/uibase/utlui/navicfg.ts#ImageTracking",
         "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#tracks native frame identity and selects the next physical frame",
-        "vendor/libreoffice-reference/sw/source/uibase/utlui/navicfg.cxx#ImageTracking"
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/navicfg.cxx#ImageTracking",
+        "apps/office/src/sw/browser/storage/writer-navigator-configuration-store.test.ts#keeps native defaults and round-trips tracking preferences",
+        "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Writer.xcs#oor:name=\"IndexTracking\""
       ],
-      "justification": "Loads and updates the native outline mode and content-type tracking flags with the Writer Navigator configuration defaults. Restores and stores the original OutlineLevel property, using the native ten-level default. Reads and persists native HyperlinkTracking and CommentTracking flags with default true. Persists the original RootType ordinal and per-category natural sorting bit without changing other category bits. Reads and persists native category IDs and tracking defaults for frames and images.",
+      "justification": "Loads and updates the native outline mode and content-type tracking flags with the Writer Navigator configuration defaults. Restores and stores the original OutlineLevel property, using the native ten-level default. Reads and persists native HyperlinkTracking and CommentTracking flags with default true. Persists the original RootType ordinal and per-category natural sorting bit without changing other category bits. Reads and persists native category IDs and tracking defaults for frames and images. Uses native root ID 9 and persists the original IndexTracking preference with its enabled default.",
       "knownViolations": [],
       "localSymbols": [
         "SwNavigationConfig"

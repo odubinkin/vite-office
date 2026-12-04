@@ -75,6 +75,10 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "traverses actual inline images, then renames and deletes them"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "tracks marks within their index and cycles through attached entries by native commands"
         }
       ],
       "upstream": [
@@ -121,6 +125,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/navigatorcontextmenu.ui",
           "marker": "id=\"deleteallimages\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/navigatorcontextmenu.ui",
+          "marker": "indextracking"
         }
       ]
     },

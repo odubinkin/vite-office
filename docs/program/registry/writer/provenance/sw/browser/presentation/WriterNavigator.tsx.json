@@ -20,7 +20,8 @@
       "Connects native table selection, properties, inline rename and deletion in the Navigator tree.",
       "Connects Navigator to named-table unprotect through the original content tree.",
       "Projects the original frame and image Navigator categories.",
-      "Connects row rename, deletion and category deletion to the Navigator content tree."
+      "Connects row rename, deletion and category deletion to the Navigator content tree.",
+      "Displays enabled index sections and their nested marks from the existing Writer model."
     ],
     "evidence": {
       "local": [
@@ -95,6 +96,10 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "traverses actual inline images, then renames and deletes them"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "shows the three enabled indexes in the pinned tdf144672 document"
         }
       ],
       "upstream": [
@@ -137,6 +142,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "GetFlyFrameFormats"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py",
+          "marker": "test_Tdf144672"
         }
       ]
     },

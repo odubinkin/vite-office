@@ -28,7 +28,8 @@
       "Uses the live table node and cursor eligibility for Navigator traversal and table actions.",
       "Reads named-table protection and invokes the native whole-table unprotect command.",
       "Exposes actual frame and image formats as stable Navigator entries.",
-      "Routes frame and image actions through named native format and object deletion owners."
+      "Routes frame and image actions through named native format and object deletion owners.",
+      "Connects index and index-mark tree rows to caret tracking and native index navigation."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -110,6 +111,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "tracks marks within their index and cycles through attached entries by native commands"
         }
       ],
       "upstream": [

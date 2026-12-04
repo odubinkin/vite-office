@@ -10,6 +10,7 @@ export enum SwNavigationElement {
   Heading = 20009,
   Comment = 20013,
   RepeatSearch = 20014,
+  IndexEntry = 20015,
 }
 
 /** Native toolbox entries in workctrl.cxx insertion order. */
@@ -27,6 +28,7 @@ export const navigationElements = [
     "Continue search backwards",
     "Continue search forward",
   ],
+  [SwNavigationElement.IndexEntry, "Indexes", "Previous index entry", "Next index entry"],
 ] as const;
 
 /** Admits only supported values of the native NavElement slot. @param value - Sent unsigned native ID. @returns Whether the element is represented. */

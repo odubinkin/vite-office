@@ -51,6 +51,7 @@ interface NavigatorRow {
   readonly group: boolean;
   readonly parent?: string;
   readonly children?: boolean;
+  readonly invisible?: boolean;
 }
 
 const contentTitles = {
@@ -60,6 +61,7 @@ const contentTitles = {
   graphic: "Images",
   bookmark: "Bookmarks",
   hyperlink: "Hyperlinks",
+  index: "Indexes",
   comment: "Comments",
 } as const;
 
@@ -94,7 +96,7 @@ function getRows(
       { row: group, sourceLevel: 0, hidden: false },
     ];
     entries.forEach(
-      /** Keeps each existing outline under its closest original heading. @param entry - Current content entry. @param index - Position in the filtered root. @returns Nothing. */
+      /** Keeps heading and index rows within their native hierarchy. @param entry - Current content entry. @param index - Position in the filtered root. @returns Nothing. */
       (entry, index) => {
         const sourceLevel = alphabetical ? 1 : (entry.level ?? 1);
         while (ancestors.length > 1 && (ancestors.at(-1)?.sourceLevel ?? 0) >= sourceLevel)
@@ -108,6 +110,7 @@ function getRows(
           parent: parent.row.id,
           level: parent.row.level + 1,
           children: !alphabetical && (entries[index + 1]?.level ?? 0) > sourceLevel,
+          invisible: entry.invisible ?? false,
         };
         const hidden = parent.hidden || collapsed.has(parent.row.id);
         if (!hidden) rows.push(row);
@@ -584,6 +587,7 @@ export function WriterNavigator({
 
   /** Opens the original content-type popup against a selected tree row. @param row - Row receiving the popup request. @param position - Browser device point. @returns Nothing. */
   function openContextMenu(row: NavigatorRow, position: CommandPopupMenuProps["position"]): void {
+    if (row.invisible) return;
     const alreadySelected = selectedIds.has(row.id);
     if (!alreadySelected) select(row, false, false);
     rowRefs.current.get(row.id)?.focus({ preventScroll: true });
@@ -742,6 +746,7 @@ export function WriterNavigator({
                 [SwNavigationElement.Heading]: "outline",
                 [SwNavigationElement.Bookmark]: "bookmark",
                 [SwNavigationElement.Comment]: "comment",
+                [SwNavigationElement.IndexEntry]: "index",
               } as const;
               if (!(type in category)) return;
               const row = rows.find(
@@ -879,9 +884,10 @@ export function WriterNavigator({
               role="treeitem"
               aria-level={row.level}
               aria-selected={selectedIds.has(row.id)}
+              aria-disabled={row.invisible || undefined}
               aria-expanded={row.children ? !collapsed.has(row.id) : undefined}
               tabIndex={selectedRow?.id === row.id ? 0 : -1}
-              className="flex min-h-7 cursor-default select-none items-center gap-1 truncate rounded pe-1 hover:bg-slate-50 aria-selected:bg-indigo-50"
+              className="flex min-h-7 cursor-default select-none items-center gap-1 truncate rounded pe-1 hover:bg-slate-50 aria-selected:bg-indigo-50 aria-disabled:opacity-50"
               style={{ paddingInlineStart: (row.level - 1) * 14 }}
               ref={
                 /** Registers the live row for native keyboard focus. @param item - Mounted item. @returns Nothing. */

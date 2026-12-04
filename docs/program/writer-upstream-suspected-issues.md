@@ -7551,3 +7551,25 @@ the same flag lifetime.
 
 - [Source paragraph marker move detection](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3222)
 - [Source marker flag reset condition](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4442)
+
+### WRITER-866 — Navigator Go to can advance to another mark with the same text
+
+The Navigator passes the clicked index mark to `GotoTOXMark` with
+`TOX_SAME_NXT`. The document search skips the supplied mark and looks
+for the next attached mark of the same type and expanded text. Its
+wrap candidate is only set when a successor is accepted, so it retains
+the supplied mark when there is no successor. Writer preserves both
+outcomes for the tree command.
+
+- [Source Navigator dispatch](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7537)
+- [Source index mark search](../../vendor/libreoffice-reference/sw/source/core/doc/doctxm.cxx#L258)
+
+### WRITER-867 — Index entry navigation can keep wrapping with only hidden marks
+
+`GotoNxtPrvTOXMark` tests whether the document has any pooled marks before
+looking for eligible marks. If none has a navigable layout frame, the
+search keeps resetting its boundary while waiting for a candidate.
+Writer keeps the candidate and wrap order and returns without moving the
+caret when the scan finds no eligible marks.
+
+- [Source candidate scan and wrap](../../vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#L521)

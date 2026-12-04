@@ -21,19 +21,25 @@
         "apps/office/src/sw/source/filter/xml/odt-table-of-content.test.ts",
         "vendor/libreoffice-reference/sw/source/core/doc/doctxm.cxx",
         "vendor/libreoffice-reference/sw/qa/extras/globalfilter/globalfilter.cxx",
-        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx#tracks marks within their index and cycles through attached entries by native commands",
+        "vendor/libreoffice-reference/sw/source/core/doc/doctxm.cxx#SwDoc::GotoTOXMark"
       ],
-      "justification": "Attaches the original TOX descriptor to a connected index content node using the default TOX naming rules. Mail merge naming, arbitrary selection insertion and physical refresh are outside the filter path.\nWord contents field checkpoint: Attaches original index content and resolves the enclosing TOX by the section parent chain.",
+      "justification": "Attaches the original TOX descriptor to a connected index content node using the default TOX naming rules. Mail merge naming, arbitrary selection insertion and physical refresh are outside the filter path.\nWord contents field checkpoint: Attaches original index content and resolves the enclosing TOX by the section parent chain. Scans attached index marks by native type and expanded text, retaining the supplied mark when TOX_SAME_NXT has no successor.",
       "knownViolations": [],
       "localSymbols": [
         "InsertTableOf",
-        "GetUniqueTOXBaseName"
+        "GetUniqueTOXBaseName",
+        "GetTOXMarkContents",
+        "GotoNextSameTOXMark"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/doc/doctxm.cxx",
       "upstreamSymbols": [
         "SwDoc::InsertTableOf",
-        "SwDoc::GetUniqueTOXBaseName"
+        "SwDoc::GetUniqueTOXBaseName",
+        "SwDoc::ForEachTOXMark",
+        "SwDoc::GotoTOXMark"
       ]
     }
   }

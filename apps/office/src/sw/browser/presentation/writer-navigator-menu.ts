@@ -55,6 +55,7 @@ const trackingLabels = {
   graphic: ["image-tracking", "Image Tracking"],
   bookmark: ["bookmark-tracking", "Bookmark Tracking"],
   hyperlink: ["hyperlink-tracking", "Hyperlink Tracking"],
+  index: ["index-tracking", "Index Tracking"],
   comment: ["comment-tracking", "Comment Tracking"],
 } as const;
 
@@ -258,7 +259,7 @@ export function getWriterNavigatorMenuItems(
         tree.SetContentTypeTracking(type, !checked),
     });
   }
-  if (group)
+  if (group && type !== "index")
     items.push(
       {
         kind: "local",

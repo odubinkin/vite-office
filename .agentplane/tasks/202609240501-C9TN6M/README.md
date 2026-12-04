@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 391
+revision: 392
 origin:
   system: "manual"
 depends_on:
@@ -340,6 +340,16 @@ comments:
 
       - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
       - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — connected index sections and source marks
+
+      - Pinned LibreOffice TOX sections and type-owned marks now appear in the native Indexes hierarchy. The native title fallback, mark labeling, Go to dispatch, Index Tracking default and persisted root ID 9 are connected. The Indexes navigation element uses ID 20015 and traverses attached marks in both directions.
+      - Ported the three direct index children and visibility assertions from tdf144672 using its unchanged ODT through the normal document load. Added focused evidence for duplicate names, range tracking, movement and wrap in both directions, and all marks hidden.
+      - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
+      - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
 
 events:
   -
@@ -712,9 +722,21 @@ events:
 
       - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
       - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
+  -
+    type: "comment"
+    at: "2026-12-04T03:36:31.221Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — connected index sections and source marks
+
+      - Pinned LibreOffice TOX sections and type-owned marks now appear in the native Indexes hierarchy. The native title fallback, mark labeling, Go to dispatch, Index Tracking default and persisted root ID 9 are connected. The Indexes navigation element uses ID 20015 and traverses attached marks in both directions.
+      - Ported the three direct index children and visibility assertions from tdf144672 using its unchanged ODT through the normal document load. Added focused evidence for duplicate names, range tracking, movement and wrap in both directions, and all marks hidden.
+      - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
+      - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T03:06:35.727Z"
+doc_updated_at: "2026-12-04T03:36:31.221Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

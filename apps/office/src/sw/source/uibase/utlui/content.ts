@@ -10,6 +10,8 @@ import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwTableNode, type SwNode } from "../../core/docnode/node";
+import { GetCurTOX, GotoNextSameTOXMark } from "../../core/doc/doctxm";
+import { FindDirectionalTOXMark } from "../../core/crsr/crstrvl";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
 import { SwPostItFieldType } from "../../core/fields/docufld";
 import type { SwRootFrame } from "../../core/layout/newfrm";
@@ -18,6 +20,7 @@ import { SwTextINetFormat } from "../../core/txtnode/txtatr2";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
+import { GetIndexTargets, GetTOXMarkAt, type SwTOXIndexTarget } from "./content-index";
 import { GetURLFieldContents, GetURLFieldContentName } from "./content-hyperlink";
 import {
   OutlineTrackingMode,
@@ -37,6 +40,7 @@ export interface SwNavigatorContent {
   readonly id: string;
   readonly title: string;
   readonly level?: number;
+  readonly invisible?: boolean;
 }
 
 /** A root category in the native content tree. */
@@ -54,6 +58,8 @@ interface SwNavigatorTarget extends SwNavigatorContent {
   readonly hyperlink?: SwTextINetFormat;
   readonly comment?: SwFormatField;
   readonly fly?: SwFlyFrameFormat;
+  readonly indexMark?: SwTOXIndexTarget["indexMark"];
+  readonly index?: SwTOXIndexTarget["index"];
 }
 
 const contentTypes = [
@@ -63,6 +69,7 @@ const contentTypes = [
   "graphic",
   "bookmark",
   "hyperlink",
+  "index",
   "comment",
 ] as const;
 const naturalNameOrder = new Intl.Collator(undefined, { numeric: true });
@@ -102,6 +109,7 @@ export class SwContentTree {
       graphic: config.GetContentTypeTrack("graphic"),
       bookmark: config.GetContentTypeTrack("bookmark"),
       hyperlink: config.GetContentTypeTrack("hyperlink"),
+      index: config.GetContentTypeTrack("index"),
       comment: config.GetContentTypeTrack("comment"),
     };
   }
@@ -110,7 +118,7 @@ export class SwContentTree {
   public GetContents(): readonly SwNavigatorContentGroup[] {
     const targets = this.GetTargets().filter(
       /** Limits outline members to the visible depth. @param target - Original content target. @returns Whether the entry is represented. */
-      (target) => (target.level ?? 0) <= this.outlineLevel,
+      (target) => target.type !== "outline" || (target.level ?? 0) <= this.outlineLevel,
     );
     return contentTypes.map(
       /** Builds one native content root. @param type - Content family. @returns Named group. */
@@ -136,7 +144,9 @@ export class SwContentTree {
       /** Ignores entries that were removed or replaced after selection. @param entry - Live content row. @returns Whether it is the requested target. */
       (entry) => entry.id === id,
     );
-    if (!target) return false;
+    if (!target || target.invisible) return false;
+    if (target.index && GetCurTOX(this.shell.GetCursor().GetPoint().GetNode()) === target.index)
+      return false;
     const oldBookmark = this.selectedBookmarkName;
     this.selectedBookmarkName = target.type === "bookmark" ? target.title : "";
     this.lastGotoOutline =
@@ -144,6 +154,10 @@ export class SwContentTree {
         ? this.shell.GetDoc().GetNodes().GetOutLineNds().Seek_Entry(target.node).position
         : undefined;
     if (target.fly) return this.shell.GotoFly(target.fly);
+    if (target.indexMark) {
+      const mark = GotoNextSameTOXMark(this.shell.GetDoc(), target.indexMark);
+      return this.SetCursor(mark.node, mark.offset);
+    }
     if (target.hyperlink) {
       const start = new SwPosition(target.node, target.offset);
       const position = new SwPaM(start);
@@ -372,7 +386,7 @@ export class SwContentTree {
 
   /** Updates the category display order and its corresponding persisted bit. @param type - Content category. @param enabled - Whether to display alphabetically. @returns Nothing. */
   public SetAlphabeticSort(type: SwNavigatorContentType, enabled: boolean): void {
-    if (this.IsAlphabeticSort(type) === enabled) return;
+    if (type === "index" || this.IsAlphabeticSort(type) === enabled) return;
     if (enabled) this.sortedCategories.add(type);
     else this.sortedCategories.delete(type);
     this.config.SetAlphabeticSort(type, enabled);
@@ -518,6 +532,13 @@ export class SwContentTree {
     return selected;
   }
 
+  /** Navigates by the original index entry movement slot. @param forward - True for next. @returns Whether an index entry was reached. */
+  public GotoNxtPrvTOXMark(forward: boolean): boolean {
+    if (this.shell.IsTableMode()) return false;
+    const entry = FindDirectionalTOXMark(this.shell.GetCursor().GetPoint(), forward);
+    return entry ? this.SetCursor(entry.node, entry.offset) : false;
+  }
+
   /** Resolves the native cursor tracking priority in the current tree scope. @param root - Optional original content category root. @returns Tracked identity, undefined to clear, or null when tracking stops without changing selection. */
   public UpdateTracking(root?: SwNavigatorContentType): string | null | undefined {
     const selectedFly = this.shell.GetSelectedFlyFrame();
@@ -559,6 +580,18 @@ export class SwContentTree {
       const table = this.shell.IsCursorInTable()?.GetTable();
       if (table && this.GetContentTypeTracking("table") && (root === undefined || root === "table"))
         return this.GetIdentity(table);
+      if (root === undefined || root === "index") {
+        const index = node && GetCurTOX(node);
+        if (index) return this.GetContentTypeTracking("index") ? this.GetIdentity(index) : null;
+        const mark = GetTOXMarkAt(node, offset);
+        if (mark)
+          return this.GetContentTypeTracking("index")
+            ? GetIndexTargets(this.shell.GetDoc(), this.GetIdentity).find(
+                /** Matches the attached mark rather than its display name. @param entry - Index row. @returns Whether the entry owns the active hint. */
+                (entry) => entry.indexMark?.mark === mark && !entry.invisible,
+              )?.id
+            : null;
+      }
     }
     if (
       outline !== undefined &&
@@ -910,7 +943,7 @@ export class SwContentTree {
         comment,
       });
     }
-    return entries;
+    return [...entries, ...GetIndexTargets(this.shell.GetDoc(), this.GetIdentity)];
   }
 
   /** Resolves the first content node of an original table row. @param table - Registered table owner. @param row - First or current follow row. @returns First cell text node. */
@@ -927,14 +960,15 @@ export class SwContentTree {
     return undefined;
   }
 
-  /** Keeps the native owner's tree identity across renames and document reindexing. @param owner - Original content owner. @returns Current view identity. */
-  private GetIdentity(owner: object): string {
-    const previous = this.identities.get(owner);
-    if (previous) return previous;
-    const next = String(this.nextIdentity++);
-    this.identities.set(owner, next);
-    return next;
-  }
+  private readonly GetIdentity =
+    /** Keeps the native owner's tree identity across renames and document reindexing. @param owner - Original content owner. @returns Current view identity. */
+    (owner: object): string => {
+      const previous = this.identities.get(owner);
+      if (previous) return previous;
+      const next = String(this.nextIdentity++);
+      this.identities.set(owner, next);
+      return next;
+    };
 
   /** Transfers an owned position into the persistent Writer cursor. @param node - Native text node. @param offset - UTF-16 content position. @param updateTracking - Whether the Navigator bookmark identity changed. @returns Whether the position belongs to the active document. */
   private SetCursor(node: SwNode, offset: number, updateTracking = false): boolean {
