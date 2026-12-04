@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.toc.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "docx-file-filter",
+    "capabilityIds": [
+      "CAP-d48ffd59-e673-4eda-aa2d-bcf1f13a5c84"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/filter/ww8/docxattributeoutput.toc.ts",
+        "vendor/libreoffice-reference/sw/source/filter/ww8/ww8atr.cxx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
+      ],
+      "justification": "Derives Word TOC switches from the current index source flags, style bindings and entry form.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ContentsIndex",
+        "TOCFieldCommand"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/filter/ww8/ww8atr.cxx",
+      "upstreamSymbols": [
+        "AttributeOutputBase::StartTOX"
+      ]
+    }
+  }
+}

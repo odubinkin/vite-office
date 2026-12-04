@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 389
+revision: 390
 origin:
   system: "manual"
 depends_on:
@@ -298,6 +298,27 @@ comments:
 
       - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
       - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX contents field checkpoint. The Word field opens a native index descriptor with original source flags, bookmark scope and level forms. Cached result nodes attach through the index's UNO range and SwNodes section boundaries while retaining authoring positions. An SDT title is stored in its original child header section. Worker serialization carries the source state. The Word output emits a gallery, native field switches, field instruction redlines and regenerated page references. The existing tracked-move writer uses the native enclosing index lookup.
+
+      - Command: `npm run test:writer -- docx-table-of-content --maxWorkers=1 --testTimeout=60000` during the pinned fixture differential.
+      - Result: six Word TOC flag fixtures passed. The exact tdf150166 deletion wrapper count remains 12 locally and 11 upstream. Evidence: LibreOfficeDev 26.8.0.0.alpha0 (2c87e51eeaa2b413ff4ae097b2705eea1995d8e5) conversion of the pinned fixture agrees with the upstream assertion. Its moved-from title paragraph has the deleted text run and the local export also marks the title separator. The local module regression asserts the remaining original move suppression, insertion count and deleted text count plus the actual field and page-reference instructions. Exact title-crossing redline partitioning remains pending.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: 3671 mapped or classified runtime modules and the pinned Writer inventory.
+
+      The current goal calls for affected-module tests only. Index updating, exact title separator review boundaries, illustration index fields and localized style cloning remain follow-ups.
+
+      - Command: `npm run test:writer -- docx-table-of-content odt-table-of-content native-text-section native-section-down docxexport.page-stories docxattributeoutput.hyperlink native-docx-tracking-settings DomainMapper.test --maxWorkers=1 --testTimeout=60000`.
+      - Result: 101 passed with the newly added deleted-field reimport case initially failing. The pinned CT_delInstrText native stream was added to the factory with regenerated tables.
+      - Command: `npm run test:writer -- docx-table-of-content OOXMLFactory.test -t 'tdf150166|regenerates every consumed table' --maxWorkers=1 --testTimeout=60000`.
+      - Result: the sole failing fixture passed after regenerating the native factory. The factory check identified an older out-of-date WML profile count. The pinned reproduction check and other factory cases passed with the updated count in `npm run test:writer -- OOXMLFactory.test --maxWorkers=1 --testTimeout=60000`. Evidence: 108 distinct passing tests across the focused profiles, including reopening both moved contents sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source, static path and module contracts.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
 
 events:
   -
@@ -624,9 +645,32 @@ events:
 
       - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
       - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
+  -
+    type: "comment"
+    at: "2026-12-04T02:52:59.920Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX contents field checkpoint. The Word field opens a native index descriptor with original source flags, bookmark scope and level forms. Cached result nodes attach through the index's UNO range and SwNodes section boundaries while retaining authoring positions. An SDT title is stored in its original child header section. Worker serialization carries the source state. The Word output emits a gallery, native field switches, field instruction redlines and regenerated page references. The existing tracked-move writer uses the native enclosing index lookup.
+
+      - Command: `npm run test:writer -- docx-table-of-content --maxWorkers=1 --testTimeout=60000` during the pinned fixture differential.
+      - Result: six Word TOC flag fixtures passed. The exact tdf150166 deletion wrapper count remains 12 locally and 11 upstream. Evidence: LibreOfficeDev 26.8.0.0.alpha0 (2c87e51eeaa2b413ff4ae097b2705eea1995d8e5) conversion of the pinned fixture agrees with the upstream assertion. Its moved-from title paragraph has the deleted text run and the local export also marks the title separator. The local module regression asserts the remaining original move suppression, insertion count and deleted text count plus the actual field and page-reference instructions. Exact title-crossing redline partitioning remains pending.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: 3671 mapped or classified runtime modules and the pinned Writer inventory.
+
+      The current goal calls for affected-module tests only. Index updating, exact title separator review boundaries, illustration index fields and localized style cloning remain follow-ups.
+
+      - Command: `npm run test:writer -- docx-table-of-content odt-table-of-content native-text-section native-section-down docxexport.page-stories docxattributeoutput.hyperlink native-docx-tracking-settings DomainMapper.test --maxWorkers=1 --testTimeout=60000`.
+      - Result: 101 passed with the newly added deleted-field reimport case initially failing. The pinned CT_delInstrText native stream was added to the factory with regenerated tables.
+      - Command: `npm run test:writer -- docx-table-of-content OOXMLFactory.test -t 'tdf150166|regenerates every consumed table' --maxWorkers=1 --testTimeout=60000`.
+      - Result: the sole failing fixture passed after regenerating the native factory. The factory check identified an older out-of-date WML profile count. The pinned reproduction check and other factory cases passed with the updated count in `npm run test:writer -- OOXMLFactory.test --maxWorkers=1 --testTimeout=60000`. Evidence: 108 distinct passing tests across the focused profiles, including reopening both moved contents sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source, static path and module contracts.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T02:28:05.652Z"
+doc_updated_at: "2026-12-04T02:52:59.920Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

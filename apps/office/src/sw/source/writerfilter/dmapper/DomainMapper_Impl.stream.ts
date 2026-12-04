@@ -4,6 +4,7 @@ import type { SwPosition } from "../../core/crsr/pam";
 import type { SwXText } from "../../core/unocore/unotext";
 import type { FieldContext } from "./FieldContext";
 import { DomainMapperRedlines } from "./DomainMapper_Impl.redline";
+import type { TocResult } from "./DomainMapper_Impl.toc";
 
 /** Per-substream input state. The original stream's cursor and open ranges survive a nested import. */
 export class StreamState {
@@ -11,6 +12,7 @@ export class StreamState {
   appendedParagraph = false;
   readonly deferredCharacterProperties = new Map<number, Any>();
   readonly fields: FieldContext[] = [];
+  readonly pendingIndexes: TocResult[] = [];
   readonly redlines = new DomainMapperRedlines();
   readonly bookmarks = new Map<string, { name: string; position: SwPosition }>();
   currentBookmarkId = "";

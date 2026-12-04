@@ -136,7 +136,7 @@ export class DomainMapper implements Properties, Stream {
   /** Delivers native byte controls emitted by OOXMLBreakHandler. @param data - Original bytes. @param length - Counted span. @returns Nothing. */
   text(data: Uint8Array, length: number): void {
     const code = length === 1 ? data[0] : 0;
-    if (this.impl.HandleFieldControl(code)) return;
+    if (this.impl.HandleFieldControl(code, this.sdt.GetSdtEntryStart())) return;
     if (code === 0x0c || code === 0x0e) {
       this.deferredBreak = code === 0x0c ? BreakType.PAGE_BEFORE : BreakType.COLUMN_BEFORE;
     } else if (code !== 0x0a || !this.lastParagraphInSection) {
@@ -300,7 +300,7 @@ export class DomainMapper implements Properties, Stream {
   /** Native consumed attribute handlers retain source ordering and positive legacy twip ceiling. @param id - Original resource ID. @param value - Attribute. @returns Nothing. */
   attribute(id: Id, value: Value): void {
     if (
-      this.sdt.attribute(id) ||
+      this.sdt.attribute(id, this.impl.body) ||
       this.impl.bookmarks.HandleBookmarkAttribute(this.impl.GetStreamState(), id, value)
     )
       return;

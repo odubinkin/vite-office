@@ -125,6 +125,7 @@ export const attributes = [
   [1769678, "doc:fldLock", "Boolean", 1770323],
   [1769678, "doc:dirty", "String", 0],
   [1770165, "xml:space", "String", 0],
+  [1770162, "xml:space", "String", 0],
   [1770041, "doc:instr", "String", 0],
   [1770041, "doc:fldLock", "Boolean", 1770323],
   [1770041, "doc:dirty", "String", 0],

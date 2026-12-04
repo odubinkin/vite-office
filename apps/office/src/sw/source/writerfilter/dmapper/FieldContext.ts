@@ -2,11 +2,13 @@
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
 import { SwPosition } from "../../core/crsr/pam";
 import type { SwXText } from "../../core/unocore/unotext";
+import type { TocField } from "./DomainMapper_Impl.toc";
 
 /** Native field context for a command and its result range. */
 export class FieldContext {
   command = "";
   completed = false;
+  toc?: TocField;
 
   /** Owns the original new-document insertion position. @param start - Registered start position. @returns Field owner. */
   constructor(readonly start: SwPosition) {}

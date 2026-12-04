@@ -36,6 +36,7 @@ import {
 import * as LineSpacingMode from "../../../../offapi/com/sun/star/style/LineSpacingMode";
 import { FieldControl } from "../inc/dmapper/resourcemodel";
 import { CurrentTextPosition, FieldContext } from "./FieldContext";
+import { AttachToc, HandleToc } from "./DomainMapper_Impl.toc";
 import { DomainMapperBookmarks } from "./DomainMapper_Impl.bookmark";
 
 /** Original ContextType declaration order. */
@@ -266,25 +267,44 @@ export class DomainMapper_Impl {
     }
   }
 
-  /** Handles native field delimiters and keeps the display text of unknown fields. @param control - Byte control. @returns Whether consumed. */
-  HandleFieldControl(control: number | undefined): boolean {
-    const field = this.GetStreamState().fields.at(-1);
+  /** Handles native field delimiters and keeps the display text of unknown fields. @param control - Byte control. @param sdtStart - Active SDT boundary, when present. @returns Whether consumed. */
+  HandleFieldControl(control: number | undefined, sdtStart?: SwTextNode): boolean {
+    const stream = this.GetStreamState();
+    const field = stream.fields.at(-1);
     switch (control) {
       case FieldControl.Start: {
         const next = CurrentTextPosition(this.body);
         if (next) this.GetStreamState().fields.push(new FieldContext(next));
         return true;
       }
-      case FieldControl.Separator:
-        if (field) field.completed = true;
+      case FieldControl.Separator: {
+        if (!field || field.completed) return true;
+        field.completed = true;
+        const index =
+          this.IsOOXMLImport() && HandleToc(field.command, this.body, this.GetStyleSheetTable());
+        if (index) {
+          if (this.body.GetTextNodes().at(-1)?.Len())
+            this.finishParagraph(this.GetTopContextOfType(ContextType.CONTEXT_PARAGRAPH));
+          const firstResult = this.body.GetTextNodes().at(-1);
+          if (firstResult) field.toc = { index, firstResult, firstTitle: sdtStart };
+        }
         return true;
+      }
       case FieldControl.Lock:
         return true;
       case FieldControl.End:
         if (field) {
           this.GetStreamState().fields.pop();
           try {
-            if (field.completed) field.ApplyResult(this.body);
+            if (field.toc) {
+              const nodes = this.body.GetTextNodes();
+              const end = nodes.at(-1);
+              const last =
+                end && end !== field.toc.firstResult && !end.Len() && !sdtStart
+                  ? nodes.at(-2)
+                  : end;
+              if (last) stream.pendingIndexes.push({ ...field.toc, last });
+            } else if (field.completed) field.ApplyResult(this.body);
           } finally {
             field.dispose();
           }
@@ -868,6 +888,8 @@ export class DomainMapper_Impl {
         }
         this.FinishParagraphNumbering(paragraph, context, numbering);
         this.GetStreamState().redlines.CheckParaMarkerRedline(paragraph, this.body, this);
+        for (const index of this.GetStreamState().pendingIndexes.splice(0))
+          AttachToc(this.body, index);
       } finally {
         paragraph.Release();
       }

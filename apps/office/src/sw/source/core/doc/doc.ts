@@ -914,9 +914,9 @@ export class SwDoc {
     this.toxTypes.push(added);
     return added;
   }
-  /** Inserts a native contents index with its ODF descriptor. @param before - Native paragraph boundary. @param descriptor - Original index values. @returns Connected section. */
-  public InsertTableOf(before: SwNode, descriptor: SwTOXBase): SwSectionNode {
-    return InsertTableOf(this, before, descriptor);
+  /** Inserts a native contents index. @param before - Native paragraph boundary. @param descriptor - Original index values. @param last - Optional final selected block. @returns Connected section. */
+  public InsertTableOf(before: SwNode, descriptor: SwTOXBase, last?: SwNode): SwSectionNode {
+    return InsertTableOf(this, before, descriptor, last);
   }
   /** Allocates the original first available section name. @param requested - Requested document name. @returns Unique section identity. */
   public GetUniqueSectionName(requested?: string): string {

@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+    "upstreamPath": "sw/source/core/docnode/nodes.cxx",
+    "localSymbols": [
+      "SectionUpDown"
+    ],
+    "upstreamSymbols": [
+      "SwNodes::SectionUpDown"
+    ],
+    "preservedResponsibilities": [
+      "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "SectionUpDown"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::SectionUpDown"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps this original source responsibility grouped within the local source size limit."
+    },
+    "omittedResponsibilities": [
+      "The other SwNodes mutation and adjustment operations remain owned by their existing modules."
+    ]
+  },
+  "legacyOrder": 180
+}

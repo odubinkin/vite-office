@@ -42,7 +42,14 @@ import {
 } from "./docxattributeoutput.section";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
-import { EndURL, StartURL, type DocxBookmarks } from "./docxattributeoutput.hyperlink";
+import {
+  EndURL,
+  StartURL,
+  WriteFieldChar,
+  WriteFieldCommand,
+  type DocxBookmarks,
+} from "./docxattributeoutput.hyperlink";
+import { ContentsIndex, IsTOXHeader, TOCFieldCommand } from "./docxattributeoutput.toc";
 import { SwWW8AttrIter } from "./wrtw8nds";
 import { GetParagraphMarkerProperties } from "./wrtw8nds.paragraph-marker";
 import { WriteRunPropertyItems } from "./docxattributeoutput.paragraph";
@@ -123,12 +130,13 @@ export function OutputItem(output: DocxAttributeOutput, item: SfxPoolItem): void
   }
 }
 
-/** Visits text item and bookmark boundaries and writes schema-ordered runs. @param output - Actual writer. @param node - Paragraph. @param bookmarks - Body bookmark output. @param section - Section boundary. @returns Nothing. */
+/** Visits text item and bookmark boundaries and writes schema-ordered runs. @param output - Actual writer. @param node - Paragraph. @param bookmarks - Body bookmark output. @param section - Section boundary. @param toc - Index field markers for this paragraph. @returns Nothing. */
 function Out_SwTextNode(
   output: DocxAttributeOutput,
   node: SwTextNode,
   bookmarks: DocxBookmarks,
   section?: WW8SepInfo,
+  toc?: { command?: string; end: boolean },
 ): void {
   const serializer = output.GetSerializer();
   const paragraph = token("p");
@@ -140,6 +148,18 @@ function Out_SwTextNode(
   const drawings = output.GetExport().SdrExport;
   const snippets = new SwWW8AttrIter();
   const redlines = snippets.Redlines(node);
+  if (toc?.command) {
+    const firstRevision = redlines.find(
+      /** Finds the revision active where the TOC instruction starts. @param part - Clipped source change. @returns Whether it starts at the field. */ (
+        part,
+      ) => part.start === 0,
+    )?.data;
+    output.Redlines.StartRedline(serializer, firstRevision);
+    WriteFieldChar(output, "begin");
+    WriteFieldCommand(output, toc.command, firstRevision?.GetType() === RedlineType.Delete, true);
+    output.Redlines.EndRedline(serializer, firstRevision);
+    WriteFieldChar(output, "separate", true);
+  }
   const boundaries = new Set([
     0,
     text.length,
@@ -229,7 +249,13 @@ function Out_SwTextNode(
       output.EndRunProperties();
     }
     output.RawText(snippet, RTL_TEXTENCODING_UTF8);
-    output.EndRun(node, start, end - start, end === offsets.at(-1));
+    const hyperlinkAnchor =
+      link?.format instanceof SwFormatINetFormat ? link.format.GetHyperlink().url : "";
+    const pageRef =
+      toc && hyperlinkAnchor.startsWith("#_Toc") && end === link?.end
+        ? output.GetExport().BookmarkToWord(hyperlinkAnchor.slice(1))
+        : "";
+    output.EndRun(node, start, end - start, end === offsets.at(-1), pageRef);
   }
   if (openLink) EndURL(output, linkField);
   bookmarks.WriteAt(output, node, text.length);
@@ -248,6 +274,7 @@ function Out_SwTextNode(
       properties.Dispose();
     }
   }
+  if (toc?.end) WriteFieldChar(output, "end");
   serializer.endElementNS(w, paragraph);
 }
 
@@ -356,9 +383,22 @@ export function WriteText(
         serializer.endElementNS(w, token("p"));
       }
     } else {
-      sdt.StartParagraph(node);
-      Out_SwTextNode(output, node, bookmarks, section);
-      if (section) sdt.EndSdtBlock();
+      const toc = ContentsIndex(node);
+      const previous = content[index - 1];
+      const first = toc !== undefined && ContentsIndex(previous) !== toc;
+      const last = toc !== undefined && ContentsIndex(content[index + 1]) !== toc;
+      sdt.StartParagraph(node, first);
+      const tocField =
+        toc && !IsTOXHeader(node)
+          ? {
+              ...(first || IsTOXHeader(previous)
+                ? { command: TOCFieldCommand(toc, node.GetDoc()) }
+                : {}),
+              end: last,
+            }
+          : undefined;
+      Out_SwTextNode(output, node, bookmarks, section, tocField);
+      if (section || last) sdt.EndSdtBlock();
     }
   }
   sdt.EndSdtBlock();

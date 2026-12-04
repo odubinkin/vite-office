@@ -26,6 +26,7 @@ export interface WriterIndexRecord {
   readonly objectOptions?: SwTOOElements;
   readonly typeName?: string;
   readonly levelFromChapter?: boolean;
+  readonly bookmarkName?: string;
   readonly alphabetical?: {
     readonly mainEntryCharStyle: string;
     readonly languageTag: string;
@@ -109,6 +110,7 @@ export function encodeIndex(tox: SwTOXBase): WriterIndexRecord {
       : {}),
     ...(type === TOXTypes.Objects ? { objectOptions: tox.objectOptions } : {}),
     title: tox.title,
+    ...(tox.bookmarkName ? { bookmarkName: tox.bookmarkName } : {}),
     level: tox.level,
     fromChapter: tox.fromChapter,
     protected: tox.protected,
@@ -125,7 +127,8 @@ export function decodeIndex(document: SwDoc, name: string, record: WriterIndexRe
   if (
     !isStoredIndexType(type) ||
     (record.typeName !== undefined && typeof record.typeName !== "string") ||
-    (record.levelFromChapter !== undefined && typeof record.levelFromChapter !== "boolean")
+    (record.levelFromChapter !== undefined && typeof record.levelFromChapter !== "boolean") ||
+    (record.bookmarkName !== undefined && typeof record.bookmarkName !== "string")
   )
     throw new Error("Stored Writer index type is invalid.");
   const tox = new SwTOXBase(document.GetTOXType(type, record.typeName));
@@ -139,7 +142,7 @@ export function decodeIndex(document: SwDoc, name: string, record: WriterIndexRe
     typeof record.protected !== "boolean" ||
     !Number.isInteger(record.createType) ||
     record.createType < 0 ||
-    record.createType > 0x7f ||
+    record.createType > 0x1fff ||
     typeof record.relativeTabs !== "boolean" ||
     !Array.isArray(record.form) ||
     record.form.length !== max ||
@@ -202,6 +205,7 @@ export function decodeIndex(document: SwDoc, name: string, record: WriterIndexRe
   }
   tox.levelFromChapter = record.levelFromChapter ?? false;
   tox.name = name;
+  tox.bookmarkName = record.bookmarkName ?? "";
   tox.title = record.title;
   tox.level = record.level;
   tox.fromChapter = record.fromChapter;

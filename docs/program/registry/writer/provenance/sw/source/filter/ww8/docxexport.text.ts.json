@@ -24,7 +24,8 @@
       "Splits actual Writer text runs at tracked range boundaries as well as the original attribute and bookmark boundaries.",
       "Emits native run properties for a character-format revision even when the current formatting has no represented direct items.",
       "Emits the format revision and current character properties of a tracked empty paragraph through the normal DOCX run writer.",
-      "Supplies the original run change at bookmark boundaries so named move markup can be opened with the correct author and date."
+      "Supplies the original run change at bookmark boundaries so named move markup can be opened with the correct author and date.",
+      "Emits the index field over native result paragraphs, including tracked field opening and page references."
     ],
     "omittedResponsibilities": [
       "Nested and floating tables, links, bookmarks and page fidelity remain open."
@@ -62,6 +63,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
@@ -84,6 +89,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
           "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },

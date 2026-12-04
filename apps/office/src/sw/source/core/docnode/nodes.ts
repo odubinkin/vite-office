@@ -27,6 +27,7 @@ import {
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SwSectionNode } from "./ndsect";
 import type { SwSectionData } from "./section";
+import { SectionUpDown } from "./nodes.section";
 import type { SwTOXBase } from "../tox/tox";
 import {
   SwTable,
@@ -226,20 +227,45 @@ export class SwNodes {
     );
   }
 
-  /** Inserts an ordinary named section at a native text boundary. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @returns Connected owner with an initial text node. */
-  public InsertTextSection(before: SwNode, data: SwSectionData, tox?: SwTOXBase): SwSectionNode {
+  /** Inserts a named section at a text boundary or around an existing complete content range. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @param last - Last selected direct block, if wrapping content. @returns Connected section. */
+  public InsertTextSection(
+    before: SwNode,
+    data: SwSectionData,
+    tox?: SwTOXBase,
+    last?: SwNode,
+  ): SwSectionNode {
     if (before.GetNodes() !== this) throw new Error("Writer section belongs to another document.");
     const index = before.GetIndex();
     const parent = before.StartOfSectionNode();
+    if (
+      last &&
+      (last.GetNodes() !== this || last.StartOfSectionNode() !== parent || last.GetIndex() < index)
+    )
+      throw new Error("Writer section selection must remain in one text owner.");
+    const boundary = last
+      ? (last instanceof SwStartNode ? last.EndOfSectionIndex() : last.GetIndex()) + 1
+      : index;
     const format = parent.FindSectionNode()?.GetSection().GetFormat();
     const start = new SwSectionNode(this, parent, data, format, tox);
     const end = new SwEndNode(this, start);
     start.setEndOfSection(end);
-    this.nodeArray.splice(index, 0, start, end);
-    this.MakeTextNode(
-      end,
-      before.GetTextNode()?.GetTextFormatColl() ?? this.document.GetDfltTextFormatColl(),
-    );
+    this.InsertNode(end, boundary);
+    this.InsertNode(start, index);
+    if (last) {
+      const firstIndex = new SwNodeIndex(start);
+      const lastIndex = new SwNodeIndex(end);
+      try {
+        SectionUpDown(firstIndex, lastIndex);
+      } finally {
+        firstIndex.Dispose();
+        lastIndex.Dispose();
+      }
+    } else {
+      this.MakeTextNode(
+        end,
+        before.GetTextNode()?.GetTextFormatColl() ?? this.document.GetDfltTextFormatColl(),
+      );
+    }
     return start;
   }
 
@@ -709,41 +735,11 @@ export class SwNodes {
         start.setEndOfSection(end);
       }
       range.aEnd.Assign(range.aEnd, -1);
-      SwNodes.SectionUpDown(temporary, range.aEnd);
+      SectionUpDown(temporary, range.aEnd);
     } finally {
       temporary.Dispose();
     }
   }
-  /** Original shared forward stack walk repairs parents and matching ends until the stack empties at/beyond the supplied boundary, not merely until that index. @param start - Actual starting section index. @param end - Actual lower completion boundary. @returns Nothing. */
-  private static SectionUpDown(start: SwNodeIndex, end: SwNodeIndex): void {
-    const first = start.GetNode();
-    if (!(first instanceof SwStartNode)) throw new Error("assert(SectionUpDown section start)");
-    const stack: SwStartNode[] = [first],
-      current = new SwNodeIndex(start, 1);
-    try {
-      for (;;) {
-        const node = current.GetNode(),
-          parent = stack.at(-1);
-        if (!parent) throw new Error("assert(SectionUpDown nonempty start stack)");
-        node.SetStartOfSection(parent);
-        if (node instanceof SwStartNode) stack.push(node);
-        else if (node instanceof SwEndNode) {
-          parent.setEndOfSection(node);
-          stack.pop();
-          if (stack.length !== 0) {
-            current.Assign(current, 1);
-            continue;
-          } else if (current.GetIndex() < end.GetIndex())
-            stack.unshift(parent.StartOfSectionNode());
-          else break;
-        }
-        current.Assign(current, 1);
-      }
-    } finally {
-      current.Dispose();
-    }
-  }
-
   /** Original MakeTextSection inserts start/end first, then creates the initial text node immediately before that new end. Structural tags do not create unrelated frame/header/footnote objects. @param where - Actual insertion boundary. @param type - Original section tag. @param coll - Actual document collection. @returns Connected section start. */
   public MakeTextSection(
     where: SwNode,

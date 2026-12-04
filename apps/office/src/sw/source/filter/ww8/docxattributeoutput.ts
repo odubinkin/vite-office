@@ -705,8 +705,14 @@ export class DocxAttributeOutput extends AttributeOutputBase {
     this.m_pSerializer.endElementNS(w, token("rPr"));
     this.m_pSerializer.mergeTopMarks(10, MergeMarks.PREPEND);
   }
-  /** Original deferred run start and raw text emission in the admitted no-field path. @param node - Original text node. @param position - Original run position. @param length - Original run length. @param lastRun - Original flag. @returns Nothing. */
-  EndRun(node: SwTextNode | null, position: number, length: number, lastRun = false): void {
+  /** Original deferred run and optional page reference at a TOC hyperlink end. @param node - Original text node. @param position - Original run position. @param length - Original run length. @param lastRun - Original flag. @param pageRef - TOC anchor at the end of a hyperlink. @returns Nothing. */
+  EndRun(
+    node: SwTextNode | null,
+    position: number,
+    length: number,
+    lastRun = false,
+    pageRef = "",
+  ): void {
     void node;
     void position;
     void length;
@@ -714,6 +720,16 @@ export class DocxAttributeOutput extends AttributeOutputBase {
     this.m_pSerializer.mergeTopMarks(8);
     this.m_pSerializer.mark(9);
     this.Redlines.StartRedline(this.m_pSerializer, this.Redlines.Run);
+    if (pageRef) {
+      WriteFieldChar(this, "begin", true);
+      WriteFieldCommand(
+        this,
+        `PAGEREF ${pageRef} \\h`,
+        this.Redlines.GetTextToken() === token("delText"),
+        true,
+      );
+      WriteFieldChar(this, "separate", true);
+    }
     this.m_pSerializer.startElementNS(w, token("r"));
     this.m_pSerializer.mergeTopMarks(9, MergeMarks.PREPEND);
     if (this.m_sRawText) {
@@ -723,6 +739,7 @@ export class DocxAttributeOutput extends AttributeOutputBase {
     this.m_pSerializer.mergeTopMarks(7);
     this.m_pSerializer.endElementNS(w, token("r"));
     this.Redlines.EndRedline(this.m_pSerializer, this.Redlines.Run);
+    if (pageRef) WriteFieldChar(this, "end", true);
     this.Redlines.Run = null;
     this.m_pSerializer.mergeTopMarks(6);
   }
@@ -945,6 +962,7 @@ import {
 export { impl_WriteRunText } from "./docxattributeoutput.run";
 import type { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
 import { DocxRedlineOutput } from "./docxattributeoutput.redline";
+import { WriteFieldChar, WriteFieldCommand } from "./docxattributeoutput.hyperlink";
 import type { SwRedlineData } from "../../core/doc/docredln";
 import {
   DFLT_ESC_PROP,

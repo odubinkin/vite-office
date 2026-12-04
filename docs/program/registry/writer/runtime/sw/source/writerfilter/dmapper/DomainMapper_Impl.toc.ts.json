@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.toc.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "docx-import",
+    "capabilityIds": [
+      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.toc.ts",
+        "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
+      ],
+      "justification": "Decodes the original Word TOC switches and attaches the native index and its heading to the cached result paragraphs.",
+      "knownViolations": [],
+      "localSymbols": [
+        "HandleToc",
+        "AttachToc"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+      "upstreamSymbols": [
+        "DomainMapper_Impl::handleToc",
+        "DomainMapper_Impl::createSectionForRange",
+        "DomainMapper_Impl::extractTocTitle"
+      ]
+    }
+  }
+}

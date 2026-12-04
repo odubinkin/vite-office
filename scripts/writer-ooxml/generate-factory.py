@@ -25,7 +25,7 @@ CONSUMED = (
     "CT_SectPr CT_finalSectPr CT_PageSz CT_PageMar CT_PageBorders CT_PageNumber CT_TextDirection CT_SectType CT_Columns CT_Column CT_DocGrid "
     "CT_Br CT_Br_OutOfOrder CT_Tab CT_Tabs CT_TabStop ST_TabJc ST_TabTlc CT_Cr CT_Empty "
     "CT_Bookmark CT_BookmarkRange CT_MoveBookmark CT_MarkupRangeBookmark CT_MarkupRange "
-    "CT_Hyperlink CT_FldChar CT_instrText CT_SimpleField "
+    "CT_Hyperlink CT_FldChar CT_instrText CT_delInstrText CT_SimpleField "
     "CT_FtnDocProps CT_EdnDocProps CT_FtnEdnSepRef CT_FtnProps CT_EdnProps "
     "CT_Numbering CT_AbstractNum CT_Num CT_NumLvl CT_Lvl CT_NumFmt CT_LevelText CT_LevelSuffix CT_LvlLegacy CT_MultiLevelType CT_NumPr "
     "CT_Tbl CT_Row CT_Tc CT_TblGrid CT_TblGridCol CT_TblPr CT_TrPr CT_TcPr CT_TblLook CT_TblOverlap CT_TblLayoutType CT_VMerge CT_HMerge CT_VerticalJc "

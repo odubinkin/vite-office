@@ -703,6 +703,7 @@ export const resources0 = [
   [1769678, "doc:fldLock", 92262],
   [1769678, "doc:dirty", 92263],
   [1770165, "xml:space", 92488],
+  [1770162, "xml:space", 92488],
   [1770041, "doc:bookmarkStart", 92167],
   [1770041, "doc:bookmarkEnd", 92168],
   [1770041, "doc:permStart", 93250],
@@ -802,5 +803,4 @@ export const resources0 = [
   [1770080, "doc:bookmarkEnd", 92168],
   [1770080, "doc:permStart", 93250],
   [1770080, "doc:permEnd", 93251],
-  [1770080, "doc:moveFromRangeStart", 92150],
 ] as const;

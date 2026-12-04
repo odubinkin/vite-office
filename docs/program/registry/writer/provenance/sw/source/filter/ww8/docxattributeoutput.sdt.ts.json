@@ -16,7 +16,8 @@
       "SdtBlockHelper::GetSdtParamsFromGrabBag"
     ],
     "preservedResponsibilities": [
-      "Writes building-block SDT parameters from original paragraph interoperability entries and closes the block at its deferred end marker."
+      "Writes building-block SDT parameters from original paragraph interoperability entries and closes the block at its deferred end marker.",
+      "Opens the native contents gallery at the actual TOC section boundary while preserving an imported gallery."
     ],
     "omittedResponsibilities": [
       "Other content-control types and the position-dependent native layout cases remain outside the supported block slice."
@@ -30,6 +31,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
           "marker": "round-trips building blocks"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
@@ -40,6 +45,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx",
           "marker": "SdtBlockHelper::GetSdtParamsFromGrabBag"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },

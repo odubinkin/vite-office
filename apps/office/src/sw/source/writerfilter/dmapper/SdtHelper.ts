@@ -8,6 +8,8 @@ import {
   cppu_detail_getUnoType_PropertyValue as propertyType,
 } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 import type { GrabBagValueConstReference } from "../../../../svl/inc/grabbagitem";
+import type { SwTextNode } from "../../core/txtnode/ndtxt";
+import type { SwXText } from "../../core/unocore/unotext";
 import { stringAny, text, unicode } from "../../core/unocore/unocrsrhelper";
 import { NS_ooxml as N } from "../inc/ooxml/resourceids";
 import {
@@ -167,6 +169,9 @@ class SdtBlock {
   part: DocPartSdt | undefined;
   readonly extras: Omit<DocPartSdt, "kind" | "part"> = {};
   emitted = false;
+
+  /** Records the current native SDT entry boundary. @param start - Original paragraph. @returns Block state. */
+  constructor(readonly start?: SwTextNode) {}
 }
 
 /** Keeps the represented block SDT metadata until the original paragraph receives it. */
@@ -174,14 +179,20 @@ export class SdtHelper {
   private readonly blocks: SdtBlock[] = [];
   private endDeferred = false;
 
-  /** Receives original start/end stream attributes. @param id - Native attribute. @returns Whether this is a block marker. */
-  attribute(id: Id): boolean {
-    if (id === N.LN_CT_SdtBlock_sdtContent) this.blocks.push(new SdtBlock());
+  /** Receives original start/end stream attributes. @param id - Native attribute. @param body - Current text owner. @returns Whether this is a block marker. */
+  attribute(id: Id, body?: SwXText): boolean {
+    if (id === N.LN_CT_SdtBlock_sdtContent)
+      this.blocks.push(new SdtBlock(body?.GetTextNodes().at(-1)));
     else if (id === N.LN_CT_SdtBlock_sdtEndContent) {
       const ended = this.blocks.pop();
       this.endDeferred ||= ended?.emitted ?? false;
     } else return false;
     return true;
+  }
+
+  /** Reads the active block's original section insertion anchor. @returns First SDT paragraph. */
+  GetSdtEntryStart(): SwTextNode | undefined {
+    return this.blocks.at(-1)?.start;
   }
 
   /** Resolves the original building-block modifiers sent directly by the sdtPr properties context. @param modifier - Source SdtPr child. @returns Whether consumed. */

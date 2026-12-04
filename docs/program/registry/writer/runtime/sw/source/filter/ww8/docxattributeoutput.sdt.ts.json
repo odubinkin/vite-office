@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/filter/ww8/docxattributeoutput.sdt.ts",
         "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
-        "vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx"
+        "vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
       ],
-      "justification": "Writes building-block SDT parameters from original paragraph interoperability entries and closes the block at its deferred end marker.",
+      "justification": "Writes building-block SDT parameters from original paragraph interoperability entries and closes the block at its deferred end marker.\nWord contents field checkpoint: Opens the native contents gallery at the actual TOC section boundary while preserving an imported gallery.",
       "knownViolations": [],
       "localSymbols": [
         "SdtBlockHelper",

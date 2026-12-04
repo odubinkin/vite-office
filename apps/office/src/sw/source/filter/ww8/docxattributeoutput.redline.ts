@@ -3,7 +3,7 @@ import { getTokenFromUtf8 as token } from "../../../../oox/source/token/tokenmap
 import { FSNS, type FastSerializerHelper } from "../../../../sax/inc/fshelper";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { GetRedlineAuthor, type SwRedlineData } from "../../core/doc/docredln";
-import { SectionType } from "../../core/docnode/section";
+import { GetCurTOX } from "../../core/doc/doctxm";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { DateTimeToOUString } from "../../../../tools/source/datetime/datetimeutils";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
@@ -27,17 +27,7 @@ export class DocxRedlineOutput {
 
   /** Applies GetCurTOX's original section lookup to select the revision syntax for this paragraph. @param node - Current source paragraph. @returns Nothing. */
   SetParagraph(node: SwTextNode): void {
-    this.inTOX = false;
-    for (
-      let section = node.FindSectionNode();
-      section;
-      section = section.StartOfSectionNode().FindSectionNode()
-    ) {
-      if (section.GetSection().GetSectionData().type === SectionType.ToxContent) {
-        this.inTOX = true;
-        break;
-      }
-    }
+    this.inTOX = GetCurTOX(node) !== undefined;
   }
 
   /** Checks the original move wrapper admission for the text run or marker. @param data - Original revision. @param paragraph - Whether writing marker properties. @returns Whether to emit Word move tags. */

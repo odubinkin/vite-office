@@ -3,6 +3,7 @@
 /** Native resources1 table. */
 // prettier-ignore
 export const resources1 = [
+  [1770080, "doc:moveFromRangeStart", 92150],
   [1770080, "doc:moveFromRangeEnd", 92131],
   [1770080, "doc:moveToRangeStart", 92152],
   [1770080, "doc:moveToRangeEnd", 92133],

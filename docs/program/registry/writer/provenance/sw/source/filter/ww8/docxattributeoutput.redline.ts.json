@@ -19,7 +19,8 @@
       "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens.",
       "Serializes the leading character-format change as rPrChange with author, date and prior character attributes. The represented native sequence number defaults to zero.",
       "Shares the native format-revision metadata writer between character and paragraph properties.",
-      "Writes move run and marker wrappers when admitted by the original bookmark and index-section conditions, with ordinary text in a moved deletion."
+      "Writes move run and marker wrappers when admitted by the original bookmark and index-section conditions, with ordinary text in a moved deletion.",
+      "Uses the original covering index section lookup for moved-run export."
     ],
     "omittedResponsibilities": [
       "Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open."
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
@@ -59,6 +64,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
           "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },

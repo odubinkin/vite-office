@@ -18,7 +18,8 @@
       "DomainMapper_Impl::PopFieldContext"
     ],
     "preservedResponsibilities": [
-      "The native Writer field lifecycle interprets shared Word field instructions and applies hyperlink result ranges to actual Writer text hints."
+      "The native Writer field lifecycle interprets shared Word field instructions and applies hyperlink result ranges to actual Writer text hints.",
+      "Retains the original contents field index state while the parser reads its result."
     ],
     "omittedResponsibilities": [
       "Only the HYPERLINK result is represented. General field services and their update behavior remain open."
@@ -32,12 +33,20 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.hyperlink.test.ts",
           "marker": "replays fdo69548"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
           "marker": "FieldContext::GetCommandParts"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },

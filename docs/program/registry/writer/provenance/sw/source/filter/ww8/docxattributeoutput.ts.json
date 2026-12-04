@@ -128,6 +128,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf146171"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
@@ -146,6 +150,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport17.cxx",
           "marker": "testTdf166325_scheme_color"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },
@@ -161,7 +169,8 @@
       "Original escapement uses the actual current item set, style identity and binary32 height arithmetic, half-away-from-zero rounding, native auto super/sub proportions and optional font-size has-value semantics. Native shading/highlight, hidden and script-hint callbacks and original no-op optical/axis output consume real items. Positive inline-heading paragraph-property orchestration remains unbound; no private state injection is used to qualify that path. Full OutputItem/OutputItemSet/script/paragraph/main-text/numbering-part/filter/model/UI paths remain unfinished. Original schema order and UTF16 segment helpers move unchanged to the same-source run shard at the enforced1000-line boundary. WRITER621 retains invalid raw-item proportional-height output without changing normal UNO rejection.",
       "Applies original character theme metadata to collected run font attributes.",
       "Uses the native revision wrapper ordering around the existing deferred run serializer.",
-      "Writes a run-format revision before closing run properties, including runs whose current properties are empty."
+      "Writes a run-format revision before closing run properties, including runs whose current properties are empty.",
+      "Regenerates the native PAGEREF field inside the ending TOC hyperlink run."
     ],
     "omittedResponsibilities": [
       "Complete native ABI/interfaces and full format orchestration remain unverified; see explicit admission scope.",

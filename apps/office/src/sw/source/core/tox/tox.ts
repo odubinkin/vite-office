@@ -33,6 +33,12 @@ export enum SwTOXElement {
   Table = 0x0010,
   Graphic = 0x0020,
   Frame = 0x0040,
+  Sequence = 0x0080,
+  TableLeader = 0x0100,
+  TableInToc = 0x0200,
+  Bookmark = 0x0400,
+  Newline = 0x0800,
+  ParagraphOutlineLevel = 0x1000,
 }
 
 /** Native alphabetical-index option bits. */
@@ -213,6 +219,7 @@ export class SwTOXType {
 /** Index descriptor stored by the connected Writer TOX section. */
 export class SwTOXBase {
   public name = "";
+  public bookmarkName = "";
   public title: string;
   public level = MAXLEVEL;
   public fromChapter = false;
@@ -258,6 +265,7 @@ export class SwTOXBase {
     }
     const copy = new SwTOXBase(type, form, this.createType);
     copy.name = this.name;
+    copy.bookmarkName = this.bookmarkName;
     copy.title = this.title;
     copy.level = this.level;
     copy.fromChapter = this.fromChapter;

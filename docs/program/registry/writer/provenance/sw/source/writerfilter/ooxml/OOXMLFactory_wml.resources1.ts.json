@@ -21,7 +21,8 @@
       "Admits corresponding native previous character-format resource identities.",
       "Admits generated native paragraph-format redline resource identities.",
       "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker.",
-      "Uses the original CT_MoveBookmark definition and its move-range start callbacks."
+      "Uses the original CT_MoveBookmark definition and its move-range start callbacks.",
+      "Dispatches the original CT_delInstrText stream so a deleted contents field instruction remains resolvable after Word round trip."
     ],
     "omittedResponsibilities": [
       "Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open."
@@ -59,6 +60,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
         }
       ],
       "upstream": [
@@ -77,6 +82,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
           "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_delInstrText"
         }
       ]
     },
