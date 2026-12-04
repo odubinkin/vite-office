@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040303-KNZAG7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T03:18:41.805Z",
+  "verdict": "pass",
+  "summary": "Native Paste Special Down and Right, MoveMode, original regression fixtures, combined native history and owned clipboard Repeat verified.",
+  "evaluated_sha": "e7b52a3b008ce73144862d9d09fe5b7b234c8c87",
+  "blueprint_digest": "2c8d96b60c96762ada943d53ab5fdb5404d5c7b517a2cdc2726b7c00536795e3",
+  "findings": [
+    "126 targeted tests pass. Source graph and capability evidence resolve original dialog options, move admission, clipboard order and retained repeat behavior. CALC-1017 and CALC-1018 are recorded together with their preserving tests."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040303-KNZAG7/README.md",
+    "output/calc-next/pasteshift-final-calc.log",
+    "output/calc-next/pasteshift-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
