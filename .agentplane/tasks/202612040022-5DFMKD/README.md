@@ -1,10 +1,11 @@
 ---
 id: "202612040022-5DFMKD"
 title: "Port Calc structural shift reference and block fit admission"
-status: "DOING"
+result_summary: "Ported native structural reference updates and FitBlock admission and connected the original initial area-link fit gate."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/fit-provenance.log"
   findings:
     - "Tests cover the original insertion and deletion scenarios, named and external references, storage edge capacity, and registered-but-unpopulated areas."
-commit: null
+commit:
+  hash: "9925595c74042baf04e3c4de0e3022e2083c1678"
+  message: "✨ 5DFMKD calc: port structural references and block admission"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 26 affected Calc cases, static checks and pinned structural reference and area admission provenance."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "26 targeted Calc cases and an eight-case token retest passed. Verified native structural token relocation, FitBlock admission, initial external area rejection, static checks and pinned source provenance."
+  -
+    type: "status"
+    at: "2026-12-04T00:32:02.098Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 affected Calc cases, static checks and pinned structural reference and area admission provenance."
 doc_version: 3
-doc_updated_at: "2026-12-04T00:30:42.461Z"
+doc_updated_at: "2026-12-04T00:32:02.099Z"
 doc_updated_by: "CODER"
 description: "Implement native token reference updates for rectangular insertion and deletion, sticky and edge expansion, merged-block admission and worksheet edge checks as the shared prerequisites of structural cell editing and external range resizing."
 sections:
