@@ -1,10 +1,11 @@
 ---
 id: "202612040149-N77YNC"
 title: "Move Calc column stores for horizontal structural edits"
-status: "DOING"
+result_summary: "Connected Calc horizontal structural operations and their native mdds transfer."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
   findings:
     - "Original whole-height skips and partial moves retain worksheet ownership, notes, formatting, broadcasters and shared formulas."
     - "Three suspicious native behaviors are explicitly preserved and documented. Native mdds transfer and the original Calc column regressions pass."
-commit: null
+commit:
+  hash: "796a356ffe82d0c17c4a054bbe016b9cd28712db"
+  message: "✨ N77YNC calc: move horizontal column stores and references"
 comments:
   -
     author: "CODER"
     body: "Start: port native column store moves and the horizontal document operation."
+  -
+    author: "CODER"
+    body: "Verified: ported native column and strip movement through real column stores, horizontal references and sheet geometry. 188 focused tests passed."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "90 focused Calc and 98 focused shared mdds tests passed. The final 12 column tests passed after the FilterData contract alignment. TypeScript, scoped lint and formatting, JSDoc, size, boundaries, provenance and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T02:11:21.220Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: ported native column and strip movement through real column stores, horizontal references and sheet geometry. 188 focused tests passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T02:09:27.247Z"
+doc_updated_at: "2026-12-04T02:11:21.221Z"
 doc_updated_by: "CODER"
 description: "Port original ScColumn::SwapCol and MoveTo, table-wide and partial horizontal row-strip storage moves, original geometry and attribute inheritance, and their integration with ScDocument InsertCol and DeleteCol reference phases. Verify real formulas, notes, broadcasts and shifted column metadata before exposing column commands."
 sections:
