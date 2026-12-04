@@ -10,6 +10,10 @@ import { useEffect, useState } from "react";
 import type { OfficeModuleFactory } from "../../../framework/browser/app/modulemanager";
 import { BrowserSfxDispatcher } from "../../../framework/browser/dispatch/browser-dispatcher";
 import { useLastEditedDocument } from "../../../framework/browser/presentation/use-last-edited-document";
+import {
+  readOfficeBoolean,
+  writeOfficeBoolean,
+} from "../../../framework/browser/storage/office-settings";
 import { createBrowserRegexMatcher } from "../../../i18npool/browser/regex-matcher";
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { SfxViewFrame } from "../../../sfx2/source/view/viewfrm";
@@ -132,17 +136,16 @@ export function createWriterBrowserSessionServices(): WriterSessionServices {
           tableConfiguration: { Get: readBooleanPreference, Put: writeBooleanPreference },
           commentDeleteConfiguration: {
             /** Reads the original shared query setting. @returns Whether to confirm deletion. */
-            GetQueryDeleteAllComments: () =>
-              readBooleanPreference(QUERY_DELETE_ALL_COMMENTS, false),
+            GetQueryDeleteAllComments: () => readOfficeBoolean(QUERY_DELETE_ALL_COMMENTS) ?? false,
             /** Updates the original shared query setting. @param value - Whether to confirm deletion. @returns Nothing. */
             SetQueryDeleteAllComments: (value) =>
-              writeBooleanPreference(QUERY_DELETE_ALL_COMMENTS, value),
+              writeOfficeBoolean(QUERY_DELETE_ALL_COMMENTS, value),
           },
           fieldNameConfiguration: {
             /** Reads the original field-code query setting. @returns Whether to confirm entering the mode. */
-            GetQueryShowFieldName: () => readBooleanPreference(QUERY_SHOW_FIELD_NAME, true),
+            GetQueryShowFieldName: () => readOfficeBoolean(QUERY_SHOW_FIELD_NAME) ?? true,
             /** Updates the original field-code query setting. @param value - Whether to confirm entering the mode. @returns Nothing. */
-            SetQueryShowFieldName: (value) => writeBooleanPreference(QUERY_SHOW_FIELD_NAME, value),
+            SetQueryShowFieldName: (value) => writeOfficeBoolean(QUERY_SHOW_FIELD_NAME, value),
           },
         }),
     copyRichText,

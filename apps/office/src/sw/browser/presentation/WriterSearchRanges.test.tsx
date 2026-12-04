@@ -28,7 +28,10 @@ import { SwDateTimeField } from "../../source/core/fields/flddat";
 import { SwFormatField } from "../../inc/fmtfld";
 import { SwTextField } from "../../inc/txtfld";
 import { SwFormatPageDesc } from "../../source/core/attr/fmtpdsc";
-import { createWriterDocumentSession } from "../composition/writer-module";
+import {
+  createWriterBrowserSessionServices,
+  createWriterDocumentSession,
+} from "../composition/writer-module";
 import { WRITER_CONTENT_PREFERENCES_KEY } from "../storage/writer-layout-preferences-store";
 import { SEARCH_OPTIONS_KEY } from "../storage/writer-search-options-store";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "../editor/writer-selection";
@@ -604,6 +607,8 @@ it("toggles Field Names and relayouts the original hidden fly paragraph", /** Po
     .replace("</office:document>", "</office:document-content>");
   const queryKey = "org.openoffice.Office.Common/Misc/QueryShowFieldName";
   localStorage.removeItem(queryKey);
+  const calcSettings = { "org.openoffice.Office.Calc": { Input: { ReplaceCellsWarning: false } } };
+  localStorage.setItem("settings", JSON.stringify(calcSettings));
   localStorage.removeItem(WRITER_CONTENT_PREFERENCES_KEY);
   const title = "Field Names";
   const { document } = importWriterXml(undefined, fixture, { title });
@@ -659,7 +664,14 @@ it("toggles Field Names and relayouts the original hidden fly paragraph", /** Po
         fireEvent.click(query.getByRole("button", { name: "No" }));
       },
     );
-    expect(localStorage.getItem(queryKey)).toBe("false");
+    expect(JSON.parse(localStorage.getItem("settings") ?? "null")).toEqual({
+      ...calcSettings,
+      "org.openoffice.Office.Common": { Misc: { QueryShowFieldName: false } },
+    });
+    localStorage.setItem(queryKey, "true");
+    expect(
+      createWriterBrowserSessionServices().fieldNameConfiguration?.GetQueryShowFieldName(),
+    ).toBe(false);
     expect(session.view.QueryState(command).checked).toBe(false);
 
     await act(
@@ -680,6 +692,7 @@ it("toggles Field Names and relayouts the original hidden fly paragraph", /** Po
     workbench.unmount();
     session.Close();
     localStorage.removeItem(queryKey);
+    localStorage.removeItem("settings");
     localStorage.removeItem(WRITER_CONTENT_PREFERENCES_KEY);
   }
 });

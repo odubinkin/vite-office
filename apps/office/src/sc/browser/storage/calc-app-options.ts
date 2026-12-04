@@ -5,6 +5,10 @@ import { ScDisplayCfg } from "../../source/core/tool/viewopti.display";
 import type { ScWorksheetDisplayProfiles } from "../../source/ui/app/scmod";
 import { EditableColorConfig } from "../../../svtools/source/config/colorcfg";
 import { ScInputCfg } from "../../source/core/tool/inputopt";
+import {
+  readOfficeBoolean,
+  writeOfficeBoolean,
+} from "../../../framework/browser/storage/office-settings";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
 const lastFunctions = "org.openoffice.Office.Calc/Input/LastFunctions";
@@ -161,6 +165,7 @@ export function createCalcInputConfig(): ScInputCfg {
   return new ScInputCfg({
     /** Reads one native configuration property from the platform profile. @param name - Property name. @returns Stored primitive or no override. */
     GetProperty(name) {
+      if (name === "ReplaceCellsWarning") return readOfficeBoolean(prefix + name);
       try {
         const value = globalThis.localStorage?.getItem(prefix + name);
         if (name === "MoveSelectionDirection")
@@ -172,6 +177,10 @@ export function createCalcInputConfig(): ScInputCfg {
     },
     /** Persists a typed property in the active profile. @param name - Native property name. @param value - Source value. @returns Nothing. */
     PutProperty(name, value) {
+      if (name === "ReplaceCellsWarning" && typeof value === "boolean") {
+        writeOfficeBoolean(prefix + name, value);
+        return;
+      }
       try {
         globalThis.localStorage?.setItem(prefix + name, String(value));
       } catch {

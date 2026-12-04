@@ -1,6 +1,6 @@
 /** @fileoverview Native Calc paste mode, source overlays and shared overwrite settings. */
 import { act, fireEvent, screen, within, cleanup } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { SfxRequest } from "../../../sfx2/source/control/request";
 import { ScAddress } from "../../inc/address";
 import type { CalcViewController } from "../controller/calc-view-controller";
@@ -9,6 +9,11 @@ import { createCalcClipboardFixture } from "../../../test/calc-clipboard-fixture
 
 const { mount, transfer, grid, select, browserClipboard } = createCalcClipboardFixture();
 const prefix = "org.openoffice.Office.Calc/Input/";
+
+afterEach(
+  /** Clears the shared profile between clipboard flows. @returns Nothing. */ () =>
+    localStorage.removeItem("settings"),
+);
 
 /** Opens the actual General input options page. @returns Scoped queries. */
 function options() {
@@ -80,7 +85,11 @@ it("saves a declined overwrite's checkbox to General and clears the Enter paste 
       fireEvent.keyDown(grid(), { key: "Enter" });
     },
   );
-  const warning = within(screen.getByRole("alertdialog", { name: "Paste" }));
+  const modal = screen.getByRole("alertdialog", { name: "Paste" });
+  expect(modal.tagName).toBe("DIALOG");
+  expect(modal).toHaveAttribute("open");
+  const warning = within(modal);
+  expect(warning.getByRole("button", { name: "Yes" })).toHaveFocus();
   fireEvent.click(warning.getByRole("checkbox", { name: /Warn me/ }));
   await act(
     /** Refuses replacement and commits the warning checkbox. @returns Completion. */ async () => {
@@ -90,7 +99,9 @@ it("saves a declined overwrite's checkbox to General and clears the Enter paste 
   expect(c.shell.GetDocument().GetValue(new ScAddress(2, 2, 0))).toBe(41);
   expect(c.viewData.IsPasteMode()).toBe(false);
   expect(clipboard.writeText).toHaveBeenLastCalledWith("");
-  expect(localStorage.getItem(prefix + "ReplaceCellsWarning")).toBe("false");
+  expect(JSON.parse(localStorage.getItem("settings") ?? "null")).toEqual({
+    "org.openoffice.Office.Calc": { Input: { ReplaceCellsWarning: false } },
+  });
   expect(
     options().getByRole("checkbox", { name: "Show overwrite warning when pasting data" }),
   ).not.toBeChecked();
