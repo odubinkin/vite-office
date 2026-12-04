@@ -1,10 +1,11 @@
 ---
 id: "202612040427-4FN58D"
 title: "Connect Calc Sort Lists options and native AutoFill list usage"
-status: "DOING"
+result_summary: "Connected the upstream Sort Lists Options page to native Calc AutoFill and verified 131 targeted tests."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/sortlists-provenance.log"
   findings:
     - "The transferred tdf79983 and both documented source edge cases pass. Scoped runtime and parity validation passes."
-commit: null
+commit:
+  hash: "86e2ebb7ca5f9c38b90ea9e7614e1cfe62fe7438"
+  message: "✨ 4FN58D calc: connect native Sort Lists"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Sort Lists option page, app preferences, range copy and AutoFill lookup."
+  -
+    author: "CODER"
+    body: "Verified: Sort Lists UI, application persistence, native AutoFill including tdf79983, and all scoped checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "131 targeted Calc tests passed in 14 suites, with 44 focused tests passing on the final source. Static checks and scoped registry evidence passed."
+  -
+    type: "status"
+    at: "2026-12-04T04:42:24.614Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Sort Lists UI, application persistence, native AutoFill including tdf79983, and all scoped checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T04:40:42.869Z"
+doc_updated_at: "2026-12-04T04:42:24.614Z"
 doc_updated_by: "CODER"
 description: "Connect the original Sort Lists options page, configurable case-sensitive list ownership, copying lists from marked cells and the AutoFill consumer."
 sections:
