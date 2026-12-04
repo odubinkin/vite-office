@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/TTestDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTTestDialog",
+      "SID_TTEST_DIALOG"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/TTestDialog.cxx",
+    "upstreamSymbols": [
+      "ScTTestDialog::ApplyOutput"
+    ],
+    "preservedResponsibilities": [
+      "Writes the complete original paired worksheet report, exact matrix pair masks, live Student functions, and editable hypotheses."
+    ],
+    "omittedResponsibilities": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TTestDialog.ts",
+          "marker": "ScTTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TTestDialog.cxx",
+          "marker": "ScTTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_TTEST_DIALOG"
+        }
+      ]
+    }
+  }
+}

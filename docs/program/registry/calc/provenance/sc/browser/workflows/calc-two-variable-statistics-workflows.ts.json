@@ -12,10 +12,12 @@
     "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
     "upstreamSymbols": [
       "case SID_FTEST_DIALOG:",
-      "case SID_ZTEST_DIALOG:"
+      "case SID_ZTEST_DIALOG:",
+      "case SID_TTEST_DIALOG:"
     ],
     "preservedResponsibilities": [
-      "Connects the original edit and block state with each native statistical child."
+      "Connects the original edit and block state with each native statistical child.",
+      "Binds paired t-test to its original edit and block state and shared two-variable child."
     ],
     "omittedResponsibilities": [
       "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation."
@@ -34,6 +36,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
         }
       ],
       "upstream": [
@@ -52,6 +58,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
           "marker": "ZTestDialog SID_ZTEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TTEST_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "TTestDialog SID_TTEST_DIALOG"
         }
       ]
     }

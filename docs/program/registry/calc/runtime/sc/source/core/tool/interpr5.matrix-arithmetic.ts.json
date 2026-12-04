@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "capabilityIds": [
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx"
+      ],
+      "justification": "Uses the original binary arithmetic intersection shape with broadcast vectors and the typed matrix operand masks and errors.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalculateMatrixArithmetic",
+        "GetMinExtent"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr5.cxx",
+      "upstreamSymbols": [
+        "lcl_GetMinExtent",
+        "lcl_MatrixCalculation"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

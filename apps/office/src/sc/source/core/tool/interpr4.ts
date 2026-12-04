@@ -23,7 +23,9 @@ import {
   ScMatrixToken,
   ScMatrixFormulaCellToken,
 } from "../../../inc/token";
-import { ScMatrix } from "./scmatrix";
+import { ScMatrix, type MatrixCoordinates } from "./scmatrix";
+import { GetDoubleFromMatrix, ScIfJump } from "./interpr1.jump-matrix";
+import { div, power } from "../../../inc/math";
 import { CreateMatrixFromDoubleRef } from "./interpr5.matrix";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { RangeColumnSpanSet } from "../../../inc/columnspanset";
@@ -35,7 +37,6 @@ import type { FormulaConstTokenRef } from "../../../../formula/inc/types";
 import { FormulaError, GetDoubleErrorValue } from "../../../../formula/inc/errorcodes";
 import { OpCode } from "../../../../formula/inc/opcode";
 import { approxAdd, approxCeil, approxFloor, approxSub } from "../../../../sal/inc/rtl/math";
-import { div, power } from "../../../inc/math";
 import { ScMatrixMode, type ScFormulaCell } from "../../../inc/formulacell";
 import type { ScDocument } from "../../../inc/document";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -47,18 +48,20 @@ import { SAL_MAX_INT32, SAL_MIN_INT32 } from "../../../../sal/inc/types";
 import { GetString as GetEditString } from "./editutil";
 import { ScMatValType } from "../../../inc/types";
 import type { ScExternalCacheToken } from "../../ui/docshell/externalrefmgr";
-import { CalculateLookup, InterpretReferenceOpcode, PopComparisonValue, ScAnd } from "./interpr1";
-import { InterpretTextOpcode, kScInterpreterMaxStrLen } from "./interpr1.text";
-import { InterpretConditionalAggregate } from "./interpr1.conditional";
-import { InterpretStatisticOpcode, ScSubTotal } from "./interpr1.statistics";
-import { InterpretDatabaseCount } from "./interpr1.database";
-import { CompareScalar } from "./compare";
-import { InterpretDateOpcode, ScIntersect, ScRangeFunc } from "./interpr2";
-import { ScFrequency, ScMatRef } from "./interpr5";
-import { InterpretAnalysisAddIn } from "./addincol.analysis";
-import { ScIfError, ScIsEmpty, ScIsError, ScIsString, ScNot, ScOffset } from "./interpr1.reference";
-import { ScColRowNameAuto } from "./interpr4.colrowname";
 import { isComparison } from "../../../../formula/inc/FormulaCompiler";
+import { CalculateLookup, InterpretReferenceOpcode, PopComparisonValue, ScAnd } from "./interpr1";
+import { InterpretConditionalAggregate } from "./interpr1.conditional";
+import { InterpretDatabaseCount } from "./interpr1.database";
+import { InterpretNumericPredicate } from "./interpr1.numeric-predicates";
+import { ScIfError, ScIsEmpty, ScIsError, ScIsString, ScNot, ScOffset } from "./interpr1.reference";
+import { InterpretStatisticOpcode, ScSubTotal } from "./interpr1.statistics";
+import { InterpretDateOpcode, ScIntersect, ScRangeFunc } from "./interpr2";
+import { ScColRowNameAuto } from "./interpr4.colrowname";
+import { ScFrequency, ScMatRef } from "./interpr5";
+import { CalculateMatrixArithmetic } from "./interpr5.matrix-arithmetic";
+import { CompareScalar } from "./compare";
+import { InterpretAnalysisAddIn } from "./addincol.analysis";
+
 /** Admits the error-evaluating functions represented by this interpreter. @param opcode - Current opcode. @returns Whether it inspects errors. */
 function IsErrFunc(opcode: OpCode): boolean {
   switch (opcode) {
@@ -70,6 +73,7 @@ function IsErrFunc(opcode: OpCode): boolean {
     case OpCode.ocIsFormula:
     case OpCode.ocIsNA:
     case OpCode.ocIsString:
+    case OpCode.ocIsValue:
     case OpCode.ocIfError:
     case OpCode.ocIfNA:
       return true;
@@ -77,7 +81,7 @@ function IsErrFunc(opcode: OpCode): boolean {
       return false;
   }
 }
-
+import { InterpretTextOpcode, kScInterpreterMaxStrLen } from "./interpr1.text";
 /** Actual initialized numeric interpreter state, with token references owned by JS GC. */
 export class ScInterpreter {
   private static mpGlobalConfig: ScCalcConfig | null = null;
@@ -149,6 +153,7 @@ export class ScInterpreter {
     return this.nGlobalError;
   }
   private bMatrixFormula = false;
+  private matrixPosition: MatrixCoordinates | undefined;
 
   /** Forces the matrix result path for the temporary simple formula calculator. @returns Nothing. */
   AssertFormulaMatrix(): void {
@@ -192,18 +197,11 @@ export class ScInterpreter {
         return this.ConvertStringToValue(value.GetString().getString());
       return 0;
     }
-    if (token instanceof ScExternalDoubleRefToken) {
-      const matrix = this.PopExternalDoubleRef();
-      if (!matrix) return 0;
-      const value = matrix.Get(0, 0);
-      try {
-        if (value.nType === ScMatValType.String)
-          return this.ConvertStringToValue(value.GetString().getString());
-        this.SetError(value.GetError());
-        return this.nGlobalError === FormulaError.NONE ? value.fVal : 0;
-      } finally {
-        value.dispose();
-      }
+    if (token instanceof ScExternalDoubleRefToken || token instanceof ScMatrixToken) {
+      const matrix =
+        token instanceof ScExternalDoubleRefToken ? this.PopExternalDoubleRef() : token.GetMatrix();
+      if (token instanceof ScMatrixToken) this.pStack.pop();
+      return GetDoubleFromMatrix.call(this, matrix, this.matrixPosition ?? { column: 0, row: 0 });
     }
     if (token.GetType() === StackVar.svError) {
       this.PopError();
@@ -542,6 +540,21 @@ export class ScInterpreter {
       address.assign(range.aStart);
       return true;
     }
+    if (this.matrixPosition) {
+      const [col, row, tab] = range.aStart.GetVars();
+      if (tab !== range.aEnd.Tab()) {
+        this.SetError(FormulaError.IllegalArgument);
+        return false;
+      }
+      const column = col + this.matrixPosition.column,
+        line = row + this.matrixPosition.row;
+      if (column > range.aEnd.Col() || line > range.aEnd.Row()) {
+        this.SetError(FormulaError.NoValue);
+        return false;
+      }
+      address.Set(column, line, tab);
+      return true;
+    }
     const result = ScCompiler.DoubleRefToPosSingleRefScalarCase(range, address, this.aPos);
     if (!result) this.SetError(FormulaError.NoValue);
     return result;
@@ -716,11 +729,8 @@ export class ScInterpreter {
       value.dispose();
     }
   }
-  /** Executes the represented arithmetic token stream, preserving native result/error cardinality. @returns Final type. */
-  Interpret(): StackVar {
-    this.nRetFmtType = SvNumFormatType.NUMBER;
-    this.nRetFmtIndex = 0;
-    const code = [...this.pArr.RPNTokens()];
+  /** Executes native RPN instructions on the main code or one selected conditional path. @param code - Compiled code. @param start - First instruction. @param end - Exclusive endpoint. @returns Nothing. */
+  private ExecuteRpn(code: readonly FormulaToken[], start = 0, end = code.length): void {
     const branchEnds: number[] = [];
     let errorFunctions = 0;
     let errorFunctionCount: number | undefined;
@@ -730,7 +740,7 @@ export class ScInterpreter {
         stackBase: number,
       ): boolean => {
         if (this.nGlobalError === FormulaError.NONE) return true;
-        errorFunctionCount ??= code.reduce(
+        errorFunctionCount ??= code.slice(start, end).reduce(
           /** Counts the native error-evaluating commands in the original RPN. @param count - Previous count. @param instruction - RPN token. @returns Updated count. */
           (count, instruction) => count + Number(IsErrFunc(instruction.GetOpCode())),
           0,
@@ -744,7 +754,7 @@ export class ScInterpreter {
         this.nGlobalError = FormulaError.NONE;
         return true;
       };
-    for (let pc = 0; pc < code.length; ++pc) {
+    for (let pc = start; pc < end; ++pc) {
       const token = code[pc] as FormulaToken;
       const op = token.GetOpCode();
       const stackSize = this.pStack.length;
@@ -765,6 +775,18 @@ export class ScInterpreter {
       if (token instanceof FormulaJumpToken && op === OpCode.ocIf) {
         const jump = token.GetJump();
         const count = jump[0] as number;
+        if (
+          ScIfJump.call(
+            this,
+            token,
+            /** Executes the single position path selected by the original jump matrix. @param first - First instruction. @param last - Exclusive branch endpoint. @returns Nothing. */
+            (first, last) => this.ExecuteRpn(code, first, last),
+          )
+        ) {
+          if (!continueAfterError(Math.max(0, stackSize - 1))) break;
+          pc = jump[count] as number;
+          continue;
+        }
         const condition = this.GetDouble() !== 0;
         if (this.nGlobalError !== FormulaError.NONE) {
           if (!continueAfterError(Math.max(0, stackSize - 1))) break;
@@ -850,7 +872,9 @@ export class ScInterpreter {
       else if (op === OpCode.ocVLookup || op === OpCode.ocHLookup)
         CalculateLookup.call(this, (token as FormulaByteToken).GetByte(), op === OpCode.ocHLookup);
       else if (op === OpCode.ocAmpersand) this.ScAmpersand();
-      else if (op === OpCode.ocAdd || op === OpCode.ocSub)
+      else if (CalculateMatrixArithmetic.call(this, op)) {
+        // The remaining arithmetic branches operate on scalar operands.
+      } else if (op === OpCode.ocAdd || op === OpCode.ocSub)
         this.CalculateAddSub(op === OpCode.ocSub);
       else if (op === OpCode.ocNegSub) this.PushDouble(-this.GetDouble());
       else if (op === OpCode.ocPercentSign) this.PushDouble(div(this.GetDouble(), 100));
@@ -867,6 +891,7 @@ export class ScInterpreter {
       } else if (op === OpCode.ocRange) ScRangeFunc.call(this);
       else if (op === OpCode.ocIntersect) ScIntersect.call(this);
       else if (
+        !InterpretNumericPredicate.call(this, op) &&
         !InterpretTextOpcode.call(this, token) &&
         !InterpretConditionalAggregate.call(this, token) &&
         !InterpretStatisticOpcode.call(this, token) &&
@@ -882,6 +907,12 @@ export class ScInterpreter {
       )
         break;
     }
+  }
+  /** Executes the represented arithmetic token stream, preserving native result/error cardinality. @returns Final type. */
+  Interpret(): StackVar {
+    this.nRetFmtType = SvNumFormatType.NUMBER;
+    this.nRetFmtIndex = 0;
+    this.ExecuteRpn([...this.pArr.RPNTokens()]);
     if (
       this.pStack.length === 1 &&
       (this.pStack[0] as FormulaToken).GetType() === StackVar.svSingleRef

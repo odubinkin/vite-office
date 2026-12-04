@@ -9,7 +9,8 @@
     "responsibilities": [
       "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
       "Mounts the original modeless ANOVA request through the shared worksheet reference host.",
-      "Mounts the original F-Test and Z-Test modeless children in the active Calc worksheet host."
+      "Mounts the original F-Test and Z-Test modeless children in the active Calc worksheet host.",
+      "Mounts the original paired t-test child in the worksheet statistics form host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
         }
       ],
       "upstream": []

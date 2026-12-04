@@ -27,7 +27,12 @@
       "\"LEGACY.NORMSDIST\"",
       "\"LEGACY.NORMSINV\"",
       "\"COM.MICROSOFT.NORM.S.DIST\"",
-      "\"COM.MICROSOFT.NORM.S.INV\""
+      "\"COM.MICROSOFT.NORM.S.INV\"",
+      "\"ISNUMBER\"",
+      "\"ISODD\"",
+      "\"LEGACY.TDIST\"",
+      "\"TINV\"",
+      "\"COM.MICROSOFT.T.INV.2T\""
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -43,7 +48,8 @@
       "Registers the descriptive function names in the native English and interoperable formula resources.",
       "Registers original paired function spellings in native English, ODF and OOXML.",
       "Registers native and legacy ANOVA formula names in the source grammar families.",
-      "Registers original absolute value and standard normal formula identities and file format aliases."
+      "Registers original absolute value and standard normal formula identities and file format aliases.",
+      "Registers native numeric predicates and right-tailed Student formula identities and file format aliases."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -113,6 +119,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
         }
       ],
       "upstream": [
@@ -199,6 +209,26 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"COM.MICROSOFT.NORM.S.INV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ISNUMBER\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ISODD\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.TDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"TINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.T.INV.2T\""
         }
       ]
     }

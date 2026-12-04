@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "capabilityIds": [
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx"
+      ],
+      "justification": "Evaluates only the selected matrix branch at each original coordinate and preserves typed branch output, source enlargement and independent element errors.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScIfJump",
+        "GetDoubleFromMatrix",
+        "StoreJumpResult"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr1.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScIfJump()",
+        "ScInterpreter::JumpMatrix",
+        "lcl_AdjustJumpMatrix"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

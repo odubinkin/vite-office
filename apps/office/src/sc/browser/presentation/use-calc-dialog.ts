@@ -57,6 +57,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     workflows.seriesStatistics.exponentialSmoothing.dialogs,
   );
   const anova = useCalcDialog(workflows.anova.dialogs);
+  const tTest = useCalcDialog(workflows.twoVariableStatistics.tTest.dialogs);
   const fTest = useCalcDialog(workflows.twoVariableStatistics.fTest.dialogs);
   const zTest = useCalcDialog(workflows.twoVariableStatistics.zTest.dialogs);
   const changeDialog = useCalcDialog(workflows.showChanges.dialogs);
@@ -80,6 +81,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     movingAverage ??
     exponentialSmoothing ??
     anova ??
+    tTest ??
     fTest ??
     zTest ??
     validity ??
@@ -102,6 +104,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
       movingAverage,
       exponentialSmoothing,
       anova,
+      tTest,
       fTest,
       zTest,
     },

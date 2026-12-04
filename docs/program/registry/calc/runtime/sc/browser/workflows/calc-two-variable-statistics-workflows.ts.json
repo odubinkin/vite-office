@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "two-variable-statistics",
     "capabilityIds": [
-      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,7 +22,7 @@
         "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
         "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
       ],
-      "justification": "Connects the original edit and block state with each native statistical child.",
+      "justification": "Connects the original edit and block state with each native statistical child.\nSNVJHN: Binds paired t-test to its original edit and block state and shared two-variable child.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcTwoVariableStatisticsSlots",

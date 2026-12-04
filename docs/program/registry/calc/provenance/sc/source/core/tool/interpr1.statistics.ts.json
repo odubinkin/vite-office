@@ -41,6 +41,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
         }
       ],
       "upstream": [
@@ -79,6 +83,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "case ocSNormInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTDist"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTInv"
         }
       ]
     },
@@ -101,7 +113,8 @@
       "Dispatches the added native descriptive operations by their formula byte.",
       "Dispatches the original paired statistical family using source opcodes.",
       "Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.",
-      "Dispatches source standard normal functions alongside the other implemented statistical operations."
+      "Dispatches source standard normal functions alongside the other implemented statistical operations.",
+      "Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

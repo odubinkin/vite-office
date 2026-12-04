@@ -32,6 +32,9 @@ export interface CalcStatisticsDialogRequests {
     CalcSheetWorkflows["seriesStatistics"]["exponentialSmoothing"]["dialogs"]["GetSnapshot"]
   >;
   readonly anova: ReturnType<CalcSheetWorkflows["anova"]["dialogs"]["GetSnapshot"]>;
+  readonly tTest: ReturnType<
+    CalcSheetWorkflows["twoVariableStatistics"]["tTest"]["dialogs"]["GetSnapshot"]
+  >;
   readonly fTest: ReturnType<
     CalcSheetWorkflows["twoVariableStatistics"]["fTest"]["dialogs"]["GetSnapshot"]
   >;
@@ -61,11 +64,13 @@ export function CalcStatisticsDialogs({
     movingAverage,
     exponentialSmoothing,
     anova,
+    tTest,
     fTest,
     zTest,
   } = statisticsDialogs;
-  const twoVariable = fTest ?? zTest;
-  const twoVariableWorkflow = sheetWorkflows.twoVariableStatistics[fTest ? "fTest" : "zTest"];
+  const twoVariable = tTest ?? fTest ?? zTest;
+  const twoVariableWorkflow =
+    sheetWorkflows.twoVariableStatistics[tTest ? "tTest" : fTest ? "fTest" : "zTest"];
   const comparison = correlation ?? covariance;
   const comparisonWorkflow = correlation
     ? sheetWorkflows.matrixComparison.correlation

@@ -7,6 +7,7 @@ import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { ScMatrixMode } from "../../inc/formulacell";
 import { fTestTitle, ScFTestDialog } from "../../source/ui/StatisticsDialogs/FTestDialog";
+import { tTestTitle } from "../../source/ui/StatisticsDialogs/TTestDialog";
 import { zTestTitle } from "../../source/ui/StatisticsDialogs/ZTestDialog";
 import { createCalcSession } from "../composition/calc-module";
 import { CalcWorkbench } from "./calc-workbench";
@@ -240,4 +241,86 @@ it("commits the active second variable from the grid and cancels the original ch
   fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog", { name: fTestTitle })).toBeNull();
   expect(label(doc, 5, 0)).toBe("");
+});
+
+it("ports the pinned paired t-test and retains live matrix pair selection", /** Checks all source report cells, missing and error operands, and compound worksheet history. @returns Completion. */ async () => {
+  const doc = mount();
+  const dialog = open(tTestTitle);
+  expect(dialog.getByRole("textbox", { name: "Variable 1 range:" })).toHaveValue(
+    "$Sheet1.$A$1:$A$13",
+  );
+  expect(dialog.getByRole("textbox", { name: "Variable 2 range:" })).toHaveValue(
+    "$Sheet1.$B$1:$B$13",
+  );
+  fireEvent.change(dialog.getByRole("textbox", { name: "Results to:" }), {
+    target: { value: "F1" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+  checkLabels(doc, [
+    "Paired t-test",
+    "Alpha",
+    "Hypothesized Mean Difference",
+    "",
+    "Mean",
+    "Variance",
+    "Observations",
+    "Pearson Correlation",
+    "Observed Mean Difference",
+    "Variance of the Differences",
+    "df",
+    "t Stat",
+    "P (T<=t) one-tail",
+    "t Critical one-tail",
+    "P (T<=t) two-tail",
+    "t Critical two-tail",
+  ]);
+  expect(doc.GetValue(new ScAddress(6, 1))).toBe(0.05);
+  expect(doc.GetValue(new ScAddress(6, 2))).toBe(0);
+  expect(label(doc, 6, 3)).toBe("Variable 1");
+  expect(label(doc, 7, 3)).toBe("Variable 2");
+  for (const [row, col, value] of [
+    [4, 6, 16.923076923077],
+    [5, 6, 125.076923076923],
+    [6, 6, 13],
+    [7, 6, -0.061753977175],
+    [8, 6, -3.538461538462],
+    [9, 6, 232.935897435897],
+    [10, 6, 12],
+    [11, 6, -0.835926213674],
+    [12, 6, 0.209765144211],
+    [13, 6, 1.782287555649],
+    [14, 6, 0.419530288422],
+    [15, 6, 2.178812829667],
+    [4, 7, 20.461538461538],
+    [5, 7, 94.435897435897],
+    [6, 7, 13],
+  ] as const)
+    checkFormula(doc, col, row, value);
+  for (const row of [8, 9, 10])
+    expect(doc.GetFormulaCell(new ScAddress(6, row))?.GetMatrixFlag()).toBe(ScMatrixMode.Formula);
+  await dispatch(".uno:Undo");
+  expect(label(doc, 5, 0)).toBe("");
+  await dispatch(".uno:Redo");
+  checkFormula(doc, 6, 9, 232.935897435897);
+  const string = unicode("text");
+  const empty = unicode('=""');
+  const error = unicode("=NA()");
+  try {
+    doc.SetTextCell(new ScAddress(0, 0), string);
+    doc.SetFormula(new ScAddress(1, 1), empty, doc.GetGrammar());
+    doc.SetFormula(new ScAddress(1, 2), error, doc.GetGrammar());
+  } finally {
+    string.dispose();
+    empty.dispose();
+    error.dispose();
+  }
+  checkFormula(doc, 6, 8, -8.7);
+  checkFormula(doc, 6, 10, 9);
+  doc.SetValue(new ScAddress(6, 2), -8.7);
+  checkFormula(doc, 6, 11, 0);
+  checkFormula(doc, 6, 12, 0.5);
+  checkFormula(doc, 6, 14, 1);
+  const critical = doc.GetValue(new ScAddress(6, 15));
+  doc.SetValue(new ScAddress(6, 1), 0.1);
+  expect(doc.GetValue(new ScAddress(6, 15))).toBeLessThan(critical);
 });

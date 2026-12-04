@@ -1,4 +1,4 @@
-/** @fileoverview Native F-Test and Z-Test slot state and shared modeless child registration. */
+/** @fileoverview Native paired t, F and Z test slot state and shared modeless child registration. */
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import {
   fTestTitle,
@@ -10,28 +10,40 @@ import {
   SID_ZTEST_DIALOG,
   zTestTitle,
 } from "../../source/ui/StatisticsDialogs/ZTestDialog";
+import {
+  ScTTestDialog,
+  SID_TTEST_DIALOG,
+  tTestTitle,
+} from "../../source/ui/StatisticsDialogs/TTestDialog";
 import type { ScStatisticsTwoVariableDialog } from "../../source/ui/StatisticsDialogs/StatisticsTwoVariableDialog";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { CalcStatisticsInputOutputWorkflow } from "./calc-statistics-input-output-workflow";
 
-/** Source F-Test and Z-Test workflow owners. */
+/** Source paired t, F and Z test workflow owners. */
 export class CalcTwoVariableStatisticsWorkflows {
+  readonly tTest: CalcStatisticsInputOutputWorkflow<ScStatisticsTwoVariableDialog>;
   readonly fTest: CalcStatisticsInputOutputWorkflow<ScStatisticsTwoVariableDialog>;
   readonly zTest: CalcStatisticsInputOutputWorkflow<ScStatisticsTwoVariableDialog>;
 
   /** Registers each child with the native data-dialog lifecycle. @param controller - Workbook controller. @param canOpen - Shared child-window admission. @returns Original statistics workflows. */
   constructor(controller: CalcViewController, canOpen: () => boolean) {
+    this.tTest = new CalcStatisticsInputOutputWorkflow(controller, canOpen, ScTTestDialog);
     this.fTest = new CalcStatisticsInputOutputWorkflow(controller, canOpen, ScFTestDialog);
     this.zTest = new CalcStatisticsInputOutputWorkflow(controller, canOpen, ScZTestDialog);
   }
 
   /** Reads whether a source two-variable child is active. @returns Whether either request is open. */
   IsOpen(): boolean {
-    return !!(this.fTest.dialogs.GetSnapshot() || this.zTest.dialogs.GetSnapshot());
+    return !!(
+      this.tTest.dialogs.GetSnapshot() ||
+      this.fTest.dialogs.GetSnapshot() ||
+      this.zTest.dialogs.GetSnapshot()
+    );
   }
 
   /** Closes the original children during worksheet teardown. @returns Nothing. */
   Close(): void {
+    this.tTest.Close();
     this.fTest.Close();
     this.zTest.Close();
   }
@@ -43,6 +55,7 @@ export function createCalcTwoVariableStatisticsSlots(): readonly SfxSlotDefiniti
 }>[] {
   return (
     [
+      { key: "tTest", commandUrl: ".uno:TTestDialog", slotId: SID_TTEST_DIALOG, label: tTestTitle },
       { key: "fTest", commandUrl: ".uno:FTestDialog", slotId: SID_FTEST_DIALOG, label: fTestTitle },
       { key: "zTest", commandUrl: ".uno:ZTestDialog", slotId: SID_ZTEST_DIALOG, label: zTestTitle },
     ] as const

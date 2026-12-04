@@ -10416,3 +10416,14 @@ The Calc port preserves the original labels and formulas.
 - [Native F-Test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L339)
 - [Native F-Test report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx#L130)
 - [Calc F-Test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1063: Paired t-test probability rows use lower-tail labels for absolute-statistic tails
+
+The paired t-test labels both probability rows with `T<=t`. Its one-tail
+formula passes the absolute t statistic to the right-tail Student function.
+Its two-tail formula uses the same absolute statistic with a two-tail argument.
+The Calc port preserves the original labels and formulas.
+
+- [Native paired t-test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L349)
+- [Native paired t-test probability formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TTestDialog.cxx#L155)
+- [Calc paired t-test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)

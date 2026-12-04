@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InterpretStudentT",
+      "GetTDist",
+      "GetTInv"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::GetTDist",
+      "ScInterpreter::ScTDist()",
+      "ScInterpreter::ScTDist_T",
+      "ScInterpreter::GetTInv"
+    ],
+    "preservedResponsibilities": [
+      "Preserves original beta-based right- and two-tailed Student probabilities, integer parameter policy and the shared inverse bracketing algorithm."
+    ],
+    "omittedResponsibilities": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+          "marker": "InterpretStudentT"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetTDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScTDist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScTDist_T("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetTInv("
+        }
+      ]
+    }
+  }
+}

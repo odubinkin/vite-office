@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/jumpmatrix.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "capabilityIds": [
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/jumpmatrix.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx"
+      ],
+      "justification": "Owns the original conditional lookup and per-coordinate result bounds, including expansion along singleton condition axes.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScJumpMatrix",
+        "GetJump",
+        "AdjustResult"
+      ],
+      "upstreamFile": "sc/source/core/tool/jumpmatrix.cxx",
+      "upstreamSymbols": [
+        "ScJumpMatrix::GetJump",
+        "ScJumpMatrix::Next",
+        "ScJumpMatrix::SetNewResMat"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

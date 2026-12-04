@@ -12,7 +12,8 @@
       "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
       "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
       "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
-      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -30,7 +31,7 @@
         "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
         "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx"
       ],
-      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.\nZXGDVK: Dispatches the added native descriptive operations by their formula byte.\nSKQEM9: Dispatches the original paired statistical family using source opcodes.\nP3P3C8: Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.\nM6DYYV: Dispatches source standard normal functions alongside the other implemented statistical operations.",
+      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.\nZXGDVK: Dispatches the added native descriptive operations by their formula byte.\nSKQEM9: Dispatches the original paired statistical family using source opcodes.\nP3P3C8: Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.\nM6DYYV: Dispatches source standard normal functions alongside the other implemented statistical operations.\nSNVJHN: Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners.",
       "knownViolations": [],
       "localSymbols": [
         "ScSubTotal",

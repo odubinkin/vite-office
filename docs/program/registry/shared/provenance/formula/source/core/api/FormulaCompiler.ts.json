@@ -63,7 +63,8 @@
       "Handles descriptive formula calls through original byte arity and RPN compilation.",
       "Compiles paired formula calls with the original parameter byte.",
       "Compiles the ANOVA functions with native byte arity and parameter order.",
-      "Compiles the original Z-Test worksheet functions with native argument ordering."
+      "Compiles the original Z-Test worksheet functions with native argument ordering.",
+      "Compiles the native Student and predicate function arguments into the existing original RPN and jump table representation."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -202,6 +203,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
         }
       ],
       "upstream": [

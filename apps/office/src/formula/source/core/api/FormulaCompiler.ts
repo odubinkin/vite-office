@@ -60,6 +60,8 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocSqrt,
   OpCode.ocAbs,
   OpCode.ocIsError,
+  OpCode.ocIsValue,
+  OpCode.ocIsOdd,
   OpCode.ocIsErr,
   OpCode.ocIsNA,
   OpCode.ocIsString,
@@ -118,6 +120,11 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocStdNormDist_MS,
   OpCode.ocSNormInv,
   OpCode.ocSNormInv_MS,
+  OpCode.ocTDist,
+  OpCode.ocTDist_RT,
+  OpCode.ocTDist_2T,
+  OpCode.ocTInv,
+  OpCode.ocTInv_2T,
   OpCode.ocFDist,
   OpCode.ocFDist_RT,
   OpCode.ocFInv,
@@ -605,6 +612,8 @@ export class FormulaCompiler {
       op === OpCode.ocSqrt ||
       op === OpCode.ocAbs ||
       op === OpCode.ocIsError ||
+      op === OpCode.ocIsValue ||
+      op === OpCode.ocIsOdd ||
       op === OpCode.ocIsErr ||
       op === OpCode.ocIsNA ||
       op === OpCode.ocIsString ||
@@ -653,6 +662,11 @@ export class FormulaCompiler {
       op === OpCode.ocStdNormDist_MS ||
       op === OpCode.ocSNormInv ||
       op === OpCode.ocSNormInv_MS ||
+      op === OpCode.ocTDist ||
+      op === OpCode.ocTDist_RT ||
+      op === OpCode.ocTDist_2T ||
+      op === OpCode.ocTInv ||
+      op === OpCode.ocTInv_2T ||
       op === OpCode.ocFDist ||
       op === OpCode.ocFDist_RT ||
       op === OpCode.ocFInv ||

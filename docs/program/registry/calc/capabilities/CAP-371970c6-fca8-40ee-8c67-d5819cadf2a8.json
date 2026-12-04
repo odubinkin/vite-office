@@ -1,0 +1,300 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8",
+    "capabilityId": "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates the original paired t-test report through live native worksheet formulas",
+    "assertions": [
+      "The shared two-variable child exposes both input ranges, a result address, and row or column grouping.",
+      "The report uses original assumptions and live numeric predicates, conditional matrix expressions, Student probabilities and inverse critical values.",
+      "The original worksheet compound operation retains fixed array entries when redoing the report."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The modeless original reference widgets are hosted in the shared native browser form and worksheet selection."
+    },
+    "gaps": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation.",
+      "The represented native array paths cover IF, scalar-parameter Student operations, numeric predicates, arithmetic and existing aggregate reducers. Other array jump opcodes remain outside this block."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ISNUMBER\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ISODD\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.TDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"TINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.T.INV.2T\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTDist"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScIsValue()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::IsEven()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScIsOdd()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScIfJump()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::JumpMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "lcl_AdjustJumpMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetDoubleFromMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetTDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScTDist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScTDist_T("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetTInv("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ConvertMatrixParameters()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::Interpret()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::DoubleRefToPosSingleRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "lcl_GetMinExtent("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "lcl_MatrixCalculation("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::ExecuteBinaryOp("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::GetJump("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::Next("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::SetNewResMat("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::IfJump("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TTestDialog.cxx",
+          "marker": "ScTTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_TTEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TTEST_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "TTestDialog SID_TTEST_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/tTest.py",
+          "marker": "def test_tTest_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/functions_statistical.cxx",
+          "marker": "StatisticalFunctionsTest::testStatisticalFormulasFODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+          "marker": "id=\"TTestDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/strings.hrc",
+          "marker": "STR_TTEST_P_ONE_TAIL"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.numeric-predicates.ts",
+          "marker": "InterpretNumericPredicate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+          "marker": "ScIfJump"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+          "marker": "InterpretStudentT"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.matrix-parameters.ts",
+          "marker": "ConvertMatrixParameters"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "ExecuteRpn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+          "marker": "CalculateMatrixArithmetic"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/jumpmatrix.ts",
+          "marker": "ScJumpMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TTestDialog.ts",
+          "marker": "ScTTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-two-variable-statistics-workflows.ts",
+          "marker": "createCalcTwoVariableStatisticsSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.test.ts",
+          "marker": "evaluates only the selected matrix IF branch"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.test.ts",
+          "marker": "replicates source vectors and grows a one-row jump result"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.test.ts",
+          "marker": "keeps original number recognition"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.test.ts",
+          "marker": "calculates the original Student tail aliases"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"tdist\","
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"isnumber\","
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040852-SNVJHN/README.md",
+          "marker": "Connect Calc Paired t-test with native matrix formulas and Student probabilities"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1063"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-paired-t-test",
+    "scopeLimitations": [
+      "Original modeless paired t-test and represented conditional array evaluation and right-tailed Student worksheet operations."
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-/** @fileoverview Recalculates the pinned FODS cases for descriptive, paired and ANOVA worksheet functions. */
+/** @fileoverview Recalculates the pinned FODS cases for descriptive, paired and distribution worksheet functions. */
 import { readFileSync } from "node:fs";
 import { assert, expect, it } from "vitest";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
@@ -8,6 +8,12 @@ import { ScDocument } from "../../../inc/document";
 import { ScXMLImport } from "./xmlimprt";
 
 const { office, table } = ODF_NAMESPACES;
+
+/** Reads the pinned numeric or logical cache in worksheet numeric representation. @param cell - Original fixture cell. @returns Expected numeric value, or null for a formula error. */
+function expectedValue(cell: Element): string | null {
+  const logical = cell.getAttributeNS(office, "boolean-value");
+  return logical === null ? cell.getAttributeNS(office, "value") : logical === "true" ? "1" : "0";
+}
 
 for (const [name, targetCount, namespace = "", directory = "statistical"] of [
   ["mode", 10],
@@ -30,6 +36,13 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
   ["normsinv", 4, "LEGACY."],
   ["norm.s.dist", 14, "COM.MICROSOFT."],
   ["norm.s.inv", 12, "COM.MICROSOFT."],
+  ["tdist", 13, "LEGACY."],
+  ["tinv", 20],
+  ["t.dist.rt", 16, "COM.MICROSOFT."],
+  ["t.dist.2t", 16, "COM.MICROSOFT."],
+  ["t.inv.2t", 20, "COM.MICROSOFT."],
+  ["isnumber", 12, "", "information"],
+  ["isodd", 9, "", "information"],
 ] as const) {
   it(`recalculates the pinned ${name}.fods function cells`, /** Replays the original numeric and error cases for the implemented function. @returns Nothing. */ () => {
     const source = readFileSync(
@@ -39,17 +52,25 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
     const xml = new DOMParser().parseFromString(source, "text/xml");
     const document = new ScDocument();
     const comparisons: { address: ScAddress; expected: string | null; formula: string }[] = [];
+    const matrixResults: typeof comparisons = [];
     try {
       const functionPrefix = `of:=${namespace}${name.toUpperCase()}(`;
       for (const [tab, sheet] of Array.from(xml.getElementsByTagNameNS(table, "table")).entries()) {
+        const matrixColumns = new Map<number, { lastRow: number; formula: string }>();
         let row = 0;
         for (const rowElement of Array.from(sheet.getElementsByTagNameNS(table, "table-row"))) {
           let column = 0;
           for (const cell of Array.from(rowElement.children)) {
             const formula = cell.getAttributeNS(table, "formula");
+            const matrix = matrixColumns.get(column);
+            if (matrix && row <= matrix.lastRow)
+              matrixResults.push({
+                address: new ScAddress(column, row, tab),
+                expected: expectedValue(cell),
+                formula: matrix.formula,
+              });
             // Each workbook also exercises unrelated functions in its checking formulas.
-            // Select direct supported operands and omit source array evaluation, reference unions,
-            // and nested expressions in array literals from this scalar function run.
+            // Keep the represented function paths, including the original fixed Student and predicate arrays.
             if (
               formula?.startsWith(functionPrefix) &&
               !formula.includes("MEDIAN(IF(") &&
@@ -66,13 +87,22 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
                   formula,
                 ))
             ) {
+              const rowsSpanned = Number(
+                cell.getAttributeNS(table, "number-matrix-rows-spanned") ?? 1,
+              );
+              if (rowsSpanned > 1)
+                matrixColumns.set(column, { lastRow: row + rowsSpanned - 1, formula });
               comparisons.push({
                 address: new ScAddress(column, row, tab),
-                expected: cell.getAttributeNS(office, "value"),
+                expected: expectedValue(cell),
                 formula,
               });
-            } else if (formula && !(name === "sumproduct" && formula === "of:=1/0")) {
-              // Keep the division formula that supplies the original SUMPRODUCT error operand.
+            } else if (
+              formula &&
+              !((name === "sumproduct" || name === "isnumber") && formula === "of:=1/0") &&
+              !(name === "isnumber" && formula === "of:=NA()")
+            ) {
+              // Keep formulas that supply the original typed error operands.
               cell.removeAttributeNS(table, "formula");
             }
             column += Number(cell.getAttributeNS(table, "number-columns-repeated") ?? 1);
@@ -94,7 +124,18 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
       );
       expect(comparisons).toHaveLength(targetCount);
       document.CalcAll();
-      for (const { address, expected, formula } of comparisons) {
+      const vectorResultCounts = {
+        tdist: 20,
+        tinv: 16,
+        "t.dist.rt": 16,
+        "t.dist.2t": 16,
+        "t.inv.2t": 16,
+        isnumber: 5,
+        isodd: 1,
+      };
+      const vectorCount = vectorResultCounts[name as keyof typeof vectorResultCounts];
+      if (vectorCount !== undefined) expect(matrixResults).toHaveLength(vectorCount);
+      for (const { address, expected, formula } of [...comparisons, ...matrixResults]) {
         const description = `sheet ${address.Tab() + 1}, row ${address.Row() + 1}, column ${address.Col() + 1}: ${formula}`;
         const cell = document.GetFormulaCell(address);
         assert(cell, description);
