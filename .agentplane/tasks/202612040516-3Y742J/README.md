@@ -1,10 +1,11 @@
 ---
 id: "202612040516-3Y742J"
 title: "Connect Calc Duplicate Records dialog and native range actions"
-status: "DOING"
+result_summary: "Connected the original Duplicate Records dialog to native range comparison and cell shifts, with 79 targeted scenarios verified."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/duplicates-provenance.log"
   findings:
     - "The transferred tdf85976 fixture, grouped history, mixed values and final no-data warning all pass."
-commit: null
+commit:
+  hash: "65d73dab9c2118197e101d6ebab7905429128372"
+  message: "✨ 3Y742J calc: connect native Duplicate Records"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original Duplicate Records options and native range actions."
+  -
+    author: "CODER"
+    body: "Verified: native Duplicate Records, tdf85976, typed ranges, grouped history and targeted checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "79 distinct related Calc scenarios passed across 15 suites, including all seven Duplicate Records cases on the final dialog. Static checks and 45 registry markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T05:31:55.396Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Duplicate Records, tdf85976, typed ranges, grouped history and targeted checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:30:03.578Z"
+doc_updated_at: "2026-12-04T05:31:55.396Z"
 doc_updated_by: "CODER"
 description: "Expose the pinned Handle Duplicate Records dialog with native typed record comparisons, selection and undoable cell shifts. Use existing database range discovery and application configuration owners. Port tdf85976 and verify only affected Calc modules."
 sections:
