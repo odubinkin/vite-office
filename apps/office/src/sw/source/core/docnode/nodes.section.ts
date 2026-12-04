@@ -1,5 +1,7 @@
 /** @fileoverview Native section-parent repair from nodes.cxx. */
 import { SwNodeIndex } from "../crsr/pam";
+import type { SwSectionNode } from "./ndsect";
+import type { SwNodes } from "./nodes";
 import { SwEndNode, SwStartNode } from "./node";
 
 /** Original shared forward stack walk repairs parents and matching ends until the stack empties at/beyond the supplied boundary, not merely until that index. @param start - Actual starting section index. @param end - Actual lower completion boundary. @returns Nothing. */
@@ -29,4 +31,36 @@ export function SectionUpDown(start: SwNodeIndex, end: SwNodeIndex): void {
   } finally {
     current.Dispose();
   }
+}
+
+/** Rebinds section formats after their actual structural parents have changed. @param nodes - Connected node array. @param first - First possibly moved node. @param end - Exclusive structural boundary. @returns Nothing. */
+export function ReparentSectionFormats(nodes: SwNodes, first: number, end: number): void {
+  for (let index = first; index < end; index++) {
+    const section = nodes.at(index).GetSectionNode();
+    if (!section) continue;
+    const parent = section.StartOfSectionNode().FindSectionNode();
+    section
+      .GetSection()
+      .GetFormat()
+      .SetDerivedFrom(parent?.GetSection().GetFormat() ?? section.GetDoc().GetDfltFrameFormat());
+  }
+}
+
+/** Raises the contents of one named section and deletes its matching boundary pair. @param section - Original connected named section. @returns Whether its boundaries were removed. */
+export function SectionUp(section: SwSectionNode): boolean {
+  const nodes = section.GetNodes();
+  const start = nodes.indexOfOrUndefined(section);
+  const endNode = section.EndOfSectionNode();
+  if (start === undefined || endNode.StartOfSectionNode() !== section) return false;
+  const end = endNode.GetIndex();
+  const parent = section.StartOfSectionNode();
+  for (let index = start + 1; index < end;) {
+    const node = nodes.at(index);
+    node.SetStartOfSection(parent);
+    index = node instanceof SwStartNode ? node.EndOfSectionIndex() + 1 : index + 1;
+  }
+  ReparentSectionFormats(nodes, start + 1, end);
+  nodes.RemoveNode(start, 1, true);
+  nodes.RemoveNode(endNode.GetIndex(), 1, true);
+  return true;
 }

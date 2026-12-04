@@ -27,7 +27,7 @@ import {
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SwSectionNode } from "./ndsect";
 import type { SwSectionData } from "./section";
-import { SectionUpDown } from "./nodes.section";
+import { ReparentSectionFormats, SectionUpDown } from "./nodes.section";
 import { ReinsertSectionRedlines } from "../doc/docredln.section";
 import type { SwTOXBase } from "../tox/tox";
 import {
@@ -228,12 +228,13 @@ export class SwNodes {
     );
   }
 
-  /** Inserts a named section at a text boundary or around an existing complete content range. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @param last - Last selected direct block, if wrapping content. @returns Connected section. */
+  /** Inserts a named section at a text boundary or around an existing complete content range. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @param last - Last selected direct block, if wrapping content. @param createParagraph - Whether to create a paragraph in an empty section. @returns Connected section. */
   public InsertTextSection(
     before: SwNode,
     data: SwSectionData,
     tox?: SwTOXBase,
     last?: SwNode,
+    createParagraph = true,
   ): SwSectionNode {
     if (before.GetNodes() !== this) throw new Error("Writer section belongs to another document.");
     const index = before.GetIndex();
@@ -257,12 +258,13 @@ export class SwNodes {
       const lastIndex = new SwNodeIndex(end);
       try {
         SectionUpDown(firstIndex, lastIndex);
+        ReparentSectionFormats(this, start.GetIndex() + 1, end.GetIndex());
         ReinsertSectionRedlines(start);
       } finally {
         firstIndex.Dispose();
         lastIndex.Dispose();
       }
-    } else {
+    } else if (createParagraph) {
       this.MakeTextNode(
         end,
         before.GetTextNode()?.GetTextFormatColl() ?? this.document.GetDfltTextFormatColl(),

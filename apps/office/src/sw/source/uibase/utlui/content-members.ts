@@ -29,6 +29,13 @@ export interface SwNavigatorTarget extends SwNavigatorContent {
   readonly index?: SwTOXIndexTarget["index"];
 }
 
+const naturalNameOrder = new Intl.Collator(undefined, { numeric: true });
+
+/** Orders native names naturally, with document order retained for ties. @param first - First content row. @param second - Second content row. @returns Name comparison. */
+export function CompareContentNames(first: SwNavigatorContent, second: SwNavigatorContent): number {
+  return naturalNameOrder.compare(first.title, second.title);
+}
+
 /** Collects native Navigator rows with the original document and presentation owners. @param shell - Active Writer shell. @param identity - Stable identity for a native owner. @returns Live tree rows. */
 export function GetContentTargets(
   shell: SwWrtShell,

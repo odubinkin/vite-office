@@ -26,6 +26,7 @@ interface NavigatorMenuOptions {
   readonly hasContents: boolean;
   readonly invisible: boolean;
   readonly canDeleteReferences: boolean;
+  readonly canDeleteRegions: boolean;
   readonly regionActions: ReturnType<SwContentTree["GetRegionActions"]>;
   readonly toggleRegionFlag: (flag: "hidden" | "protected") => void;
   readonly label: (key: string, fallback: string) => string;
@@ -82,6 +83,7 @@ export function getWriterNavigatorMenuItems(
     hasContents,
     invisible,
     canDeleteReferences,
+    canDeleteRegions,
     regionActions,
     toggleRegionFlag,
     label,
@@ -211,6 +213,16 @@ export function getWriterNavigatorMenuItems(
       activate: deleteBookmarks,
     });
 
+  if (type === "section" && canDeleteRegions)
+    items.push({
+      kind: "local",
+      id: group ? "deleteallregions" : "deleteregion",
+      label: group
+        ? label("delete-all-sections", "Delete All Sections")
+        : label("delete-section", "Delete Section"),
+      semantics: "action",
+      activate: deleteContent,
+    });
   if (!group && type === "hyperlink")
     items.push({
       kind: "local",

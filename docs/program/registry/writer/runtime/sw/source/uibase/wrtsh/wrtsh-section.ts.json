@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-editing",
+    "capabilityIds": [
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts#DeleteSectionFormats",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#dispatches DeleteSections with the native SectionNamePrefix from testDeleteSections",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx#void DeleteSections(",
+        "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx#testDeleteSections"
+      ],
+      "justification": "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document.",
+      "knownViolations": [],
+      "localSymbols": [
+        "DeleteSectionFormats",
+        "DeleteSections"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/textsh1.cxx",
+      "upstreamSymbols": [
+        "DeleteSections"
+      ]
+    }
+  }
+}

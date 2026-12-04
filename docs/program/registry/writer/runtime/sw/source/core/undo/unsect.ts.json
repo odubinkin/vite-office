@@ -18,18 +18,23 @@
       "evidence": [
         "apps/office/src/sw/source/core/undo/unsect.ts#SwUndoUpdateSection",
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
-        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoUpdateSection::UndoImpl"
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoUpdateSection::UndoImpl",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes all sections together and restores nested visibility and protection with one undo",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoDelSection::UndoImpl"
       ],
-      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index.",
+      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo.",
       "knownViolations": [],
       "localSymbols": [
-        "SwUndoUpdateSection"
+        "SwUndoUpdateSection",
+        "SwUndoDelSection"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/undo/unsect.cxx",
       "upstreamSymbols": [
         "SwUndoUpdateSection::UndoImpl",
-        "SwUndoUpdateSection::RedoImpl"
+        "SwUndoUpdateSection::RedoImpl",
+        "SwUndoDelSection::UndoImpl",
+        "SwUndoDelSection::RedoImpl"
       ]
     }
   }

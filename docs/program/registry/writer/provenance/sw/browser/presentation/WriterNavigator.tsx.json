@@ -23,7 +23,8 @@
       "Connects row rename, deletion and category deletion to the Navigator content tree.",
       "Displays enabled index sections and their nested marks from the existing Writer model.",
       "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration.",
-      "Connects visibility and protection check items and reference-mark deletion to native Navigator actions."
+      "Connects visibility and protection check items and reference-mark deletion to native Navigator actions.",
+      "Invokes native section boundary deletion from its Navigator menu and keyboard route."
     ],
     "evidence": {
       "local": [
@@ -110,6 +111,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
         }
       ],
       "upstream": [

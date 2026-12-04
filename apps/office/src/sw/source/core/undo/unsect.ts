@@ -1,4 +1,11 @@
 /** @fileoverview Writer section update history from the native unsect.cxx owner. */
+import { RES_CNTNT } from "../../../inc/hintids";
+import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SwEndNode } from "../docnode/node";
+import { SectionUp } from "../docnode/nodes.section";
+import type { SwSectionData } from "../docnode/section";
+import { SwTOXBaseSection } from "../inc/doctxm";
+import type { SwTOXBase } from "../tox/tox";
 import {
   ApplySectionFlags,
   FindVisibleOutsideSection,
@@ -60,5 +67,56 @@ export class SwUndoUpdateSection extends SwUndo {
     } finally {
       pendingCharacterItems.Dispose();
     }
+  }
+}
+
+/** Native DELSECTION undo retains section metadata while the content stays in the document. */
+export class SwUndoDelSection extends SwUndo {
+  private readonly start: number;
+  private readonly contentLength: number;
+  private readonly data: SwSectionData;
+  private readonly index: SwTOXBase | undefined;
+  private readonly attributes: SfxItemSet;
+
+  /** Snapshots the original connected section and its direct format delta. @param region - Section to remove. @returns Reversible deletion of the section boundaries. */
+  public constructor(region: SwSectionNode) {
+    super("Delete Section");
+    this.start = region.GetIndex();
+    this.contentLength = region.EndOfSectionIndex() - this.start - 1;
+    const section = region.GetSection();
+    this.data = section.GetSectionData().Clone();
+    this.index = section instanceof SwTOXBaseSection ? section.tox.Clone() : undefined;
+    this.attributes = section.GetFormat().GetAttrSet().Clone();
+    this.attributes.SetParent(undefined);
+    this.attributes.ClearItem(RES_CNTNT);
+  }
+
+  /** Releases the stored direct section format. @returns Nothing. */
+  public override Dispose(): void {
+    this.attributes.Dispose();
+    super.Dispose();
+  }
+
+  /** Restores matching boundaries around the same connected content. @param context - Active Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const nodes = doc.GetNodes();
+    const first = nodes.at(this.start);
+    const tail = this.contentLength ? nodes.at(this.start + this.contentLength - 1) : undefined;
+    const last = tail instanceof SwEndNode ? tail.StartOfSectionNode() : tail;
+    const data = this.data.Clone();
+    const section = nodes.InsertTextSection(first, data, this.index?.Clone(), last, false);
+    section.GetSection().GetFormat().SetFormatAttrSet(this.attributes);
+    if (data.hidden && data.condHidden && data.condition)
+      data.condHidden = doc
+        .getIDocumentFieldsAccess()
+        .CalculateSectionCondition(this.start, data.condition);
+  }
+
+  /** Deletes the original section boundaries while retaining all descendants. @param context - Active Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const region = context.GetDoc().GetNodes().at(this.start).GetSectionNode();
+    if (!region || !SectionUp(region))
+      throw new Error("Writer section history lost its original section.");
   }
 }

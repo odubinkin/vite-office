@@ -18,7 +18,8 @@
       "Projects frame and image tracking menu state from the native tree.",
       "Projects the native frame and image deletion and rename menu placements.",
       "Presents Section Tracking, Reference Tracking and native section selection in the applicable row menu.",
-      "Presents native section flag check items and single or grouped reference deletion."
+      "Presents native section flag check items and single or grouped reference deletion.",
+      "Projects the original individual and category section deletion entries through their corresponding native admission."
     ],
     "evidence": {
       "local": [
@@ -89,6 +90,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes all sections together and restores nested visibility and protection with one undo"
         }
       ],
       "upstream": [

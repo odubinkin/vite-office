@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 394
+revision: 395
 origin:
   system: "manual"
 depends_on:
@@ -371,6 +371,16 @@ comments:
       - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
       - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
       - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native section boundary removal
+
+      - Connects single and category section deletion to native wrapper removal and section history. The original paragraphs, tables, reference positions and bookmarks stay connected. Undo restores the original section data, direct format state and nested format parents.
+      - Connects .uno:DeleteSections and its pinned FN_PARAM_1 / SectionNamePrefix argument. The testDeleteSections source scenario now dispatches the command over the original section name and checks that only the matching wrapper is removed and its text remains.
+      - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
+      - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
+      - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
 
 events:
   -
@@ -780,9 +790,21 @@ events:
       - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
       - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
       - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
+  -
+    type: "comment"
+    at: "2026-12-04T04:16:46.745Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native section boundary removal
+
+      - Connects single and category section deletion to native wrapper removal and section history. The original paragraphs, tables, reference positions and bookmarks stay connected. Undo restores the original section data, direct format state and nested format parents.
+      - Connects .uno:DeleteSections and its pinned FN_PARAM_1 / SectionNamePrefix argument. The testDeleteSections source scenario now dispatches the command over the original section name and checks that only the matching wrapper is removed and its text remains.
+      - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
+      - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
+      - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T04:04:09.411Z"
+doc_updated_at: "2026-12-04T04:16:46.745Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

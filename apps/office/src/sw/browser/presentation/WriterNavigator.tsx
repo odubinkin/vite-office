@@ -330,6 +330,11 @@ export function WriterNavigator({
     } else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id)) {
       view.Execute(WRITER_COMMAND_IDS.removeHyperlink);
       reveal();
+    } else if (row.type === "section") {
+      if (tree.DeleteRegions(row.group ? undefined : row.id)) {
+        setSelected("section");
+        reveal();
+      }
     } else if (row.type === "reference") {
       if (tree.DeleteReferences(row.group ? undefined : row.id)) {
         setSelected("reference");
@@ -482,6 +487,8 @@ export function WriterNavigator({
       case "Delete":
         if (selectedRow.type === "reference") {
           if (!tree.CanDeleteReferences(selectedRow.group ? undefined : selectedRow.id)) return;
+        } else if (selectedRow.type === "section") {
+          if (!tree.CanDeleteRegions(selectedRow.group ? undefined : selectedRow.id)) return;
         } else if (
           selectedRow.group ||
           (selectedRow.type !== "frame" && selectedRow.type !== "graphic")
@@ -561,6 +568,8 @@ export function WriterNavigator({
       canCollapseCategories: root === undefined && categories.length > 0,
       hasContents: !row.group || row.children === true,
       invisible: row.invisible === true,
+      canDeleteRegions:
+        row.type === "section" && tree.CanDeleteRegions(row.group ? undefined : row.id),
       canDeleteReferences:
         row.type === "reference" && tree.CanDeleteReferences(row.group ? undefined : row.id),
       regionActions:

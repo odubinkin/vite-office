@@ -7573,3 +7573,13 @@ Writer keeps the candidate and wrap order and returns without moving the
 caret when the scan finds no eligible marks.
 
 - [Source candidate scan and wrap](../../vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#L521)
+
+### WRITER-868 — Delete All Sections can remove protected and hidden wrappers
+
+The Navigator admits the category operation when any section is individually
+deletable. The bulk handler then removes every section format in the category,
+including protected and hidden sections. The original text and nested content
+remain in the document. Writer preserves the category admission and removal order.
+
+- [Source Navigator deletion admission](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7082)
+- [Source bulk section deletion loop](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7212)

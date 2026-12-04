@@ -11,7 +11,7 @@ import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { GetCurTOX, GotoNextSameTOXMark } from "../../core/doc/doctxm";
 import { FindRegion, GetRegionBoundary } from "../../core/crsr/trvlreg";
-import { GetContentTargets, GetTableStart, type SwNavigatorTarget } from "./content-members";
+import * as ContentMembers from "./content-members";
 import { DeleteReferences, ToggleSectionFlag, type SectionFlag } from "./content-named-actions";
 import { GetReferenceAt, IsRegion } from "./content-named";
 import { FindDirectionalTOXMark } from "../../core/crsr/crstrvl";
@@ -20,6 +20,7 @@ import type { SwRootFrame } from "../../core/layout/newfrm";
 import { SwTextINetFormat } from "../../core/txtnode/txtatr2";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
+import { DeleteSectionFormats } from "../wrtsh/wrtsh-section";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { GetIndexTargets, GetTOXMarkAt } from "./content-index";
 import { GetURLFieldContentName } from "./content-hyperlink";
@@ -65,7 +66,6 @@ const contentTypes = [
   "index",
   "comment",
 ] as const;
-const naturalNameOrder = new Intl.Collator(undefined, { numeric: true });
 
 /** Builds the native content tree from the active document and moves its real editing cursor. */
 export class SwContentTree {
@@ -124,11 +124,7 @@ export class SwContentTree {
           (target) => target.type === type,
         );
         const alphabetical = this.IsAlphabeticSort(type);
-        if (alphabetical)
-          contents.sort(
-            /** Orders native names naturally, with document order retained for ties. @param a - First content row. @param b - Second content row. @returns Name comparison. */
-            (a, b) => naturalNameOrder.compare(a.title, b.title),
-          );
+        if (alphabetical) contents.sort(ContentMembers.CompareContentNames);
         return { type, contents, alphabetical };
       },
     );
@@ -357,7 +353,7 @@ export class SwContentTree {
   }
 
   /** Resolves a still-anchored comment by the native format address. @param id - Navigator comment identity. @returns Current comment target. */
-  private FindCommentTarget(id: string): SwNavigatorTarget | undefined {
+  private FindCommentTarget(id: string): ContentMembers.SwNavigatorTarget | undefined {
     return this.GetTargets().find(
       /** Matches the borrowed native annotation owner. @param entry - Current entry. @returns Whether it is requested. */
       (entry) => entry.type === "comment" && entry.id === id,
@@ -584,6 +580,36 @@ export class SwContentTree {
     return (
       (id === undefined || this.GotoContent(id)) &&
       DeleteReferences(this.shell, targets, id === undefined)
+    );
+  }
+
+  /** Checks the native individual and category admission for deleting section boundaries. @param id - Row identity, or absent for the category. @returns Whether the operation is available. */
+  public CanDeleteRegions(id?: string): boolean {
+    return (
+      !this.shell.GetViewOptions().IsReadonly() &&
+      this.GetTargets().some(
+        /** Finds an eligible visible and unprotected section entry. @param row - Current tree row. @returns Whether this row can be removed. */
+        (row) =>
+          !!row.region && !row.invisible && !row.protected && (id === undefined || row.id === id),
+      )
+    );
+  }
+
+  /** Removes the section wrappers retained by the selected row or category. @param id - Section row identity, or absent for the category. @returns Whether any wrappers were removed. */
+  public DeleteRegions(id?: string): boolean {
+    if (!this.CanDeleteRegions(id)) return false;
+    const targets = this.GetTargets();
+    if (id === undefined && this.IsAlphabeticSort("section"))
+      targets.sort(ContentMembers.CompareContentNames);
+    const sections = targets.flatMap(
+      /** Borrows each named section to remove. @param row - Current tree row. @returns Section in the current deletion scope. */
+      (row) => (row.region && (id === undefined || row.id === id) ? [row.region] : []),
+    );
+    if (id !== undefined) this.GotoContent(id);
+    return DeleteSectionFormats(
+      this.shell,
+      sections,
+      id === undefined ? "Delete Sections" : undefined,
     );
   }
 
@@ -925,7 +951,7 @@ export class SwContentTree {
           (frame) => frame.GetTextNodeFirst() === anchor,
         ))
     ) {
-      const node = GetTableStart(table.table, table.firstRow);
+      const node = ContentMembers.GetTableStart(table.table, table.firstRow);
       if (node) return this.SetCursor(node, 0);
     }
     if (text) {
@@ -943,8 +969,8 @@ export class SwContentTree {
 
   /** Collects the original outline, table and bookmark indexes. @returns Current content targets. */
   /** Collects current document members using the original native owners. @returns Live content rows. */
-  private GetTargets(): SwNavigatorTarget[] {
-    return GetContentTargets(this.shell, this.GetIdentity);
+  private GetTargets(): ContentMembers.SwNavigatorTarget[] {
+    return ContentMembers.GetContentTargets(this.shell, this.GetIdentity);
   }
 
   private readonly GetIdentity =

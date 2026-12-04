@@ -4,7 +4,6 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTableBox } from "../table/swtable";
 import { RES_CNTNT } from "../../../inc/hintids";
 import { SwSectionNode } from "./ndsect";
-import { SwSectionData } from "./section";
 import { SwTOXBaseSection } from "../inc/doctxm";
 import { GetUniqueTOXBaseName } from "../doc/doctxm";
 
@@ -39,10 +38,8 @@ function MakeSectionCopy(original: SwSectionNode, before: SwNode): number {
     ? GetUniqueTOXBaseName(doc, tox.type, data.name)
     : doc.GetUniqueSectionName(data.name);
   if (tox) tox.name = name;
-  const copyData = Object.assign(new SwSectionData(data.type, data.name), data, {
-    name,
-    password: data.password.slice(),
-  });
+  const copyData = data.Clone();
+  copyData.name = name;
   const copy = doc.GetNodes().InsertTextSection(before, copyData, tox);
   const format = copy.GetSection().GetFormat();
   for (const item of source.GetFormat().GetAttrSet().entries()) {

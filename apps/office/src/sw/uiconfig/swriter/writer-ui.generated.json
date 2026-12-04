@@ -192,6 +192,7 @@
     "stateWordCount": ".uno:StateWordCount",
     "wordCountDialog": ".uno:WordCountDialog",
     "navElement": ".uno:NavElement",
+    "deleteSections": ".uno:DeleteSections",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
@@ -2010,6 +2011,18 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20255
+    },
+    ".uno:DeleteSections": {
+      "browserOwned": false,
+      "argumentSchema": ["SectionNamePrefix:SfxStringItem"],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Delete Sections",
+      "label": "Delete Sections",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21441
     },
     ".uno:ScrollToPrevious": {
       "browserOwned": false,
@@ -4301,6 +4314,11 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:NavElement",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteSections",
       "sources": ["sw/sdi/swriter.sdi"]
     },
     {

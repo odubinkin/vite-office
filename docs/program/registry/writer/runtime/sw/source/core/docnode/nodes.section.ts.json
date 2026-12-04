@@ -19,17 +19,22 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/nodes.section.ts",
         "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
-        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes a section from the Navigator while preserving its nested nodes and bookmarks",
+        "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx#SwNodes::SectionUp"
       ],
-      "justification": "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges.",
+      "justification": "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges. Raises a named section by removing its matching boundary pair and repairing node and section-format parents.",
       "knownViolations": [],
       "localSymbols": [
-        "SectionUpDown"
+        "SectionUpDown",
+        "SectionUp",
+        "ReparentSectionFormats"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/nodes.cxx",
       "upstreamSymbols": [
-        "SwNodes::SectionUpDown"
+        "SwNodes::SectionUpDown",
+        "SwNodes::SectionUp"
       ]
     }
   }

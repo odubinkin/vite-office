@@ -12,6 +12,7 @@ import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
 import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
 import { SwGetRefField } from "../../core/fields/reffld";
 import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
+import { DeleteSections } from "../wrtsh/wrtsh-section";
 import { UpdateOneField } from "../../core/edit/edfld";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
@@ -367,6 +368,21 @@ export function createWriterTextCommandRegistry(
     return state;
   }
   return createWriterInterface([
+    {
+      id: WRITER_COMMAND_IDS.deleteSections,
+      capabilityId: "CAP-0123",
+      /** Applies the native prefix argument to section-format deletion. @param _context - Active text shell. @param args - Original request arguments. @returns Whether any section was removed. */
+      execute: (_context, args) => {
+        const item = args.find(
+          /** Finds the native SectionNamePrefix argument. @param candidate - Request pool item. @returns Whether it holds the prefix. */
+          (candidate): candidate is SfxStringItem =>
+            candidate instanceof SfxStringItem && candidate.Which() === FN_PARAM_1,
+        );
+        return DeleteSections(editShell, item?.GetValue() ?? "");
+      },
+      /** Checks the document editability for section-format changes. @returns Whether the command can be dispatched. */
+      isEnabled: () => !editShell.GetViewOptions().IsReadonly(),
+    },
     {
       id: WRITER_COMMAND_IDS.insertFormula,
       capabilityId: "CAP-0137",
