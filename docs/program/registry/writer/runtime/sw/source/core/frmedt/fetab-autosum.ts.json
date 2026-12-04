@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/frmedt/fetab-autosum.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/frmedt/fetab-autosum.ts#GetAutoSum",
+        "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx#opens Sum on the contextual toolbar",
+        "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx#chooses the column before the row",
+        "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx#uses a row instead of a column",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx#SwFEShell::GetAutoSum",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx#lcl_IsFormulaSelBoxes",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/tblsel.cxx#bool GetAutoSumSel",
+        "vendor/libreoffice-reference/sw/source/core/fields/cellfml.cxx#SwTableFormula::GetBoxesOfFormula"
+      ],
+      "justification": "Builds the native AutoSum expression using the original backward subtotal admission order and canonical table references. Full native layout unions for all legacy table structures remain outside the represented browser layout profile.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetAutoSum"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/frmedt/fetab.cxx",
+      "upstreamSymbols": [
+        "SwFEShell::GetAutoSum",
+        "lcl_IsFormulaSelBoxes"
+      ]
+    }
+  }
+}

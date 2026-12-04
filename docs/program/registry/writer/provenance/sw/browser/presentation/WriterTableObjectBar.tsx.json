@@ -12,6 +12,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
           "marker": "applies, reapplies, and clears the cell color"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
         }
       ]
     },
@@ -19,7 +23,8 @@
     "rationale": "React contextual table toolbar consumes pinned visible tableobjectbar placements through actual Sfx bindings. Native widgets and complete toolbar groups remain unported; no full parity claim.",
     "responsibilities": [
       "Renders supported contextual table commands in generated native order without document state in React.",
-      "Mounts the table-cell background color palette at the pinned object bar placement and routes typed color items through Sfx bindings."
+      "Mounts the table-cell background color palette at the pinned object bar placement and routes typed color items through Sfx bindings.",
+      "Presents AutoSum at the original table toolbar placement with a sigma icon."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -6,6 +6,7 @@ import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/s
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { GetTableBackgroundItems, SetTableBackgroundItems } from "./tabsh-background";
+import { tableAutoSumSlot } from "./tabsh-autosum";
 import { CanDeleteTable, tableDeleteSlot } from "./tabsh-delete";
 import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
@@ -348,7 +349,6 @@ function ApplyExplicitTableProperties(shell: SwFEShell, value: SwTableProperties
     },
   );
 }
-
 const tableNumberCategories: Readonly<Record<string, number>> = {
   [WRITER_COMMAND_IDS.numberFormatStandard]: SvNumFormatType.NUMBER,
   [WRITER_COMMAND_IDS.numberFormatDecimal]: SvNumFormatType.NUMBER,
@@ -358,7 +358,6 @@ const tableNumberCategories: Readonly<Record<string, number>> = {
   [WRITER_COMMAND_IDS.numberFormatCurrency]: SvNumFormatType.CURRENCY,
   [WRITER_COMMAND_IDS.numberFormatPercent]: SvNumFormatType.PERCENT,
 };
-
 /** Native table context owns represented row insertion slots and state. */
 export class SwTableShell {
   private readonly commandShell: SfxShell;
@@ -370,6 +369,7 @@ export class SwTableShell {
     this.commandShell = createSfxShell(
       this,
       createWriterInterface([
+        tableAutoSumSlot(this.wrtShell),
         ...[WRITER_COMMAND_IDS.numberFormat, ...Object.keys(tableNumberCategories)].map(
           /** Registers the native string and preset formatting slots. @param id - Writer slot. @returns Slot handler. */ (
             id,

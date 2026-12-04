@@ -174,6 +174,43 @@ export class SwTableBox extends SwClient {
     }
     return format;
   }
+  /** Returns the source external box name, including nested row and column coordinates. @returns Writer formula reference. */
+  public GetName(): string {
+    const line = this.GetUpper();
+    if (!line) return "";
+    const parent = line.GetUpper();
+    const column = line.GetTabBoxes().indexOf(this);
+    if (parent)
+      return `${parent.GetName()}.${column + 1}.${parent.GetTabLines().indexOf(line) + 1}`;
+    const table = this.GetSttNd()?.FindTableNode()?.GetTable();
+    return table ? sw_GetTableBoxColStr(column) + (table.GetTabLines().indexOf(line) + 1) : "";
+  }
+
+  /** Classifies the native formula, cached non-text value, empty box and text boundary. @returns Original WhichId or empty-box sentinel. */
+  public IsFormulaOrValueBox(): number {
+    const format = this.GetFrameFormat();
+    const items = format.GetAttrSet();
+    if (items.GetItemState(RES_BOXATR_FORMULA, false) === SfxItemState.SET)
+      return RES_BOXATR_FORMULA;
+    if (items.GetItemState(RES_BOXATR_VALUE, false) === SfxItemState.SET) {
+      const numberFormat = items.Get(RES_BOXATR_FORMAT);
+      if (
+        numberFormat instanceof SwTableBoxNumFormat &&
+        !format.GetDoc().GetNumberFormatter().IsTextFormat(numberFormat.GetValue())
+      )
+        return RES_BOXATR_VALUE;
+    }
+    const start = this.GetSttNd();
+    if (!start || start.GetIndex() + 2 !== start.EndOfSectionIndex()) return 0;
+    return start
+      .GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetTextNode()
+      ?.Len() === 0
+      ? 0xffff
+      : 0;
+  }
+
   /** Reads or calculates a native table box and installs its owned formula result. @param parameter - Current table calculation state. @returns Number or absence for nonnumeric text. */
   public GetValue(parameter: SwTableCalcPara): number | undefined {
     const frame = this.GetFrameFormat();
@@ -527,5 +564,17 @@ export class SwTableLine extends SwClient {
   /** Returns ordered cells. @returns Cell view. */
   public GetTabBoxes(): readonly SwTableBox[] {
     return this.boxes;
+  }
+}
+
+/** Converts a native 0-based table column to its mixed-case base-52 name. @param column - Native grid index. @returns Writer column name. */
+export function sw_GetTableBoxColStr(column: number): string {
+  let name = "";
+  let index = column & 0xffff;
+  for (;;) {
+    const digit = index % 52;
+    name = String.fromCharCode(digit < 26 ? 65 + digit : 97 + digit - 26) + name;
+    if (index === digit) return name;
+    index = (index - digit) / 52 - 1;
   }
 }

@@ -77,7 +77,8 @@
       "Binds the two native cell protection slots including their current table state.",
       "The native counted insertion commands share their modal and typed count and direction path, retain inner borders in one undo action and use repeated-headline command admission.",
       "Connects the native Merge Cells command to the actual table selection and its undo history.",
-      "Transfers explicit native cell, row and table brushes in the existing properties transaction without expanding the original background selection."
+      "Transfers explicit native cell, row and table brushes in the existing properties transaction without expanding the original background selection.",
+      "Registers the original table AutoSum slot with the existing Writer formula window."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -463,6 +464,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
           "marker": "shows tdf128593's yellow cell brush"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
         }
       ],
       "upstream": [
@@ -701,6 +706,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
           "marker": "SwDoc::SetRowBackground"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "case FN_TABLE_AUTOSUM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+          "marker": ".uno:AutoSum"
         }
       ]
     }

@@ -7730,3 +7730,19 @@ Writer preserves the omission. The one-sided values continue to round-trip.
 - [ODF before handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L74)
 - [ODF after handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L134)
 - [Writer property regression](../../apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts)
+
+### WRITER-878 — Undoing a table formula in an empty cell can retain the calculated text
+
+`SwUndoTableNumFormat::UndoImpl` recreates the saved box format, which removes
+a newly inserted formula item. Its paragraph branch detects whether the old
+string differs from the current text, but erases and replaces text only when
+the saved string is nonempty.
+
+An initially empty cell can therefore retain the calculated text after the
+formula item is removed by undo. Writer retains the original empty-string
+guard and verifies the item removal, remaining text and redo through the
+AutoSum toolbar. The LibreOffice behavior was inferred from the pinned
+source and has not been reproduced in a native executable.
+
+- [Native number-format undo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2174)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx)

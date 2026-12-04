@@ -28,6 +28,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
           "marker": "applies, reapplies, and clears the cell color"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
         }
       ],
       "upstream": [
@@ -50,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/include/svx/svxids.hrc",
           "marker": "SID_TABLE_CELL_BACKGROUND_COLOR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "case FN_TABLE_AUTOSUM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+          "marker": ".uno:AutoSum"
         }
       ]
     },
@@ -70,7 +82,8 @@
       "Native StyleApply URLs carry the unmodified programmatic pool name, including Standard, instead of the old Default Paragraph Style UI-label substitution. scripts/generate-writer-ui-resources.ts now emits the same original Standard command identity from WriterCommands.xcu. Existing command aliases/capabilities and visible UI label remain.",
       "Projects Writer frame and graphic native popup placements in generated resource order.",
       "Uses the Insert Section context label on the native Insert menu placement.",
-      "Admits the pinned table-cell background toolbar command in the generated Writer command alias and capability manifest."
+      "Admits the pinned table-cell background toolbar command in the generated Writer command alias and capability manifest.",
+      "Includes the original AutoSum command identity in the generated Writer resource aliases and table toolbar placements."
     ],
     "status": "mapped",
     "upstreamPath": "sw/uiconfig/swriter/menubar/menubar.xml",

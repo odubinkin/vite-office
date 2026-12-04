@@ -52,6 +52,26 @@
         {
           "path": "apps/office/src/sw/source/core/table/swtable-boxline.ts",
           "marker": "GetCoordinates"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "chooses the column before the row"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-boxline.ts",
+          "marker": "GetName"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-boxline.ts",
+          "marker": "IsFormulaOrValueBox"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/table/swtable-boxline.ts",
+          "marker": "sw_GetTableBoxColStr"
         }
       ],
       "upstream": [
@@ -90,6 +110,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
           "marker": "SwTableBox::GetCoordinates"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::IsFormulaOrValueBox"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/table/swtable.cxx",
+          "marker": "SwTableBox::GetName"
         }
       ]
     },
@@ -101,7 +129,10 @@
       "setRowSpan",
       "IsEmpty",
       "GetContentNodes",
-      "GetCoordinates"
+      "GetCoordinates",
+      "GetName",
+      "IsFormulaOrValueBox",
+      "sw_GetTableBoxColStr"
     ],
     "omittedResponsibilities": [
       "Full LibreOffice table features, nested/merged cells, formula/redline/copy/Repeat and full native model/layout/VCL parity remain unverified."
@@ -114,7 +145,8 @@
       "S3HW1E HTML62: content-box construction registers the actual pointer in SwTableSortBoxes before row publication; anonymous boxes stay out of the registry. The native o3tl pointer-vector specialization is represented by the existing SortedVector and stable opaque JS object-pointer order, not node-offset sorting or a native-address claim. Actual section indices are read at lookup time. RemoveFromTable erases only this pointer and nulls the start; GetSttIdx returns zero without a content start. Table destruction clears all registered starts and the non-owning pointer vector before model-owned rows/boxes are destroyed. GetTableBox now executes the original next-content/nested-table scan, first SwFrame registration and upward cell climb, then reverse pointer-registry lookup; the HTML61 recursive graph fallback is removed. IsTableComplex uses actual content-box upper-row/anonymous-box identities. SwIterator class-type admission no longer requires a public constructor: the real protected SwFrame class selector is accepted through prototype/hasInstance, with unchanged runtime dynamic filtering. Native default unbound-table/format bootstrap, exact C++ address/ABI, document teardown, full HTML recursive production/materialization/layout, RTF direction and final format/UI completeness remain unverified. Browser save/open/autosave/recovery exceptions are unchanged.",
       "Owns the signed native row span, default 1, including negative covered values. The represented single-text-node empty test preserves the source double-marker behavior from WRITER384. Broader nested emptiness, browser projection/transport, row-span editing and full original table parity remain unverified.",
       "Projects original direct text and table nodes from the actual cell section, preserving nested table boundaries.",
-      "Provides original one-based logical coordinates and climbs anonymous line owners for the native ASCII continuation test."
+      "Provides original one-based logical coordinates and climbs anonymous line owners for the native ASCII continuation test.",
+      "Supplies native named boxes and distinguishes formulas, stored non-text numeric values, empty single-paragraph cells and other content for AutoSum."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/table/swtable.cxx",

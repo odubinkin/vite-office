@@ -3,7 +3,7 @@ import { SfxUInt32Item } from "../../../../svl/source/items/intitem";
 import { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RES_BOXATR_FORMULA, RES_BOXATR_VALUE, RES_BOXATR_FORMAT } from "../../../inc/hintids";
 import type { SwTableBoxFormat } from "../../../inc/swtblfmt";
-import type { SwTableBox } from "../table/swtable";
+import type { SwTable, SwTableBox } from "../table/swtable";
 import type { SwTableBoxStartNode } from "../docnode/node";
 import { SW_TABLE_FORMULA_ERROR, SwTableFormula, type SwTableCalcPara } from "../fields/cellfml";
 
@@ -40,6 +40,10 @@ export class SwTableBoxFormula extends SfxPoolItem {
   /** Reads represented native formula text. @returns Original formula. */
   public GetFormula(): string {
     return this.formula.source;
+  }
+  /** Resolves the current formula's original box references for subtotal selection. @param table - Containing table. @returns Referenced original boxes. */
+  public GetBoxesOfFormula(table: SwTable): ReadonlySet<SwTableBox> {
+    return this.formula.GetBoxesOfFormula(table);
   }
   /** Reports whether the current value may be used as a referenced box. @returns Valid state. */
   public IsValid(): boolean {

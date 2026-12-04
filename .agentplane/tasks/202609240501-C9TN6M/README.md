@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 412
+revision: 413
 origin:
   system: "manual"
 depends_on:
@@ -566,6 +566,23 @@ comments:
       - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
       - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
       - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the original Writer AutoSum slot at the contextual table toolbar placement. It opens the existing modeless formula child and seeds its draft. The document is only changed by the child's existing Apply path. The table selection follows the native column-first and row-second pattern, reads boxed values and formulas, and preserves the native subtotal, blank and text-boundary rules. The formula and range picker now share the model cell name. The calculation and subtotal check share the existing external reference scan, with named table resolution through the real table frame format.
+
+      WRITER-878 records and preserves the pinned table number-format undo guard on an initially empty string. The mounted test verifies removal of the formula item, retained calculated text and redo. The upstream observation was made from source.
+
+      - Command: `npm run test:writer -- WriterAutoSum WriterFormulaToolbar WriterTableNumberFormatDialog native-numeric-row-insertion native-format-attribute-notify native-format-delta-history native-table-selection-commands WriterMenuBar WriterTableBackground native-table-properties native-cell-alignment-owner native-table-plain-paste odt-table-roundtrip --maxWorkers=3`.
+      - Result: pass. Evidence: 139 tests in 21 files, including actual toolbar dispatch, apply/cancel/history, column priority, blank and text boundaries, local subtotal containment and external table reference resolution.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: 5 Writer resource-model tests, generated resource freshness, pinned source and module mappings, and zero inventory semantic violations.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed TS, resource definitions, metadata, related dependency boundaries and project static checks.
+      - Command: `npm run test:static` while the pinned reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
+      - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
 
 events:
   -
@@ -1206,9 +1223,28 @@ events:
       - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
       - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
       - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
+  -
+    type: "comment"
+    at: "2026-12-04T08:59:19.545Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the original Writer AutoSum slot at the contextual table toolbar placement. It opens the existing modeless formula child and seeds its draft. The document is only changed by the child's existing Apply path. The table selection follows the native column-first and row-second pattern, reads boxed values and formulas, and preserves the native subtotal, blank and text-boundary rules. The formula and range picker now share the model cell name. The calculation and subtotal check share the existing external reference scan, with named table resolution through the real table frame format.
+
+      WRITER-878 records and preserves the pinned table number-format undo guard on an initially empty string. The mounted test verifies removal of the formula item, retained calculated text and redo. The upstream observation was made from source.
+
+      - Command: `npm run test:writer -- WriterAutoSum WriterFormulaToolbar WriterTableNumberFormatDialog native-numeric-row-insertion native-format-attribute-notify native-format-delta-history native-table-selection-commands WriterMenuBar WriterTableBackground native-table-properties native-cell-alignment-owner native-table-plain-paste odt-table-roundtrip --maxWorkers=3`.
+      - Result: pass. Evidence: 139 tests in 21 files, including actual toolbar dispatch, apply/cancel/history, column priority, blank and text boundaries, local subtotal containment and external table reference resolution.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: 5 Writer resource-model tests, generated resource freshness, pinned source and module mappings, and zero inventory semantic violations.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed TS, resource definitions, metadata, related dependency boundaries and project static checks.
+      - Command: `npm run test:static` while the pinned reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
+      - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T08:42:20.634Z"
+doc_updated_at: "2026-12-04T08:59:19.545Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
