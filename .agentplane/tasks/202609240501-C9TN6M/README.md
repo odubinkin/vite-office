@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 386
+revision: 387
 origin:
   system: "manual"
 depends_on:
@@ -250,6 +250,18 @@ comments:
       - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
 
       Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX paragraph-format revisions checkpoint.
+
+      - Admit the original generated CT_PPrChange definition and map the nested previous properties in an independent paragraph context. Retain the original previous style name, native default pool fallback, direct paragraph items, and numbering reference in the owning redline. Expose the change through the existing Manage Changes dialog and paragraph-format rejection history.
+      - Export the original prior paragraph property payload and the native unknown-style Word ID fallback. Keep paragraph-level changes separate from the body run wrappers. Preserve the previous format across the existing browser graph codec, including the numbering rule used only for rejection.
+      - Port the original unknown-style and tdf126245 numbering export cases. A synthetic Word package checks current and previous paragraph properties in the same export, then verifies rejection, the default style fallback, the unaffected neighbor and Undo through the mounted Writer view.
+      - Record WRITER-861 for the original unresolved-style fallback and WRITER-862 for the distinct native ODF type mapping gap. This checkpoint verifies DOCX and the browser graph path. Paragraph-marker character formatting and ODF paragraph-format persistence remain open.
+
+      Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
+      Graphify refreshed successfully.
 
 events:
   -
@@ -522,9 +534,23 @@ events:
       - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
 
       Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:59:11.630Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX paragraph-format revisions checkpoint.
+
+      - Admit the original generated CT_PPrChange definition and map the nested previous properties in an independent paragraph context. Retain the original previous style name, native default pool fallback, direct paragraph items, and numbering reference in the owning redline. Expose the change through the existing Manage Changes dialog and paragraph-format rejection history.
+      - Export the original prior paragraph property payload and the native unknown-style Word ID fallback. Keep paragraph-level changes separate from the body run wrappers. Preserve the previous format across the existing browser graph codec, including the numbering rule used only for rejection.
+      - Port the original unknown-style and tdf126245 numbering export cases. A synthetic Word package checks current and previous paragraph properties in the same export, then verifies rejection, the default style fallback, the unaffected neighbor and Undo through the mounted Writer view.
+      - Record WRITER-861 for the original unresolved-style fallback and WRITER-862 for the distinct native ODF type mapping gap. This checkpoint verifies DOCX and the browser graph path. Paragraph-marker character formatting and ODF paragraph-format persistence remain open.
+
+      Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
+      Graphify refreshed successfully.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T01:39:34.998Z"
+doc_updated_at: "2026-12-04T01:59:11.630Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -7485,3 +7485,30 @@ condition.
 
 - [Original format revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4390)
 - [Pinned validation observation](../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport25.cxx#L608)
+
+### WRITER-861 — DOCX retains unresolved style names in previous paragraph properties
+
+When a previous style cannot be resolved through the document styles,
+the native format-revision export turns the original name into a Word
+style ID and writes it into `w:pPrChange`. The pinned regression test
+keeps `UnknownStyle` and records uncertainty about the behavior
+because Word drops such names on round trip. Writer retains the
+original export fallback. Rejection leaves the current style when the
+previous named style is unavailable.
+
+- [Original paragraph-revision style fallback](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4462)
+- [Pinned unknown-style round trip](../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx#L866)
+
+### WRITER-862 — The ODF exporter has no type mapping for paragraph-format revisions
+
+The Writer UNO bridge exposes the type name `ParagraphFormat`. The
+native ODF exporter recognizes `Delete`, `Insert`, and `Format`;
+its fallback diagnoses the type and writes `UnknownChange`. The
+native previous-format autostyle supplier also checks specifically
+for `Format`. This observation is from source inspection, and the
+portable ODF path still needs its own parity work. The DOCX and browser
+graph paths keep the distinct paragraph-format type.
+
+- [Original UNO type names](../../vendor/libreoffice-reference/sw/inc/IDocumentRedlineAccess.hxx#L70)
+- [Original ODF type mapping](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L460)
+- [Original format autostyle lookup](../../vendor/libreoffice-reference/sw/source/core/unocore/unoredline.cxx#L229)

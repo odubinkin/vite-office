@@ -259,6 +259,7 @@ export const elements1 = [
   [1769953, "w14:numSpacing", "Any", 0],
   [1769953, "w14:stylisticSets", "Any", 0],
   [1769953, "w14:cntxtAlts", "Any", 0],
+  [1769855, "doc:pPr", "Properties", 1769854],
   [1769626, "doc:rsidRoot", "Value", 1769786],
   [1769626, "doc:rsid", "Value", 1769786],
   [1770029, 1382335, "Any", 0],

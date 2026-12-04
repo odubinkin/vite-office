@@ -4,6 +4,9 @@ import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwAutoStyleFamily } from "../../../inc/istyleaccess";
+import { RES_PARATR_NUMRULE } from "../../../inc/hintids";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
+import type { SwNumRuleItem } from "../../../source/core/para/paratr";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import type { SfxPoolItemSnapshot } from "../../../../svl/source/items/poolitem";
@@ -18,6 +21,7 @@ import {
   SwRedlineData,
   SwRedlineExtraData_FormatColl,
   REDLINE_FORMAT_RANGES,
+  REDLINE_PARAGRAPH_FORMAT_RANGES,
   GetRedlineAuthor,
   InsertRedlineAuthor,
 } from "../../../source/core/doc/docredln";
@@ -56,6 +60,8 @@ interface Change {
   readonly movedId: number;
   readonly previousFormat?: readonly SfxPoolItemSnapshot[];
   readonly styleName?: string;
+  readonly paragraphStyle?: string;
+  readonly paragraphPoolId?: SwPoolFormatId;
 }
 
 /** Tracked range and optional detached content. */
@@ -133,7 +139,8 @@ export function encodeRedlines(
       data = data.GetNext()
     ) {
       const stamp = data.GetTimeStamp();
-      const items = data.GetExtraData()?.GetItemSet();
+      const extra = data.GetExtraData();
+      const items = extra?.GetItemSet();
       changes.push({
         type: data.GetType(),
         author: GetRedlineAuthor(data.GetAuthor()),
@@ -149,6 +156,9 @@ export function encodeRedlines(
         comment: data.GetComment(),
         movedId: data.GetMovedID(),
         ...(items ? { previousFormat: encodeSfxItemSet(items) } : {}),
+        ...(extra && data.GetType() === RedlineType.ParagraphFormat
+          ? { paragraphStyle: extra.GetFormatName(), paragraphPoolId: extra.GetFormatPoolId() }
+          : {}),
       });
     }
     const content = sections.get(range);
@@ -255,9 +265,16 @@ export function restoreRedlines(
           typeof change.author !== "string" ||
           typeof change.comment !== "string" ||
           (change.styleName !== undefined && typeof change.styleName !== "string") ||
+          (change.paragraphStyle !== undefined && typeof change.paragraphStyle !== "string") ||
+          (change.paragraphPoolId !== undefined && !Number.isInteger(change.paragraphPoolId)) ||
           (change.previousFormat !== undefined && !Array.isArray(change.previousFormat)) ||
           !Number.isInteger(change.movedId) ||
-          ![RedlineType.Insert, RedlineType.Delete, RedlineType.Format].includes(change.type) ||
+          ![
+            RedlineType.Insert,
+            RedlineType.Delete,
+            RedlineType.Format,
+            RedlineType.ParagraphFormat,
+          ].includes(change.type) ||
           !Array.isArray(change.timestamp) ||
           change.timestamp.length !== 7 ||
           !change.timestamp.every(Number.isInteger)
@@ -272,7 +289,11 @@ export function restoreRedlines(
           change.comment,
           data,
         );
-        if (change.previousFormat !== undefined || change.styleName)
+        if (
+          change.previousFormat !== undefined ||
+          change.styleName ||
+          change.type === RedlineType.ParagraphFormat
+        )
           restorePreviousFormat(document, data, change);
       }
       if (!data) throw new Error("Stored Writer change metadata is missing.");
@@ -295,19 +316,30 @@ export function restoreRedlines(
 
 /** Restores pool items and the named-character style reference from the graph. @param document - Destination. @param data - Native change. @param change - Encoded formatting. @returns Nothing. */
 function restorePreviousFormat(document: SwDoc, data: SwRedlineData, change: Change): void {
-  const items = new SfxItemSet(document.GetAttrPool(), REDLINE_FORMAT_RANGES);
+  const paragraph = change.type === RedlineType.ParagraphFormat;
+  const items = new SfxItemSet(
+    document.GetAttrPool(),
+    paragraph ? REDLINE_PARAGRAPH_FORMAT_RANGES : REDLINE_FORMAT_RANGES,
+  );
   try {
     if (change.previousFormat !== undefined) decodeSfxItemSet(items, change.previousFormat);
     else if (change.styleName) {
       const style = findCharacterStyle(document, change.styleName);
       if (style) items.Put(new SwFormatCharFormat(style));
     }
-    if (!items.Count()) return;
+    if (!items.Count() && !paragraph) return;
+    const numbering = items.GetItemIfSet(RES_PARATR_NUMRULE, false) as SwNumRuleItem | undefined;
+    if (numbering) document.FindNumRulePtr(numbering.GetValue())?.SetUsedByRedline(true);
     const handle = document
       .GetIStyleAccess()
       .getAutomaticStyle(items, SwAutoStyleFamily.AUTO_STYLE_CHAR);
     try {
-      const extra = new SwRedlineExtraData_FormatColl(handle);
+      const pool =
+        change.paragraphPoolId ??
+        (paragraph && !change.paragraphStyle
+          ? SwPoolFormatId.COLL_STANDARD
+          : SwPoolFormatId.UNKNOWN);
+      const extra = new SwRedlineExtraData_FormatColl(handle, change.paragraphStyle, pool);
       try {
         data.SetExtraData(extra);
       } finally {

@@ -14,11 +14,13 @@ import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import {
   RES_CHRATR_BEGIN,
+  RES_CHRATR_END,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FLYCNT,
   RES_TXTATR_WITHEND_END,
   RES_UNKNOWNATR_BEGIN,
   RES_UNKNOWNATR_END,
+  WRITER_TEXT_NODE_WHICH_RANGES,
 } from "../../../inc/hintids";
 
 /** Native character and text-attribute bounds of the previous-format set. */
@@ -26,6 +28,16 @@ export const REDLINE_FORMAT_RANGES = [
   [RES_CHRATR_BEGIN, RES_TXTATR_WITHEND_END - 1],
   [RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END - 1],
 ] as const;
+
+/** Attribute ranges for previous paragraph formatting, including character-style references. */
+export const REDLINE_PARAGRAPH_FORMAT_RANGES = [
+  ...WRITER_TEXT_NODE_WHICH_RANGES,
+  [RES_CHRATR_END, RES_TXTATR_WITHEND_END - 1] as const,
+  [RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END - 1] as const,
+].sort(
+  /** Orders accepted Which ranges for the native item-set contract. @param first - First range. @param second - Second range. @returns Order. */
+  (first, second) => first[0] - second[0],
+);
 
 // The native SwModule table is process-wide. The core and module share this
 // registration without a reverse dependency on the UI module.
@@ -60,6 +72,16 @@ export class SwRedlineExtraData_FormatColl {
   /** Borrows the original previous-format payload. @returns Interned native items. */
   GetItemSet(): SfxItemSet {
     return this.pSet;
+  }
+
+  /** Reads the original previous paragraph style name. @returns Native UI name. */
+  GetFormatName(): string {
+    return this.formatName;
+  }
+
+  /** Reads the fallback pool format used when no programmatic style was provided. @returns Original pool identity. */
+  GetFormatPoolId(): SwPoolFormatId {
+    return this.poolId;
   }
 
   /** Copies the original extra data. @returns Another owner of the previous-format handle. */

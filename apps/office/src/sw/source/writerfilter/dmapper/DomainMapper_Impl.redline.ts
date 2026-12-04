@@ -25,6 +25,7 @@ import { cppu_detail_getUnoType_PropertyValue } from "../../../../udkapi/com/sun
 const insertToken = getNamespacedToken("doc:ins");
 const deleteToken = getNamespacedToken("doc:del");
 const formatToken = getNamespacedToken("doc:mod");
+const paragraphFormatToken = getNamespacedToken("doc:ParagraphFormat");
 
 /** Owns the native active run stack and pending paragraph marker for the current text stream. */
 export class DomainMapperRedlines {
@@ -32,12 +33,19 @@ export class DomainMapperRedlines {
   private m_pParaMarkerRedline: RedlineParams | undefined;
   private m_currentRedline: RedlineParams | undefined;
   private m_runFormatRedline: RedlineParams | undefined;
+  private m_paragraphFormatRedline: RedlineParams | undefined;
+  private paragraphHasText = false;
 
   /** Dispatches original tracked-content and run-format modifiers. @param mapper - Native mapper and context owner. @param modifier - Source SPRM. @returns Whether the modifier belongs to this owner. */
   HandleRedline(mapper: DomainMapper, modifier: Sprm): boolean {
     const id = modifier.getId();
-    if (id === N.LN_CT_RPrChange_rPr && this.m_currentRedline) {
-      const previous = mapper.impl.PushProperties(ContextType.CONTEXT_CHARACTER);
+    if ((id === N.LN_CT_RPrChange_rPr || id === N.LN_CT_PPrChange_pPr) && this.m_currentRedline) {
+      const context =
+        id === N.LN_CT_PPrChange_pPr
+          ? ContextType.CONTEXT_PARAGRAPH
+          : ContextType.CONTEXT_CHARACTER;
+      const currentStyle = mapper.impl.GetCurrentParaStyleName();
+      const previous = mapper.impl.PushProperties(context);
       try {
         resolveReturnedReference(modifier.getProps(), mapper);
         const values = previous.GetPropertyValues();
@@ -54,7 +62,9 @@ export class DomainMapperRedlines {
           sequence.dispose();
         }
       } finally {
-        mapper.impl.PopProperties(ContextType.CONTEXT_CHARACTER);
+        mapper.impl.PopProperties(context);
+        if (context === ContextType.CONTEXT_PARAGRAPH)
+          mapper.impl.SetCurrentParaStyleName(currentStyle);
       }
       return true;
     }
@@ -65,9 +75,17 @@ export class DomainMapperRedlines {
       return true;
     }
     const formatting = id === N.LN_EG_RPrContent_rPrChange;
-    if (!formatting && id !== N.LN_trackchange && id !== N.LN_paratrackchange) return false;
+    const paragraphFormatting = id === N.LN_CT_PPr_pPrChange;
+    if (
+      !formatting &&
+      !paragraphFormatting &&
+      id !== N.LN_trackchange &&
+      id !== N.LN_paratrackchange
+    )
+      return false;
     const current = new RedlineParams();
     if (formatting) current.m_nToken = formatToken;
+    if (paragraphFormatting) current.m_nToken = paragraphFormatToken;
     this.m_currentRedline = current;
     try {
       resolveReturnedReference(modifier.getProps(), {
@@ -76,7 +94,12 @@ export class DomainMapperRedlines {
         /** Reads previous formatting through the normal mapper property routes. @param nested - Native revision property. @returns Nothing. */
         sprm: (nested) => mapper.sprm(nested),
       });
-      if (!formatting && current.m_nToken !== insertToken && current.m_nToken !== deleteToken)
+      if (
+        !formatting &&
+        !paragraphFormatting &&
+        current.m_nToken !== insertToken &&
+        current.m_nToken !== deleteToken
+      )
         throw new Error(`Unsupported OOXML text redline token: ${current.m_nToken}`);
     } catch (error) {
       current.dispose();
@@ -87,6 +110,9 @@ export class DomainMapperRedlines {
     if (formatting) {
       this.EndCharacterGroup();
       this.m_runFormatRedline = current;
+    } else if (paragraphFormatting) {
+      this.m_paragraphFormatRedline?.dispose();
+      this.m_paragraphFormatRedline = current;
     } else if (id === N.LN_paratrackchange) {
       this.m_pParaMarkerRedline?.dispose();
       this.m_pParaMarkerRedline = current;
@@ -118,6 +144,12 @@ export class DomainMapperRedlines {
   CheckRedline(range: SwXTextRange): void {
     try {
       if (range.GetPaM().Start().compare(range.GetPaM().End()) === 0) return;
+      if (
+        this.m_paragraphFormatRedline &&
+        (!this.paragraphHasText || (!this.m_runFormatRedline && this.m_aRedlines.length === 0))
+      )
+        this.CreateRedline(range, this.m_paragraphFormatRedline);
+      this.paragraphHasText = true;
       for (const data of this.m_aRedlines) this.CreateRedline(range, data);
       if (this.m_runFormatRedline) this.CreateRedline(range, this.m_runFormatRedline);
     } finally {
@@ -127,19 +159,30 @@ export class DomainMapperRedlines {
 
   /** Applies the pending paragraph-mark change to the separator just appended by Writer. @param paragraph - Completed paragraph range. @param text - Active text owner. @returns Nothing. */
   CheckParaMarkerRedline(paragraph: SwXTextRange, text: SwXText): void {
+    const paragraphFormat = this.m_paragraphFormatRedline;
+    const emptyParagraph = !this.paragraphHasText;
+    this.paragraphHasText = false;
+    this.m_paragraphFormatRedline = undefined;
     const data = this.m_pParaMarkerRedline;
-    if (!data) return;
     this.m_pParaMarkerRedline = undefined;
+    if (!data && (!paragraphFormat || !emptyParagraph)) {
+      paragraphFormat?.dispose();
+      return;
+    }
     const end = text.getEnd();
     const cursor = new SwPaM(end.GetPaM().Start(), paragraph.GetPaM().End());
     const range = new SwXTextRange(cursor, text, false);
     try {
-      if (cursor.Start().compare(cursor.End()) !== 0) this.CreateRedline(range, data);
+      if (cursor.Start().compare(cursor.End()) !== 0) {
+        if (emptyParagraph && paragraphFormat) this.CreateRedline(range, paragraphFormat);
+        if (data) this.CreateRedline(range, data);
+      }
     } finally {
       range.dispose();
       cursor.Dispose();
       end.dispose();
-      data.dispose();
+      data?.dispose();
+      paragraphFormat?.dispose();
     }
   }
 
@@ -148,9 +191,11 @@ export class DomainMapperRedlines {
     const type =
       data.m_nToken === formatToken
         ? "Format"
-        : data.m_nToken === insertToken
-          ? "Insert"
-          : "Delete";
+        : data.m_nToken === paragraphFormatToken
+          ? "ParagraphFormat"
+          : data.m_nToken === insertToken
+            ? "Insert"
+            : "Delete";
     const date = ConvertDateStringToDateTime(
       data.m_sDate.getStr().subarray(0, data.m_sDate.getLength()),
     );
@@ -187,6 +232,8 @@ export class DomainMapperRedlines {
   /** Discards unclosed source changes. @returns Nothing. */
   dispose(): void {
     this.EndCharacterGroup();
+    this.m_paragraphFormatRedline?.dispose();
+    this.m_paragraphFormatRedline = undefined;
     this.m_pParaMarkerRedline?.dispose();
     this.m_pParaMarkerRedline = undefined;
     for (const data of this.m_aRedlines.splice(0)) data.dispose();

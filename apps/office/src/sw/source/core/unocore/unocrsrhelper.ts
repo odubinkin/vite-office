@@ -41,6 +41,7 @@ import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import {
   getWriterMaterializedParagraphStyleDefinition,
   getWriterStyleIdFromOdfName,
+  SwPoolFormatId,
 } from "../../../inc/poolfmt";
 import { MID_PAGEDESC_PAGEDESCNAME } from "../../../inc/unomid";
 import { SwFormatPageDesc } from "../attr/fmtpdsc";
@@ -63,6 +64,7 @@ import {
 import {
   InsertRedlineAuthor,
   REDLINE_FORMAT_RANGES,
+  REDLINE_PARAGRAPH_FORMAT_RANGES,
   SwRangeRedline,
   SwRedlineData,
   SwRedlineExtraData_FormatColl,
@@ -71,20 +73,59 @@ import { NumberingPropertySequence, readNumberingProperty } from "./unosett-prop
 import { cppu_detail_getUnoType_PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 import { READONLY } from "../../../../udkapi/com/sun/star/beans/PropertyAttribute";
 
-/** Captures the previous character attributes in the native automatic style pool. @param doc - Actual Writer document. @param value - Source property sequence. @returns Owned previous-format record. */
+/** Captures previous properties in the native automatic style pool. @param doc - Actual Writer document. @param value - Source property sequence. @param paragraph - Whether this is a paragraph change. @returns Owned previous-format record. */
 function makeFormatRedlineExtra(
   doc: import("../doc/doc").SwDoc,
-  value: Any,
+  value: Any | undefined,
+  paragraph: boolean,
 ): SwRedlineExtraData_FormatColl | undefined {
   const sequence = new NumberingPropertySequence();
-  const items = new SfxItemSet(doc.GetAttrPool(), REDLINE_FORMAT_RANGES);
+  const items = new SfxItemSet(
+    doc.GetAttrPool(),
+    paragraph ? REDLINE_PARAGRAPH_FORMAT_RANGES : REDLINE_FORMAT_RANGES,
+  );
+  let formatName = "";
   try {
-    if (!value.extract(sequence.getAddress(), ["Sequence", cppu_detail_getUnoType_PropertyValue]))
+    if (
+      value &&
+      !value.extract(sequence.getAddress(), ["Sequence", cppu_detail_getUnoType_PropertyValue])
+    )
       return undefined;
     for (let index = 0; index < sequence.getLength(); ++index) {
       const property = readNumberingProperty(sequence, index);
       try {
         const name = text(property.Name);
+        if (paragraph && name === "ParaStyleName") {
+          formatName = SwStyleNameMapper.FillUIName(
+            stringValue(property.Value),
+            SwGetPoolIdFromName.TxtColl,
+          );
+          continue;
+        }
+        if (paragraph && name === "NumberingRules") {
+          const reference = new Reference(property.Value, UNO_QUERY, indexReplaceType);
+          try {
+            const service = reference.get();
+            if (service instanceof SwXNumberingRules) {
+              const rule = service.GetNumRule();
+              items.Put(new SwNumRuleItem(rule.GetName()), true);
+              doc.FindNumRulePtr(rule.GetName())?.SetUsedByRedline(true);
+            }
+          } finally {
+            reference.dispose();
+          }
+          continue;
+        }
+        if (paragraph && name === "NumberingLevel") {
+          items.Put(
+            new SfxInt16Item(
+              H.RES_PARATR_LIST_LEVEL,
+              scalar(property.Value, "sal_Int16") as number,
+            ),
+            true,
+          );
+          continue;
+        }
         if (name === "CharStyleName") {
           items.Put(SetCharStyle(doc, property.Value), true);
           continue;
@@ -111,12 +152,14 @@ function makeFormatRedlineExtra(
         property.dispose();
       }
     }
-    if (!items.Count()) return undefined;
+    if (!paragraph && !items.Count()) return undefined;
     const handle = doc
       .GetIStyleAccess()
       .getAutomaticStyle(items, SwAutoStyleFamily.AUTO_STYLE_CHAR);
     try {
-      return new SwRedlineExtraData_FormatColl(handle);
+      const poolId =
+        paragraph && !formatName ? SwPoolFormatId.COLL_STANDARD : SwPoolFormatId.UNKNOWN;
+      return new SwRedlineExtraData_FormatColl(handle, formatName, poolId);
     } finally {
       releaseStyleHandle(handle);
     }
@@ -135,7 +178,9 @@ export function makeRedline(pam: SwPaM, name: string, properties: readonly Prope
         ? RedlineType.Delete
         : name === "Format"
           ? RedlineType.Format
-          : undefined;
+          : name === "ParagraphFormat"
+            ? RedlineType.ParagraphFormat
+            : undefined;
   if (type === undefined || !pam.HasMark() || pam.Start().compare(pam.End()) === 0)
     illegal("Invalid text redline range or type");
   const stamp = new UnoDateTime();
@@ -170,6 +215,7 @@ export function makeRedline(pam: SwPaM, name: string, properties: readonly Prope
               candidate,
             ) =>
               candidate.HasMark() &&
+              candidate.GetRedlineData().GetType() !== RedlineType.ParagraphFormat &&
               candidate.Start().compare(pam.Start()) <= 0 &&
               pam.End().compare(candidate.End()) <= 0,
           )
@@ -191,7 +237,9 @@ export function makeRedline(pam: SwPaM, name: string, properties: readonly Prope
   )
     return;
   const extra =
-    revert && type === RedlineType.Format ? makeFormatRedlineExtra(doc, revert) : undefined;
+    type === RedlineType.Format || type === RedlineType.ParagraphFormat
+      ? makeFormatRedlineExtra(doc, revert, type === RedlineType.ParagraphFormat)
+      : undefined;
   const data = new SwRedlineData(
     type,
     author,

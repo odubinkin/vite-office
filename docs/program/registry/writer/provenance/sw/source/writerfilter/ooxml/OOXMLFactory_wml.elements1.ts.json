@@ -16,7 +16,8 @@
     "preservedResponsibilities": [
       "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.",
       "Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions.",
-      "Admits the original CT_RPrChange and CT_RPrOriginal child definitions."
+      "Admits the original CT_RPrChange and CT_RPrOriginal child definitions.",
+      "Admits the generated CT_PPrChange previous-properties context."
     ],
     "omittedResponsibilities": [
       "Only the representation of generated element lookup data is covered."

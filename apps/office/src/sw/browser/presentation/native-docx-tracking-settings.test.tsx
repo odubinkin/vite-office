@@ -13,7 +13,10 @@ import { createWriterDocument } from "../../source/core/doc/doc";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { GetRedlineAuthor } from "../../source/core/doc/docredln";
 import { FontWeight } from "../../../tools/inc/fontenum";
-import { RES_CHRATR_WEIGHT } from "../../inc/hintids";
+import { RES_CHRATR_WEIGHT, RES_PARATR_ADJUST } from "../../inc/hintids";
+import { SvxAdjust } from "../../../editeng/inc/svxenum";
+import type { SvxAdjustItem } from "../../../editeng/source/items/paraitem.adjust";
+import { decodeWriterDocument, encodeWriterDocument } from "../filter/xml/writer-document-codec";
 import { effectiveItem } from "../../source/core/unocore/unocrsrhelper";
 import type { SvxWeightItem } from "../../../editeng/source/items/textitem";
 import { unicode } from "../../source/core/unocore/unocrsrhelper";
@@ -465,5 +468,153 @@ it("folds a dated same-author format change covering exactly its insertion", /**
     }
   } finally {
     carrier.Dispose();
+  }
+});
+
+it("ports pinned testExportingUnknownStyleInRedline through DOCX and the browser graph", /** Checks the exact unresolved Word style in the previous paragraph properties. @returns Completion. */ async () => {
+  const source = await importOOXML(
+    new Uint8Array(
+      readFileSync(
+        "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/UnknownStyleInRedline.docx",
+      ),
+    ),
+    {},
+  );
+  try {
+    const reopened = decodeWriterDocument(encodeWriterDocument(source));
+    try {
+      const bytes = await DocxExport.WriteDocument(reopened);
+      const second = await importOOXML(bytes, {});
+      try {
+        const archive = await DocumentArchive.open(await DocxExport.WriteDocument(second));
+        const xml = new DOMParser().parseFromString(
+          await archive.readTextEntry("word/document.xml"),
+          "application/xml",
+        );
+        const previousStyles = Array.from(xml.getElementsByTagName("w:pPrChange")).flatMap(
+          /** Collects only style IDs within the previous paragraph properties. @param change - Revision element. @returns Prior style IDs. */ (
+            change,
+          ) =>
+            Array.from(
+              change.getElementsByTagName("w:pStyle"),
+              /** Reads the original Word style identifier. @param style - Style element. @returns Word ID. */
+              (style) => style.getAttribute("w:val"),
+            ),
+        );
+        expect(previousStyles).toContain("UnknownStyle");
+      } finally {
+        second.Dispose();
+      }
+    } finally {
+      reopened.Dispose();
+    }
+  } finally {
+    source.Dispose();
+  }
+});
+
+it("rejects a DOCX paragraph-format revision and restores only that paragraph's previous properties", /** Checks the native style fallback, paragraph items and Undo through the real review dialog. @returns Completion. */ async () => {
+  const carrier = createWriterDocument();
+  const session = createWriterDocumentSession();
+  const workbench = render(<WriterWorkbench view={session.view} isActive />);
+  try {
+    const seed = carrier.paragraphs[0];
+    assert(seed);
+    seed.ChgFormatColl(carrier.GetTextFormatColl("heading-1"));
+    const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+      <w:p><w:pPr><w:pStyle w:val="Heading1"/><w:jc w:val="center"/>
+        <w:pPrChange w:id="1" w:author="Ada" w:date="2025-04-05T06:07:08Z"><w:pPr><w:jc w:val="right"/></w:pPr></w:pPrChange>
+      </w:pPr><w:r><w:t>Changed paragraph</w:t></w:r></w:p>
+      <w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:t>Neighbor</w:t></w:r></w:p>
+      </w:body></w:document>`;
+    const bytes = await withPart(await DocxExport.WriteDocument(carrier), xml, "word/document.xml");
+    await act(
+      /** Opens the document through the real Writer view. @returns Completion. */ async () => {
+        await session.docShell.OpenDocx(bytes, session.docShell.GetDocumentState(), {
+          kind: "input",
+          name: "paragraph-format.docx",
+          filterId: "Office Open XML Text",
+          source: { kind: "external", reference: bytes },
+        });
+      },
+    );
+    const doc = session.docShell.GetDoc();
+    const [first, second] = doc.paragraphs;
+    assert(first && second);
+    const currentStyle = first.GetTextFormatColl();
+    expect(currentStyle).not.toBe(doc.GetTextFormatColl("default"));
+    const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+    expect(table.entries()).toHaveLength(1);
+    expect(table.entries()[0]?.GetRedlineData().GetType()).toBe(RedlineType.ParagraphFormat);
+    const align =
+      /** Reads the native paragraph adjustment. @param node - Original paragraph. @returns Alignment. */ (
+        node: typeof first,
+      ) => (node.GetAttr(RES_PARATR_ADJUST) as SvxAdjustItem).GetAdjust();
+    expect(align(first)).toBe(SvxAdjust.Center);
+    expect(align(second)).toBe(SvxAdjust.ParaStart);
+    const exported = await DocumentArchive.open(await session.docShell.SerializeDocx());
+    const body = new DOMParser().parseFromString(
+      await exported.readTextEntry("word/document.xml"),
+      "application/xml",
+    );
+    const previous = body.getElementsByTagName("w:pPrChange")[0];
+    expect(previous?.getElementsByTagName("w:jc")[0]?.getAttribute("w:val")).toBe("right");
+    act(
+      /** Opens Manage Changes through the original command. @returns Nothing. */ () => {
+        session.view.Execute(Commands.acceptTrackedChanges);
+      },
+    );
+    const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+    fireEvent.click(review.getByRole("button", { name: "Paragraph formatting changed" }));
+    fireEvent.click(review.getByRole("button", { name: "Reject" }));
+    expect(align(first)).toBe(SvxAdjust.ParaEnd);
+    expect(first.GetTextFormatColl()).toBe(doc.GetTextFormatColl("default"));
+    expect(align(second)).toBe(SvxAdjust.ParaStart);
+    expect(table.entries()).toHaveLength(0);
+    act(
+      /** Reverses the review through native history. @returns Nothing. */ () => {
+        expect(session.view.GetWrtShell().Undo()).toBe(true);
+      },
+    );
+    expect(align(first)).toBe(SvxAdjust.Center);
+    expect(first.GetTextFormatColl()).toBe(currentStyle);
+    expect(table.entries()).toHaveLength(1);
+  } finally {
+    workbench.unmount();
+    session.Close();
+    carrier.Dispose();
+  }
+});
+
+it("ports pinned tdf126245 and exports the numbering retained by a paragraph-format change", /** Checks prior list identity in the actual original Word package. @returns Completion. */ async () => {
+  const source = await importOOXML(
+    new Uint8Array(
+      readFileSync(
+        "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf126245.docx",
+      ),
+    ),
+    {},
+  );
+  try {
+    const archive = await DocumentArchive.open(await DocxExport.WriteDocument(source));
+    const body = new DOMParser().parseFromString(
+      await archive.readTextEntry("word/document.xml"),
+      "application/xml",
+    );
+    const previous = body.getElementsByTagName("w:pPrChange")[0];
+    expect(previous?.getElementsByTagName("w:numId")[0]?.getAttribute("w:val")).toBe("1");
+    const definitions = new DOMParser().parseFromString(
+      await archive.readTextEntry("word/numbering.xml"),
+      "application/xml",
+    );
+    expect(
+      Array.from(
+        definitions.getElementsByTagName("w:num"),
+        /** Reads the exported list instance identifier. @param item - Word numbering definition. @returns Word ID. */
+        (item) => item.getAttribute("w:numId"),
+      ),
+    ).toContain("1");
+  } finally {
+    source.Dispose();
   }
 });

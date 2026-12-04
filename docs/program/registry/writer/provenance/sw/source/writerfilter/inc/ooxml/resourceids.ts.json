@@ -215,7 +215,8 @@
       "Publishes the pinned generated CT_TcPrBase resource ID 93179 consumed by the stylesheet handler.",
       "Exposes the same generated settings and three revision viewing IDs already in the native Word parser tables.",
       "Admits the fixed token, trackchange, endtrackchange and paratrackchange resource IDs.",
-      "Retains the original run-format revision resource IDs."
+      "Retains the original run-format revision resource IDs.",
+      "Adds the original native previous-paragraph-properties resource ID."
     ],
     "omittedResponsibilities": [
       "DOCX document-model mapping, export and shell/UI integration are still being implemented in the same cohesive task.",

@@ -1,6 +1,23 @@
 /** @fileoverview Native MSWord text snippets, frame direction and paragraph numbering from wrtw8nds.cxx. */
+import { RedlineType } from "../../../../svx/inc/ctredlin";
 /** MSWord attribute iterator text extraction; script/bidi iteration remains on its separate producer frontier. */
 export class SwWW8AttrIter {
+  /** Locates the first paragraph-format change starting at this node. @param node - Original paragraph. @returns Native prior-format metadata. */
+  public GetParagraphLevelRedline(node: SwTextNode) {
+    return node
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .entries()
+      .find(
+        /** Selects only paragraph-format revisions from the original range table. @param range - Native entry. @returns Whether it starts on this node. */ (
+          range,
+        ) =>
+          range.Start().GetNode() === node &&
+          range.GetRedlineData().GetType() === RedlineType.ParagraphFormat,
+      )
+      ?.GetRedlineData();
+  }
   /** Splits a native run at tracked-range boundaries for this paragraph. @param node - Original paragraph. @returns Original range offsets and metadata. */
   public Redlines(node: SwTextNode) {
     return node
@@ -12,6 +29,7 @@ export class SwWW8AttrIter {
         /** Clips an actual document redline to the current paragraph. @param entry - Existing change. @returns Run interval or an empty list. */ (
           entry,
         ) => {
+          if (entry.GetRedlineData().GetType() === RedlineType.ParagraphFormat) return [];
           const interval = entry.CalcStartEnd(node);
           return interval
             ? [{ start: interval[0], end: interval[1], data: entry.GetRedlineData() }]

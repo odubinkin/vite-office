@@ -86,6 +86,21 @@ export class DocxRedlineOutput {
     if (!data || data.GetType() !== RedlineType.Format) return;
     const serializer = output.GetSerializer();
     const change = token("rPrChange");
+    this.StartFormatRedline(serializer, change, data);
+    const previous = data.GetExtraData()?.GetItemSet();
+    if (previous) {
+      serializer.startElementNS(w, token("rPr"));
+      output.InitCollectedRunProperties();
+      WriteRunPropertyItems(output, previous);
+      output.WriteCollectedRunProperties();
+      serializer.mergeTopMarks(11);
+      serializer.endElementNS(w, token("rPr"));
+    }
+    serializer.endElementNS(w, change);
+  }
+
+  /** Opens a native prior-property change with the shared metadata. @param serializer - Current output part. @param change - Original revision token. @param data - Native redline metadata. @returns Nothing. */
+  StartFormatRedline(serializer: FastSerializerHelper, change: number, data: SwRedlineData): void {
     const author = GetRedlineAuthor(data.GetAuthor());
     const stamp = data.GetTimeStamp();
     const attrs = [FSNS(w, token("id")), "0", FSNS(w, token("author")), author] as const;
@@ -98,16 +113,6 @@ export class DocxRedlineOutput {
         FSNS(w, token("date")),
         DateTimeToOUString(stamp),
       );
-    const previous = data.GetExtraData()?.GetItemSet();
-    if (previous) {
-      serializer.startElementNS(w, token("rPr"));
-      output.InitCollectedRunProperties();
-      WriteRunPropertyItems(output, previous);
-      output.WriteCollectedRunProperties();
-      serializer.mergeTopMarks(11);
-      serializer.endElementNS(w, token("rPr"));
-    }
-    serializer.endElementNS(w, change);
   }
 
   /** Writes original paragraph-mark deletion and insertion metadata inside paragraph run properties. @param serializer - Current part. @param node - Original paragraph. @returns Nothing. */
