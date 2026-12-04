@@ -1,10 +1,11 @@
 ---
 id: "202612040947-MAR1MW"
 title: "Integrate December 4 Writer and Calc branch updates"
-status: "DOING"
+result_summary: "Integrated and verified Writer and Calc and synchronized the three published branches under the approved application coverage exception."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 12
+revision: 13
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - ".agentplane/tmp/MAR1MW/application-publication.log"
   findings:
     - "Formatting, lint, typing, static build, resource, provenance and inventory checks passed. Global Office application coverage remains the sole user-authorized verification exception."
-commit: null
+commit:
+  hash: "9202aeb62d283d084d1221ae88ab8d7e5acd3877"
+  message: "🧩 MAR1MW code: fix integrated Writer imports and Calc sort state"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Writer and Calc were integrated, functional and Chromium failures were repaired and replayed, and GitHub showed all three branches at the verified application commit."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified: The complete Office and Chromium inventories were exercised, all assertion and collection failures were resolved and replayed, and supporting checks passed. The user authorized publication under the unchanged global application coverage exception."
+  -
+    type: "status"
+    at: "2026-12-04T12:29:29.184Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer and Calc were integrated, functional and Chromium failures were repaired and replayed, and GitHub showed all three branches at the verified application commit."
 doc_version: 3
-doc_updated_at: "2026-12-04T12:27:39.423Z"
+doc_updated_at: "2026-12-04T12:29:29.185Z"
 doc_updated_by: "CODER"
 description: "Publish current Writer and Calc developments, merge and verify both on main, then publish and synchronize the development branches."
 sections:
