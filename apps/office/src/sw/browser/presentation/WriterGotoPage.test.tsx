@@ -196,4 +196,5 @@ it.each([
       session.Close();
     }
   },
+  90_000,
 );

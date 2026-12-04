@@ -98,6 +98,11 @@ export class SwPamRanges {
 }
 /** Core editing shell owns numbering commands; the represented broadcaster base preserves existing subscriptions. */
 export abstract class SwEditShell extends SwCursorShell {
+  /** Queries this view's editing-shell role. @returns The same editing shell. */
+  public override AsEditShell(): SwEditShell {
+    return this;
+  }
+
   /** Changes an explicit position's rule through native first-current-cursor policy and DontSetItem ownership. @param indent - Native signed16 target. @param position - Borrowed actual label position. @returns Whether a numbered rule operation was admitted. */
   public SetIndent(indent: number, position: SwPosition): boolean {
     const node = position.GetNode();

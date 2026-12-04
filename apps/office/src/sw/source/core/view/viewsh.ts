@@ -3,6 +3,8 @@ import { SwModify } from "../../../inc/calbck";
 import { withRing } from "../../../inc/ring";
 import type { SwDoc } from "../doc/doc";
 import type { SwRootFrame } from "../layout/newfrm";
+import type { SwCursorShell } from "../crsr/trvltbl";
+import type { SwEditShell } from "../edit/ednumber";
 /** Native multiple-inheritance primary-base binding; no independent ring object is allocated. */
 const ViewRing = withRing(SwModify);
 /** Original view-ring facet on the actual current cursor-shell owner. Wider native window/output/paint/print ownership is not claimed. */
@@ -12,6 +14,14 @@ export abstract class SwViewShell extends ViewRing<SwViewShell> {
   public abstract GetDoc(): SwDoc;
   /** Actual represented layout query. @returns Native layout. */
   public abstract GetLayout(): SwRootFrame;
+  /** Queries the cursor-shell role of this view. @returns The same view when it owns cursors. */
+  public AsCursorShell(): SwCursorShell | undefined {
+    return undefined;
+  }
+  /** Queries the editing-shell role of this view. @returns The same view when it owns editing. */
+  public AsEditShell(): SwEditShell | undefined {
+    return undefined;
+  }
   /** Refreshes the represented document fields in the context of this view's layout. @param setModified - Whether the original command marks the document modified. @returns Nothing. */
   public UpdateFields(setModified = true): void {
     const layout = this.GetLayout();

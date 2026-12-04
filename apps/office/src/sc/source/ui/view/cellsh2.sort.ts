@@ -10,7 +10,7 @@ import {
 } from "../../core/data/sortparam";
 import { GetContiguousDataArea, GetDBData, type ScMakeDBRange } from "../docshell/docsh5.dbdata";
 import { HasColHeader } from "./dbfunc.autofilter";
-import type { ScViewData } from "./viewdata";
+import { ScMarkType, type ScViewData } from "./viewdata";
 import type { ScViewFunc } from "./viewfunc";
 
 export const SID_SORT_DESCENDING = 26351;
@@ -25,9 +25,10 @@ export interface ScQuickSortRange extends ScMakeDBRange {
 
 /** Returns the original command state for sorting. @param data - Active native view. @returns Whether quick sort is enabled. */
 export function CanQuickSort(data: ScViewData): boolean {
-  const marks = data.GetMarkData();
-  if (marks.IsMultiMarked()) marks.MarkToSimple();
-  return !marks.IsMultiMarked() && !data.GetDocument().GetChangeTrack();
+  return (
+    !data.GetDocument().GetChangeTrack() &&
+    (data.GetSimpleArea(new ScRange()) & ScMarkType.SC_MARK_SIMPLE) === ScMarkType.SC_MARK_SIMPLE
+  );
 }
 
 /** Resolves and marks the database owner, then computes the source warning range. @param view - Active Calc view. @returns Database and optional extended rectangle. */

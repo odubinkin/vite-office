@@ -136,6 +136,11 @@ export enum PopMode {
 
 /** Core cursor shell precedes editing/frame shells and owns actual table movement. */
 export abstract class SwCursorShell extends SwViewShell {
+  /** Queries this view's cursor-shell role. @returns The same cursor shell. */
+  public override AsCursorShell(): SwCursorShell {
+    return this;
+  }
+
   /** Creates a cursor shell using actual view options or standalone defaults. @param viewOptions - Existing view-option identity. @param cursorLayout - Shared native view layout, absent for standalone shells. @returns Nothing. */
   public constructor(
     private readonly viewOptions = new SwViewOption(

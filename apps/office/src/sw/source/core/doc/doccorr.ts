@@ -1,7 +1,6 @@
 /** @fileoverview Original absolute position/physical-PaM-bound correction primitives from doccorr.cxx. The UNO branch uses actual document weak owners; global correction traverses actual native view-shell and cursor owners. */
 import { SwPosition, SwPaM, type SwNodeIndex } from "../crsr/pam";
-import { SwEditShell } from "../edit/ednumber";
-import { SwCursorShell } from "../crsr/trvltbl";
+import type { SwEditShell } from "../edit/ednumber";
 import { SwStartNode, SwContentNode, type SwNode } from "../docnode/node";
 import type { SwDoc } from "./doc";
 import { DelBookmarks } from "./docbm";
@@ -69,7 +68,10 @@ export function CorrectUnoCursorsAbsolute(
 export function GetEditShell(doc: SwDoc): SwEditShell | undefined {
   const current = doc.getIDocumentLayoutAccess().GetCurrentViewShell();
   if (current)
-    for (const shell of current.GetRingContainer()) if (shell instanceof SwEditShell) return shell;
+    for (const shell of current.GetRingContainer()) {
+      const editing = shell.AsEditShell();
+      if (editing) return editing;
+    }
   return undefined;
 }
 /** Original global absolute correction captures position values before any live shell or UNO bound mutates, then traverses actual source-owned rings. ENABLE_YRS peer-cursor support is not enabled by this application. @param range - Original inclusive correction range. @param newPosition - Original target position. @returns Nothing. */
@@ -82,14 +84,15 @@ export function PaMCorrAbs(range: SwPaM, newPosition: SwPosition): void {
       shell = doc.GetEditShell();
     if (shell)
       for (const view of shell.GetRingContainer()) {
-        if (!(view instanceof SwCursorShell)) continue;
-        const stack = view.GetStackCursor();
+        const cursorShell = view.AsCursorShell();
+        if (!cursorShell) continue;
+        const stack = cursorShell.GetStackCursor();
         if (stack)
           for (const pam of stack.GetRingContainer()) lcl_PaMCorrAbs(pam, start, end, target);
-        for (const pam of view.GetCursor_().GetRingContainer())
+        for (const pam of cursorShell.GetCursor_().GetRingContainer())
           lcl_PaMCorrAbs(pam, start, end, target);
-        const table = view.GetTableCrs();
-        if (view.IsTableMode() && table) lcl_PaMCorrAbs(table, start, end, target);
+        const table = cursorShell.GetTableCrs();
+        if (cursorShell.IsTableMode() && table) lcl_PaMCorrAbs(table, start, end, target);
       }
     CorrectUnoCursorsAbsolute(doc, start, end, target);
   } finally {

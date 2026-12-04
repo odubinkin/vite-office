@@ -150,7 +150,7 @@ it("keeps nondefault paste families explicit and reports actual sheet overflow t
   const requests: Parameters<ScTabViewShell["PasteFromClip"]>[] = [
     [F.OBJECTS, clip],
     [F.OBJECTS | F.ATTRIB, clip, ScPasteFunc.NONE, true],
-    [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_CELLSDOWN],
+    [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_INSROWS_BEFORE],
     [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_NONE, F.ALL],
     [F.CONTENTS, clip, ScPasteFunc.NONE, false, false, false, InsCellCmd.INS_NONE, F.NONE, true],
   ];
