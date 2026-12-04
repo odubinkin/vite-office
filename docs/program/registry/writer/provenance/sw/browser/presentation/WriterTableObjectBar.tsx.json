@@ -16,6 +16,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
           "marker": "opens Sum on the contextual toolbar"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "responsibilities": [
       "Renders supported contextual table commands in generated native order without document state in React.",
       "Mounts the table-cell background color palette at the pinned object bar placement and routes typed color items through Sfx bindings.",
-      "Presents AutoSum at the original table toolbar placement with a sigma icon."
+      "Presents AutoSum at the original table toolbar placement with a sigma icon.",
+      "Preserves the upstream table toolbar caption command and its native caption icon."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -10,7 +10,9 @@
       "SwSetExpFieldType",
       "SwSetExpField",
       "SwGetExpFieldType",
-      "SwGetExpField"
+      "SwGetExpField",
+      "SetSeqFormat",
+      "GetSeqFormat"
     ],
     "upstreamSymbols": [
       "SwSetExpFieldType::SetSeqRefNo",
@@ -19,7 +21,8 @@
     ],
     "preservedResponsibilities": [
       "Owns Writer sequence masters, numbering, chapter settings, presentation and stable reference allocation.",
-      "Retains named SetExpression subtypes, string and numeric variable values, expression readers and their display settings."
+      "Retains named SetExpression subtypes, string and numeric variable values, expression readers and their display settings.",
+      "Reads the connected sequence's format and updates the format of its fields using the owning sequence type."
     ],
     "omittedResponsibilities": [
       "Redline-specific field states and interactive input editing remain outside the represented ODT slice."
@@ -33,6 +36,18 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-sequence-fields.test.ts",
           "marker": "testTdf99689TableOfFigures"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/fields/expfld.ts",
+          "marker": "SetSeqFormat"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/fields/expfld.ts",
+          "marker": "GetSeqFormat"
         }
       ],
       "upstream": [
@@ -51,6 +66,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter6.cxx",
           "marker": "testTdf99689TableOfFigures"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx",
+          "marker": "SwSetExpFieldType::SetSeqFormat"
         }
       ]
     }

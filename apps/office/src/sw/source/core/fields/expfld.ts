@@ -61,14 +61,31 @@ export class SwSetExpFieldType extends SwValueFieldType {
     this.delimiter = delimiter;
   }
 
+  /** Reads the first connected sequence field's format. @returns Native numbering style. */
+  public GetSeqFormat(): number {
+    return this.GatherSequenceFields().next().value?.GetFormat() ?? SvxNumType.SVX_NUM_ARABIC;
+  }
+
+  /** Updates the format of the connected sequence's fields. @param format - Numbering style. @returns Nothing. */
+  public SetSeqFormat(format: number): void {
+    for (const field of this.GatherSequenceFields()) field.SetFormat(format);
+  }
+
+  /** Visits the connected sequence fields owned by this type. @returns Fields in model order. */
+  private *GatherSequenceFields(): IterableIterator<SwSetExpField> {
+    for (const node of this.GetDoc().GetNodes().entries()) {
+      for (const hint of node.GetTextNode()?.GetpSwpHints()?.GetSequenceFields() ?? []) {
+        const field = hint.GetAttr().GetField();
+        if (field.GetTyp() === this) yield field;
+      }
+    }
+  }
+
   /** Keeps an unused existing reference number or assigns the first unused index. @param field - Field that needs its stable reference number. @returns Nothing. */
   public SetSeqRefNo(field: SwSetExpField): void {
     const used = new Set<number>();
-    for (const node of this.GetDoc().GetNodes().entries()) {
-      for (const hint of node.GetTextNode()?.GetpSwpHints()?.GetSequenceFields() ?? []) {
-        const other = hint.GetAttr().GetField();
-        if (other !== field && other.GetTyp() === this) used.add(other.GetSeqNumber());
-      }
+    for (const other of this.GatherSequenceFields()) {
+      if (other !== field) used.add(other.GetSeqNumber());
     }
     const previous = field.GetSeqNumber();
     if (previous !== SW_SEQUENCE_ID_UNASSIGNED && !used.has(previous)) return;

@@ -7746,3 +7746,15 @@ source and has not been reproduced in a native executable.
 
 - [Native number-format undo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2174)
 - [Writer regression](../../apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx)
+
+### WRITER-879 — Caption preview hides the category when its numbering is None
+
+With category Table, numbering None and caption Inventory, the preview begins
+with the caption separator and omits Table. The label insertion path retains
+the category and separator alongside the sequence field. The view then sets
+the field's numbering format. Writer preserves both paths. The observation
+comes from the pinned source. Native desktop execution remains unverified.
+
+- [Preview](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L380)
+- [Label insertion](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L888)
+- [Sequence format update](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L289)

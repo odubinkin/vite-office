@@ -16,6 +16,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
           "marker": "applies, reapplies, and clears the cell color"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "keeps Text captions and changes to the separator"
         }
       ],
       "upstream": [
@@ -38,7 +46,8 @@
     "preservedResponsibilities": [
       "TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported.",
       "Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope.",
-      "Registers the Writer BaseShell table-cell background slot with its original table selection admission."
+      "Registers the Writer BaseShell table-cell background slot with its original table selection admission.",
+      "Routes the native caption command through the Writer view shell."
     ]
   },
   "legacyOrder": 262

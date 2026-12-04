@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/ui/frmdlg/cption.ts#DrawCaptionSample",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#inserts a Table sequence above or below",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#keeps Text captions and changes to the separator",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::DrawSample",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::SwCaptionDialog",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::Apply",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui#id=\"InsertCaptionDialog\"",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+      ],
+      "justification": "Exchanges the native caption draft and derives the original numbering sample. Chapter numbering, automatic caption setup and character styles remain outside the represented caption options.",
+      "knownViolations": [],
+      "localSymbols": [
+        "DrawCaptionSample"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/frmdlg/cption.cxx",
+      "upstreamSymbols": [
+        "SwCaptionDialog::DrawSample",
+        "SwCaptionDialog::SwCaptionDialog",
+        "SwCaptionDialog::Apply"
+      ]
+    }
+  }
+}

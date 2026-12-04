@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterCaptionDialog"
+    ],
+    "rationale": "Uses browser form controls and the existing Writer modal presenter for the native caption dialog.",
+    "responsibilities": [
+      "Presents the native caption entry, properties, numbering order and preview through browser form controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser form controls and the existing Writer modal presenter for the native caption dialog."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.tsx",
+          "marker": "WriterCaptionDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "keeps Text captions and changes to the separator"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog::SwCaptionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui",
+          "marker": "id=\"InsertCaptionDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
+          "marker": "test_insert_caption"
+        }
+      ]
+    }
+  }
+}

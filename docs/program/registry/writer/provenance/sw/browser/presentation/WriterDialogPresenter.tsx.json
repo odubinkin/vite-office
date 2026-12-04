@@ -10,7 +10,8 @@
       "TaskXBHM4Z extracts actual shell-owned hyperlink,bookmark,break and metric-aware page-style request rendering from WriterWorkbench under the unchanged1000-line limit. The actual WriterDialogController and immutable request ID/payload remain authoritative;no second model,compatibility facade or native controller is introduced.",
       "Completes the original Edit Sections dialog request or discards its draft.",
       "Passes the Writer metric and current default page width to the section indent preview.",
-      "Binds the Insert Section notebook and its original request completion."
+      "Binds the Insert Section notebook and its original request completion.",
+      "Presents the pending caption slot with the application modal lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -33,6 +34,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
           "marker": "wraps exactly the selected text"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "keeps Text captions and changes to the separator"
         }
       ],
       "upstream": [

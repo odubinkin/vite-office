@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+    "upstreamPath": "sw/source/ui/frmdlg/cption.cxx",
+    "localSymbols": [
+      "DrawCaptionSample"
+    ],
+    "upstreamSymbols": [
+      "SwCaptionDialog::DrawSample",
+      "SwCaptionDialog::SwCaptionDialog",
+      "SwCaptionDialog::Apply"
+    ],
+    "preservedResponsibilities": [
+      "Exchanges the native caption draft and derives the original numbering sample."
+    ],
+    "omittedResponsibilities": [
+      "Chapter numbering, automatic caption setup and character styles remain outside the represented caption options."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "DrawCaptionSample"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "keeps Text captions and changes to the separator"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog::DrawSample"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog::SwCaptionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog::Apply"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui",
+          "marker": "id=\"InsertCaptionDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
+          "marker": "test_insert_caption"
+        }
+      ]
+    }
+  }
+}

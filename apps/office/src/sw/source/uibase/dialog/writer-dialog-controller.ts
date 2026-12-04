@@ -16,6 +16,7 @@ import type { SwDocInfoFieldEditData } from "../fldui/flddinf";
 import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { SwNumFormatDialogInput } from "../utlui/numfmtlb";
+import type { SwCaptionDialogInput, SwCaptionOptions } from "../../ui/frmdlg/cption";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
 /** Hyperlink child-window request initialized entirely by the Writer shell. */
@@ -274,6 +275,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "split-cells"; commandUrl: string; input: WriterSplitCellsInput }>
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
   | Readonly<{ kind: "convert-text-to-table" | "convert-table-to-text"; commandUrl: string }>
+  | Readonly<{ kind: "caption"; commandUrl: string; input: SwCaptionDialogInput }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -329,6 +331,7 @@ export interface WriterSplitCellsResult {
 
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
+  | SwCaptionOptions
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
@@ -658,6 +661,18 @@ export class WriterDialogController {
       kind: "split-cells-error",
       commandUrl: WRITER_COMMAND_IDS.splitCell,
     });
+  }
+
+  /** Requests the original Insert Caption modal. @param input - Active target and remembered state. @returns Accepted caption or absence. */
+  public async RequestCaption(input: SwCaptionDialogInput): Promise<SwCaptionOptions | undefined> {
+    const completion = await this.controller.Request({
+      kind: "caption",
+      commandUrl: WRITER_COMMAND_IDS.insertCaptionDialog,
+      input,
+    });
+    return completion.kind === "accepted" && "caption" in completion.result
+      ? completion.result
+      : undefined;
   }
 
   /** Opens the table shell's native number format dialog. @param input - Actual cell format and preview value. @returns Accepted format key, if changed. */

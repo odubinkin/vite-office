@@ -87,6 +87,7 @@
     "convertTableToText": ".uno:ConvertTableToText",
     "insertFormula": ".uno:InsertFormula",
     "autoSum": ".uno:AutoSum",
+    "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -1339,6 +1340,26 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20595
+    },
+    ".uno:InsertCaptionDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Caption",
+      "label": "Caption",
+      "popupLabel": "Insert Caption",
+      "iconName": "lc_insertcaptiondialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20310
     },
     ".uno:InsertTable": {
       "browserOwned": false,
@@ -4085,6 +4106,17 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertCaptionDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:InsertTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -6238,14 +6270,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:FontworkGalleryFloater",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9541,14 +9565,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:SplitTable",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -9590,14 +9606,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:FrameLineColor",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -9654,14 +9662,6 @@
       "context": [],
       "entryKind": "menu",
       "sourceUrl": ".uno:ArrangeFrameMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
     },
@@ -9838,14 +9838,6 @@
       "context": [],
       "entryKind": "menu",
       "sourceUrl": ".uno:RotateFlipMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     },
@@ -10095,6 +10087,7 @@
             "kind": "menu",
             "label": "Frame"
           },
+          { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
@@ -10517,6 +10510,7 @@
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ],
     "popupFrame": [
@@ -10572,6 +10566,7 @@
         "label": "Align Objects"
       },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnfloatFrame", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }
     ],
@@ -10626,7 +10621,9 @@
         ],
         "kind": "menu",
         "label": "Align Objects"
-      }
+      },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true }
     ],
     "standardbar": [
       { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true },
@@ -10742,6 +10739,8 @@
       { "commandUrl": ".uno:NumberFormatDecimal", "kind": "command", "visible": true },
       { "commandUrl": ".uno:NumberFormatDate", "kind": "command", "visible": false },
       { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
@@ -11575,12 +11574,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:FontworkGalleryFloater"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
         "classification": "X",
@@ -13997,12 +13990,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:BreakAboveTable"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       }
     ],
     "sw/uiconfig/swriter/toolbar/tableobjectbar.xml": [
@@ -14041,12 +14028,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:FrameLineColor"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
         "classification": "X",
@@ -14091,12 +14072,6 @@
         "context": [],
         "entryKind": "menu",
         "sourceUrl": ".uno:ArrangeFrameMenu"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/graphic.xml": [
@@ -14226,12 +14201,6 @@
         "context": [],
         "entryKind": "menu",
         "sourceUrl": ".uno:RotateFlipMenu"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
         "classification": "X",

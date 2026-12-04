@@ -1,6 +1,7 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { WriterCaptionDialog } from "./WriterCaptionDialog";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
@@ -219,6 +220,20 @@ export function WriterDialogPresenter({
                   columnPositions ? { ...result, columnPositions } : result,
                 );
               }
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "caption" && (
+        <WriterCaptionDialog
+          key={request.id}
+          input={request.request.input}
+          close={
+            /** Completes the original caption modal and restores editor focus. @param result - Accepted caption. @returns Nothing. */
+            (result) => {
+              if (result) controller.Complete(request.id, result);
+              else controller.Cancel(request.id);
               focusDocument();
             }
           }

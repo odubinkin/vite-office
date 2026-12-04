@@ -1,5 +1,6 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createCaptionSlot } from "../uiview/viewdlg2";
 import { createWriterTableConversionSlots } from "./basesh-convert";
 import { createWriterFieldUpdateSlots, createWriterTableCellBackgroundSlot } from "./basesh";
 import {
@@ -58,6 +59,7 @@ export function createWriterViewCommandRegistry(
     ...createWriterFieldUpdateSlots(target.GetWrtShell()),
     createWriterTableCellBackgroundSlot(target.GetWrtShell()),
     ...createWriterTableConversionSlots(),
+    createCaptionSlot(target),
     {
       id: WRITER_COMMAND_IDS.tableNumberRecognition,
       capabilityId: "CAP-0137",

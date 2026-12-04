@@ -92,6 +92,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:ConvertTableToText", showsDialog: true },
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:AutoSum" },
+  { commandUrl: ".uno:InsertCaptionDialog", showsDialog: true },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
   { commandUrl: ".uno:InsertColumnDialog", showsDialog: true },
@@ -312,6 +313,7 @@ const commandAliases = {
   convertTableToText: ".uno:ConvertTableToText",
   insertFormula: ".uno:InsertFormula",
   autoSum: ".uno:AutoSum",
+  insertCaptionDialog: ".uno:InsertCaptionDialog",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
   insertColumnDialog: ".uno:InsertColumnDialog",
@@ -482,6 +484,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:ConvertTableToText": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
   ".uno:AutoSum": "CAP-0137",
+  ".uno:InsertCaptionDialog": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
   ".uno:InsertColumnDialog": "CAP-0137",
@@ -988,11 +991,8 @@ for (const [index, text] of (
   )
 ).entries()) {
   if (/['"]\.uno:/.test(text))
-    throw new Error(
-      `Handwritten Writer command URL is forbidden in generated resource adapter: ${runtimeResourcePaths[index]}`,
-    );
+    throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
 }
-
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);

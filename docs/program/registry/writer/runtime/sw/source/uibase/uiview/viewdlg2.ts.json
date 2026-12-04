@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts#createCaptionSlot",
+        "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts#InsertCaption",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#inserts a Table sequence above or below",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#keeps Text captions and changes to the separator",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::InsertCaption",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#case FN_INSERT_CAPTION:",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewstat.cxx#case FN_INSERT_CAPTION:",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+      ],
+      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCaptionSlot",
+        "InsertCaption"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/uiview/viewdlg2.cxx",
+      "upstreamSymbols": [
+        "SwView::InsertCaption",
+        "case FN_INSERT_CAPTION:"
+      ]
+    }
+  }
+}

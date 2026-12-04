@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 413
+revision: 414
 origin:
   system: "manual"
 depends_on:
@@ -583,6 +583,23 @@ comments:
       - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
       - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
       - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Writer Insert Caption over native tables and text frames. The command is exposed through the original menu, toolbar and context placements. The dialog accepts a caption, editable category, position, numbering format, separators and numbering order, with a live preview. The document inserts a label paragraph in the original section and attaches a sequence field. A format change updates the category's connected fields. Undo and redo preserve the original node and restore any changed table keep item. The frame test carries over the upstream insertCaption.py separator sequence.
+
+      WRITER-879 records the original difference between preview and inserted label when numbering is None. The two source paths are preserved.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterTableBackground odt-sequence-fields native-frame-content-history WriterCrossReferencesPage WriterFormulaToolbar native-table-propert WriterAutoSum poolfmt WriterFieldInsertion --maxWorkers=3`.
+      - Result: 132 tests passed in 18 files, including table position, shared numbering format, keep and history, and frame captions.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 resource model tests passed. Generated resources are fresh, source provenance is valid, and Writer registry has zero semantic violations.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy-routing validation, and `git diff --check`.
+      - Result: pass.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
+      - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
 
 events:
   -
@@ -1242,9 +1259,28 @@ events:
       - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
       - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
       - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
+  -
+    type: "comment"
+    at: "2026-12-04T09:22:29.701Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Writer Insert Caption over native tables and text frames. The command is exposed through the original menu, toolbar and context placements. The dialog accepts a caption, editable category, position, numbering format, separators and numbering order, with a live preview. The document inserts a label paragraph in the original section and attaches a sequence field. A format change updates the category's connected fields. Undo and redo preserve the original node and restore any changed table keep item. The frame test carries over the upstream insertCaption.py separator sequence.
+
+      WRITER-879 records the original difference between preview and inserted label when numbering is None. The two source paths are preserved.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterTableBackground odt-sequence-fields native-frame-content-history WriterCrossReferencesPage WriterFormulaToolbar native-table-propert WriterAutoSum poolfmt WriterFieldInsertion --maxWorkers=3`.
+      - Result: 132 tests passed in 18 files, including table position, shared numbering format, keep and history, and frame captions.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 resource model tests passed. Generated resources are fresh, source provenance is valid, and Writer registry has zero semantic violations.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy-routing validation, and `git diff --check`.
+      - Result: pass.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
+      - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T08:59:19.545Z"
+doc_updated_at: "2026-12-04T09:22:29.701Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
