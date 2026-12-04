@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040149-N77YNC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T02:09:28.885Z",
+  "verdict": "pass",
+  "summary": "The original horizontal column store, reference and geometry paths are connected and verified through the actual Calc workbook.",
+  "evaluated_sha": "796a356ffe82d0c17c4a054bbe016b9cd28712db",
+  "blueprint_digest": "b626c2b41619b054f58707dfd5c6401500b57f274895350e2affeaa3916cc778",
+  "findings": [
+    "Original whole-height skips and partial moves retain worksheet ownership, notes, formatting, broadcasters and shared formulas.",
+    "Three suspicious native behaviors are explicitly preserved and documented. Native mdds transfer and the original Calc column regressions pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040149-N77YNC/README.md",
+    "output/calc-next/colmove-verified-calc.log",
+    "output/calc-next/colmove-final-columns.log",
+    "output/calc-next/colmove-verified-shared.log",
+    "output/calc-next/colmove-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The model has distinct native owners for sheet-level drawing captions, LOK notifications and sparklines; user-facing structural commands have follow-on scope."
+  ]
+}
