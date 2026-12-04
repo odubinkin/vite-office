@@ -9,7 +9,7 @@
     "localSymbols": [
       "createWriterDeleteSelectionOperation",
       "WriterDeleteSelectionOperation",
-      "createWriterDeleteFromTableAction"
+      "createWriterDeleteFromStructuralStart"
     ],
     "upstreamSymbols": [
       "SwEditShell::Delete",
@@ -20,7 +20,8 @@
       "Iteration156 integration records numeric cursor coordinates at actual completed native mutations: selected deletion captures live collapsed post-delete point once, sequential per-cell children use local current active nodes and final native outer point instead of removed forecast references. Table row history saves original numeric point and owns only after offset/items until new cells are connected, then records live first cell. Split Redo uses native new-paragraph content0. Original155failed app and3Chromium cases are retried only,408prior test files unchanged. Full physical split/payload node identity, native full table SaveTable/SwNodes sections and complete native action/shell cursor lifetimes remain unverified;250states/defaults/classifications/exceptions/prior evidence preserved.",
       "Iteration157 removes shell activeParagraph cached object ownership; active paragraph resolves from actual persistent native displayed cursor, including physical node replacement, table movement and document replacement. Sequential selected deletion carries the chosen final registered SwPosition across real mutations and records completed numeric after point; reversed own-cell and partial backspace direction remain correct without ignored tests or copied node coordinates. Full native cursor/ViewShell ownership and complete UI/table semantics remain unverified;409prior tests/250states/defaults/exceptions/prior evidence preserved.",
       "Builds a structural-start delete action from the corrected ordinary selection and restores the native ordered selection during Undo.",
-      "Uses the shared structural table-start deletion history when the actual select-all range is adjusted to its first table node."
+      "Uses the shared structural table-start deletion history when the actual select-all range is adjusted to its first table node.",
+      "Preserves the leading named section as the actual structural selection boundary supplied to SwUndoDelete."
     ],
     "omittedResponsibilities": [
       "Read-only/protected/hidden sections, redlines, input fields, formula save, extended select-all and nested/merged table behavior remain unverified."
@@ -65,11 +66,19 @@
         },
         {
           "path": "apps/office/src/sw/source/core/edit/eddel.ts",
-          "marker": "createWriterDeleteFromTableAction"
+          "marker": "createWriterDeleteFromStructuralStart"
         },
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
           "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [

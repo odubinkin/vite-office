@@ -7717,3 +7717,16 @@ source and has not been reproduced in a native executable.
 - [Table-start branch of the interactive hide iterator](../../vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#L154)
 - [Saved redline content copy](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L1997)
 - [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)
+
+### WRITER-877 — ODF paragraph export omits a two-sided column break
+
+Writer's UNO break item can hold `COLUMN_BOTH`. The ODF paragraph property
+map routes the item through separate before and after handlers. Each handler
+accepts the corresponding one-sided column break and declines
+`COLUMN_BOTH`, so the stored value cannot survive an ODT round trip.
+Writer preserves the omission. The one-sided values continue to round-trip.
+
+- [ODF before and after property entries](../../vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#L383)
+- [ODF before handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L74)
+- [ODF after handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L134)
+- [Writer property regression](../../apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts)

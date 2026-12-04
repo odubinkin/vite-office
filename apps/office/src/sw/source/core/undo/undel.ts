@@ -10,13 +10,13 @@ import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./u
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwNodeRange } from "../../../inc/ndindex";
-import type { SwNode, SwTableNode } from "../docnode/node";
+import type { SwNode } from "../docnode/node";
 import { SwDeleteNodeRangeHistory } from "./undel-section-edge";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
 import type { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SwNodes } from "../docnode/nodes";
-import { SwTextNode } from "../txtnode/ndtxt";
+import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwUndoNodes } from "./docundo";
 import {
   DeleteUndoRange,
@@ -47,7 +47,8 @@ export class SwUndoDelete extends SwUndo {
   private readonly m_aUndoNodeIds: number[] = [];
   private readonly m_pNodeRangeHistory: SwDeleteNodeRangeHistory | undefined;
   private readonly m_pSectionRedlines: SwUndoReviewOverlaps | undefined;
-  private m_pTableStart: SwTableNode | undefined;
+  private m_pStructuralStart: SwNode | undefined;
+  private m_pTrailingText: SwTextFragment | undefined;
   private m_pTrailingSectionEnd: SwNode | undefined;
   private m_pOriginalSectionEnd: SwNode | undefined;
   private afterRecorded = false;
@@ -69,13 +70,15 @@ export class SwUndoDelete extends SwUndo {
       throw new Error("SwUndoDelete requires non-empty text.");
     this.m_aSttStr = deletedText;
     const history = new SwHistory();
-    history.CopyAttr(paragraph.GetpSwpHints(), paragraph.GetIndex(), 0, paragraph.Len(), true);
     const startNode = selection?.Start().GetNode();
-    const table = startNode?.FindTableNode();
-    if (selection && table && table === startNode) {
-      const first = table;
+    const structuralStart =
+      startNode && (startNode.GetSectionNode() || startNode.FindTableNode() === startNode);
+    if (!structuralStart)
+      history.CopyAttr(paragraph.GetpSwpHints(), paragraph.GetIndex(), 0, paragraph.Len(), true);
+    if (selection && startNode && structuralStart) {
+      const first = startNode;
       const end = selection.End();
-      this.m_pTableStart = first;
+      this.m_pStructuralStart = first;
       this.m_bJoinNext = selection.GetPoint() === end;
       this.m_nEndContent = end.GetContentIndex();
       this.m_pNodeRangeHistory = new SwDeleteNodeRangeHistory();
@@ -132,25 +135,15 @@ export class SwUndoDelete extends SwUndo {
   }
 
   /** Captures the DeleteRange history when only the trailing boundary is text. @param range - Native structural range. @param direction - Key direction. @param before - Cursor to restore on undo. @returns Original delete action. */
-  public static FromTable(
+  public static FromStructuralStart(
     range: SwPaM,
     direction: SwUndoDeleteDirection,
     before: SwUndoCursorState,
   ): SwUndoDelete {
     const last = range.End().GetNode() as SwTextNode;
-    const end = range.End().GetContentIndex();
     const after = createWriterCollapsedCursorState(last, 0, before.pendingCharacterItems);
     try {
-      return new SwUndoDelete(
-        last,
-        0,
-        last.GetText().slice(0, end),
-        direction,
-        undefined,
-        before,
-        after,
-        range,
-      );
+      return new SwUndoDelete(last, 0, "", direction, undefined, before, after, range);
     } finally {
       after.pendingCharacterItems.Dispose();
     }
@@ -192,7 +185,7 @@ export class SwUndoDelete extends SwUndo {
             collapsed,
             range,
           )
-        : SwUndoDelete.FromTable(range, "delete", collapsed);
+        : SwUndoDelete.FromStructuralStart(range, "delete", collapsed);
       const restorePositions: (() => void)[] = [];
       for (const entry of doc.GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
         if (entry === change) continue;
@@ -347,6 +340,8 @@ export class SwUndoDelete extends SwUndo {
     return (
       this.m_aSttStr.length +
       (this.m_aEndStr?.length ?? 0) +
+      (this.m_pTrailingText?.text.length ?? 0) +
+      (this.m_pTrailingText?.hints.Count() ?? 0) * 4 +
       middle +
       (this.m_pHistory?.Count() ?? 0) * 4
     );
@@ -360,6 +355,8 @@ export class SwUndoDelete extends SwUndo {
     this.m_pSectionRedlines?.Dispose();
     this.m_aSelectedNodes = undefined;
     this.m_aEndStr = undefined;
+    this.m_pTrailingText?.hints.Dispose();
+    this.m_pTrailingText = undefined;
     this.m_pHistory?.Dispose();
     this.m_pHistory = undefined;
     this.m_pFlyHistory?.Dispose();
@@ -374,10 +371,15 @@ export class SwUndoDelete extends SwUndo {
     this.m_pSectionRedlines?.RemoveSurvivingRanges();
     if (this.m_aSelectedNodes !== undefined) {
       this.UndoSelectedNodes(context);
-    } else {
+    } else if (this.m_pStructuralStart) {
       const doc = context.GetDoc();
       const node = GetUndoTextNode(doc, this.paragraph);
+      const trailing = this.m_pTrailingText;
       const sectionEnd = this.m_pOriginalSectionEnd;
+      if (trailing) {
+        node.ReplaceRange(0, 0, trailing, true);
+        this.m_pTrailingText = undefined;
+      }
       const restoreBoundary =
         /** Returns the surviving paragraph to its original enclosing section. @returns Nothing. */
         () => {
@@ -385,10 +387,13 @@ export class SwUndoDelete extends SwUndo {
             doc.GetDocumentContentOperationsManager().MoveDeleteBoundary(node, sectionEnd);
         };
       this.m_pNodeRangeHistory?.Restore(doc, restoreBoundary);
-      node.ClearSwpHintsArr(true);
-      if (this.m_aSttStr) node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
       this.m_pFlyHistory?.Rollback(doc);
       this.m_pFlyHistory = undefined;
+    } else {
+      const doc = context.GetDoc();
+      const node = GetUndoTextNode(doc, this.paragraph);
+      node.ClearSwpHintsArr(true);
+      node.InsertText(this.m_aSttStr, this.start, SwInsertFlags.NOHINTEXPAND);
       this.m_pHistory?.TmpRollback(doc, 0, false);
     }
     this.m_pSectionRedlines?.Restore();
@@ -429,9 +434,13 @@ export class SwUndoDelete extends SwUndo {
           /** Retains the moved original nodes with their saved offsets. @param ranges - Original node intervals. @returns Nothing. */
           (ranges: Parameters<SwDeleteNodeRangeHistory["Retain"]>[1]) =>
             nodeHistory.Retain(doc, ranges);
-        return this.m_pTableStart
-          ? manager.DeleteFromTable(range, this.m_pTrailingSectionEnd, retain)
-          : manager.DeleteAndJoin(range, retain);
+        if (!this.m_pStructuralStart) return manager.DeleteAndJoin(range, retain);
+        this.m_pTrailingText = manager.DeleteStructuralRange(
+          range,
+          this.m_pTrailingSectionEnd,
+          retain,
+        );
+        return this.m_pTrailingText !== undefined;
       };
     const redlines = doc.GetIDocumentRedlineAccess();
     const table = redlines.GetRedlineTable();
@@ -440,7 +449,7 @@ export class SwUndoDelete extends SwUndo {
     const crossSection =
       start.GetNode().StartOfSectionNode() !== end.GetNode().StartOfSectionNode();
     const consumed =
-      crossSection && !this.m_pTableStart
+      crossSection && !this.m_pStructuralStart
         ? (this.m_bJoinNext ? end : start).GetNode().GetTextNode()
         : null;
     return this.m_pSectionRedlines.Delete(
@@ -449,7 +458,7 @@ export class SwUndoDelete extends SwUndo {
       start,
       end,
       apply,
-      crossSection && !this.m_pTableStart,
+      crossSection && !this.m_pStructuralStart,
       consumed ?? undefined,
     );
   }
@@ -458,14 +467,18 @@ export class SwUndoDelete extends SwUndo {
   protected override RedoImpl(context: SwUndoRedoContext): void {
     this.redline?.Remove();
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
-    if (this.m_aSelectedNodes !== undefined || this.m_pTableStart) {
+    if (this.m_aSelectedNodes !== undefined || this.m_pStructuralStart) {
       const selected = this.m_aSelectedNodes;
       const last = selected?.at(-1) ?? this.paragraph;
-      const point = new SwPosition(this.m_pTableStart ?? this.paragraph, this.start, "redline"),
+      const point = new SwPosition(
+          this.m_pStructuralStart ?? this.paragraph,
+          this.start,
+          "redline",
+        ),
         mark = new SwPosition(last, this.m_nEndContent, "redline"),
         range = new SwPaM(point, mark);
       try {
-        if (this.m_pTableStart && this.m_bJoinNext) range.Exchange();
+        if (this.m_pStructuralStart && this.m_bJoinNext) range.Exchange();
         this.DeleteSelection(range);
         if (!this.afterRecorded) this.SetAfterDelete(range.GetPoint());
       } finally {

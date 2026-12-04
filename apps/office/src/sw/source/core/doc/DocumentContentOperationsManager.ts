@@ -41,6 +41,7 @@ import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import {
   GetDeleteAndJoinNodes,
   GetDeleteFromTableNodes,
+  GetStructuralDeleteNodes,
   PrepareJoinNext,
   sw_GetJoinFlags,
   sw_JoinText,
@@ -544,26 +545,25 @@ export class DocumentContentOperationsManager {
     }
   }
 
-  /** Deletes from a leading table node to a trailing text position without joining. @param range - Native structural selection. @param sectionEnd - Last enclosing section boundary consumed by forward deletion. @param retain - Optional original node retention for undo. @returns Whether deleted. */
-  public DeleteFromTable(
+  /** Deletes from a leading structural node to a trailing text position without joining. @param range - Native structural selection. @param sectionEnd - Last enclosing section boundary consumed by forward deletion. @param retain - Optional original node retention for undo. @returns Removed trailing paragraph fragment, or absence for an invalid range. */
+  public DeleteStructuralRange(
     range: SwPaM,
     sectionEnd: SwNode | undefined,
     retain?: (ranges: readonly SwDeletedNodeRange[]) => void,
-  ): boolean {
+  ): SwTextFragment | undefined {
     const start = range.Start();
     const end = range.End();
     const first = start.GetNode();
-    if (first.FindTableNode() !== first) return false;
     const last = this.GetTextNode(end, "deletion");
+    if (!GetStructuralDeleteNodes(first, last)) return undefined;
     const nodes = this.document.GetNodes();
-    if (last.FindTableNode() !== first.StartOfSectionNode().FindTableNode()) return false;
     const count = end.GetContentIndex();
     if (sectionEnd) this.MoveDeleteBoundary(last, nodes.at(sectionEnd.GetIndex() + 1));
-    const removals = GetBalancedDeletionRanges(nodes, first.GetIndex(), last.GetIndex());
     const target = new SwPosition(last);
     try {
-      last.EraseText(0, count);
+      const removedText = last.CutTextFragment(0, count, true);
       PaMCorrAbs(range, target);
+      const removals = GetBalancedDeletionRanges(nodes, first.GetIndex(), last.GetIndex());
       for (const entry of removals.slice().reverse()) {
         const removed = nodes.DetachNodeRange(entry.index, entry.index + entry.nodes.length, last);
         if (!retain) nodes.DestroyDetachedSection(removed);
@@ -571,7 +571,7 @@ export class DocumentContentOperationsManager {
       retain?.(removals);
       range.GetPoint().Assign(target);
       range.DeleteMark();
-      return true;
+      return removedText;
     } finally {
       target.Dispose();
     }

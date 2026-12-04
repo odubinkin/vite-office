@@ -35,10 +35,15 @@ export function GetDeleteAndJoinNodes(first: SwNode, last: SwNode): SwNode[] | u
   return GetDeletionNodes(first, last);
 }
 
-/** Validates the native interval from an entire leading table to a text node in its story. @param first - Structural beginning. @param last - Trailing text boundary. @returns Original restriction-checked interval or absence. */
+/** Validates the native interval from an entire leading table to a text node in its story. @param first - Structural beginning. @param last - Trailing text boundary. @returns Original interval or absence. */
 export function GetDeleteFromTableNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
+  return first instanceof SwTableNode ? GetStructuralDeleteNodes(first, last) : undefined;
+}
+
+/** Admits an extended deletion anchored at a named section or table node. @param first - Leading structural sentinel. @param last - Trailing text boundary. @returns Original interval or absence. */
+export function GetStructuralDeleteNodes(first: SwNode, last: SwNode): SwNode[] | undefined {
   if (
-    !(first instanceof SwTableNode) ||
+    (!first.GetSectionNode() && !(first instanceof SwTableNode)) ||
     first.StartOfSectionNode().FindTableNode() !== last.FindTableNode()
   )
     return undefined;

@@ -107,7 +107,15 @@
         },
         {
           "path": "apps/office/src/sw/source/core/undo/undel.ts",
-          "marker": "FromTable"
+          "marker": "FromStructuralStart"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -166,6 +174,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+          "marker": "SwUndoSaveContent::DelContentIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -177,7 +193,7 @@
       "SwUndoJoinParagraphs",
       "SwUndoUnfloatFly",
       "DetachCopyOfTextRange",
-      "FromTable"
+      "FromStructuralStart"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoDelete, SwUndoDelete::SwUndoDelete, SwUndoDelete::SaveContent, SwUndoDelete::CanGrouping and the bounded SwUndoDeleteDirection, SwUndoDeleteGroup, SwUndoDelete contract remain intentionally omitted."
@@ -197,7 +213,8 @@
       "Retains the original section-deletion nodes and registered content positions across the temporary ODT save transition without registering a user undo action.",
       "Uses native section-splice history for enclosed tables, preserving original node identity and cell content marks on Undo and Redo.",
       "Retains the leading table sentinel, original node ranges and native point direction for structural-start Delete, Undo and Redo.",
-      "Shares native table-start DeleteRange history between ordinary deletion, acceptance, and reversible ODT saving."
+      "Shares native table-start DeleteRange history between ordinary deletion, acceptance, and reversible ODT saving.",
+      "Reattaches complete original section and table nodes, then restores inline anchored text frames with their table contents and repeatable history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",

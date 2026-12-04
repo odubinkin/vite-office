@@ -20,7 +20,8 @@
     "preservedResponsibilities": [
       "Responsibility split of existing portable automatic paragraph-style identity encoding consumed by XMLTextParagraphExport. Fields retain old ordering and append direct drawing fill values. The string key is a local representation, not a native ABI.",
       "Includes the paragraph restart in automatic style identity.",
-      "Serializes the represented ODF paragraph and character property groups in their original order for the text paragraph exporter."
+      "Serializes the represented ODF paragraph and character property groups in their original order for the text paragraph exporter.",
+      "Preserves distinct column and page break properties through the exported paragraph style key."
     ],
     "omittedResponsibilities": [
       "Full native auto-style pool/service graph is not claimed by this key projection."
@@ -50,6 +51,14 @@
         {
           "path": "apps/office/src/xmloff/source/text/txtparae-properties.ts",
           "marker": "exportCharacterPropertyElement"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts",
+          "marker": "fo:break-before=\"column\""
         }
       ],
       "upstream": [
@@ -60,6 +69,18 @@
         {
           "path": "xmloff/source/text/txtprmap.cxx",
           "marker": "PROP_ParaLineNumberStartValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakBeforePropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakAfterPropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_BreakType"
         }
       ]
     },

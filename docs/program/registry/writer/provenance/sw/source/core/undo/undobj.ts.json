@@ -56,6 +56,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
         }
       ],
       "upstream": [
@@ -118,6 +122,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
           "marker": "SwUndoDelLayFormat::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+          "marker": "SwUndoSaveContent::DelContentIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -156,7 +168,8 @@
       "S3HW1E HTML56: SwDoc::InsertTable now forwards the required fifth horizontal orientation and original null-autoformat/column-position/called-from-shell/new-model/final-name argument order. Flat construction preserves source column-count admission (NONE requires one extra endpoint), source direction, direct page attributes and shell-only paragraph adjustment; SwTable stores the source model flag. The actual document records numeric insertion history; undo destroys native table frames, corrects marks and global cursor rings to EndOfPostIts, transfers live table page attributes and deletes the actual section. Redo requires an actual edit shell, uses original false/true flag defaults and restores the saved name separately (WRITER338); the existing browser initial-operation bridge retains first-execution shell semantics and cell-style adjuncts without pretending they are SwTableAutoFormat. Markdown supplies native FULL. Regression evidence is scoped to admitted flat tables and actual document/shell ownership. Non-null native autoformat, redlines, DDE, full old-model algorithms, recursive HTML table construction/layout, RTF direction export and final format/UI audit remain unverified or required. Whole module contract/default/behavior statuses remain unverified; browser file/autosave/recovery deviations are unchanged.",
       "S3HW1E HTML71 adds original protected m_bCacheComment=true and optional maComment plus default empty SwRewriter and source GetComment cache/noncache branches in the actual SwUndo owner. Derived format-create history only overrides the protected source GetRewriter. Current existing constructor-bound English labels remain the resource boundary; native SwUndoId lookup/localization/view-shell/redline metadata and complete class contracts remain unported or unverified. No rewriter/cache surrogate is placed on the family subtype.",
       "Restores the native selected fly through the undo context after reconnecting its layout section.",
-      "Supplies the displayed native cursor so layout-invalidating section undo can relocate it."
+      "Supplies the displayed native cursor so layout-invalidating section undo can relocate it.",
+      "Retains native inline text boxes as well as graphic sections through DelContentIndex; inline boxes can own complete table nodes."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undobj.cxx",

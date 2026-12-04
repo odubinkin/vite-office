@@ -29,7 +29,8 @@
       "Sends the original typed CharComplexColor member through native UNO character style and text cursor properties.",
       "Transfers the original signed UNO property into the Writer item-backed style or range.",
       "Native text effects retain independent underline and overline merge state, the overline color filter asymmetry, boolean character shadow, contour and the signed UNO FontRelief constants.",
-      "Transfers rotation, fit, emphasis, text-combine state and brackets, and character scale through the native property map."
+      "Transfers rotation, fit, emphasis, text-combine state and brackets, and character scale through the native property map.",
+      "Maps one-sided ODF column breaks to the native BreakType property through the existing item path."
     ],
     "omittedResponsibilities": [
       "Full Calc font-family/style actions,rich-text UI,named cell-style inheritance and other formatting actions remain pending.",
@@ -90,6 +91,14 @@
         {
           "path": "apps/office/src/xmloff/source/text/txtprmap.test.ts",
           "marker": "converts ODF character rotation and scale with the native lexical handlers"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts",
+          "marker": "fo:break-before=\"column\""
         }
       ],
       "upstream": [
@@ -120,6 +129,18 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
           "marker": "pXML_FontRelief_Enum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakBeforePropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakAfterPropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_BreakType"
         }
       ]
     }

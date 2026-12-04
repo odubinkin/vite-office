@@ -191,6 +191,10 @@ describe("Writer ODT mapped pooled properties", /** Groups symmetric property te
     automatic.SetAttr(new SfxInt16Item(RES_BREAK, 0));
     automatic.SetAttr(new ParaItems.SvxFormatSplitItem(true, RES_PARATR_SPLIT));
     automatic.SetAttr(new ParaItems.SvxOrphansItem(0, RES_PARATR_ORPHANS));
+    for (const value of [1, 2, 3]) {
+      const column = writer.GetNodes().MakeTextNode("Column");
+      column.SetAttr(new SfxInt16Item(RES_BREAK, value));
+    }
     const bytes = await writeOdtDocument(writer, metadata);
     const content = await (await DocumentArchive.open(bytes)).readTextEntry("content.xml");
     const styles = await (await DocumentArchive.open(bytes)).readTextEntry("styles.xml");
@@ -205,6 +209,8 @@ describe("Writer ODT mapped pooled properties", /** Groups symmetric property te
     expect(content).toContain('style:page-number="3"');
     expect(content).toContain('fo:keep-together="auto"');
     expect(content).toContain('fo:orphans="0"');
+    expect(content.match(/fo:break-before="column"/gu)).toHaveLength(1);
+    expect(content.match(/fo:break-after="column"/gu)).toHaveLength(1);
     const reopened = await readOdtDocument(bytes, metadata);
     const node = reopened.document.paragraphs[0];
     expect(node?.GetTextFormatColl().GetName()).toBe("Pagination");
@@ -234,6 +240,10 @@ describe("Writer ODT mapped pooled properties", /** Groups symmetric property te
     expect(
       (reopened.document.paragraphs[1]?.GetAttr(RES_PAGEDESC) as SwFormatPageDesc).GetNumOffset(),
     ).toBeUndefined();
+    for (const [index, value] of [1, 2, 0].entries())
+      expect(
+        (reopened.document.paragraphs[index + 3]?.GetAttr(RES_BREAK) as SfxInt16Item).GetValue(),
+      ).toBe(value);
     for (const invalid of [
       {
         entry: "styles.xml",
@@ -250,7 +260,7 @@ describe("Writer ODT mapped pooled properties", /** Groups symmetric property te
       {
         entry: "content.xml",
         from: 'fo:break-before="page"',
-        to: 'fo:break-before="column"',
+        to: 'fo:break-before="invalid"',
         error: "Unsupported ODF break-before",
       },
     ])

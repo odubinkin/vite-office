@@ -64,6 +64,18 @@
         {
           "path": "apps/office/src/sw/source/core/doc/docedt.ts",
           "marker": "GetDeleteFromTableNodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docedt.ts",
+          "marker": "GetStructuralDeleteNodes"
         }
       ],
       "upstream": [
@@ -94,6 +106,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "SwCursorShell::ExtendedSelectedAll"
         }
       ]
     },
@@ -103,7 +119,8 @@
       "sw_JoinText",
       "GetDeleteAndJoinNodes",
       "IsNamedSectionBoundary",
-      "GetDeleteFromTableNodes"
+      "GetDeleteFromTableNodes",
+      "GetStructuralDeleteNodes"
     ],
     "omittedResponsibilities": [
       "Full native structural history, node-index/ring/bookmark/redline/field/layout and CopyAttr/CutImpl/InsertHint ownership remain unverified."
@@ -114,7 +131,8 @@
       "Resolves the original node interval for DeleteAndJoin with complete named section boundaries and an unchanged text owner at both endpoints.",
       "Admits two text endpoints separated by named section sentinels in the same story while retaining structural barriers for tables and unrelated stories.",
       "Admits a constructed table as a complete nested node range between original text endpoints while preserving the partial section and table-cell barrier.",
-      "Admits a complete leading table and complete nested blocks before the native text boundary in the same story."
+      "Admits a complete leading table and complete nested blocks before the native text boundary in the same story.",
+      "Validates the original extended deletion interval when the leading boundary is a named section as well as a table."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/docedt.cxx",

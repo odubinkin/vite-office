@@ -1,7 +1,7 @@
 /** @fileoverview Owns marked Writer selection deletion and flat-table cell boundaries from native eddel.cxx. */
 import { SfxListUndoAction, type SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SwPaM, SwPosition } from "../crsr/pam";
-import { SwTableBoxStartNode, SwTableNode } from "../docnode/node";
+import { SwTableBoxStartNode, type SwNode } from "../docnode/node";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwUndoDelete, type SwUndoDeleteDirection } from "../undo/undel";
@@ -107,10 +107,10 @@ export function createWriterDeleteSelectionOperation(
   }
 }
 
-/** Maps extended Select All's first ordinary position to the leading table sentinel. @param cursor - Actual visible selection. @param table - First table in the story. @param direction - Deletion key direction. @param before - Current shell state. @returns Native structural deletion action. */
-export function createWriterDeleteFromTableAction(
+/** Maps extended Select All's first ordinary position to the leading structural sentinel. @param cursor - Actual visible selection. @param firstNode - First structural node in the story. @param direction - Deletion key direction. @param before - Current shell state. @returns Native structural deletion action. */
+export function createWriterDeleteFromStructuralStart(
   cursor: SwPaM,
-  table: SwTableNode,
+  firstNode: SwNode,
   direction: SwUndoDeleteDirection,
   before: SwUndoCursorState,
 ): SwUndoDelete {
@@ -125,8 +125,8 @@ export function createWriterDeleteFromTableAction(
     mark: { node: first, offset: cursor.Start().GetContentIndex() },
   };
   try {
-    range.Start().Assign(table);
-    return SwUndoDelete.FromTable(range, direction, restored);
+    range.Start().Assign(firstNode);
+    return SwUndoDelete.FromStructuralStart(range, direction, restored);
   } finally {
     range.Dispose();
   }

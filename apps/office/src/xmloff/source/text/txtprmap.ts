@@ -565,7 +565,10 @@ import {
   LineSpacing,
   cppu_detail_getUnoType_LineSpacing as lineType,
 } from "../../../offapi/com/sun/star/style/LineSpacing";
-import { cppu_detail_getUnoType_BreakType as breakType } from "../../../offapi/com/sun/star/style/BreakType";
+import {
+  BreakType,
+  cppu_detail_getUnoType_BreakType as breakType,
+} from "../../../offapi/com/sun/star/style/BreakType";
 import { cppu_detail_getUnoType_TabStop as stopType } from "../../../offapi/com/sun/star/style/TabStop";
 import { Sequence } from "../../../cppu/inc/com/sun/star/uno/Sequence";
 import type { UnoTypeArgument } from "../../../cppu/inc/unotype";
@@ -794,18 +797,16 @@ export function applyTextImportProperties(
           : new Any([(paragraph.pageNumber << 16) >> 16], "sal_Int16"),
       );
     }
-    if (paragraph.breakBefore !== undefined || paragraph.breakAfter !== undefined)
-      add(
-        "BreakType",
-        paragraph.breakBefore === "page" && paragraph.breakAfter === "page"
-          ? 6
-          : paragraph.breakBefore === "page"
-            ? 4
-            : paragraph.breakAfter === "page"
-              ? 5
-              : 0,
-        breakType,
-      );
+    if (paragraph.breakBefore !== undefined || paragraph.breakAfter !== undefined) {
+      const before = paragraph.breakBefore;
+      const after = paragraph.breakAfter;
+      let value = BreakType.NONE;
+      if (before === "page") value = after === "page" ? BreakType.PAGE_BOTH : BreakType.PAGE_BEFORE;
+      else if (after === "page") value = BreakType.PAGE_AFTER;
+      else if (after === "column") value = BreakType.COLUMN_AFTER;
+      else if (before === "column") value = BreakType.COLUMN_BEFORE;
+      add("BreakType", value, breakType);
+    }
     const line =
       paragraph.lineHeightTwips ??
       paragraph.lineHeightAtLeastTwips ??

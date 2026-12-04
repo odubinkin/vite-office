@@ -151,7 +151,7 @@
         },
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
-          "marker": "DeleteFromTable"
+          "marker": "DeleteStructuralRange"
         },
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
@@ -164,6 +164,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "moves a saved table-start range back before a surviving paragraph suffix"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -238,6 +246,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
           "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx",
+          "marker": "SwTextNode::CutImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -252,7 +268,7 @@
       "DeleteAndJoin",
       "MoveWholeTextRange",
       "DetachCopyOfTable",
-      "DeleteFromTable",
+      "DeleteStructuralRange",
       "MoveDeleteBoundary"
     ],
     "omittedResponsibilities": [
@@ -288,7 +304,8 @@
       "Dispatches complete-table save removal through the original table node and reversible structural splice.",
       "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks.",
       "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range.",
-      "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix."
+      "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix.",
+      "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

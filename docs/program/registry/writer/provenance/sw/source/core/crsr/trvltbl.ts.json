@@ -8,7 +8,9 @@
     "upstreamPath": "sw/source/core/crsr/trvltbl.cxx",
     "localSymbols": [
       "SwCursorShell",
-      "TestCurrPam"
+      "TestCurrPam",
+      "FindTextStart",
+      "GetTextEdge"
     ],
     "upstreamSymbols": [
       "SwCursorShell::GoNextCell",
@@ -34,7 +36,8 @@
       "Uses the section and cell owners to find an eligible table cursor entry.",
       "Checks effective protection on selected cells or ordinary Writer cursor ranges.",
       "Applies protection of enclosing section owners when resolving editability.",
-      "Scans named section endings for complete trailing table owners in ExtendedSelectedAll and preserves their reverse document order."
+      "Scans named section endings for complete trailing table owners in ExtendedSelectedAll and preserves their reverse document order.",
+      "Finds the actual XText owner across visible named sections, detects hidden section and paragraph-field edges, and returns the original structural start for extended Select All."
     ],
     "omittedResponsibilities": [
       "Full native cursor-shell and table contracts remain unverified."
@@ -112,6 +115,22 @@
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
           "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/crsr/trvltbl.ts",
+          "marker": "FindTextStart"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/crsr/trvltbl.ts",
+          "marker": "GetTextEdge"
         }
       ],
       "upstream": [
@@ -206,6 +225,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
           "marker": "testTdf155685"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "FindParentText"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     }

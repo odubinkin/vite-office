@@ -96,6 +96,14 @@
         {
           "path": "apps/office/src/xmloff/source/style/xmlstyle.ts",
           "marker": "attributes.getAsInteger(XMLToken.TEXT_LINE_NUMBER)"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts",
+          "marker": "fo:break-before=\"column\""
         }
       ],
       "upstream": [
@@ -182,6 +190,18 @@
         {
           "path": "xmloff/source/text/txtprmap.cxx",
           "marker": "PROP_ParaLineNumberStartValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakBeforePropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakAfterPropHdl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_BreakType"
         }
       ]
     },
@@ -208,7 +228,8 @@
       "Dispatches the native graphic family properties used by a Writer text frame.",
       "Routes the named ODF theme and element-valued character color into the actual owner when available.",
       "Resolves style:tab-stop-distance on the default paragraph style through the original ODF length conversion.",
-      "Imports both line-number members with the native lexical converters."
+      "Imports both line-number members with the native lexical converters.",
+      "Admits canonical ODF column break tokens and the native odd and even page aliases."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/style/xmlstyle.cxx",

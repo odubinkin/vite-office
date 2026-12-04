@@ -4,7 +4,8 @@
  */
 
 import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
-import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import { SwFlyFrameFormat } from "../layout/atrfrm";
+import { GetUndoFlySection } from "./undobj1";
 import { SwRewriter } from "./SwRewriter";
 import { SfxUndoAction } from "../../../../svl/source/undo/undo";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -122,7 +123,12 @@ export class SwUndoSaveContent {
           .GetTextNode()
           ?.GetpSwpHints()
           ?.GetTextAttrForCharAt(position.GetContentIndex());
-        if (hint?.GetAttr().GetFrameFormat() !== format || !hint.GetGraphicSection()) continue;
+        if (
+          hint?.GetAttr().GetFrameFormat() !== format ||
+          !(format instanceof SwFlyFrameFormat) ||
+          !(hint.GetGraphicSection() ?? GetUndoFlySection(format))
+        )
+          continue;
         this.m_pHistory ??= new SwHistory();
         this.m_pHistory.AddTextFly(hint);
       }

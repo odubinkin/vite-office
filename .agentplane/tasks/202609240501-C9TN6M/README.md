@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 409
+revision: 410
 origin:
   system: "manual"
 depends_on:
@@ -522,6 +522,16 @@ comments:
       WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
 
       Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Extend Writer Select All across named section boundaries. The shell determines the common XText owner, recognizes a leading table inside visible named sections and the existing hidden section and paragraph-field states, then passes the original structural start to DeleteRange. Ordinary structural deletion preserves the live trailing paragraph and captured hints. Its native content-index history now retains inline text frames and their table sections alongside inline graphics.
+
+      The pinned unmodified tdf133990.odt runs through the workbench's three Select All dispatches and browser Delete. It verifies six table models before deletion, zero after deletion, exact node identity on Undo, repeatable Redo, and one formatted page before deletion and after Undo. Synthetic regressions check visible and hidden named wrappers and history. ODT now accepts and exports native one-sided paragraph column breaks, which were needed to open the original fixture. WRITER-877 records native omission of a two-sided column break during export, with an ODT round-trip assertion.
+
+      Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
+
+      The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
 
 events:
   -
@@ -1112,9 +1122,21 @@ events:
       WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
 
       Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
+  -
+    type: "comment"
+    at: "2026-12-04T07:57:35.269Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Extend Writer Select All across named section boundaries. The shell determines the common XText owner, recognizes a leading table inside visible named sections and the existing hidden section and paragraph-field states, then passes the original structural start to DeleteRange. Ordinary structural deletion preserves the live trailing paragraph and captured hints. Its native content-index history now retains inline text frames and their table sections alongside inline graphics.
+
+      The pinned unmodified tdf133990.odt runs through the workbench's three Select All dispatches and browser Delete. It verifies six table models before deletion, zero after deletion, exact node identity on Undo, repeatable Redo, and one formatted page before deletion and after Undo. Synthetic regressions check visible and hidden named wrappers and history. ODT now accepts and exports native one-sided paragraph column breaks, which were needed to open the original fixture. WRITER-877 records native omission of a two-sided column break during export, with an ODT round-trip assertion.
+
+      Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
+
+      The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T07:35:11.684Z"
+doc_updated_at: "2026-12-04T07:57:35.269Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

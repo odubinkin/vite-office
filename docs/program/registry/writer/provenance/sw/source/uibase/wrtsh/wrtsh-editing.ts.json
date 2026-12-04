@@ -128,6 +128,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
           "marker": "partitions extended tracked deletion when the leading table and the last text have different owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -182,6 +190,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "SwCursorShell::ExtendedSelectedAll"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -221,7 +237,8 @@
       "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history.",
       "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints.",
       "Routes extended Select All to structural-start deletion and groups separately deleted trailing tables with the corrected remaining selection.",
-      "Passes the same structural leading table boundary to both ordinary and recorded extended selection deletion."
+      "Passes the same structural leading table boundary to both ordinary and recorded extended selection deletion.",
+      "Routes the browser Delete key through the original leading section sentinel returned by extended Select All."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

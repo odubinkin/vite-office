@@ -21,7 +21,7 @@ import {
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
 import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
 import {
-  createWriterDeleteFromTableAction,
+  createWriterDeleteFromStructuralStart,
   createWriterDeleteSelectionOperation,
 } from "../../core/edit/eddel";
 import type { SwTableNode } from "../../core/docnode/node";
@@ -30,7 +30,11 @@ import {
   createWriterReadTextOperation,
 } from "../../filter/basflt/shellio";
 import { SwUndoInsert } from "../../core/undo/unins";
-import { GetDeleteAndJoinNodes, sw_GetJoinFlags } from "../../core/doc/docedt";
+import {
+  GetDeleteAndJoinNodes,
+  GetStructuralDeleteNodes,
+  sw_GetJoinFlags,
+} from "../../core/doc/docedt";
 import { GetAutoParagraphDirectionItem } from "../../core/doc/DocumentContentOperationsManager.attr";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
@@ -347,15 +351,11 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
   const paragraph = point.GetNode() as WriterParagraph;
   const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
   if (mark !== undefined || cursor.IsMultiSelection()) {
-    if (leadingTable) {
+    if (leadingTable || first?.GetSectionNode()) {
       try {
-        if (
-          cursor.End().GetNode().FindTableNode() !==
-          leadingTable.StartOfSectionNode().FindTableNode()
-        )
-          return false;
+        if (!first || !GetStructuralDeleteNodes(first, cursor.End().GetNode())) return false;
         return shell.ApplyAction(
-          createWriterDeleteFromTableAction(cursor, leadingTable, direction, before),
+          createWriterDeleteFromStructuralStart(cursor, first, direction, before),
         );
       } finally {
         before.pendingCharacterItems.Dispose();

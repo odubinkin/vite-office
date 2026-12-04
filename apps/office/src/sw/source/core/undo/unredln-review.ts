@@ -59,7 +59,7 @@ class SwUndoRedline extends SwUndo {
       // Native lcl_AcceptRedline passes the trailing boundary as the PaM point for DeleteRange.
       const range = new SwPaM(end, change.Start());
       try {
-        this.deletion = SwUndoDelete.FromTable(range, "delete", before);
+        this.deletion = SwUndoDelete.FromStructuralStart(range, "delete", before);
       } finally {
         range.Dispose();
         end.Dispose();
