@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterSectionOptionsDialog"
+    ],
+    "rationale": "Uses browser controls and the shared native metric entry for the represented section Options pages.",
+    "responsibilities": [
+      "Presents the native Options notebook for represented section indents and solid background, with a page-scoped Reset and independent draft completion."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser controls and the shared native metric entry for the represented section Options pages."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.tsx",
+          "marker": "WriterSectionOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwEditRegionDlg, OptionsHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwSectionIndentTabPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/formatsectiondialog.ui",
+          "marker": "formatsectiondialog|FormatSectionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/indentpage.ui",
+          "marker": "indentpage|label1"
+        }
+      ]
+    }
+  }
+}

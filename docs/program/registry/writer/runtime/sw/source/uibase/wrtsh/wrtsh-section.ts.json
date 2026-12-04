@@ -20,13 +20,16 @@
         "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#dispatches DeleteSections with the native SectionNamePrefix from testDeleteSections",
         "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx#void DeleteSections(",
         "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx#testDeleteSections",
-        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action"
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::UpdateSection"
       ],
-      "justification": "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document. Applies unique names and authored hide conditions through the native section update history.",
+      "justification": "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document. Applies unique names and authored hide conditions through the native section update history. Commits the Options item delta and admitted section data in the same Writer history action.",
       "knownViolations": [],
       "localSymbols": [
         "DeleteSectionFormats",
-        "DeleteSections"
+        "DeleteSections",
+        "UpdateSection"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/shells/textsh1.cxx",

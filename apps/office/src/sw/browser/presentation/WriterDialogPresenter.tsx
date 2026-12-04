@@ -104,6 +104,8 @@ export function WriterDialogPresenter({
         <WriterEditSectionDialog
           key={request.id}
           sections={request.request.sections}
+          unit={unit}
+          pageWidth={view.GetDocShell().GetDoc().GetPageDesc().GetValue().width}
           selected={request.request.selected}
           onSubmit={
             /** Accepts the native edit section transaction. @param result - Accepted changes. @returns Nothing. */

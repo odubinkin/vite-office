@@ -32,6 +32,11 @@ it("opens the selected Section1 from the pinned tdf146605 ODT", /** Exercises th
     );
     expect(dialog.getByRole("textbox", { name: "Section name" })).toHaveValue("Section1");
     expect(dialog.getByRole("checkbox", { name: "Hide" })).not.toBeChecked();
+    fireEvent.click(dialog.getByRole("button", { name: "Options…" }));
+    const options = within(screen.getByRole("dialog", { name: "Options" }));
+    expect(options.getByRole("spinbutton", { name: "Before section" })).toBeVisible();
+    expect(options.getByRole("tab", { name: "Background" })).toBeEnabled();
+    fireEvent.click(options.getByRole("button", { name: "Cancel" }));
     fireEvent.change(dialog.getByRole("textbox", { name: "Section name" }), {
       target: { value: "Discarded rename" },
     });

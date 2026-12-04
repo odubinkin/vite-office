@@ -18,7 +18,8 @@
     ],
     "preservedResponsibilities": [
       "Records reversible section visibility and protection flag transitions against the original connected section index.",
-      "Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo."
+      "Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo.",
+      "CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update."
     ],
     "omittedResponsibilities": [
       "Full section frame item snapshots, link changes and format deletion history are outside this flag action."
@@ -36,6 +37,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
           "marker": "removes all sections together and restores nested visibility and protection with one undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
         }
       ],
       "upstream": [

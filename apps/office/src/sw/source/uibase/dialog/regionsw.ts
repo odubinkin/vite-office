@@ -1,4 +1,8 @@
 /** @fileoverview Connects the native section property dialog to Writer's editing shell. */
+import {
+  GetSectionLayoutOptions,
+  type SectionLayoutOptions,
+} from "../../core/docnode/ndsect-update";
 import type { SwSectionNode } from "../../core/docnode/ndsect";
 import { SwXTextSection } from "../../core/unocore/unosect";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
@@ -22,6 +26,7 @@ export interface EditSectionRow {
   readonly condition: string;
   readonly protected: boolean;
   readonly hasPassword: boolean;
+  readonly layout: SectionLayoutOptions;
   readonly link?: { readonly url: string; readonly region: string };
 }
 
@@ -81,6 +86,7 @@ async function EditRegion(
       protected: section.IsProtect(),
       hasPassword: data.password.length > 0,
       condition: data.condition,
+      layout: GetSectionLayoutOptions(node),
       ...(link && (link.url || link.region)
         ? { link: { url: link.url, region: link.region } }
         : {}),

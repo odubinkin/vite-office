@@ -22,6 +22,7 @@ export interface WriterParagraphComputedStyle {
   readonly fontWeight: 400 | 700;
   readonly highlight?: string;
   readonly backgroundColor?: string;
+  readonly sectionInsetsPt?: readonly [before: number, after: number];
   readonly lineHeight: number;
   readonly asianTypography?: Readonly<{
     scriptSpace: boolean;

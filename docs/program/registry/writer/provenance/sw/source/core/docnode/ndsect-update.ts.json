@@ -8,7 +8,10 @@
     "classification": "upstream-mechanism",
     "localSymbols": [
       "FindVisibleOutsideSection",
-      "ApplySectionFlags"
+      "ApplySectionFlags",
+      "GetSectionLayoutOptions",
+      "GetParagraphSectionLayout",
+      "MakeSectionLayoutItems"
     ],
     "upstreamSymbols": [
       "lcl_CheckEmptyLayFrame",
@@ -16,7 +19,8 @@
     ],
     "preservedResponsibilities": [
       "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it.",
-      "Applies the section name and authored condition alongside native visibility and protection state."
+      "Applies the section name and authored condition alongside native visibility and protection state.",
+      "Reads effective section LR spacing and brush items, builds the admitted Options item delta and resolves enclosing section print margins for text projection."
     ],
     "omittedResponsibilities": [
       "Unrepresented section link refresh, renamed section updates, and desktop section frame reconstruction are outside this section flag update."
@@ -34,12 +38,36 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
           "marker": "navigates to the named section and applies dialog drafts in one undo action"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+          "marker": "GetSectionLayoutOptions"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+          "marker": "GetParagraphSectionLayout"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+          "marker": "MakeSectionLayoutItems"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
           "marker": "lcl_CheckEmptyLayFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwSectionIndentTabPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx",
+          "marker": "SwSectionFrame::Init"
         }
       ]
     },

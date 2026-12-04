@@ -20,9 +20,10 @@
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
         "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoUpdateSection::UndoImpl",
         "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes all sections together and restores nested visibility and protection with one undo",
-        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoDelSection::UndoImpl"
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoDelSection::UndoImpl",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT"
       ],
-      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo.",
+      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo. CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoUpdateSection",

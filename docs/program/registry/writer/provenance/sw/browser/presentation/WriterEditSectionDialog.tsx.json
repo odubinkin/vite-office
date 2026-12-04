@@ -10,7 +10,8 @@
     ],
     "rationale": "Projects the native section tree, property drafts and window completion using React and standard browser inputs while Writer owns the document and undo.",
     "responsibilities": [
-      "Presents nested section selection, editable names, protected and hidden checks, hide conditions and temporary removal drafts. The dialog displays stored file links and password state."
+      "Presents nested section selection, editable names, protected and hidden checks, hide conditions and temporary removal drafts. The dialog displays stored file links and password state.",
+      "Opens Options for an eligible single selection and stages accepted formatting in the outer draft."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -29,6 +30,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
           "marker": "navigates to the named section and applies dialog drafts in one undo action"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
         }
       ],
       "upstream": [
@@ -43,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests8/tdf146605.py",
           "marker": "test_tdf146605"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwEditRegionDlg, OptionsHdl"
         }
       ]
     }

@@ -1,6 +1,11 @@
 /** @fileoverview Applies native Writer section-format deletion through the active shell. */
 import type { SwSectionNode } from "../../core/docnode/ndsect";
-import { FindVisibleOutsideSection, GetSectionFlags } from "../../core/docnode/ndsect-update";
+import {
+  FindVisibleOutsideSection,
+  GetSectionFlags,
+  MakeSectionLayoutItems,
+  type SectionLayoutChanges,
+} from "../../core/docnode/ndsect-update";
 import { SwUndoDelSection, SwUndoUpdateSection } from "../../core/undo/unsect";
 import type { SwWrtShell } from "./wrtsh1";
 
@@ -55,6 +60,7 @@ export interface SectionPropertyChanges {
   readonly hidden?: boolean;
   readonly condition?: string;
   readonly protected?: boolean;
+  readonly layout?: SectionLayoutChanges;
 }
 
 /** Updates one connected section in native history. @param shell - Editing shell. @param region - Original section. @param changes - Authored properties in the request. @returns Whether a value changed. */
@@ -90,21 +96,25 @@ export function UpdateSection(
     : !hidden ||
       !condition ||
       doc.getIDocumentFieldsAccess().CalculateSectionCondition(region.GetIndex(), condition);
-  if (
-    name === previous.name &&
-    condition === previous.condition &&
-    condHidden === previous.condHidden &&
-    hidden === previous.hidden &&
-    protectedFlag === previous.protected
-  )
-    return false;
-  return shell.ApplyAction(
-    new SwUndoUpdateSection(region, {
-      name,
-      condition,
-      hidden,
-      condHidden,
-      protected: protectedFlag,
-    }),
-  );
+  const items = changes.layout && MakeSectionLayoutItems(region, changes.layout);
+  try {
+    if (
+      !items?.Count() &&
+      name === previous.name &&
+      condition === previous.condition &&
+      condHidden === previous.condHidden &&
+      hidden === previous.hidden &&
+      protectedFlag === previous.protected
+    )
+      return false;
+    return shell.ApplyAction(
+      new SwUndoUpdateSection(
+        region,
+        { name, condition, hidden, condHidden, protected: protectedFlag },
+        items,
+      ),
+    );
+  } finally {
+    items?.Dispose();
+  }
 }

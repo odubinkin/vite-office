@@ -19,13 +19,19 @@
         "apps/office/src/sw/source/core/docnode/ndsect-update.ts#FindVisibleOutsideSection",
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
         "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#lcl_CheckEmptyLayFrame",
-        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action"
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwSectionIndentTabPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx#SwSectionFrame::Init"
       ],
-      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it. Applies the section name and authored condition alongside native visibility and protection state.",
+      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it. Applies the section name and authored condition alongside native visibility and protection state. Reads effective section LR spacing and brush items, builds the admitted Options item delta and resolves enclosing section print margins for text projection.",
       "knownViolations": [],
       "localSymbols": [
         "FindVisibleOutsideSection",
-        "ApplySectionFlags"
+        "ApplySectionFlags",
+        "GetSectionLayoutOptions",
+        "GetParagraphSectionLayout",
+        "MakeSectionLayoutItems"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/ndsect.cxx",

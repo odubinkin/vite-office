@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 396
+revision: 397
 origin:
   system: "manual"
 depends_on:
@@ -392,6 +392,14 @@ comments:
       - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
       - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
       - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
+  -
+    author: "CODER"
+    body: |-
+      Verified the Writer Edit Sections Options checkpoint against the pinned SwEditRegionDlg OptionsHdl, SwSectionIndentTabPage, SwDoc::UpdateSection, section frame print margins and CHGSECTION history. The native slot snapshots effective RES_LR_SPACE and RES_BACKGROUND. The nested notebook drafts both signed metric indents and a solid background. The outer OK applies the represented items in one group while Undo restores direct values and inheritance. The existing text presentation consumes the represented section print margins and brush.
+
+      Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
+
+      Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
 
 events:
   -
@@ -826,9 +834,19 @@ events:
       - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
       - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
       - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
+  -
+    type: "comment"
+    at: "2026-12-04T04:42:26.896Z"
+    author: "CODER"
+    body: |-
+      Verified the Writer Edit Sections Options checkpoint against the pinned SwEditRegionDlg OptionsHdl, SwSectionIndentTabPage, SwDoc::UpdateSection, section frame print margins and CHGSECTION history. The native slot snapshots effective RES_LR_SPACE and RES_BACKGROUND. The nested notebook drafts both signed metric indents and a solid background. The outer OK applies the represented items in one group while Undo restores direct values and inheritance. The existing text presentation consumes the represented section print margins and brush.
+
+      Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
+
+      Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T04:29:34.473Z"
+doc_updated_at: "2026-12-04T04:42:26.896Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

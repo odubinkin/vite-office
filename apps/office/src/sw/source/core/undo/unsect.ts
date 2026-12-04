@@ -1,5 +1,6 @@
 /** @fileoverview Writer section update history from the native unsect.cxx owner. */
 import { RES_CNTNT } from "../../../inc/hintids";
+import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { SwEndNode } from "../docnode/node";
 import { SectionUp } from "../docnode/nodes.section";
@@ -15,35 +16,66 @@ import {
 import type { SwSectionNode } from "../docnode/ndsect";
 import { SwUndo, type SwUndoRedoContext } from "./undobj";
 
-/** Native CHGSECTION history for section visibility and protection changes. */
+/** Native CHGSECTION history for section data and format changes. */
 export class SwUndoUpdateSection extends SwUndo {
   private readonly index: number;
   private readonly previous: SectionFlags;
+  private readonly nextItems: SfxItemSet | undefined;
+  private readonly previousItems: SfxItemSet | undefined;
 
-  /** Captures original section state and the admitted update. @param region - Original section node. @param next - Accepted new flags. @returns Reversible update. */
+  /** Captures original section state and the admitted update. @param region - Original section node. @param next - Accepted new flags. @param items - Accepted direct format delta. @returns Reversible update. */
   public constructor(
     region: SwSectionNode,
     private readonly next: SectionFlags,
+    items?: SfxItemSet,
   ) {
     super("Change Section");
     this.index = region.GetIndex();
     this.previous = GetSectionFlags(region);
+    if (!items?.Count()) return;
+    this.nextItems = items.Clone();
+    this.previousItems = items.Clone(false);
+    const direct = region.GetSection().GetFormat().GetAttrSet();
+    for (const iter = new SfxItemIter(items); !iter.IsAtEnd(); iter.Next()) {
+      const item = direct.GetItemIfSet(iter.GetCurWhich(), false);
+      if (item) this.previousItems.Put(item);
+    }
+  }
+
+  /** Releases both owned format deltas. @returns Nothing. */
+  public override Dispose(): void {
+    this.nextItems?.Dispose();
+    this.previousItems?.Dispose();
+    super.Dispose();
   }
 
   /** Restores the original section attributes. @param context - Native undo context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
-    this.apply(context, this.previous);
+    this.apply(context, this.previous, this.previousItems, this.nextItems);
   }
 
   /** Applies the admitted update to the section. @param context - Native redo context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
-    this.apply(context, this.next);
+    this.apply(context, this.next, this.nextItems);
   }
 
-  /** Resolves the section through the original history node index. @param context - Current undo document. @param flags - Saved values. @returns Nothing. */
-  private apply(context: SwUndoRedoContext, flags: SectionFlags): void {
+  /** Resolves the section through the original history node index. @param context - Current undo document. @param flags - Saved values. @param items - Direct format delta. @param reset - Original delta whose absent previous items become inherited again. @returns Nothing. */
+  private apply(
+    context: SwUndoRedoContext,
+    flags: SectionFlags,
+    items?: SfxItemSet,
+    reset?: SfxItemSet,
+  ): void {
     const section = context.GetDoc().GetNodes().at(this.index).GetSectionNode();
     if (!section) throw new Error("Writer section history lost its original section.");
+    const format = section.GetSection().GetFormat();
+    if (reset && items) {
+      for (const iter = new SfxItemIter(reset); !iter.IsAtEnd(); iter.Next()) {
+        const which = iter.GetCurWhich();
+        if (!items.GetItemIfSet(which, false)) format.ResetFormatAttr(which);
+      }
+    }
+    if (items) format.SetFormatAttrSet(items);
     ApplySectionFlags(section, flags);
     const cursor = context.GetCursor?.();
     if (

@@ -21,9 +21,11 @@
         "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#hides and shows the section page from the tdf140863 edit flow",
         "vendor/libreoffice-reference/sw/source/uibase/dialog/regionsw.cxx#SwBaseShell::EditRegionDialog",
         "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, OkHdl",
-        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg::RecurseList"
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg::RecurseList",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, OptionsHdl"
       ],
-      "justification": "Opens native Edit Region or Edit Current Region from the Writer text shell, selecting the requested section and committing accepted changes and removals in one history group.",
+      "justification": "Opens native Edit Region or Edit Current Region from the Writer text shell, selecting the requested section and committing accepted changes and removals in one history group. Includes the effective indent and brush values in the native section snapshot and accepts the staged Options delta.",
       "knownViolations": [],
       "localSymbols": [
         "createEditRegionSlots"

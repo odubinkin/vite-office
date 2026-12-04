@@ -2,8 +2,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown, ChevronRight, EyeOff, LockKeyhole } from "lucide-react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
+import type { FieldUnit } from "../../../tools/inc/fldunit";
+import type { SectionLayoutOptions } from "../../source/core/docnode/ndsect-update";
 import type { EditSectionResult, EditSectionRow } from "../../source/uibase/dialog/regionsw";
 import { WriterDialogHeader } from "./WriterDialogHeader";
+import { WriterSectionOptionsDialog } from "./WriterSectionOptionsDialog";
 
 /** Projects retained section rows after a staged removal or a collapsed ancestor. */
 interface SectionTreeRow {
@@ -88,16 +91,22 @@ function SectionCheck({
 export function WriterEditSectionDialog({
   sections,
   selected,
+  unit,
+  pageWidth,
   onCancel,
   onSubmit,
 }: Readonly<{
   sections: readonly EditSectionRow[];
   selected: number;
+  unit: FieldUnit;
+  pageWidth: number;
   onCancel: () => void;
   onSubmit: (result: EditSectionResult) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
   const [draft, setDraft] = useState(sections);
+  const [showOptions, setShowOptions] = useState(false);
+  const optionsButton = useRef<HTMLButtonElement>(null);
   const [selection, setSelection] = useState<readonly number[]>([selected]);
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set());
@@ -149,7 +158,7 @@ export function WriterEditSectionDialog({
 
   /** Applies the same authored property delta to the selected rows. @param values - Changed section properties. @returns Nothing. */
   function update(
-    values: Partial<Pick<EditSectionRow, "name" | "hidden" | "protected" | "condition">>,
+    values: Partial<Pick<EditSectionRow, "name" | "hidden" | "protected" | "condition" | "layout">>,
   ): void {
     setDraft(
       /** Preserves other snapshots. @param previous - Current drafts. @returns Updated drafts. */
@@ -233,22 +242,49 @@ export function WriterEditSectionDialog({
     setSelection([]);
   }
 
+  /** Closes the nested notebook and restores keyboard focus to its opener. @returns Nothing. */
+  function closeOptions(): void {
+    setShowOptions(false);
+    requestAnimationFrame(
+      /** Returns focus after the outer dialog is active again. @returns Nothing. */
+      () => optionsButton.current?.focus(),
+    );
+  }
+
+  /** Retains accepted Options values only in the outer draft. @param layout - Nested dialog values. @returns Nothing. */
+  function acceptOptions(layout: SectionLayoutOptions): void {
+    update({ layout });
+    closeOptions();
+  }
+
   /** Sends only actual changes to the native dialog command. @returns Nothing. */
   function submit(): void {
     const changes: EditSectionResult["changes"][number][] = [];
     for (const [index, row] of draft.entries()) {
       const original = sections[index];
       if (!original || original.hasPassword) continue;
+      const layout = {
+        ...(row.layout.before === original.layout.before &&
+        row.layout.after === original.layout.after
+          ? {}
+          : { indents: { before: row.layout.before, after: row.layout.after } }),
+        ...(row.layout.background === original.layout.background
+          ? {}
+          : { background: row.layout.background }),
+      };
+      const changedLayout = Object.keys(layout).length !== 0;
       if (removed.has(row.id)) {
         changes.push({ id: row.id, remove: true });
       } else if (
         row.name !== original.name ||
         row.hidden !== original.hidden ||
         row.condition !== original.condition ||
-        row.protected !== original.protected
+        row.protected !== original.protected ||
+        changedLayout
       ) {
         changes.push({
           id: row.id,
+          ...(changedLayout ? { layout } : {}),
           ...(row.name === original.name ? {} : { name: row.name }),
           ...(row.hidden === original.hidden ? {} : { hidden: row.hidden }),
           ...(row.condition === original.condition ? {} : { condition: row.condition }),
@@ -265,9 +301,11 @@ export function WriterEditSectionDialog({
     /** Checks native nonempty name admission. @param section - Draft values. @returns Whether the name is missing. */
     (section) => !removed.has(section.id) && section.name === "",
   );
-  return (
+  const editor = (
     <div
       role="dialog"
+      inert={showOptions}
+      aria-hidden={showOptions || undefined}
       aria-modal="true"
       aria-label={title}
       data-writer-modal="true"
@@ -461,6 +499,18 @@ export function WriterEditSectionDialog({
         </div>
         <div className="writer-dialog-footer">
           <button
+            ref={optionsButton}
+            type="button"
+            className="writer-dialog-secondary"
+            disabled={!only || locked}
+            onClick={
+              /** Opens the format notebook for the single selected section. @returns Nothing. */
+              () => setShowOptions(true)
+            }
+          >
+            {localization.GetText("writer.sections.open-options", "Options…")}
+          </button>
+          <button
             type="button"
             className="writer-dialog-secondary mr-auto"
             onClick={remove}
@@ -477,5 +527,19 @@ export function WriterEditSectionDialog({
         </div>
       </form>
     </div>
+  );
+  return (
+    <>
+      {editor}
+      {showOptions && only && (
+        <WriterSectionOptionsDialog
+          options={only.layout}
+          unit={unit}
+          pageWidth={pageWidth}
+          onCancel={closeOptions}
+          onSubmit={acceptOptions}
+        />
+      )}
+    </>
   );
 }
