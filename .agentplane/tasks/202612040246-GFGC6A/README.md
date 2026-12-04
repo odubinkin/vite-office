@@ -1,10 +1,11 @@
 ---
 id: "202612040246-GFGC6A"
 title: "Connect Calc linked-area refresh to native FitBlock"
-status: "DOING"
+result_summary: "connected Calc area-link refresh to native FitBlock and structural undo"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/fitblock-provenance.log"
   findings:
     - "71 targeted tests pass. Pinned graph and source markers cover FitBlock, reference owners and registered area-link history. The original three suspected behaviors are recorded and preserved."
-commit: null
+commit:
+  hash: "8e9cf2ae1aaa028c3536f56c6ad1f1df55fcb331"
+  message: "✨ GFGC6A calc: refresh linked ranges through native FitBlock"
 comments:
   -
     author: "CODER"
     body: "Start: map native FitBlock execution and wire it to external area refresh and undo."
+  -
+    author: "CODER"
+    body: "Verified: Edit Links area Update and Modify, native FitBlock and reference growth, ODS and structural history across 71 targeted tests."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "71 targeted Calc tests in 9 suites passed. Typecheck, Calc resources, boundaries, file size, scoped lint, formatting, JSDoc, provenance and diff passed. Manual Update and Modify, original FitBlock order, reference growth and link undo/redo verified."
+  -
+    type: "status"
+    at: "2026-12-04T03:03:23.001Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Edit Links area Update and Modify, native FitBlock and reference growth, ODS and structural history across 71 targeted tests."
 doc_version: 3
-doc_updated_at: "2026-12-04T03:01:48.064Z"
+doc_updated_at: "2026-12-04T03:03:23.003Z"
 doc_updated_by: "CODER"
 description: "Complete the native FitBlock structural operation and connect area-link refresh, resized destination ownership and undo to the existing Calc links workflows and document stores."
 sections:
