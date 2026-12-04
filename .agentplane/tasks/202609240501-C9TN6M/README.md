@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 411
+revision: 412
 origin:
   system: "manual"
 depends_on:
@@ -549,6 +549,23 @@ comments:
       - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
       - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
       - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Table Properties Background tab and contextual Table Cell Background Color palette. The native item set separates Cell, Row and Table brushes, admits mixed selections without coercing their values, and applies edited scopes through the existing table attribute history group. The last accepted destination uses the Writer preference owner. The original tdf128593 numeric UNO command is ported to the mounted Writer and opens on the original fifth tab with RGB 255/255/0. The shared SVX color control uses the table palette's original yellow default and document-owned recent color.
+
+      Broader verification exposed an existing JS initialization-order failure in the core table-properties entry points. The concrete UNO cursor constructors now bind beside their initialized cursor bases while the native UNO implementation retains the role methods and public constructor exports. This keeps original identity, selection-ring behavior and disposal without requesting application startup from core.
+
+      - Command: `npm run test:writer -- WriterTableBackground WriterTableDialog native-table-properties native-cell-alignment-owner native-row-split-owner-history native-table-flow-slots native-table-number native-table-frame native-table-format-lifecycle odt-table-roundtrip WriterMenuBar WriterExtendedSelection unocrsr native-select-all --maxWorkers=3`.
+      - Result: pass. Evidence: 175 tests in 26 files. The final changed-draft assertion was rechecked with `npm run test:writer -- WriterTableBackground --maxWorkers=1`, two tests passed.
+      - Command: `npm run test:calc -- calc-color --maxWorkers=1`, `npm run test:shared -- ColorControl --maxWorkers=1`, and `npm run test:static` with the LibreOffice reference temporarily unavailable.
+      - Result: pass. Evidence: four Calc color tests, four shared palette tests and static build smoke. The Calc run with the reference present was initially denied by Vite on a generated conditional-icon asset path; it passed with the reference unavailable. The local pinned source tree was restored.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed source and repository static gates.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
+      - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
+      - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
 
 events:
   -
@@ -1170,9 +1187,28 @@ events:
       - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
       - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
       - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
+  -
+    type: "comment"
+    at: "2026-12-04T08:42:20.634Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Table Properties Background tab and contextual Table Cell Background Color palette. The native item set separates Cell, Row and Table brushes, admits mixed selections without coercing their values, and applies edited scopes through the existing table attribute history group. The last accepted destination uses the Writer preference owner. The original tdf128593 numeric UNO command is ported to the mounted Writer and opens on the original fifth tab with RGB 255/255/0. The shared SVX color control uses the table palette's original yellow default and document-owned recent color.
+
+      Broader verification exposed an existing JS initialization-order failure in the core table-properties entry points. The concrete UNO cursor constructors now bind beside their initialized cursor bases while the native UNO implementation retains the role methods and public constructor exports. This keeps original identity, selection-ring behavior and disposal without requesting application startup from core.
+
+      - Command: `npm run test:writer -- WriterTableBackground WriterTableDialog native-table-properties native-cell-alignment-owner native-row-split-owner-history native-table-flow-slots native-table-number native-table-frame native-table-format-lifecycle odt-table-roundtrip WriterMenuBar WriterExtendedSelection unocrsr native-select-all --maxWorkers=3`.
+      - Result: pass. Evidence: 175 tests in 26 files. The final changed-draft assertion was rechecked with `npm run test:writer -- WriterTableBackground --maxWorkers=1`, two tests passed.
+      - Command: `npm run test:calc -- calc-color --maxWorkers=1`, `npm run test:shared -- ColorControl --maxWorkers=1`, and `npm run test:static` with the LibreOffice reference temporarily unavailable.
+      - Result: pass. Evidence: four Calc color tests, four shared palette tests and static build smoke. The Calc run with the reference present was initially denied by Vite on a generated conditional-icon asset path; it passed with the reference unavailable. The local pinned source tree was restored.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed source and repository static gates.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
+      - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
+      - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T08:20:49.756Z"
+doc_updated_at: "2026-12-04T08:42:20.634Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

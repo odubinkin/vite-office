@@ -3,6 +3,7 @@ import { type ReactNode, useEffect } from "react";
 import { ColorControl } from "./ColorControl";
 import { SvxColorItem } from "../../../editeng/inc/colritem";
 import { createBrowserColorItem } from "./color-item";
+import { SID_TABLE_CELL_BACKGROUND_COLOR } from "../../inc/svxids";
 import { COL_DEFAULT_FONT, COL_DEFAULT_HIGHLIGHT, COL_DEFAULT_FRAMELINE } from "../../inc/xdef";
 import type { SfxObjectShell } from "../../../sfx2/source/doc/objsh";
 import { NamedColor } from "../../../sfx2/inc/namedcolor";
@@ -20,7 +21,7 @@ export function ColorSelect({
   icon,
 }: {
   readonly objectShell: SfxObjectShell;
-  readonly slotId: 10017 | 10186 | 10202;
+  readonly slotId: 10017 | 10186 | 10202 | typeof SID_TABLE_CELL_BACKGROUND_COLOR;
   readonly icon?: ReactNode;
   readonly label: string;
   readonly value: unknown;
@@ -28,7 +29,8 @@ export function ColorSelect({
   readonly onSelect: (item: SvxColorItem) => void;
   readonly onApply: () => void;
 }): React.JSX.Element {
-  const font = slotId === 10017,
+  const background = slotId === 10186 || slotId === SID_TABLE_CELL_BACKGROUND_COLOR,
+    font = slotId === 10017,
     defaultColor = font
       ? COL_DEFAULT_FONT
       : slotId === 10202
@@ -36,6 +38,13 @@ export function ColorSelect({
         : COL_DEFAULT_HIGHLIGHT;
   useEffect(
     /** Seeds the native non-persisted toolbox default without broadcasting. @returns Nothing. */ () => {
+      if (slotId === SID_TABLE_CELL_BACKGROUND_COLOR) {
+        const existing = objectShell.GetRecentColor(slotId);
+        if (existing) {
+          existing.Dispose();
+          return;
+        }
+      }
       const name = unicode(slotId === 10017 ? "Dark Red 2" : slotId === 10202 ? "Blue" : "Yellow"),
         color = new NamedColor(defaultColor, name);
       try {
@@ -57,14 +66,14 @@ export function ColorSelect({
   return (
     <ColorControl
       label={label}
-      property={slotId === 10186 ? "highlight" : "color"}
+      property={background ? "highlight" : "color"}
       icon={icon}
       value={
         value instanceof SvxColorItem
           ? browserColor(value.GetValue())
-          : slotId !== 10186
-            ? "auto"
-            : "transparent"
+          : background
+            ? "transparent"
+            : "auto"
       }
       fallback={browserColor(defaultColor)}
       disabled={!enabled}

@@ -36,6 +36,30 @@
         {
           "path": "apps/office/src/svx/inc/svxids.ts",
           "marker": "SID_CHAR_DLG"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "shows tdf128593's yellow cell brush"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "applies, reapplies, and clears the cell color"
+        },
+        {
+          "path": "apps/office/src/svx/inc/svxids.ts",
+          "marker": "SID_TABLE_CELL_BACKGROUND_COLOR"
+        },
+        {
+          "path": "apps/office/src/svx/inc/svxids.ts",
+          "marker": "SID_ATTR_BRUSH_ROW"
+        },
+        {
+          "path": "apps/office/src/svx/inc/svxids.ts",
+          "marker": "SID_ATTR_BRUSH_TABLE"
+        },
+        {
+          "path": "apps/office/src/svx/inc/svxids.ts",
+          "marker": "SID_BACKGRND_DESTINATION"
         }
       ],
       "upstream": [
@@ -54,6 +78,22 @@
         {
           "path": "include/svx/svxids.hrc",
           "marker": "SID_CHAR_DLG_EFFECT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svx/svxids.hrc",
+          "marker": "SID_TABLE_CELL_BACKGROUND_COLOR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svx/svxids.hrc",
+          "marker": "SID_ATTR_BRUSH_ROW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svx/svxids.hrc",
+          "marker": "SID_ATTR_BRUSH_TABLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svx/svxids.hrc",
+          "marker": "SID_BACKGRND_DESTINATION"
         }
       ]
     },
@@ -68,7 +108,11 @@
       "SID_ATTR_PAGE",
       "SID_ATTR_PAGE_SIZE",
       "SID_CHAR_DLG",
-      "SID_CHAR_DLG_EFFECT"
+      "SID_CHAR_DLG_EFFECT",
+      "SID_TABLE_CELL_BACKGROUND_COLOR",
+      "SID_ATTR_BRUSH_ROW",
+      "SID_ATTR_BRUSH_TABLE",
+      "SID_BACKGRND_DESTINATION"
     ],
     "omittedResponsibilities": [
       "Full source-module obligations remain unverified; Iteration206 draft: scalar kernel cell border/padding storage is replaced by owned SvxBoxItem plus the existing vertical item. Represented lines retain native color/style/width/component arithmetic, signed16 distances/default0, cloning, metrics and supported UNO values; SvxBoxInfoItem retains native validity127. SetTabBorders consumes SfxItemSet and distributes flat union outer/inner lines using source validity rules. Insertion defaults55twips/black10twip lines and0/no-border are preserved. Process/storage uses complete primitive native state with legacy scalar ingress only; ODF and browser paint carry four independent sides. Initial static and upstream-absent runtime verification are pending. Complete native color shading/theme/Word/macros/fly/vertical/RTL/follow/shared-format behavior, per-edge/common-state border widgets and full parity remain unverified. All existing statuses/defaults/evidence/registered I/O/recovery exceptions are preserved."
@@ -81,7 +125,8 @@
       "Added exact original fill-style/color/transparency slots from svxids.hrc and SID_SVX_START=10000.",
       "S3HW1E adds native SID_ATTR_FLASH identity for original CSS slot mapping; the sparse current Writer pool has no blink item owner and no model extension is made.",
       "Native Writer metadata checkpoint removes the ordinary host-array property-info projection and createPropertySetInfo/-1 handles. Genuine SfxItemPropertySetInfo/WeakImplHelper, lazy property-set strong ownership, actual Reference<XPropertySetInfo>/Sequence<Property> suppliers and consumers, original static provider identities and six admitted map families are implemented. Explicit source types and literal source-derived family flags replace name heuristics. Original dispatch/member identities, RubyBelow/ParaIsConnectBorder names and BorderLine metadata are retained; cursor Para*Border aliases and family-inappropriate advertised rows are removed. Actual Writer/UNO/weak/RTF/ODF/Worker regressions accompany critical source-backed metadata tests. Other map families/TEXT_DEFAULT/SwXTextDefaults, full model/state-array/Stream/service ABI, DOCX-XLSX import/export and mounted UI remain incomplete; no broad parity/default/service promotion.",
-      "Declares both pinned font dialog slot identities, SID_CHAR_DLG and SID_CHAR_DLG_EFFECT."
+      "Declares both pinned font dialog slot identities, SID_CHAR_DLG and SID_CHAR_DLG_EFFECT.",
+      "Declares the original table background brush, destination and palette typed slot identities."
     ],
     "status": "mapped",
     "upstreamPath": "include/svx/svxids.hrc",

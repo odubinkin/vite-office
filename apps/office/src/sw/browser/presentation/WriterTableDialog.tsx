@@ -10,6 +10,8 @@ import { useRef, useState } from "react";
 import { WriterInsertTableDialog } from "./WriterInsertTableDialog";
 import type { SwTable, SwTableBox } from "../../source/core/table/swtable";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
+import { WriterTableBackgroundPage } from "./WriterTableBackgroundPage";
+import { tableBackgroundItems } from "../../source/uibase/shells/tabsh-background";
 import { WriterBorderPage } from "./WriterBorderPage";
 import { SvxBoxInfoItem } from "../../../editeng/source/items/frmitems";
 import { SfxItemSet, SfxItemState } from "../../../svl/source/items/itemset";
@@ -28,15 +30,20 @@ import {
 } from "../../inc/cmdid";
 import { SwPtrItem } from "../../source/uibase/utlui/uiitems";
 import { SfxUInt16Item } from "../../../svl/source/items/intitem";
-import { SID_ATTR_BORDER_INNER } from "../../../svx/inc/svxids";
+import { SID_ATTR_BORDER_INNER, SID_BACKGRND_DESTINATION } from "../../../svx/inc/svxids";
 import type { SwTabCols } from "../../source/core/bastyp/tabcol";
-import type { SwTableProperties } from "../../source/uibase/shells/tabsh";
+import { ItemSetToTableParam, type SwTableProperties } from "../../source/uibase/shells/tabsh";
 import {
   SwFormatTablePage,
   SwTableColumnPage,
   SwTextFlowPage,
 } from "../../source/ui/table/tabledlg";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
+
+import type { SwView } from "../../source/uibase/uiview/view";
+import { SwInsertTableFlags } from "../../inc/itabenum";
+import { SwFormatVertOrient } from "../../inc/fmtornt";
+import { importBoxProperties } from "../../source/filter/xml/xmlimpit";
 
 /** Editable table geometry expressed in Writer twips. */
 export interface WriterTableDialogValue extends SwTableProperties {
@@ -46,6 +53,37 @@ export interface WriterTableDialogValue extends SwTableProperties {
   readonly columns: number;
   /** Native insertion-only option, independent of properties changed-item flags. */
   readonly dontSplit?: boolean;
+}
+
+/** Commits original editing-shell items from Insert Table or Table Properties. @param view - Current Writer view. @param insert - Whether this is the insertion dialog. @param value - Accepted native dialog state. @returns Nothing. */
+export function ApplyWriterTableDialog(
+  view: SwView,
+  insert: boolean,
+  value: WriterTableDialogValue,
+): void {
+  if (insert) {
+    view.GetWrtShell().InsertTable(
+      {
+        mnInsMode:
+          (value.headerRows > 0 ? SwInsertTableFlags.Headline : 0) |
+          (value.dontSplit ? 0 : SwInsertTableFlags.SplitLayout),
+        mnRowsToRepeat: value.repeatHeaderRows ? value.headerRows : 0,
+      },
+      value.rows,
+      value.columns,
+      value.name,
+      {
+        box: importBoxProperties({ padding: value.padding, border: value.border }, RES_BOX),
+        vertOrient: new SwFormatVertOrient(0, value.verticalAlign),
+      },
+    );
+  } else if (value.items) {
+    const items = value.items;
+    ItemSetToTableParam(view.GetWrtShell(), items);
+    const destination = items.GetItemIfSet(SID_BACKGRND_DESTINATION, false);
+    if (destination instanceof SfxUInt16Item)
+      view.GetModule().GetUsrPref(false).SetTableDest(destination.GetValue());
+  }
 }
 
 /** Selects insertion or properties presentation without sharing their native drafts. @param props - Dialog selection. @returns Selected dialog. */
@@ -170,9 +208,9 @@ function WriterTablePropertiesDialog({
     initial.verticalAlign,
   );
   const [error, setError] = useState<string>();
-  const [activeTab, setActiveTab] = useState<"table" | "columns" | "text-flow" | "borders">(
-    "table",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "table" | "columns" | "text-flow" | "borders" | "background"
+  >("table");
   const unitLabel =
     unit === FieldUnit.CM ? "cm" : unit === FieldUnit.INCH ? "in" : FieldUnit[unit].toLowerCase();
   /** Reads rounded native output without a second centimetre conversion formula. @param twips - Physical value. @returns Display magnitude. */
@@ -309,6 +347,7 @@ function WriterTablePropertiesDialog({
                   ["text-flow", "Text Flow"],
                   ["columns", "Columns"],
                   ["borders", "Borders"],
+                  ["background", "Background"],
                 ] as const
               ).map(
                 /** Renders a properties tab. @param entry - Tab identifier and label. @returns Tab button. */ ([
@@ -669,6 +708,20 @@ function WriterTablePropertiesDialog({
                   </label>
                 </fieldset>
               ) : null}
+              {activeTab === "background" ? (
+                <WriterTableBackgroundPage
+                  original={borderItems}
+                  changed={changedItems}
+                  onChange={
+                    /** Redraws the draft without changing the document. @returns Nothing. */
+                    () =>
+                      refreshPage(
+                        /** Advances the currently visible page. @param version - Previous state. @returns Next state. */
+                        (version) => version + 1,
+                      )
+                  }
+                />
+              ) : null}
               {activeTab === "borders" ? (
                 <WriterBorderPage
                   page={borderPage}
@@ -719,7 +772,9 @@ function WriterTablePropertiesDialog({
                           RES_ROW_SPLIT,
                           FN_TABLE_SET_VERT_ALIGN,
                         ]
-                      : [RES_BOX, SID_ATTR_BORDER_INNER, RES_COLLAPSING_BORDERS])
+                      : activeTab === "background"
+                        ? tableBackgroundItems
+                        : [RES_BOX, SID_ATTR_BORDER_INNER, RES_COLLAPSING_BORDERS])
                   changedItems.ClearItem(which);
                 setError(undefined);
                 refreshPage(

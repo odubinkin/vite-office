@@ -79,3 +79,10 @@ export const SID_ATTR_ALIGN_SHRINKTOFIT = 11015 as const;
 /** Native returned search and replacement attribute-set identities. */
 export const SID_SEARCH_SEARCHSET = 10292 as const;
 export const SID_SEARCH_REPLACESET = 10293 as const;
+
+/** Native Writer table background dialog item identities from svxids.hrc. */
+export const SID_ATTR_BRUSH_ROW = 10368 as const;
+export const SID_ATTR_BRUSH_TABLE = 10453 as const;
+export const SID_BACKGRND_DESTINATION = 10404 as const;
+/** Native table-cell background palette slot carrying a complete color item. */
+export const SID_TABLE_CELL_BACKGROUND_COLOR = 11189 as const;

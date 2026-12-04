@@ -196,6 +196,22 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "shows tdf128593's yellow cell brush"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl1.ts",
+          "marker": "GetSwBoxBackground"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl1.ts",
+          "marker": "GetSwRowBackground"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndtbl1.ts",
+          "marker": "SetSwRowBackground"
         }
       ],
       "upstream": [
@@ -342,13 +358,28 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
           "marker": "SwDoc::SetBoxAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "SwDoc::GetBoxAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "SwDoc::GetRowBackground"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx",
+          "marker": "SwDoc::SetRowBackground"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/docnode/ndtbl1.ts",
     "localSymbols": [
       "GetSwRowSplit",
-      "GetSwTabBorders"
+      "GetSwTabBorders",
+      "GetSwBoxBackground",
+      "GetSwRowBackground",
+      "SetSwRowBackground"
     ],
     "omittedResponsibilities": [
       "Full native ndtbl1 mutations/row sizing/background/redlines/nested/merged and full parity unverified."
@@ -371,7 +402,8 @@
       "Iteration243 owns native SwTableBoxFormat item sets through registered SwTableBox clients, exact box ranges and default frame inheritance. Cell claims retain complete direct attributes and separate shared calculation items; border and vertical commands reuse operation-local native format owners. SaveTable stores deduplicated complete cell item sets and numeric indices, restoring shared owners with MoveTableBoxHint before model registration. Actual section deletion releases cell clients; native insertion shares source formats; the main JSX table reads native border and orientation items directly. Full SwCellFrame hierarchy, invalidation, calculation, nested/merged tables and UNO remain partial. Targeted verification pending; last full237, next247; existing classifications/defaults and registered I/O/recovery deviations preserved.",
       "Iteration243 verified1301 unique app cases including11 fresh native cell ownership/default/item-set/claim/hint/history/deletion and mounted rendering scenarios, plus25 Chromium cases, all runtime/build physically upstream absent/restored finally. Five old acceptance files capture expected attributes before native destruction or adopt native constructors without weakening literal/identity/history assertions;649 unaffected prior files remain byte-identical. Three initial failures passed failed-only; two new border-sharing/admission cases completed coverage, with zero passing replay. App and inventory all-four100% actual counters are bound to current bytes/maps or complete unchanged declarations/bodies/enclosing branches/all locations from242. Full SwCellFrame hierarchy/invalidation, calculation, numeric formatting, nested/merged/UNO/pooling/modified-state and whole project parity remain partial. Existing316 classifications/defaults/status/evidence prefixes and registered I/O/recovery deviations preserved. Last full237,next247; no full243.",
       "Task TV1H69 ports BalanceRowHeight read-only admission, actual registered SwFrame maximums, source optimize average and normal maximum, signed32 total and unsigned64 size_t division on the reference profile, and existing native row-format/history publication. Suspected arithmetic and two-pass history issues WRITER050/051 remain preserved. Flat selected-row obligations are covered; nested ancestor sizing and full layout parity remain unverified.",
-      "Applies the complete generic native pool item to actual selected box formats."
+      "Applies the complete generic native pool item to actual selected box formats.",
+      "Reads the first and common background brushes from native selected cells and rows and applies row brushes through existing native table attribute history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndtbl1.cxx",

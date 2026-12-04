@@ -170,6 +170,7 @@
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
     "tableNumberFormatDialog": ".uno:TableNumberFormatDialog",
+    "tableCellBackgroundColor": ".uno:TableCellBackgroundColor",
     "tableLeftSpace": ".uno:TableLeftSpace",
     "tableRightSpace": ".uno:TableRightSpace",
     "setRowHeight": ".uno:SetRowHeight",
@@ -3384,6 +3385,18 @@
       "shortcuts": [],
       "slotId": 20445
     },
+    ".uno:TableCellBackgroundColor": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Table Cell Background Color",
+      "label": "Table Cell Background Color",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11189
+    },
     ".uno:CellVertTop": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -4989,6 +5002,11 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableCellBackgroundColor",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -9528,14 +9546,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:TableCellBackgroundColor",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:AutoFormat",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -10712,6 +10722,8 @@
       { "commandUrl": ".uno:CellVertTop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:TableCellBackgroundColor", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:NumberFormatStandard", "kind": "command", "visible": false },
       { "commandUrl": ".uno:NumberFormatCurrency", "kind": "command", "visible": true },
@@ -13993,12 +14005,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:OptimizeTable"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableCellBackgroundColor"
       },
       {
         "classification": "X",

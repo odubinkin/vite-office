@@ -8,13 +8,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableObjectBar.tsx",
           "marker": "WriterTableObjectBar"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "applies, reapplies, and clears the cell color"
         }
       ]
     },
     "localPath": "apps/office/src/sw/browser/presentation/WriterTableObjectBar.tsx",
     "rationale": "React contextual table toolbar consumes pinned visible tableobjectbar placements through actual Sfx bindings. Native widgets and complete toolbar groups remain unported; no full parity claim.",
     "responsibilities": [
-      "Renders supported contextual table commands in generated native order without document state in React."
+      "Renders supported contextual table commands in generated native order without document state in React.",
+      "Mounts the table-cell background color palette at the pinned object bar placement and routes typed color items through Sfx bindings."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

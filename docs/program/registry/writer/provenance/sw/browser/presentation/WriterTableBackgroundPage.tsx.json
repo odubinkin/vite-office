@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackgroundPage.tsx",
+          "marker": "WriterTableBackgroundPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "shows tdf128593's yellow cell brush"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/browser/presentation/WriterTableBackgroundPage.tsx",
+    "rationale": "HTML destination, button, number and color controls replace VCL widgets at the browser presentation boundary.",
+    "responsibilities": [
+      "Uses native browser destination and RGB controls for the table-specific None and Color selections and emits original Sfx brush and preference items."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The bitmap chooser and advanced drawing fills remain outside the represented browser page. Browser controls deliver the represented native brush values."
+    },
+    "status": "local-only"
+  }
+}

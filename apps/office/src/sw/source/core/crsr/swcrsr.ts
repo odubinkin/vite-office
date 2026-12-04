@@ -15,6 +15,7 @@ import {
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTextFrame } from "../text/txtfrm";
 import { SwTable, type SwTableBox } from "../table/swtable";
+import { withUnoCursor } from "../unocore/unocrsr";
 import type { SwRootFrame } from "../layout/newfrm";
 
 /** Native strategy result flags from swcrsr.hxx. */
@@ -533,5 +534,28 @@ export class SwTableCursor extends SwCursor {
     table.GetTable().CreateSelection(start, end, boxes, SwTable.SEARCH_NONE);
     this.ActualizeSelection(boxes);
     return true;
+  }
+}
+
+/** Actual ordinary UNO cursor retains the original default SwCursor construction. */
+export class SwUnoCursor extends withUnoCursor(SwCursor) {}
+/** Actual table UNO cursor binds the original virtual UNO facet to the existing table-cursor owner and its separate selection ring. */
+export class SwUnoTableCursor extends withUnoCursor(SwTableCursor) {
+  private readonly m_aTableSel: SwCursor;
+  /** Original table constructor creates the independent selection ring and disables RemainInSection. @param point - Native initial point. @returns Native cursor. */
+  constructor(point: SwPosition) {
+    super(point);
+    this.m_aTableSel = new SwCursor(point);
+    this.SetRemainInSection(false);
+  }
+  /** Original actual selection-ring borrow. @returns Native selection-ring head. */
+  GetSelRing(): SwCursor {
+    return this.m_aTableSel;
+  }
+  /** Original table destructor deletes the selection ring before releasing the UNO/base owners. @returns Nothing. */
+  override Dispose(): void {
+    while (this.m_aTableSel.GetNext() !== this.m_aTableSel) this.m_aTableSel.GetNext().Dispose();
+    this.m_aTableSel.Dispose();
+    super.Dispose();
   }
 }

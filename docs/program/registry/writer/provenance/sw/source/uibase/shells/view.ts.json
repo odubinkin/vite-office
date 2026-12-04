@@ -12,6 +12,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/view.ts",
           "marker": "navElement"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "applies, reapplies, and clears the cell color"
         }
       ],
       "upstream": [
@@ -33,7 +37,8 @@
     "status": "local-only",
     "preservedResponsibilities": [
       "TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported.",
-      "Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope."
+      "Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope.",
+      "Registers the Writer BaseShell table-cell background slot with its original table selection admission."
     ]
   },
   "legacyOrder": 262

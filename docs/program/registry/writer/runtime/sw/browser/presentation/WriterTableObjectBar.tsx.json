@@ -16,9 +16,14 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/WriterTableObjectBar.tsx#WriterTableObjectBar"
+        "apps/office/src/sw/browser/presentation/WriterTableObjectBar.tsx#WriterTableObjectBar",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml#.uno:TableCellBackgroundColor",
+        "vendor/libreoffice-reference/svx/source/tbxctrls/tbxcolorupdate.cxx#SID_TABLE_CELL_BACKGROUND_COLOR",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#SwBaseShell::GetBckColState",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#SwBaseShell::ExecBckCol",
+        "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx#applies, reapplies, and clears the cell color"
       ],
-      "justification": "React contextual table toolbar consumes pinned visible tableobjectbar placements through actual Sfx bindings. Native widgets and complete toolbar groups remain unported; no full parity claim.",
+      "justification": "React contextual table toolbar consumes pinned visible tableobjectbar placements through actual Sfx bindings. Native widgets and complete toolbar groups remain unported; no full parity claim. Mounts the table-cell background color palette at the pinned object bar placement and routes typed color items through Sfx bindings.",
       "knownViolations": [],
       "localSymbols": [
         "WriterTableObjectBar"

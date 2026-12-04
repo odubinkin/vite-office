@@ -1,7 +1,7 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
 import { createWriterTableConversionSlots } from "./basesh-convert";
-import { createWriterFieldUpdateSlots } from "./basesh";
+import { createWriterFieldUpdateSlots, createWriterTableCellBackgroundSlot } from "./basesh";
 import {
   createWriterRedlineRecordingSlot,
   createWriterRedlineReviewSlots,
@@ -56,6 +56,7 @@ export function createWriterViewCommandRegistry(
       !target.IsStoragePending();
   return createWriterInterface([
     ...createWriterFieldUpdateSlots(target.GetWrtShell()),
+    createWriterTableCellBackgroundSlot(target.GetWrtShell()),
     ...createWriterTableConversionSlots(),
     {
       id: WRITER_COMMAND_IDS.tableNumberRecognition,

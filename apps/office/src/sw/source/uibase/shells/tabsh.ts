@@ -5,6 +5,7 @@ import { SfxRequest } from "../../../../sfx2/source/control/request";
 import { createSfxShell, type SfxShell } from "../../../../sfx2/source/control/shell";
 import { createWriterInterface, getWriterSlotId } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { GetTableBackgroundItems, SetTableBackgroundItems } from "./tabsh-background";
 import { CanDeleteTable, tableDeleteSlot } from "./tabsh-delete";
 import { CanSplitCells, ExecuteSplitCells } from "./tabsh-split-cells";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
@@ -89,8 +90,8 @@ export interface SwTableProperties {
   readonly layoutSplit?: boolean;
   readonly rowSplit?: boolean;
 }
-/** Captures the represented native table-properties border input over the source selection scope. @param shell - Original editing shell. @returns Owned native input items. */
-export function TableParamToItemSet(shell: SwFEShell): SfxItemSet {
+/** Captures the represented native table-properties input over the source selection scope. @param shell - Original editing shell. @param backgroundDestination - Last accepted background destination. @returns Owned native input items. */
+export function TableParamToItemSet(shell: SwFEShell, backgroundDestination = 0): SfxItemSet {
   const value = new SfxItemSet(shell.GetDoc().GetAttrPool(), [
     [RES_UL_SPACE, RES_UL_SPACE],
     [RES_BOX, RES_BOX],
@@ -109,6 +110,7 @@ export function TableParamToItemSet(shell: SwFEShell): SfxItemSet {
     value.Put(info);
     return value;
   }
+  GetTableBackgroundItems(shell, value, backgroundDestination);
   value.Put(tableNode.GetTable().GetFrameFormat().GetULSpace());
   value.Put(new SfxUInt16Item(FN_PARAM_TABLE_HEADLINE, tableNode.GetTable().GetRowsToRepeat()));
   value.Put(tableNode.GetTable().GetFrameFormat().GetAttrSet().Get(RES_LAYOUT_SPLIT));
@@ -139,7 +141,6 @@ export function TableParamToItemSet(shell: SwFEShell): SfxItemSet {
     },
   );
 }
-
 /** Applies explicitly published native table items as one source-owned history and notification group. @param shell - Original frame-editing shell. @param input - Native changed items or explicit legacy ingress. @returns Whether a table was targeted. */
 export function ItemSetToTableParam(
   shell: SwFEShell,
@@ -154,6 +155,7 @@ export function ItemSetToTableParam(
         cursorState = shell.CaptureCursorState();
       undo.StartUndo("Table Properties");
       try {
+        SetTableBackgroundItems(shell, input, cursorState);
         const borders =
           input.GetItemState(RES_BOX, false) === SfxItemState.SET ||
           input.GetItemState(SID_ATTR_BORDER_INNER, false) === SfxItemState.SET;
