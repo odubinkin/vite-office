@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "database-ranges",
     "capabilityIds": [
-      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/docshell/dbdocfun.ts",
-        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx"
       ],
-      "justification": "Commits the private named database draft, removes deleted header button flags, and records one original database history action.",
+      "justification": "Commits the private named database draft, removes deleted header button flags, and records one original database history action.\n6SE87B: Runs the same document operation owner from the database view command.",
       "knownViolations": [],
       "localSymbols": [
-        "ScDBDocFunc"
+        "ScDBDocFunc",
+        "SortTab"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/docshell/dbdocfun.cxx",

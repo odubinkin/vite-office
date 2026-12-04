@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undosort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UndoSort",
+      "RestoreView"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undosort.cxx",
+    "upstreamSymbols": [
+      "UndoSort::Execute"
+    ],
+    "preservedResponsibilities": [
+      "Reverses the original row permutation for Undo and restores the source marked range including the header."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undosort.ts",
+          "marker": "UndoSort"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "UndoSort::Execute"
+        }
+      ]
+    }
+  }
+}

@@ -119,7 +119,7 @@ it("ports tdf85976 with the original Iris worksheet and Species-only removal", /
   const all = dialog.getByRole("checkbox", { name: "All" });
   expect(all).toBeChecked();
   for (const name of ["A", "B", "C", "D", "E", "F"])
-    expect(dialog.getByRole("checkbox", { name, exact: true })).toBeChecked();
+    expect(dialog.getByRole("checkbox", { name })).toBeChecked();
   fireEvent.click(headers);
   const labels = [
     "Id",
@@ -279,7 +279,7 @@ it("retains the original All indicator when header mode rebuilds the selected fi
   const dialog = open(active);
   const all = dialog.getByRole("checkbox", { name: "All" });
   fireEvent.click(all);
-  expect(dialog.getByRole("checkbox", { name: "A", exact: true })).not.toBeChecked();
+  expect(dialog.getByRole("checkbox", { name: "A" })).not.toBeChecked();
   fireEvent.click(dialog.getByRole("checkbox", { name: "Data contains column headers" }));
   expect(dialog.getByRole("checkbox", { name: "Name" })).toBeChecked();
   expect(dialog.getByRole("checkbox", { name: "Score" })).toBeChecked();

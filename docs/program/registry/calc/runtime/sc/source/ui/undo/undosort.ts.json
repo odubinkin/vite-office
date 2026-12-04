@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undosort.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "quick-sort",
+    "capabilityIds": [
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undosort.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx"
+      ],
+      "justification": "Reverses the original row permutation for Undo and restores the source marked range including the header.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UndoSort",
+        "RestoreView"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undosort.cxx",
+      "upstreamSymbols": [
+        "UndoSort::Execute"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 /** @fileoverview Native active-axis highlight and hidden row/column indicators in the measured grid panes. */
+import type { ScAddress, ScRange } from "../../inc/address";
 import type { CSSProperties } from "react";
 import type { ColorConfigValue } from "../../../svtools/source/config/colorcfg";
 import { browserColor } from "../../../vcl/browser/color";
@@ -190,5 +191,55 @@ export function ScGridVisualAids({
           ),
       )}
     </div>
+  );
+}
+
+/** Cell dimensions and source range highlights for the current grid pane. */
+interface RangeHighlightProps {
+  readonly sort: ScRange | undefined;
+  readonly reference: ScRange | null | undefined;
+  readonly position: ScAddress;
+  readonly firstCol: number;
+  readonly lastCol: number;
+  readonly firstRow: number;
+  readonly lastRow: number;
+  readonly sheetRtl: boolean;
+}
+
+/** Paints a sort preview or the reference-input outline within a grid cell. @param props - Cell and source bounds. @returns Native grid highlight. */
+export function ScGridRangeHighlight({
+  sort,
+  reference,
+  position,
+  firstCol,
+  firstRow,
+  lastCol,
+  lastRow,
+  sheetRtl,
+}: RangeHighlightProps): React.JSX.Element | null {
+  if (sort?.Contains(position))
+    return (
+      <div
+        aria-hidden="true"
+        data-calc-sort-highlight="true"
+        className="pointer-events-none absolute inset-0 z-[3] bg-sky-300/25"
+      />
+    );
+  if (!reference?.Contains(position)) return null;
+  const line = "2px solid #ef0fff";
+  return (
+    <div
+      aria-hidden="true"
+      data-calc-reference="true"
+      className="pointer-events-none absolute inset-0 z-[3] bg-[#ef0fff]/10"
+      style={{
+        borderTop: firstRow === reference.aStart.Row() ? line : undefined,
+        borderBottom: lastRow === reference.aEnd.Row() ? line : undefined,
+        [sheetRtl ? "borderRight" : "borderLeft"]:
+          firstCol === reference.aStart.Col() ? line : undefined,
+        [sheetRtl ? "borderLeft" : "borderRight"]:
+          lastCol === reference.aEnd.Col() ? line : undefined,
+      }}
+    />
   );
 }

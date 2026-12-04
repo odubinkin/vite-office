@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SortOperation"
+    ],
+    "upstreamPath": "sc/source/ui/operation/SortOperation.cxx",
+    "upstreamSymbols": [
+      "SortOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
+          "marker": "SortOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "SortOperation::runImplementation"
+        }
+      ]
+    }
+  }
+}

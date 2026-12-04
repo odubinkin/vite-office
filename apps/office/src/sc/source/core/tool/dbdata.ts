@@ -488,7 +488,8 @@ export class ScDBCollection {
     const local = this.document.GetAnonymousDBData(tab);
     if (local?.GetArea().equals(area)) return local;
     for (const entry of this.maAnonDBs) if (entry.GetArea().equals(area)) return entry;
-    return null;
+    const temporary = this.document.GetAnonymousDBData();
+    return temporary?.GetArea().equals(area) ? temporary : null;
   }
 
   /** Looks up the original database range in native owner order. @param cursor - Document address. @param portion - Whether to require the top-left cell. @returns Borrowed range or null. */

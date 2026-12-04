@@ -1,7 +1,6 @@
 /** @fileoverview Native Calc token reference relocation for URM_MOVE. */
-import type { FormulaToken } from "../../../../formula/inc/token";
+import type { ScTokenArray } from "./token";
 import { ScAddress, ScRange } from "../../../inc/address";
-import type { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { RefUpdateContext } from "../data/refupdatecontext";
 import {
   ScDoubleRefToken,
@@ -16,10 +15,9 @@ export interface ScMoveRefUpdateResult {
   readonly mbValueChanged: boolean;
 }
 
-/** Updates absolute targets in source bounds before rebasing them to the new formula anchor. @param tokens - Distinct owned code and RPN tokens. @param limits - Original reference limits. @param context - Native move context with destination range. @param oldPosition - Prior formula anchor. @param newPosition - Current formula anchor. @returns Original change flags. */
+/** Updates absolute targets in source bounds before rebasing them to the new formula anchor. @param this - Original token array. @param context - Native move context with destination range. @param oldPosition - Prior formula anchor. @param newPosition - Current formula anchor. @returns Original change flags. */
 export function AdjustReferenceOnMove(
-  tokens: Iterable<FormulaToken>,
-  limits: ScSheetLimits,
+  this: ScTokenArray,
   context: RefUpdateContext,
   oldPosition: ScAddress,
   newPosition: ScAddress,
@@ -33,7 +31,8 @@ export function AdjustReferenceOnMove(
   const invalid = new ScRange(ScAddress.INITIALIZE_INVALID);
   if (!source.Move(-cols, -rows, -tabs, invalid, mrDoc))
     throw new Error("Invalid Calc move source range");
-  for (const token of tokens) {
+  const limits = this.mxSheetLimits;
+  for (const [token] of this["shiftTokens"](false)) {
     if (token instanceof ScSingleRefToken || token instanceof ScExternalSingleRefToken) {
       const ref = token.GetSingleRef();
       let absolute = ref.toAbs(limits, oldPosition);
@@ -90,4 +89,31 @@ export function AdjustReferenceOnMove(
     }
   }
   return { mbReferenceModified, mbValueChanged };
+}
+
+/** Preserves cross-sheet and external targets when sorting with reference updates disabled. @param this - Original token array. @param oldPosition - Previous formula anchor. @param newPosition - Moved formula anchor. @returns Nothing. */
+export function AdjustReferenceOnMovedOriginIfOtherSheet(
+  this: ScTokenArray,
+  oldPosition: ScAddress,
+  newPosition: ScAddress,
+): void {
+  const limits = this.mxSheetLimits;
+  for (const [token] of this["shiftTokens"]()) {
+    if (token instanceof ScSingleRefToken || token instanceof ScExternalSingleRefToken) {
+      const reference = token.GetSingleRef();
+      const target = reference.toAbs(limits, oldPosition);
+      if (token instanceof ScExternalSingleRefToken || target.Tab() !== oldPosition.Tab())
+        reference.SetAddress(limits, target, newPosition);
+    } else if (token instanceof ScDoubleRefToken || token instanceof ScExternalDoubleRefToken) {
+      const reference = token.GetDoubleRef();
+      const target = reference.toAbs(limits, oldPosition);
+      const tab = oldPosition.Tab();
+      if (
+        token instanceof ScExternalDoubleRefToken ||
+        tab < target.aStart.Tab() ||
+        tab > target.aEnd.Tab()
+      )
+        reference.SetRange(limits, target, newPosition);
+    }
+  }
 }

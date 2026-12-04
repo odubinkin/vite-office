@@ -89,6 +89,7 @@ export function CalcWorkbench({
   const widthDialog = useCalcDialog(sheetWorkflows.metricDialogs);
   const headerFooterDialog = useCalcDialog(sheetWorkflows.pageStyles.headerFooterDialogs);
   const cellFormat = useCalcDialog(sheetWorkflows.cellFormat.dialogs);
+  const sortWarning = useCalcDialog(sheetWorkflows.quickSort.dialogs);
   const secondaryModal = useCalcSecondaryDialogs(sheetWorkflows);
   const pageStyleDialog = useCalcDialog(sheetWorkflows.pageStyles.pageStyleDialogs);
   const clearContentsDialog = useCalcDialog(sheetWorkflows.clearContents.dialogs);
@@ -668,6 +669,7 @@ export function CalcWorkbench({
               (part) => view.SetActivePart(part)
             }
             referenceMode={referenceOpen || controller.inputHandler.IsFormulaMode()}
+            sortHighlight={sortWarning?.request.highlight}
             referenceRange={
               referenceDialog
                 ? referenceSelection?.owner === referenceDialog

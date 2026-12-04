@@ -16,7 +16,8 @@
       "ExtendDataArea",
       "Clone",
       "UpdateReference",
-      "HasHeader"
+      "HasHeader",
+      "GetDBAtArea"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -31,7 +32,8 @@
       "ScDBData::ExtendDataArea",
       "ScDBCollection::CopyToTable",
       "ScDBData::UpdateReference",
-      "ScDBCollection::UpdateReference"
+      "ScDBCollection::UpdateReference",
+      "ScDBCollection::GetDBAtArea"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
@@ -43,7 +45,8 @@
       "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct.",
       "Retains the original database-range change flag in copies and reference updates.",
       "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
-      "Supplies the native database header flag for automatic Duplicate Records dialog setup."
+      "Supplies the native database header flag for automatic Duplicate Records dialog setup.",
+      "Includes the document-temporary range at the last lookup priority."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -129,6 +132,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBAtArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [
@@ -195,6 +206,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/dbdata.hxx",
           "marker": "HasHeader() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBAtArea"
         }
       ]
     }

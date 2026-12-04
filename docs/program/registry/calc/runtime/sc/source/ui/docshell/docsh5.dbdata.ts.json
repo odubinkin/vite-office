@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "quick-sort",
+    "capabilityIds": [
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx"
+      ],
+      "justification": "Finds a native named or contiguous range and retains the original sheet-local database for cancellation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetDBData",
+        "GetContiguousDataArea"
+      ],
+      "upstreamFile": "sc/source/ui/docshell/docsh5.cxx",
+      "upstreamSymbols": [
+        "ScDocShell::GetDBData",
+        "ScDocShell::CancelAutoDBRange()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

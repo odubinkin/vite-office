@@ -67,7 +67,8 @@
       "Attaches native formula completion and quick help to the two spreadsheet editing surfaces.",
       "Connects the native formula child to the active worksheet reference selection and modeless overlay.",
       "Projects top editor focus requests and the current native view height using the existing controlled workbench.",
-      "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog."
+      "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog.",
+      "Subscribes the active worksheet to the temporary sort preview."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -286,6 +287,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
           "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [

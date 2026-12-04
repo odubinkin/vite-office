@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetQuickSortRange",
+      "GetQuickSortParam",
+      "CanQuickSort"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh2.cxx",
+    "upstreamSymbols": [
+      "lcl_GetSortParam",
+      "case SID_SORT_ASCENDING:"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the original cursor fallback, header inference, range warning predicate and one active quick-sort key."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original quick sort responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+          "marker": "GetQuickSortRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "lcl_GetSortParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_SORT_ASCENDING:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::GetDBData("
+        }
+      ]
+    }
+  }
+}

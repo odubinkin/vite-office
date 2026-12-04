@@ -74,7 +74,10 @@
       "FillTab",
       "FillTabMarked",
       "GetString",
-      "SetString"
+      "SetString",
+      "Reorder",
+      "Sort",
+      "GetAnonymousDBData"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -113,7 +116,8 @@
       "ScDocument::IsNotesBlockEmpty",
       "ScDocument::FillTab",
       "ScDocument::FillTabMarked",
-      "ScDocument::GetString"
+      "ScDocument::GetString",
+      "ScDocument::GetAnonymousDBData()"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -184,7 +188,8 @@
       "Exposes FitBlock on the native document owner.",
       "Exposes the original note-specific query on the workbook.",
       "Binds the original separate fill routes to the workbook.",
-      "Exposes the native worksheet scalar string contracts on the document instance."
+      "Exposes the native worksheet scalar string contracts on the document instance.",
+      "Keeps the native document sort contract and the document-temporary database range owner."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -606,6 +611,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
           "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "Reorder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [
@@ -988,6 +1001,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetAnonymousDBData()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Sort("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Reorder("
         }
       ]
     }

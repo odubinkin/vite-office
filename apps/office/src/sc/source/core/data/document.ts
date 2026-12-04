@@ -83,6 +83,7 @@ import { ScPrintRangeSaver } from "../tool/prnsave";
 import { ScRangeName } from "../tool/rangenam";
 import * as documentNotes from "./document.notes";
 import { FillTab, FillTabMarked } from "./document.fill-tab";
+import { Reorder, Sort } from "./table3.sort";
 /** Explicit initial document subset;all supported cells live in its actual sheet/column chain. */
 export class ScDocument {
   readonly matrixSpills = new ScMatrixSpillState();
@@ -217,6 +218,7 @@ export class ScDocument {
   GetRangeName(tab = -1) {
     return tab === -1 ? this.pRangeName : this.FetchTable(tab)?.GetRangeName();
   }
+  private pAnonymousDBData: ScDBData | null = null;
   private readonly pDBCollection = new ScDBCollection(this);
   private pConsolidateDlgData: ScConsolidateParam | undefined;
   /** Borrows the document's saved consolidation parameters. @returns Owned source description. */
@@ -231,13 +233,17 @@ export class ScDocument {
   GetDBCollection(): ScDBCollection {
     return this.pDBCollection;
   }
-  /** Borrows the anonymous range owned by a sheet. @param tab - Sheet index. @returns Range or null. */
-  GetAnonymousDBData(tab: number): ScDBData | null {
+  /** Borrows a sheet-local or document-temporary anonymous range. @param tab - Optional sheet index. @returns Range or null. */
+  GetAnonymousDBData(tab?: number): ScDBData | null {
+    if (tab === undefined) return this.pAnonymousDBData;
     return this.FetchTable(tab)?.GetAnonymousDBData() ?? null;
   }
-  /** Transfers the anonymous range to its native sheet owner. @param tab - Sheet index. @param data - Database range. @returns Nothing. */
-  SetAnonymousDBData(tab: number, data: ScDBData | null): void {
-    this.FetchTable(tab)?.SetAnonymousDBData(data);
+  /** Transfers the anonymous range to the document or sheet. @param tab - Optional sheet index. @param data - Database range. @returns Nothing. */
+  SetAnonymousDBData(tab: number | undefined, data: ScDBData | null): void {
+    if (tab === undefined) {
+      if (this.pAnonymousDBData !== data) this.pAnonymousDBData?.Dispose();
+      this.pAnonymousDBData = data;
+    } else this.FetchTable(tab)?.SetAnonymousDBData(data);
   }
   /** Original exact block lookup with local scope precedence. */
   GetRangeAtBlock = documen3.GetRangeAtBlock;
@@ -443,6 +449,8 @@ export class ScDocument {
     this.pViewOptions.copy_assign(options);
   }
   GetDataArea = documen7.GetDataArea;
+  Reorder = Reorder;
+  Sort = Sort;
   GetPrintArea = documen2.GetPrintArea;
   FindAreaPos = documen2.FindAreaPos;
   GetNextPos = documen2.GetNextPos;
@@ -765,6 +773,7 @@ export class ScDocument {
     this.documentProperties.Dispose();
     this.mpDocLinkMgr.Dispose();
     this.pValidationList?.Dispose();
+    this.SetAnonymousDBData(undefined, null);
     return documen2.Dispose.call(this);
   }
   /** Borrows document-independent native sheet limits. @returns Limits. */

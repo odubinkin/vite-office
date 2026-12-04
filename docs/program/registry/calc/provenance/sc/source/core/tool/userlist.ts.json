@@ -10,16 +10,21 @@
       "ScUserList",
       "GetSubIndex",
       "AddDefaults",
-      "GetData"
+      "GetData",
+      "Compare",
+      "ICompare"
     ],
     "upstreamPath": "sc/source/core/tool/userlist.cxx",
     "upstreamSymbols": [
       "ScUserListData::GetSubIndex",
       "ScUserList::GetData",
-      "ScUserList::AddDefaults"
+      "ScUserList::AddDefaults",
+      "ScUserListData::Compare",
+      "ScUserListData::ICompare"
     ],
     "preservedResponsibilities": [
-      "Keeps native text tokenization, locale uppercase, exact-case precedence, and ordered system calendar defaults."
+      "Keeps native text tokenization, locale uppercase, exact-case precedence, and ordered system calendar defaults.",
+      "Compares custom-list items by native indices and uses system collation for two unknown keys."
     ],
     "omittedResponsibilities": [
       "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
@@ -33,6 +38,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+          "marker": "Compare"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [
@@ -47,6 +60,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
           "marker": "ScUserList::AddDefaults"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::Compare"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::ICompare"
         }
       ]
     }

@@ -37,7 +37,8 @@
       "ScTokenArray",
       "CheckRelativeReferenceBounds",
       "CheckExpandReferenceBounds",
-      "AdjustReferenceInName"
+      "AdjustReferenceInName",
+      "AdjustReferenceOnMovedOriginIfOtherSheet"
     ],
     "upstreamSymbols": [
       "ScEmptyCellToken::operator==",
@@ -63,7 +64,8 @@
       "ScTokenArray",
       "ScTokenArray::CheckRelativeReferenceBounds",
       "ScTokenArray::CheckExpandReferenceBounds",
-      "ScTokenArray::AdjustReferenceInName"
+      "ScTokenArray::AdjustReferenceInName",
+      "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
     ],
     "preservedResponsibilities": [
       "Original Calc header/core tool responsibility and genuine empty/hybrid result token classes.",
@@ -92,7 +94,8 @@
       "Admits the original aggregate opcodes through the Calc token array.",
       "Traverses actual native token and RPN positions once for structural edits.",
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
-      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Uses native token ownership traversal during no-reference-update sorting."
     ],
     "omittedResponsibilities": [
       "Task82 user-authorized GC adaptation removes inherited FormulaToken ownership counters/policies/delete hooks and Boost runtime. Semantic fields/value cleanup remain unchanged; native tests explicitly omit only removed base count/policy columns. Direct JS token references retain identity and no FAP cascading deletion or GC finalizer is introduced. Original C++ memory bookkeeping is intentionally outside parity claims; existing shared string owners remain a separate unchanged boundary.",
@@ -252,6 +255,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/token.ts",
           "marker": "AdjustReferenceInName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AdjustReferenceOnMovedOriginIfOtherSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [
@@ -338,6 +349,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceInName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
         }
       ]
     }

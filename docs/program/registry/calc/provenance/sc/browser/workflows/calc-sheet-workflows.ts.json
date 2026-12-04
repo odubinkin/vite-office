@@ -42,7 +42,8 @@
       "Admits and releases the Series dialog through the native sheet workflow.",
       "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs.",
       "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate.",
-      "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime."
+      "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime.",
+      "Registers both quick-sort slots with shared Calc sheet dialog ownership."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -245,6 +246,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [

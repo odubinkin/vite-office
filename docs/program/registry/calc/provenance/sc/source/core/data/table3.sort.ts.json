@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table3.sort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CreateReorderParam",
+      "Sort",
+      "Reorder"
+    ],
+    "upstreamPath": "sc/source/core/data/table3.cxx",
+    "upstreamSymbols": [
+      "ScTable::CompareCell",
+      "ScTable::Sort",
+      "ScTable::Reorder"
+    ],
+    "preservedResponsibilities": [
+      "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table3.sort.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original quick sort responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.ts",
+          "marker": "CreateReorderParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CompareCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Sort("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Reorder("
+        }
+      ]
+    }
+  }
+}

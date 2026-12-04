@@ -38,7 +38,8 @@
       "Mounts the Fill Series modal through the existing sheet host.",
       "Presents the original consolidation child dialog within the native Calc browser sheet workflow host.",
       "Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface.",
-      "Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host."
+      "Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host.",
+      "Mounts the Sort Range warning with the existing Calc dialog host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -217,6 +218,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [

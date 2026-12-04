@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "worksheet-display-aids",
     "capabilityIds": [
-      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,14 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScGridVisualAids.tsx",
-        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx"
       ],
-      "justification": "Projects active-axis marks and hidden run boundaries in measured browser device coordinates using the existing Calc pane geometry for clipping, splitting and RTL mirroring.",
+      "justification": "Projects active-axis marks and hidden run boundaries in measured browser device coordinates using the existing Calc pane geometry for clipping, splitting and RTL mirroring.\n6SE87B: Paints a pale blue preview in the browser's grid cell overlays.",
       "knownViolations": [],
       "localSymbols": [
-        "ScGridVisualAids"
+        "ScGridVisualAids",
+        "ScGridRangeHighlight"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

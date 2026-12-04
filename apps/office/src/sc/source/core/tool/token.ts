@@ -8,7 +8,7 @@ import type { ScSingleRefData } from "../../../inc/refdata";
 import { CheckRelativeReferenceBounds, CheckExpandReferenceBounds } from "./token.group-bounds";
 import { AdjustReferenceInName } from "./token.name-shift";
 import { AdjustReferenceOnShift, type ScShiftRefUpdateResult } from "./token.shift";
-import { AdjustReferenceOnMove, type ScMoveRefUpdateResult } from "./token.move";
+import { AdjustReferenceOnMove, AdjustReferenceOnMovedOriginIfOtherSheet } from "./token.move";
 import type { RefUpdateContext } from "../data/refupdatecontext";
 import { MergeArray } from "./token.matrix";
 import {
@@ -786,9 +786,9 @@ export class ScTokenArray extends FormulaTokenArray {
         }
       }
   }
-  /** Visits original code and RPN-only operands for structural updates. @returns Iterator of handled tokens and owning tokens. */
-  private *shiftTokens(): IterableIterator<[FormulaToken, FormulaToken]> {
-    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, true);
+  /** Visits original code and RPN-only operands for structural updates. @param skipRelName - Whether to skip relative name references. @returns Iterator of handled tokens and owning tokens. */
+  private *shiftTokens(skipRelName = true): IterableIterator<[FormulaToken, FormulaToken]> {
+    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, skipRelName);
     for (const range of [0, 1] as const)
       for (let index = 0; index < pointers.maPointerRange[range].length; index++) {
         const token = pointers.getHandledToken(range, index);
@@ -827,21 +827,10 @@ export class ScTokenArray extends FormulaTokenArray {
   AdjustReferenceOnShift(context: RefUpdateContext, position: ScAddress): ScShiftRefUpdateResult {
     return AdjustReferenceOnShift(this.shiftTokens(), this.mxSheetLimits, context, position);
   }
-  /** Moves original references in code and RPN exactly once through the native token-pointer owner. @param context - Move operation. @param oldPosition - Original formula cell. @param newPosition - Current formula cell. @returns Whether references or referenced values changed. */
-  AdjustReferenceOnMove(
-    context: RefUpdateContext,
-    oldPosition: ScAddress,
-    newPosition: ScAddress,
-  ): ScMoveRefUpdateResult {
-    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, false);
-    const tokens = new Set<FormulaToken>();
-    for (const range of [0, 1] as const)
-      for (let index = 0; index < pointers.maPointerRange[range].length; index++) {
-        const token = pointers.getHandledToken(range, index);
-        if (token) tokens.add(token);
-      }
-    return AdjustReferenceOnMove(tokens, this.mxSheetLimits, context, oldPosition, newPosition);
-  }
+  /** Moves original references in code and RPN. */
+  AdjustReferenceOnMove = AdjustReferenceOnMove;
+  /** Adjusts other-sheet references while moving a formula in a sorted range. */
+  AdjustReferenceOnMovedOriginIfOtherSheet = AdjustReferenceOnMovedOriginIfOtherSheet;
   /** Original adjacent outer-function parameter inspection over genuine RPN references;axis adjacency intentionally ignores the other axis and sheet as upstream. @param extend - Native output extent,untouched on an early boundary. @param position - Formula position. @param direction - Original scan direction. @returns Adjacent reference found. */
   GetAdjacentExtendOfOuterFuncRefs(
     extend: [number],

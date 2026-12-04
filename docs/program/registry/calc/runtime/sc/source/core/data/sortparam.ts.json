@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,15 +19,19 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/sortparam.ts",
         "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/inc/sortparam.hxx"
       ],
-      "justification": "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags. Active sorting, non-content color sort and draw-object relocation are outside this ODS slice.",
+      "justification": "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags. Active sorting, non-content color sort and draw-object relocation are outside this ODS slice.\n6SE87B: Retains the effective row permutation and reverses it for Undo.",
       "knownViolations": [],
       "localSymbols": [
         "ScSortParam",
         "ScSortKeyState",
         "ScDataAreaExtras",
-        "ScSortNumberBehavior"
+        "ScSortNumberBehavior",
+        "ReorderParam",
+        "reverse"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/data/sortparam.cxx",

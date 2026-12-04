@@ -13,13 +13,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "renders one boundary per hidden run across frozen and split panes and mirrors RTL"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridVisualAids.tsx",
+          "marker": "ScGridRangeHighlight"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Projects active-axis marks and hidden run boundaries in measured browser device coordinates using the existing Calc pane geometry for clipping, splitting and RTL mirroring.",
     "responsibilities": [
-      "Projects active-axis marks and hidden run boundaries in measured browser device coordinates using the existing Calc pane geometry for clipping, splitting and RTL mirroring."
+      "Projects active-axis marks and hidden run boundaries in measured browser device coordinates using the existing Calc pane geometry for clipping, splitting and RTL mirroring.",
+      "Paints a pale blue preview in the browser's grid cell overlays."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

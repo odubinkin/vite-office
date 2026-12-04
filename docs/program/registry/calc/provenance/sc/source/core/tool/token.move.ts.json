@@ -13,25 +13,40 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
           "marker": "keeps the original range and implicit end-sheet syntax when moving a formula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.move.ts",
+          "marker": "AdjustReferenceOnMovedOriginIfOtherSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceOnMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/core/tool/token.cxx",
     "upstreamSymbols": [
-      "ScTokenArray::AdjustReferenceOnMove"
+      "ScTokenArray::AdjustReferenceOnMove",
+      "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
     ],
     "localSymbols": [
-      "AdjustReferenceOnMove"
+      "AdjustReferenceOnMove",
+      "AdjustReferenceOnMovedOriginIfOtherSheet"
     ],
     "preservedResponsibilities": [
-      "Rebases relative and absolute references for moved formulas and preserves range endpoint flags and containment."
+      "Rebases relative and absolute references for moved formulas and preserves range endpoint flags and containment.",
+      "Preserves external targets and other-sheet relative operands while moving the formula position."
     ],
     "omittedResponsibilities": [
       "Limited to the represented Calc Cut and same-workbook move owners and supported clipboard selections."

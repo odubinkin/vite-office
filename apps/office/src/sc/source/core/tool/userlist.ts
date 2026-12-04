@@ -1,5 +1,6 @@
 /** @fileoverview Original ScUserListData and ScUserList token matching and locale defaults. */
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { GetCollator } from "./queryentry";
 import { CalendarWrapper } from "../../../../unotools/source/i18n/calendarwrapper";
 import { getSystemCharClass, getSystemLocale } from "../../../../unotools/source/misc/syslocale";
 
@@ -67,6 +68,24 @@ export class ScUserListData {
       (token) => token.upper === upper,
     );
     if (index >= 0) return { index, matchCase: false };
+  }
+
+  /** Compares list members before falling back to case-sensitive system collation. @param left - First value. @param right - Second value. @returns Comparison. */
+  Compare(left: string, right: string): number {
+    return this.CompareEntries(left, right, false);
+  }
+
+  /** Compares a custom list with case-insensitive system collation for unknown entries. @param left - First value. @param right - Second value. @returns Comparison. */
+  ICompare(left: string, right: string): number {
+    return this.CompareEntries(left, right, true);
+  }
+
+  /** Uses native token indices for known values and the locale only for two unknown values. @param left - First value. @param right - Second value. @param ignoreCase - Fallback collation policy. @returns Comparison. */
+  private CompareEntries(left: string, right: string, ignoreCase: boolean): number {
+    const first = this.GetSubIndex(left);
+    const second = this.GetSubIndex(right);
+    if (!first && !second) return GetCollator(ignoreCase).compare(left, right);
+    return (first?.index ?? this.tokens.length) - (second?.index ?? this.tokens.length);
   }
 
   /** Returns the number of original nonempty tokens. @returns Token count. */

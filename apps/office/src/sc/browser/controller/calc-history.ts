@@ -11,6 +11,7 @@ import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
+import { UndoSort } from "../../source/ui/undo/undosort";
 import { ScUndoDataForm } from "../../source/ui/undo/undodat.dataform";
 import { ScUndoConsolidate } from "../../source/ui/undo/undodat.consolidate";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
@@ -94,6 +95,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
   if (
+    cursorAction instanceof UndoSort ||
     cursorAction instanceof ScUndoAutoFill ||
     cursorAction instanceof ScUndoCut ||
     cursorAction instanceof ScUndoFillTable ||

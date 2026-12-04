@@ -1,4 +1,5 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import { CalcQuickSortWorkflow, createCalcQuickSortSlots } from "./calc-quick-sort-workflow";
 import {
   CalcDuplicateRecordsWorkflow,
   createCalcDuplicateRecordsSlot,
@@ -137,6 +138,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly quickSort: CalcQuickSortWorkflow;
   readonly duplicateRecords: CalcDuplicateRecordsWorkflow;
   readonly dataForm: CalcDataFormWorkflow;
   readonly consolidation: CalcConsolidationWorkflow;
@@ -243,6 +245,7 @@ export class CalcSheetWorkflows {
       /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
       () => !this.HasSheetDialog();
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenDataDialog);
+    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenDataDialog);
     this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenDataDialog);
     this.dataForm = new CalcDataFormWorkflow(controller, canOpenDataDialog);
     this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenDataDialog);
@@ -361,6 +364,7 @@ export class CalcSheetWorkflows {
         ...createCalcConsolidationSlots(),
         createCalcDataFormSlot(),
         createCalcDuplicateRecordsSlot(),
+        ...createCalcQuickSortSlots(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -715,6 +719,7 @@ export class CalcSheetWorkflows {
       this.labelRanges.dialogs.GetSnapshot() ||
       this.consolidation.dialogs.GetSnapshot() ||
       this.dataForm.dialogs.GetSnapshot() ||
+      this.quickSort.dialogs.GetSnapshot() ||
       this.duplicateRecords.dialogs.GetSnapshot() ||
       this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
@@ -957,6 +962,7 @@ export class CalcSheetWorkflows {
     this.labelRanges.Close();
     this.consolidation.Close();
     this.dataForm.Close();
+    this.quickSort.Close();
     this.duplicateRecords.Close();
     this.functionWizard.Close();
     this.validation.Close();

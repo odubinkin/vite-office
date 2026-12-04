@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table3.sort.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "quick-sort",
+    "capabilityIds": [
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table3.sort.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx"
+      ],
+      "justification": "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateReorderParam",
+        "Sort",
+        "Reorder"
+      ],
+      "upstreamFile": "sc/source/core/data/table3.cxx",
+      "upstreamSymbols": [
+        "ScTable::CompareCell",
+        "ScTable::Sort",
+        "ScTable::Reorder"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

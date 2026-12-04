@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetDBData",
+      "GetContiguousDataArea"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/docsh5.cxx",
+    "upstreamSymbols": [
+      "ScDocShell::GetDBData",
+      "ScDocShell::CancelAutoDBRange()"
+    ],
+    "preservedResponsibilities": [
+      "Finds a native named or contiguous range and retains the original sheet-local database for cancellation."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original quick sort responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+          "marker": "GetDBData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::GetDBData("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::CancelAutoDBRange()"
+        }
+      ]
+    }
+  }
+}

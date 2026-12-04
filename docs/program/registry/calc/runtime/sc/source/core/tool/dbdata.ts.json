@@ -16,7 +16,8 @@
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
       "CAP-f59dfd5b-d45b-42ea-b15b-07c17ff0d01e",
       "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d",
-      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -34,7 +35,8 @@
         "ExtendDataArea",
         "Clone",
         "UpdateReference",
-        "HasHeader"
+        "HasHeader",
+        "GetDBAtArea"
       ],
       "upstreamFile": "sc/source/core/tool/dbdata.cxx",
       "upstreamSymbols": [
@@ -65,10 +67,11 @@
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
         "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
         "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
-        "vendor/libreoffice-reference/sc/inc/dbdata.hxx"
+        "vendor/libreoffice-reference/sc/inc/dbdata.hxx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx"
       ],
       "knownViolations": [],
-      "justification": "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter. Reference updates, table column listeners, database source refresh and database formula evaluation remain unported. Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence. Retains the original database-range change flag in copies and reference updates.\nBSHF8T: Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.\n3Y742J: Supplies the native database header flag for automatic Duplicate Records dialog setup."
+      "justification": "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter. Reference updates, table column listeners, database source refresh and database formula evaluation remain unported. Owns the native sort and subtotal descriptors using the existing range coordinates and exact area lookup precedence. Retains the original database-range change flag in copies and reference updates.\nBSHF8T: Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.\n3Y742J: Supplies the native database header flag for automatic Duplicate Records dialog setup.\n6SE87B: Includes the document-temporary range at the last lookup priority."
     }
   }
 }

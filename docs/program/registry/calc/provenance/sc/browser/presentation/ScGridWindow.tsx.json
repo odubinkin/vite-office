@@ -55,7 +55,8 @@
       "Uses inline relief and character effects when direct run settings override inherited cell paint.",
       "Reserves the modified pointer gesture over a URL field before worksheet selection tracking starts.",
       "Carries the native typing signal through the Calc grid edit surface.",
-      "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane."
+      "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane.",
+      "Places the preview within the original grid panes without changing the user's marked range."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -206,6 +207,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
           "marker": "ports tdf142031"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
         }
       ],
       "upstream": [

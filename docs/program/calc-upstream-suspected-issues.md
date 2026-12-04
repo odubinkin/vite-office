@@ -10194,3 +10194,24 @@ range-data contract and comparison.
 
 - [Native mixed range values](../../vendor/libreoffice-reference/sc/source/core/tool/rangeseq.cxx#L239)
 - [Calc mixed comparison regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1043: A missing custom sort list leaves all string keys tied
+
+The native comparison evaluates the custom list only when its index
+exists. When a database sort descriptor still selects a removed list,
+it also skips the regular collation branch. String keys keep their
+incoming order. The numeric, error and empty cell comparisons still apply.
+
+- [Native custom-list sort comparison](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx#L1540)
+- [Calc custom sort regression](../../apps/office/src/sc/source/core/data/table3.sort.test.ts)
+
+## CALC-1044: Quick sort can disregard the header from a named database range
+
+The quick-sort slots read the database descriptor, then overwrite the
+header flag with the result of inspecting the first two worksheet rows.
+A named database with a declared header can therefore include its first
+row in quick sort when the worksheet values do not match that heuristic.
+The named definition keeps its explicit header flag.
+
+- [Native quick-sort parameter overrides](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L385)
+- [Native retention of anonymous header settings](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L274)

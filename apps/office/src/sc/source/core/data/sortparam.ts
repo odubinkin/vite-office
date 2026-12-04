@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc sort parameter values consumed by the database range and ODS filter. */
+import type { ScRange } from "../../../inc/address";
 import { LANGUAGE_SYSTEM } from "../../../../i18nlangtag/inc/lang";
 import { LanguageTag } from "../../../../i18nlangtag/inc/languagetag";
 
@@ -68,5 +69,32 @@ export class ScSortParam {
   /** Releases the retained native locale members. @returns Nothing. */
   public Dispose(): void {
     this.aCollatorLocale.dispose();
+  }
+}
+
+/** Native row permutation, storing the original row at each destination position. */
+export class ReorderParam {
+  /** Captures the effective data rectangle and row permutation for both history directions. @param maSortRange - Effective range after excluding the header. @param maOrderIndices - Original rows in new order. @param mbHasHeaders - Whether the header was excluded. @param mbKeepQuery - Whether to carry hidden and filtered row flags. @param mbCellFormats - Whether cell formats follow their row. @returns Reorder descriptor. */
+  constructor(
+    readonly maSortRange: ScRange,
+    readonly maOrderIndices: readonly number[],
+    readonly mbHasHeaders: boolean,
+    readonly mbKeepQuery: boolean,
+    readonly mbCellFormats: boolean,
+  ) {}
+
+  /** Returns the inverse permutation for the native undo action. @returns Reverse reorder descriptor. */
+  reverse(): ReorderParam {
+    const first = this.maSortRange.aStart.Row();
+    const inverse: number[] = [];
+    for (const [destination, source] of this.maOrderIndices.entries())
+      inverse[source - first] = first + destination;
+    return new ReorderParam(
+      this.maSortRange,
+      inverse,
+      this.mbHasHeaders,
+      this.mbKeepQuery,
+      this.mbCellFormats,
+    );
   }
 }
