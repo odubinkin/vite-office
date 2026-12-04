@@ -1,10 +1,11 @@
 ---
 id: "202612040908-0X86QW"
 title: "Connect Calc Chi-Square Test of Independence with native contingency formulas"
-status: "DOING"
+result_summary: "Calc supports the original Chi-Square Test of Independence with live contingency formulas, normal worksheet output and compound undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/chi-findings.md"
   findings:
     - "The pinned UI report and 333 source workbook results passed. CALC-1064 records the original single-vector report dimension behavior."
-commit: null
+commit:
+  hash: "6a467779b5f9ec8f369c4094fc0dc8a98905301e"
+  message: "✨ 0X86QW calc: connect native Chi-Square contingency report"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 123 affected Calc and shared compiler tests passed, including pinned contingency and matrix cases."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "114 Calc and nine shared compiler cases passed in scoped verification. Both rerun cases including the temporarily unavailable pinned matrix fixture passed, along with 333 source fixture values and all static checks."
+  -
+    type: "status"
+    at: "2026-12-04T09:25:21.910Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 123 affected Calc and shared compiler tests passed, including pinned contingency and matrix cases."
 doc_version: 3
-doc_updated_at: "2026-12-04T09:23:45.660Z"
+doc_updated_at: "2026-12-04T09:25:21.912Z"
 doc_updated_by: "CODER"
 description: "Connect the pinned source worksheet report, native reference axes and matrix arithmetic, expected frequencies, right-tailed chi-square probability and inverse, and grouped worksheet history."
 sections:
