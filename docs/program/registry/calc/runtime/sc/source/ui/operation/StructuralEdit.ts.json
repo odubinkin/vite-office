@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "structural-editing",
     "capabilityIds": [
-      "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5"
+      "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5",
+      "CAP-363955d0-3f84-4993-9052-590b884b5541"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,13 +20,15 @@
         "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
         "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
-        "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx"
       ],
-      "justification": "Connects whole-column bounds and original insertion or deletion command mode to the native document.",
+      "justification": "Connects whole-column bounds and original insertion or deletion command mode to the native document.\nJG9075: Passes exact perpendicular bounds to the native document movement API.",
       "knownViolations": [],
       "localSymbols": [
         "ShiftWholeCells",
-        "WholeCellRange"
+        "WholeCellRange",
+        "ShiftCells"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/operation/InsertCellsOperation.cxx",

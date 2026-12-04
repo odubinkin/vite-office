@@ -11,7 +11,8 @@
       "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs.",
       "Includes the character picker in the existing Calc modal ownership check.",
       "Includes Edit Links in the existing modal worksheet input gate.",
-      "Includes External Data in the standard Calc modal input gate."
+      "Includes External Data in the standard Calc modal input gate.",
+      "Publishes the active cell-shift modal to the worksheet's shared focus and input admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -50,6 +51,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

@@ -7,14 +7,16 @@
     "status": "mapped",
     "localSymbols": [
       "ShiftWholeCells",
-      "WholeCellRange"
+      "WholeCellRange",
+      "ShiftCells"
     ],
     "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
     "upstreamSymbols": [
       "InsertCellsOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Connects whole-column bounds and original insertion or deletion command mode to the native document."
+      "Connects whole-column bounds and original insertion or deletion command mode to the native document.",
+      "Passes exact perpendicular bounds to the native document movement API."
     ],
     "omittedResponsibilities": [
       "The represented commands apply to whole rows and columns.",
@@ -29,6 +31,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

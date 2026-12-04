@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-cell-shift-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-363955d0-3f84-4993-9052-590b884b5541"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-cell-shift-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx"
+      ],
+      "justification": "Binds the source slots and typed Flags to the document owner and brokers the original modal response.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcCellShiftWorkflow",
+        "createCalcCellShiftSlots"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

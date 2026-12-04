@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/inscldlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-363955d0-3f84-4993-9052-590b884b5541"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/inscldlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscldlg.cxx"
+      ],
+      "justification": "Owns the original insert choice, independent counts, sensitivity and remembered default.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScInsertCellDlg"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/miscdlgs/inscldlg.cxx",
+      "upstreamSymbols": [
+        "ScInsertCellDlg::ScInsertCellDlg"
+      ]
+    }
+  }
+}

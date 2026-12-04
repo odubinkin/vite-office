@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/inscldlg.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscldlg.ts",
+          "marker": "ScInsertCellDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscldlg.cxx",
+          "marker": "ScInsertCellDlg::ScInsertCellDlg"
+        }
+      ]
+    },
+    "localSymbols": [
+      "ScInsertCellDlg"
+    ],
+    "upstreamPath": "sc/source/ui/miscdlgs/inscldlg.cxx",
+    "upstreamSymbols": [
+      "ScInsertCellDlg::ScInsertCellDlg"
+    ],
+    "preservedResponsibilities": [
+      "Owns the original insert choice, independent counts, sensitivity and remembered default."
+    ],
+    "omittedResponsibilities": [
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point."
+    ]
+  }
+}

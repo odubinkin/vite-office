@@ -65,7 +65,7 @@ export function CanEditWholeCells(
   return true;
 }
 
-/** Runs a whole slice with the original sheet mark and structural history. @param shell - Workbook shell. @param ranges - Selected bands in ascending order. @param selected - Original selected sheets. @param command - Native structural command. @param multi - Original DeleteMulti branch. @param record - Track in history. @returns First affected position or absence on failure. */
+/** Runs a whole slice with the original sheet mark and structural history. @param shell - Workbook shell. @param ranges - Selected bands in ascending order. @param selected - Original selected sheets. @param command - Native structural command. @param multi - Original DeleteMulti branch. @param record - Track in history. @param extra - Native additional inserted positions. @returns First affected position or absence on failure. */
 export function RunWholeCellsOperation(
   shell: ScDocShell,
   ranges: readonly ScRange[],
@@ -73,6 +73,7 @@ export function RunWholeCellsOperation(
   command: WholeCellCommand,
   multi: boolean,
   record: boolean,
+  extra = 0,
 ): number | undefined {
   const firstRange = ranges[0];
   if (!firstRange) return;
@@ -93,11 +94,13 @@ export function RunWholeCellsOperation(
         SetShiftExtent(target, columns, last + 1, last + count);
       }
       if (!multi && target.aStart.equals(target.aEnd)) doc.ExtendMergeRange(target);
-      return WholeCellRange(doc, tab, columns, ...GetShiftExtent(target, columns));
+      const [first, last] = GetShiftExtent(target, columns);
+      return WholeCellRange(doc, tab, columns, first, last + extra);
     },
   );
   const firstTarget = targets[0];
   if (!firstTarget) return;
+  if (insert && !doc.ValidRow(firstRange.aEnd.Row() + extra)) return;
   const start = GetShiftExtent(firstTarget, columns)[0];
   if (multi) {
     if (

@@ -31,7 +31,8 @@
       "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
       "Mounts the original link list as a modal bound to the current workbook.",
       "Mounts the requested worksheet External Data dialog.",
-      "Routes the native file-link actions from the mounted workbook."
+      "Routes the native file-link actions from the mounted workbook.",
+      "Mounts the current original cell-shift request alongside native sheet dialogs."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -182,6 +183,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

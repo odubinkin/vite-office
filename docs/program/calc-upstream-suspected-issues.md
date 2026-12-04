@@ -9827,3 +9827,35 @@ native copy contract.
 - [Native column copy and geometry](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L1412)
 - [Native clipboard copy for independent filter intervals](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L490)
 - [Calc column deletion undo regression](../../apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx)
+
+## CALC-1011: Changing the Insert Cells radio choice can enable a count for marked cells
+
+The dialog constructor disables the count fields when the view has a marked
+selection. The row and column toggled signal updates the two fields using only
+the active radio button. Selecting either whole-axis option then enables its
+count even while the existing selection remains marked. The operation adds the
+extra count to the selected extent. Calc preserves the constructor and toggle
+behavior.
+
+- [Native count initialization and radio signal](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscldlg.cxx#L102)
+- [Calc Insert Cells regression](../../apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx)
+
+## CALC-1012: Counted column insertion also validates the row extent
+
+The insertion operation adds the extra count to both ending coordinates. It
+checks the resulting row extent before expanding a column insertion to the full
+sheet height. A request for two columns from a cursor on the last row can fail
+even when the columns would fit. Calc preserves the original row check.
+
+- [Native range calculation and row validation](../../vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx#L222)
+- [Calc counted column insertion regression](../../apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx)
+
+## CALC-1013: The Delete Cells dialog completes through an Insert Cell request slot
+
+The accepted Delete Cells callback constructs a fresh request with
+`FID_INS_CELL`. It then calls the deletion helper, which runs the chosen delete
+mode and appends the typed `FID_DELETE_CELL` flags. Calc preserves those two
+identifiers in the dialog callback and its completion.
+
+- [Native Delete Cells dialog callback](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L475)
+- [Native deletion completion](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L259)

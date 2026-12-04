@@ -17,7 +17,8 @@
     ],
     "preservedResponsibilities": [
       "Replays native shifts with sparse formula and reference undo, plus a separate snapshot of deleted rows.",
-      "Restores sparse changed references and real deleted column cells, widths, flags and outline geometry."
+      "Restores sparse changed references and real deleted column cells, widths, flags and outline geometry.",
+      "Replays the bounded range and restores deleted cells, merge ownership and changed references."
     ],
     "omittedResponsibilities": [
       "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
@@ -36,6 +37,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

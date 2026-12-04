@@ -5,6 +5,9 @@ import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import { SfxInterface } from "../../../sfx2/source/control/objface";
 import { createSfxShell, type SfxShell } from "../../../sfx2/source/control/shell";
 import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
+import { SvStream } from "../../../tools/source/stream/stream";
+import { ScImportExport } from "../../source/ui/docshell/impex";
+import { GetTextToColumnsRange, ImportTextToColumns } from "../../source/ui/view/cellsh2";
 import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
@@ -699,6 +702,46 @@ export class CalcClipboardWorkflow {
     }
   }
 
+  /** Resolves the source command state against the active native selection. @returns Whether the command is available. */
+  CanTextToColumns(): boolean {
+    return (
+      this.canOpen() &&
+      this.controller.mode === ScInputMode.SC_INPUT_NONE &&
+      GetTextToColumnsRange(this.controller.viewData, new ScRange(), true)
+    );
+  }
+  /** Routes the native single-column import and its overwrite warning through browser dialogs. @returns Whether cells changed. */
+  async TextToColumns(): Promise<boolean> {
+    if (!this.CanTextToColumns()) return false;
+    const { controller } = this;
+    const doc = controller.shell.GetDocument();
+    const source = new ScRange();
+    if (!GetTextToColumnsRange(controller.viewData, source, false)) return false;
+    const revision = controller.GetCommandStateRevision();
+    /** Protects the originating range as modal responses arrive. @returns Whether the target remains current. */
+    const current =
+      /** Checks that an asynchronous sheet command still refers to the active document and revision. @returns Whether it is safe to apply the command result. */ (): boolean =>
+        doc === controller.shell.GetDocument() && revision === controller.GetCommandStateRevision();
+    const importer = new ScImportExport(doc, source.aStart);
+    const value = importer.ExportTextToColumns(source);
+    const options = await this.RequestTextOptions("textToColumns", value, current);
+    if (!options || !current()) return false;
+    importer.SetExtOptions(options);
+    importer.SetOverwriting(true);
+    const stream = new SvStream(new TextEncoder().encode(value), options.eCharSet);
+    const range = importer.DetermineImportRange(stream);
+    if (!range) return false;
+    const { aStart, aEnd } = range;
+    if (
+      aStart.Col() < aEnd.Col() &&
+      !doc.IsBlockEmpty(aStart.Col() + 1, aStart.Row(), aEnd.Col(), aEnd.Row(), aStart.Tab()) &&
+      (!(await this.ConfirmReplacement()) || !current())
+    )
+      return false;
+    if (!ImportTextToColumns(controller.shell, importer, stream, range)) return false;
+    controller.SyncSheetView();
+    return true;
+  }
   /** Opens the shared ASCII dialog with the source call mode's settings. @param call - Original invocation profile. @param text - Source text. @param current - Command target validation. @returns Options if accepted. */
   async RequestTextOptions(
     call: TextImportCall,

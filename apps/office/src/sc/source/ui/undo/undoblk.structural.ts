@@ -9,8 +9,8 @@ import type { ScDocShell } from "../docshell/docsh";
 import {
   IsColumnCommand,
   IsInsertCommand,
-  ShiftWholeCells,
-  type WholeCellCommand,
+  ShiftCells,
+  type StructuralCellCommand,
 } from "../operation/StructuralEdit";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import {
@@ -43,7 +43,7 @@ export class ScUndoStructuralEdit {
     doc: ScDocument,
     readonly range: ScRange,
     private readonly marks: ScMarkData,
-    command: WholeCellCommand,
+    command: StructuralCellCommand,
     private readonly merges: CellMergeChange[],
   ) {
     this.columns = IsColumnCommand(command);
@@ -55,7 +55,12 @@ export class ScUndoStructuralEdit {
       if (link instanceof ScAreaLink) this.links.set(link, new ScRange(link.GetDestArea()));
     if (!this.insert) {
       this.content = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
-      this.content.InitUndoSelected(doc, marks, this.columns, !this.columns);
+      this.content.InitUndoSelected(
+        doc,
+        marks,
+        range.aStart.Row() === 0 && range.aEnd.Row() === doc.MaxRow(),
+        range.aStart.Col() === 0 && range.aEnd.Col() === doc.MaxCol(),
+      );
     }
     for (const tab of marks.GetSelectedTabs()) {
       const outline = doc.FetchTable(tab)?.GetOutlineTable();
@@ -77,7 +82,7 @@ export class ScUndoStructuralEdit {
   /** Replays the original operation or its inverse and restores the appropriate merge spans. @param doc - Target workbook. @param redo - Direction. @returns Nothing. */
   Apply(doc: ScDocument, redo: boolean): void {
     RemoveShiftMerges(doc, this.merges, redo);
-    const shifted = ShiftWholeCells(
+    const shifted = ShiftCells(
       doc,
       this.range,
       this.columns,
@@ -89,6 +94,8 @@ export class ScUndoStructuralEdit {
       this.columns &&
       !redo &&
       !this.insert &&
+      this.range.aStart.Row() === 0 &&
+      this.range.aEnd.Row() === doc.MaxRow() &&
       this.range.aStart.Col() === 0 &&
       this.range.aEnd.Col() === doc.MaxCol();
     if (!shifted && !wholeSheet) {
@@ -145,7 +152,7 @@ export class ScUndoStructuralCells extends ScSimpleUndo {
   constructor(
     private readonly edits: ScUndoStructuralEdit[],
     private readonly selection: ScRange,
-    readonly command: WholeCellCommand,
+    readonly command: StructuralCellCommand,
     private readonly multi: boolean,
   ) {
     super();

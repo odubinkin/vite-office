@@ -72,8 +72,9 @@ import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
+import { RunShiftCellsOperation } from "../operation/ShiftCellsOperation";
 import { RunWholeCellsOperation } from "../operation/WholeCellsOperation";
-import type { WholeCellCommand } from "../operation/StructuralEdit";
+import type { ShiftCellCommand, WholeCellCommand } from "../operation/StructuralEdit";
 
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
@@ -82,16 +83,22 @@ export class ScDocFunc {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
   }
 
-  /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @returns First affected position, or absence if rejected. */
+  /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @param extra - Native additional insertion count. @returns First affected position, or absence if rejected. */
   EditWholeCells(
     ranges: readonly ScRange[],
     marks: ScMarkData,
     command: WholeCellCommand,
     multi = false,
     record = true,
+    extra = 0,
   ): number | undefined {
     if (!ranges.length) return;
-    return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record);
+    return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record, extra);
+  }
+
+  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @returns Whether the document changed. */
+  ShiftCells(range: ScRange, marks: ScMarkData, command: ShiftCellCommand, record = true): boolean {
+    return RunShiftCellsOperation(this.shell, range, marks, command, record);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */

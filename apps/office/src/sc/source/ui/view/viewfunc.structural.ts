@@ -1,6 +1,6 @@
 /** @fileoverview Native ScViewFunc selection routing for whole rows and columns. */
 import { ScRange } from "../../../inc/address";
-import { HasAttrFlags } from "../../../inc/global";
+import { HasAttrFlags, InsCellCmd } from "../../../inc/global";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScTableProtectionOption } from "../../../inc/tabprotection";
 import type { ScDocShell } from "../docshell/docsh";
@@ -10,6 +10,8 @@ import {
   GetShiftExtent,
   IsColumnCommand,
   IsInsertCommand,
+  IsShiftCellCommand,
+  type StructuralCellCommand,
   type WholeCellCommand,
   WholeCellRange,
 } from "../operation/StructuralEdit";
@@ -72,11 +74,92 @@ export function CanExecuteWholeCellCommand(
   return CanEditWholeCells(doc, selection, marks, command);
 }
 
-/** Dispatches a structural slot using the actual worksheet selection. @param view - Active worksheet view. @param shell - Workbook shell. @param command - Original cell command. @returns Whether the document changed. */
+/** Checks the native cell-shift or whole-axis slot state. @param view - Active worksheet. @param command - Original structural mode. @returns Whether the slot may execute. */
+export function CanExecuteStructuralCellCommand(
+  view: ScTabViewShell,
+  command: StructuralCellCommand,
+): boolean {
+  if (!IsShiftCellCommand(command)) return CanExecuteWholeCellCommand(view, command);
+  const data = view.GetViewData(),
+    doc = data.GetDocument();
+  const range = new ScRange(),
+    marks = new ScMarkData(data.GetMarkData());
+  const type = data.GetSimpleArea(range);
+  if (
+    type === ScMarkType.SC_MARK_MULTI ||
+    (!IsInsertCommand(command) && type !== ScMarkType.SC_MARK_SIMPLE)
+  )
+    return false;
+  const columns = IsColumnCommand(command);
+  const [first, last] = GetShiftExtent(range, columns);
+  if (
+    IsInsertCommand(command) &&
+    type === ScMarkType.SC_MARK_SIMPLE &&
+    first === 0 &&
+    last === (columns ? doc.MaxCol() : doc.MaxRow())
+  )
+    return false;
+  if (!marks.GetSelectCount()) marks.SelectOneTable(data.GetTabNumber());
+  const [left, top, , right, bottom] = range.GetVars();
+  for (const tab of marks.GetSelectedTabs())
+    if (!doc.IsBlockEditable(tab, left, top, right, bottom)) return false;
+  return true;
+}
+
+/** Returns the native axis shortcut when a simple whole row or column is marked. @param data - Active worksheet view. @param insert - Insert or delete route. @returns Original axis command or absence. */
+export function GetWholeSelectionCommand(
+  data: ScViewData,
+  insert: boolean,
+): WholeCellCommand | undefined {
+  const range = new ScRange();
+  if (data.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE) return;
+  const doc = data.GetDocument();
+  if (range.aStart.Row() === 0 && range.aEnd.Row() === doc.MaxRow())
+    return insert ? InsCellCmd.INS_INSCOLS_BEFORE : "Cols";
+  if (range.aStart.Col() === 0 && range.aEnd.Col() === doc.MaxCol())
+    return insert ? InsCellCmd.INS_INSROWS_BEFORE : "Rows";
+}
+
+/** Dispatches bounded shifts and whole-axis commands through the same view selection owner. @param view - Active worksheet. @param shell - Workbook shell. @param command - Native shift mode. @param additional - Extra whole rows or columns from the insert dialog. @returns Whether the workbook changed. */
+export function ExecuteStructuralCellCommand(
+  view: ScTabViewShell,
+  shell: ScDocShell,
+  command: StructuralCellCommand,
+  additional = 0,
+): boolean {
+  if (!IsShiftCellCommand(command)) {
+    const changed = ExecuteWholeCellCommand(view, shell, command, additional);
+    if (!changed && IsInsertCommand(command)) shell.ErrorMessage("Failed to insert cells");
+    return changed;
+  }
+  const data = view.GetViewData();
+  const range = new ScRange();
+  const type = data.GetSimpleArea(range);
+  if (
+    type === ScMarkType.SC_MARK_MULTI ||
+    (type !== ScMarkType.SC_MARK_SIMPLE && !IsInsertCommand(command))
+  ) {
+    shell.ErrorMessage("This function cannot be used with multiple selections.");
+    return false;
+  }
+  if (!shell.GetDocFunc().ShiftCells(range, data.GetMarkData(), command)) return false;
+  if (!IsInsertCommand(command)) {
+    const columns = IsColumnCommand(command);
+    view.SetCursor(
+      columns ? range.aStart.Col() : data.GetCurX(),
+      columns ? data.GetCurY() : range.aStart.Row(),
+    );
+    view.Unmark();
+  }
+  return true;
+}
+
+/** Dispatches a structural slot using the actual worksheet selection. @param view - Active worksheet view. @param shell - Workbook shell. @param command - Original cell command. @param additional - Extra inserted positions. @returns Whether the document changed. */
 export function ExecuteWholeCellCommand(
   view: ScTabViewShell,
   shell: ScDocShell,
   command: WholeCellCommand,
+  additional = 0,
 ): boolean {
   const data = view.GetViewData(),
     doc = data.GetDocument();
@@ -99,7 +182,7 @@ export function ExecuteWholeCellCommand(
         )
       : [new ScRange(data.GetCurX(), data.GetCurY(), tab)];
   }
-  const first = shell.GetDocFunc().EditWholeCells(ranges, marks, command, multi);
+  const first = shell.GetDocFunc().EditWholeCells(ranges, marks, command, multi, true, additional);
   if (first === undefined) return false;
   if (!insert) {
     view.SetCursor(columns ? first : data.GetCurX(), columns ? data.GetCurY() : first);

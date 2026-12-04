@@ -8,16 +8,21 @@
     "localSymbols": [
       "ExecuteWholeCellCommand",
       "CanSelectStructuralHeader",
-      "CanExecuteWholeCellCommand"
+      "CanExecuteWholeCellCommand",
+      "ExecuteStructuralCellCommand",
+      "CanExecuteStructuralCellCommand",
+      "GetWholeSelectionCommand"
     ],
     "upstreamPath": "sc/source/ui/view/viewfunc.cxx",
     "upstreamSymbols": [
       "ScViewFunc::InsertCells",
-      "ScViewFunc::DeleteMulti"
+      "ScViewFunc::DeleteMulti",
+      "ScViewFunc::DeleteCells"
     ],
     "preservedResponsibilities": [
       "Routes a simple or disjoint row edit from the actual native selection and checks row-header protection.",
-      "Uses original worksheet marks, active-sheet disjoint deletion and native protected header permissions."
+      "Uses original worksheet marks, active-sheet disjoint deletion and native protected header permissions.",
+      "Routes original shift modes and standard whole-axis shortcuts from the active selection."
     ],
     "omittedResponsibilities": [
       "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
@@ -36,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
+          "marker": "ExecuteStructuralCellCommand"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [
@@ -50,6 +63,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
           "marker": "ScHeaderControl::IsSelectionAllowed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteCells"
         }
       ]
     },

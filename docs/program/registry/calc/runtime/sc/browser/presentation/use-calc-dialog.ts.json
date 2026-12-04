@@ -12,7 +12,8 @@
       "CAP-d36e0609-b862-4e4b-a12e-388d6070f7af",
       "CAP-c163b900-ac4c-4933-94d3-18a49cb420ca",
       "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
-      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-363955d0-3f84-4993-9052-590b884b5541"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,12 +26,14 @@
         "apps/office/src/sc/browser/presentation/calc-hyperlink.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx"
       ],
-      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection. Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs. Includes the character picker in the existing Calc modal ownership check. Includes Edit Links in the existing modal worksheet input gate. Includes External Data in the standard Calc modal input gate.",
+      "justification": "The browser workbench subscribes to existing Sfx and browser file dialog stores through React, reusing their immutable request snapshots for modal inertness, focus routing, and active grid reference selection. Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs. Includes the character picker in the existing Calc modal ownership check. Includes Edit Links in the existing modal worksheet input gate. Includes External Data in the standard Calc modal input gate.\nJG9075: Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
       "knownViolations": [],
       "localSymbols": [
-        "useCalcDialog"
+        "useCalcDialog",
+        "useCalcSecondaryDialogs"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

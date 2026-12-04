@@ -27,7 +27,8 @@
       "Refreshes the active browser sheet view after native sheet-link history.",
       "Updates the visible sheet after linked-source history.",
       "Restores or repeats native whole-row history against the actual browser worksheet.",
-      "Reconciles the browser view and repeats with its actual native column selection."
+      "Reconciles the browser view and repeats with its actual native column selection.",
+      "Repeats cell shifts from the active worksheet and range."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -154,6 +155,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

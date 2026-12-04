@@ -20,8 +20,8 @@ import {
 } from "../../source/ui/undo/undoblk.arealink";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
 import {
-  CanExecuteWholeCellCommand,
-  ExecuteWholeCellCommand,
+  CanExecuteStructuralCellCommand,
+  ExecuteStructuralCellCommand,
 } from "../../source/ui/view/viewfunc.structural";
 import { ScUndoStructuralCells } from "../../source/ui/undo/undoblk.structural";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
@@ -188,14 +188,15 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       ) =>
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
-        (entry instanceof ScUndoStructuralCells && CanExecuteWholeCellCommand(view, entry.command)),
+        (entry instanceof ScUndoStructuralCells &&
+          CanExecuteStructuralCellCommand(view, entry.command)),
     )
   )
     return false;
   if (execute)
     for (const entry of entries) {
       if (entry instanceof ScUndoStructuralCells) {
-        if (ExecuteWholeCellCommand(view, controller.shell, entry.command))
+        if (ExecuteStructuralCellCommand(view, controller.shell, entry.command))
           controller.SyncSheetView();
       } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
         entry.Repeat(view);

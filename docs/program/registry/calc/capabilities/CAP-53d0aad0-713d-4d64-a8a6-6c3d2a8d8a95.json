@@ -19,8 +19,8 @@
       "rationale": "Generated source menus and worksheet commands use the shared browser popup and Sfx presentation contracts."
     },
     "gaps": [
-      "Partial-cell shift dialogs and linked-area resize have separate native operation entry points.",
-      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point."
     ],
     "upstream": {
       "implementation": [

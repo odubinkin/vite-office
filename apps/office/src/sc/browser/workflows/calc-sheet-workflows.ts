@@ -49,9 +49,6 @@ import { SfxIntegerListItem } from "../../../svl/source/items/ilstitem";
 import { Color } from "../../../tools/inc/color";
 import { createBrowserColorItem } from "../../../svx/browser/tbxctrls/color-item";
 import { ScRange } from "../../inc/address";
-import { SvStream } from "../../../tools/source/stream/stream";
-import { ScImportExport } from "../../source/ui/docshell/impex";
-import { GetTextToColumnsRange, ImportTextToColumns } from "../../source/ui/view/cellsh2";
 import {
   applyOutlineControl,
   changeOutline,
@@ -119,6 +116,7 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
+import { CalcCellShiftWorkflow, createCalcCellShiftSlots } from "./calc-cell-shift-workflow";
 import { createCalcStructuralEditSlots } from "./calc-structural-edit-workflow";
 import { createCalcDimensionSlots } from "./calc-dimension-workflow";
 /** Session-owned native Go to Sheet request and asynchronous result application. */
@@ -131,6 +129,7 @@ export class CalcSheetWorkflows {
   readonly functionWizard: CalcFormulaWorkflow;
   readonly sidebar: CalcSidebarController;
   readonly validation: CalcValidationWorkflow;
+  readonly cellShift: CalcCellShiftWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
@@ -188,6 +187,11 @@ export class CalcSheetWorkflows {
       controller,
       /** Checks whether the sheet workflow currently permits opening the label range dialog. @returns Whether the dialog can open. */ () =>
         !this.HasSheetDialog(),
+    );
+    this.cellShift = new CalcCellShiftWorkflow(
+      controller,
+      /** Checks ownership of the sheet dialog surface. @returns Whether it is available. */
+      () => !this.HasSheetDialog(),
     );
     this.clearContents = new CalcDeleteContentsWorkflow(
       controller,
@@ -270,12 +274,12 @@ export class CalcSheetWorkflows {
             /** Checks whether the active selection can be split into columns. @param target - Active Calc slot target. @returns Text to Columns command state. */ (
               target: CalcSheetWorkflows,
             ) => ({
-              enabled: target.CanTextToColumns(),
+              enabled: target.clipboard.CanTextToColumns(),
             }),
           execute:
             /** Starts the Text to Columns workflow for the active selection. @param target - Active Calc slot target. @returns Conversion completion. */ (
               target: CalcSheetWorkflows,
-            ) => target.TextToColumns(),
+            ) => target.clipboard.TextToColumns(),
         },
         {
           commandUrl: ".uno:AddName",
@@ -371,6 +375,7 @@ export class CalcSheetWorkflows {
         ),
         ...createCalcDimensionSlots(),
         ...createCalcStructuralEditSlots(),
+        ...createCalcCellShiftSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -669,46 +674,6 @@ export class CalcSheetWorkflows {
       if (this.creatingNames === owner) this.creatingNames = undefined;
     }
   }
-  /** Resolves the source command state against the active native selection. @returns Whether the command is available. */
-  private CanTextToColumns(): boolean {
-    return (
-      !this.HasSheetDialog() &&
-      this.controller.mode === ScInputMode.SC_INPUT_NONE &&
-      GetTextToColumnsRange(this.controller.viewData, new ScRange(), true)
-    );
-  }
-  /** Routes the native single-column import and its overwrite warning through browser dialogs. @returns Whether cells changed. */
-  private async TextToColumns(): Promise<boolean> {
-    if (!this.CanTextToColumns()) return false;
-    const { controller } = this;
-    const doc = controller.shell.GetDocument();
-    const source = new ScRange();
-    if (!GetTextToColumnsRange(controller.viewData, source, false)) return false;
-    const revision = controller.GetCommandStateRevision();
-    /** Protects the originating range as modal responses arrive. @returns Whether the target remains current. */
-    const current =
-      /** Checks that an asynchronous sheet command still refers to the active document and revision. @returns Whether it is safe to apply the command result. */ (): boolean =>
-        doc === controller.shell.GetDocument() && revision === controller.GetCommandStateRevision();
-    const importer = new ScImportExport(doc, source.aStart);
-    const value = importer.ExportTextToColumns(source);
-    const options = await this.clipboard.RequestTextOptions("textToColumns", value, current);
-    if (!options || !current()) return false;
-    importer.SetExtOptions(options);
-    importer.SetOverwriting(true);
-    const stream = new SvStream(new TextEncoder().encode(value), options.eCharSet);
-    const range = importer.DetermineImportRange(stream);
-    if (!range) return false;
-    const { aStart, aEnd } = range;
-    if (
-      aStart.Col() < aEnd.Col() &&
-      !doc.IsBlockEmpty(aStart.Col() + 1, aStart.Row(), aEnd.Col(), aEnd.Row(), aStart.Tab()) &&
-      (!(await this.clipboard.ConfirmReplacement()) || !current())
-    )
-      return false;
-    if (!ImportTextToColumns(controller.shell, importer, stream, range)) return false;
-    controller.SyncSheetView();
-    return true;
-  }
   /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
   ConfirmScenarioDeletion(name: string): void {
     if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
@@ -741,6 +706,7 @@ export class CalcSheetWorkflows {
       this.clipboard.dialogs.GetSnapshot() ||
       this.merge.dialogs.GetSnapshot() ||
       this.clearContents.dialogs.GetSnapshot() ||
+      this.cellShift.dialogs.GetSnapshot() ||
       this.protection.IsOpen() ||
       this.options.dialogs.GetSnapshot() ||
       this.conditionals.IsOpen(),
@@ -964,6 +930,7 @@ export class CalcSheetWorkflows {
     this.clipboard.Close();
     this.merge.Close();
     this.clearContents.Close();
+    this.cellShift.Close();
     this.protection.Close();
     this.conditionals.Close();
     this.databaseRanges.Close();

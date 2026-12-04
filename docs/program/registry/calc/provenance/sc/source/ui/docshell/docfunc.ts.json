@@ -20,7 +20,8 @@
       "RenameTable",
       "InsertTable",
       "SetLayoutRTL",
-      "EditWholeCells"
+      "EditWholeCells",
+      "ShiftCells"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -62,7 +63,8 @@
       "Installs the existing workbook protection record, verifies it on unlock, records history and marks the document modified.",
       "Delegates the sheet fill to the native document operation.",
       "Binds the row-edit branches of the source document-function owner.",
-      "Dispatches the native whole-column paths through the actual document function owner."
+      "Dispatches the native whole-column paths through the actual document function owner.",
+      "Passes marked ranges and original cell shift commands through the document function owner."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -220,6 +222,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
         }
       ],
       "upstream": [

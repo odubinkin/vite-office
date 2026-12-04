@@ -19,8 +19,8 @@
       "rationale": "The browser presents source menu resources through the original Sfx command routing and platform menu adapters."
     },
     "gaps": [
-      "The represented commands apply to whole rows and columns.",
-      "The native partial-cell shift dialogs, live Change Tracking and desktop drawing anchors require their corresponding operation entry points."
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point."
     ],
     "upstream": {
       "implementation": [

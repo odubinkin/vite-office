@@ -25,6 +25,7 @@ import { ScCondFormatDlg } from "./condformat/ScCondFormatDlg";
 import { ScCondFormatOverlapDlg } from "./condformat/ScCondFormatOverlapDlg";
 import { ScCondFormatManagerDlg } from "./condformat/ScCondFormatManagerDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
+import { ScCellShiftDialogHost } from "./ScCellShiftDlg";
 import { ScMetricInputDlg } from "./ScMetricInputDlg";
 import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
@@ -132,6 +133,7 @@ export function CalcSheetDialogs({
   const externalData = useCalcDialog(links.externalData.dialogs);
   return (
     <>
+      <ScCellShiftDialogHost workflow={sheetWorkflows.cellShift} />
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
       {externalData && (
         <ScLinkedAreaDialog

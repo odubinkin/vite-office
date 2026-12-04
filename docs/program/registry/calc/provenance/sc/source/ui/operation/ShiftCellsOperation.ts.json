@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
+          "marker": "RunShiftCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        }
+      ]
+    },
+    "localSymbols": [
+      "RunShiftCellsOperation"
+    ],
+    "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
+    "upstreamSymbols": [
+      "InsertCellsOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Applies original bounded-shift protection, merged-range checks and mutation to actual selected sheet stores."
+    ],
+    "omittedResponsibilities": [
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the bounded strip application from whole-axis operations so native insertion and deletion can share the exact document movement, merge admission, and history without duplicating structural bounds."
+    }
+  }
+}

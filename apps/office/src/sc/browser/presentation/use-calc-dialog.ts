@@ -15,7 +15,8 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const character = useCalcDialog(workflows.cellFormat.characterDialog.dialogs);
   const hyperlink = useCalcDialog(workflows.textCommands.hyperlinks.dialogs);
   const characterMap = useCalcDialog(workflows.textCommands.characterMap.dialogs);
+  const cellShift = useCalcDialog(workflows.cellShift.dialogs);
   const links = useCalcDialog(workflows.controller.links.dialogs);
   const externalData = useCalcDialog(workflows.controller.links.externalData.dialogs);
-  return character ?? hyperlink ?? characterMap ?? links ?? externalData;
+  return character ?? hyperlink ?? characterMap ?? cellShift ?? links ?? externalData;
 }
