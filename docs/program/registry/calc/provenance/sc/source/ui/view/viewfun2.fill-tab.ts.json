@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillViewTabs",
+      "GetFillTabEditableTester"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun2.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::FillTab"
+    ],
+    "preservedResponsibilities": [
+      "Uses the source view editability, native cursor or mark geometry and original snapshot flags."
+    ],
+    "omittedResponsibilities": [
+      "Live change-track action recording and native desktop drawing, sparkline and caption services are outside the represented workbook slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Sheets responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+          "marker": "FillViewTabs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::SelectionEditable"
+        }
+      ]
+    }
+  }
+}

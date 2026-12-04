@@ -25,7 +25,7 @@ import { ScCalcConfig } from "../../../inc/calcconfig";
 import { ScInterpreter } from "../inc/interpre";
 import { HardRecalcState, ScDocumentMode } from "./document.modes";
 import { ScSetStringParam } from "../../../inc/stringutil";
-import { SetString as setDocumentString } from "./document.cell-input";
+import { GetValue, SetString as setDocumentString, SetValue } from "./document.cell-input";
 import * as documentNames from "./document.sheet-names";
 import * as documentVisibility from "./document.sheet-visibility";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -83,6 +83,7 @@ import * as document10 from "./document10";
 import { ScPrintRangeSaver } from "../tool/prnsave";
 import { ScRangeName } from "../tool/rangenam";
 import * as documentNotes from "./document.notes";
+import { FillTab, FillTabMarked } from "./document.fill-tab";
 /** Explicit initial document subset;all supported cells live in its actual sheet/column chain. */
 export class ScDocument {
   readonly matrixSpills = new ScMatrixSpillState();
@@ -755,6 +756,8 @@ export class ScDocument {
   ApplyPatternAreaTab = document10.ApplyPatternAreaTab;
   ApplySelectionPattern = documen7.ApplySelectionPattern;
   CopyToDocument = documen7.CopyToDocument;
+  FillTab = FillTab;
+  FillTabMarked = FillTabMarked;
   DisposeAttributes = documen2.DisposeAttributes;
   /** Releases consumed native document observer lifetime,starting with area destruction before formula-cell destruction as in documen2. GC owns physical stores. @returns Nothing. */
   Dispose(): void {
@@ -950,14 +953,8 @@ export class ScDocument {
   InsertTabs = document10.InsertTabs;
   RenameTab = document10.RenameTab;
   DeleteTab = document10.DeleteTab;
-  /** Writes a number through the actual sheet/column chain. @param position - Cell address. @param value - Number. @returns Nothing. */
-  SetValue(position: ScAddress, value: number): void {
-    this.FetchTable(position.Tab())?.SetValue(position.Col(), position.Row(), value);
-  }
-  /** Reads numeric cells with native zero fallback. @param position - Cell address. @returns Value. */
-  GetValue(position: ScAddress): number {
-    return this.FetchTable(position.Tab())?.GetValue(position.Col(), position.Row()) ?? 0;
-  }
+  SetValue = SetValue;
+  GetValue = GetValue;
   GetCellType = documen7.GetCellType;
   GetSharedString = documen7.GetSharedString;
   SetTextCell = documen7.SetTextCell;

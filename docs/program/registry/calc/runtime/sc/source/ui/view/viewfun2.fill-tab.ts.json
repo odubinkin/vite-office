@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx"
+      ],
+      "justification": "Uses the source view editability, native cursor or mark geometry and original snapshot flags.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FillViewTabs",
+        "GetFillTabEditableTester"
+      ],
+      "upstreamFile": "sc/source/ui/view/viewfun2.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::FillTab"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

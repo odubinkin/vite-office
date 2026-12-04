@@ -1,4 +1,4 @@
-/** @fileoverview Original ScDocument::SetString overload bodies from document.cxx, split from the size-bounded owner without changing editing behavior. */
+/** @fileoverview Original ScDocument scalar cell access from document.cxx. */
 import type { ScDocument } from "../../../inc/document";
 import { ScAddress } from "../../../inc/address";
 import type { ScSetStringParam } from "../../../inc/stringutil";
@@ -32,4 +32,14 @@ export function SetString(
     context.purgeEmptyBroadcasters();
   }
   return table.SetString(first, row, third as number, fourth as OUStringConstReference, fifth);
+}
+
+/** Writes a number through the native sheet and column. @param this - Workbook. @param position - Cell address. @param value - Number. @returns Nothing. */
+export function SetValue(this: ScDocument, position: ScAddress, value: number): void {
+  this.FetchTable(position.Tab())?.SetValue(position.Col(), position.Row(), value);
+}
+
+/** Reads a number with the original zero fallback. @param this - Workbook. @param position - Cell address. @returns Value. */
+export function GetValue(this: ScDocument, position: ScAddress): number {
+  return this.FetchTable(position.Tab())?.GetValue(position.Col(), position.Row()) ?? 0;
 }

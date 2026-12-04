@@ -33,7 +33,8 @@
       "Mounts the requested worksheet External Data dialog.",
       "Routes the native file-link actions from the mounted workbook.",
       "Mounts the current original cell-shift request alongside native sheet dialogs.",
-      "Passes native shift sensitivity and options to the current Paste Special request."
+      "Passes native shift sensitivity and options to the current Paste Special request.",
+      "Passes Fill Mode through the shared Insert Contents dialog request."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -192,6 +193,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [

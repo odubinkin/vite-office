@@ -1,4 +1,5 @@
 /** @fileoverview Original column3.cxx GroupFormulaCells functor and whole-column regrouping over actual typed storage. */
+import { CopyAsLink } from "./column.link-copy";
 import { CopyCellNotesToDocument } from "./column2";
 import { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
@@ -536,7 +537,6 @@ export function CopyToColumn(
       InsertDeleteFlags.STRING |
       InsertDeleteFlags.FORMULA);
   if (
-    asLink ||
     cloneFlags !== ScCloneFlags.Default ||
     flags &
       ~(
@@ -567,6 +567,10 @@ export function CopyToColumn(
   }
   if (flags & InsertDeleteFlags.NOTE) CopyCellNotesToDocument.call(this, first, last, target);
   if (!content) return;
+  if (asLink) {
+    CopyAsLink(this, target, context, first, last, flags);
+    return;
+  }
   const pool =
       this.GetDoc().GetPool() === target.GetDoc().GetPool()
         ? null

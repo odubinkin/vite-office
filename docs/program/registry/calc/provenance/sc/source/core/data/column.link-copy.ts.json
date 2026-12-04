@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column.link-copy.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopyAsLink"
+    ],
+    "upstreamPath": "sc/source/core/data/column.cxx",
+    "upstreamSymbols": [
+      "CopyAsLinkHandler"
+    ],
+    "preservedResponsibilities": [
+      "Creates native absolute sheet references with the original type-specific registration."
+    ],
+    "omittedResponsibilities": [
+      "Live change-track action recording and native desktop drawing, sparkline and caption services are outside the represented workbook slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column.link-copy.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Sheets responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.link-copy.ts",
+          "marker": "CopyAsLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "CopyAsLinkHandler"
+        }
+      ]
+    }
+  }
+}

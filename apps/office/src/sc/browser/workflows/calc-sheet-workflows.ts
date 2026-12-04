@@ -12,6 +12,7 @@ import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
+import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
 import {
@@ -376,6 +377,7 @@ export class CalcSheetWorkflows {
         ...createCalcDimensionSlots(),
         ...createCalcStructuralEditSlots(),
         ...createCalcCellShiftSlots(),
+        createCalcFillSheetsSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],

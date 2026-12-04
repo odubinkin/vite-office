@@ -158,6 +158,7 @@ type PasteDialogRequest =
       readonly kind: "special";
       readonly initial: ScInsertContentsState;
       readonly shift: PasteCellShiftState;
+      readonly fill: boolean;
     }
   | { readonly kind: "format"; readonly formats?: readonly EditClipboardFormat[] };
 
@@ -683,7 +684,7 @@ export class CalcClipboardWorkflow {
       ) {
         const chosen =
           kind === "special"
-            ? await this.PasteSpecialOptions(owned.clip)
+            ? await this.RequestInsertContents(owned.clip)
             : kind === "owned" || kind === "repeat" || kind === "insertContents"
               ? request
               : undefined;
@@ -860,9 +861,12 @@ export class CalcClipboardWorkflow {
     );
   }
 
-  /** Collects source choices and retains the original dialog options between requests. @param clip - Current owned clipboard. @returns Confirmed native options. */
-  private async PasteSpecialOptions(clip: ScDocument): Promise<OwnedPasteOptions | undefined> {
-    const shift = GetPasteSpecialShiftState(this.controller.viewData, clip);
+  /** Collects source choices and retains the original dialog options between requests. @param clip - Current owned clipboard, omitted for Fill Sheets. @returns Confirmed native options. */
+  async RequestInsertContents(clip?: ScDocument): Promise<Required<OwnedPasteOptions> | undefined> {
+    const fill = !clip;
+    const shift = clip
+      ? GetPasteSpecialShiftState(this.controller.viewData, clip)
+      : { down: false, right: false };
     const move = this.special.move;
     const initial = {
       ...this.special,
@@ -872,7 +876,7 @@ export class CalcClipboardWorkflow {
           ? InsCellCmd.INS_NONE
           : move,
     };
-    const response = await this.dialogs.Request({ kind: "special", initial, shift });
+    const response = await this.dialogs.Request({ kind: "special", initial, shift, fill });
     if (
       response.kind !== "accepted" ||
       typeof response.result !== "object" ||
@@ -888,11 +892,11 @@ export class CalcClipboardWorkflow {
       transpose: selection.transpose,
       operation: accepted ? selection.operation : this.special.operation,
       asLink: selection.asLink,
-      move: selection.move,
+      move: fill ? move : selection.move,
     };
     return accepted
       ? {
-          flags: GetInsContentsCmdBits(selection),
+          flags: fill && selection.all ? InsertDeleteFlags.ALL : GetInsContentsCmdBits(selection),
           transpose: selection.transpose,
           operation: selection.operation,
           asLink: selection.asLink,

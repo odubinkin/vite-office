@@ -26,14 +26,20 @@ const buttonClass = "office-dialog-secondary";
 interface Props {
   readonly initial: ScInsertContentsState;
   readonly shift: PasteCellShiftState;
+  readonly fill?: boolean;
   readonly onRespond: (result: ScInsertContentsResponse) => void;
 }
 
 /** Presents the native Paste Special groups and their represented choices. @param props - Active request. @returns Paste Special dialog. */
-export function ScInsertContentsDlg({ initial, shift, onRespond }: Props): React.JSX.Element {
+export function ScInsertContentsDlg({
+  initial,
+  shift,
+  fill = false,
+  onRespond,
+}: Props): React.JSX.Element {
   const [state, setState] = useState(initial);
   const [immediate, setImmediate] = useState(true);
-  const title = "Paste Special";
+  const title = fill ? "Fill Sheets" : "Paste Special";
   /** Closes with the current options and the native acceptance decision. @param accepted - Whether to paste. @returns Nothing. */
   const close =
     /** Closes Paste Special with the current selection and the requested disposition. @param accepted - Whether the user accepted the operation. @returns Nothing. */ (
@@ -198,6 +204,7 @@ export function ScInsertContentsDlg({ initial, shift, onRespond }: Props): React
               <input
                 type="checkbox"
                 checked={state.transpose}
+                disabled={fill}
                 onChange={
                   /** Updates the state. @param event - Control change event. @returns Nothing. */ (
                     event,

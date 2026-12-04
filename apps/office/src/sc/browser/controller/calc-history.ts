@@ -24,6 +24,8 @@ import {
   ExecuteStructuralCellCommand,
 } from "../../source/ui/view/viewfunc.structural";
 import { ScUndoStructuralCells } from "../../source/ui/undo/undoblk.structural";
+import { ScUndoFillTable } from "../../source/ui/undo/undoblk.fill-tab";
+import { FillViewTabs } from "../../source/ui/view/viewfun2.fill-tab";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
@@ -86,6 +88,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (
     cursorAction instanceof ScUndoAutoFill ||
     cursorAction instanceof ScUndoCut ||
+    cursorAction instanceof ScUndoFillTable ||
     cursorAction instanceof ScUndoPaste
   ) {
     cursorAction.RestoreView(this.GetViewShell());
@@ -188,6 +191,7 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       ) =>
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
+        entry instanceof ScUndoFillTable ||
         (entry instanceof ScUndoStructuralCells &&
           CanExecuteStructuralCellCommand(view, entry.command)),
     )
@@ -198,6 +202,8 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       if (entry instanceof ScUndoStructuralCells) {
         if (ExecuteStructuralCellCommand(view, controller.shell, entry.command))
           controller.SyncSheetView();
+      } else if (entry instanceof ScUndoFillTable) {
+        if (FillViewTabs(view, controller.shell, entry.options)) controller.SyncSheetView();
       } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
         entry.Repeat(view);
     }

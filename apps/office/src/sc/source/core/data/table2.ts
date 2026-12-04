@@ -1,9 +1,10 @@
 /** @fileoverview Original table2.cxx default-content clipboard dispatch over real contiguous columns. */
+import { ScBulkBroadcast } from "./bcaslot";
 import { MixData as MixColumnData } from "./column3.mix";
 import { ScOutlineTable } from "./olinetab";
 import { CopyCaptionsToTable } from "./table2.copydata";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-import type { SfxHintId } from "../../../../svl/inc/hint";
+import { SfxHintId } from "../../../../svl/inc/hint";
 import type { SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScRange } from "../../../inc/address";
@@ -933,6 +934,29 @@ export function SetRowHeightRange(
     row = run.mnRow2 + 1;
   }
   return false;
+}
+
+/** Deletes native marks within each allocated column in one bulk broadcast. @param this - Sheet. @param flags - Deletion mask. @param marks - Native marks. @param broadcast - Whether to publish changed cells. @returns Nothing. */
+export function DeleteSelection(
+  this: ScTable,
+  flags: InsertDeleteFlags,
+  marks: ScMarkData,
+  broadcast = true,
+): void {
+  const bulk = new ScBulkBroadcast(this.GetDoc().GetBASM(), SfxHintId.ScDataChanged);
+  try {
+    for (const column of this["aCol"]) column.DeleteSelection(flags, marks, broadcast);
+  } finally {
+    bulk.Dispose();
+  }
+  if (flags & InsertDeleteFlags.ATTRIB) {
+    const ranges = new ScRangeList();
+    marks.FillRangeListWithMarks(ranges, false);
+    for (const { aStart, aEnd } of ranges)
+      if (aStart.Tab() === this["nTab"])
+        this["mpCondFormatList"]?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
+  }
+  this.SetStreamValid(false);
 }
 
 /** Original table-level mix dispatch only visits columns allocated by the original snapshot. @param this - Destination sheet. @param left - First column. @param top - First row. @param right - Last column. @param bottom - Last row. @param operation - Native arithmetic operation. @param skipEmpty - Native mix flag. @param snapshot - Original sheet contents. @returns Nothing. */

@@ -338,6 +338,7 @@ export function CalcSheetDialogs({
           key={pasteText.id}
           initial={pasteText.request.initial}
           shift={pasteText.request.shift}
+          fill={pasteText.request.fill}
           onRespond={
             /** Completes the text-paste dialog with its accepted result. @param value - Accepted dialog result. @returns Request completion result. */ (
               value,

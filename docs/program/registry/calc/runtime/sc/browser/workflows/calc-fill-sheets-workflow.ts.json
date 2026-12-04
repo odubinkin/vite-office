@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-fill-sheets-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-fill-sheets-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx"
+      ],
+      "justification": "Routes the native Fill Table slot, Flags argument and modal through the browser dispatcher.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcFillSheetsSlot",
+        "FID_FILL_TAB"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

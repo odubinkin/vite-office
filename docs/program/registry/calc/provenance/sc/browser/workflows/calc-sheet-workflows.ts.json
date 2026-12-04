@@ -37,7 +37,8 @@
       "Includes the linked area workflow in Calc modal admission.",
       "Makes the native whole-row slots available to live worksheet commands.",
       "Makes the native structural slots available to the browser command dispatcher.",
-      "Registers and closes the worksheet's original cell-shift slots and their dialog owner."
+      "Registers and closes the worksheet's original cell-shift slots and their dialog owner.",
+      "Binds Fill Sheets to the worksheet Sfx slot table."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -220,6 +221,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
           "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [

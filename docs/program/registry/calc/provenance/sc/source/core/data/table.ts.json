@@ -55,7 +55,8 @@
       "DeleteRow",
       "InsertCol",
       "DeleteCol",
-      "IsNotesBlockEmpty"
+      "IsNotesBlockEmpty",
+      "DeleteSelection"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -129,7 +130,8 @@
       "Passes the native deferred deletion broadcasts to each allocated worksheet column.",
       "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
       "Binds column structural operations to the actual worksheet and metadata stores.",
-      "Binds original note occupancy to the active sheet and allocated column stores."
+      "Binds original note occupancy to the active sheet and allocated column stores.",
+      "Binds marked selection deletion to the original table2 implementation."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -395,6 +397,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
           "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "DeleteSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [

@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+      ],
+      "justification": "Copies source cells to each selected destination sheet with the original deletion mask, attributes and destination mix snapshot.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FillTab",
+        "FillTabMarked"
+      ],
+      "upstreamFile": "sc/source/core/data/document.cxx",
+      "upstreamSymbols": [
+        "ScDocument::FillTab",
+        "ScDocument::FillTabMarked"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-fill-sheets-workflow.ts",
+    "status": "local-only",
+    "rationale": "Routes the native Fill Table slot, Flags argument and modal through the browser dispatcher.",
+    "responsibilities": [
+      "Routes the native Fill Table slot, Flags argument and modal through the browser dispatcher."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Routes the native Fill Table slot, Flags argument and modal through the browser dispatcher."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-fill-sheets-workflow.ts",
+          "marker": "createCalcFillSheetsSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

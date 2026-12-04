@@ -67,6 +67,30 @@ const pasteFlags: Readonly<Record<string, F>> = {
   T: F.ATTRIB,
 };
 
+/** Decodes native cell-shell Flags. @param text - Flag letters. @returns Content and attribute mask. */
+export function FlagsFromString(text: string): F {
+  const input = text.toUpperCase();
+  if (input.includes("A")) return F.ALL;
+  let flags = F.NONE;
+  for (const code of input) flags |= pasteFlags[code] ?? F.NONE;
+  return flags;
+}
+
+/** Encodes the native cell-shell Flags record. @param flags - Selection bits. @returns Native flag string. */
+export function FlagsToString(flags: F): string {
+  if (flags === F.ALL) return "A";
+  return Object.entries(pasteFlags)
+    .filter(
+      /** Selects enabled native options. @param entry - Native letter and mask. @returns Whether selected. */
+      ([, flag]) => flags & flag,
+    )
+    .map(
+      /** Projects a native option into its recording letter. @param entry - Native letter and mask. @returns Recording letter. */
+      ([code]) => code,
+    )
+    .join("");
+}
+
 /** Resolves a typed scalar item or its named UNO transport equivalent. @param request - Original Sfx request. @param which - Original Which identifier. @param name - SDI parameter name. @returns Native value when present. */
 function GetPasteArgument(request: SfxRequest, which: number, name: string): unknown {
   for (const item of request.GetArgs()) {
@@ -105,12 +129,10 @@ export function GetInsertContentsOptions(request: SfxRequest):
       move: PasteCellShift;
     }>
   | undefined {
-  const text =
-    ReadCellStringArgument(request, FID_INS_CELL_CONTENTS, "Flags")?.toUpperCase() ?? "A";
+  const text = ReadCellStringArgument(request, FID_INS_CELL_CONTENTS, "Flags") ?? "A";
   const asLink = AsPasteBoolean(GetPasteArgument(request, FN_PARAM_4, "AsLink"));
-  let flags = F.NONE;
-  if (text.includes("A")) flags = asLink ? F.ALL : F.CONTENTS | F.ATTRIB;
-  else for (const code of text) flags |= pasteFlags[code] ?? F.NONE;
+  const parsed = FlagsFromString(text);
+  const flags = parsed === F.ALL && !asLink ? F.CONTENTS | F.ATTRIB : parsed;
   if (!IsClipboardPasteMask(flags) && !(asLink && flags === F.ALL)) return;
   const move =
     AsPasteInteger(GetPasteArgument(request, FN_PARAM_5, "MoveMode")) ?? InsCellCmd.INS_NONE;

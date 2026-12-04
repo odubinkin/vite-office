@@ -18,7 +18,8 @@
       "CAP-ef411d57-b025-407e-a0b7-fce8342cdeda",
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
-      "CAP-17e6ea35-6788-440f-af21-d5647d785cd0"
+      "CAP-17e6ea35-6788-440f-af21-d5647d785cd0",
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,12 +29,16 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/document.cell-input.ts",
         "apps/office/src/sc/source/core/data/document.sheet-names.test.ts",
-        "docs/program/calc-native-sheet-names.md"
+        "docs/program/calc-native-sheet-names.md",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
       ],
-      "justification": "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit. Full document, workbook and compiled differential parity remain unverified.",
+      "justification": "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit. Full document, workbook and compiled differential parity remain unverified.\nBZQ6YH: Keeps scalar dispatch in the existing cell-access portion of document.cxx.",
       "knownViolations": [],
       "localSymbols": [
-        "SetString"
+        "SetString",
+        "GetValue",
+        "SetValue"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/document.cxx",

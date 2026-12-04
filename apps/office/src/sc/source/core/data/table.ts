@@ -1,6 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
 import { FindAreaPos, GetPrintArea } from "./table1.cursor";
-import { ScRangeList } from "../../../inc/rangelst";
 import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
 import type { NoteEntry, ScPostIt } from "../../../inc/postit";
@@ -493,18 +492,7 @@ export class ScTable {
   HasBlockMatrixFragment(...args: Parameters<typeof table2.HasBlockMatrixFragment>): boolean {
     return table2.HasBlockMatrixFragment.apply(this, args);
   }
-  /** Original DeleteSelection traverses allocated columns only and forwards the native broadcast policy. @param flags - Native deletion flags. @param marks - Actual native marks. @param broadcast - Original defaulttrue. @returns Nothing. */
-  DeleteSelection(flags: InsertDeleteFlags, marks: ScMarkData, broadcast = true): void {
-    for (const column of this.aCol) column.DeleteSelection(flags, marks, broadcast);
-    if (flags & InsertDeleteFlags.ATTRIB) {
-      const ranges = new ScRangeList();
-      marks.FillRangeListWithMarks(ranges, false);
-      for (const { aStart, aEnd } of ranges)
-        if (aStart.Tab() === this.nTab)
-          this.mpCondFormatList?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
-    }
-    this.SetStreamValid(false);
-  }
+  DeleteSelection = table2.DeleteSelection;
   /** Original multi-column spans clamp to allocated columns and retain sparse storage. @param state - Selection accumulator. @param marks - Actual marks. @param deep - Include inherited items. @returns Nothing. */
   MergeSelectionPattern(state: ScMergePatternState, marks: ScMarkData, deep: boolean): void {
     for (const span of marks.GetMarkedColSpans()) {

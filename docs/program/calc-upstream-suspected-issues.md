@@ -9956,3 +9956,73 @@ value and Skip empty cells is on. Calc preserves the distinction.
 - [Native general clipboard note handling](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1273)
 - [Native optimized note duplication](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L341)
 - [Calc Skip empty cells regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1022: Undo can leave filled disjoint cells empty
+
+Fill Sheets captures a disjoint selection with the marked copy flag and
+omits the mark data argument. The column copy returns immediately. Undo
+clears the originally marked cells and attempts to restore their snapshot,
+which has no copies of their previous values. The gaps between the selected
+cells retain their values. Calc preserves the original capture and restore
+arguments.
+
+- [Native Fill Sheets snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1728)
+- [Native marked column copy](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L1531)
+- [Native Fill Sheets undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L283)
+- [Calc disjoint history regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1023: Redo of a cursor-only Fill Sheets can leave the old destination value
+
+The initial operation constructs a one-cell rectangle when the view has no
+cell marks. Redo always converts the original marks to a multi-selection and
+uses the marked copy route. A cursor-only action has no cell mark to convert,
+so Redo does not copy the scalar again. Calc preserves both original routes.
+
+- [Native initial cursor rectangle](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1715)
+- [Native marked Redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L307)
+- [Calc cursor history regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1024: Fill Sheets with Comments clears destination scalar contents
+
+The Fill Sheets deletion mask expands any content flag to all contents.
+Comments participates in that mask. The following copy only applies the
+requested comments, so destination numbers and text in the selected area can
+disappear. Calc preserves the original deletion and copy masks.
+
+- [Native content deletion mask](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3406)
+- [Calc Comments flag regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1025: Fill Sheets with Skip empty cells can create NoValue errors with operation None
+
+Fill Sheets sends the previous destination contents to the mix handler when
+Skip empty cells is on. With operation None, the numeric overload has no
+arithmetic case to execute and stores NoValue for a previously numeric
+destination cell. An empty cell in the snapshot also causes the mix handler
+to skip the incoming value. Calc preserves the original snapshot direction
+and mix options.
+
+- [Native Fill Sheets mix inputs](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3419)
+- [Native arithmetic cases and error result](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1628)
+- [Native empty-source mix branch](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1867)
+- [Calc mix regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1026: Fill Sheets links from numeric cells do not register source listeners during copy
+
+The link copy handler inserts numeric and date references directly into the
+cell store and sets the default text attributes. Its text, rich text and
+formula branches insert the reference formulas through the overload that
+starts listening. Calc preserves the type-specific listener registration.
+
+- [Native link formula adoption and numeric store writes](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L1134)
+- [Calc link regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1027: Fill Sheets checks destination protection only when cell marks exist
+
+The command tests editability through the active view. A marked cell
+selection is checked on all selected sheets. A cursor-only selection checks
+the active sheet and then fills the other selected sheets, including a
+protected destination. Calc preserves the original admission paths.
+
+- [Native cursor and marked editability](../../vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx#L355)
+- [Native Fill Sheets editability and destination loop](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1695)
+- [Calc protection regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)

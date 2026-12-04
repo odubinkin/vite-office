@@ -18,7 +18,8 @@
       "The browser uses native rectangular destination geometry and passes explicit confirmation to the shared clipboard command.",
       "Passes arithmetic choices into native paste and preserves the source overwrite-admission rule.",
       "Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership.",
-      "Routes the original dialog, typed request, and compound paste repeat through owned clipboard admission."
+      "Routes the original dialog, typed request, and compound paste repeat through owned clipboard admission.",
+      "Shares retained paste and fill options while preserving the previous move option across Fill Mode."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -117,6 +118,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "RequestInsertContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [

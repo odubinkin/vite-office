@@ -7,13 +7,18 @@
     "status": "mapped",
     "upstreamPath": "sc/source/core/data/document.cxx",
     "localSymbols": [
-      "SetString"
+      "SetString",
+      "GetValue",
+      "SetValue"
     ],
     "upstreamSymbols": [
-      "ScDocument::SetString"
+      "ScDocument::SetString",
+      "ScDocument::GetValue",
+      "ScDocument::SetValue"
     ],
     "preservedResponsibilities": [
-      "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit."
+      "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit.",
+      "Keeps scalar dispatch in the existing cell-access portion of document.cxx."
     ],
     "omittedResponsibilities": [
       "Complete workbook/filter/UI orchestration and compiled native differential parity remain unverified."
@@ -23,12 +28,28 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.cell-input.ts",
           "marker": "SetString"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.cell-input.ts",
+          "marker": "GetValue"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::SetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetValue"
         }
       ]
     },
