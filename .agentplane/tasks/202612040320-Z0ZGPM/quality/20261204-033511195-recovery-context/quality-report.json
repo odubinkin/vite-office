@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040320-Z0ZGPM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T03:35:11.195Z",
+  "verdict": "pass",
+  "summary": "Original Calc Comments-only paste, note ownership, clipboard admission, warning and compound history verified.",
+  "evaluated_sha": "a23f1bfa4475da2b60f4867e1acae69531c038f8",
+  "blueprint_digest": "fb2bc0e6ad8f457ec98b29f556d6fccb26804b43a7409a18698846e610843350",
+  "findings": [
+    "134 targeted tests across 15 affected suites passed. Original testNoteCopyPaste and three pinned UI regressions are ported. CALC-1019 through CALC-1021 are recorded and preserved by regressions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040320-Z0ZGPM/README.md",
+    "output/calc-next/pastenotes-final-calc.log",
+    "output/calc-next/pastenotes-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
