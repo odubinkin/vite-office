@@ -3,11 +3,12 @@
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
     "classification": "browser-adaptation",
-    "localPath": "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-structural-edit-workflow.ts",
     "status": "local-only",
     "rationale": "Registers the native whole-row slot IDs with the active browser Sfx command stack.",
     "responsibilities": [
-      "Registers the native whole-row slot IDs with the active browser Sfx command stack."
+      "Registers the native whole-row slot IDs with the active browser Sfx command stack.",
+      "Registers the original six structural Sfx slots for the active Calc worksheet."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -16,12 +17,16 @@
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
-          "marker": "createCalcRowEditSlots"
+          "path": "apps/office/src/sc/browser/workflows/calc-structural-edit-workflow.ts",
+          "marker": "createCalcStructuralEditSlots"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ]
     }

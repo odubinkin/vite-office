@@ -3,11 +3,11 @@
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
     "classification": "upstream-mechanism",
-    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
     "status": "mapped",
     "localSymbols": [
-      "ScUndoRows",
-      "ScUndoRowEdit"
+      "ScUndoStructuralCells",
+      "ScUndoStructuralEdit"
     ],
     "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
     "upstreamSymbols": [
@@ -16,7 +16,8 @@
       "ScUndoDeleteMulti::Undo"
     ],
     "preservedResponsibilities": [
-      "Replays native shifts with sparse formula and reference undo, plus a separate snapshot of deleted rows."
+      "Replays native shifts with sparse formula and reference undo, plus a separate snapshot of deleted rows.",
+      "Restores sparse changed references and real deleted column cells, widths, flags and outline geometry."
     ],
     "omittedResponsibilities": [
       "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
@@ -25,12 +26,16 @@
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
-          "marker": "ScUndoRows"
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
+          "marker": "ScUndoStructuralCells"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [
@@ -49,7 +54,7 @@
       ]
     },
     "filenameDivergence": {
-      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
+      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
       "stackNecessity": "responsibility-split",
       "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
     }

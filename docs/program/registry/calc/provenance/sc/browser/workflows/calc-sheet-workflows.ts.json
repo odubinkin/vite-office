@@ -35,7 +35,8 @@
       "Owns the original Functions deck command state with the active Calc frame and existing sheet dialog admission.",
       "Includes Edit Links in the worksheet modal owner admission.",
       "Includes the linked area workflow in Calc modal admission.",
-      "Makes the native whole-row slots available to live worksheet commands."
+      "Makes the native whole-row slots available to live worksheet commands.",
+      "Makes the native structural slots available to the browser command dispatcher."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -210,6 +211,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [

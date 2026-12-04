@@ -1,18 +1,24 @@
-/** @fileoverview Source Sfx slots for native whole-row insertion and deletion. */
+/** @fileoverview Source Sfx slots for native insertion and deletion of whole rows and columns. */
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { InsCellCmd } from "../../inc/global";
-import { CanExecuteRowCommand, ExecuteRowCommand } from "../../source/ui/view/viewfunc.rows";
+import {
+  CanExecuteWholeCellCommand,
+  ExecuteWholeCellCommand,
+} from "../../source/ui/view/viewfunc.structural";
 import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 
-const rowSlots = [
+const structuralSlots = [
   [".uno:InsertRowsBefore", 26282, "Insert Rows Above", InsCellCmd.INS_INSROWS_BEFORE],
   [".uno:InsertRowsAfter", 26280, "Insert Rows Below", InsCellCmd.INS_INSROWS_AFTER],
   [".uno:DeleteRows", 26236, "Delete Rows", "Rows"],
+  [".uno:InsertColumnsBefore", 26283, "Insert Columns Before", InsCellCmd.INS_INSCOLS_BEFORE],
+  [".uno:InsertColumnsAfter", 26281, "Insert Columns After", InsCellCmd.INS_INSCOLS_AFTER],
+  [".uno:DeleteColumns", 26237, "Delete Columns", "Cols"],
 ] as const;
 
-/** Binds the native Calc whole-row slots to the active worksheet. @returns Source Sfx slots. */
-export function createCalcRowEditSlots(): SfxSlotDefinition<CalcSheetWorkflows>[] {
-  return rowSlots.map(
+/** Binds the native Calc whole-row and whole-column slots to the active worksheet. @returns Source Sfx slots. */
+export function createCalcStructuralEditSlots(): SfxSlotDefinition<CalcSheetWorkflows>[] {
+  return structuralSlots.map(
     /** Binds a source command. @param slot - Native identity and geometry. @returns Sfx binding. */
     ([commandUrl, slotId, label, command]) => ({
       commandUrl,
@@ -23,7 +29,7 @@ export function createCalcRowEditSlots(): SfxSlotDefinition<CalcSheetWorkflows>[
         (target) => ({
           enabled:
             !target.HasSheetDialog() &&
-            CanExecuteRowCommand(target.controller.GetViewShell(), command),
+            CanExecuteWholeCellCommand(target.controller.GetViewShell(), command),
         }),
       execute:
         /** Applies the native slot after committing input. @param target - Command owner. @param request - Sfx request. @returns Nothing. */
@@ -31,7 +37,7 @@ export function createCalcRowEditSlots(): SfxSlotDefinition<CalcSheetWorkflows>[
           const controller = target.controller;
           if (!controller.Commit()) return;
           const view = controller.GetViewShell();
-          if (ExecuteRowCommand(view, controller.shell, command)) controller.SyncSheetView();
+          if (ExecuteWholeCellCommand(view, controller.shell, command)) controller.SyncSheetView();
           request.Done();
         },
     }),

@@ -19,7 +19,7 @@
       "rationale": "Generated source menus and worksheet commands use the shared browser popup and Sfx presentation contracts."
     },
     "gaps": [
-      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
+      "Partial-cell shift dialogs and linked-area resize have separate native operation entry points.",
       "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
     ],
     "upstream": {
@@ -113,20 +113,20 @@
     "local": {
       "implementation": [
         {
-          "path": "apps/office/src/sc/source/ui/operation/RowCellsOperation.ts",
-          "marker": "RunRowCellsOperation"
+          "path": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+          "marker": "RunWholeCellsOperation"
         },
         {
-          "path": "apps/office/src/sc/source/ui/operation/RowMerges.ts",
-          "marker": "GetRowMergeChanges"
+          "path": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
+          "marker": "GetCellMergeChanges"
         },
         {
-          "path": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
-          "marker": "ExecuteRowCommand"
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
+          "marker": "ExecuteWholeCellCommand"
         },
         {
-          "path": "apps/office/src/sc/source/ui/undo/undoblk.rows.ts",
-          "marker": "ScUndoRows"
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
+          "marker": "ScUndoStructuralCells"
         },
         {
           "path": "apps/office/src/sc/source/ui/undo/refundo.ts",
@@ -134,11 +134,11 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
-          "marker": "EditRows"
+          "marker": "EditWholeCells"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-row-edit-workflow.ts",
-          "marker": "createCalcRowEditSlots"
+          "path": "apps/office/src/sc/browser/workflows/calc-structural-edit-workflow.ts",
+          "marker": "createCalcStructuralEditSlots"
         },
         {
           "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",

@@ -72,7 +72,8 @@ import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
-import { RunRowCellsOperation, type RowCellCommand } from "../operation/RowCellsOperation";
+import { RunWholeCellsOperation } from "../operation/WholeCellsOperation";
+import type { WholeCellCommand } from "../operation/StructuralEdit";
 
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
@@ -81,16 +82,16 @@ export class ScDocFunc {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
   }
 
-  /** Dispatches the whole-row paths of the native cell operations. @param ranges - Selected rows. @param marks - Original sheet selection. @param command - Whole-row command. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @returns First affected row, or absence if rejected. */
-  EditRows(
+  /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @returns First affected position, or absence if rejected. */
+  EditWholeCells(
     ranges: readonly ScRange[],
     marks: ScMarkData,
-    command: RowCellCommand,
+    command: WholeCellCommand,
     multi = false,
     record = true,
   ): number | undefined {
     if (!ranges.length) return;
-    return RunRowCellsOperation(this.shell, ranges, marks, command, multi, record);
+    return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */

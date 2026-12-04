@@ -3,32 +3,32 @@
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
     "classification": "upstream-mechanism",
-    "localPath": "apps/office/src/sc/source/ui/operation/RowCellsOperation.ts",
+    "localPath": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
     "status": "mapped",
     "localSymbols": [
-      "RunRowCellsOperation",
-      "CanEditRows"
+      "ShiftWholeCells",
+      "WholeCellRange"
     ],
     "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
     "upstreamSymbols": [
       "InsertCellsOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Applies source row geometry, sheet admission, scenario ownership and undo registration."
+      "Connects whole-column bounds and original insertion or deletion command mode to the native document."
     ],
     "omittedResponsibilities": [
-      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
-      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+      "The represented commands apply to whole rows and columns.",
+      "The native partial-cell shift dialogs, live Change Tracking and desktop drawing anchors require their corresponding operation entry points."
     ],
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sc/source/ui/operation/RowCellsOperation.ts",
-          "marker": "RunRowCellsOperation"
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftWholeCells"
         },
         {
-          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
-          "marker": "tdf83901"
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [
@@ -43,9 +43,9 @@
       ]
     },
     "filenameDivergence": {
-      "localPath": "apps/office/src/sc/source/ui/operation/RowCellsOperation.ts",
+      "localPath": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
       "stackNecessity": "responsibility-split",
-      "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
+      "rationale": "Keeps source whole-axis admission and document-shift geometry shared between the original cell operation, history, and browser dispatch owners."
     }
   }
 }

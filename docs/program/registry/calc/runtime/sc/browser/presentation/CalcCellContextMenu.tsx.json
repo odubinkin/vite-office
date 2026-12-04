@@ -12,7 +12,8 @@
       "CAP-5e384dbc-6630-444b-bdcc-222b82227148",
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
       "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5",
-      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95"
+      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95",
+      "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -26,9 +27,10 @@
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx"
       ],
-      "justification": "Mounts the native cell popup graph on the selected grid cell or current marked block. Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus. Recognizes the top editor when routing edit clipboard commands and restoring its selection.\nGM1T3K: Presents the source row-header popup, retaining any current selection touching the clicked row.",
+      "justification": "Mounts the native cell popup graph on the selected grid cell or current marked block. Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus. Recognizes the top editor when routing edit clipboard commands and restoring its selection.\nGM1T3K: Presents the source row-header popup, retaining any current selection touching the clicked row.\nG5XJGB: Presents the source column-header popup and preserves any active selection touching the pressed header.",
       "knownViolations": [],
       "localSymbols": [
         "CalcCellContextMenu"

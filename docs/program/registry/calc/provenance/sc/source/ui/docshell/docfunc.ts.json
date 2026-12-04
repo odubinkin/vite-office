@@ -20,7 +20,7 @@
       "RenameTable",
       "InsertTable",
       "SetLayoutRTL",
-      "EditRows"
+      "EditWholeCells"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -61,7 +61,8 @@
       "Dispatches compiled clipboard formulas through the native matrix entry operation.",
       "Installs the existing workbook protection record, verifies it on unlock, records history and marks the document modified.",
       "Delegates the sheet fill to the native document operation.",
-      "Binds the row-edit branches of the source document-function owner."
+      "Binds the row-edit branches of the source document-function owner.",
+      "Dispatches the native whole-column paths through the actual document function owner."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -210,11 +211,15 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
-          "marker": "EditRows"
+          "marker": "EditWholeCells"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [

@@ -26,7 +26,8 @@
       "Refreshes the Calc view after the original independent link registration and cell history.",
       "Refreshes the active browser sheet view after native sheet-link history.",
       "Updates the visible sheet after linked-source history.",
-      "Restores or repeats native whole-row history against the actual browser worksheet."
+      "Restores or repeats native whole-row history against the actual browser worksheet.",
+      "Reconciles the browser view and repeats with its actual native column selection."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -149,6 +150,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [

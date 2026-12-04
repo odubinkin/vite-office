@@ -9,11 +9,12 @@ import {
   calcAuditingPopupItems,
   calcCellEditPopupItems,
   calcCellPopupItems,
+  calcColumnHeaderPopupItems,
   calcRowHeaderPopupItems,
   getCalcPopupCommandResource,
 } from "../../uiconfig/scalc/menubar/menubar";
-import { ScRange } from "../../inc/address";
-import { CanSelectRowHeader } from "../../source/ui/view/viewfunc.rows";
+import { WholeCellRange } from "../../source/ui/operation/StructuralEdit";
+import { CanSelectStructuralHeader } from "../../source/ui/view/viewfunc.structural";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { resolveCalcCommandArguments } from "./calc-workbench-keys";
 import { readSelection } from "./cell-input-selection";
@@ -45,7 +46,7 @@ export function CalcCellContextMenu({
     view: CalcViewController["viewData"];
     auditing: boolean;
     editing?: boolean;
-    rowHeader?: boolean;
+    header?: "row" | "column";
   }>();
   useEffect(
     /** Binds the native context request to this workspace and its actual grid. @returns Listener cleanup. */
@@ -81,18 +82,34 @@ export function CalcCellContextMenu({
           editing: true,
         });
       }
-      /** Opens the row-header popup, keeping previously marked whole rows. @param event - Context request. @param header - Native row header element. @returns Nothing. */
-      function showRowHeader(event: MouseEvent | KeyboardEvent, header: HTMLElement): void {
+      /** Opens the matching native header popup and preserves selections touching that header. @param event - Context request. @param element - Native header element. @returns Nothing. */
+      function showHeader(event: MouseEvent | KeyboardEvent, element: HTMLElement): void {
         event.preventDefault();
         if (!controller.Commit()) return;
-        const row = Number(header.closest('[role="row"]')?.getAttribute("aria-rowindex")) - 2;
-        const data = controller.viewData;
-        if (!data.GetDocument().ValidRow(row) || !CanSelectRowHeader(data, row)) return;
+        const columns = element.getAttribute("role") === "columnheader";
+        const index =
+          Number(
+            columns
+              ? element.getAttribute("aria-colindex")
+              : element.closest('[role="row"]')?.getAttribute("aria-rowindex"),
+          ) - 2;
+        const data = controller.viewData,
+          doc = data.GetDocument();
+        if (
+          !(columns ? doc.ValidCol(index) : doc.ValidRow(index)) ||
+          !CanSelectStructuralHeader(data, index, columns)
+        )
+          return;
         const tab = data.GetTabNumber();
-        const range = new ScRange(0, row, tab, data.GetDocument().MaxCol(), row, tab);
-        if (!data.GetMarkData().GetMarkedRangesForTab(tab).Intersects(range))
-          controller.Header("row", row);
-        const bounds = header.getBoundingClientRect();
+        const header = columns ? "column" : "row";
+        if (
+          !data
+            .GetMarkData()
+            .GetMarkedRangesForTab(tab)
+            .Intersects(WholeCellRange(doc, tab, columns, index))
+        )
+          controller.Header(header, index);
+        const bounds = element.getBoundingClientRect();
         setPopup({
           position: {
             x: (event instanceof MouseEvent && event.clientX) || bounds.left,
@@ -100,7 +117,7 @@ export function CalcCellContextMenu({
           },
           view: controller.viewData,
           auditing: false,
-          rowHeader: true,
+          header,
         });
       }
       /** Preserves an existing mark that contains the clicked cell. @param event - Native context request. @returns Nothing. */
@@ -118,8 +135,10 @@ export function CalcCellContextMenu({
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
-        const rowHeader = event.target.closest<HTMLElement>('[role="rowheader"]');
-        if (rowHeader) return showRowHeader(event, rowHeader);
+        const header = event.target.closest<HTMLElement>(
+          '[role="rowheader"],[role="columnheader"][aria-colindex]',
+        );
+        if (header) return showHeader(event, header);
         const cell = event.target.closest<HTMLElement>("[data-calc-column][data-calc-row]");
         if (cell) {
           const col = Number(cell.dataset.calcColumn),
@@ -162,8 +181,10 @@ export function CalcCellContextMenu({
           return;
         const grid = event.target.closest<HTMLElement>('[role="grid"]');
         if (!grid) return;
-        const rowHeader = event.target.closest<HTMLElement>('[role="rowheader"]');
-        if (rowHeader) return showRowHeader(event, rowHeader);
+        const header = event.target.closest<HTMLElement>(
+          '[role="rowheader"],[role="columnheader"][aria-colindex]',
+        );
+        if (header) return showHeader(event, header);
         const active = grid.getAttribute("aria-activedescendant");
         const cell = active ? grid.ownerDocument.getElementById(active) : null;
         const corner = (cell ?? grid).getBoundingClientRect();
@@ -185,7 +206,7 @@ export function CalcCellContextMenu({
     popup.view !== controller.viewData ||
     (popup.editing
       ? !controller.inputHandler.IsInputMode()
-      : !popup.rowHeader && popup.auditing !== controller.GetViewShell().IsAuditShell())
+      : !popup.header && popup.auditing !== controller.GetViewShell().IsAuditShell())
   )
     return null;
   return (
@@ -193,8 +214,8 @@ export function CalcCellContextMenu({
       ariaLabel={
         popup.editing
           ? "Calc cell edit context menu"
-          : popup.rowHeader
-            ? "Calc row header context menu"
+          : popup.header
+            ? `Calc ${popup.header} header context menu`
             : popup.auditing
               ? "Calc Detective context menu"
               : "Calc cell context menu"
@@ -206,8 +227,11 @@ export function CalcCellContextMenu({
       items={
         popup.editing
           ? selectAvailableMenuItems(calcCellEditPopupItems, source)
-          : popup.rowHeader
-            ? selectAvailableMenuItems(calcRowHeaderPopupItems, source)
+          : popup.header
+            ? selectAvailableMenuItems(
+                popup.header === "column" ? calcColumnHeaderPopupItems : calcRowHeaderPopupItems,
+                source,
+              )
             : popup.auditing
               ? calcAuditingPopupItems
               : selectAvailableMenuItems(calcCellPopupItems, source)

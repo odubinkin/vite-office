@@ -19,8 +19,11 @@ import {
   ScUndoUpdateAreaLink,
 } from "../../source/ui/undo/undoblk.arealink";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
-import { CanExecuteRowCommand, ExecuteRowCommand } from "../../source/ui/view/viewfunc.rows";
-import { ScUndoRows } from "../../source/ui/undo/undoblk.rows";
+import {
+  CanExecuteWholeCellCommand,
+  ExecuteWholeCellCommand,
+} from "../../source/ui/view/viewfunc.structural";
+import { ScUndoStructuralCells } from "../../source/ui/undo/undoblk.structural";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
@@ -69,7 +72,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
   this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
   this.inputHandler.ResetInputState();
-  if (cursorAction instanceof ScUndoRows) {
+  if (cursorAction instanceof ScUndoStructuralCells) {
     cursorAction.RestoreView(this.GetViewShell(), redo);
     this.SyncSheetView();
     return true;
@@ -185,14 +188,15 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       ) =>
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
-        (entry instanceof ScUndoRows && CanExecuteRowCommand(view, entry.command)),
+        (entry instanceof ScUndoStructuralCells && CanExecuteWholeCellCommand(view, entry.command)),
     )
   )
     return false;
   if (execute)
     for (const entry of entries) {
-      if (entry instanceof ScUndoRows) {
-        if (ExecuteRowCommand(view, controller.shell, entry.command)) controller.SyncSheetView();
+      if (entry instanceof ScUndoStructuralCells) {
+        if (ExecuteWholeCellCommand(view, controller.shell, entry.command))
+          controller.SyncSheetView();
       } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
         entry.Repeat(view);
     }

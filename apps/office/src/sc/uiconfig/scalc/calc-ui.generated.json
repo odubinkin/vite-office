@@ -20,6 +20,10 @@
       "sha256": "05ecb923e1f4246462b0bb3ac9af448c75fe41cc8cc9e7f3986aa2deadc7ddac"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/colheader.xml",
+      "sha256": "4c2b4db22bbfb0ce0b0b9beadfc4a559381dd16154bc81373b10ad568077c97b"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/sheettab.xml",
       "sha256": "a7ab4f18a4123a266b434f740028b4654b1d4ec26ff7a8ee48f567e9d21e0eb5"
     },
@@ -3229,6 +3233,28 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:HideRow", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ShowRow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+    ],
+    "colheader": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:ColumnWidth", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SetOptimalColumnWidth", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:HideColumn", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ShowColumn", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
       { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },

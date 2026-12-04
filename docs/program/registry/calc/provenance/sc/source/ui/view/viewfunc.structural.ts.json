@@ -3,11 +3,12 @@
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
     "classification": "upstream-mechanism",
-    "localPath": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
     "status": "mapped",
     "localSymbols": [
-      "ExecuteRowCommand",
-      "CanSelectRowHeader"
+      "ExecuteWholeCellCommand",
+      "CanSelectStructuralHeader",
+      "CanExecuteWholeCellCommand"
     ],
     "upstreamPath": "sc/source/ui/view/viewfunc.cxx",
     "upstreamSymbols": [
@@ -15,7 +16,8 @@
       "ScViewFunc::DeleteMulti"
     ],
     "preservedResponsibilities": [
-      "Routes a simple or disjoint row edit from the actual native selection and checks row-header protection."
+      "Routes a simple or disjoint row edit from the actual native selection and checks row-header protection.",
+      "Uses original worksheet marks, active-sheet disjoint deletion and native protected header permissions."
     ],
     "omittedResponsibilities": [
       "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
@@ -24,12 +26,16 @@
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
-          "marker": "ExecuteRowCommand"
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
+          "marker": "ExecuteWholeCellCommand"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [
@@ -48,7 +54,7 @@
       ]
     },
     "filenameDivergence": {
-      "localPath": "apps/office/src/sc/source/ui/view/viewfunc.rows.ts",
+      "localPath": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
       "stackNecessity": "responsibility-split",
       "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
     }

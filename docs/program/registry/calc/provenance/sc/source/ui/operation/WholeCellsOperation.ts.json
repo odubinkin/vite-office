@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "RunWholeCellsOperation",
+      "CanEditWholeCells"
+    ],
+    "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
+    "upstreamSymbols": [
+      "InsertCellsOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Applies source row geometry, sheet admission, scenario ownership and undo registration.",
+      "Runs whole-column admission, marked-sheet and scenario ownership, merge handling, and structural history."
+    ],
+    "omittedResponsibilities": [
+      "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
+      "Live change tracking, drawing-layer objects and desktop-specific LOK notifications require their owning services."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+          "marker": "RunWholeCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
+    }
+  }
+}

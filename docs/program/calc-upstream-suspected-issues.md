@@ -9814,3 +9814,16 @@ width. Calc preserves the original bound.
 
 - [Native width-copy loop](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L287)
 - [Calc terminal column regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1010: Column deletion undo omits the independent filtered-column intervals
+
+The column deletion history copies whole columns into an undo document.
+ScTable::CopyToTable copies column widths, column flags, hidden-column intervals
+and manual breaks. Unlike CopyToClip, it does not copy FilterData's independent
+filtered-column intervals. A deleted column's hidden state can therefore return
+on undo while the separate filtered state remains cleared. Calc preserves the
+native copy contract.
+
+- [Native column copy and geometry](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L1412)
+- [Native clipboard copy for independent filter intervals](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L490)
+- [Calc column deletion undo regression](../../apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx)

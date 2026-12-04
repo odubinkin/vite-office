@@ -3,18 +3,19 @@
   "baselineTag": "libreoffice-26.8.0.2",
   "record": {
     "classification": "upstream-mechanism",
-    "localPath": "apps/office/src/sc/source/ui/operation/RowMerges.ts",
+    "localPath": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
     "status": "mapped",
     "localSymbols": [
-      "GetRowMergeChanges",
-      "FindRowCrossingMerges"
+      "GetCellMergeChanges",
+      "FindCrossingMerges"
     ],
     "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
     "upstreamSymbols": [
       "InsertCellsOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Resolves crossed merge anchors and resizes surviving merged areas around row movement."
+      "Resolves crossed merge anchors and resizes surviving merged areas around row movement.",
+      "Resolves and resizes horizontal merge spans using actual attributes and original merge owners."
     ],
     "omittedResponsibilities": [
       "Horizontal structural shifts and the partial-cell shift dialogs have separate native operation owners.",
@@ -23,12 +24,16 @@
     "evidence": {
       "local": [
         {
-          "path": "apps/office/src/sc/source/ui/operation/RowMerges.ts",
-          "marker": "GetRowMergeChanges"
+          "path": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
+          "marker": "GetCellMergeChanges"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
           "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
         }
       ],
       "upstream": [
@@ -43,7 +48,7 @@
       ]
     },
     "filenameDivergence": {
-      "localPath": "apps/office/src/sc/source/ui/operation/RowMerges.ts",
+      "localPath": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
       "stackNecessity": "responsibility-split",
       "rationale": "Keeps the whole-row slice in a separate file under the corresponding native UI owner."
     }
