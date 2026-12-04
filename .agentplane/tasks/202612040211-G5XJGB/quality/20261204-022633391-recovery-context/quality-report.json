@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040211-G5XJGB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T02:26:33.391Z",
+  "verdict": "pass",
+  "summary": "Whole-column operations are wired to the original Calc menus and native document and history owners.",
+  "evaluated_sha": "2c1e64556c3d29c6b343a9cbe7084aa6ae76f9a0",
+  "blueprint_digest": "26182aa51e517de8eb06e690d6fd9b19f4d2520c3873caa7be427e597cee00fa",
+  "findings": [
+    "The source Sfx slots and pinned column-header popup match the native placement and selection behavior. Whole-column edits share the row implementation and preserve previous behavior.",
+    "The focused run covers 70 tests, including pinned column document regressions and the native filtered-column undo behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040211-G5XJGB/README.md",
+    "output/calc-next/colui-final-calc.log",
+    "output/calc-next/colui-provenance.log",
+    "output/calc-next/colui-final-resources.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Native drawing anchors, full change tracking and partial cell-shift dialogs have separate entry points."
+  ]
+}
