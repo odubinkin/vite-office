@@ -1,10 +1,11 @@
 ---
 id: "202612040819-P3P3C8"
 title: "Connect Calc one- and two-factor ANOVA with live analysis tables and F statistics"
-status: "DOING"
+result_summary: "Calc supports the original one- and two-factor ANOVA command with live formulas and compound worksheet history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/anova-findings.md"
   findings:
     - "Both pinned UI cases and the selected Fisher and array fixtures pass. CALC-1061 records original mixed cross-sheet references."
-commit: null
+commit:
+  hash: "5fed28c31e70671b21731b349adfe62fbe5ac4e6"
+  message: "✨ P3P3C8 calc: connect native ANOVA report and Fisher statistics"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 54 affected Calc tests and scoped static checks passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "54 targeted Calc tests passed across 12 affected suites, including both original dialog cases and all 78 new direct worksheet fixture results. Type, lint, resource, boundary, size and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T08:37:18.382Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 54 affected Calc tests and scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T08:35:31.254Z"
+doc_updated_at: "2026-12-04T08:37:18.383Z"
 doc_updated_by: "CODER"
 description: "Port the original modeless ANOVA UI, report layouts and formulas, workbook Alpha, native SUMPRODUCT and DEVSQ, and right-tail Fisher distribution and inverse services."
 sections:
