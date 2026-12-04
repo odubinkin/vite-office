@@ -66,26 +66,88 @@ export class ScSortParam {
     return this;
   }
 
+  /** Converts a configured copy-result sort to the corresponding in-place destination bounds. @returns Nothing. */
+  MoveToDest(): void {
+    if (this.bInplace) return;
+    const columns = this.nDestCol - this.nCol1;
+    const rows = this.nDestRow - this.nRow1;
+    this.nCol1 += columns;
+    this.nCol2 += columns;
+    this.nRow1 += rows;
+    this.nRow2 += rows;
+    for (const key of this.maKeyState) key.nField += this.bByRow ? columns : rows;
+    this.bInplace = true;
+  }
+
+  /** Uses the original parameter and contiguous-key equality consumed by ScSortItem. @param other - Sort parameter. @returns Equality. */
+  equals(other: ScSortParam): boolean {
+    const limit = this.maKeyState.length;
+    const last = this.LastComparedKey(limit);
+    if (!limit && !other.maKeyState.length) return true;
+    if (
+      last !== other.LastComparedKey(limit) ||
+      !this.aCollatorLocale.equals(other.aCollatorLocale)
+    )
+      return false;
+    const fields = [
+      "nCol1",
+      "nRow1",
+      "nCol2",
+      "nRow2",
+      "nSourceTab",
+      "nUserIndex",
+      "bHasHeader",
+      "bByRow",
+      "bCaseSens",
+      "eSortNumberBehavior",
+      "bUserDef",
+      "bInplace",
+      "nDestTab",
+      "nDestCol",
+      "nDestRow",
+      "aCollatorAlgorithm",
+    ] as const;
+    for (const name of fields) if (this[name] !== other[name]) return false;
+    const extras = this.aDataAreaExtras;
+    for (const name of Object.keys(extras) as (keyof ScDataAreaExtras)[])
+      if (extras[name] !== other.aDataAreaExtras[name]) return false;
+    for (let i = 0; i <= last; i++) {
+      const left = this.maKeyState[i];
+      const right = other.maKeyState[i];
+      if (left?.nField !== right?.nField || left?.bAscending !== right?.bAscending) return false;
+    }
+    return true;
+  }
+
+  /** Returns the native first inactive key or the last existing key. @param limit - Original comparison bound. @returns Last key position included in equality. */
+  private LastComparedKey(limit: number): number {
+    let index = 0;
+    while (index + 1 < limit && this.maKeyState[index]?.bDoSort) index++;
+    return index;
+  }
+
   /** Releases the retained native locale members. @returns Nothing. */
   public Dispose(): void {
     this.aCollatorLocale.dispose();
   }
 }
 
-/** Native row permutation, storing the original row at each destination position. */
+/** Native permutation, storing the original row or column at each destination position. */
 export class ReorderParam {
-  /** Captures the effective data rectangle and row permutation for both history directions. @param maSortRange - Effective range after excluding the header. @param maOrderIndices - Original rows in new order. @param mbHasHeaders - Whether the header was excluded. @param mbKeepQuery - Whether to carry hidden and filtered row flags. @param mbCellFormats - Whether cell formats follow their row. @returns Reorder descriptor. */
+  /** Captures the effective data rectangle and permutation for both history directions. @param maSortRange - Effective range after excluding the header. @param maOrderIndices - Original rows or columns in new order. @param mbHasHeaders - Whether the header was excluded. @param mbKeepQuery - Whether to carry hidden and filtered row flags. @param mbCellFormats - Whether cell formats follow their record. @param mbByRow - Native orientation. @returns Reorder descriptor. */
   constructor(
     readonly maSortRange: ScRange,
     readonly maOrderIndices: readonly number[],
     readonly mbHasHeaders: boolean,
     readonly mbKeepQuery: boolean,
     readonly mbCellFormats: boolean,
+    readonly mbByRow = true,
   ) {}
 
   /** Returns the inverse permutation for the native undo action. @returns Reverse reorder descriptor. */
   reverse(): ReorderParam {
-    const first = this.maSortRange.aStart.Row();
+    const start = this.maSortRange.aStart;
+    const first = this.mbByRow ? start.Row() : start.Col();
     const inverse: number[] = [];
     for (const [destination, source] of this.maOrderIndices.entries())
       inverse[source - first] = first + destination;
@@ -95,6 +157,7 @@ export class ReorderParam {
       this.mbHasHeaders,
       this.mbKeepQuery,
       this.mbCellFormats,
+      this.mbByRow,
     );
   }
 }

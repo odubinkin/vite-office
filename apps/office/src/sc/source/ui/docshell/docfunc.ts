@@ -16,6 +16,7 @@ import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangen
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { MoveBlockOperation } from "../operation/MoveBlockOperation";
 import { TransliterateTextOperation } from "../operation/TransliterateTextOperation";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -302,6 +303,12 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @returns Whether copying completed. */
+  MoveBlock(source: ScRange, target: ScAddress, cut: false): boolean {
+    void cut;
+    return new MoveBlockOperation(this.shell, source, target).Run();
+  }
 
   /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */
   EnterMatrix(

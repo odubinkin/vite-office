@@ -442,14 +442,15 @@ it("preserves native clipboard no-op guards and explicit unported admission boun
   clip.ResetClip(doc, 0);
   clip.SetClipArea(range);
   clip.SetValue(new ScAddress(), 8);
-  for (const flags of [
-    InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES,
-    InsertDeleteFlags.OBJECTS,
-  ])
-    expect(
-      /** Nondefault contexts retain their real admission boundary. @returns Nothing. */ () =>
-        doc.CopyFromClip(range, marks, flags, null, clip),
-    ).toThrow("Nondefault clipboard");
+  const address = new ScAddress();
+  clip.GetOrCreateNote(address)?.SetText(address, "Native clipboard note");
+  doc.CopyFromClip(range, marks, InsertDeleteFlags.NOTE | InsertDeleteFlags.ADDNOTES, null, clip);
+  expect(doc.GetNote(address)?.GetText()).toBe("Native clipboard note");
+  expect(doc.GetValue(address)).toBe(7);
+  expect(
+    /** Unrepresented drawing object paste still rejects explicitly. @returns Nothing. */ () =>
+      doc.CopyFromClip(range, marks, InsertDeleteFlags.OBJECTS, null, clip),
+  ).toThrow("Nondefault clipboard");
   clip.SetClipArea(range, true);
   doc.CopyFromClip(range, marks, InsertDeleteFlags.CONTENTS, null, clip);
   expect(doc.GetValue(new ScAddress())).toBe(8);

@@ -30,26 +30,40 @@ import {
   string_value_type,
 } from "../../../inc/mtvelements";
 
-/** Original erased matrix_traits; value members reuse the existing Calc SharedString block. */
-const matrix_traits: MatrixTraits<SharedString> = {
-  string_element_block: string_block,
-  integer_element_block: uint16_block,
-  string_callbacks: string_element_callbacks,
-  string_value_type,
-  /** Original uint16_t cast. @param value - Integer input. @returns UInt16. */
-  integer_type(value: number): number {
-    return value & 65535;
-  },
-};
-/** Original matrix_flag_traits differ only in the integer block and native cast. */
-const matrix_flag_traits: MatrixTraits<SharedString> = {
-  ...matrix_traits,
-  integer_element_block: uint8_element_block,
-  /** Original uint8_t cast. @param value - Integer input. @returns UInt8. */
-  integer_type(value: number): number {
-    return value & 255;
-  },
-};
+/** Original matrix traits and specialized flag traits, initialized once the shared Calc blocks are available. @returns Native value and flag traits. */
+function CreateMatrixTraits(): readonly [MatrixTraits<SharedString>, MatrixTraits<SharedString>] {
+  const values: MatrixTraits<SharedString> = {
+    string_element_block: string_block,
+    integer_element_block: uint16_block,
+    string_callbacks: string_element_callbacks,
+    string_value_type,
+    /** Applies the original uint16_t cast. @param value - Integer input. @returns UInt16. */
+    integer_type(value: number): number {
+      return value & 65535;
+    },
+  };
+  return [
+    values,
+    {
+      ...values,
+      integer_element_block: uint8_element_block,
+      /** Applies the original uint8_t cast. @param value - Integer input. @returns UInt8. */
+      integer_type(value: number): number {
+        return value & 255;
+      },
+    },
+  ];
+}
+
+let matrix_traits: MatrixTraits<SharedString> | undefined;
+let matrix_flag_traits: MatrixTraits<SharedString> | undefined;
+
+/** Borrows the native matrix traits after initializing their shared block owners. @returns Original value and flag traits. */
+function GetMatrixTraits(): readonly [MatrixTraits<SharedString>, MatrixTraits<SharedString>] {
+  if (!matrix_traits || !matrix_flag_traits)
+    [matrix_traits, matrix_flag_traits] = CreateMatrixTraits();
+  return [matrix_traits, matrix_flag_traits];
+}
 /** Original UInt8 empty-result and empty-path flags. */
 const SC_MATFLAG_EMPTYRESULT = 1;
 const SC_MATFLAG_EMPTYPATH = 2;
@@ -141,13 +155,14 @@ export class ScMatrixImpl {
   private readonly maMatFlag: multi_type_matrix<SharedString>;
   /** Original three constructors, with vector iterators borrowed through the existing mdds iterator bridge. @param nC - Columns. @param nR - Rows. @param initial - Numeric scalar or original double vector. @returns Internal storage. */
   constructor(nC: number, nR: number, initial?: number | number[]) {
-    if (initial === undefined) this.maMat = new multi_type_matrix(matrix_traits, nR, nC);
+    const [values, flags] = GetMatrixTraits();
+    if (initial === undefined) this.maMat = new multi_type_matrix(values, nR, nC);
     else if (typeof initial === "number")
-      this.maMat = new multi_type_matrix(matrix_traits, nR, nC, double_element_callbacks, initial);
+      this.maMat = new multi_type_matrix(values, nR, nC, double_element_callbacks, initial);
     else {
       const storage = { values: initial, size: initial.length };
       this.maMat = new multi_type_matrix(
-        matrix_traits,
+        values,
         nR,
         nC,
         double_element_callbacks,
@@ -155,7 +170,7 @@ export class ScMatrixImpl {
         new delayed_delete_vector_iterator(storage, initial.length),
       );
     }
-    this.maMatFlag = new multi_type_matrix(matrix_flag_traits, nR, nC);
+    this.maMatFlag = new multi_type_matrix(flags, nR, nC);
   }
   /** Original explicit content reset, separate from JS object lifetime. @returns Nothing. */
   Clear(): void {

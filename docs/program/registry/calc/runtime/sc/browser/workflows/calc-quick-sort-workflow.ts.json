@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "quick-sort",
     "capabilityIds": [
-      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,7 @@
         "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx"
       ],
-      "justification": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
+      "justification": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.\nFDEW9M: Routes the original Sort and quick commands through shared range confirmation and native dispatch.",
       "knownViolations": [],
       "localSymbols": [
         "CalcQuickSortWorkflow",

@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSortItem"
+    ],
+    "upstreamPath": "sc/source/ui/app/uiitems.cxx",
+    "upstreamSymbols": [
+      "ScSortItem::ScSortItem",
+      "ScSortItem::Clone"
+    ],
+    "preservedResponsibilities": [
+      "Copies the original typed sort item and borrows the source view identity."
+    ],
+    "omittedResponsibilities": [
+      "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Sort dialog responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+          "marker": "ScSortItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSortItem::ScSortItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSortItem::Clone"
+        }
+      ]
+    }
+  }
+}

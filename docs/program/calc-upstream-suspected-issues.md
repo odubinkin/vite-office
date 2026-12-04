@@ -10215,3 +10215,15 @@ The named definition keeps its explicit header flag.
 
 - [Native quick-sort parameter overrides](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L385)
 - [Native retention of anonymous header settings](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L274)
+
+## CALC-1045: Copy sort results can leave an unsorted copy after a sort validation error
+
+The original SortOperation completes MoveBlock in the copy branch before
+checking whether the destination contains merge attributes that can travel
+with the sort. A range with merged cells can therefore be copied to an empty
+destination and then rejected for sorting with formats. The copied cells and
+the Copy history action remain, with no Sort history action.
+
+- [Native block copy before sort validation](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L79)
+- [Native merged-cell sort admission](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L173)
+- [Calc copy and merged-cell sort regression](../../apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx)

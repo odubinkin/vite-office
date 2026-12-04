@@ -6,14 +6,16 @@
     "localPath": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
     "status": "mapped",
     "localSymbols": [
-      "SortOperation"
+      "SortOperation",
+      "GetSortRange"
     ],
     "upstreamPath": "sc/source/ui/operation/SortOperation.cxx",
     "upstreamSymbols": [
       "SortOperation::runImplementation"
     ],
     "preservedResponsibilities": [
-      "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings."
+      "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.",
+      "Applies native editing admission, boundary extras, direction, destination copy and descriptor retention."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -27,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
         }
       ],
       "upstream": [

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "quick-sort",
     "capabilityIds": [
-      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,7 +21,7 @@
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
         "vendor/libreoffice-reference/sc/source/core/data/table3.cxx"
       ],
-      "justification": "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.",
+      "justification": "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.\nFDEW9M: Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons.",
       "knownViolations": [],
       "localSymbols": [
         "CreateReorderParam",

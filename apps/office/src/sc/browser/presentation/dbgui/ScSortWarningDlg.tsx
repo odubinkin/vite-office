@@ -10,7 +10,7 @@ export function ScSortWarningDlg({
   readonly workflow: CalcQuickSortWorkflow;
 }): React.JSX.Element | null {
   const active = useCalcDialog(workflow.dialogs);
-  if (!active) return null;
+  if (!active || active.request.kind !== "warning") return null;
   const { id, request } = active;
 
   /** Cancels the original sort warning. @returns Nothing. */

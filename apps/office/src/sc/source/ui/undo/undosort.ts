@@ -27,7 +27,10 @@ export class UndoSort extends ScSimpleUndo {
   /** Marks the reordered range with its original header on the source sheet. @param view - Active sheet view. @returns Nothing. */
   RestoreView(view: ScViewFunc): void {
     const area = new ScRange(this.order.maSortRange);
-    if (this.order.mbHasHeaders && area.aStart.Row() > 0) area.aStart.IncRow(-1);
+    if (this.order.mbHasHeaders) {
+      if (this.order.mbByRow && area.aStart.Row() > 0) area.aStart.IncRow(-1);
+      if (!this.order.mbByRow && area.aStart.Col() > 0) area.aStart.IncCol(-1);
+    }
     view.SetTabNo(area.aStart.Tab());
     view.MarkRange(area, false);
   }

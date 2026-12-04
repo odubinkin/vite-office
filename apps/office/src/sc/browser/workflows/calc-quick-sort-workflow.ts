@@ -2,6 +2,10 @@
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import type { SfxRequest } from "../../../sfx2/source/control/request";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
+import { ScSortItem } from "../../source/ui/app/uiitems.sort";
+import { ScSortDlg } from "../../source/ui/dbgui/sortdlg";
+import { HasColHeader } from "../../source/ui/view/dbfunc.autofilter";
+import { ReadSortRequest, SID_SORT } from "../../source/ui/view/cellsh2.sort-request";
 import { ScRange, ScRefFlags } from "../../inc/address";
 import { ScDBDocFunc } from "../../source/ui/docshell/dbdocfun";
 import { FormatNameReference } from "../../source/ui/namedlg/namedefdlg";
@@ -16,14 +20,18 @@ import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Original range preview and formatted arguments for the Sort Range warning. */
 interface SortWarning {
+  readonly kind: "warning";
   readonly highlight: ScRange;
   readonly extended: string;
   readonly current: string;
 }
 
-/** Owns the original quick-sort request across the browser warning modal. */
+/** Native Sort dialog or range-extension warning. */
+type SortRequest = SortWarning | { readonly kind: "sort"; readonly model: ScSortDlg };
+
+/** Owns the original sort commands across both worksheet modals. */
 export class CalcQuickSortWorkflow {
-  readonly dialogs = new SfxDialogController<SortWarning, "extend" | "current">();
+  readonly dialogs = new SfxDialogController<SortRequest, "extend" | "current" | ScSortItem>();
 
   /** Connects a native worksheet and shared modal admission. @param controller - Active workbook controller. @param canOpen - Whether the worksheet can open a modal. @returns Workflow. */
   constructor(
@@ -44,19 +52,28 @@ export class CalcQuickSortWorkflow {
     const { shell } = controller;
     const doc = shell.GetDocument();
     const source = GetQuickSortRange(view);
+    /** Checks that an asynchronous source dialog still belongs to this workbook. @returns Whether the original view remains current. */
+    function isCurrent(): boolean {
+      return doc === shell.GetDocument() && view === controller.GetViewShell();
+    }
+    /** Restores the prior unnamed database after cancelling the native modal. @returns Nothing. */
+    function cancelRange(): void {
+      if (source.previous)
+        doc.SetAnonymousDBData(source.area.aStart.Tab(), source.previous.Clone());
+      controller.SyncSheetView();
+    }
     try {
       controller.SyncSheetView();
       if (source.expanded) {
         const result = await this.dialogs.Request({
+          kind: "warning",
           highlight: source.expanded,
           extended: FormatNameReference(doc, source.expanded, ScRefFlags.VALID),
           current: FormatNameReference(doc, source.area, ScRefFlags.VALID),
         });
-        if (doc !== shell.GetDocument() || view !== controller.GetViewShell()) return false;
+        if (!isCurrent()) return false;
         if (result.kind !== "accepted") {
-          if (source.previous)
-            doc.SetAnonymousDBData(source.area.aStart.Tab(), source.previous.Clone());
-          controller.SyncSheetView();
+          cancelRange();
           return false;
         }
         if (result.result === "extend") {
@@ -64,9 +81,54 @@ export class CalcQuickSortWorkflow {
           source.database.SetArea(source.expanded);
         }
       }
-      const param = GetQuickSortParam(view, source, request.GetSlot() === SID_SORT_ASCENDING);
+      const general = request.GetSlot() === SID_SORT;
+      const data = controller.viewData;
+      const param = general
+        ? source.database.GetSortParam()
+        : GetQuickSortParam(view, source, request.GetSlot() === SID_SORT_ASCENDING);
       try {
-        new ScDBDocFunc(shell).SortTab(param);
+        if (general) {
+          param.nSourceTab = data.CurrentTabForData();
+          param.bHasHeader ||= HasColHeader(doc, source.database.GetArea());
+          if (request.GetArgs().length) ReadSortRequest(request, param);
+          else {
+            const model = new ScSortDlg(
+              new ScSortItem(data, param),
+              shell.GetAppOptions().GetUserList(),
+            );
+            try {
+              const choice = await this.dialogs.Request({ kind: "sort", model });
+              const item =
+                choice.kind === "accepted" && choice.result instanceof ScSortItem
+                  ? choice.result
+                  : null;
+              try {
+                if (!isCurrent()) return false;
+                if (!item) {
+                  cancelRange();
+                  return false;
+                }
+                param.assign(item.GetSortData());
+              } finally {
+                item?.Dispose();
+              }
+            } finally {
+              model.Dispose();
+            }
+          }
+        }
+        if (new ScDBDocFunc(shell).SortTab(param) && !param.bInplace)
+          view.MarkRange(
+            new ScRange(
+              param.nDestCol,
+              param.nDestRow,
+              param.nDestTab,
+              param.nDestCol + param.nCol2 - param.nCol1,
+              param.nDestRow + param.nRow2 - param.nRow1,
+              param.nDestTab,
+            ),
+            true,
+          );
       } finally {
         param.Dispose();
       }
@@ -88,9 +150,10 @@ export class CalcQuickSortWorkflow {
 /** Worksheet slot target for original sorting shortcuts. */
 type QuickSortTarget = { readonly quickSort: CalcQuickSortWorkflow };
 
-/** Registers both original quick-sort commands. @returns Live Sort Ascending and Sort Descending slots. */
+/** Registers the original Sort and quick-sort commands. @returns Live worksheet sort slots. */
 export function createCalcQuickSortSlots(): SfxSlotDefinition<QuickSortTarget>[] {
   const entries = [
+    [".uno:DataSort", SID_SORT, "Sort"],
     [".uno:SortAscending", SID_SORT_ASCENDING, "Sort Ascending"],
     [".uno:SortDescending", SID_SORT_DESCENDING, "Sort Descending"],
   ] as const;

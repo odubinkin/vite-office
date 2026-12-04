@@ -1,4 +1,4 @@
-/** @fileoverview Original Calc stable in-place row sorting and reordering. */
+/** @fileoverview Original Calc stable in-place worksheet sorting and reordering. */
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { LanguageTag } from "../../../../i18nlangtag/inc/languagetag";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -6,12 +6,19 @@ import { SfxHintId } from "../../../../svl/inc/hint";
 import { ScAddress, type ScRange } from "../../../inc/address";
 import { CellType } from "../../../inc/global";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
-import { GetCollator } from "../tool/queryentry";
+import {
+  getNumDecimalSep,
+  getNumThousandSep,
+} from "../../../../unotools/source/i18n/localedatawrapper";
+import { getSystemLocale } from "../../../../unotools/source/misc/syslocale";
 import type { ScUserList } from "../tool/userlist";
 import { ReorderByRow } from "./column3.sort";
+import { ReorderByColumn } from "./table3.sort-columns";
 import { SetDirtyIncludingEmptyCells } from "./document10";
 import type { ScDocument } from "./document";
-import { ReorderParam, type ScSortParam } from "./sortparam";
+import { ReorderParam, ScSortNumberBehavior, type ScSortParam } from "./sortparam";
+import { GetSortCollation } from "./sortcollator";
+import { CompareNatural } from "./table3.natural-sort";
 
 const sortError = Symbol("Formula error");
 /** Original comparison classes. Empty cells stay last in either direction. */
@@ -40,26 +47,48 @@ function CompareUnlisted(): number {
   return 0;
 }
 
-/** Creates the original alpha-numeric text comparer using the list or locale selected by the descriptor. @param param - Active descriptor. @param lists - Application lists. @returns Text comparer. */
+/** Builds the source locale or custom-list comparison with the selected numeric mode. @param param - Active descriptor. @param lists - Application lists. @returns Text comparer. */
 function GetTextComparer(param: ScSortParam, lists?: ScUserList): (a: string, b: string) => number {
-  if (param.bUserDef) {
-    const list = lists?.At(param.nUserIndex);
-    if (list) return (param.bCaseSens ? list.Compare : list.ICompare).bind(list);
-    return CompareUnlisted;
-  }
+  const list = param.bUserDef ? lists?.At(param.nUserIndex) : undefined;
+  if (param.bUserDef && !list) return CompareUnlisted;
 
-  if (param.aCollatorLocale.Language.isEmpty()) return GetCollator(!param.bCaseSens).compare;
-  const tag = new LanguageTag(param.aCollatorLocale);
+  const system = param.aCollatorLocale.Language.isEmpty() ? getSystemLocale() : undefined;
+  const locale = system ?? param.aCollatorLocale;
+  const tag = new LanguageTag(locale);
   try {
-    return new Intl.Collator(text(tag.getBcp47()), {
-      sensitivity: param.bCaseSens ? "variant" : "accent",
-    }).compare;
+    let compare: (a: string, b: string) => number;
+    if (list) compare = (param.bCaseSens ? list.Compare : list.ICompare).bind(list);
+    else {
+      const spelling = text(tag.getBcp47());
+      const collation = GetSortCollation(param.aCollatorAlgorithm);
+      compare = new Intl.Collator(spelling, {
+        sensitivity: param.bCaseSens ? "variant" : "accent",
+        ...(collation ? { collation } : {}),
+      }).compare;
+    }
+    if (param.eSortNumberBehavior === ScSortNumberBehavior.ALPHA_NUMERIC) return compare;
+    const decimal = getNumDecimalSep(locale);
+    const grouping = getNumThousandSep(locale);
+    try {
+      const decimalUnit = decimal.charAt(0);
+      const groupingUnit = grouping.isEmpty() ? 0 : grouping.charAt(0);
+      const integer = param.eSortNumberBehavior === ScSortNumberBehavior.INTEGER;
+      /** Compares numeric tokens in their locale spelling. @param a - First sort key. @param b - Second sort key. @returns Comparison. */
+      function compareNatural(a: string, b: string): number {
+        return CompareNatural(a, b, compare, decimalUnit, groupingUnit, integer);
+      }
+      return compareNatural;
+    } finally {
+      decimal.dispose();
+      grouping.dispose();
+    }
   } finally {
     tag.dispose();
+    system?.dispose();
   }
 }
 
-/** Builds the source stable row permutation before the worksheet is changed. @param doc - Document owning the key cells. @param range - Effective data rectangle. @param param - Original sort settings. @param keepQuery - Carry row visibility. @param lists - Configured user lists. @returns Stable permutation. */
+/** Builds the source stable worksheet permutation before the worksheet is changed. @param doc - Document owning the key cells. @param range - Effective data rectangle. @param param - Original sort settings. @param keepQuery - Carry row visibility. @param lists - Configured user lists. @returns Stable permutation. */
 export function CreateReorderParam(
   doc: ScDocument,
   range: ScRange,
@@ -73,15 +102,22 @@ export function CreateReorderParam(
     (key) => key.bDoSort,
   );
   const compareText = GetTextComparer(param, lists);
-  const rows = [];
-  for (let row = aStart.Row(); row <= aEnd.Row(); row++) {
+  const byRow = param.bByRow;
+  const start = byRow ? aStart.Row() : aStart.Col();
+  const end = byRow ? aEnd.Row() : aEnd.Col();
+  const records = [];
+  for (let index = start; index <= end; index++) {
     const values = keys.map(
       /** Reads each active field at the original row. @param key - Sort key. @returns Cell comparison value. */
-      (key) => GetSortValue(doc, new ScAddress(key.nField, row, aStart.Tab())),
+      (key) =>
+        GetSortValue(
+          doc,
+          new ScAddress(byRow ? key.nField : index, byRow ? index : key.nField, aStart.Tab()),
+        ),
     );
-    rows.push({ row, values });
+    records.push({ index, values });
   }
-  rows.sort(
+  records.sort(
     /** Compares native typed keys and preserves the original index for equal rows. @param left - First row. @param right - Second row. @returns Sort order. */
     (left, right) => {
       for (const [index, key] of keys.entries()) {
@@ -103,42 +139,46 @@ export function CreateReorderParam(
         }
         if (result) return key.bAscending ? result : -result;
       }
-      return left.row - right.row;
+      return left.index - right.index;
     },
   );
   return new ReorderParam(
     range,
-    rows.map(
+    records.map(
       /** Stores the source index used by reorder and undo. @param entry - Sorted row. @returns Source row. */
-      (entry) => entry.row,
+      (entry) => entry.index,
     ),
     param.bHasHeader,
     keepQuery,
     param.aDataAreaExtras.mbCellFormats,
+    byRow,
   );
 }
 
-/** Reorders the original row slice, keeping references from other cells anchored to worksheet coordinates. @param this - Document. @param order - Stable or inverted permutation. @returns Nothing. */
+/** Reorders the original row or column slice, keeping references from other cells anchored to worksheet coordinates. @param this - Document. @param order - Stable or inverted permutation. @returns Nothing. */
 export function Reorder(this: ScDocument, order: ReorderParam): void {
   const { maSortRange, maOrderIndices } = order;
   const { aStart, aEnd } = maSortRange;
   const tab = aStart.Tab();
   const table = this.FetchTable(tab);
+  const first = order.mbByRow ? aStart.Row() : aStart.Col();
   if (
     !table ||
     !maOrderIndices.some(
       /** Checks for an actual row move. @param row - Source row. @param offset - Destination offset. @returns Whether the row moves. */
-      (row, offset) => row !== aStart.Row() + offset,
+      (record, offset) => record !== first + offset,
     )
   )
     return;
   const autoCalc = new AutoCalcSwitch(this, false);
   try {
-    for (let col = aStart.Col(); col <= table.ClampToAllocatedColumns(aEnd.Col()); col++) {
-      const column = table.FetchColumn(col);
-      if (column) ReorderByRow(column, order);
-    }
-    if (order.mbKeepQuery) {
+    if (!order.mbByRow) ReorderByColumn(table, order);
+    else
+      for (let col = aStart.Col(); col <= table.ClampToAllocatedColumns(aEnd.Col()); col++) {
+        const column = table.FetchColumn(col);
+        if (column) ReorderByRow(column, order);
+      }
+    if (order.mbByRow && order.mbKeepQuery) {
       const flags = maOrderIndices.map(
         /** Captures the original visibility of each source row. @param row - Original row. @returns Native flags. */
         (row) => [this.RowHidden(row, tab), this.RowFiltered(row, tab)] as const,
@@ -158,7 +198,7 @@ export function Reorder(this: ScDocument, order: ReorderParam): void {
   }
 }
 
-/** Executes the stable native row sort and returns its history permutation. @param this - Source workbook. @param range - Effective data range. @param param - Sort parameters. @param keepQuery - Whether row visibility travels. @param lists - Application custom lists. @returns Applied permutation. */
+/** Executes the stable native worksheet sort and returns its history permutation. @param this - Source workbook. @param range - Effective data range. @param param - Sort parameters. @param keepQuery - Whether row visibility travels. @param lists - Application custom lists. @returns Applied permutation. */
 export function Sort(
   this: ScDocument,
   range: ScRange,

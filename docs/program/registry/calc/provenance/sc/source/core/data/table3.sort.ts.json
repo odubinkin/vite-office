@@ -14,10 +14,13 @@
     "upstreamSymbols": [
       "ScTable::CompareCell",
       "ScTable::Sort",
-      "ScTable::Reorder"
+      "ScTable::Reorder",
+      "ScTable::Sort(",
+      "ScTable::SortReorderByColumn"
     ],
     "preservedResponsibilities": [
-      "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation."
+      "Compares typed original keys, preserves ties and redistributes rows and visibility using the native permutation.",
+      "Uses typed cell keys in either original axis with natural, case-sensitive and custom list comparisons."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -36,6 +39,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
         }
       ],
       "upstream": [
@@ -50,6 +57,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
           "marker": "ScTable::Reorder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::SortReorderByColumn"
         }
       ]
     }

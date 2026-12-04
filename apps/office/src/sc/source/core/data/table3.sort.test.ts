@@ -5,7 +5,7 @@ import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.ta
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScUserList } from "../../../inc/userlist";
 import { ScDocument } from "./document";
-import { ScSortParam } from "./sortparam";
+import { ScSortNumberBehavior, ScSortParam } from "./sortparam";
 
 /** Installs the normal worksheet and its first enabled original key. @param rows - Number of sorted data rows. @param cols - Number of participating columns. @returns Workbook, range and descriptor. */
 function create(rows: number, cols: number) {
@@ -146,6 +146,56 @@ it("rebases moved same-sheet formulas while keeping other sheets and external de
     doc.SetValue(new ScAddress(0, 0, 0), 4);
     expect(doc.GetValue(top)).toBe(104);
     expect(doc.GetValue(dependent)).toBe(208);
+  } finally {
+    param.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("sorts by the two original numeric modes with shared locale parsing", /** Verifies native decimal tokens, integer tokens and unsigned embedded numbers. @returns Nothing. */ () => {
+  const { doc, range, param } = create(5, 1);
+  try {
+    for (const [row, value] of ["D1.17", "D1.2", "D1.004", "D1.3", "D1.07"].entries())
+      enter(doc, 0, row, value);
+    param.eSortNumberBehavior = ScSortNumberBehavior.DOUBLE;
+    const order = doc.Sort(range, param, false);
+    expect(order.maOrderIndices).toEqual([2, 4, 0, 1, 3]);
+    doc.Reorder(order.reverse());
+    param.eSortNumberBehavior = ScSortNumberBehavior.INTEGER;
+    expect(doc.Sort(range, param, false).maOrderIndices).toEqual([1, 3, 2, 4, 0]);
+  } finally {
+    param.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("sorts columns in opposite order and replays notes, formats and formula dependents", /** Processes the native column fragments without moving cells outside the selected rows. @returns Nothing. */ () => {
+  const { doc, range, param } = create(2, 3);
+  try {
+    param.bByRow = false;
+    for (const [col, value] of [20, 30, 10].entries()) {
+      doc.SetValue(new ScAddress(col, 0, 0), value);
+      doc.SetValue(new ScAddress(col, 2, 0), value + 1);
+      enter(doc, col, 1, "=" + String.fromCharCode(65 + col) + "1*2");
+    }
+    const source = new ScAddress(2, 1, 0);
+    const target = new ScAddress(0, 1, 0);
+    doc.SetNumberFormat(source, 2);
+    const note = doc.GetOrCreateNote(source);
+    assert(note);
+    note.SetText(source, "Move");
+    const dependent = new ScAddress(4, 2, 0);
+    enter(doc, dependent.Col(), dependent.Row(), "=A2+1");
+    expect(doc.GetValue(dependent)).toBe(41);
+    const order = doc.Sort(range, param, false);
+    expect(order.maOrderIndices).toEqual([2, 0, 1]);
+    expect(doc.GetValue(dependent)).toBe(21);
+    expect(doc.GetNote(target)).toBe(note);
+    expect(doc.GetPattern(target)?.GetNumberFormat(doc.GetFormatTable())).toBe(2);
+    expect(doc.GetValue(new ScAddress(0, 2, 0))).toBe(21);
+    doc.Reorder(order.reverse());
+    expect(doc.GetValue(dependent)).toBe(41);
+    expect(doc.GetNote(source)).toBe(note);
   } finally {
     param.Dispose();
     doc.Dispose();

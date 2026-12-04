@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh2.sort-request.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "capabilityIds": [
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh2.sort-request.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+      ],
+      "justification": "Reads original slot flags, legacy natural sort and three Basic keys from typed Sfx items or UNO command arguments.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReadSortRequest",
+        "SID_SORT"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh2.cxx",
+      "upstreamSymbols": [
+        "case SID_SORT:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

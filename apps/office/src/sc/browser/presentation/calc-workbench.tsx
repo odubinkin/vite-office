@@ -669,7 +669,9 @@ export function CalcWorkbench({
               (part) => view.SetActivePart(part)
             }
             referenceMode={referenceOpen || controller.inputHandler.IsFormulaMode()}
-            sortHighlight={sortWarning?.request.highlight}
+            sortHighlight={
+              sortWarning?.request.kind === "warning" ? sortWarning.request.highlight : undefined
+            }
             referenceRange={
               referenceDialog
                 ? referenceSelection?.owner === referenceDialog

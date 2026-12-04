@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScSortDlg.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "capabilityIds": [
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScSortDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/dbgui/sortdlg.cxx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/sortdialog.ui"
+      ],
+      "justification": "Presents the original Criteria and Options tabs with native HTML controls and an accepted typed response.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSortDialogHost",
+        "SortCriteria",
+        "SortOptions"
+      ],
+      "upstreamFile": "sc/source/ui/dbgui/sortdlg.cxx",
+      "upstreamSymbols": [
+        "ScSortDlg::ScSortDlg"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -68,7 +68,8 @@
       "Connects the native formula child to the active worksheet reference selection and modeless overlay.",
       "Projects top editor focus requests and the current native view height using the existing controlled workbench.",
       "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog.",
-      "Subscribes the active worksheet to the temporary sort preview."
+      "Subscribes the active worksheet to the temporary sort preview.",
+      "Limits pale blue grid highlighting to the pending sort-range warning."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -291,6 +292,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
         }
       ],
       "upstream": [

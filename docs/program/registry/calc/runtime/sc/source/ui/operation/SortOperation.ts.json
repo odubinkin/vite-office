@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "quick-sort",
     "capabilityIds": [
-      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,10 +21,11 @@
         "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx"
       ],
-      "justification": "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.",
+      "justification": "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.\nFDEW9M: Applies native editing admission, boundary extras, direction, destination copy and descriptor retention.",
       "knownViolations": [],
       "localSymbols": [
-        "SortOperation"
+        "SortOperation",
+        "GetSortRange"
       ],
       "upstreamFile": "sc/source/ui/operation/SortOperation.cxx",
       "upstreamSymbols": [

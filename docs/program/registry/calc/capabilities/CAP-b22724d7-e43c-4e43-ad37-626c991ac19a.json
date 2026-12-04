@@ -1,0 +1,336 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+    "capabilityId": "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Data Sort exposes source Criteria and Options and applies typed row and column permutations",
+    "assertions": [
+      "Uses original worksheet range confirmation, typed requests and dynamically growing sort criteria.",
+      "Applies native row and column sorting, case and custom list comparisons, locale natural modes and boundary formats and comments.",
+      "Copies source data to another range with the original Copy and Sort history sequence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native browser tabs and controls edit the same typed sort parameter. Browser Intl supplies available locale collation, while native worksheet stores and SAL numeric parsing own data reordering."
+    },
+    "gaps": [
+      "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice.",
+      "The browser uses Intl collation adapters for supported algorithms and the common disabled Help control. The original default reference-update setting remains false."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "matrix_traits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::Swap("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::ResetFormulaCellPositions"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::InitSortCollator"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "listCollatorAlgorithms"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::MoveToDest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::operator=="
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "static bool SplitString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "static short Compare"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::SortReorderByColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::SplitFormulaGroupByRelativeRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::CompareCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Sort("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSortItem::ScSortItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSortItem::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/sortdlg.cxx",
+          "marker": "ScSortDlg::ScSortDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "GetOutputItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortFields::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortFields::FillFieldLists"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortOptions::DeactivatePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::MoveBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "MoveBlockOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::GetComment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "SortOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "UndoSort::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_SORT:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataSort SID_SORT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/sortdialog.ui",
+          "marker": "id=\"SortDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/sortdlg.cxx",
+          "marker": "ScSortWarningDlg::ScSortWarningDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/naturalSort.py",
+          "marker": "def test_natural_sorting_rows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/naturalSort.py",
+          "marker": "def test_natural_sorting_columns"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/sorting.py",
+          "marker": "def test_Sorting_sort_criteria"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/tdf91305.py",
+          "marker": "def test_tdf91305_sort_text_cells_columns"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/sortcriteriapage.ui",
+          "marker": "id=\"rbLeftRight\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/sortoptionspage.ui",
+          "marker": "id=\"copyresult\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/sortoptionspage.ui",
+          "marker": "id=\"doublenaturalsortrb\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "CreateMatrixTraits"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.sort.ts",
+          "marker": "Swap"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortcollator.ts",
+          "marker": "GetSortCollation"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "MoveToDest"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+          "marker": "CompareNatural"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort-columns.ts",
+          "marker": "ReorderByColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.ts",
+          "marker": "CreateReorderParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+          "marker": "ScSortItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/sortdlg.ts",
+          "marker": "ScSortDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/tpsort.ts",
+          "marker": "ScTabPageSortFields"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "MoveBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.ts",
+          "marker": "MoveBlockOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
+          "marker": "SortOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undosort.ts",
+          "marker": "UndoSort"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.sort-request.ts",
+          "marker": "ReadSortRequest"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
+          "marker": "CalcQuickSortWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSortDlg.tsx",
+          "marker": "ScSortDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSortWarningDlg.tsx",
+          "marker": "ScSortWarningDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the original tdf91305 text row sorting"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports original Sort Criteria headers"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "copies accepted sort results"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "honors typed DataSort arguments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "uses original custom-order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "moves boundary comments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "keeps the original copy operation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "applies the selected Calc locale"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "copies a named source to a different sheet"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.test.ts",
+          "marker": "sorts by the two original numeric modes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.test.ts",
+          "marker": "sorts columns in opposite order"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040553-FDEW9M/README.md",
+          "marker": "Connect the native Calc Sort dialog and worksheet sort options"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1045"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-sort-dialog",
+    "scopeLimitations": [
+      "Source sort dialog and typed worksheet sort operations supported by the current cell, Clipboard, and locale owners."
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column4.sort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "Swap",
+      "ResetFormulaCellPositions"
+    ],
+    "upstreamPath": "sc/source/core/data/column4.cxx",
+    "upstreamSymbols": [
+      "ScColumn::Swap",
+      "ScColumn::ResetFormulaCellPositions"
+    ],
+    "preservedResponsibilities": [
+      "Swaps native cell, metadata, note and format fragments and restores moved formula origins."
+    ],
+    "omittedResponsibilities": [
+      "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column4.sort.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Sort dialog responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.sort.ts",
+          "marker": "Swap"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::Swap("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::ResetFormulaCellPositions"
+        }
+      ]
+    }
+  }
+}

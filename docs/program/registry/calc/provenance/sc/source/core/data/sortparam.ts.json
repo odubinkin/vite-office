@@ -12,16 +12,21 @@
       "ScDataAreaExtras",
       "ScSortNumberBehavior",
       "ReorderParam",
-      "reverse"
+      "reverse",
+      "MoveToDest",
+      "equals"
     ],
     "upstreamSymbols": [
       "ScSortParam::Clear",
       "ScSortParam::operator=",
-      "ReorderParam::reverse"
+      "ReorderParam::reverse",
+      "ScSortParam::MoveToDest",
+      "ScSortParam::operator=="
     ],
     "preservedResponsibilities": [
       "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags.",
-      "Retains the effective row permutation and reverses it for Undo."
+      "Retains the effective row permutation and reverses it for Undo.",
+      "Retains native value comparison and moves copied sort keys and bounds to their new origin."
     ],
     "omittedResponsibilities": [
       "Active sorting, non-content color sort and draw-object relocation are outside this ODS slice."
@@ -43,6 +48,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "MoveToDest"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
         }
       ],
       "upstream": [
@@ -69,6 +82,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/sortparam.hxx",
           "marker": "struct ReorderParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::MoveToDest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::operator=="
         }
       ]
     }
