@@ -1,10 +1,11 @@
 ---
 id: "202612040932-H4NC8Z"
 title: "Fix Calc paste confirmation and persist Office warning settings"
-status: "DOING"
+result_summary: "Fixed the Calc paste modal and persisted compatible Calc and Writer warning settings."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -49,11 +50,16 @@ quality_review:
   findings:
     - "Chrome confirmed a real modal with a shaded backdrop, default focus, cancellation without overwriting, and overwrite without re-prompting after reload."
     - "Writer tests and Chrome confirm profile compatibility and that adding a Writer preference preserves the Calc setting."
-commit: null
+commit:
+  hash: "5c16ef5833c33f9cfe6011e7ac2a470252a5e399"
+  message: "✅ H4NC8Z task: record paste modal verification and evaluation"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Calc paste opens as a modal with a backdrop. Calc and Writer retain confirmation preferences after reload. Focused tests, browser checks and the build passed."
 events:
   -
     type: "status"
@@ -68,8 +74,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Calc 62 tests and Writer 39 tests passed. TypeScript, build, scoped lint/format, module boundaries and diff check passed. Chrome on the production build verified the native backdrop, default focus, Escape, and suppression after reload in Calc and Writer."
+  -
+    type: "status"
+    at: "2026-12-04T09:43:40.722Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc paste opens as a modal with a backdrop. Calc and Writer retain confirmation preferences after reload. Focused tests, browser checks and the build passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T09:41:57.471Z"
+doc_updated_at: "2026-12-04T09:43:40.723Z"
 doc_updated_by: "CODER"
 description: "Give Calc clipboard confirmation a modal backdrop and store Calc and Writer warning preferences in a shared localStorage settings JSON matching the LibreOffice registry hierarchy with legacy key compatibility."
 sections:
@@ -136,6 +149,10 @@ sections:
     - Observation: The Chrome test used the native clipboard event boundary and both application routes on a local production preview.
       Impact: The browser exercised the actual dialog and persistence beyond the unit-level coverage.
       Resolution: Confirmed :modal, a shaded and blurred backdrop, the Yes default focus, an unchanged cell after Escape, a successful overwrite after reload without a prompt, and Writer field-name confirmation suppression after reload.
+extensions:
+  implementation_commit:
+    hash: "994116a6d8703c27e33632231218d78223b4da0b"
+    message: "✨ H4NC8Z calc: fix paste modal and persist office warning settings"
 id_source: "generated"
 ---
 ## Summary
