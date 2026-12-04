@@ -1,10 +1,11 @@
 ---
 id: "202612040617-QHBVCR"
 title: "Connect Calc Subtotals dialog and native grouped worksheet results"
-status: "DOING"
+result_summary: "137 tests in 14 affected suites, 81 provenance markers and static checks passed"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "81 provenance markers and 25 runtime modules"
   findings:
     - "All seven pinned cases and critical subtotal regeneration, filtering, format propagation, page break and history regressions pass. CALC-1046 preserves the source redo asymmetry."
-commit: null
+commit:
+  hash: "f1e591be6afa2cea6527343c06fd11307f0892ab"
+  message: "✨ QHBVCR calc: connect native Subtotals dialog and grouped worksheet results"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Data Subtotals, worksheet grouping, formatting, regeneration and source history behavior."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 137 tests across 14 affected Calc suites, including all seven pinned Subtotals cases. Source provenance resolved 81 markers across 25 runtime modules with zero semantic violations. TypeScript, ESLint, Prettier, JSDoc, resources, dependencies, file size and whitespace checks passed. Preserved and documented CALC-1046."
+  -
+    type: "status"
+    at: "2026-12-04T06:42:10.449Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Data Subtotals, worksheet grouping, formatting, regeneration and source history behavior."
 doc_version: 3
-doc_updated_at: "2026-12-04T06:40:36.619Z"
+doc_updated_at: "2026-12-04T06:42:10.449Z"
 doc_updated_by: "CODER"
 description: "Connect the original Data Subtotals workflow to the existing database and subtotal descriptor owners. Port grouped result rows, outline and sorting integration, removal and native history. Replay the pinned LibreOffice subtotal cases through the represented UI and core."
 sections:
