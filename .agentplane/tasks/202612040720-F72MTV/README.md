@@ -1,10 +1,11 @@
 ---
 id: "202612040720-F72MTV"
 title: "Connect Calc Sampling dialog and native worksheet sampling methods"
-status: "DOING"
+result_summary: "101 tests in 9 affected suites, 44 source markers and static checks passed"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "44 evidence markers in 13 scoped runtime modules"
   findings:
     - "Both pinned Sampling cases and new control, draw, overlap and history scenarios pass. CALC-1053 through CALC-1055 retain original operation behavior."
-commit: null
+commit:
+  hash: "46d950def9eaa1869d7a9c19f6ce59a0a3349f17"
+  message: "✨ F72MTV calc: connect native statistical Sampling and worksheet history"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native modeless Sampling, original periodic and random modes, and grouped worksheet history."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "101 tests in 9 affected suites passed, including both pinned Sampling UI cases. TypeScript, scoped ESLint, Prettier, JSDoc, resources, dependencies, file size, whitespace and 44 provenance markers passed. Preserved CALC-1053 through CALC-1055."
+  -
+    type: "status"
+    at: "2026-12-04T07:33:04.905Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native modeless Sampling, original periodic and random modes, and grouped worksheet history."
 doc_version: 3
-doc_updated_at: "2026-12-04T07:31:29.871Z"
+doc_updated_at: "2026-12-04T07:33:04.910Z"
 doc_updated_by: "CODER"
 description: "Expose the original modeless reference dialog and numeric sample settings. Implement the original periodic and random methods with replacement, without replacement and retaining order by using existing numeric cell dispatch and history. Verify the pinned sampling scenarios and affected Calc suites only."
 sections:
