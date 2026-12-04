@@ -240,6 +240,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
           "marker": "preserves the pinned"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
         }
       ],
       "upstream": [
@@ -418,6 +422,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
           "marker": "testTOCFlag_u"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf150166"
         }
       ]
     },
@@ -472,7 +480,8 @@
       "Moves complete native table node sections with actual registered descendant nodes and outline identities intact.",
       "The native node-array TextToTable boundary accepts existing table start nodes along with cell paragraphs.",
       "Retains and restores complete table node sections during table deletion history.",
-      "Inserts a selected text section around existing nodes and uses the original section boundary repair without re-creating paragraphs."
+      "Inserts a selected text section around existing nodes and uses the original section boundary repair without re-creating paragraphs.",
+      "Re-inserts text-bearing redline ranges at new section boundaries after native ownership repair, retaining explicit standalone paragraph marker positions."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",

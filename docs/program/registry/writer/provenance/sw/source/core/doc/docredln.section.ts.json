@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+    "upstreamPath": "sw/source/core/doc/docredln.cxx",
+    "localSymbols": [
+      "ReinsertSectionRedlines"
+    ],
+    "upstreamSymbols": [
+      "GetAllValidRanges",
+      "SwRedlineTable::InsertWithValidRanges"
+    ],
+    "preservedResponsibilities": [
+      "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata."
+    ],
+    "omittedResponsibilities": [
+      "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "ReinsertSectionRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/native-section-redline-ranges.test.ts",
+          "marker": "keeps actual text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
+          "marker": "whose source was partitioned"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf150166"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the represented section range partition and redline re-insertion together under the original redline owner within the local source size limit."
+    }
+  }
+}

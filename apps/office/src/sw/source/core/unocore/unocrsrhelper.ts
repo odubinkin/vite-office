@@ -272,6 +272,11 @@ export function makeRedline(pam: SwPaM, name: string, properties: readonly Prope
   const previous = table.entries().at(-1);
   if (
     previous &&
+    // PreAppendInsertRedline leaves moved boundaries separate. Compress contiguous text
+    // within the same paragraph independently of its marker.
+    (type !== RedlineType.Insert ||
+      previous.GetRedlineData().GetMovedID() === 0 ||
+      previous.Start().GetNode() === range.End().GetNode()) &&
     previous.End().compare(range.Start()) === 0 &&
     previous.Start().GetNode().StartOfSectionNode() ===
       range.End().GetNode().StartOfSectionNode() &&

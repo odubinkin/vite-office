@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "odf-filter",
+    "capabilityIds": [
+      "CAP-0128",
+      "CAP-0129"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/docredln.section.ts",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+        "apps/office/src/sw/source/core/docnode/native-section-redline-ranges.test.ts",
+        "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
+      ],
+      "justification": "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReinsertSectionRedlines"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/doc/docredln.cxx",
+      "upstreamSymbols": [
+        "GetAllValidRanges",
+        "SwRedlineTable::InsertWithValidRanges"
+      ]
+    }
+  }
+}

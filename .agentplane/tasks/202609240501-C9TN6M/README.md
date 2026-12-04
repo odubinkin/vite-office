@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 390
+revision: 391
 origin:
   system: "manual"
 depends_on:
@@ -319,6 +319,27 @@ comments:
 
       - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
       - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
+  -
+    author: "CODER"
+    body: |-
+      Writer section redline checkpoint. Named section insertion re-inserts live text-bearing ranges at their actual native section boundaries. Standalone paragraph marks retain their positions. The separated ranges preserve author, move identity and review metadata. Moved insert markers remain distinct from contiguous text compression, matching the original section-title behavior.
+
+      - Command: `npm run test:writer -- docx-table-of-content -t tdf150166 --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: exact original export counts (zero move wrappers and move range starts/ends checked by upstream, 11 deletions, 12 insertions and 7 deleted text tags). The file also reopens with both original index sections.
+      - Command: `npm run test:writer -- native-section-redline-ranges native-review-moved-redlines --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 9 tests in 2 files. Scope: tracking metadata and original text positions during section creation, and paired Accept/Reject with a single Undo after the original source is partitioned across ordinary sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: authored files and local module rules.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned Writer source and 3672 registered runtime modules.
+
+      Verification is scoped to the affected modules. Stored and full-paragraph deletions, protected section editing, table-crossing partitions and general section undo remain separate parity work.
+
+      - Command: `npm run test:writer -- docx-table-of-content native-docx-tracking-settings native-review-moved-redlines native-section-redline-ranges native-text-section native-section-down native-review-stored-redlines docx-paragraph-marker --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: all 79 tests in 8 files, including the exact pinned TOC regression and both dialog decisions.
+
+      - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
 
 events:
   -
@@ -668,9 +689,32 @@ events:
 
       - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
       - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
+  -
+    type: "comment"
+    at: "2026-12-04T03:06:35.727Z"
+    author: "CODER"
+    body: |-
+      Writer section redline checkpoint. Named section insertion re-inserts live text-bearing ranges at their actual native section boundaries. Standalone paragraph marks retain their positions. The separated ranges preserve author, move identity and review metadata. Moved insert markers remain distinct from contiguous text compression, matching the original section-title behavior.
+
+      - Command: `npm run test:writer -- docx-table-of-content -t tdf150166 --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: exact original export counts (zero move wrappers and move range starts/ends checked by upstream, 11 deletions, 12 insertions and 7 deleted text tags). The file also reopens with both original index sections.
+      - Command: `npm run test:writer -- native-section-redline-ranges native-review-moved-redlines --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 9 tests in 2 files. Scope: tracking metadata and original text positions during section creation, and paired Accept/Reject with a single Undo after the original source is partitioned across ordinary sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: authored files and local module rules.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned Writer source and 3672 registered runtime modules.
+
+      Verification is scoped to the affected modules. Stored and full-paragraph deletions, protected section editing, table-crossing partitions and general section undo remain separate parity work.
+
+      - Command: `npm run test:writer -- docx-table-of-content native-docx-tracking-settings native-review-moved-redlines native-section-redline-ranges native-text-section native-section-down native-review-stored-redlines docx-paragraph-marker --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: all 79 tests in 8 files, including the exact pinned TOC regression and both dialog decisions.
+
+      - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T02:52:59.920Z"
+doc_updated_at: "2026-12-04T03:06:35.727Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

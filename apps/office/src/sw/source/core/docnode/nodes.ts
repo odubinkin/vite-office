@@ -28,6 +28,7 @@ import { SwTextNode } from "../txtnode/ndtxt";
 import { SwSectionNode } from "./ndsect";
 import type { SwSectionData } from "./section";
 import { SectionUpDown } from "./nodes.section";
+import { ReinsertSectionRedlines } from "../doc/docredln.section";
 import type { SwTOXBase } from "../tox/tox";
 import {
   SwTable,
@@ -256,6 +257,7 @@ export class SwNodes {
       const lastIndex = new SwNodeIndex(end);
       try {
         SectionUpDown(firstIndex, lastIndex);
+        ReinsertSectionRedlines(start);
       } finally {
         firstIndex.Dispose();
         lastIndex.Dispose();

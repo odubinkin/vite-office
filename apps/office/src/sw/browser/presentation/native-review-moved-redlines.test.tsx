@@ -1,6 +1,6 @@
 /** @fileoverview Exercises native matched move review through Writer commands and Manage Changes. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { assert, expect, it } from "vitest";
 import { SfxUInt32Item } from "../../../svl/source/items/intitem";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { Date } from "../../../tools/source/datetime/tdate";
@@ -8,6 +8,7 @@ import { DateTime } from "../../../tools/source/datetime/datetime";
 import { getWriterSlotId } from "../../sdi/swriter";
 import { SwPosition } from "../../source/core/crsr/pam";
 import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import { SectionType, SwSectionData } from "../../source/core/docnode/section";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
 import { WRITER_COMMAND_IDS as commands } from "../../uiconfig/swriter/menubar/menubar-commands";
@@ -189,3 +190,79 @@ it("reviews both sides of a moved change after an ODT round trip", /** Exercises
     f.session.Close();
   }
 });
+
+it.each([
+  ["Accept", "", "..AABB"],
+  ["Reject", "AA", "BB.."],
+] as const)(
+  "%s in Manage Changes reviews a move whose source was partitioned by a section",
+  /** Exercises native group review and single-step history with two live source ranges. @param action - Review decision. @param titleText - Expected title text. @param bodyText - Expected body text. @returns Nothing. */ (
+    action,
+    titleText,
+    bodyText,
+  ) => {
+    const f = fixture();
+    f.node.SetText("AA");
+    const body = f.doc.GetNodes().MakeTextNode("BB..AABB");
+    const titleStart = new SwPosition(f.node);
+    const bodyStart = new SwPosition(body, 2);
+    const pastedStart = new SwPosition(body, 4);
+    const pastedEnd = new SwPosition(body, 8);
+    const author = InsertRedlineAuthor("Move author");
+    const stamp = new DateTime(new Date(1, 12, 2025));
+    const removed = new SwRangeRedline(
+      new SwRedlineData(RedlineType.Delete, author, stamp, 42, ""),
+      bodyStart,
+      titleStart,
+    );
+    const inserted = new SwRangeRedline(
+      new SwRedlineData(RedlineType.Insert, author, stamp, 42, ""),
+      pastedEnd,
+      pastedStart,
+    );
+    f.table.Insert(removed);
+    f.table.Insert(inserted);
+    const titleSection = f.doc
+      .GetNodes()
+      .InsertTextSection(
+        f.node,
+        new SwSectionData(SectionType.Content, "Moved heading"),
+        undefined,
+        f.node,
+      );
+    const split = f.table.entries()[1];
+    assert(split && split !== inserted);
+    const mounted = render(<WriterWorkbench view={f.view} isActive />);
+    try {
+      act(
+        /** Opens the original Writer change list. @returns Nothing. */ () => {
+          f.view.Execute(commands.acceptTrackedChanges);
+        },
+      );
+      const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+      const [first] = review.getAllByRole("button", { name: "Moved (deletion)" });
+      assert(first);
+      fireEvent.click(first);
+      fireEvent.click(review.getByRole("button", { name: action }));
+      expect(f.node.GetText()).toBe(titleText);
+      expect(body.GetText()).toBe(bodyText);
+      expect(f.node.StartOfSectionNode()).toBe(titleSection);
+      expect(f.table.entries()).toHaveLength(0);
+      act(
+        /** Restores all original move portions in a single undo. @returns Nothing. */ () => {
+          expect(f.shell.Undo()).toBe(true);
+        },
+      );
+      expect(f.node.GetText()).toBe("AA");
+      expect(body.GetText()).toBe("BB..AABB");
+      expect(f.table.entries()).toEqual([removed, split, inserted]);
+    } finally {
+      mounted.unmount();
+      pastedEnd.Dispose();
+      pastedStart.Dispose();
+      bodyStart.Dispose();
+      titleStart.Dispose();
+      f.session.Close();
+    }
+  },
+);

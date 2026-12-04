@@ -91,6 +91,7 @@ it("preserves the move-wrapper and field-text assertions from pinned tdf150166",
     const word = await exportWord(bytes);
     for (const tag of ["moveFromRangeStart", "moveFromRangeEnd", "moveFrom", "moveTo"])
       expect(word.getElementsByTagName(`w:${tag}`), tag).toHaveLength(0);
+    expect(word.getElementsByTagName("w:del")).toHaveLength(11);
     expect(word.getElementsByTagName("w:ins")).toHaveLength(12);
     expect(word.getElementsByTagName("w:delText")).toHaveLength(7);
     expect(
