@@ -1,10 +1,11 @@
 ---
 id: "202612040733-ZXGDVK"
 title: "Connect Calc Descriptive Statistics and live statistical worksheet formulas"
-status: "DOING"
+result_summary: "Connected native Descriptive Statistics with live formulas, grouped history and the source Statistics submenu."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/descriptive-findings.md"
   findings:
     - "The pinned complete dialog case and 90 direct statistical fixture results pass. Array IF and DATE inside a literal still require separate formula services."
-commit: null
+commit:
+  hash: "7dc360ef40cbdc0cb2a5424955edfe9e537abf2f"
+  message: "✨ ZXGDVK calc: connect Descriptive Statistics and live worksheet formulas"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 36 targeted Calc cases in 11 suites, five shared resource cases, 90 pinned FODS results, 68 provenance markers and static checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "36 targeted Calc tests in 11 suites, 5 Writer resource tests, 90 pinned FODS evaluations, static checks and 68 source markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T07:51:41.917Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 36 targeted Calc cases in 11 suites, five shared resource cases, 90 pinned FODS results, 68 provenance markers and static checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T07:50:16.087Z"
+doc_updated_at: "2026-12-04T07:51:41.918Z"
 doc_updated_by: "CODER"
 description: "Implement the original modeless Descriptive Statistics command and its input/output ranges, grouping and native labeled formula output. Connect the missing native statistic opcodes through the original compiler and interpreter owners. Preserve grouped worksheet history and verify pinned numerical and UI cases with targeted tests."
 sections:
