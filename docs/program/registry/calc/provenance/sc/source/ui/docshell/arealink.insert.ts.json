@@ -13,7 +13,8 @@
       "ScDocFunc::InsertAreaLink"
     ],
     "preservedResponsibilities": [
-      "Registers and initially populates a native area link with independent content and registration history."
+      "Registers and initially populates a native area link with independent content and registration history.",
+      "Applies initial native fit admission before pasting cells while retaining the empty registration when admission fails."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +28,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.insert.ts",
+          "marker": "CanFitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::InsertAreaLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "rDoc.CanFitBlock"
         }
       ]
     },

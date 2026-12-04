@@ -36,7 +36,8 @@
       "Resolves exact, contained and neighboring database ranges and sets bounds on the original database descriptor owner.",
       "Resolves an output owner at its actual top-left point without choosing another overlapping range.",
       "Extends unnamed source data downward according to the contiguous source and existing row limits.",
-      "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct."
+      "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct.",
+      "Retains the original database-range change flag in copies and reference updates."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -102,6 +103,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "IsModified"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
         }
       ],
       "upstream": [
@@ -152,6 +161,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "SetModified(bChanged)"
         }
       ]
     }

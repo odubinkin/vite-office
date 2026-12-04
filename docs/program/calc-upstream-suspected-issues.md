@@ -9692,3 +9692,16 @@ transferred print ranges. Calc preserves the original history scope.
 
 - [Native print-range replacement](../../vendor/libreoffice-reference/sc/source/core/data/documen2.cxx#L1085)
 - [Native linked-sheet refresh history](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1390)
+
+## CALC-1000: The first area-link import checks sheet edges even when it does not shift cells
+
+`ScDocFunc::InsertAreaLink` can start the first refresh with cell insertion
+disabled. `ScAreaLink::Refresh` still calls `CanFitBlock`, which checks whether
+an insertion would split merged cells or push content off the sheet.
+A merge beyond the copied data can therefore prevent the initial copy.
+The already-registered empty link remains available for undo. Calc preserves
+that sequence.
+
+- [Native area-link registration and first refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L2528)
+- [Native fit admission before the insert decision](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L323)
+- [Mounted Calc regression](../../apps/office/src/sc/browser/presentation/calc-external-data.test.tsx)

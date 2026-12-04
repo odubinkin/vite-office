@@ -51,13 +51,22 @@ export function InsertAreaLink(
     return false;
   }
   const [left, top, tab, right, bottom] = area.GetVars();
-  if (!doc.ValidColRow(right, bottom)) return false;
-  const marks = new ScMarkData(doc.GetSheetLimits());
-  marks.SelectOneTable(tab);
-  const tester = ScEditableTester.CreateAndTestSelectedBlock(doc, left, top, right, bottom, marks);
-  if (!tester.IsEditable()) {
-    shell.ErrorMessage(tester.GetMessageId());
-    return false;
+  const canFit = doc.ValidColRow(right, bottom) && doc.CanFitBlock(destination, area);
+  if (canFit) {
+    const marks = new ScMarkData(doc.GetSheetLimits());
+    marks.SelectOneTable(tab);
+    const tester = ScEditableTester.CreateAndTestSelectedBlock(
+      doc,
+      left,
+      top,
+      right,
+      bottom,
+      marks,
+    );
+    if (!tester.IsEditable()) {
+      shell.ErrorMessage(tester.GetMessageId());
+      return false;
+    }
   }
 
   const manager = doc.GetLinkManager();
@@ -70,6 +79,27 @@ export function InsertAreaLink(
   const link = new ScAreaLink(loaded.file, loaded.filter, loaded.options, names, destination, 0);
   const history = shell.GetUndoManager();
   const record = history.GetMaxUndoActionCount() > 0;
+  /** Creates the native empty client before attempting the initial source update. @returns Nothing. */
+  function register(): void {
+    if (record && existing.length) history.EnterListAction("Insert Link");
+    for (const previous of existing) {
+      if (record) history.AddUndoAction(new ScUndoRemoveAreaLink(previous));
+      manager.Remove(previous);
+    }
+    RegisterAreaLink(doc, link);
+    if (record) {
+      history.AddUndoAction(new ScUndoInsertAreaLink(link));
+      if (existing.length) history.LeaveListAction();
+    }
+  }
+
+  if (!canFit) {
+    register();
+    shell.ErrorMessage("Unable to insert rows");
+    shell.SetDocumentModified();
+    return true;
+  }
+
   const clips: ScDocument[] = [];
   let undo: ScDocument | undefined;
   let redo: ScDocument | undefined;
@@ -96,16 +126,7 @@ export function InsertAreaLink(
     for (const clip of clips) clip.Dispose();
   }
 
-  if (record && existing.length) history.EnterListAction("Insert Link");
-  for (const previous of existing) {
-    if (record) history.AddUndoAction(new ScUndoRemoveAreaLink(previous));
-    manager.Remove(previous);
-  }
-  RegisterAreaLink(doc, link);
-  if (record) {
-    history.AddUndoAction(new ScUndoInsertAreaLink(link));
-    if (existing.length) history.LeaveListAction();
-  }
+  register();
   if (undo && redo) history.AddUndoAction(new ScUndoUpdateAreaLink(link, area, area, undo, redo));
   else undo?.Dispose();
   link.SetDestArea(area);

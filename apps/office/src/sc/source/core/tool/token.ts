@@ -5,6 +5,7 @@ import { ScDirection } from "../../../inc/global";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { ScSingleRefData } from "../../../inc/refdata";
+import { AdjustReferenceOnShift, type ScShiftRefUpdateResult } from "./token.shift";
 import { AdjustReferenceOnMove, type ScMoveRefUpdateResult } from "./token.move";
 import type { RefUpdateContext } from "../data/refupdatecontext";
 import { MergeArray } from "./token.matrix";
@@ -782,6 +783,18 @@ export class ScTokenArray extends FormulaTokenArray {
             break;
         }
       }
+  }
+  /** Updates distinct code and RPN operands for a structural change. @param context - Native shift operation. @param position - Original formula anchor. @returns Native change flags. */
+  AdjustReferenceOnShift(context: RefUpdateContext, position: ScAddress): ScShiftRefUpdateResult {
+    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, true);
+    const refs: [FormulaToken, FormulaToken][] = [];
+    for (const range of [0, 1] as const)
+      for (let index = 0; index < pointers.maPointerRange[range].length; index++) {
+        const token = pointers.getHandledToken(range, index);
+        const owner = pointers.maPointerRange[range].tokens[index];
+        if (token && owner) refs.push([token, owner]);
+      }
+    return AdjustReferenceOnShift(refs, this.mxSheetLimits, context, position);
   }
   /** Moves original references in code and RPN exactly once through the native token-pointer owner. @param context - Move operation. @param oldPosition - Original formula cell. @param newPosition - Current formula cell. @returns Whether references or referenced values changed. */
   AdjustReferenceOnMove(

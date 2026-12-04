@@ -34,6 +34,7 @@ export class ScDBData {
   private bDoSize = false;
   private bStripData = false;
   private bDBSelection = false;
+  private bModified = false;
 
   /** Creates the original range with its orientation and header flags. @param name - Database name. @param range - Area. @param byRow - Row-oriented data. @param hasHeader - Header flag. @param hasTotals - Totals flag. @returns The initialized ScDBData instance. */
   constructor(
@@ -58,6 +59,16 @@ export class ScDBData {
     return this.aUpper;
   }
 
+  /** Indicates whether the native database range reference changed. @returns Modification state. */
+  IsModified(): boolean {
+    return this.bModified;
+  }
+
+  /** Tracks the effect of a reference update on the original database range. @param modified - Native reference-update result. @returns Nothing. */
+  SetModified(modified: boolean): void {
+    this.bModified = modified;
+  }
+
   /** Writes the owned area into the requested range. @param output - Optional destination. @returns The copied range. */
   GetArea(output = new ScRange()): ScRange {
     return output.assign(this.area);
@@ -76,6 +87,7 @@ export class ScDBData {
     result.bDoSize = this.bDoSize;
     result.bStripData = this.bStripData;
     result.bDBSelection = this.bDBSelection;
+    result.bModified = this.bModified;
     return result;
   }
 

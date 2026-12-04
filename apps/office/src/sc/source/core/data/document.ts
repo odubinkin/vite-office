@@ -69,6 +69,7 @@ import type { ScPoolHelper } from "../inc/poolhelp";
 import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
+import { CanFitBlock } from "./document.fit-block";
 import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
@@ -331,6 +332,7 @@ export class ScDocument {
   SkipOverlapped = documen3.SkipOverlapped;
   ExtendOverlapped = document10.ExtendOverlapped;
   ExtendMergeRange = document10.ExtendMergeRange;
+  CanFitBlock = CanFitBlock;
   HasMultipleDataCells = document10.HasMultipleDataCells;
   ApplySelectionStyle = documen3.ApplySelectionStyle;
   GetSelectionStyle = documen3.GetSelectionStyle;
@@ -365,7 +367,6 @@ export class ScDocument {
   GetValidationEntry(index: number): ScValidationData | undefined {
     return this.pValidationList?.GetData(index);
   }
-
   /** Reuses equal rules and otherwise clones into the original monotonic key space. @param rule - Candidate validation rule. @returns Native key or zero for the default. */
   AddValidationEntry(rule: ScValidationData): number {
     if (rule.IsEmpty()) return 0;
@@ -609,7 +610,6 @@ export class ScDocument {
   private readonly maTabs: (ScTable | null)[] = [];
   protected nVisibleTab = 0;
   private readonly mpDocLinkMgr = new DocumentLinkManager();
-
   /** Borrows the document's native link owner. @returns Document link manager. */
   GetDocLinkManager(): DocumentLinkManager {
     return this.mpDocLinkMgr;

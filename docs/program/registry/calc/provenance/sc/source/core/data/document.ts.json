@@ -158,7 +158,8 @@
       "Exposes the native multi-source clipboard operation on its original workbook owner.",
       "Makes selection data available through the original workbook owner and whole-column state query.",
       "Exposes original formula completion entries through the workbook owner.",
-      "Binds the native transfer operation to the actual Calc document."
+      "Binds the native transfer operation to the actual Calc document.",
+      "Exposes the original admission test on the workbook."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -528,6 +529,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "CanFitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
         }
       ],
       "upstream": [
@@ -870,6 +879,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
           "marker": "ScDocument::TransferTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanFitBlock"
         }
       ]
     }

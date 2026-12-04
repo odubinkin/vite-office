@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-f59dfd5b-d45b-42ea-b15b-07c17ff0d01e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document.fit-block.ts",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+      ],
+      "justification": "Computes native FitBlock rectangles and rejects edge loss and split merges.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CanFitBlock"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/document.cxx",
+      "upstreamSymbols": [
+        "ScDocument::CanFitBlock"
+      ]
+    }
+  }
+}
