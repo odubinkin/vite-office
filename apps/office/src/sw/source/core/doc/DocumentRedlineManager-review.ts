@@ -11,7 +11,7 @@ import type { DocumentRedlineManager } from "./DocumentRedlineManager";
 import type { SwRangeRedline } from "./docredln";
 
 /** Native single, selected range, filtered list or document review path. */
-export type SwRedlineReviewMode = "direct" | "range" | "list" | "document";
+export type SwRedlineReviewMode = "direct" | "range" | "list" | "document" | "move";
 
 /** One source redline and the portion covered by the native review request. */
 export interface SwRedlineReviewRange {
@@ -24,6 +24,7 @@ export interface SwRedlineReviewRange {
   readonly rejectFormatting?: boolean;
   readonly formatLayer?: "outer" | "inner";
   readonly mode?: SwRedlineReviewMode;
+  readonly movedId?: number;
   readonly reconcileOverlaps?: boolean;
 }
 
@@ -67,6 +68,8 @@ export function CollectRedlineReview(
       box = start.GetNode().GetTableBox();
     candidates = direct ? [direct] : box ? CollectTableRedlines(table, box) : [];
   }
+  if (!textSelection && cells === undefined && candidates.length === 1 && candidates[0])
+    return ResolveRedlineReviewGroup(candidates[0], accept, "direct", false);
   const result: SwRedlineReviewRange[] = [];
   const exposeStored = candidates.some(
     /** Saved text can shift the original selection during the Show pass. @param change - Candidate change. @returns Whether saved text must be exposed. */
@@ -87,6 +90,46 @@ export function CollectRedlineReview(
     result.push(review);
   }
   return result;
+}
+
+/** Resolves an original indexed review, including all records of a named move. @param change - Requested entry. @param accept - Review direction. @param mode - Context of indexed review. @param reconcile - Whether the decision may overlap other entries. @returns Admitted entries in table order. */
+export function ResolveRedlineReviewGroup(
+  change: SwRangeRedline,
+  accept: boolean,
+  mode: "direct" | "list",
+  reconcile: boolean,
+): readonly SwRedlineReviewRange[] {
+  const movedId = change.GetRedlineData().GetMovedID();
+  const node = change.Start().GetNode();
+  if (movedId <= 1 || node.StartOfSectionNode() === node.FindTableNode()) {
+    const range = ResolveRedlineReviewRange(
+      change,
+      accept,
+      change.Start(),
+      change.End(),
+      reconcile,
+      mode,
+    );
+    return range ? [range] : [];
+  }
+  const entries = node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
+  const ranges: SwRedlineReviewRange[] = [];
+  for (const entry of entries) {
+    const data = entry.GetRedlineData();
+    if (data.GetMovedID() !== movedId && data.GetNext()?.GetMovedID() !== movedId) continue;
+    const range = ResolveRedlineReviewRange(
+      entry,
+      accept,
+      entry.Start(),
+      entry.End(),
+      true,
+      "move",
+      movedId,
+    );
+    if (!range) return [];
+    ranges.push(range);
+  }
+  return ranges;
 }
 
 /** Validates the native whole-document request before exposing it to a command. @param manager - Actual document manager. @param accept - Whether to accept all changes. @returns Whether the represented changes are reviewable. */
@@ -122,7 +165,7 @@ export function HasIndependentRedlineOverlaps(entries: readonly SwRangeRedline[]
   return false;
 }
 
-/** Applies the shared native acceptance and rejection interval checks. @param change - Original redline. @param accept - Review direction. @param first - Leading reviewed endpoint. @param last - Trailing reviewed endpoint. @param reconcileOverlaps - Whether the bulk action owns all affected changes. @param mode - Native command path controlling layered review. @returns Actual review operation or absence. */
+/** Applies the shared native acceptance and rejection interval checks. @param change - Original redline. @param accept - Review direction. @param first - Leading reviewed endpoint. @param last - Trailing reviewed endpoint. @param reconcileOverlaps - Whether the bulk action owns all affected changes. @param mode - Native command path controlling layered review. @param movedId - Active named move when reviewing a group. @returns Actual review operation or absence. */
 export function ResolveRedlineReviewRange(
   change: SwRangeRedline,
   accept: boolean,
@@ -130,6 +173,7 @@ export function ResolveRedlineReviewRange(
   last = change.End(),
   reconcileOverlaps = false,
   mode: SwRedlineReviewMode = "range",
+  movedId?: number,
 ): SwRedlineReviewRange | undefined {
   const data = change.GetRedlineData(),
     type = data.GetType(),
@@ -150,11 +194,18 @@ export function ResolveRedlineReviewRange(
         (box && GetTextChangesOnly(box.GetFrameFormat()) === false) ||
         (row && GetTextChangesOnly(row.GetFrameFormat()) === false)
       );
+  const reviewInnerMove = movedId !== undefined && data.GetMovedID() !== movedId;
+  if (reviewInnerMove && lower?.GetMovedID() !== movedId) return undefined;
+  const keepOuterMove = reviewInnerMove && accept;
+  if (reviewInnerMove) accept = true;
   let removeText = accept ? type === RedlineType.Delete : type === RedlineType.Insert;
   let formatLayer: SwRedlineReviewRange["formatLayer"];
+  if (keepOuterMove) {
+    formatLayer = "inner";
+    removeText = false;
+  }
   if (layeredText && mode === "direct") formatLayer = "outer";
   if (layeredText && mode === "list") {
-    if (lower?.GetMovedID()) return undefined;
     removeText = accept ? lowerType === RedlineType.Delete : lowerType === RedlineType.Insert;
     if (!removeText) formatLayer = "inner";
   }
@@ -165,7 +216,6 @@ export function ResolveRedlineReviewRange(
   const stored = change.GetContentIdx() !== undefined;
   if (
     (type !== RedlineType.Insert && type !== RedlineType.Delete && !formatting) ||
-    data.GetMovedID() ||
     (mode === "document" &&
       type === RedlineType.Delete &&
       !accept &&
@@ -207,6 +257,7 @@ export function ResolveRedlineReviewRange(
       (accept && layeredText && mode === "list" && removeText),
     ...(formatLayer && { formatLayer }),
     mode,
+    ...(movedId !== undefined && { movedId }),
     reconcileOverlaps,
   };
 }
@@ -251,6 +302,7 @@ export function ShowRedlinesForReview(
         limits?.last ?? change.End(),
         reconcile,
         requested.mode,
+        requested.movedId,
       );
       if (!range || range.stored) return [];
       ready.push(range);
@@ -267,7 +319,6 @@ export function ShowRedlinesForReview(
 /** Checks successive native layers that a bulk rejection may expose. @param change - Original deletion range. @returns Whether all exposed layers are represented. */
 function SupportsReviewStack(change: SwRangeRedline): boolean {
   for (let data = change.GetRedlineData().GetNext(); data; data = data.GetNext()) {
-    if (data.GetMovedID()) return false;
     const type = data.GetType();
     if (type === RedlineType.Insert) return true;
     if (type !== RedlineType.Delete)

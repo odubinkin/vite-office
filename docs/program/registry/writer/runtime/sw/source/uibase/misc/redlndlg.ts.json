@@ -21,9 +21,10 @@
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/tdf167128.py#test_tdf167128",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
         "apps/office/src/sw/browser/presentation/native-review-format-redlines.test.tsx",
-        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+        "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx"
       ],
-      "justification": "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review. Moved redline review, saved nontext sections, recording protection, and the automatic-format review variant remain outside the represented review slice. Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes. Shows saved text before list decisions and preserves a clean document when the modeless child attaches.",
+      "justification": "Owns the modeless Writer change list, structural and stacked entries, initial selection, native multi-selection ring and original displayed-list batch review. Recognition of new moves, saved nontext sections, recording protection, and the automatic-format review variant remain outside the represented review slice. Uses the original direct-review mode for selected entries and list-review mode for filtered decisions over stacked changes. Shows saved text before list decisions and preserves a clean document when the modeless child attaches. Routes indexed moves through paired review and visits their registered members only once per displayed batch.",
       "knownViolations": [],
       "localSymbols": [
         "SwRedlineAcceptChild",

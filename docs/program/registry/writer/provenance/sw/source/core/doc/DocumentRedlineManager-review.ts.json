@@ -18,10 +18,11 @@
       "Admits cell selections and groups existing structural changes when the caret is outside the changed text.",
       "Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
       "Admits native formatting review and distinguishes a direct outer-layer decision, displayed-list inner-layer review, and whole-document traversal.",
-      "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action."
+      "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action.",
+      "Uses the native move identifier threshold to resolve an indexed move and its matching registered layers."
     ],
     "omittedResponsibilities": [
-      "Review of unsupported layers and moved changes and structural and unsupported stored-section overlap resolution remain open."
+      "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
     ],
     "evidence": {
       "local": [
@@ -47,6 +48,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

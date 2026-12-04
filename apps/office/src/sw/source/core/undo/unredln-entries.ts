@@ -7,14 +7,14 @@ export class SwUndoRedlineEntries {
   private readonly entries: SwRangeRedline[] = [];
   private attached = false;
 
-  /** Inserts or reattaches the original redline at its current native bounds. @param table - Live redline table. @param index - Stable position in the action. @param start - Leading boundary. @param end - Trailing boundary. @param createData - Original metadata constructor, called only once per change. @returns Nothing. */
+  /** Inserts or reattaches the original redline at its current native bounds. @param table - Live redline table. @param index - Stable position in the action. @param start - Leading boundary. @param end - Trailing boundary. @param createData - Original metadata constructor, called only once per change. @returns Registered redline. */
   public Insert(
     table: SwRedlineTable,
     index: number,
     start: SwPosition,
     end: SwPosition,
     createData: () => SwRedlineData,
-  ): void {
+  ): SwRangeRedline {
     let entry = this.entries[index];
     if (entry) {
       entry.GetMark().Assign(start);
@@ -25,6 +25,7 @@ export class SwUndoRedlineEntries {
     }
     table.Insert(entry);
     this.attached = true;
+    return entry;
   }
 
   /** Detaches the live ranges before undo changes their endpoints. @param table - Live redline table. @returns Nothing. */

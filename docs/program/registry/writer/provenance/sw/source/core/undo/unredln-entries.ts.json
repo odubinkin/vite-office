@@ -14,7 +14,8 @@
       "SwUndo::SetSaveData"
     ],
     "preservedResponsibilities": [
-      "Retains native range identity and transfers ownership between the history action and the live redline table on Undo and Redo."
+      "Retains native range identity and transfers ownership between the history action and the live redline table on Undo and Redo.",
+      "Returns the retained native change to the action so move review can continue through the newly exposed layer."
     ],
     "omittedResponsibilities": [
       "Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths."
@@ -27,6 +28,10 @@
         },
         {
           "path": "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
           "marker": "@fileoverview"
         }
       ],

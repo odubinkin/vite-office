@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 381
+revision: 382
 origin:
   system: "manual"
 depends_on:
@@ -193,6 +193,17 @@ comments:
       - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
       - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
       Graphify refreshed successfully using the installed Python 3.14 environment.
+  -
+    author: "CODER"
+    body: |-
+      Writer indexed move review checkpoint.
+
+      - Restored the native move identifier threshold, reverse table traversal, and grouped history for direct slots and Manage Changes. An indexed decision includes peer records with the same identifier, including a matching inner layer. A reserved ID of 1 still follows ordinary review. Selected document ranges and document-wide review follow their own original entry paths.
+      - Captures each operation in the existing undo group, re-resolves registered offsets after earlier physical edits, and continues a group when rejection exposes a matching replacement layer. The retained format layer and unrelated move entries stay registered. The existing flat ODF/ODT metadata path supplies the stored move identity.
+      - Added six scenarios for paired accept and reject, original Undo and Redo identities, the Manage Changes format layer, the reserved identifier, a newly exposed layer, and actual ODT export/import through the original Writer slots.
+      - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
+
+      Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
 
 events:
   -
@@ -398,9 +409,22 @@ events:
       - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
       - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
       Graphify refreshed successfully using the installed Python 3.14 environment.
+  -
+    type: "comment"
+    at: "2026-12-04T00:29:19.063Z"
+    author: "CODER"
+    body: |-
+      Writer indexed move review checkpoint.
+
+      - Restored the native move identifier threshold, reverse table traversal, and grouped history for direct slots and Manage Changes. An indexed decision includes peer records with the same identifier, including a matching inner layer. A reserved ID of 1 still follows ordinary review. Selected document ranges and document-wide review follow their own original entry paths.
+      - Captures each operation in the existing undo group, re-resolves registered offsets after earlier physical edits, and continues a group when rejection exposes a matching replacement layer. The retained format layer and unrelated move entries stay registered. The existing flat ODF/ODT metadata path supplies the stored move identity.
+      - Added six scenarios for paired accept and reject, original Undo and Redo identities, the Manage Changes format layer, the reserved identifier, a newly exposed layer, and actual ODT export/import through the original Writer slots.
+      - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
+
+      Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T14:00:18.311Z"
+doc_updated_at: "2026-12-04T00:29:19.063Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

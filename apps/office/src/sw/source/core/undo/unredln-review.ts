@@ -7,6 +7,7 @@ import {
   ResolveRedlineReviewRange,
   type SwRedlineReviewRange,
 } from "../doc/DocumentRedlineManager-review";
+import type { SwRangeRedline } from "../doc/docredln";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwUndoRedlineEntries } from "./unredln-entries";
 import { SwUndoRejectRedlineFormat } from "./unredln-format";
@@ -30,6 +31,7 @@ class SwUndoRedline extends SwUndo {
   private caret: SwUndoCursorState["point"];
   private readonly tableReview: SwUndoTableReview | undefined;
   private readonly pending: SwUndoCursorState["pendingCharacterItems"];
+  private retained: SwRangeRedline | undefined;
   private readonly remainders = new SwUndoRedlineEntries();
   private readonly overlaps: SwUndoReviewOverlaps | undefined;
 
@@ -86,6 +88,11 @@ class SwUndoRedline extends SwUndo {
     if (span.structural) this.tableReview = new SwUndoTableReview(this.textCaret);
   }
 
+  /** Returns the layer exposed by the review. @returns Registered remaining change, when present. */
+  public GetRetainedChange(): SwRangeRedline | undefined {
+    return this.retained;
+  }
+
   /** Returns the surviving native caret of the accepted or rejected range. @returns Native model coordinates. */
   public GetCaret(): SwUndoCursorState["point"] {
     return this.caret;
@@ -134,7 +141,7 @@ class SwUndoRedline extends SwUndo {
         (!this.span.removeText && data.GetType() === RedlineType.Delete);
       const remainingData = retainOuter ? data : retainInner ? data.GetNext() : undefined;
       if (remainingData)
-        this.remainders.Insert(
+        this.retained = this.remainders.Insert(
           table,
           index,
           start,
@@ -280,6 +287,7 @@ export class SwUndoReviewRedlines extends SwUndo {
             change.End(),
             requested.reconcileOverlaps,
             requested.mode,
+            requested.movedId,
           );
           if (range) this.Review(range, model);
         }
@@ -290,7 +298,20 @@ export class SwUndoReviewRedlines extends SwUndo {
           ),
           ordered = inTable && !this.scope ? this.ranges : [...this.ranges].reverse();
         for (const range of ordered) {
-          if (changes.includes(range.change)) this.Review(range, model);
+          if (!changes.includes(range.change)) continue;
+          const live =
+            range.movedId === undefined
+              ? range
+              : ResolveRedlineReviewRange(
+                  range.change,
+                  this.accept,
+                  range.change.Start(),
+                  range.change.End(),
+                  true,
+                  range.mode,
+                  range.movedId,
+                );
+          if (live) this.Review(live, model);
         }
       }
       const originalPoint = point?.GetNode().GetTextNode(),
@@ -324,9 +345,26 @@ export class SwUndoReviewRedlines extends SwUndo {
 
   /** Appends one completed review operation to the native group. @param range - Current live review range. @param context - Writer history context. @returns Nothing. */
   private Review(range: SwRedlineReviewRange, context: SwUndoRedoContext): void {
-    const child = new SwUndoRedline(range, this.state);
-    child.RedoWithContext(context);
-    this.children.push(child);
+    let live: SwRedlineReviewRange | undefined = range;
+    const movedId = range.movedId;
+    while (live) {
+      const child: SwUndoRedline = new SwUndoRedline(live, this.state);
+      child.RedoWithContext(context);
+      this.children.push(child);
+      const retained = child.GetRetainedChange();
+      if (!retained || movedId === undefined) break;
+      const data = retained.GetRedlineData();
+      if (data.GetMovedID() !== movedId && data.GetNext()?.GetMovedID() !== movedId) break;
+      live = ResolveRedlineReviewRange(
+        retained,
+        this.accept,
+        retained.Start(),
+        retained.End(),
+        true,
+        "move",
+        movedId,
+      );
+    }
   }
 
   /** Suppresses intermediate cursor changes inside the grouped operation. @param context - Outer action context. @returns Native context for grouped children. */
