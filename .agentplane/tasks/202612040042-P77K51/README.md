@@ -1,10 +1,11 @@
 ---
 id: "202612040042-P77K51"
 title: "Port Calc structural formula and group updates"
-status: "DOING"
+result_summary: "Ported native shared and singleton structural formula reference updates, original undo and listener sequencing, and delayed recalculation. CALC-1001 documents the upstream stationary-group listener offset."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "8f5c766eba7d"
   findings:
     - "Actual stored formulas and groups retain the native order for token mutation, position movement, undo snapshots, listener teardown and deferred dirtying."
-commit: null
+commit:
+  hash: "8f5c766eba7d569b1b7fb736d90ffa6a059c35d0"
+  message: "✨ P77K51 calc: port structural formula and group updates"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 68 focused tests, application types, scoped quality checks, runtime boundaries and pinned provenance passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "68 focused tests passed with application typecheck, lint, formatting, JSDoc, size, module boundaries, and canonical provenance."
+  -
+    type: "status"
+    at: "2026-12-04T00:55:32.871Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 68 focused tests, application types, scoped quality checks, runtime boundaries and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T00:54:07.540Z"
+doc_updated_at: "2026-12-04T00:55:32.871Z"
 doc_updated_by: "CODER"
 description: "Bind native structural reference shift to ScFormulaCell and ScColumn, including group boundary checks, undo token snapshots, deferred dirtiness and listener preparation. Preserve native group behavior and distinguish document-level range orchestration as its own owner."
 sections:
