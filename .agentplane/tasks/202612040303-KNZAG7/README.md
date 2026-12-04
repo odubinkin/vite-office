@@ -1,10 +1,11 @@
 ---
 id: "202612040303-KNZAG7"
 title: "Enable native Calc Paste Special shift-cell modes"
-status: "DOING"
+result_summary: "connected Calc Paste Special Down and Right to structural shifts, clipboard and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/pasteshift-provenance.log"
   findings:
     - "126 targeted tests pass. Source graph and capability evidence resolve original dialog options, move admission, clipboard order and retained repeat behavior. CALC-1017 and CALC-1018 are recorded together with their preserving tests."
-commit: null
+commit:
+  hash: "e7b52a3b008ce73144862d9d09fe5b7b234c8c87"
+  message: "✨ KNZAG7 calc: enable native Paste Special cell shifts"
 comments:
   -
     author: "CODER"
     body: "Start: connect original Paste Special shift choices and bounded clipboard insertion with native combined history."
+  -
+    author: "CODER"
+    body: "Verified: original Paste Special shift controls, typed MoveMode, retained clipboard repeat and native compound history across 126 targeted tests."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "126 tests across 14 targeted Calc suites passed, including eight shift cases and the pinned tdf65856 and tdf69750 fixtures. Typecheck, pinned resources, scoped lint, format, JSDoc, boundaries, file size, provenance and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T03:20:11.608Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original Paste Special shift controls, typed MoveMode, retained clipboard repeat and native compound history across 126 targeted tests."
 doc_version: 3
-doc_updated_at: "2026-12-04T03:18:40.416Z"
+doc_updated_at: "2026-12-04T03:20:11.609Z"
 doc_updated_by: "CODER"
 description: "Connect the original Paste Special Down and Right shift modes to the existing browser dialog, clipboard transfer and structural document operations with native eligibility and combined undo."
 sections:
