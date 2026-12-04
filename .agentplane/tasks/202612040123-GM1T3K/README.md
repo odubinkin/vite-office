@@ -1,10 +1,11 @@
 ---
 id: "202612040123-GM1T3K"
 title: "Connect Calc whole-row commands and undo to native menus"
-status: "DOING"
+result_summary: "Connected original row slots, row-header selection and whole-row history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -46,11 +47,16 @@ quality_review:
   findings:
     - "Sheet insertion submenu and row-header popup dispatch the original three Sfx slots. Protected header selection, contiguous grouped-sheet and active-sheet multirow editing, merges, and sparse undo and redo are routed to the document."
     - "105 Calc and 12 shared compiler tests pass, along with the declared code and resource checks."
-commit: null
+commit:
+  hash: "38c9769eacbc29c57d85d099fd04f34bd20421ae"
+  message: "✨ GM1T3K calc: connect whole-row commands and undo"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: exposed whole-row insertion and deletion through native Calc menus, with sparse undo and row metadata. 117 focused tests passed."
 events:
   -
     type: "status"
@@ -65,8 +71,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "105 focused Calc tests and 12 focused shared compiler tests passed. TypeScript, generated resources, source provenance, JSDoc, scoped lint and formatting, module boundaries, file size and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T01:48:54.165Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: exposed whole-row insertion and deletion through native Calc menus, with sparse undo and row metadata. 117 focused tests passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T01:47:03.515Z"
+doc_updated_at: "2026-12-04T01:48:54.166Z"
 doc_updated_by: "CODER"
 description: "Expose Insert Rows Above, Insert Rows Below and Delete Rows through the native Calc menu and row-header popup. Preserve selected sheet admission, merge handling, sparse formula/reference and deleted-row undo, and command state."
 sections:
