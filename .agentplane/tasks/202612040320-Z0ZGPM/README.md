@@ -1,10 +1,11 @@
 ---
 id: "202612040320-Z0ZGPM"
 title: "Connect Calc Paste Special Comments to native clipboard note ownership"
-status: "DOING"
+result_summary: "connected Calc Paste Special Comments to native clipboard note stores and history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 10
+revision: 11
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/pastenotes-provenance.log"
   findings:
     - "134 targeted tests across 15 affected suites passed. Original testNoteCopyPaste and three pinned UI regressions are ported. CALC-1019 through CALC-1021 are recorded and preserved by regressions."
-commit: null
+commit:
+  hash: "a23f1bfa4475da2b60f4867e1acae69531c038f8"
+  message: "✨ Z0ZGPM calc: connect native Paste Special comments"
 comments:
   -
     author: "CODER"
     body: "Start: connect native Comments flags and note clipboard transfer, overwrite warning and undo to the existing Calc owners."
+  -
+    author: "CODER"
+    body: "Verified: native Comments flags, note overwrite warning, copy and transpose, sparse history and originally preserved behavior across 134 targeted tests."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "134 tests passed in 15 targeted Calc suites. Original note copy and Paste Special Comments cases, note-only warnings, independent note snapshots and native note quirks verified. Typecheck, resources, scoped lint, format, JSDoc, file size, boundaries, provenance and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T03:36:23.233Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Comments flags, note overwrite warning, copy and transpose, sparse history and originally preserved behavior across 134 targeted tests."
 doc_version: 3
-doc_updated_at: "2026-12-04T03:35:09.505Z"
+doc_updated_at: "2026-12-04T03:36:23.234Z"
 doc_updated_by: "CODER"
 description: "Enable the existing Paste Special Comments control and align note copy, transpose, overwrite, skip-empty, linked/structural paste and undo with the native Calc clipboard and note stores."
 sections:
