@@ -32,7 +32,9 @@
       "RemoveFlags",
       "ApplyPatternIfNumberformatIncompatible",
       "GetNotesInRange",
-      "GetCellNotesMaxRow"
+      "GetCellNotesMaxRow",
+      "InsertRow",
+      "DeleteRow"
     ],
     "upstreamSymbols": [
       "ScColumn::SetValue",
@@ -43,7 +45,8 @@
       "ScColumn::DeleteCells",
       "ScColumn::StartListeners",
       "ScColumn::SetString",
-      "ScColumn::DeleteContent"
+      "ScColumn::DeleteContent",
+      "ScColumn::DeleteRow"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -74,7 +77,8 @@
       "Applies move semantics to stored formulas and regroups and reconnects shared formulas.",
       "Uses the terminal native note storage blocks for the printable-note endpoint.",
       "Exposes matrix geometry checks on the actual column owner.",
-      "Re-registers live matrix masters adopted from snapshots or clipboard data."
+      "Re-registers live matrix masters adopted from snapshots or clipboard data.",
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -268,6 +272,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-spill.test.ts",
           "marker": "ports testSpillMatrixResolveAfterBlockerDelete"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "InsertRow"
         }
       ],
       "upstream": [
@@ -418,6 +426,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
           "marker": "ScUndoDeleteContents::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::DeleteRow"
         }
       ]
     },

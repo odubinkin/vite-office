@@ -14,6 +14,7 @@ import * as matrix from "./column.matrix";
 import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
+import * as structural from "./column.structural";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import {
   ConvertToGroupListening,
@@ -86,6 +87,14 @@ export { ScColumnData } from "./column.attributes";
 
 /** Numeric/string/formula column owner;cells are not stored in an application-side grid. */
 export class ScColumn extends ScColumnData {
+  /** Inserts vertical storage slots after the caller has updated formula references and positions. @param first - First inserted row. @param count - Inserted row count. @returns Nothing. */
+  override InsertRow(first: number, count: number): void {
+    structural.InsertRow.call(this, first, count);
+  }
+  /** Erases vertical storage slots after the caller has prepared formula groups and listeners. @param first - First removed row. @param count - Removed row count. @param groups - Optional output positions for newly joined groups. @returns Nothing. */
+  override DeleteRow(first: number, count: number, groups: ScAddress[] | null = null): void {
+    structural.DeleteRow.call(this, first, count, groups);
+  }
   /** Original format compatibility application on real attribute runs. @param args - Range,pattern and category. @returns Nothing. */
   ApplyPatternIfNumberformatIncompatible(
     ...args: Parameters<typeof column3.ApplyPatternIfNumberformatIncompatible>

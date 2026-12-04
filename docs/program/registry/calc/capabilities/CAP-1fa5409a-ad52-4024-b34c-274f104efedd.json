@@ -1,0 +1,125 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-1fa5409a-ad52-4024-b34c-274f104efedd",
+    "capabilityId": "CAP-1fa5409a-ad52-4024-b34c-274f104efedd",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Vertical row operations on Calc column stores",
+    "assertions": [
+      "Inserted rows inherit predecessor formatting and clear copied merge state except scenario flags. Insertion at row zero uses the default pattern.",
+      "Deletion removes affected endpoints, joins equal formatting runs and clears overlap and auto-filter flags from the bottom of the column.",
+      "Cells, text attributes, notes and broadcasters keep their identities and row alignment during vertical relocation.",
+      "Following deletion, formula positions and joined group output use their surviving row coordinates."
+    ],
+    "stackDivergence": {
+      "kind": "none",
+      "rationale": "Separate size-bounded fragments operate on the actual Calc column and attribute owners."
+    },
+    "gaps": [
+      "The document owns structural reference dispatch and listener sequencing. The table owns row geometry and sheet-wide services.",
+      "Sparkline storage, LOK comment removal, drawing captions and native formula-group compute caches are outside the represented column slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/column.hxx",
+          "marker": "ScColumnData::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/column.hxx",
+          "marker": "ScColumnData::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::DeleteRow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf140027"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::InsertRow"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.attributes.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.ts",
+          "marker": "InsertRow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "extends predecessor runs on insert"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "moves cell, text, note and broadcaster stores"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "reports the joined deletion boundary"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040032-TSPRKW/README.md",
+          "marker": "Port Calc column storage for vertical structural edits"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "model-operation",
+    "atomicOperation": "calc-column-vertical-storage-shift",
+    "scopeLimitations": [
+      "Column and formatting ownership layer. Document reference and table/view execution are pending."
+    ]
+  }
+}

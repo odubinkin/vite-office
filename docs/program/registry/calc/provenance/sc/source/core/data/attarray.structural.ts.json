@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertRow",
+      "DeleteRow"
+    ],
+    "upstreamPath": "sc/source/core/data/attarray.cxx",
+    "upstreamSymbols": [
+      "ScAttrArray::InsertRow",
+      "ScAttrArray::DeleteRow"
+    ],
+    "preservedResponsibilities": [
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary."
+    ],
+    "omittedResponsibilities": [
+      "The document owns structural reference dispatch and listener sequencing. The table owns row geometry and sheet-wide services.",
+      "Sparkline storage, LOK comment removal, drawing captions and native formula-group compute caches are outside the represented column slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "extends predecessor runs on insert"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "moves cell, text, note and broadcaster stores"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "reports the joined deletion boundary"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::DeleteRow"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original vertical operations in the owning Calc package within authored size limits."
+    }
+  }
+}

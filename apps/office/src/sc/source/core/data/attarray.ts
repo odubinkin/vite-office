@@ -1,5 +1,6 @@
 /** @fileoverview ScAttrArray canonical pattern row runs, default-column inheritance and native split/merge algorithm. VCL width caches, stream-copy validity and rich edit-text stripping are outside this document slice. */
 import * as deletion from "./attarray.delete";
+import * as structural from "./attarray.structural";
 import { SvxLineItem } from "../../../../editeng/inc/lineitem";
 import { ScLineFlags, SC_LINE_EMPTY, SC_LINE_SET, SC_LINE_DONTCARE } from "../../../inc/attarray";
 import { SvxBorderLine } from "../../../../editeng/source/items/borderline";
@@ -163,6 +164,14 @@ export class ScAttrEntry {
 
 /** Original column attribute interval owner; rows without cell contents retain real patterns. */
 export class ScAttrArray {
+  /** Shifts the canonical runs down with native predecessor inheritance. @param first - First inserted row. @param count - Inserted row count. @returns Nothing. */
+  InsertRow(first: number, count: number): void {
+    structural.InsertRow.call(this, first, count);
+  }
+  /** Shifts surviving canonical runs up with native tail inheritance. @param first - First removed row. @param count - Removed row count. @returns Nothing. */
+  DeleteRow(first: number, count: number): void {
+    structural.DeleteRow.call(this, first, count);
+  }
   /** Original merged-anchor query uses stored runs or the document's actual default attribute. @param row - Queried row. @returns Whether either merge span exceeds one. */
   IsMerged(row: number): boolean {
     if (this.mvData.length) {
