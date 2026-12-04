@@ -45,6 +45,8 @@ function commonFlag(
   key: "hidden" | "protected" | "hasPassword",
 ): boolean | undefined {
   const value = rows[0]?.[key];
+  // UpdateFromSelection assigns the hidden and protected comparisons for every row.
+  if (key !== "hasPassword") return rows.at(-1)?.[key] === value ? value : undefined;
   return rows.every(
     /** Compares each selected original property. @param row - Selected entry. @returns Whether the flag is shared. */
     (row) => row[key] === value,
@@ -149,6 +151,11 @@ export function WriterEditSectionDialog({
     );
   const hide = commonFlag(chosen, "hidden");
   const protect = commonFlag(chosen, "protected");
+  const condition = chosen[0]?.condition ?? "";
+  const commonCondition = chosen.every(
+    /** The source keeps any mismatch across the entire selection. @param row - Selected section. @returns Whether its expression matches the first row. */
+    (row) => row.condition === condition,
+  );
 
   useEffect(
     /** Gives keyboard focus to the source's initially selected section. @returns Nothing. */
@@ -479,15 +486,8 @@ export function WriterEditSectionDialog({
                 {localization.GetText("writer.sections.condition", "With Condition")}
                 <input
                   className="w-full rounded border border-slate-300 px-2 py-1"
-                  value={
-                    chosen.every(
-                      /** Determines whether the selected conditions agree. @param row - Selected section. @returns Whether condition matches. */
-                      (row) => row.condition === chosen[0]?.condition,
-                    )
-                      ? (chosen[0]?.condition ?? "")
-                      : ""
-                  }
-                  disabled={locked || hide !== true}
+                  value={commonCondition ? condition : ""}
+                  disabled={locked || hide !== true || !commonCondition}
                   onChange={
                     /** Retains the native source expression. @param event - Input update. @returns Nothing. */
                     (event) => update({ condition: event.currentTarget.value })

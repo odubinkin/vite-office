@@ -1,5 +1,5 @@
 /** @fileoverview Presents the section Indents and Background pages from formatsectiondialog.ui. */
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
 import type { FieldUnit } from "../../../tools/inc/fldunit";
@@ -18,22 +18,34 @@ export function WriterSectionOptionsDialog({
   options,
   unit,
   pageWidth,
+  section,
   onCancel,
   onSubmit,
 }: Readonly<{
   options: SectionLayoutOptions;
   unit: FieldUnit;
   pageWidth: number;
+  section?: Readonly<{ content: ReactNode; valid: boolean }>;
   onCancel: () => void;
   onSubmit: (options: SectionLayoutOptions) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
   const id = useId();
-  const [page, setPage] = useState<"indents" | "background">("indents");
+  const pageIds = section
+    ? (["section", "indents", "background"] as const)
+    : (["indents", "background"] as const);
+  const [page, setPage] = useState<"section" | "indents" | "background">(pageIds[0]);
+  const labels = {
+    section: localization.GetText("writer.sections.section", "Section"),
+    indents: localization.GetText("writer.sections.indents", "Indents"),
+    background: localization.GetText("writer.sections.background", "Background"),
+  };
   const [draft, setDraft] = useState(options);
   const [resetKey, setResetKey] = useState(0);
   const tabs = useRef<Partial<Record<typeof page, HTMLButtonElement>>>({});
-  const title = localization.GetText("writer.sections.options", "Options");
+  const title = section
+    ? localization.GetText("writer.sections.insert-title", "Insert Section")
+    : localization.GetText("writer.sections.options", "Options");
   const maximum = Math.round((99.99 * 1440) / 2.54);
 
   /** Restores the current tab to its state on entry to this dialog. @returns Nothing. */
@@ -41,7 +53,7 @@ export function WriterSectionOptionsDialog({
     if (page === "indents") {
       setDraft({ ...draft, before: options.before, after: options.after });
       setResetKey(resetKey + 1);
-    } else setDraft({ ...draft, background: options.background });
+    } else if (page === "background") setDraft({ ...draft, background: options.background });
   }
 
   return (
@@ -68,7 +80,7 @@ export function WriterSectionOptionsDialog({
           /** Accepts the represented page values in the outer draft. @param event - Native submit event. @returns Nothing. */
           (event) => {
             event.preventDefault();
-            onSubmit(draft);
+            if (!section || section.valid) onSubmit(draft);
           }
         }
       >
@@ -79,7 +91,7 @@ export function WriterSectionOptionsDialog({
             aria-orientation="vertical"
             className="grid shrink-0 content-start gap-1"
           >
-            {(["indents", "background"] as const).map(
+            {pageIds.map(
               /** Provides vertical notebook navigation for each supported page. @param tab - Tab identity. @returns Accessible tab. */
               (tab) => (
                 <button
@@ -104,16 +116,20 @@ export function WriterSectionOptionsDialog({
                   onKeyDown={
                     /** Moves focus within the vertical notebook. @param event - Key event. @returns Nothing. */
                     (event) => {
+                      const current = pageIds.findIndex(
+                        /** Locates the active notebook tab. @param id - Tab identity. @returns Whether this is the pressed tab. */
+                        (id) => id === tab,
+                      );
                       const next =
                         event.key === "Home"
-                          ? "indents"
+                          ? pageIds[0]
                           : event.key === "End"
-                            ? "background"
-                            : event.key === "ArrowUp" || event.key === "ArrowDown"
-                              ? tab === "indents"
-                                ? "background"
-                                : "indents"
-                              : undefined;
+                            ? pageIds.at(-1)
+                            : event.key === "ArrowDown"
+                              ? pageIds[(current + 1) % pageIds.length]
+                              : event.key === "ArrowUp"
+                                ? pageIds[(current + pageIds.length - 1) % pageIds.length]
+                                : undefined;
                       if (!next) return;
                       event.preventDefault();
                       setPage(next);
@@ -121,13 +137,22 @@ export function WriterSectionOptionsDialog({
                     }
                   }
                 >
-                  {tab === "indents"
-                    ? localization.GetText("writer.sections.indents", "Indents")
-                    : localization.GetText("writer.sections.background", "Background")}
+                  {labels[tab]}
                 </button>
               ),
             )}
           </div>
+          {section && (
+            <div
+              id={`${id}-section-panel`}
+              role="tabpanel"
+              aria-labelledby={`${id}-section`}
+              hidden={page !== "section"}
+              className="min-w-0 flex-1"
+            >
+              {section.content}
+            </div>
+          )}
           <div
             id={`${id}-indents-panel`}
             role="tabpanel"
@@ -148,7 +173,7 @@ export function WriterSectionOptionsDialog({
                     <MetricSpinButton
                       aria-label={label}
                       className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1"
-                      autoFocus={side === "before"}
+                      autoFocus={!section && side === "before"}
                       unit={unit}
                       value={draft[side]}
                       minimum={-maximum}
@@ -239,8 +264,14 @@ export function WriterSectionOptionsDialog({
           <button type="button" className="writer-dialog-secondary" onClick={onCancel}>
             {localization.GetText("writer.common.cancel", "Cancel")}
           </button>
-          <button type="submit" className="writer-dialog-primary">
-            {localization.GetText("writer.common.ok", "OK")}
+          <button
+            type="submit"
+            className="writer-dialog-primary"
+            disabled={section?.valid === false}
+          >
+            {section
+              ? localization.GetText("writer.common.insert", "Insert")
+              : localization.GetText("writer.common.ok", "OK")}
           </button>
         </div>
       </form>

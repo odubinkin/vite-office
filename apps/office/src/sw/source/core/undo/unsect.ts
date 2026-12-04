@@ -1,7 +1,8 @@
 /** @fileoverview Writer section update history from the native unsect.cxx owner. */
-import { RES_CNTNT } from "../../../inc/hintids";
+import { RES_BREAK, RES_CNTNT, RES_PAGEDESC } from "../../../inc/hintids";
 import { SfxItemIter } from "../../../../svl/inc/itemiter";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { SwPosition } from "../crsr/pam";
 import { SwEndNode } from "../docnode/node";
 import { SectionUp } from "../docnode/nodes.section";
 import type { SwSectionData } from "../docnode/section";
@@ -11,10 +12,204 @@ import {
   ApplySectionFlags,
   FindVisibleOutsideSection,
   GetSectionFlags,
+  MakeSectionLayoutItems,
+  type SectionLayoutChanges,
   type SectionFlags,
 } from "../docnode/ndsect-update";
 import type { SwSectionNode } from "../docnode/ndsect";
-import { SwUndo, type SwUndoRedoContext } from "./undobj";
+import type { SectionInsertionRange } from "../docnode/ndsect-insert";
+import type { SwTextNode } from "../txtnode/ndtxt";
+import { SwUndoSplitNode } from "./unspnd";
+import {
+  createWriterCollapsedCursorState,
+  SwUndo,
+  type SwUndoCursorState,
+  type SwUndoRedoContext,
+} from "./undobj";
+
+/** Native INSSECTION history restores the original boundaries and paragraph splits. */
+export class SwUndoInsSection extends SwUndo {
+  private section: SwSectionNode | undefined;
+  private emptyParagraph: SwTextNode | undefined;
+  private readonly splits: SwUndoSplitNode[] = [];
+  private movedPageAttributes: SfxItemSet | undefined;
+  private readonly pointIsStart: boolean;
+
+  /** Captures the admitted range and section format. @param range - Original section edges. @param data - Authored section data. @param protect - Native section protection flag. @param layout - Represented format delta. @param cursor - Original shell cursor. @returns Reversible section insertion. */
+  public constructor(
+    private readonly range: SectionInsertionRange,
+    private readonly data: SwSectionData,
+    private readonly protect: boolean,
+    private readonly layout: SectionLayoutChanges,
+    cursor: SwUndoCursorState,
+  ) {
+    super("Insert Section", cursor, cursor);
+    this.pointIsStart =
+      cursor.point.node === range.start && cursor.point.offset === range.startOffset;
+  }
+
+  /** Releases retained split history and page attributes. @returns Nothing. */
+  public override Dispose(): void {
+    for (const split of this.splits) split.Dispose();
+    this.movedPageAttributes?.Dispose();
+    super.Dispose();
+  }
+
+  /** Removes the inserted section and any empty paragraph, then rejoins the original text. @param context - Active Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    if (!this.section || !SectionUp(this.section))
+      throw new Error("Writer insertion history lost its connected section.");
+    if (this.emptyParagraph) {
+      context.GetDoc().GetNodes().removeTextNode(this.emptyParagraph);
+      if (this.movedPageAttributes) this.range.start.SetAttr(this.movedPageAttributes);
+    }
+    const splitContext = this.SplitContext(context);
+    for (const split of [...this.splits].reverse()) split.UndoWithContext(splitContext);
+  }
+
+  /** Inserts the section around its selected nodes or creates a new paragraph at the point. @param context - Active Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const nodes = doc.GetNodes();
+    const { start, end, startOffset, endOffset } = this.range;
+    const splitContext = this.SplitContext(context);
+    const atEnd = startOffset !== 0 && startOffset === start.Len();
+    let { first, last } = this.range;
+    let nextSplit = 0;
+    const split =
+      /** Reuses native split history at the real boundary. @param node - Leading paragraph. @param offset - UTF-16 edge. @returns Trailing paragraph. */
+      (node: SwTextNode, offset: number): SwTextNode => {
+        const action = this.splits[nextSplit] ?? this.MakeSplit(node, offset);
+        this.splits[nextSplit++] = action;
+        action.RedoWithContext(splitContext);
+        return nodes.at(node.GetIndex() + 1).GetTextNode() as SwTextNode;
+      };
+    if (last === end && endOffset !== end.Len()) split(end, endOffset);
+    if (first === start && startOffset && (last || startOffset !== start.Len())) {
+      first = split(start, startOffset);
+      if (last === start) last = first;
+    }
+    const section = nodes.InsertTextSection(first, this.data.Clone(), undefined, last, false);
+    this.section = section;
+    const format = section.GetSection().GetFormat();
+    const items = MakeSectionLayoutItems(section, this.layout);
+    try {
+      format.SetFormatAttrSet(items);
+    } finally {
+      items.Dispose();
+    }
+    if (!last) {
+      const source = !startOffset || atEnd ? start : (first.GetTextNode() as SwTextNode);
+      const provisional = nodes.MakeTextNode(
+        section.EndOfSectionNode(),
+        source.GetTextFormatColl(),
+      );
+      const paragraph = this.emptyParagraph ?? provisional;
+      if (paragraph !== provisional) {
+        paragraph.SetStartOfSection(section);
+        nodes.replaceTextNode(provisional, paragraph);
+      }
+      const attributes = source.GetpSwAttrSet()?.Clone();
+      if (attributes)
+        try {
+          if (atEnd) {
+            attributes.ClearItem(RES_PAGEDESC);
+            attributes.ClearItem(RES_BREAK);
+          } else if (!startOffset) {
+            this.movedPageAttributes?.Dispose();
+            this.movedPageAttributes = attributes.Clone(false);
+            for (const which of [RES_PAGEDESC, RES_BREAK]) {
+              const item = start.GetSwAttrSet().GetItemIfSet(which, false);
+              if (item) {
+                this.movedPageAttributes.Put(item);
+                start.ResetAttr(which);
+              }
+            }
+          }
+          paragraph.SetAttr(attributes);
+        } finally {
+          attributes.Dispose();
+        }
+      this.emptyParagraph = paragraph;
+    }
+    const visible = this.data.hidden ? FindVisibleOutsideSection(section) : undefined;
+    const hidden = visible !== undefined;
+    const condHidden =
+      !hidden ||
+      !this.data.condition ||
+      doc
+        .getIDocumentFieldsAccess()
+        .CalculateSectionCondition(section.GetIndex(), this.data.condition);
+    ApplySectionFlags(section, {
+      name: this.data.name,
+      condition: this.data.condition,
+      hidden,
+      condHidden,
+      protected: this.protect,
+    });
+    const pendingCharacterItems = start.GetCharacterItemsAt(0);
+    try {
+      if (hidden && condHidden && visible) {
+        const caret = new SwPosition(
+          visible,
+          visible.GetIndex() < section.GetIndex() ? visible.Len() : 0,
+        );
+        try {
+          this.SetAfterCursorPosition(caret);
+        } finally {
+          caret.Dispose();
+        }
+      } else if (last) {
+        const leading = first.GetTextNode() ?? start;
+        const trailing = last.GetTextNode() ?? end;
+        const anchor = { node: leading, offset: 0 };
+        const focus = { node: trailing, offset: trailing.Len() };
+        // The native range keeps its initial direction across paragraph splits.
+        const backwards = this.pointIsStart;
+        this.SetAfterCursor({
+          pendingCharacterItems,
+          activeParagraph: backwards ? leading : trailing,
+          point: backwards ? anchor : focus,
+          mark: backwards ? focus : anchor,
+        });
+      } else {
+        const caret = new SwPosition(
+          startOffset && !atEnd ? (first.GetTextNode() ?? start) : start,
+          atEnd ? startOffset : 0,
+        );
+        try {
+          this.SetAfterCursorPosition(caret);
+        } finally {
+          caret.Dispose();
+        }
+      }
+    } finally {
+      pendingCharacterItems.Dispose();
+    }
+  }
+
+  /** Captures the split's paragraph state independently of the outer cursor. @param node - Leading paragraph. @param offset - Split offset. @returns Reversible split. */
+  private MakeSplit(node: SwTextNode, offset: number): SwUndoSplitNode {
+    const items = node.GetCharacterItemsAt(offset);
+    const caret = createWriterCollapsedCursorState(node, offset, items);
+    try {
+      return new SwUndoSplitNode(node, offset, caret, caret);
+    } finally {
+      items.Dispose();
+      caret.pendingCharacterItems.Dispose();
+    }
+  }
+
+  /** Uses native split actions while leaving cursor restoration to INSSECTION. @param context - Active edit history context. @returns Document-only split context. */
+  private SplitContext(context: SwUndoRedoContext): SwUndoRedoContext {
+    return {
+      GetDoc: /** Borrows the current Writer document. @returns Document. */ () => context.GetDoc(),
+      RestoreCursor:
+        /** Releases the intermediate split cursor state. @param state - Internal cursor. @returns Nothing. */
+        (state) => state.pendingCharacterItems.Dispose(),
+    };
+  }
+}
 
 /** Native CHGSECTION history for section data and format changes. */
 export class SwUndoUpdateSection extends SwUndo {

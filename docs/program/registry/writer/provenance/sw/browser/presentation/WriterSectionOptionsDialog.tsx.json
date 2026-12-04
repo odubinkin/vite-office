@@ -10,7 +10,8 @@
     ],
     "rationale": "Uses browser controls and the shared native metric entry for the represented section Options pages.",
     "responsibilities": [
-      "Presents the native Options notebook for represented section indents and solid background, with a page-scoped Reset and independent draft completion."
+      "Presents the native Options notebook for represented section indents and solid background, with a page-scoped Reset and independent draft completion.",
+      "Shares the Indents and Background pages with the Insert Section notebook."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -25,6 +26,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
           "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
         }
       ],
       "upstream": [
@@ -43,6 +48,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/indentpage.ui",
           "marker": "indentpage|label1"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwInsertSectionTabDialog::SwInsertSectionTabDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertsectiondialog.ui",
+          "marker": "insertsectiondialog|InsertSectionDialog"
         }
       ]
     }

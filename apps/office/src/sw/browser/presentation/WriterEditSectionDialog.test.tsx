@@ -200,3 +200,36 @@ it("hides and shows the section page from the tdf140863 edit flow", /** Ports se
     session.Close();
   }
 });
+
+it("uses the pinned multi-selection comparison order for section flags", /** Pins the first-to-last flag result and cumulative condition comparison. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const doc = view.GetWrtShell().GetDoc();
+  try {
+    for (const [name, hidden, condition] of [
+      ["First", true, "1"],
+      ["Middle", false, "0"],
+      ["Last", true, "1"],
+    ] as const) {
+      const text = doc.nodes.MakeTextNode();
+      const data = new SwSectionData(SectionType.Content, name);
+      data.hidden = hidden;
+      data.condition = condition;
+      const section = doc.nodes.InsertTextSection(text, data, undefined, text);
+      section.GetSection().SetProtect(hidden);
+    }
+    render(<WriterWorkbench view={view} isActive />);
+    act(
+      /** Opens the original section editor with the first section selected. @returns Nothing. */
+      () => expect(view.Execute(WRITER_COMMAND_IDS.editRegion).status).toBe("executed"),
+    );
+    const dialog = within(await screen.findByRole("dialog", { name: "Edit Sections" }));
+    fireEvent.click(dialog.getByRole("treeitem", { name: "Last" }), { shiftKey: true });
+    expect(dialog.getByRole("checkbox", { name: "Hide" })).toBeChecked();
+    expect(dialog.getByRole("checkbox", { name: "Protect" })).toBeChecked();
+    expect(dialog.getByRole("textbox", { name: "With Condition" })).toBeDisabled();
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});

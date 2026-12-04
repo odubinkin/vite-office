@@ -21,13 +21,17 @@
         "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoUpdateSection::UndoImpl",
         "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes all sections together and restores nested visibility and protection with one undo",
         "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoDelSection::UndoImpl",
-        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT"
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#wraps exactly the selected text",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoInsSection::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection"
       ],
-      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo. CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update.",
+      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo. CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update. Records INSSECTION boundary creation, native paragraph splits and reversible empty section content.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoUpdateSection",
-        "SwUndoDelSection"
+        "SwUndoDelSection",
+        "SwUndoInsSection"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/undo/unsect.cxx",

@@ -6,7 +6,8 @@
     "classification": "upstream-mechanism",
     "status": "mapped",
     "localSymbols": [
-      "createEditRegionSlots"
+      "createEditRegionSlots",
+      "createInsertRegionSlot"
     ],
     "upstreamPath": "sw/source/uibase/dialog/regionsw.cxx",
     "upstreamSymbols": [
@@ -14,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Opens native Edit Region or Edit Current Region from the Writer text shell, selecting the requested section and committing accepted changes and removals in one history group.",
-      "Includes the effective indent and brush values in the native section snapshot and accepts the staged Options delta."
+      "Includes the effective indent and brush values in the native section snapshot and accepts the staged Options delta.",
+      "Dispatches Insert Section and stages the accepted section data and represented format items through native history."
     ],
     "omittedResponsibilities": [
       "Native external file link refresh, password verification and section Options property pages are outside the represented command."
@@ -36,6 +38,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
           "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/dialog/regionsw.ts",
+          "marker": "createInsertRegionSlot"
         }
       ],
       "upstream": [
@@ -54,6 +64,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
           "marker": "SwEditRegionDlg, OptionsHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/dialog/regionsw.cxx",
+          "marker": "SwBaseShell::InsertRegionDialog"
         }
       ]
     }

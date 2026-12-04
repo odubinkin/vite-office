@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 397
+revision: 398
 origin:
   system: "manual"
 depends_on:
@@ -400,6 +400,16 @@ comments:
       Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
 
       Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
+  -
+    author: "CODER"
+    body: |-
+      Verified the Writer Insert Section checkpoint against pinned InsertRegionDialog, SwInsertSectionTabDialog, SwDoc::InsertSwSection/IsInsRegionAvailable and INSSECTION history. The native Insert menu uses the Section context label and invokes the section notebook. Represented section name, protection, conditional hide, LR items and solid background are committed together. Existing text and complete wrappers are kept by identity; partial paragraph endpoints split and rejoin during grouped undo/redo. The new empty paragraph retains its identity for dependent edit history.
+
+      Ported the section insertion and hide portion of tdf130199 and the page-break visibility and page layout portion of tdf140863. The latter found a missing split at offset zero in the established hard page-break slot. Grouped the native body split and PageBefore item. Pinned the first-to-last Hide and Protect comparison and cumulative condition comparison from SwEditRegionDlg::UpdateFromSelection, and recorded the suspected source issue in WRITER-869.
+
+      Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
+
+      Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
 
 events:
   -
@@ -844,9 +854,21 @@ events:
       Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
 
       Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T05:05:43.001Z"
+    author: "CODER"
+    body: |-
+      Verified the Writer Insert Section checkpoint against pinned InsertRegionDialog, SwInsertSectionTabDialog, SwDoc::InsertSwSection/IsInsRegionAvailable and INSSECTION history. The native Insert menu uses the Section context label and invokes the section notebook. Represented section name, protection, conditional hide, LR items and solid background are committed together. Existing text and complete wrappers are kept by identity; partial paragraph endpoints split and rejoin during grouped undo/redo. The new empty paragraph retains its identity for dependent edit history.
+
+      Ported the section insertion and hide portion of tdf130199 and the page-break visibility and page layout portion of tdf140863. The latter found a missing split at offset zero in the established hard page-break slot. Grouped the native body split and PageBefore item. Pinned the first-to-last Hide and Protect comparison and cumulative condition comparison from SwEditRegionDlg::UpdateFromSelection, and recorded the suspected source issue in WRITER-869.
+
+      Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
+
+      Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T04:42:26.896Z"
+doc_updated_at: "2026-12-04T05:05:43.001Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -7583,3 +7583,14 @@ remain in the document. Writer preserves the category admission and removal orde
 
 - [Source Navigator deletion admission](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7082)
 - [Source bulk section deletion loop](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7212)
+
+### WRITER-869 — Multi-selection comparisons retain the last row's result
+
+`SwEditRegionDlg::UpdateFromSelection` assigns several consistency flags on
+each comparison against the first row. A differing middle row may be missed
+when the first and last values agree. The condition comparison accumulates
+differences separately. Writer preserves the first-to-last comparison for
+Hide and Protect and the cumulative condition comparison. Digest-based row
+selection remains outside the password-disabled UI path.
+
+- [Source selection comparison](../../vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#L608)

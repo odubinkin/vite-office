@@ -11,7 +11,8 @@
     "rationale": "Projects the native section tree, property drafts and window completion using React and standard browser inputs while Writer owns the document and undo.",
     "responsibilities": [
       "Presents nested section selection, editable names, protected and hidden checks, hide conditions and temporary removal drafts. The dialog displays stored file links and password state.",
-      "Opens Options for an eligible single selection and stages accepted formatting in the outer draft."
+      "Opens Options for an eligible single selection and stages accepted formatting in the outer draft.",
+      "Matches the native first-to-last comparison for Hide and Protect and the cumulative comparison for the condition."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -34,6 +35,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
           "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "uses the pinned multi-selection comparison order for section flags"
         }
       ],
       "upstream": [

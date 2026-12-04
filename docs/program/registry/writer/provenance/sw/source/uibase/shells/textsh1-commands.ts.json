@@ -60,6 +60,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
           "marker": "opens the selected Section1 from the pinned tdf146605 ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1-commands.ts",
+          "marker": "InsertPageBreak"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "reflows the section page break when hiding and showing it as in tdf140863"
         }
       ],
       "upstream": [
@@ -110,12 +122,21 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx",
           "marker": "testDeleteSections"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/dialog/regionsw.cxx",
+          "marker": "SwBaseShell::InsertRegionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertPageBreak"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/uibase/shells/textsh1-commands.ts",
     "localSymbols": [
-      "createWriterTextCommandRegistry"
+      "createWriterTextCommandRegistry",
+      "InsertPageBreak"
     ],
     "omittedResponsibilities": [
       "Full native shell contexts, framework gates, layout and list/table behavior remain unrepresented and unverified."
@@ -135,7 +156,9 @@
       "Dispatches the source EditBookmark and InsertBookmark slots through the shared dialog and native ordinary mark history.",
       "Shares the unchanged native Undo and Redo slot bindings with the selected-object shell.",
       "Dispatches the pinned DeleteSections slot with its optional FN_PARAM_1 prefix.",
-      "Registers native Edit Region and Edit Current Region with the active Writer text commands."
+      "Registers native Edit Region and Edit Current Region with the active Writer text commands.",
+      "Registers the native InsertSection slot from the section dialog owner.",
+      "Executes the grouped native paragraph split and PageBefore item for represented hard page breaks."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

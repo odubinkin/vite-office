@@ -1,6 +1,6 @@
 /** @fileoverview Typed Writer dialog requests completed by an external presentation adapter. */
 
-import type { EditSectionResult, EditSectionRow } from "./regionsw";
+import type { EditSectionResult, EditSectionRow, InsertSectionResult } from "./regionsw";
 import type { SwConvertTableResult } from "../../ui/table/convert";
 import type { DateTime } from "../../../../offapi/com/sun/star/util/DateTime";
 import type { RedlineType } from "../../../../svx/inc/ctredlin";
@@ -260,6 +260,7 @@ export type WriterDialogRequest =
       sections: readonly EditSectionRow[];
       selected: number;
     }>
+  | Readonly<{ kind: "insert-section"; commandUrl: string; name: string; names: readonly string[] }>
   | WriterBreakDialogRequest
   | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
@@ -332,6 +333,7 @@ export type WriterDialogResult =
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
   | EditSectionResult
+  | InsertSectionResult
   | WriterBreakDialogResult
   | WriterInsertRowColumnResult
   | WriterSplitCellsResult
@@ -686,6 +688,23 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted" && "changes" in completion.result
       ? (completion.result as EditSectionResult)
+      : undefined;
+  }
+
+  /** Presents the native Insert Section notebook. @param commandUrl - Native slot URL. @param name - Proposed unique section name. @param names - Existing section names. @returns Accepted data and format tabs, if any. */
+  public async RequestInsertSection(
+    commandUrl: string,
+    name: string,
+    names: readonly string[],
+  ): Promise<InsertSectionResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "insert-section",
+      commandUrl,
+      name,
+      names,
+    });
+    return completion.kind === "accepted" && "layout" in completion.result
+      ? completion.result
       : undefined;
   }
 

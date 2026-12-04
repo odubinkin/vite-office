@@ -194,6 +194,7 @@
     "navElement": ".uno:NavElement",
     "deleteSections": ".uno:DeleteSections",
     "editRegion": ".uno:EditRegion",
+    "insertSection": ".uno:InsertSection",
     "editCurrentRegion": ".uno:EditCurrentRegion",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
@@ -2037,6 +2038,30 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20165
+    },
+    ".uno:InsertSection": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Columns:SfxUInt16Item",
+        "RegionName:SfxStringItem",
+        "RegionCondition:SfxStringItem",
+        "RegionHidden:SfxBoolItem",
+        "RegionProtect:SfxBoolItem",
+        "LinkName:SfxStringItem",
+        "FilterName:SfxStringItem",
+        "SubRegion:SfxStringItem",
+        "Content:SfxStringItem"
+      ],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Columns",
+      "label": "Columns",
+      "popupLabel": "Section",
+      "iconName": "lc_insertsection.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21419
     },
     ".uno:EditCurrentRegion": {
       "browserOwned": false,
@@ -4354,6 +4379,11 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertSection",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:EditCurrentRegion",
       "sources": ["sw/uiconfig/swriter/popupmenu/text.xml"]
     },
@@ -6147,14 +6177,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "menu",
       "sourceUrl": ".uno:ShapesMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertSection",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -10040,6 +10062,8 @@
             "label": "More Breaks"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:InsertSection", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
           {
             "id": ".uno:InsertFrameMenu",
@@ -11509,12 +11533,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "menu",
         "sourceUrl": ".uno:ShapesMenu"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertSection"
       },
       {
         "classification": "X",

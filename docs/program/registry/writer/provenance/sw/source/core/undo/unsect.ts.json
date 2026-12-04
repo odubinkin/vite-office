@@ -8,7 +8,8 @@
     "classification": "upstream-mechanism",
     "localSymbols": [
       "SwUndoUpdateSection",
-      "SwUndoDelSection"
+      "SwUndoDelSection",
+      "SwUndoInsSection"
     ],
     "upstreamSymbols": [
       "SwUndoUpdateSection::UndoImpl",
@@ -19,7 +20,8 @@
     "preservedResponsibilities": [
       "Records reversible section visibility and protection flag transitions against the original connected section index.",
       "Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo.",
-      "CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update."
+      "CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update.",
+      "Records INSSECTION boundary creation, native paragraph splits and reversible empty section content."
     ],
     "omittedResponsibilities": [
       "Full section frame item snapshots, link changes and format deletion history are outside this flag action."
@@ -41,6 +43,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
           "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unsect.ts",
+          "marker": "SwUndoInsSection"
         }
       ],
       "upstream": [
@@ -51,6 +61,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx",
           "marker": "SwUndoDelSection::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx",
+          "marker": "SwUndoInsSection::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
         }
       ]
     }

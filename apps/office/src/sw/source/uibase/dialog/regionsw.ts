@@ -3,6 +3,10 @@ import {
   GetSectionLayoutOptions,
   type SectionLayoutOptions,
 } from "../../core/docnode/ndsect-update";
+import { IsProtectedRange } from "../../core/crsr/trvltbl";
+import { IsInsRegionAvailable } from "../../core/docnode/ndsect-insert";
+import { SectionType, SwSectionData } from "../../core/docnode/section";
+import { SwUndoInsSection } from "../../core/undo/unsect";
 import type { SwSectionNode } from "../../core/docnode/ndsect";
 import { SwXTextSection } from "../../core/unocore/unosect";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
@@ -36,6 +40,83 @@ export interface EditSectionResult {
     readonly id: number;
     readonly remove?: boolean;
   })[];
+}
+
+/** The accepted section page and represented format tabs. */
+export interface InsertSectionResult {
+  readonly name: string;
+  readonly hidden: boolean;
+  readonly condition: string;
+  readonly protected: boolean;
+  readonly layout: SectionLayoutOptions;
+}
+
+/** Applies the section insertion slot's native selection and document gates. @param target - Active text shell. @returns Admitted original Writer selection. */
+function InsertRegionRange(target: SwTextShellTarget): ReturnType<typeof IsInsRegionAvailable> {
+  if (target.GetViewOptions().IsReadonly() || target.IsTableMode() || target.GetSelectedFlyFrame())
+    return undefined;
+  const cursor = target.GetCursor();
+  if (IsProtectedRange(cursor)) return undefined;
+  return IsInsRegionAvailable(cursor);
+}
+
+/** Registers the section insertion command against the native Writer cursor owner. @param target - Active text shell. @param dialogs - Shared Writer dialog controller. @returns Insert Section slot handler. */
+export function createInsertRegionSlot(
+  target: SwTextShellTarget,
+  dialogs: WriterDialogController,
+): WriterSlotHandler<SwTextShell> {
+  const id = WRITER_COMMAND_IDS.insertSection;
+  return {
+    id,
+    capabilityId: "CAP-0123",
+    isEnabled:
+      /** Disables insertion across partial sections, table selections or protected content. @returns Whether the native range is admissible. */
+      () => InsertRegionRange(target) !== undefined,
+    execute:
+      /** Opens the initial section name and applies the accepted data to the active section range. @returns Whether insertion completed. */
+      async () => {
+        if (!InsertRegionRange(target)) return false;
+        const document = target.GetDoc();
+        const names = getSections(target)
+          .map(
+            /** Borrows an ordinary section format's name. @param node - Section. @returns Existing section name. */
+            (node) => node.GetSection().GetFormat().GetName(),
+          )
+          .sort();
+        const result = await dialogs.RequestInsertSection(
+          id,
+          document.GetUniqueSectionName(),
+          names,
+        );
+        if (!result?.name || target.GetDoc() !== document) return false;
+        const range = InsertRegionRange(target);
+        if (!range) return false;
+        const data = new SwSectionData(
+          SectionType.Content,
+          document.GetUniqueSectionName(result.name),
+        );
+        data.hidden = result.hidden;
+        data.condition = result.condition;
+        const { before, after, background } = result.layout;
+        const cursor = target.CaptureCursorState();
+        try {
+          return target.ApplyAction(
+            new SwUndoInsSection(
+              range,
+              data,
+              result.protected,
+              {
+                ...(before || after ? { indents: { before, after } } : {}),
+                ...(background === "transparent" ? {} : { background }),
+              },
+              cursor,
+            ),
+          );
+        } finally {
+          cursor.pendingCharacterItems.Dispose();
+        }
+      },
+  };
 }
 
 /** Returns connected ordinary sections in the current document. @param target - Active text shell. @returns Section formats represented by the edit dialog. */

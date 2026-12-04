@@ -17,6 +17,7 @@ import { WriterConvertTextTableDialog } from "./WriterConvertTextTableDialog";
 import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
+import { WriterInsertSectionDialog } from "./WriterInsertSectionDialog";
 import { WriterEditSectionDialog } from "./WriterEditSectionDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import { WriterManageChangesDialog } from "./WriterManageChangesDialog";
@@ -95,6 +96,29 @@ export function WriterDialogPresenter({
           onClose={
             /** Closes the Fields child and restores document focus. @returns Nothing. */ () => {
               fieldDialog.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "insert-section" && (
+        <WriterInsertSectionDialog
+          key={request.id}
+          name={request.request.name}
+          names={request.request.names}
+          unit={unit}
+          pageWidth={view.GetDocShell().GetDoc().GetPageDesc().GetValue().width}
+          onSubmit={
+            /** Commits the native section data and tab values. @param result - Accepted values. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Cancels the section insertion request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
               focusDocument();
             }
           }
