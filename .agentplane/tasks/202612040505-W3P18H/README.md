@@ -1,10 +1,11 @@
 ---
 id: "202612040505-W3P18H"
 title: "Connect Calc Data Form worksheet record editing"
-status: "DOING"
+result_summary: "Connected the original Calc Data Form dialog to worksheet record editing and verified 110 targeted tests."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/dataform-provenance.log"
   findings:
     - "The ported A1:A10 scenario and five record and history regressions passed, with the affected scalar input, merge and consolidation consumers."
-commit: null
+commit:
+  hash: "b7e72828200700a63c2674147aeaa7142f51ce84"
+  message: "✨ W3P18H calc: connect native Data Form"
 comments:
   -
     author: "CODER"
     body: "Start: connect the original Calc Data Form UI to native worksheet record access and history."
+  -
+    author: "CODER"
+    body: "Verified: native Data Form and shared worksheet scalar contracts pass targeted Calc and source registry checks."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "110 distinct targeted Calc tests passed across 14 suites, including six new Data Form scenarios and a final 48-case scalar and UI replay. Static checks and 43 source and runtime markers passed."
+  -
+    type: "status"
+    at: "2026-12-04T05:15:45.698Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Data Form and shared worksheet scalar contracts pass targeted Calc and source registry checks."
 doc_version: 3
-doc_updated_at: "2026-12-04T05:14:23.068Z"
+doc_updated_at: "2026-12-04T05:15:45.699Z"
 doc_updated_by: "CODER"
 description: "Expose the pinned ScDataFormDlg through the Data menu and existing native worksheet scalar and row owners. Implement the original range inference, record navigation, New and Restore, deletion and history contracts. Port the pinned Data Form UITest and test only affected Calc suites."
 sections:
