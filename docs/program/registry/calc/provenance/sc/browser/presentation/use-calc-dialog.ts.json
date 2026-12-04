@@ -15,7 +15,8 @@
       "Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
       "Includes Fill Series in native modal focus and inert state.",
       "Subscribes to the native modeless child and identifies which dialog owns worksheet reference selection.",
-      "Subscribes to the active Data Form request for native worksheet modal input and focus restoration."
+      "Subscribes to the active Data Form request for native worksheet modal input and focus restoration.",
+      "Subscriptions retain the native modal admission and document focus for the Duplicate Records workflow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -74,6 +75,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
           "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
         }
       ],
       "upstream": [

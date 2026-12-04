@@ -13,9 +13,33 @@ const autoInput = "org.openoffice.Office.Calc/Input/AutoInput";
 const sortList = "org.openoffice.Office.Calc/SortList/List";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
 
+const duplicateRecords = "org.openoffice.Office.Calc/Misc/HandleDuplicateRecords/";
+const duplicateRecordKeys = {
+  bIncludesHeaders: "DataIncludesHeaders",
+  bDuplicateRows: "RemoveDuplicateRows",
+  bRemove: "RemoveRecords",
+} as const;
+
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the three original Duplicate Records properties independently. @returns Explicitly stored flags. */
+    getDuplicateRecords() {
+      return Object.fromEntries(
+        Object.entries(duplicateRecordKeys).flatMap(
+          /** Reads a source profile field. @param entry - Model and profile keys. @returns Retained flag, if present. */
+          ([key, property]) => {
+            const value = getPreference(duplicateRecords + property);
+            return value === "true" || value === "false" ? [[key, value === "true"]] : [];
+          },
+        ),
+      );
+    },
+    /** Persists the dialog configuration outside the workbook. @param options - Original application flags. @returns Nothing. */
+    putDuplicateRecords(options) {
+      for (const key of Object.keys(duplicateRecordKeys) as (keyof typeof duplicateRecordKeys)[])
+        setPreference(duplicateRecords + duplicateRecordKeys[key], options[key]);
+    },
     /** Reads the native ordered SortList/List value from the application profile. @returns Stored lists or absence. */
     getSortLists() {
       const stored = getPreference(sortList);

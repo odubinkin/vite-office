@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/rangeseq.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillMixedArray",
+      "ScRangeValue"
+    ],
+    "upstreamPath": "sc/source/core/tool/rangeseq.cxx",
+    "upstreamSymbols": [
+      "ScRangeToSequence::FillMixedArray"
+    ],
+    "preservedResponsibilities": [
+      "Reads original double, string and void values in worksheet order and preserves error and blank distinctions."
+    ],
+    "omittedResponsibilities": [
+      "The represented range-data slice projects the original double, string and void values to native JavaScript primitives rather than generic UNO sequence ownership."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeseq.ts",
+          "marker": "FillMixedArray"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeseq.cxx",
+          "marker": "ScRangeToSequence::FillMixedArray"
+        }
+      ]
+    }
+  }
+}

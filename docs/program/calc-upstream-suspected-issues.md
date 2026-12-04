@@ -10161,3 +10161,36 @@ absence of a worksheet change.
 
 - [Native Data Form Repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L2097)
 - [Calc history regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1040: Duplicate Records can rebuild checked fields while All stays cleared
+
+Changing the header or orientation option rebuilds the field checklist
+with every field checked. Those handlers leave the All checkbox state
+alone. Calc preserves the separate controls and uses the actual checklist
+for comparisons.
+
+- [Native checklist, header and orientation handlers](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx#L180)
+- [Calc field rebuild regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1041: Typed Duplicate Records requests read records from the active sheet
+
+The command clips the typed rectangle to the sheet given in the TabNo
+argument. It still retrieves its record array from the active sheet. For
+removal, the cell shifts use the typed rectangle's sheet. Calc preserves
+the separate worksheet owners.
+
+- [Native active sheet and typed area discovery](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L1881)
+- [Native duplicate removal](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L2044)
+- [Native sheet range removal](../../vendor/libreoffice-reference/sc/source/ui/unoobj/cellsuno.cxx#L6799)
+- [Calc typed request regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1042: Duplicate Records treats different formula errors as the same checked value
+
+The original range-data accessor emits a void value for every formula error
+and an empty string for blank cells. The duplicate comparison retains the
+difference between void and an empty string. Different error codes in the
+same comparison field therefore compare equal. Calc preserves the original
+range-data contract and comparison.
+
+- [Native mixed range values](../../vendor/libreoffice-reference/sc/source/core/tool/rangeseq.cxx#L239)
+- [Calc mixed comparison regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)

@@ -20,6 +20,7 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const links = useCalcDialog(workflows.controller.links.dialogs);
   const externalData = useCalcDialog(workflows.controller.links.externalData.dialogs);
   const dataForm = useCalcDialog(workflows.dataForm.dialogs);
+  const duplicateRecords = useCalcDialog(workflows.duplicateRecords.dialogs);
   return (
     character ??
     hyperlink ??
@@ -28,7 +29,8 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
     fillSeries ??
     links ??
     externalData ??
-    dataForm
+    dataForm ??
+    duplicateRecords
   );
 }
 

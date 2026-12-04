@@ -4,6 +4,13 @@ import { OpCode } from "../../formula/inc/opcode";
 import { ScSubTotalFunc } from "./global";
 import { ScUserList } from "./userlist";
 
+/** Original persisted options for the Duplicate Records dialog. */
+export interface ScDuplicateRecordsOptions {
+  readonly bIncludesHeaders: boolean;
+  readonly bDuplicateRows: boolean;
+  readonly bRemove: boolean;
+}
+
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
   private detectiveAuto = true;
@@ -17,6 +24,22 @@ export class ScAppOptions {
   /** Copies the entire user list configuration on acceptance. @param lists - Current configured lists. @returns Nothing. */
   SetUserList(lists: ScUserList): void {
     this.userLists = new ScUserList(lists);
+  }
+
+  private duplicateRecords: ScDuplicateRecordsOptions = {
+    bIncludesHeaders: false,
+    bDuplicateRows: true,
+    bRemove: true,
+  };
+
+  /** Reads the current original Duplicate Records settings. @returns Independent options. */
+  GetDuplicateRecordsOptions(): ScDuplicateRecordsOptions {
+    return { ...this.duplicateRecords };
+  }
+
+  /** Retains the native form controls when the dialog closes. @param options - Original choices. @returns Nothing. */
+  SetDuplicateRecordsOptions(options: ScDuplicateRecordsOptions): void {
+    this.duplicateRecords = { ...options };
   }
 
   private autoComplete = true;

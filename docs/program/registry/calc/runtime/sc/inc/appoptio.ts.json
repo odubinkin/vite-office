@@ -13,7 +13,8 @@
       "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
       "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
       "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
-      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,9 +29,11 @@
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/global.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+        "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs"
       ],
-      "justification": "Owns the default-on Calc application preference independently of workbook state. Stores the original default-enabled AutoInput preference in the Calc application owner. Owns the original recent function IDs, defaults and copies inside Calc application options. Retains the original application-scoped favorite function identity set.\n4FN58D: Owns the original application preference alongside the existing browser Calc host options.",
+      "justification": "Owns the default-on Calc application preference independently of workbook state. Stores the original default-enabled AutoInput preference in the Calc application owner. Owns the original recent function IDs, defaults and copies inside Calc application options. Retains the original application-scoped favorite function identity set.\n4FN58D: Owns the original application preference alongside the existing browser Calc host options.\n3Y742J: Keeps the original application-level header, row orientation and remove flags and their defaults.",
       "knownViolations": [],
       "localSymbols": [
         "ScAppOptions",
@@ -39,7 +42,9 @@
         "GetStatusFunc",
         "SetStatusFunc",
         "GetUserList",
-        "SetUserList"
+        "SetUserList",
+        "GetDuplicateRecordsOptions",
+        "SetDuplicateRecordsOptions"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/inc/appoptio.hxx",

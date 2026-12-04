@@ -13,7 +13,8 @@
       "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
       "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
       "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
-      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,13 +29,16 @@
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx"
       ],
-      "justification": "Loads and commits the existing Calc input preference through the configured platform storage. Loads and saves the native input profile value through the existing application configuration boundary. Reads the original recent-function profile value over the pinned native defaults. Reads and writes original recent and favorite function IDs through the application configuration.\n4FN58D: Reads and commits the complete list through the source SortList/List setting with the native NULL sentinel.",
+      "justification": "Loads and commits the existing Calc input preference through the configured platform storage. Loads and saves the native input profile value through the existing application configuration boundary. Reads the original recent-function profile value over the pinned native defaults. Reads and writes original recent and favorite function IDs through the application configuration.\n4FN58D: Reads and commits the complete list through the source SortList/List setting with the native NULL sentinel.\n3Y742J: Commits the three original dialog properties through the active Calc profile owner.",
       "knownViolations": [],
       "localSymbols": [
         "ScAppCfg",
-        "SetUserList"
+        "SetUserList",
+        "SetDuplicateRecordsOptions"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/appoptio.cxx",

@@ -18,6 +18,7 @@ import type { ScRange } from "../../inc/address";
 import { ScPrintAreasDlg, type ScPrintReferenceInput } from "./ScPrintAreasDlg";
 import { ScNameManagerDlg, ScNamePasteDlg } from "./namedlg/ScNameDialogs";
 import { ScNameCreateDlg } from "./namedlg/ScNameCreateDlg";
+import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
@@ -142,6 +143,7 @@ export function CalcSheetDialogs({
       <ScCellShiftDialogHost workflow={sheetWorkflows.cellShift} />
       <ScFillSeriesDialogHost dialogs={sheetWorkflows.fillSeriesDialogs} />
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      <ScDuplicateRecordsDialogHost workflow={sheetWorkflows.duplicateRecords} />
       {externalData && (
         <ScLinkedAreaDialog
           key={externalData.id}

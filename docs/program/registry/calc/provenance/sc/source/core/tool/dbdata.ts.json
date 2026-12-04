@@ -15,7 +15,8 @@
       "ScDBDataPortion",
       "ExtendDataArea",
       "Clone",
-      "UpdateReference"
+      "UpdateReference",
+      "HasHeader"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -41,7 +42,8 @@
       "Extends unnamed source data downward according to the contiguous source and existing row limits.",
       "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct.",
       "Retains the original database-range change flag in copies and reference updates.",
-      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Supplies the native database header flag for automatic Duplicate Records dialog setup."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -119,6 +121,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
           "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "HasHeader"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
         }
       ],
       "upstream": [
@@ -181,6 +191,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/dbdata.hxx",
+          "marker": "HasHeader() const"
         }
       ]
     }

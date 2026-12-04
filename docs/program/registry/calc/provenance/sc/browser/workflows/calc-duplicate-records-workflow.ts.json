@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-duplicate-records-workflow.ts",
+    "status": "local-only",
+    "rationale": "Routes the original typed and modal requests through the active Calc browser frame and worksheet owner.",
+    "responsibilities": [
+      "Routes the original typed and modal requests through the active Calc browser frame and worksheet owner."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Routes the original typed and modal requests through the active Calc browser frame and worksheet owner."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-duplicate-records-workflow.ts",
+          "marker": "CalcDuplicateRecordsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

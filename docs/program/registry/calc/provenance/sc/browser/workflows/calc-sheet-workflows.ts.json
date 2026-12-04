@@ -41,7 +41,8 @@
       "Binds Fill Sheets to the worksheet Sfx slot table.",
       "Admits and releases the Series dialog through the native sheet workflow.",
       "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs.",
-      "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate."
+      "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate.",
+      "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -240,6 +241,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
           "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
         }
       ],
       "upstream": [

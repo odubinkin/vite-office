@@ -1,4 +1,8 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import {
+  CalcDuplicateRecordsWorkflow,
+  createCalcDuplicateRecordsSlot,
+} from "./calc-duplicate-records-workflow";
 import { CalcDataFormWorkflow, createCalcDataFormSlot } from "./calc-data-form-workflow";
 import {
   CalcStyleExampleWorkflow,
@@ -133,6 +137,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly duplicateRecords: CalcDuplicateRecordsWorkflow;
   readonly dataForm: CalcDataFormWorkflow;
   readonly consolidation: CalcConsolidationWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
@@ -234,32 +239,15 @@ export class CalcSheetWorkflows {
       /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
-    this.databaseRanges = new CalcDatabaseRangeWorkflow(
-      controller,
-      /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.dataForm = new CalcDataFormWorkflow(
-      controller,
-      /** Shares the original worksheet modal admission. @returns Whether the form can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.consolidation = new CalcConsolidationWorkflow(
-      controller,
-      dispatcher,
-      /** Shares the original reference dialog admission. @returns Whether Consolidate can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.labelRanges = new CalcLabelRangeWorkflow(
-      controller,
-      /** Checks shared sheet dialog admission. @returns Whether available. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.validation = new CalcValidationWorkflow(
-      controller,
-      /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
-        !this.HasSheetDialog(),
-    );
+    const canOpenDataDialog =
+      /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
+      () => !this.HasSheetDialog();
+    this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenDataDialog);
+    this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenDataDialog);
+    this.dataForm = new CalcDataFormWorkflow(controller, canOpenDataDialog);
+    this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenDataDialog);
+    this.labelRanges = new CalcLabelRangeWorkflow(controller, canOpenDataDialog);
+    this.validation = new CalcValidationWorkflow(controller, canOpenDataDialog);
     this.styleExample = new CalcStyleExampleWorkflow(
       controller,
       /** Shares ordinary sheet modal admission. @returns Whether available. */ () =>
@@ -372,6 +360,7 @@ export class CalcSheetWorkflows {
         createCalcLabelRangeSlot(),
         ...createCalcConsolidationSlots(),
         createCalcDataFormSlot(),
+        createCalcDuplicateRecordsSlot(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -726,6 +715,7 @@ export class CalcSheetWorkflows {
       this.labelRanges.dialogs.GetSnapshot() ||
       this.consolidation.dialogs.GetSnapshot() ||
       this.dataForm.dialogs.GetSnapshot() ||
+      this.duplicateRecords.dialogs.GetSnapshot() ||
       this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
@@ -967,6 +957,7 @@ export class CalcSheetWorkflows {
     this.labelRanges.Close();
     this.consolidation.Close();
     this.dataForm.Close();
+    this.duplicateRecords.Close();
     this.functionWizard.Close();
     this.validation.Close();
     this.showChanges.Close();

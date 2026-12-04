@@ -10,6 +10,9 @@ import { CellType } from "../../../inc/global";
 import { SharedString, type SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 
+import { OUString } from "../../../../sal/inc/rtl/ustring";
+import { GetString as GetEditString } from "../tool/editutil";
+
 /** Original empty,numeric,shared-string and formula std::variant alternatives represented by JS tags and values. */
 type CellData =
   | { readonly index: 0 }
@@ -369,6 +372,15 @@ export class ScRefCellValue {
   getFormula(): ScFormulaCell | null {
     return this.mpFormula;
   }
+  /** Reads the original unformatted scalar string, including flattened rich text. @param doc - Actual document. @returns Owned string. */
+  getString(doc: ScDocument): OUString {
+    if (this.meType === CellType.CELLTYPE_VALUE) return OUString.numberDouble(this.getDouble());
+    if (this.meType === CellType.CELLTYPE_EDIT && this.mpEditText)
+      return GetEditString(this.mpEditText, doc);
+    const shared = this.mpString ?? this.mpFormula?.GetString();
+    return shared ? new OUString(shared.getString()) : new OUString();
+  }
+
   /** Native final-result empty predicate for represented cells. @returns Empty value. */
   hasEmptyValue(): boolean {
     return (

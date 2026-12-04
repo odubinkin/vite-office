@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "duplicate-records",
+    "capabilityIds": [
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+        "vendor/libreoffice-reference/sc/inc/sc.hrc"
+      ],
+      "justification": "Reads original argument names, pool identities and native default options for a direct request.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReadDuplicateRecordsRequest",
+        "FID_HANDLEDUPLICATERECORDS"
+      ],
+      "upstreamFile": "sc/source/ui/view/tabvwsh3.cxx",
+      "upstreamSymbols": [
+        "case FID_HANDLEDUPLICATERECORDS:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -45,6 +45,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
         }
       ],
       "upstream": [
@@ -83,6 +87,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
           "marker": "SortListCommitHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg::ImplDestroy"
         }
       ]
     },
@@ -98,7 +106,8 @@
     ],
     "localSymbols": [
       "ScAppCfg",
-      "SetUserList"
+      "SetUserList",
+      "SetDuplicateRecordsOptions"
     ],
     "preservedResponsibilities": [
       "Loads and commits the existing Calc input preference through the configured platform storage.",
@@ -106,7 +115,8 @@
       "Loads and saves the native input profile value through the existing application configuration boundary.",
       "Reads the original recent-function profile value over the pinned native defaults.",
       "Reads and writes original recent and favorite function IDs through the application configuration.",
-      "Reads and commits the complete list through the source SortList/List setting with the native NULL sentinel."
+      "Reads and commits the complete list through the source SortList/List setting with the native NULL sentinel.",
+      "Commits the three original dialog properties through the active Calc profile owner."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

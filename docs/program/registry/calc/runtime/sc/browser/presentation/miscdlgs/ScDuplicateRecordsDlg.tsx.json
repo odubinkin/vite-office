@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDuplicateRecordsDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "duplicate-records",
+    "capabilityIds": [
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/miscdlgs/ScDuplicateRecordsDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx"
+      ],
+      "justification": "Renders the original comparison and action radios, header checkbox, field checklist and tri-state All using HTML inputs.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDuplicateRecordsDialogHost",
+        "ScDuplicateRecordsDlg"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

@@ -211,6 +211,10 @@ export class ScDBData {
   SetByRow(flag: boolean): void {
     this.byRow = flag;
   }
+  /** Reads the original column header flag. @returns Whether the range has a header. */
+  HasHeader(): boolean {
+    return this.hasHeader;
+  }
   /** Updates the source column label flag. @param flag - Whether labels are present. @returns Nothing. */
   SetHeader(flag: boolean): void {
     this.hasHeader = flag;

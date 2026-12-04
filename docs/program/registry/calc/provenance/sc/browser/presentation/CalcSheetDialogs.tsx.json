@@ -37,7 +37,8 @@
       "Passes Fill Mode through the shared Insert Contents dialog request.",
       "Mounts the Fill Series modal through the existing sheet host.",
       "Presents the original consolidation child dialog within the native Calc browser sheet workflow host.",
-      "Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface."
+      "Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface.",
+      "Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -212,6 +213,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
           "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
         }
       ],
       "upstream": [

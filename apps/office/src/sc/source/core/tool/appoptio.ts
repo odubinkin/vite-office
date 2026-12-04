@@ -1,9 +1,13 @@
 /** @fileoverview Calc application input configuration with an injected platform storage boundary. */
 import { ScUserList } from "../../../inc/userlist";
-import { ScAppOptions } from "../../../inc/appoptio";
+import { ScAppOptions, type ScDuplicateRecordsOptions } from "../../../inc/appoptio";
 
 /** The represented Office.Calc input configuration property. */
 export interface ScAppInputConfig {
+  /** Reads the original Duplicate Records option overrides. @returns Retained properties. */
+  getDuplicateRecords?(): Partial<ScDuplicateRecordsOptions>;
+  /** Commits the original Duplicate Records options. @param options - Native profile settings. @returns Nothing. */
+  putDuplicateRecords?(options: ScDuplicateRecordsOptions): void;
   /** Reads the original Office.Calc/SortList/List property. @returns Configured list strings or absence. */
   getSortLists?(): readonly string[] | undefined;
   /** Stores the full original ordered list property. @param lists - Configured sort lists. @returns Nothing. */
@@ -35,6 +39,10 @@ export class ScAppCfg extends ScAppOptions {
   /** Reads the configuration over the native defaults. @param input - Platform configuration access. @returns App configuration. */
   constructor(private readonly input: ScAppInputConfig) {
     super();
+    super.SetDuplicateRecordsOptions({
+      ...this.GetDuplicateRecordsOptions(),
+      ...input.getDuplicateRecords?.(),
+    });
     const sortLists = input.getSortLists?.();
     if (sortLists) {
       const defaults = sortLists.length === 1 && sortLists[0] === "NULL";
@@ -52,6 +60,12 @@ export class ScAppCfg extends ScAppOptions {
     if (enabled !== undefined) super.SetDetectiveAuto(enabled);
     // ScAppCfg's shipped layout profile enables the Average and Sum bits.
     super.SetStatusFunc(input.getStatusFunc?.() ?? 514);
+  }
+
+  /** Writes the original Duplicate Records option group to the application profile. @param options - Retained dialog options. @returns Nothing. */
+  override SetDuplicateRecordsOptions(options: ScDuplicateRecordsOptions): void {
+    super.SetDuplicateRecordsOptions(options);
+    this.input.putDuplicateRecords?.(options);
   }
 
   /** Commits the original new list collection to the application profile. @param lists - Retained ordered list values. @returns Nothing. */

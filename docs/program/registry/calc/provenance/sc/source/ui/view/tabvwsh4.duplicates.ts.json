@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabvwsh4.duplicates.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetRangeWithSheet",
+      "FindDuplicateRecords",
+      "HandleDuplicateRecords"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabvwsh4.cxx",
+    "upstreamSymbols": [
+      "ScTabViewShell::GetRangeWithSheet",
+      "ScTabViewShell::ExtendSingleSelection",
+      "ScTabViewShell::HandleDuplicateRecordsHighlight",
+      "ScTabViewShell::HandleDuplicateRecordsRemove"
+    ],
+    "preservedResponsibilities": [
+      "Clips and extends ranges, compares native row or column records, and marks or shifts the represented worksheet bands."
+    ],
+    "omittedResponsibilities": [
+      "The represented range-data slice projects the original double, string and void values to native JavaScript primitives rather than generic UNO sequence ownership."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabvwsh4.duplicates.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Duplicate Records responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.duplicates.ts",
+          "marker": "GetRangeWithSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::GetRangeWithSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::ExtendSingleSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::HandleDuplicateRecordsHighlight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::HandleDuplicateRecordsRemove"
+        }
+      ]
+    }
+  }
+}
