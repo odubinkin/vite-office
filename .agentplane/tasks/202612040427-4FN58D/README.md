@@ -4,7 +4,7 @@ title: "Connect Calc Sort Lists options and native AutoFill list usage"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -22,11 +22,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-04T04:40:42.811Z"
+  updated_by: "CODER"
+  note: "131 targeted Calc tests passed in 14 suites, with 44 focused tests passing on the final source. Static checks and scoped registry evidence passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-04T04:40:50.104Z"
+  updated_by: "EVALUATOR"
+  note: "Sort Lists uses application-owned upstream preferences and native AutoFill"
+  evaluated_sha: "86e2ebb7ca5f9c38b90ea9e7614e1cfe62fe7438"
+  blueprint_digest: "1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1"
+  evidence_refs:
+    - ".agentplane/tasks/202612040427-4FN58D/README.md"
+    - ".agentplane/tasks/202612040427-4FN58D/quality/20261204-044050104-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612040427-4FN58D/quality/20261204-044050104-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612040427-4FN58D/quality/20261204-044050104-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612040427-4FN58D/blueprint/resolved-snapshot.json"
+    - "output/calc-next/sortlists-final-tests.log"
+    - "output/calc-next/sortlists-provenance.log"
+  findings:
+    - "The transferred tdf79983 and both documented source edge cases pass. Scoped runtime and parity validation passes."
 commit: null
 comments:
   -
@@ -40,8 +57,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the native Sort Lists option page, app preferences, range copy and AutoFill lookup."
+  -
+    type: "verify"
+    at: "2026-12-04T04:40:42.811Z"
+    author: "CODER"
+    state: "ok"
+    note: "131 targeted Calc tests passed in 14 suites, with 44 focused tests passing on the final source. Static checks and scoped registry evidence passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T04:40:38.071Z"
+doc_updated_at: "2026-12-04T04:40:42.869Z"
 doc_updated_by: "CODER"
 description: "Connect the original Sort Lists options page, configurable case-sensitive list ownership, copying lists from marked cells and the AutoFill consumer."
 sections:
@@ -54,6 +77,36 @@ sections:
   Verify Steps: "1. Run targeted tests for Sort Lists editing, cancellation, persistence, copied lists, exact-case matching and AutoFill/undo. 2. Rerun affected Calc options, locale, Fill Series and directional fill suites. 3. Verify typecheck, scoped lint, Prettier, JSDoc, Calc resources, dependencies, file size, provenance and whitespace."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-04T04:40:42.811Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 131 targeted Calc tests passed in 14 suites, with 44 focused tests passing on the final source. Static checks and scoped registry evidence passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T04:40:38.071Z, excerpt_hash=sha256:5f992452330f56de4b557929b7632ce5212b06a77de41904d74fcb0d1a85d85b
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040427-4FN58D/blueprint/resolved-snapshot.json
+    - old_digest: 1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1
+    - current_digest: 1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612040427-4FN58D
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612040427-4FN58D
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert the task implementation commit to remove the Sort Lists option page and restore default locale AutoFill. Existing Calc sheet and file operations need no migration."
   Findings: |-
@@ -89,6 +142,36 @@ Trace pinned ScUserList, app config and ScTpUserLists with the local and pinned 
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-04T04:40:42.811Z — VERIFY — ok
+
+By: CODER
+
+Note: 131 targeted Calc tests passed in 14 suites, with 44 focused tests passing on the final source. Static checks and scoped registry evidence passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T04:40:38.071Z, excerpt_hash=sha256:5f992452330f56de4b557929b7632ce5212b06a77de41904d74fcb0d1a85d85b
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040427-4FN58D/blueprint/resolved-snapshot.json
+- old_digest: 1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1
+- current_digest: 1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612040427-4FN58D
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612040427-4FN58D
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
