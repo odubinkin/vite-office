@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "random-fill",
     "capabilityIds": [
-      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53"
+      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
+      "CAP-ae462c9d-5143-4800-8af9-404405678f96"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,11 @@
         "apps/office/src/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.ts",
         "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
-        "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+        "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/anyrefdg.cxx"
       ],
-      "justification": "Owns the original worksheet range, parameters, seed, typed output order and compound native history.",
+      "justification": "Owns the original worksheet range, parameters, seed, typed output order and compound native history.\nF72MTV: Shares the original reference and named-area parser between both statistical dialogs.",
       "knownViolations": [],
       "localSymbols": [
         "ScRandomNumberGeneratorDialog",

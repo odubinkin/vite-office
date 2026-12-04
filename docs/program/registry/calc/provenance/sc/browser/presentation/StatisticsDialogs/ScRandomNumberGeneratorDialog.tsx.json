@@ -15,7 +15,8 @@
       "id=\"enable-rounding-check\""
     ],
     "preservedResponsibilities": [
-      "Presents the original ordered Data, distribution and Options controls with a modeless worksheet reference input."
+      "Presents the original ordered Data, distribution and Options controls with a modeless worksheet reference input.",
+      "Uses shared native numeric and worksheet reference widgets without changing the generator's controls."
     ],
     "omittedResponsibilities": [
       "The standard MT19937 engine words and unsigned conversion are verified. JavaScript distribution transformations are portable and a repeated seed reproduces the same local sequence. Different C++ standard library implementations can generate different distribution sequences."
@@ -34,6 +35,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [
@@ -48,6 +53,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
           "marker": "id=\"enable-rounding-check\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog::SetReference"
         }
       ]
     }

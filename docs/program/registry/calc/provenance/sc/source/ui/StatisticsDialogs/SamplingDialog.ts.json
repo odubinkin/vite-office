@@ -1,0 +1,67 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/SamplingDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSamplingDialog",
+      "PerformPeriodicSampling",
+      "PerformRandomSampling",
+      "PerformRandomSamplingKeepOrder"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+    "upstreamSymbols": [
+      "ScSamplingDialog::PerformPeriodicSampling",
+      "ScSamplingDialog::PerformRandomSampling",
+      "ScSamplingDialog::PerformRandomSamplingKeepOrder",
+      "ScSamplingDialog::PerformSampling",
+      "ScSamplingDialog::LimitSampleSizeAndPeriod"
+    ],
+    "preservedResponsibilities": [
+      "Retains original control coupling, all sampling methods, interleaved writes and compound worksheet history."
+    ],
+    "omittedResponsibilities": [
+      "Native HTML range and numeric controls use the shared worksheet selection implementation. Browser redraw reflects actual worksheet edits while retaining the original Sampling result extent."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/SamplingDialog.ts",
+          "marker": "ScSamplingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformPeriodicSampling"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformRandomSampling("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformRandomSamplingKeepOrder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformSampling"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::LimitSampleSizeAndPeriod"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetValueCell"
+        }
+      ]
+    }
+  }
+}

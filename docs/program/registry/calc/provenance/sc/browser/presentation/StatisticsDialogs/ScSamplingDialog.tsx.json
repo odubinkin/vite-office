@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSamplingDialog"
+    ],
+    "upstreamPath": "sc/uiconfig/scalc/ui/samplingdialog.ui",
+    "upstreamSymbols": [
+      "id=\"SamplingDialog\"",
+      "id=\"with-replacement\"",
+      "id=\"keep-order\"",
+      "id=\"period-spin\""
+    ],
+    "preservedResponsibilities": [
+      "Presents the source Data and Sampling Method groups, with both original modeless reference fields and live sampling controls."
+    ],
+    "omittedResponsibilities": [
+      "Native HTML range and numeric controls use the shared worksheet selection implementation. Browser redraw reflects actual worksheet edits while retaining the original Sampling result extent."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Sampling responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+          "marker": "ScSamplingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"SamplingDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"with-replacement\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"keep-order\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"period-spin\""
+        }
+      ]
+    }
+  }
+}

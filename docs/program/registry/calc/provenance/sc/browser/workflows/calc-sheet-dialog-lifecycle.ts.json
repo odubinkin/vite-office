@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
     "responsibilities": [
-      "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child."
+      "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
+      "Checks Sampling child ownership together with the existing original dialog requests."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": []

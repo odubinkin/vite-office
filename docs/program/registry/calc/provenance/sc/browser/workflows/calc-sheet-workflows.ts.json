@@ -46,7 +46,8 @@
       "Registers both quick-sort slots with shared Calc sheet dialog ownership.",
       "Installs the original Data Subtotals slot in the native worksheet dispatcher.",
       "Shares the original subtotal removal dialog controller for repeated database operations.",
-      "Registers the original slot and closes the modeless child when its worksheet session ends."
+      "Registers the original slot and closes the modeless child when its worksheet session ends.",
+      "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -265,6 +266,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [

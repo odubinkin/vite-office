@@ -1,12 +1,11 @@
 /** @fileoverview Original modeless Calc Random Number Generator draft and application. */
-import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { round } from "../../../../sal/inc/rtl/math";
-import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
-import { RutlNameScope, ScRangeUtil } from "../../core/tool/rangeutl";
 import type { ScDocShell } from "../docshell/docsh";
 import { ScEditableTester } from "../docshell/editable";
+import { ParseWithNames } from "../miscdlgs/anyrefdg";
 import { FormatNameReference } from "../namedlg/namedefdlg";
 import { ScMarkType, type ScViewData } from "../view/viewdata";
 import { CreateRandomSampler, RandomDistribution as D } from "./random-distributions";
@@ -116,34 +115,8 @@ export class ScRandomNumberGeneratorDialog {
   /** Accepts one original cell range or named reference in the document convention. @param value - Reference edit text. @returns Nothing. */
   SetRangeText(value: string): void {
     this.rangeText = value;
-    this.range = undefined;
-    if (!value || value.includes(";")) return;
-    const { document, referenceTab } = this;
-    const range = new ScRange(new ScAddress(0, 0, referenceTab));
-    const native = unicode(value);
-    try {
-      const details = new ScAddress.Details(document.GetAddressConvention(), 0, 0);
-      const flags = range.ParseAny(native, document, details);
-      if (flags & ScRefFlags.VALID) {
-        if (!(flags & ScRefFlags.TAB_3D)) range.aStart.SetTab(referenceTab);
-        if (!(flags & ScRefFlags.TAB2_3D)) range.aEnd.SetTab(range.aStart.Tab());
-      } else if (
-        !ScRangeUtil.MakeRangeFromName(
-          value,
-          document,
-          new ScAddress(0, 0, referenceTab),
-          range,
-          RutlNameScope.Names,
-        )
-      )
-        return;
-      if (!document.FetchTable(range.aStart.Tab()) || !document.FetchTable(range.aEnd.Tab()))
-        return;
-      range.PutInOrder();
-      this.range = range;
-    } finally {
-      native.dispose();
-    }
+    const ranges = ParseWithNames(value, this.document, this.referenceTab);
+    this.range = ranges?.size() === 1 ? ranges.at(0) : undefined;
   }
 
   /** Transfers the selected worksheet reference to the original range edit. @param range - Native worksheet selection. @returns Nothing. */

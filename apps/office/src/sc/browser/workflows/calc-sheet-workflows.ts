@@ -20,6 +20,7 @@ import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
 import { HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
+import { CalcSamplingWorkflow, createCalcSamplingSlot } from "./calc-sampling-workflow";
 import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
 import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
 import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
@@ -141,6 +142,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly randomFill: CalcRandomFillWorkflow;
+  readonly sampling: CalcSamplingWorkflow;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
@@ -250,6 +252,7 @@ export class CalcSheetWorkflows {
       /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
       () => !this.HasSheetDialog();
     this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
+    this.sampling = new CalcSamplingWorkflow(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
     this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
@@ -403,6 +406,7 @@ export class CalcSheetWorkflows {
         createCalcFillSheetsSlot(),
         createCalcFillSeriesSlot(),
         createCalcRandomFillSlot(),
+        createCalcSamplingSlot(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -926,6 +930,7 @@ export class CalcSheetWorkflows {
     this.autoFilter.Close();
     this.clipboard.Close();
     this.randomFill.Close();
+    this.sampling.Close();
     const fillSeries = this.fillSeriesDialogs.GetSnapshot();
     if (fillSeries) this.fillSeriesDialogs.Cancel(fillSeries.id);
     this.merge.Close();

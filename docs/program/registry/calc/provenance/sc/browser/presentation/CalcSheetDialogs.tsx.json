@@ -42,7 +42,8 @@
       "Mounts the Sort Range warning with the existing Calc dialog host.",
       "Hosts both original sort dialogs through existing native modal lifecycle.",
       "Hosts native subtotals in the common sheet dialog lifecycle.",
-      "Hosts the source modeless child with the existing Calc worksheet picker."
+      "Hosts the source modeless child with the existing Calc worksheet picker.",
+      "Hosts both modeless statistical reference requests through the existing worksheet lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -237,6 +238,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [

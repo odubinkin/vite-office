@@ -23,6 +23,7 @@ import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
+import { ScSamplingDialog } from "./StatisticsDialogs/ScSamplingDialog";
 import { ScRandomNumberGeneratorDialog } from "./StatisticsDialogs/ScRandomNumberGeneratorDialog";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
@@ -84,7 +85,10 @@ interface CalcSheetDialogsProps {
   readonly databaseDialog: ReturnType<
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
-  readonly randomFill: ReturnType<CalcSheetWorkflows["randomFill"]["dialogs"]["GetSnapshot"]>;
+  readonly statisticsDialogs: {
+    readonly randomFill: ReturnType<CalcSheetWorkflows["randomFill"]["dialogs"]["GetSnapshot"]>;
+    readonly sampling: ReturnType<CalcSheetWorkflows["sampling"]["dialogs"]["GetSnapshot"]>;
+  };
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -119,7 +123,7 @@ export function CalcSheetDialogs({
   createNames,
   labelRanges,
   consolidation,
-  randomFill,
+  statisticsDialogs,
   databaseDialog,
   validity,
   optionsDialog,
@@ -130,6 +134,7 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
+  const { randomFill, sampling } = statisticsDialogs;
   const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
   const changeComment = useCalcDialog(changeCommentDialogs);
   const styleDialogs = sheetWorkflows.styleExample.dialogs;
@@ -451,6 +456,25 @@ export function CalcSheetDialogs({
             /** Applies the original record operation. @param command - Native operation. @returns Whether worksheet data changed. */ (
               command,
             ) => sheetWorkflows.dataForm.Apply(dataForm.request, command)
+          }
+        />
+      )}
+      {sampling && (
+        <ScSamplingDialog
+          key={sampling.id}
+          model={sampling.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Publishes the active Sampling reference. @param range - Selected range. @returns Nothing. */
+            (range) => onReference(sampling, range)
+          }
+          onClose={
+            /** Cancels the native Sampling window. @returns Nothing. */
+            () => sheetWorkflows.sampling.Close()
+          }
+          onAccept={
+            /** Applies the original worksheet sampling method. @returns Nothing. */
+            () => sheetWorkflows.sampling.Sample(sampling.id)
           }
         />
       )}

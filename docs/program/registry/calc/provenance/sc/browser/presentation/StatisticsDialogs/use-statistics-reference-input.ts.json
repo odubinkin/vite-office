@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-input.ts",
+    "status": "local-only",
+    "rationale": "Projects an original worksheet ref edit gesture and restores the source field's focus.",
+    "responsibilities": [
+      "Projects an original worksheet ref edit gesture and restores the source field's focus."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects an original worksheet ref edit gesture and restores the source field's focus."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-input.ts",
+          "marker": "useStatisticsReferenceInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

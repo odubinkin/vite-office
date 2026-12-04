@@ -70,7 +70,8 @@
       "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog.",
       "Subscribes the active worksheet to the temporary sort preview.",
       "Limits pale blue grid highlighting to the pending sort-range warning.",
-      "Exposes the source modeless reference request to the actual worksheet canvas."
+      "Exposes the source modeless reference request to the actual worksheet canvas.",
+      "Lets the existing sheet canvas pick references for the active statistical child."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -301,6 +302,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "random-fill",
     "capabilityIds": [
-      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53"
+      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
+      "CAP-ae462c9d-5143-4800-8af9-404405678f96"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,11 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScRandomNumberGeneratorDialog.tsx",
         "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
-        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui"
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+        "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx"
       ],
-      "justification": "Presents the original ordered Data, distribution and Options controls with a modeless worksheet reference input.",
+      "justification": "Presents the original ordered Data, distribution and Options controls with a modeless worksheet reference input.\nF72MTV: Uses shared native numeric and worksheet reference widgets without changing the generator's controls.",
       "knownViolations": [],
       "localSymbols": [
         "ScRandomNumberGeneratorDialog"

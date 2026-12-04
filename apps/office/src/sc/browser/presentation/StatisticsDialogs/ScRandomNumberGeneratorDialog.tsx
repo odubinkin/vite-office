@@ -1,13 +1,13 @@
 /** @fileoverview Modeless browser presentation of the native Calc Random Number Generator. */
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from "react";
+import { useReducer, useRef, useState, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
-import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScRange } from "../../../inc/address";
 import {
   randomDistributions,
-  type RandomParameter,
   type ScRandomNumberGeneratorDialog as Model,
 } from "../../../source/ui/StatisticsDialogs/RandomNumberGeneratorDialog";
+import { NumberSpin } from "./ScStatisticsSpinButton";
+import { useStatisticsReferenceInput } from "./use-statistics-reference-input";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
 
 const title = "Random Number Generator";
@@ -37,51 +37,20 @@ export function ScRandomNumberGeneratorDialog({
   );
   const [collapsed, setCollapsed] = useState(false);
   const edit = useRef<HTMLInputElement>(null);
-  const anchor = useRef<
-    | {
-        position: ScAddress;
-        kind: Parameters<ScPrintReferenceInput["Start"]>[1];
-      }
-    | undefined
-  >(undefined);
-
-  /** Projects the current native reference picked from the grid. @param position - Current grid endpoint. @returns Nothing. */
-  function Move(position: ScAddress): void {
-    const first = anchor.current;
-    if (!first) return;
-    const rows = first.kind === "row" || first.kind === "all";
-    const columns = first.kind === "column" || first.kind === "all";
-    const range = new ScRange(
-      rows ? 0 : first.position.Col(),
-      columns ? 0 : first.position.Row(),
-      first.position.Tab(),
-      rows ? model.document.MaxCol() : position.Col(),
-      columns ? model.document.MaxRow() : position.Row(),
-      position.Tab(),
-    );
-    range.PutInOrder();
-    model.SetReference(range);
-    onReference(range);
-    redraw();
-  }
-
-  useImperativeHandle(
+  useStatisticsReferenceInput(
     referenceInput,
-    /** Connects the active reference edit to the worksheet picking gesture. @returns Original grid reference handle. */
-    () => ({
-      /** Begins a native reference selection. @param position - Start of the reference. @param kind - Grid surface. @returns Nothing. */
-      Start(position, kind) {
-        anchor.current = { position, kind };
-        Move(position);
-      },
-      Move,
-      /** Returns focus to the original range edit after selection. @returns Nothing. */
-      End() {
-        anchor.current = undefined;
-        setCollapsed(false);
-        edit.current?.focus({ preventScroll: true });
-      },
-    }),
+    model.document,
+    /** Updates the original active reference with the grid gesture. @param range - Selected area. @returns Nothing. */
+    (range) => {
+      model.SetReference(range);
+      onReference(range);
+      redraw();
+    },
+    /** Reopens the original child and restores the reference edit. @returns Nothing. */
+    () => {
+      setCollapsed(false);
+      edit.current?.focus({ preventScroll: true });
+    },
   );
 
   const [first, second] = model.GetParameters();
@@ -294,90 +263,5 @@ export function ScRandomNumberGeneratorDialog({
         </div>
       )}
     </form>
-  );
-}
-
-/** Renders one original spin button with editable decimals and native arrow steps. @param props - Bound value, caption and adjustment. @returns Numeric edit. */
-function NumberSpin({
-  settings,
-  value,
-  disabled,
-  onChange,
-}: {
-  readonly settings: RandomParameter;
-  readonly value: number;
-  readonly disabled?: boolean;
-  readonly onChange: (value: number) => void;
-}): React.JSX.Element {
-  const [draft, setDraft] = useState<string>();
-  const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  /** Steps by the original adjustment from its current normalized value. @param direction - Increment or decrement. @returns Nothing. */
-  function Step(direction: number): void {
-    const next = Math.min(settings.max, Math.max(settings.min, value + direction * settings.step));
-    setDraft(next.toFixed(settings.digits));
-    onChange(next);
-  }
-  return (
-    <div>
-      <label htmlFor={id}>{settings.label}</label>
-      <div className="relative">
-        <input
-          id={id}
-          ref={input}
-          type="number"
-          className="office-input block w-full appearance-none pr-7 [&::-webkit-inner-spin-button]:appearance-none"
-          value={draft ?? value.toFixed(settings.digits)}
-          min={settings.min}
-          max={settings.max}
-          step={settings.step}
-          disabled={disabled}
-          onKeyDown={
-            /** Applies the original keyboard spin action. @param event - Numeric key. @returns Nothing. */
-            (event) => {
-              if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-              event.preventDefault();
-              Step(event.key === "ArrowUp" ? 1 : -1);
-            }
-          }
-          onChange={
-            /** Stores the typed number while allowing partial numeric text. @param event - Number edit. @returns Nothing. */
-            (event) => {
-              setDraft(event.currentTarget.value);
-              const number = event.currentTarget.valueAsNumber;
-              if (Number.isFinite(number)) onChange(number);
-            }
-          }
-          onBlur={
-            /** Displays the normalized number on blur. @returns Nothing. */
-            () => setDraft(undefined)
-          }
-        />
-        <div className="absolute inset-y-1 right-1 flex w-5 flex-col">
-          {([1, -1] as const).map(
-            /** Presents each original spinner direction. @param direction - Adjustment sign. @returns Spin control. */
-            (direction) => (
-              <button
-                key={direction}
-                type="button"
-                tabIndex={-1}
-                aria-label={(direction === 1 ? "Increase " : "Decrease ") + settings.label}
-                disabled={disabled}
-                className="flex min-h-0 flex-1 items-center justify-center rounded enabled:hover:bg-slate-100 disabled:opacity-50"
-                onClick={
-                  /** Steps from the displayed value and restores numeric focus. @returns Nothing. */
-                  () => {
-                    input.current?.focus();
-                    Step(direction);
-                  }
-                }
-              >
-                {direction === 1 ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-              </button>
-            ),
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

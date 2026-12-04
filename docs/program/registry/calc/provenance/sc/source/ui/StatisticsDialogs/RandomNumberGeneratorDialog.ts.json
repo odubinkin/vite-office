@@ -13,10 +13,12 @@
     "upstreamSymbols": [
       "ScRandomNumberGeneratorDialog::SelectGeneratorAndGenerateNumbers",
       "ScRandomNumberGeneratorDialog::GenerateNumbers",
-      "ScRandomNumberGeneratorDialog, DistributionChanged"
+      "ScRandomNumberGeneratorDialog, DistributionChanged",
+      "ScRandomNumberGeneratorDialog, InputRangeModified"
     ],
     "preservedResponsibilities": [
-      "Owns the original worksheet range, parameters, seed, typed output order and compound native history."
+      "Owns the original worksheet range, parameters, seed, typed output order and compound native history.",
+      "Shares the original reference and named-area parser between both statistical dialogs."
     ],
     "omittedResponsibilities": [
       "The standard MT19937 engine words and unsigned conversion are verified. JavaScript distribution transformations are portable and a repeated seed reproduces the same local sequence. Different C++ standard library implementations can generate different distribution sequences."
@@ -30,6 +32,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [
@@ -48,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
           "marker": "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog, InputRangeModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/anyrefdg.cxx",
+          "marker": "ScFormulaReferenceHelper::ParseWithNames"
         }
       ]
     }

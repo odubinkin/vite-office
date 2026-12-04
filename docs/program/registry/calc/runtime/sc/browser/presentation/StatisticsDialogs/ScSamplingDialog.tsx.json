@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sampling",
+    "capabilityIds": [
+      "CAP-ae462c9d-5143-4800-8af9-404405678f96"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui"
+      ],
+      "justification": "Presents the source Data and Sampling Method groups, with both original modeless reference fields and live sampling controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSamplingDialog"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/samplingdialog.ui",
+      "upstreamSymbols": [
+        "id=\"SamplingDialog\"",
+        "id=\"with-replacement\"",
+        "id=\"keep-order\"",
+        "id=\"period-spin\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

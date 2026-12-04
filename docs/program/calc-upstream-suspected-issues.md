@@ -10302,3 +10302,36 @@ when it exists within the sheet.
 
 - [Native history notification extent](../../vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx#L23)
 - [Calc bulk history regression](../../apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx)
+
+## CALC-1053: Unordered Sampling without replacement favors neighbors of previous draws
+
+When an original random draw reaches an already sampled row, Calc searches
+for an unused row at increasing distances, checking forward first at each
+distance. This means the next row is not uniformly distributed over the
+remaining rows. In a four-row population where the second row was used,
+the third row is chosen by two possible draws while each other available
+row is chosen by one.
+
+- [Native repeated draw handling](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L244)
+- [Calc nearest-unused regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1054: Sampling reports an affected endpoint based on the output sheet index
+
+The original sampling methods return an affected range whose final address
+uses the incremented output sheet index for its column and sheet. The row
+also ends after the last write. The Calc port keeps the returned range.
+The workbook view refreshes from the actual edited cells.
+
+- [Native periodic Sampling range](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L204)
+- [Native unordered Sampling range](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L285)
+- [Calc reported endpoint regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1055: Sampling can read a value it just wrote into overlapping input
+
+The original methods read each numeric source cell and write its result
+before proceeding to the next draw. Overlapping input and output can make a
+later sample read a value already written by the operation. For a period of
+one over A1:A4 with results starting at A2, each later row can inherit A1.
+
+- [Native periodic read and write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L195)
+- [Calc overlapping input regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
