@@ -875,6 +875,23 @@ export function SetFormulaCell(
   return null;
 }
 
+/** Preserves the original multi-sheet bypass while trimming a single-sheet source area. @param this - Workbook. @param range - Mutable bounded area. @returns Whether a data range is available. */
+export function GetDataAreaSubrange(this: ScDocument, range: ScRange): boolean {
+  const tab = range.aStart.Tab();
+  return tab !== range.aEnd.Tab() || (this.FetchTable(tab)?.GetDataAreaSubrange(range) ?? true);
+}
+
+/** Adopts a prepared formula column through the original sheet owner. @param this - Workbook. @param position - First cell. @param cells - Prepared formula column. @returns Whether inserted. */
+export function SetFormulaCells(
+  this: ScDocument,
+  position: ScAddress,
+  cells: readonly ScFormulaCell[],
+): boolean {
+  return (
+    this.FetchTable(position.Tab())?.SetFormulaCells(position.Col(), position.Row(), cells) ?? false
+  );
+}
+
 /** Original ScDocument::RenameTab name checks and stream invalidation over represented sheets. Chart and solver services are outside this core slice. @param tab - Existing sheet. @param name - New name. @param externalDocument - Composed external name flag. @returns Renamed.  @param this - Original document owner. */
 export function RenameTab(
   this: ScDocument,

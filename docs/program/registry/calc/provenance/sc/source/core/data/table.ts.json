@@ -58,7 +58,9 @@
       "IsNotesBlockEmpty",
       "DeleteSelection",
       "GetTotalsRowBelow",
-      "SetTotalsRowBelow"
+      "SetTotalsRowBelow",
+      "SetFormulaCells",
+      "GetDataAreaSubrange"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -88,7 +90,8 @@
       "ScTable::DeleteRow",
       "ScTable::InsertCol",
       "ScTable::DeleteCol",
-      "ScTable::IsNotesBlockEmpty"
+      "ScTable::IsNotesBlockEmpty",
+      "ScTable::SetFormulaCells"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -134,7 +137,8 @@
       "Binds column structural operations to the actual worksheet and metadata stores.",
       "Binds original note occupancy to the active sheet and allocated column stores.",
       "Binds marked selection deletion to the original table2 implementation.",
-      "Stores the native per-sheet summary direction and default."
+      "Stores the native per-sheet summary direction and default.",
+      "Binds bounded series source and destination operations through the original sheet owner."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -416,6 +420,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
           "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -650,6 +662,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
           "marker": "mbTotalsRowBelow(true)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetDataAreaSubrange"
         }
       ]
     },

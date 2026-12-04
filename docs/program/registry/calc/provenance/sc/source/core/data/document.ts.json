@@ -80,7 +80,9 @@
       "GetAnonymousDBData",
       "GetTotalsRowBelow",
       "SetTotalsRowBelow",
-      "RoundValueAsShown"
+      "RoundValueAsShown",
+      "SetFormulaCells",
+      "GetDataAreaSubrange"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -122,7 +124,8 @@
       "ScDocument::GetString",
       "ScDocument::GetAnonymousDBData()",
       "ScDocument::GetTotalsRowBelow",
-      "ScDocument::SetTotalsRowBelow"
+      "ScDocument::SetTotalsRowBelow",
+      "ScDocument::GetDataAreaSubrange"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -196,7 +199,8 @@
       "Exposes the native worksheet scalar string contracts on the document instance.",
       "Keeps the native document sort contract and the document-temporary database range owner.",
       "Reads and writes the original sheet summary direction through document methods.",
-      "Binds original Calc format-based rounding to the document owner."
+      "Binds original Calc format-based rounding to the document owner.",
+      "Exposes native bounded input trimming and prepared formulas in the worksheet document."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -642,6 +646,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -1048,6 +1060,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
           "marker": "ScDocument::RoundValueAsShown("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetDataAreaSubrange"
         }
       ]
     }

@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "statistical-series",
+    "capabilityIds": [
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx"
+      ],
+      "justification": "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcStatisticsDialogs"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

@@ -1,4 +1,8 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import {
+  CalcStatisticsDialogs,
+  type CalcStatisticsDialogRequests,
+} from "./StatisticsDialogs/CalcStatisticsDialogs";
 import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
@@ -23,12 +27,6 @@ import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
 import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
-import { correlationTitle } from "../../source/ui/StatisticsDialogs/CorrelationDialog";
-import { covarianceTitle } from "../../source/ui/StatisticsDialogs/CovarianceDialog";
-import { ScStatisticsInputOutputDialog } from "./StatisticsDialogs/ScStatisticsInputOutputDialog";
-import { ScDescriptiveStatisticsDialog } from "./StatisticsDialogs/ScDescriptiveStatisticsDialog";
-import { ScSamplingDialog } from "./StatisticsDialogs/ScSamplingDialog";
-import { ScRandomNumberGeneratorDialog } from "./StatisticsDialogs/ScRandomNumberGeneratorDialog";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
@@ -89,19 +87,7 @@ interface CalcSheetDialogsProps {
   readonly databaseDialog: ReturnType<
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
-  readonly statisticsDialogs: {
-    readonly randomFill: ReturnType<CalcSheetWorkflows["randomFill"]["dialogs"]["GetSnapshot"]>;
-    readonly sampling: ReturnType<CalcSheetWorkflows["sampling"]["dialogs"]["GetSnapshot"]>;
-    readonly descriptiveStatistics: ReturnType<
-      CalcSheetWorkflows["descriptiveStatistics"]["dialogs"]["GetSnapshot"]
-    >;
-    readonly correlation: ReturnType<
-      CalcSheetWorkflows["matrixComparison"]["correlation"]["dialogs"]["GetSnapshot"]
-    >;
-    readonly covariance: ReturnType<
-      CalcSheetWorkflows["matrixComparison"]["covariance"]["dialogs"]["GetSnapshot"]
-    >;
-  };
+  readonly statisticsDialogs: CalcStatisticsDialogRequests;
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -147,12 +133,6 @@ export function CalcSheetDialogs({
   referenceInput,
   onReference,
 }: CalcSheetDialogsProps): React.JSX.Element {
-  const { randomFill, sampling, descriptiveStatistics, correlation, covariance } =
-    statisticsDialogs;
-  const comparison = correlation ?? covariance;
-  const comparisonWorkflow = correlation
-    ? sheetWorkflows.matrixComparison.correlation
-    : sheetWorkflows.matrixComparison.covariance;
   const changeCommentDialogs = sheetWorkflows.changeComment.dialogs;
   const changeComment = useCalcDialog(changeCommentDialogs);
   const styleDialogs = sheetWorkflows.styleExample.dialogs;
@@ -477,83 +457,12 @@ export function CalcSheetDialogs({
           }
         />
       )}
-      {sampling && (
-        <ScSamplingDialog
-          key={sampling.id}
-          model={sampling.request}
-          referenceInput={referenceInput}
-          onReference={
-            /** Publishes the active Sampling reference. @param range - Selected range. @returns Nothing. */
-            (range) => onReference(sampling, range)
-          }
-          onClose={
-            /** Cancels the native Sampling window. @returns Nothing. */
-            () => sheetWorkflows.sampling.Close()
-          }
-          onAccept={
-            /** Applies the original worksheet sampling method. @returns Nothing. */
-            () => sheetWorkflows.sampling.Sample(sampling.id)
-          }
-        />
-      )}
-      {descriptiveStatistics && (
-        <ScDescriptiveStatisticsDialog
-          key={descriptiveStatistics.id}
-          model={descriptiveStatistics.request}
-          referenceInput={referenceInput}
-          onReference={
-            /** Publishes the active original reference. @param range - Selected range. @returns Nothing. */
-            (range) => onReference(descriptiveStatistics, range)
-          }
-          onClose={
-            /** Cancels the native modeless child. @returns Nothing. */
-            () => sheetWorkflows.descriptiveStatistics.Close()
-          }
-          onAccept={
-            /** Applies the native statistical calculation. @returns Nothing. */
-            () => sheetWorkflows.descriptiveStatistics.Calculate(descriptiveStatistics.id)
-          }
-        />
-      )}
-      {comparison && (
-        <ScStatisticsInputOutputDialog
-          key={correlation ? "correlation" : "covariance"}
-          title={correlation ? correlationTitle : covarianceTitle}
-          model={comparison.request}
-          referenceInput={referenceInput}
-          onReference={
-            /** Publishes the original active comparison reference. @param range - Selected range. @returns Nothing. */
-            (range) => onReference(comparison, range)
-          }
-          onClose={
-            /** Cancels the original comparison child. @returns Nothing. */
-            () => comparisonWorkflow.Close()
-          }
-          onAccept={
-            /** Writes the original comparison output. @returns Nothing. */
-            () => comparisonWorkflow.Calculate(comparison.id)
-          }
-        />
-      )}
-      {randomFill && (
-        <ScRandomNumberGeneratorDialog
-          key={randomFill.id}
-          model={randomFill.request}
-          referenceInput={referenceInput}
-          onReference={
-            /** Publishes the original picked range. @param range - Worksheet reference. @returns Nothing. */
-            (range) => onReference(randomFill, range)
-          }
-          onClose={
-            /** Closes the original modeless child. @returns Nothing. */
-            () => sheetWorkflows.randomFill.Close()
-          }
-          onGenerate={
-            /** Handles Apply and OK through the worksheet document function. @param close - Whether to close on success. @returns Nothing. */
-            (close) => sheetWorkflows.randomFill.Generate(randomFill.id, close)
-          }
-        />
-      )}
+      <CalcStatisticsDialogs
+        statisticsDialogs={statisticsDialogs}
+        sheetWorkflows={sheetWorkflows}
+        onReference={onReference}
+        referenceInput={referenceInput}
+      />
       {consolidation && (
         <ScConsolidateDlg
           key={consolidation.id}

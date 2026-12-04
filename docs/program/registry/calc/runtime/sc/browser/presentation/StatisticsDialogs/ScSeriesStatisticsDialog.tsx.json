@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSeriesStatisticsDialog.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "statistical-series",
+    "capabilityIds": [
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSeriesStatisticsDialog.tsx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui"
+      ],
+      "justification": "Binds original spin defaults and bounds and the Moving Average trim checkbox to live native models.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSeriesStatisticsDialog"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+      "upstreamSymbols": [
+        "id=\"interval-spin\"",
+        "id=\"trimrange-check\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

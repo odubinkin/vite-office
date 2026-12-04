@@ -11,7 +11,8 @@
       "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
       "CAP-ae462c9d-5143-4800-8af9-404405678f96",
       "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
-      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx"
       ],
-      "justification": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.\nF72MTV: Checks Sampling child ownership together with the existing original dialog requests.\nZXGDVK: Includes the active Descriptive Statistics dialog in the modeless lifecycle.\nSKQEM9: Includes both comparison windows in the shared sheet child admission.",
+      "justification": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.\nF72MTV: Checks Sampling child ownership together with the existing original dialog requests.\nZXGDVK: Includes the active Descriptive Statistics dialog in the modeless lifecycle.\nSKQEM9: Includes both comparison windows in the shared sheet child admission.\nGDWQC6: Shares existing modeless admission with the source series child windows.",
       "knownViolations": [],
       "localSymbols": [
         "HasOpenSheetDialog"

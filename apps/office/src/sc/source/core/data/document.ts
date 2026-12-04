@@ -890,6 +890,8 @@ export class ScDocument {
     this.FetchTable(position.Tab())?.SetFormula(position.Col(), position.Row(), source, grammar);
   }
   SetFormulaCell = document10.SetFormulaCell;
+  SetFormulaCells = document10.SetFormulaCells;
+  GetDataAreaSubrange = document10.GetDataAreaSubrange;
   InsertMatrixFormula = documen4.InsertMatrixFormula;
   IsMatrixSpillBlocked = documen4.IsMatrixSpillBlocked;
   GetMatrixFormulaRange = GetMatrixFormulaRange;

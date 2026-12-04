@@ -45,7 +45,8 @@
       "Hosts the source modeless child with the existing Calc worksheet picker.",
       "Hosts both modeless statistical reference requests through the existing worksheet lifecycle.",
       "Mounts the Descriptive Statistics reference dialog in the existing worksheet host.",
-      "Mounts both source comparison windows in the original modeless worksheet host."
+      "Mounts both source comparison windows in the original modeless worksheet host.",
+      "Delegates the original statistics child set to its own browser host within the source size limit."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -252,6 +253,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [

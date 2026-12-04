@@ -10370,3 +10370,26 @@ nonfinite-result error even when the two vectors are identical.
 
 - [Native Pearson denominator and underflow check](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L5060)
 - [Calc paired-statistics regression](../../apps/office/src/sc/source/core/tool/interpr3.paired.test.ts)
+
+## CALC-1059: Moving Average reports only the first row of the formula column
+
+The original writer inserts all of a Moving Average series as one formula
+column without advancing its current row or repaint extent. The returned
+rectangle ends at the first results row even when the worksheet contains
+a longer output series. The port preserves the returned range and updates
+the browser worksheet from the actual cells.
+
+- [Native Moving Average bulk write](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx#L108)
+- [Native formula writer cursor behavior](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx#L179)
+- [Calc reported range regression](../../apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx)
+
+## CALC-1060: Moving Average and Exponential Smoothing use implicit output-sheet input coordinates
+
+The original series tools substitute locally absolute references into the
+result formulas. When the output is on a different sheet, the formulas
+use the matching coordinates on the output sheet. For Exponential
+Smoothing, this includes the initial value and every sampled input value.
+
+- [Native Moving Average formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx#L99)
+- [Native Exponential Smoothing formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx#L91)
+- [Calc output-sheet series regression](../../apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx)

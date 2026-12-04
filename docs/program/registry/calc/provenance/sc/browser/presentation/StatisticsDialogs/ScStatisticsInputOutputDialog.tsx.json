@@ -14,7 +14,8 @@
       "id=\"groupedby-columns-radio\""
     ],
     "preservedResponsibilities": [
-      "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs."
+      "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.",
+      "Keeps native Data, Grouped by and optional Parameters structure in the shared window."
     ],
     "omittedResponsibilities": [
       "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -47,6 +52,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
           "marker": "id=\"groupedby-columns-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+          "marker": "id=\"trimrange-check\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
+          "marker": "id=\"smoothing-factor-spin\""
         }
       ]
     }

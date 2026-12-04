@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "matrix-comparison",
     "capabilityIds": [
-      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,12 @@
         "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
         "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
         "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
-        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui"
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui"
       ],
-      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.",
+      "justification": "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.\nGDWQC6: Keeps native Data, Grouped by and optional Parameters structure in the shared window.",
       "knownViolations": [],
       "localSymbols": [
         "ScStatisticsInputOutputDialog"

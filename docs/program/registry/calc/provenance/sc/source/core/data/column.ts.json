@@ -41,7 +41,9 @@
       "MoveTo",
       "TestInsertCol",
       "UpdateGrow",
-      "IsNotesEmptyBlock"
+      "IsNotesEmptyBlock",
+      "TrimEmptyBlocks",
+      "SetFormulaCells"
     ],
     "upstreamSymbols": [
       "ScColumn::SetValue",
@@ -53,7 +55,8 @@
       "ScColumn::StartListeners",
       "ScColumn::SetString",
       "ScColumn::DeleteContent",
-      "ScColumn::DeleteRow"
+      "ScColumn::DeleteRow",
+      "ScColumn::SetFormulaCells"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -89,7 +92,8 @@
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
       "Connects the horizontal operations to the actual column's cell, note, attribute and broadcaster owners.",
       "Dispatches area growth through native column formula storage.",
-      "Binds sparse note occupancy to the existing column storage."
+      "Binds sparse note occupancy to the existing column storage.",
+      "Binds original cell-store trimming and prepared formula vector adoption on the owning column."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -315,6 +319,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
           "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "TrimEmptyBlocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -497,6 +509,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
           "marker": "ScColumn::IsNotesEmptyBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::TrimEmptyBlocks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::SetFormulaCells"
         }
       ]
     },

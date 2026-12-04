@@ -31,6 +31,32 @@ export function* IterateDataRange(
   }
 }
 
+/** Formats the original precise point inside a statistical formula template. @param doc - Workbook. @param position - Source address. @returns Displayed absolute cell reference. */
+export function FormatTemplateAddress(doc: ScDocument, position: ScAddress): string {
+  const details = new ScAddress.Details(doc.GetAddressConvention(), 0, 0);
+  const value = position.Format(ScRefFlags.ADDR_ABS, doc, details);
+  try {
+    return text(value);
+  } finally {
+    value.dispose();
+  }
+}
+
+/** Iterates the original individual cells of a series. @param range - Single row or column vector. @param groupedBy - Original grouping. @returns Positions in source worksheet order. */
+export function* IterateDataCells(
+  range: ScRange,
+  groupedBy: StatisticsGrouping,
+): Iterable<ScAddress> {
+  const { aStart, aEnd } = range;
+  if (groupedBy === "columns") {
+    for (let row = aStart.Row(); row <= aEnd.Row(); row++)
+      yield new ScAddress(aStart.Col(), row, aStart.Tab());
+  } else {
+    for (let col = aStart.Col(); col <= aEnd.Col(); col++)
+      yield new ScAddress(col, aStart.Row(), aStart.Tab());
+  }
+}
+
 /** Formats one original formula-template range using the workbook address convention. @param doc - Source workbook. @param range - Input vector. @param threeDimensional - Explicit sheet reference flag. @returns Source range text. */
 export function FormatTemplateRange(
   doc: ScDocument,
@@ -102,7 +128,16 @@ export class AddressWalkerWriter {
   }
 
   /** Stores the source styled header as a native edit cell. @param value - Formatted source cell label. @returns Nothing. */
-  WriteBoldString(value: OUStringConstReference): void {
+  WriteBoldString(value: string | OUStringConstReference): void {
+    if (typeof value === "string") {
+      const label = unicode(value);
+      try {
+        this.WriteBoldString(label);
+      } finally {
+        label.dispose();
+      }
+      return;
+    }
     const engine = this.doc.GetEditEngine();
     engine.SetTextCurrentDefaults(value);
     const attributes = new SfxItemSet(engine.GetEmptyItemSet());
@@ -121,21 +156,47 @@ export class AddressWalkerWriter {
     }
   }
 
-  /** Compiles and adopts the live formula using the original merged grammar. @param value - Source English formula. @returns Nothing. */
+  /** Writes a numeric value at the original current address. @param value - Worksheet value. @returns Nothing. */
+  WriteValue(value: number): void {
+    this.shell.GetDocFunc().SetValueCell(this.current, value, true);
+  }
+
+  /** Compiles the source English formula and consumes it through the native document function. @param value - Worksheet formula. @returns Nothing. */
   WriteFormula(value: string): void {
+    this.shell
+      .GetDocFunc()
+      .SetFormulaCell(this.current, this.CreateFormulaCell(this.current, value), true);
+  }
+
+  /** Compiles the bounded formula vector and writes it as one native column operation. The writer remains at the first row. @param values - Source formula series. @returns Nothing. */
+  WriteFormulas(values: Iterable<string>): void {
+    const cells: ScFormulaCell[] = [];
+    const address = new ScAddress(this.current);
+    let transferred = false;
+    try {
+      for (const value of values) {
+        if (!this.doc.ValidRow(address.Row())) break;
+        cells.push(this.CreateFormulaCell(address, value));
+        address.IncRow();
+      }
+      if (cells.length) {
+        transferred = true;
+        transferred = this.shell.GetDocFunc().SetFormulaCells(this.current, cells, true);
+      }
+    } finally {
+      if (!transferred) for (const cell of cells) cell.Dispose();
+    }
+  }
+
+  /** Prepares an actual original Calc formula cell with the document address convention. @param position - Destination. @param value - Source formula. @returns Compiled formula owner. */
+  private CreateFormulaCell(position: ScAddress, value: string): ScFormulaCell {
     const grammar = FormulaGrammar.mergeToGrammar(
       FormulaGrammar.Grammar.GRAM_ENGLISH,
       this.doc.GetAddressConvention(),
     );
     const formula = unicode(value);
     try {
-      this.shell
-        .GetDocFunc()
-        .SetFormulaCell(
-          this.current,
-          new ScFormulaCell(this.doc, this.current, formula, grammar),
-          true,
-        );
+      return new ScFormulaCell(this.doc, position, formula, grammar);
     } finally {
       formula.dispose();
     }

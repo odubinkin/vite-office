@@ -49,7 +49,8 @@
       "Registers the original slot and closes the modeless child when its worksheet session ends.",
       "Registers and releases the modeless Sampling child in the original worksheet slot lifecycle.",
       "Registers and releases the Descriptive Statistics child.",
-      "Registers and releases both command children within the source worksheet lifecycle."
+      "Registers and releases both command children within the source worksheet lifecycle.",
+      "Owns and releases source statistical series children from the worksheet lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -280,6 +281,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [

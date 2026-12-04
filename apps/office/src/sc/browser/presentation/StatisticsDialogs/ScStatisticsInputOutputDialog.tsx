@@ -1,5 +1,5 @@
 /** @fileoverview Shared browser layout for source Calc input/output and grouping statistics dialogs. */
-import { useReducer, type Ref } from "react";
+import { useReducer, type ReactNode, type Ref } from "react";
 import { DialogHeader } from "../../../../framework/browser/presentation/DialogHeader";
 import type { ScRange } from "../../../inc/address";
 import type { ScStatisticsInputOutputDialog as Model } from "../../../source/ui/StatisticsDialogs/StatisticsInputOutputDialog";
@@ -14,6 +14,8 @@ export interface StatisticsInputOutputDialogProps {
   readonly onReference: (range: ScRange | undefined) => void;
   readonly onClose: () => void;
   readonly onAccept: () => void;
+  readonly dataOptions?: ReactNode;
+  readonly parameters?: ReactNode;
 }
 
 const groupClass = "space-y-2 rounded border border-slate-200 px-3 pb-3";
@@ -26,6 +28,8 @@ export function ScStatisticsInputOutputDialog({
   onReference,
   onClose,
   onAccept,
+  dataOptions,
+  parameters,
 }: StatisticsInputOutputDialogProps): React.JSX.Element {
   const [, redraw] = useReducer(
     /** Updates the visible native draft. @param revision - Current revision. @returns Next revision. */
@@ -68,6 +72,7 @@ export function ScStatisticsInputOutputDialog({
           <legend>Data</legend>
           {Reference("input")}
           {Reference("output")}
+          {!collapsed && dataOptions}
         </fieldset>
         {!collapsed && (
           <fieldset className={groupClass}>
@@ -92,6 +97,12 @@ export function ScStatisticsInputOutputDialog({
                 </label>
               ),
             )}
+          </fieldset>
+        )}
+        {!collapsed && parameters && (
+          <fieldset className={groupClass}>
+            <legend>Parameters</legend>
+            {parameters}
           </fieldset>
         )}
       </div>

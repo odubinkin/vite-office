@@ -2,6 +2,7 @@
 import { SfxHintId } from "../../../../svl/inc/hint";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
+import type { ScFormulaCell } from "../../../inc/formulacell";
 import { InsertDeleteFlags } from "../../../inc/global";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
 import { SetValues } from "../../core/data/column4";
@@ -18,16 +19,29 @@ const contents =
 export class UndoSetCells extends ScSimpleUndo {
   private readonly before = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
   private readonly range: ScRange;
-  private readonly values: readonly number[];
+  private values: readonly number[] = [];
+  private formulas: readonly ScFormulaCell[] | undefined;
 
-  /** Captures the source cells before the numeric column is replaced. @param document - Source workbook. @param top - First written cell. @param values - New values. @returns Native undo action. */
-  constructor(document: ScDocument, top: ScAddress, values: readonly number[]) {
+  /** Captures the source cells before the stored column is replaced. @param document - Source workbook. @param top - First written cell. @param count - Captured cell count. @returns Native undo action. */
+  constructor(document: ScDocument, top: ScAddress, count: number) {
     super();
     this.range = new ScRange(top);
-    this.range.aEnd.IncRow(values.length - 1);
-    this.values = Array.from(values);
+    this.range.aEnd.IncRow(count - 1);
     this.before.InitUndo(document, top.Tab(), top.Tab());
     document.CopyToDocument(this.range, contents, false, this.before);
+  }
+
+  /** Copies the native bulk numeric result for redo. @param values - Replacements. @returns Nothing. */
+  SetNewValues(values: readonly number[]): void {
+    this.values = Array.from(values);
+  }
+
+  /** Copies the native bulk compiled formula result for redo. @param formulas - Inserted owners. @returns Nothing. */
+  SetNewFormulas(formulas: readonly ScFormulaCell[]): void {
+    this.formulas = formulas.map(
+      /** Copies real formula storage rather than formula strings. @param formula - Inserted owner. @returns History owner. */
+      (formula) => formula.Clone(),
+    );
   }
 
   /** Restores native typed cell data while keeping destination formats and notes. @param shell - Workbook owner. @returns Nothing. */
@@ -51,12 +65,19 @@ export class UndoSetCells extends ScSimpleUndo {
     shell.ResolveSpilledOutputs();
   }
 
-  /** Writes the actual previous numbers again through the native bulk value store. @param shell - Workbook owner. @returns Nothing. */
+  /** Writes the saved numbers or formulas through the native bulk store. @param shell - Workbook owner. @returns Nothing. */
   protected override RedoAction(shell: ScDocShell): void {
     const { aStart } = this.range;
     const table = shell.GetDocument().FetchTable(aStart.Tab());
     if (!table) return;
-    SetValues(table.CreateColumnIfNotExists(aStart.Col()), aStart.Row(), this.values);
+    if (this.formulas) {
+      const restored = this.formulas.map(
+        /** Recreates the owned native formula cell. @param formula - History owner. @returns Worksheet owner. */
+        (formula) => formula.Clone(),
+      );
+      if (!shell.GetDocument().SetFormulaCells(aStart, restored))
+        for (const formula of restored) formula.Dispose();
+    } else SetValues(table.CreateColumnIfNotExists(aStart.Col()), aStart.Row(), this.values);
     this.BroadcastChanges(shell.GetDocument());
     shell.ResolveSpilledOutputs();
   }
@@ -77,5 +98,6 @@ export class UndoSetCells extends ScSimpleUndo {
   /** Releases the native history document. @returns Nothing. */
   override Dispose(): void {
     this.before.Dispose();
+    for (const formula of this.formulas ?? []) formula.Dispose();
   }
 }

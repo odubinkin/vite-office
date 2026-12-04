@@ -26,7 +26,8 @@
       "MoveBlock",
       "SetValueCells",
       "SetStringCell",
-      "SetEditCell"
+      "SetEditCell",
+      "SetFormulaCells"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -49,7 +50,8 @@
       "ScDocFunc::MoveBlock",
       "ScDocFunc::SetValueCells",
       "ScDocFunc::SetStringCell",
-      "ScDocFunc::SetEditCell"
+      "ScDocFunc::SetEditCell",
+      "ScDocFunc::SetFormulaCells"
     ],
     "preservedResponsibilities": [
       "TaskGWT2KJ enables native SID_CELL_FORMAT_RESET26067 through existing shared Writer Clear menu/shortcut,ScCellShell,ScViewFunc,ScDocFunc and original concrete DeleteCell/DeleteContent operation owners. Actual ScAttrArray::DeleteHardAttr clears direct item ids except merge/merge flags,retains unbound style names and source parent itemsets,reuses default patterns and re-searches coalesced runs. Source table deletion visits only allocated columns;default-column tails remain unchanged. Actual ScUndoDeleteContents owns attribute snapshots,marks,flags and native Delete history;scalar text/numbers/formulas and listeners remain with original cell owners. Independently authored ODS and repeated package reopen exercise cleared properties. Only the represented plain-cell/default-sheet-view HARDATTR|EDITATTR path is supported;rich edit,style resolution,protection,matrix/merged-range expansion,conditional formatting,drawing,alternate views and full native service/parity are unverified. Existing browser primary saving/open/no-recovery policies remain.",
@@ -79,7 +81,8 @@
       "Routes the original sortable copy branch through the document function dispatcher.",
       "Passes the native copy recording flag from the enclosing database action.",
       "Records a single original column's previous values and uses the native contiguous storage write.",
-      "Provides the native addressed text and edit-cell operations consumed by statistical report writers."
+      "Provides the native addressed text and edit-cell operations consumed by statistical report writers.",
+      "Writes one native formula column, evaluates interactive manual-mode cells and records compound typed output history."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -281,6 +284,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -383,6 +394,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::SetEditCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetFormulaCells"
         }
       ]
     }

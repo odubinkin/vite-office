@@ -29,7 +29,8 @@
       "GetFormulaCell",
       "ApplyPatternIfNumberformatIncompatible",
       "SetAllFormulasDirty",
-      "RemoveProtected"
+      "RemoveProtected",
+      "SetFormulaCells"
     ],
     "upstreamSymbols": [
       "GroupFormulaCells",
@@ -47,7 +48,9 @@
       "ScColumn::StartListeners",
       "ScColumn::GetFormulaCell",
       "ScColumn::SetEditText",
-      "ScColumn::RemoveProtected"
+      "ScColumn::RemoveProtected",
+      "ScColumn::SetFormulaCells",
+      "ScColumn::AttachNewFormulaCells"
     ],
     "preservedResponsibilities": [
       "Block75 column/group work in progress ports original CompareByTokenArray over actual RPN then lexical references and native cached hash. Start/EndListeningContext share actual ColumnBlockPositionSet cursors and segmented deferred-empty broadcaster spans;explicit purge uses real stores,old code and position deltas. Native NeedsListening and detective flags,always subscriptions and ordinary/context removal differ at their original old-code check. SharedFormulaUtil owns original nonshared template grouping,split,join,unshare and enabled lexical group-listening traversal. Column insertion now joins compatible neighbors;removal records original surviving spans and restarts actual group subscriptions,including partial-block backtracking/excess members. Document delayed grouping owns the original nullable ScRange;whole-column GroupFormulaCells retains and merges existing groups. Source CopyToDocument/attribute-copy definitions moved to documen7 on the same document instance for file-size limits. Normal immediate-edit local-reference profile only:clip/undo/no-listening/change-track/inserting modes,delayed-start batching,group compileCode and final history/native differential/raw100 acceptance remain pending. Matrix cell constructors remain unrepresented while matrix/external RPN comparison rejection is retained. No broad behavior,contract or default parity is certified.",
@@ -75,7 +78,8 @@
       "Copies a multiline formula result using the receiving EditEngine.",
       "Admits the original ALL mask for a deleted column, covering all currently represented cell and attribute owners.",
       "Passes the original Undo cell flags through the column's content and attribute copy while object handling remains outside column storage.",
-      "Routes the original As Link flag to the absolute-reference copy handler."
+      "Routes the original As Link flag to the absolute-reference copy handler.",
+      "Overwrites native contiguous formula storage and rebuilds only intersected formula ownership and dependencies."
     ],
     "omittedResponsibilities": [
       "Remaining task75 document modes,delayed-start batching,group compileCode and final raw100/history/native differential acceptance remain pending."
@@ -201,6 +205,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
           "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -291,6 +303,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
           "marker": "CopyAsLinkHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::AttachNewFormulaCells"
         }
       ]
     }

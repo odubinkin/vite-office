@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "descriptive-statistics",
     "capabilityIds": [
-      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,14 +19,18 @@
       "evidence": [
         "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
         "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx"
       ],
-      "justification": "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.",
+      "justification": "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.\nGDWQC6: Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.",
       "knownViolations": [],
       "localSymbols": [
         "AddressWalkerWriter",
         "IterateDataRange",
-        "FormatTemplateRange"
+        "FormatTemplateRange",
+        "WriteFormulas",
+        "FormatTemplateAddress",
+        "IterateDataCells"
       ],
       "upstreamFile": "sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
       "upstreamSymbols": [

@@ -6,16 +6,19 @@
     "localPath": "apps/office/src/sc/source/ui/undo/undocell2.ts",
     "status": "mapped",
     "localSymbols": [
-      "UndoSetCells"
+      "UndoSetCells",
+      "SetNewFormulas"
     ],
     "upstreamPath": "sc/source/ui/undo/undocell2.cxx",
     "upstreamSymbols": [
       "UndoSetCells::DoChange",
       "UndoSetCells::Undo",
-      "UndoSetCells::Redo"
+      "UndoSetCells::Redo",
+      "UndoSetCells::SetNewValues"
     ],
     "preservedResponsibilities": [
-      "Restores the original typed cell slice, reapplies the generated values and broadcasts the original inclusive history extent."
+      "Restores the original typed cell slice, reapplies the generated values and broadcasts the original inclusive history extent.",
+      "Stores the original typed before and prepared formula after-images and preserves the native one-extra-row notification."
     ],
     "omittedResponsibilities": [
       "The standard MT19937 engine words and unsigned conversion are verified. JavaScript distribution transformations are portable and a repeated seed reproduces the same local sequence. Different C++ standard library implementations can generate different distribution sequences."
@@ -29,6 +32,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -43,6 +50,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
           "marker": "UndoSetCells::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::SetNewValues"
         }
       ]
     }

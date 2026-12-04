@@ -8,7 +8,6 @@ import type { ScOutlineTable } from "./olinetab";
 import { Color, COL_AUTO, COL_LIGHTGRAY } from "../../../../tools/inc/color";
 import type { ScTableProtection } from "./tabprotection";
 import { ScRangeName } from "../tool/rangenam";
-import { SetAllFormulasDirty as dirtyFormulas } from "./table.formula-admission";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { Grammar } from "../../../../formula/inc/grammar";
@@ -50,10 +49,11 @@ import type {
   ScPatternStyleReference,
 } from "../../../inc/patattr";
 import type { ScItemPoolCache } from "../../../inc/poolcach";
-import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
 import { ScFlatUInt16RowSegments } from "../../../inc/segmenttree";
 import {
+  SetAllFormulasDirty as dirtyFormulas,
   SetFormulaCell as adoptFormulaCell,
+  SetFormulaCells as adoptFormulaCells,
   GetFormulaCell as GetFormulaCellFragment,
   GetErrCode as getFormulaError,
   SetFormula as SetFormulaFragment,
@@ -524,6 +524,7 @@ export class ScTable {
       (this.aCol[col] as ScColumn).MergePatternArea(state, firstRow, lastRow, deep);
     if (last !== lastCol) this.aDefaultColData.MergePatternArea(state, firstRow, lastRow, deep);
   }
+  GetDataAreaSubrange = table1.GetDataAreaSubrange;
   /** Original table1.cxx connected-area expansion and shrinking. Uses the real uncached HasDataAt overload;native iterator hints only optimize lookup. @param firstCol - Start column reference. @param firstRow - Start row reference. @param lastCol - End column reference. @param lastRow - End row reference. @param includeOld - Retain original bounds. @param onlyDown - Change only final row. @returns Nothing. */
   GetDataArea(
     firstCol: [number],
@@ -898,14 +899,12 @@ export class ScTable {
   EndListening(...args: Parameters<typeof table5.EndListening>): void {
     table5.EndListening.apply(this, args);
   }
-  /** Marks native default-context formula state without per-cell calculation. @param context - Default dirty context. @returns Nothing. */
-  SetAllFormulasDirty(context: SetFormulaDirtyContext): void {
-    return dirtyFormulas.call(this, context);
-  }
+  SetAllFormulasDirty = dirtyFormulas;
   /** Writes a formula at valid coordinates through the actual column. @param col - Column. @param row - Row. @param source - Formula. @param grammar - ODFF grammar. @returns Nothing. */
   SetFormula(col: number, row: number, source: OUStringConstReference, grammar: Grammar): void {
     return SetFormulaFragment.call(this, col, row, source, grammar);
   }
+  SetFormulaCells = adoptFormulaCells;
   /** Adopts compiled formula content through the actual column. @param col - Column. @param row - Row. @param cell - Matching compiled owner. @returns Adopted cell or null. */
   SetFormulaCell(col: number, row: number, cell: ScFormulaCell): ScFormulaCell | null {
     return adoptFormulaCell.call(this, col, row, cell);

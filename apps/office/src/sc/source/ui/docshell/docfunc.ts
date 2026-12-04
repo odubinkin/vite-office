@@ -321,7 +321,8 @@ export class ScDocFunc {
       !doc.ValidRow(first + values.length - 1)
     )
       return false;
-    const undo = new UndoSetCells(doc, position, values);
+    const undo = new UndoSetCells(doc, position, values.length);
+    undo.SetNewValues(values);
     try {
       SetValues(table.CreateColumnIfNotExists(col), first, values);
     } catch (error) {
@@ -331,6 +332,52 @@ export class ScDocFunc {
     }
     this.shell.GetUndoManager().AddUndoAction(undo);
     table.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Writes prepared formulas in one native block and records the typed previous values. @param position - First cell. @param formulas - Prepared owners. @param interaction - User interaction. @returns Whether inserted. */
+  SetFormulaCells(
+    position: ScAddress,
+    formulas: readonly ScFormulaCell[],
+    interaction: boolean,
+  ): boolean {
+    const doc = this.shell.GetDocument();
+    const [col, row, tab] = position.GetVars();
+    const table = doc.FetchTable(tab);
+    if (
+      !table ||
+      !formulas.length ||
+      !doc.ValidColRow(col, row) ||
+      !doc.ValidRow(row + formulas.length - 1)
+    )
+      return false;
+    let undo: UndoSetCells | undefined;
+    try {
+      undo = new UndoSetCells(doc, position, formulas.length);
+      if (!doc.SetFormulaCells(position, formulas)) {
+        undo.Dispose();
+        return false;
+      }
+      if (interaction && !doc.GetAutoCalc()) {
+        for (const formula of formulas) {
+          formula.Interpret();
+          formula.SetDirtyVar();
+          doc.PutInFormulaTree(formula);
+        }
+      }
+      undo.SetNewFormulas(formulas);
+    } catch (error) {
+      for (const formula of formulas) {
+        if (doc.GetFormulaCell(formula.aPos) !== formula) formula.Dispose();
+      }
+      undo?.UndoWithContext(this.shell);
+      undo?.Dispose();
+      throw error;
+    }
+    this.shell.GetUndoManager().AddUndoAction(undo);
+    table.SetStreamValid(false);
+    this.shell.ResolveSpilledOutputs();
     this.shell.SetDocumentModified();
     return true;
   }

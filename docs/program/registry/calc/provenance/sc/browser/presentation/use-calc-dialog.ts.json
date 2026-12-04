@@ -22,7 +22,8 @@
       "Subscribes to the original modeless range input and feeds native worksheet picking.",
       "Keeps both original statistical child requests under the shared worksheet reference owner.",
       "Shares the worksheet reference owner with the new statistical child.",
-      "Selects either comparison request through the existing worksheet reference owner."
+      "Selects either comparison request through the existing worksheet reference owner.",
+      "Selects either series request through Calc's modeless worksheet reference owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -109,6 +110,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
           "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [

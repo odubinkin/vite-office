@@ -543,3 +543,27 @@ export function HasDataStart(table: ScTable): boolean {
   table.GetAllNoteEntries(notes);
   return notes.length > 0;
 }
+
+/** Restricts the original sheet area to actual stored cell contents. @param this - Native table. @param range - Mutable area bounded by the caller. @returns Whether data remains after trimming. */
+export function GetDataAreaSubrange(this: ScTable, range: ScRange): boolean {
+  const first = range.aStart;
+  const last = range.aEnd;
+  const limit = Math.min(last.Col(), this.GetAllocatedColumnsCount() - 1);
+  let firstCol = -1,
+    lastCol = -1,
+    firstRow = last.Row(),
+    lastRow = first.Row();
+  for (let col = first.Col(); col <= limit; col++) {
+    const start: [number] = [first.Row()],
+      end: [number] = [last.Row()];
+    if (!this.FetchColumn(col)?.TrimEmptyBlocks(start, end)) continue;
+    if (firstCol < 0) firstCol = col;
+    lastCol = col;
+    firstRow = Math.min(firstRow, start[0]);
+    lastRow = Math.max(lastRow, end[0]);
+  }
+  if (firstCol < 0) return false;
+  first.Set(firstCol, firstRow, first.Tab());
+  last.Set(lastCol, lastRow, last.Tab());
+  return true;
+}

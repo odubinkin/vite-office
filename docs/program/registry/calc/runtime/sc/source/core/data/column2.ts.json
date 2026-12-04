@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-64820c30-3696-47d3-a134-24fda6138a00",
-      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c"
+      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/sc/source/core/data/block-number-format.test.ts",
         "apps/office/src/sc/source/ui/view/comment-delete.test.ts",
         "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/column2.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx"
       ],
-      "justification": "TaskGKVVR7 connects source standard automatic row-height arithmetic and genuine compressed geometry/flags to current FontHeight UI and attribute Undo/Redo. Original contiguous pool defaults extend through ATTR_MARGIN143. Standard uniform-script unwrapped/unrotated rows use native 256-twip startup minimum,23-twip correction,margin/emphasis and pixel-change conditions. Selected sheets retain one original shared context. React uses actual row segments and bounded physical scrolling; ODS row styles apply to real sheet storage. Device-based initialization/script scanning,rich/wrapped/rotated/merged layout,drawing/hidden rows and standalone height dialogs remain unported. Nonstandard represented attribute profiles decline adjustment;unrepresented foreign layout properties,mixed-script text and device layout remain unverified. Writer primary saving/no-recovery/visible-content policy is retained; broad parity remains unverified. AQF9AG ports original single-cell SetNumberFormat document/table/column dispatch and pooled ATTR_VALUE_FORMAT application for CSV date and text recognition. Table validation, absent-sheet behavior and temporary SfxUInt32Item lifetime are retained. Native threaded-group calculation is not represented in this single-threaded owner; no substitute state is introduced.\nZ0ZGPM: Checks first nonempty note-block boundary using the actual column note store.",
+      "justification": "TaskGKVVR7 connects source standard automatic row-height arithmetic and genuine compressed geometry/flags to current FontHeight UI and attribute Undo/Redo. Original contiguous pool defaults extend through ATTR_MARGIN143. Standard uniform-script unwrapped/unrotated rows use native 256-twip startup minimum,23-twip correction,margin/emphasis and pixel-change conditions. Selected sheets retain one original shared context. React uses actual row segments and bounded physical scrolling; ODS row styles apply to real sheet storage. Device-based initialization/script scanning,rich/wrapped/rotated/merged layout,drawing/hidden rows and standalone height dialogs remain unported. Nonstandard represented attribute profiles decline adjustment;unrepresented foreign layout properties,mixed-script text and device layout remain unverified. Writer primary saving/no-recovery/visible-content policy is retained; broad parity remains unverified. AQF9AG ports original single-cell SetNumberFormat document/table/column dispatch and pooled ATTR_VALUE_FORMAT application for CSV date and text recognition. Table validation, absent-sheet behavior and temporary SfxUInt32Item lifetime are retained. Native threaded-group calculation is not represented in this single-threaded owner; no substitute state is introduced.\nZ0ZGPM: Checks first nonempty note-block boundary using the actual column note store.\nGDWQC6: Clamps the range to stored nonempty blocks without scanning empty rows.",
       "knownViolations": [],
       "localSymbols": [
         "lcl_GetAttribHeight",
@@ -33,7 +35,8 @@
         "StartListening",
         "EndListening",
         "CopyCellNotesToDocument",
-        "IsNotesEmptyBlock"
+        "IsNotesEmptyBlock",
+        "TrimEmptyBlocks"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/data/column2.cxx",

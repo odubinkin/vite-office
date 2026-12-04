@@ -735,6 +735,8 @@ export class ScColumn extends ScColumnData {
     );
     this.SetFormulaCell(row, cell);
   }
+  TrimEmptyBlocks = column2.TrimEmptyBlocks;
+  SetFormulaCells = column3.SetFormulaCells;
   /** Adopts an already compiled native formula owner without reparsing its input text. The cell position/document must match this column and row. @param row - Target row. @param cell - Compiled owner. @param listening - Original column listening mode. @param inheritNumFormatIfNeeded - Native default true. @returns Adopted cell or null for invalid row. */
   SetFormulaCell(
     row: number,

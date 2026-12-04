@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+    "status": "local-only",
+    "rationale": "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
+    "responsibilities": [
+      "Hosts reference ownership and responses for the existing tools and both original series dialogs."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Hosts reference ownership and responses for the existing tools and both original series dialogs."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

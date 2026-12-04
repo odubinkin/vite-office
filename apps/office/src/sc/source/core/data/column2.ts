@@ -181,3 +181,18 @@ export function CopyCellNotesToDocument(
   this.GetNotesInRange(first, last, notes);
   for (const { maPos, mpNote } of notes) target.SetCellNote(maPos.Row() + offset, mpNote.Clone());
 }
+
+/** Trims only empty cell-store blocks on the edges of the bounded range. @param this - Native column. @param first - Mutable first row. @param last - Mutable final row. @returns Whether stored contents intersect the range. */
+export function TrimEmptyBlocks(this: ScColumn, first: [number], last: [number]): boolean {
+  const cells = this.GetCellStore();
+  const { first: start, second: offset } = cells.position(first[0]);
+  if (start.equals(cells.end())) return false;
+  const leading = start.get();
+  const trimmedFirst =
+    leading.type === element_type_empty ? first[0] + leading.size - offset : first[0];
+  if (trimmedFirst > last[0]) return false;
+  const { first: end, second: tail } = cells.position(last[0]);
+  if (!end.equals(cells.end()) && end.get().type === element_type_empty) last[0] -= tail + 1;
+  first[0] = trimmedFirst;
+  return true;
+}
