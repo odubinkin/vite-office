@@ -32,7 +32,6 @@ import {
   ATTR_VALIDDATA,
 } from "../../../inc/scitems";
 import { ScCellValue } from "../../../inc/cellvalue";
-import { ScCellFormat } from "../tool/cellform";
 import { GetMergeFlags } from "./document10";
 import { SvxHorJustifyItem, SvxVerJustifyItem } from "../../../../editeng/inc/justifyitem";
 import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/svxenum";
@@ -220,16 +219,6 @@ export function ApplyMergeAlignment(document: ScDocument, anchor: ScAddress): vo
   }
 }
 
-/** Resolves the native display string after interpreting a formula with an inherited format. @param document - Actual workbook. @param position - Source cell. @returns Owned cell display string. */
-function GetString(document: ScDocument, position: ScAddress): OUString {
-  const cell = document.GetRefCellValue(position);
-  if (cell.isEmpty()) return new OUString();
-  cell.getFormula()?.GetErrCode();
-  const context = document.GetNonThreadedContext();
-  const format = document.GetPattern(position)?.GetNumberFormat(context) ?? 0;
-  return ScCellFormat.GetString(cell, format, [null], context, document);
-}
-
 /** Joins displayed cell contents in source row order and preserves the first rich-text cell when the anchor is empty. @param this - Actual workbook. @param startCol - First column. @param startRow - First row. @param endCol - Last column. @param endRow - Last row. @param tab - Source sheet. @returns Nothing. */
 export function DoMergeContents(
   this: ScDocument,
@@ -247,7 +236,7 @@ export function DoMergeContents(
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
         const position = new ScAddress(col, row, tab);
-        const value = GetString(this, position);
+        const value = this.GetString(position);
         try {
           if (value.getLength()) {
             if (total.getLength()) total.appendUtf32(0x20);
@@ -261,7 +250,7 @@ export function DoMergeContents(
         if (col !== startCol || row !== startRow) this.SetString(position, empty);
       }
     }
-    const anchorText = GetString(this, anchor);
+    const anchorText = this.GetString(anchor);
     const replace = rich.isEmpty() || anchorText.getLength() !== 0;
     anchorText.dispose();
     if (replace) {

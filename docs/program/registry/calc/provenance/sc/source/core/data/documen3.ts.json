@@ -14,7 +14,8 @@
       "GetLanguage",
       "GetValidationDataEntries",
       "Fill",
-      "SetFillStart"
+      "SetFillStart",
+      "DoMergeContents"
     ],
     "upstreamSymbols": [
       "UpdateReference",
@@ -24,7 +25,8 @@
       "ScDocument::GetLanguage",
       "ScDocument::GetDataEntries",
       "ScDocument::UpdateReference",
-      "ScDocument::Fill("
+      "ScDocument::Fill(",
+      "ScDocument::DoMergeContents"
     ],
     "preservedResponsibilities": [
       "Task76 adds original copy-reference context values, insertion-only global-name normalization, sparse column sets, ScFormulaCell copy-update/compile metadata and actual document/table/column copy traversal with boundary group joins. Compiled references remain owned by the existing token arrays; no formula-source reparse is used to relocate references. Native false returns, oldest on-move undo formula and optional block-position borrowing are retained. Non-copy shift/move engines and absent names/drawing/printing/validation/embedded/UNO/formatter services remain unrepresented. This prerequisite does not complete document CopyFromClip, paste history, EnterBlock or AutoSum acceptance; whole-module behavior/contract/default parity stays unverified.",
@@ -41,7 +43,8 @@
       "Applies the source edge and directional extent only on selected sheets and refreshes AutoFilter.",
       "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
       "Projects the original marked-sheet Fill dispatcher and active start corner.",
-      "Passes live application list preferences to the native AutoFill worksheet operation."
+      "Passes live application list preferences to the native AutoFill worksheet operation.",
+      "Shares the original worksheet formatted-string getter when merging cell contents."
     ],
     "omittedResponsibilities": [
       "Non-copy reference engines, full document copy/paste undo orchestration and absent native service families remain unported."
@@ -123,6 +126,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "DoMergeContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
         }
       ],
       "upstream": [
@@ -169,6 +180,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx",
           "marker": "FillSeriesOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoMergeContents"
         }
       ]
     }

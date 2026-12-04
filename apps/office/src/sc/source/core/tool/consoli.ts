@@ -15,7 +15,6 @@ import {
 } from "../../../inc/mtvelements";
 import { ParseBlock, type CellStoreNode } from "../../../inc/mtvfunctions";
 import type { ScConsolidateParam } from "../data/global2";
-import { ScCellFormat } from "./cellform";
 import type { ScArea } from "./rangeutl";
 import { ScFunctionData } from "./subtotal";
 
@@ -44,12 +43,7 @@ interface ConsolidationRow {
 
 /** Formats a source header using the original document cell string contract. @param doc - Source document. @param position - Header position. @returns Displayed header. */
 function GetString(doc: ScDocument, position: ScAddress): string {
-  const cell = doc.GetRefCellValue(position);
-  if (cell.isEmpty()) return "";
-  cell.getFormula()?.GetErrCode();
-  const context = doc.GetNonThreadedContext();
-  const format = doc.GetPattern(position)?.GetNumberFormat(context) ?? 0;
-  const value = ScCellFormat.GetString(cell, format, [null], context, doc);
+  const value = doc.GetString(position);
   try {
     return text(value);
   } finally {

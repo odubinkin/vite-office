@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoDataForm"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undodat.cxx",
+    "upstreamSymbols": [
+      "ScUndoDataForm::Undo",
+      "ScUndoDataForm::Redo",
+      "ScUndoDataForm::DoChange",
+      "ScUndoDataForm::CanRepeat"
+    ],
+    "preservedResponsibilities": [
+      "Applies the source value-only undo snapshot in both history directions and exposes the original target navigation."
+    ],
+    "omittedResponsibilities": [
+      "The scroll adjustment is rendered as a native browser range input."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Data Form responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+          "marker": "ScUndoDataForm"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::CanRepeat"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/ScDataFormDlg.tsx",
+    "status": "local-only",
+    "rationale": "Presents the original data field grid, record slider and side controls through native browser inputs and buttons.",
+    "responsibilities": [
+      "Presents the original data field grid, record slider and side controls through native browser inputs and buttons."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original data field grid, record slider and side controls through native browser inputs and buttons."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDataFormDlg.tsx",
+          "marker": "ScDataFormDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

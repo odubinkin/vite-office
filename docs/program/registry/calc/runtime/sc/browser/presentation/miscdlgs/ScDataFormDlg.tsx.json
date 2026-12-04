@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDataFormDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "data-form",
+    "capabilityIds": [
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/miscdlgs/ScDataFormDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx"
+      ],
+      "justification": "Presents the original data field grid, record slider and side controls through native browser inputs and buttons.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDataFormDlg"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

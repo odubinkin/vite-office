@@ -19,7 +19,17 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const fillSeries = useCalcDialog(workflows.fillSeriesDialogs);
   const links = useCalcDialog(workflows.controller.links.dialogs);
   const externalData = useCalcDialog(workflows.controller.links.externalData.dialogs);
-  return character ?? hyperlink ?? characterMap ?? cellShift ?? fillSeries ?? links ?? externalData;
+  const dataForm = useCalcDialog(workflows.dataForm.dialogs);
+  return (
+    character ??
+    hyperlink ??
+    characterMap ??
+    cellShift ??
+    fillSeries ??
+    links ??
+    externalData ??
+    dataForm
+  );
 }
 
 /** Subscribes to native modeless requests and identifies the grid reference owner. @param workflows - Original Calc dialog owners. @returns Individual requests and the active reference owner. */

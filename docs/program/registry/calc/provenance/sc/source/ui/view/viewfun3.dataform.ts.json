@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.dataform.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "DataFormPutData"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::DataFormPutData"
+    ],
+    "preservedResponsibilities": [
+      "Uses the original snapshot flags, selected sheets and edited fields to commit one record action."
+    ],
+    "omittedResponsibilities": [
+      "The scroll adjustment is rendered as a native browser range input."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.dataform.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Data Form responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.dataform.ts",
+          "marker": "DataFormPutData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::DataFormPutData"
+        }
+      ]
+    }
+  }
+}

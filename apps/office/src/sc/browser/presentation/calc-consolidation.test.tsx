@@ -229,7 +229,9 @@ it("keeps linked source detail formulas and collapsed row outlines through Undo 
   expect(doc.GetValue(total)).toBe(13);
   act(
     /** Restores the original destination rows. @returns Nothing. */ () => {
+      controller.SelectTab(0);
       expect(controller.Undo()).toBe(true);
+      expect(controller.viewData.GetTabNumber()).toBe(1);
     },
   );
   expect(sheet.GetOutlineTable()).toBeUndefined();
@@ -238,7 +240,9 @@ it("keeps linked source detail formulas and collapsed row outlines through Undo 
   expect(doc.GetRefCellValue(detail).isEmpty()).toBe(true);
   act(
     /** Replays the Consolidate command against the updated source. @returns Nothing. */ () => {
+      controller.SelectTab(0);
       expect(controller.Redo()).toBe(true);
+      expect(controller.viewData.GetTabNumber()).toBe(1);
     },
   );
   expect(doc.GetValue(total)).toBe(13);

@@ -10116,3 +10116,48 @@ at the first cell of the first sheet. Calc preserves the native import.
 
 - [Native source count and parse loop](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLConsolidationContext.cxx#L86)
 - [Calc consolidation ODS regression](../../apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx)
+
+## CALC-1036: Data Form Undo saves only numeric values and Redo writes the same snapshot
+
+Data Form writes strings via the worksheet's standard cell input path. Its
+undo snapshot uses the numeric value flag. Undo writes each snapshot cell
+back as text, so original text and formulas outside that flag can be lost.
+The native Redo path creates and retains a separate copy but its cell loop
+still reads the same original undo snapshot. Calc preserves the cell
+results in both history directions.
+
+- [Native value-only snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2191)
+- [Native history cell restoration](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L2131)
+- [Calc Data Form history regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1037: Data Form deletion clears history and leaves the previous scrollbar upper bound
+
+Deleting a record shifts the selected columns upward and decrements the
+record count. The source clears the complete undo manager and reloads the
+controls. It does not update the scrollbar upper bound on this branch.
+Calc preserves the original worksheet shift, history clear and scrollbar
+behavior.
+
+- [Native Delete handler](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx#L275)
+- [Calc record deletion regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1038: Cursor-discovered Data Form bounds can exceed the explicit column limit
+
+The Data Form command rejects a marked rectangle wider than 32 columns.
+When the selection is a single cell, the dialog instead searches up to 32
+columns in each direction independently. The leftward search also uses
+the width of the right endpoint to decide whether an empty cell ends the
+search. Calc preserves the original admission and inference paths.
+
+- [Native explicit selection width check](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L356)
+- [Native cursor-based inference](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx#L59)
+- [Calc explicit and inferred column limit regressions](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1039: Data Form history permits Repeat but performs no record operation
+
+The native history action accepts a Calc sheet repeat target. Its Repeat
+method has an empty body. Calc preserves the available command and the
+absence of a worksheet change.
+
+- [Native Data Form Repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L2097)
+- [Calc history regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)

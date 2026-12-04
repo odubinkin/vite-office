@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/datafdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "data-form",
+    "capabilityIds": [
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/datafdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx"
+      ],
+      "justification": "Implements original bounds inference, column visibility, record fields, scrollbar and button transitions.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDataFormDlg",
+        "ScDataFormFragment",
+        "MAX_DATAFORM_COLS"
+      ],
+      "upstreamFile": "sc/source/ui/miscdlgs/datafdlg.cxx",
+      "upstreamSymbols": [
+        "ScDataFormDlg::ScDataFormDlg",
+        "ScDataFormDlg::FillCtrls",
+        "ScDataFormDlg::SetButtonState"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

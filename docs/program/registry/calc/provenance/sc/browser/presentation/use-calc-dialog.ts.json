@@ -14,7 +14,8 @@
       "Includes External Data in the standard Calc modal input gate.",
       "Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
       "Includes Fill Series in native modal focus and inert state.",
-      "Subscribes to the native modeless child and identifies which dialog owns worksheet reference selection."
+      "Subscribes to the native modeless child and identifies which dialog owns worksheet reference selection.",
+      "Subscribes to the active Data Form request for native worksheet modal input and focus restoration."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -69,6 +70,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
           "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
         }
       ],
       "upstream": [

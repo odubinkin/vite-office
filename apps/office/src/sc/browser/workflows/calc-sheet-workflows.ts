@@ -1,4 +1,5 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import { CalcDataFormWorkflow, createCalcDataFormSlot } from "./calc-data-form-workflow";
 import {
   CalcStyleExampleWorkflow,
   createCalcStyleExampleSlots,
@@ -132,6 +133,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly dataForm: CalcDataFormWorkflow;
   readonly consolidation: CalcConsolidationWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
@@ -235,6 +237,11 @@ export class CalcSheetWorkflows {
     this.databaseRanges = new CalcDatabaseRangeWorkflow(
       controller,
       /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
+        !this.HasSheetDialog(),
+    );
+    this.dataForm = new CalcDataFormWorkflow(
+      controller,
+      /** Shares the original worksheet modal admission. @returns Whether the form can open. */ () =>
         !this.HasSheetDialog(),
     );
     this.consolidation = new CalcConsolidationWorkflow(
@@ -364,6 +371,7 @@ export class CalcSheetWorkflows {
         ),
         createCalcLabelRangeSlot(),
         ...createCalcConsolidationSlots(),
+        createCalcDataFormSlot(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -717,6 +725,7 @@ export class CalcSheetWorkflows {
       this.databaseRanges.dialogs.GetSnapshot() ||
       this.labelRanges.dialogs.GetSnapshot() ||
       this.consolidation.dialogs.GetSnapshot() ||
+      this.dataForm.dialogs.GetSnapshot() ||
       this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||
       this.autoFilter.dialogs.GetSnapshot() ||
@@ -957,6 +966,7 @@ export class CalcSheetWorkflows {
     this.databaseRanges.Close();
     this.labelRanges.Close();
     this.consolidation.Close();
+    this.dataForm.Close();
     this.functionWizard.Close();
     this.validation.Close();
     this.showChanges.Close();

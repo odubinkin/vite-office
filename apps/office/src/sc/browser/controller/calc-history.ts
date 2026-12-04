@@ -11,6 +11,8 @@ import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
+import { ScUndoDataForm } from "../../source/ui/undo/undodat.dataform";
+import { ScUndoConsolidate } from "../../source/ui/undo/undodat.consolidate";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
 import {
@@ -74,6 +76,12 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
   this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
   this.inputHandler.ResetInputState();
+  if (cursorAction instanceof ScUndoDataForm || cursorAction instanceof ScUndoConsolidate) {
+    if (cursorAction instanceof ScUndoDataForm) cursorAction.RestoreView(this.GetViewShell(), redo);
+    else cursorAction.RestoreView(this.GetViewShell());
+    this.SyncSheetView();
+    return true;
+  }
   if (cursorAction instanceof ScUndoStructuralCells) {
     cursorAction.RestoreView(this.GetViewShell(), redo);
     this.SyncSheetView();
@@ -192,6 +200,7 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoFillTable ||
+        entry instanceof ScUndoDataForm ||
         (entry instanceof ScUndoStructuralCells &&
           CanExecuteStructuralCellCommand(view, entry.command)),
     )

@@ -19,7 +19,8 @@
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-17e6ea35-6788-440f-af21-d5647d785cd0",
-      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db",
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -31,14 +32,17 @@
         "apps/office/src/sc/source/core/data/document.sheet-names.test.ts",
         "docs/program/calc-native-sheet-names.md",
         "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/column3.cxx"
       ],
-      "justification": "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit. Full document, workbook and compiled differential parity remain unverified.\nBZQ6YH: Keeps scalar dispatch in the existing cell-access portion of document.cxx.",
+      "justification": "Unchanged ScDocument SetString overload dispatch, shared-formula listening teardown and native table input forwarding, extracted only to preserve the authored file-size limit. Full document, workbook and compiled differential parity remain unverified.\nBZQ6YH: Keeps scalar dispatch in the existing cell-access portion of document.cxx.\nW3P18H: Reads native column display strings with formula interpretation and the current number format, and owns the original scalar and address input overloads.",
       "knownViolations": [],
       "localSymbols": [
         "SetString",
         "GetValue",
-        "SetValue"
+        "SetValue",
+        "GetString"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/document.cxx",

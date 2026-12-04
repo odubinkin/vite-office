@@ -18,6 +18,7 @@ import type { ScRange } from "../../inc/address";
 import { ScPrintAreasDlg, type ScPrintReferenceInput } from "./ScPrintAreasDlg";
 import { ScNameManagerDlg, ScNamePasteDlg } from "./namedlg/ScNameDialogs";
 import { ScNameCreateDlg } from "./namedlg/ScNameCreateDlg";
+import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
 import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
@@ -132,6 +133,7 @@ export function CalcSheetDialogs({
   const hyperlink = useCalcDialog(hyperlinkDialogs);
   const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
   const character = useCalcDialog(characterDialogs);
+  const dataForm = useCalcDialog(sheetWorkflows.dataForm.dialogs);
   const links = sheetWorkflows.controller.links;
   const externalLinks = useCalcDialog(links.dialogs);
   const externalData = useCalcDialog(links.externalData.dialogs);
@@ -423,6 +425,21 @@ export function CalcSheetDialogs({
             /** Selects the chosen database name in the worksheet. @param name - Native name. @returns Dialog completion. */ (
               name,
             ) => sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, name)
+          }
+        />
+      )}
+      {dataForm && (
+        <ScDataFormDlg
+          key={dataForm.id}
+          model={dataForm.request}
+          onClose={
+            /** Closes the native worksheet form. @returns Nothing. */ () =>
+              sheetWorkflows.dataForm.Close()
+          }
+          onApply={
+            /** Applies the original record operation. @param command - Native operation. @returns Whether worksheet data changed. */ (
+              command,
+            ) => sheetWorkflows.dataForm.Apply(dataForm.request, command)
           }
         />
       )}

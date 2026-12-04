@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/datafdlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScDataFormDlg",
+      "ScDataFormFragment",
+      "MAX_DATAFORM_COLS"
+    ],
+    "upstreamPath": "sc/source/ui/miscdlgs/datafdlg.cxx",
+    "upstreamSymbols": [
+      "ScDataFormDlg::ScDataFormDlg",
+      "ScDataFormDlg::FillCtrls",
+      "ScDataFormDlg::SetButtonState"
+    ],
+    "preservedResponsibilities": [
+      "Implements original bounds inference, column visibility, record fields, scrollbar and button transitions."
+    ],
+    "omittedResponsibilities": [
+      "The scroll adjustment is rendered as a native browser range input."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/datafdlg.ts",
+          "marker": "ScDataFormDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::ScDataFormDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::FillCtrls"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::SetButtonState"
+        }
+      ]
+    }
+  }
+}

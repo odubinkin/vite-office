@@ -40,7 +40,8 @@
       "Registers and closes the worksheet's original cell-shift slots and their dialog owner.",
       "Binds Fill Sheets to the worksheet Sfx slot table.",
       "Admits and releases the Series dialog through the native sheet workflow.",
-      "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs."
+      "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs.",
+      "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -235,6 +236,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
           "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
         }
       ],
       "upstream": [

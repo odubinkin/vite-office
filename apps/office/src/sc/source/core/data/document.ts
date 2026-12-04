@@ -24,8 +24,7 @@ import * as documentGeometry from "./document.geometry";
 import { ScCalcConfig } from "../../../inc/calcconfig";
 import { ScInterpreter } from "../inc/interpre";
 import { HardRecalcState, ScDocumentMode } from "./document.modes";
-import { ScSetStringParam } from "../../../inc/stringutil";
-import { GetValue, SetString as setDocumentString, SetValue } from "./document.cell-input";
+import { GetString, GetValue, SetString, SetValue } from "./document.cell-input";
 import * as documentNames from "./document.sheet-names";
 import * as documentVisibility from "./document.sheet-visibility";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -955,6 +954,7 @@ export class ScDocument {
   DeleteTab = document10.DeleteTab;
   SetValue = SetValue;
   GetValue = GetValue;
+  GetString = GetString;
   GetCellType = documen7.GetCellType;
   GetSharedString = documen7.GetSharedString;
   SetTextCell = documen7.SetTextCell;
@@ -965,30 +965,7 @@ export class ScDocument {
     value?.dispose();
     return false;
   }
-  /** Original address overload forwards to scalar coordinates. @param position - Cell. @param value - Input. @param parameter - Optional policy. @returns Format overwrite flag. */
-  SetString(
-    position: ScAddress,
-    value: OUStringConstReference,
-    parameter?: ScSetStringParam | null,
-  ): boolean;
-  /** Original scalar overload tears down intersected formula-group listeners before parsing/adoption. @param col - Column. @param row - Row. @param tab - Sheet. @param value - Input. @param parameter - Optional policy. @returns Format overwrite flag. */
-  SetString(
-    col: number,
-    row: number,
-    tab: number,
-    value: OUStringConstReference,
-    parameter?: ScSetStringParam | null,
-  ): boolean;
-  /** Original overload selection uses scalar coordinates versus a declared ScAddress. @param first - Address or column. @param second - Text or row. @param third - Policy or sheet. @param fourth - Scalar text. @param fifth - Scalar policy. @returns Original format overwrite flag. */
-  SetString(
-    first: ScAddress | number,
-    second: OUStringConstReference | number,
-    third: ScSetStringParam | number | null = null,
-    fourth?: OUStringConstReference,
-    fifth: ScSetStringParam | null = null,
-  ): boolean {
-    return setDocumentString.call(this, first, second, third, fourth, fifth);
-  }
+  SetString = SetString;
   EndListeningIntersectedGroup = document10.EndListeningIntersectedGroup;
   /** Clears an existing scalar cell without allocating a missing column or sheet. @param position - Cell address. @returns Nothing. */
   SetEmptyCell(position: ScAddress): void {

@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CreateDataForm",
+      "SID_DATA_FORM"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh2.cxx",
+    "upstreamSymbols": [
+      "case SID_DATA_FORM:"
+    ],
+    "preservedResponsibilities": [
+      "Uses the original marked-area validation and constructs the active Data Form model."
+    ],
+    "omittedResponsibilities": [
+      "The scroll adjustment is rendered as a native browser range input."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Data Form responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+          "marker": "CreateDataForm"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_DATA_FORM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_DATA_FORM "
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "data-form",
+    "capabilityIds": [
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+        "vendor/libreoffice-reference/sc/inc/sc.hrc"
+      ],
+      "justification": "Uses the original marked-area validation and constructs the active Data Form model.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateDataForm",
+        "SID_DATA_FORM"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh2.cxx",
+      "upstreamSymbols": [
+        "case SID_DATA_FORM:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

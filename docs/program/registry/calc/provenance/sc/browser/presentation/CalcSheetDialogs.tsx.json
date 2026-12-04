@@ -36,7 +36,8 @@
       "Passes native shift sensitivity and options to the current Paste Special request.",
       "Passes Fill Mode through the shared Insert Contents dialog request.",
       "Mounts the Fill Series modal through the existing sheet host.",
-      "Presents the original consolidation child dialog within the native Calc browser sheet workflow host."
+      "Presents the original consolidation child dialog within the native Calc browser sheet workflow host.",
+      "Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -207,6 +208,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
           "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
         }
       ],
       "upstream": [
