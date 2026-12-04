@@ -1,10 +1,11 @@
 ---
 id: "202612040211-G5XJGB"
 title: "Connect Calc whole-column commands and undo to native menus"
-status: "DOING"
+result_summary: "Connected original column menu slots and shared structural history."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
   findings:
     - "The source Sfx slots and pinned column-header popup match the native placement and selection behavior. Whole-column edits share the row implementation and preserve previous behavior."
     - "The focused run covers 70 tests, including pinned column document regressions and the native filtered-column undo behavior."
-commit: null
+commit:
+  hash: "2c1e64556c3d29c6b343a9cbe7084aa6ae76f9a0"
+  message: "✨ G5XJGB calc: connect whole-column commands and undo"
 comments:
   -
     author: "CODER"
     body: "Start: connect original whole-column commands and shared structural history."
+  -
+    author: "CODER"
+    body: "Verified: wired all native whole-column commands, shared undo, and both structural header popups. 70 focused tests passed."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "70 focused Calc tests passed. Office typecheck, pinned Calc resource verification, scoped lint and format, JSDoc, file size, boundaries, both provenance records and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-04T02:28:15.825Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: wired all native whole-column commands, shared undo, and both structural header popups. 70 focused tests passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T02:26:31.463Z"
+doc_updated_at: "2026-12-04T02:28:15.826Z"
 doc_updated_by: "CODER"
 description: "Expose native whole-column insertion before and after and deletion through the Sheet menu and column header. Reuse the structural command pipeline and history for both axes and preserve native selection, protection, merge geometry and document references."
 sections:
