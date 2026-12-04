@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040337-BZQ6YH",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T03:54:43.560Z",
+  "verdict": "pass",
+  "summary": "Fill Sheets is connected to the original slot, selected-sheet document operations, modal and history.",
+  "evaluated_sha": "532b17d760326efb57d7f12eee8ce91474cee858",
+  "blueprint_digest": "e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161",
+  "findings": [
+    "The same Insert Contents options and restrictions are used for Fill Mode, and formula, note, link, arithmetic and history cases are verified. Pinned quirks are exercised and recorded."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040337-BZQ6YH/README.md",
+    "output/calc-next/fillsheets-final-tests.log",
+    "output/calc-next/fillsheets-provenance.log",
+    "docs/program/calc-upstream-suspected-issues.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Live change-track recording and native drawing, sparkline and caption services are outside this workbook slice."
+  ]
+}

@@ -4,7 +4,7 @@ title: "Connect Calc Fill Sheets to native selected-sheet copy and dialog"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -22,11 +22,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-04T03:54:30.726Z"
+  updated_by: "CODER"
+  note: "134 targeted tests across 18 suites pass. Typecheck, resources, lint, format, JSDoc, dependency boundaries, file size and source provenance pass. Six pinned behaviors are documented in CALC-1022 through CALC-1027."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-04T03:54:43.560Z"
+  updated_by: "EVALUATOR"
+  note: "Fill Sheets is connected to the original slot, selected-sheet document operations, modal and history."
+  evaluated_sha: "532b17d760326efb57d7f12eee8ce91474cee858"
+  blueprint_digest: "e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161"
+  evidence_refs:
+    - ".agentplane/tasks/202612040337-BZQ6YH/README.md"
+    - ".agentplane/tasks/202612040337-BZQ6YH/quality/20261204-035443560-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612040337-BZQ6YH/quality/20261204-035443560-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612040337-BZQ6YH/quality/20261204-035443560-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612040337-BZQ6YH/blueprint/resolved-snapshot.json"
+    - "output/calc-next/fillsheets-final-tests.log"
+    - "output/calc-next/fillsheets-provenance.log"
+    - "docs/program/calc-upstream-suspected-issues.md"
+  findings:
+    - "The same Insert Contents options and restrictions are used for Fill Mode, and formula, note, link, arithmetic and history cases are verified. Pinned quirks are exercised and recorded."
 commit: null
 comments:
   -
@@ -40,8 +58,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the original Fill Sheets command, shared fill-mode dialog, actual tab copy and native history."
+  -
+    type: "verify"
+    at: "2026-12-04T03:54:30.726Z"
+    author: "CODER"
+    state: "ok"
+    note: "134 targeted tests across 18 suites pass. Typecheck, resources, lint, format, JSDoc, dependency boundaries, file size and source provenance pass. Six pinned behaviors are documented in CALC-1022 through CALC-1027."
 doc_version: 3
-doc_updated_at: "2026-12-04T03:54:15.009Z"
+doc_updated_at: "2026-12-04T03:54:30.782Z"
 doc_updated_by: "CODER"
 description: "Expose original Fill Sheets command and source Fill mode. Use actual selected tabs and marked cells for native copy, linked formulas, arithmetic and skip-empty mixing with dedicated history."
 sections:
@@ -54,6 +78,36 @@ sections:
   Verify Steps: "1. Run targeted Fill Sheets UI and model regressions for group selection, dialog restrictions, flags, note and formula copy, links, skip-empty, arithmetic, protected cells and history. 2. Rerun affected clipboard, paste dialog, sheet tab/group and regression suites. 3. Verify resources, typecheck, scoped lint, Prettier, JSDoc, boundaries, file size, provenance and diff."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-04T03:54:30.726Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 134 targeted tests across 18 suites pass. Typecheck, resources, lint, format, JSDoc, dependency boundaries, file size and source provenance pass. Six pinned behaviors are documented in CALC-1022 through CALC-1027.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T03:54:15.009Z, excerpt_hash=sha256:e67b61a8e2fc04b45547fcdad45d731548bf6ffd712313c360a4fb94142977aa
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040337-BZQ6YH/blueprint/resolved-snapshot.json
+    - old_digest: e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161
+    - current_digest: e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612040337-BZQ6YH
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612040337-BZQ6YH
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Revert the implementation commit to remove the Fill Sheets command route and its new document/history path. Existing paste and single-sheet fill remain independently testable without migration."
   Findings: |-
@@ -91,6 +145,36 @@ Trace pinned FillTable dispatch, ScInsertContentsDlg Fill mode, marked table cop
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-04T03:54:30.726Z — VERIFY — ok
+
+By: CODER
+
+Note: 134 targeted tests across 18 suites pass. Typecheck, resources, lint, format, JSDoc, dependency boundaries, file size and source provenance pass. Six pinned behaviors are documented in CALC-1022 through CALC-1027.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-04T03:54:15.009Z, excerpt_hash=sha256:e67b61a8e2fc04b45547fcdad45d731548bf6ffd712313c360a4fb94142977aa
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612040337-BZQ6YH/blueprint/resolved-snapshot.json
+- old_digest: e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161
+- current_digest: e3e66d69f7b51983ee57e18106b56c4d4ec700673a91ddbc613ca05e47f7d161
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612040337-BZQ6YH
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612040337-BZQ6YH
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
