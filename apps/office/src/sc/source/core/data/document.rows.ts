@@ -48,7 +48,7 @@ function putInOrder(geometry: RowGeometry): RowGeometry {
 }
 
 /** Builds the ordered consecutive sheet ranges used for importing a structural delta. @param doc - Actual document. @param first - First tab or mark interval start. @param last - Last tab or mark interval end. @param marks - Optional selected sheets. @returns Original target chunks. */
-function getTabRanges(
+export function GetStructuralTabRanges(
   doc: ScDocument,
   first: number,
   last: number,
@@ -78,7 +78,7 @@ function endListeningGroups(doc: ScDocument, groups: readonly ScAddress[]): void
 }
 
 /** Flushes postponed calculation and broadcasts reference-sensitive results in native order. @param doc - Actual document. @returns Nothing. */
-function finishRowReferenceUpdate(doc: ScDocument): void {
+export function FinishStructuralReferenceUpdate(doc: ScDocument): void {
   StartNeededListeners.call(doc);
   for (const table of doc["maTabs"])
     if (table)
@@ -139,7 +139,7 @@ export function InsertRow(
         return false;
     }
 
-    const ranges = getTabRanges(this, startTab, endTab, marks);
+    const ranges = GetStructuralTabRanges(this, startTab, endTab, marks);
     const groups: ScAddress[] = [];
     const end = new EndListeningContext(this);
     const context = new RefUpdateContext(this);
@@ -160,7 +160,7 @@ export function InsertRow(
         this.FetchTable(sheet)?.InsertRow(left, right, first, count);
 
     if (this.GetChangeTrack()?.IsInDeleteUndo()) this.StartAllListeners();
-    else finishRowReferenceUpdate(this);
+    else FinishStructuralReferenceUpdate(this);
     return true;
   } finally {
     delay.Dispose();
@@ -208,7 +208,7 @@ export function DeleteRow(
   if (count < 1 || !this.ValidRow(first) || !this.ValidRow(next - 1)) return;
   const startTab = marks ? 0 : tab,
     endTab = marks ? this.GetTableCount() - 1 : lastTab;
-  const ranges = getTabRanges(this, startTab, endTab, marks);
+  const ranges = GetStructuralTabRanges(this, startTab, endTab, marks);
   const calc = new AutoCalcSwitch(this, false);
   try {
     const normal = this.ValidRow(next);
@@ -248,7 +248,7 @@ export function DeleteRow(
 
     endListeningGroups(this, groups);
     SetNeedsListeningGroups.call(this, groups);
-    finishRowReferenceUpdate(this);
+    FinishStructuralReferenceUpdate(this);
     if (context.maRefErrors.mbErrorCreated)
       GetDocumentShell.call(this)?.Broadcast(
         new ScHint(SfxHintId.ScRefErrorCreated, context.maRefErrors.maFormulaCell),

@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.columns.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertCol",
+      "DeleteCol"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::InsertCol",
+      "ScDocument::DeleteCol"
+    ],
+    "preservedResponsibilities": [
+      "Runs native horizontal broadcasts, reference and geometry phases and restarts dependent formulas."
+    ],
+    "omittedResponsibilities": [
+      "The original Calc drawing captions, LOK notifications and Sparkline storage require their owning services.",
+      "The user-facing Insert/Delete columns commands, partial-shift dialogs and linked-area FitBlock execution are separate operation entry points."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteCol"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.columns.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates horizontal operations while retaining original source owners and the repository file-size boundary."
+    }
+  }
+}

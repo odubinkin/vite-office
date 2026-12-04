@@ -1,0 +1,280 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3",
+    "capabilityId": "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc whole and partial horizontal structural shifts of cells, references and column geometry",
+    "assertions": [
+      "Validates original right-edge cell, merge and outline capacity before inserting.",
+      "Moves owned cell blocks, notes, scalar text attributes and broadcasters in whole columns or bounded row strips.",
+      "Preserves original column dimensions and outlines and updates reference listeners before recalculation."
+    ],
+    "stackDivergence": {
+      "kind": "none",
+      "rationale": "The TypeScript source uses the existing workbook, worksheet, column and mdds ownership boundaries."
+    },
+    "gaps": [
+      "The original Calc drawing captions, LOK notifications and Sparkline storage require their owning services.",
+      "The user-facing Insert/Delete columns commands, partial-shift dialogs and linked-area FitBlock execution are separate operation entry points."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::SwapCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::MoveTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::TestInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::ClearItems"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::DeleteArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/FilterData.cxx",
+          "marker": "FilterData::columnFiltered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/FilterData.cxx",
+          "marker": "FilterData::setColFiltered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormatList::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormat::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "lcl_GetFirstTabRange"
+        },
+        {
+          "path": "vendor/mdds-reference/include/mdds/multi_type_vector/soa/main.hpp",
+          "marker": "iterator transfer"
+        },
+        {
+          "path": "vendor/mdds-reference/include/mdds/multi_type_vector/soa/main_def.inl",
+          "marker": "multi_type_vector<Traits>::transfer"
+        },
+        {
+          "path": "vendor/mdds-reference/include/mdds/multi_type_vector/soa/main_def.inl",
+          "marker": "multi_type_vector<Traits>::transfer_multi_blocks"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateDeleteAndShiftLeft"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateDeleteAndShiftLeft2"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testInsertColumnsWithFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteDeleteCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testBackgroundColorDeleteColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_condformat.cxx",
+          "marker": "testCondFormatInsertCol"
+        },
+        {
+          "path": "vendor/mdds-reference/test/multi_type_vector/default/tc/transfer.inl",
+          "marker": "mtv_test_transfer"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertCol"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.columns.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.horizontal.ts",
+          "marker": "SwapCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+          "marker": "ClearItems"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.ts",
+          "marker": "ClearItems"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "SwapCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "DeleteArea"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/FilterData.ts",
+          "marker": "columnFiltered"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanInsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.ts",
+          "marker": "GetStructuralTabRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/external/mdds/include/mdds/multi_type_vector/soa/main.ts",
+          "marker": "transfer"
+        },
+        {
+          "path": "apps/office/src/external/mdds/include/mdds/multi_type_vector/soa/main_def.transfer.ts",
+          "marker": "transfer"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateDeleteAndShiftLeft"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateDeleteAndShiftLeft2"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testInsertColumnsWithFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testNoteDeleteCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testCondFormatInsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testBackgroundColorDeleteColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "CALC-1007"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "CALC-1008"
+        },
+        {
+          "path": "apps/office/src/external/mdds/include/mdds/multi_type_vector/soa/container-transfer.test.ts",
+          "marker": "mtv_test_transfer"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040149-N77YNC/README.md",
+          "marker": "Move Calc column stores for horizontal structural edits"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1007"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1008"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1009"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "model-operation",
+    "atomicOperation": "calc-document-horizontal-column-edit",
+    "scopeLimitations": [
+      "Native structural model and mdds transfer. UI and external-range resizing commands consume these operations separately."
+    ]
+  }
+}

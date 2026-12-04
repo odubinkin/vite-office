@@ -416,6 +416,11 @@ export class ScConditionalFormat {
     }
     this.ResetCache();
   }
+  /** Extends conditional ranges into a newly inserted horizontal strip. @param tab - Sheet. @param top - First row. @param bottom - Last row. @param start - First column. @param count - Inserted columns. @returns Nothing. */
+  InsertCol(tab: number, top: number, bottom: number, start: number, count: number): void {
+    this.maRanges.InsertCol(tab, top, bottom, start, count);
+  }
+
   /** Inherits the previous row's conditional coverage after row storage shifts. @param tab - Sheet. @param left - First column. @param right - Last column. @param first - First inserted row. @param count - Number inserted. @returns Nothing. */
   InsertRow(tab: number, left: number, right: number, first: number, count: number): void {
     this.maRanges.InsertRow(tab, left, right, first, count);
@@ -528,6 +533,11 @@ export class ScConditionalFormatList implements Iterable<ScConditionalFormat> {
     for (const format of this) format.UpdateReference(context);
     if (context.meMode === UpdateRefMode.URM_INSDEL) this.CheckAllEntries();
   }
+  /** Applies the native horizontal insertion to each conditional range owner. @param tab - Sheet. @param top - First row. @param bottom - Last row. @param start - First column. @param count - Inserted columns. @returns Nothing. */
+  InsertCol(tab: number, top: number, bottom: number, start: number, count: number): void {
+    for (const format of this) format.InsertCol(tab, top, bottom, start, count);
+  }
+
   /** Applies row insertion inheritance to the actual conditional format owners. @param tab - Sheet. @param left - First column. @param right - Last column. @param first - First inserted row. @param count - Number inserted. @returns Nothing. */
   InsertRow(tab: number, left: number, right: number, first: number, count: number): void {
     for (const format of this) format.InsertRow(tab, left, right, first, count);

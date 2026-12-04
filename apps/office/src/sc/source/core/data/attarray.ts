@@ -704,7 +704,7 @@ export class ScAttrArray {
   }
   /** Copies the source default column's runs, retaining real canonical holders. @param nCol - Column or default-column sentinel. @param nTab - Sheet. @param rDocument - Owner. @param defaults - Actual default-column array. @returns Array. */
   constructor(
-    private readonly nCol: number,
+    private nCol: number,
     private nTab: number,
     private readonly rDocument: ScDocument,
     defaults?: ScAttrArray,
@@ -716,6 +716,8 @@ export class ScAttrArray {
         this.mvData.push(entry);
       }
   }
+  SetCol = structural.SetCol;
+  ClearItems = structural.ClearItems;
   /** Original sheet-position update. @param tab - Sheet. @returns Nothing. */
   SetTab(tab: number): void {
     this.nTab = tab;

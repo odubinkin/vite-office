@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "structural-editing",
     "capabilityIds": [
-      "CAP-1fa5409a-ad52-4024-b34c-274f104efedd"
+      "CAP-1fa5409a-ad52-4024-b34c-274f104efedd",
+      "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,19 +19,24 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/attarray.structural.ts",
         "apps/office/src/sc/source/core/data/column.structural.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+        "apps/office/src/sc/source/core/data/document.columns.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/data/column.cxx"
       ],
-      "justification": "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
+      "justification": "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.\nN77YNC: Preserves native canonical attribute ownership when clearing a predecessor merge or swapping complete columns.",
       "knownViolations": [],
       "localSymbols": [
         "InsertRow",
-        "DeleteRow"
+        "DeleteRow",
+        "ClearItems",
+        "SetCol"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/attarray.cxx",
       "upstreamSymbols": [
         "ScAttrArray::InsertRow",
-        "ScAttrArray::DeleteRow"
+        "ScAttrArray::DeleteRow",
+        "ScAttrArray::ClearItems"
       ]
     }
   }

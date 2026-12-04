@@ -15,6 +15,7 @@ import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
 import * as structural from "./column.structural";
+import * as horizontal from "./column.horizontal";
 import { SetDirtyIfPostponed, UpdateReferenceOnShift } from "./column.shift";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import {
@@ -98,6 +99,9 @@ export class ScColumn extends ScColumnData {
   override DeleteRow(first: number, count: number, groups: ScAddress[] | null = null): void {
     structural.DeleteRow.call(this, first, count, groups);
   }
+  TestInsertCol = horizontal.TestInsertCol;
+  SwapCol = horizontal.SwapCol;
+  MoveTo = horizontal.MoveTo;
   /** Original format compatibility application on real attribute runs. @param args - Range,pattern and category. @returns Nothing. */
   ApplyPatternIfNumberformatIncompatible(
     ...args: Parameters<typeof column3.ApplyPatternIfNumberformatIncompatible>

@@ -9776,3 +9776,41 @@ selections provide at least one selected tab.
 
 - [Native first selected interval and operation staging](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1240)
 - [Calc empty mark regression](../../apps/office/src/sc/source/core/data/document.rows.test.ts)
+
+## CALC-1007: Horizontal reference updates reuse the first selected sheet interval
+
+Column insertion and deletion advance the selected sheet interval for
+broadcast areas. Both operations store only the first interval in the
+reference context before traversing the intervals again. The loop advances its
+local interval bounds without assigning them back to the reference context.
+With sheets one and three selected, sheet one can receive two reference
+adjustments while sheet three receives none. The actual column stores still
+move on both selected sheets. Calc preserves both loops independently.
+
+- [Native column insertion and deletion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1600)
+- [Calc disjoint sheet regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1008: A note in the discarded column can move into the inserted columns
+
+The native column insertion capacity test checks cell contents and covered
+horizontal merges at the right edge. The cell contents test does not count
+notes. The full-height insertion then swaps the entire column stores, including
+notes, with the columns that would otherwise be empty. A note by itself in the
+last column can therefore reappear in the newly inserted column. Calc keeps
+the native capacity test and store swap.
+
+- [Native column admission](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L641)
+- [Native whole-column swap loop](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L320)
+- [Calc right-edge note regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1009: A newly inserted column at the right edge can miss the original width
+
+Whole-column insertion fills the new positions with the standard width and
+copies widths back from the moved columns. The copy length uses the maximum
+column index minus the insertion count and starting index. When inserting one
+column at the penultimate index, the source column moves to the last valid
+position but the copy length is zero. The inserted column retains the standard
+width. Calc preserves the original bound.
+
+- [Native width-copy loop](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L287)
+- [Calc terminal column regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)

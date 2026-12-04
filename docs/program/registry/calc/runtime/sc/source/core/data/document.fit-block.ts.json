@@ -9,7 +9,8 @@
     "subsystem": "structural-editing",
     "capabilityIds": [
       "CAP-f59dfd5b-d45b-42ea-b15b-07c17ff0d01e",
-      "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630"
+      "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630",
+      "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,19 +22,22 @@
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
         "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
         "apps/office/src/sc/source/core/data/document.rows.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+        "apps/office/src/sc/source/core/data/document.columns.test.ts"
       ],
-      "justification": "Computes native FitBlock rectangles and rejects edge loss and split merges.\n0YX5RV: Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "justification": "Computes native FitBlock rectangles and rejects edge loss and split merges.\n0YX5RV: Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.\nN77YNC: Shares the source table admission check between direct structural edits and FitBlock fit checks.",
       "knownViolations": [],
       "localSymbols": [
         "CanFitBlock",
-        "CanInsertRow"
+        "CanInsertRow",
+        "CanInsertCol"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/document.cxx",
       "upstreamSymbols": [
         "ScDocument::CanFitBlock",
-        "ScDocument::CanInsertRow"
+        "ScDocument::CanInsertRow",
+        "ScDocument::CanInsertCol"
       ]
     }
   }

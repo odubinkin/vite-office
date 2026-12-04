@@ -1,10 +1,8 @@
 /** @fileoverview Original range geometry and admission for ScDocument cell insertion and block fitting. */
 import { ScRange } from "../../../inc/address";
 import { HasAttrFlags } from "../../../inc/global";
-import { ATTR_MERGE_FLAG } from "../../../inc/scitems";
-import type { ScMergeFlagAttr } from "../../../inc/attrib";
 import type { ScDocument } from "../../../inc/document";
-import type { ScOutlineArray } from "./olinetab";
+import { TestInsertCol } from "./table2.columns";
 import { TestInsertRow } from "./table2.rows";
 
 /** Geometry of the original axis operations in native application order. */
@@ -38,12 +36,6 @@ export function GetInsDelRanges(oldRange: ScRange, newRange: ScRange): ScFitBloc
   };
 }
 
-/** Tests the final outermost group as the native outline admission does. @param outline - Outline axis if allocated. @param count - Inserted dimension. @param max - Maximum index. @returns Whether groups fit. */
-function TestInsertSpace(outline: ScOutlineArray | undefined, count: number, max: number): boolean {
-  const last = outline?.GetEntries(0).at(-1);
-  return !last || last.end + count <= max;
-}
-
 /** Tests the column tail and vertical overlap in the first row pushed off the sheet. @param doc - Workbook. @param range - Selected positions to insert. @returns Whether the affected tabs fit. */
 export function CanInsertRow(doc: ScDocument, range: ScRange): boolean {
   const ordered = new ScRange(range);
@@ -63,29 +55,9 @@ export function CanInsertCol(doc: ScDocument, range: ScRange): boolean {
   ordered.PutInOrder();
   const [left, top, first, right, bottom, last] = ordered.GetVars();
   const size = right - left + 1;
-  if (size > doc.MaxCol()) return false;
   for (let tab = first; tab <= last && tab < doc.GetTableCount(); tab++) {
     const table = doc.FetchTable(tab);
-    if (!table) continue;
-    if (
-      top === 0 &&
-      bottom === doc.MaxRow() &&
-      !TestInsertSpace(table.GetOutlineTable()?.GetColArray(), size, doc.MaxCol())
-    )
-      return false;
-    for (let col = doc.MaxCol() - size + 1; col < table.GetAllocatedColumnsCount(); col++) {
-      const column = table.FetchColumn(col);
-      if (!column) continue;
-      if (!column.IsEmptyData(top, bottom)) return false;
-      for (let row = top; row <= bottom;) {
-        const start: [number] = [row];
-        const end: [number] = [bottom];
-        const pattern = column.GetPatternRange(start, end, row);
-        const flags = pattern?.GetItem(ATTR_MERGE_FLAG) as ScMergeFlagAttr | undefined;
-        if (flags?.IsHorOverlapped()) return false;
-        row = end[0] + 1;
-      }
-    }
+    if (table && !TestInsertCol.call(table, top, bottom, size)) return false;
   }
   return true;
 }

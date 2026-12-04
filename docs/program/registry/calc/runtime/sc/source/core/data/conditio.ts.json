@@ -9,7 +9,8 @@
     "subsystem": "internal-clipboard",
     "capabilityIds": [
       "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
-      "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630"
+      "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630",
+      "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -25,9 +26,10 @@
         "apps/office/e2e/calc/xlsx-date-conditions.spec.ts",
         "sc/source/core/data/conditio.cxx",
         "sc/qa/unit/cond_format.cxx",
-        "apps/office/src/sc/source/core/data/document.rows.test.ts"
+        "apps/office/src/sc/source/core/data/document.rows.test.ts",
+        "apps/office/src/sc/source/core/data/document.columns.test.ts"
       ],
-      "justification": "TaskKVGGCR ports substantive native conditional-format copy owners with real date-entry enum/style state,polymorphic cloning,key-ordered unique list ownership,range value assignment,copy-as-move ordering and sheet-local deletion. Real ScColorFormatCache subscribes through existing area-slot owners,keeps a listening superset when ranges shrink,invalidates actual borrowed values on changes and ends subscriptions on Dying. Clone binds ranges before entries and temporary documents do not register live listeners. Native default IsEqual remains false for date entries. Calendar/date evaluation,condition-expression entry families,painting,repaint Idle,full table copy/paste orchestration and XML transport,nondefault styles and broad native service/parity remain unported. JS Map iteration orders the represented nonreentrant traversal by native key;reentrant collection mutation/iterator equivalence is not certified. No fake formatter,empty collection facade or alternate workbook is introduced. Native table1 UpdateReference now forwards to the real conditional-format list after column traversal;cache values are reset even for nonintersecting copied cells. Original list UpdateReference prunes empty ranges only in URM_INSDEL. Broader sheet insert/delete/move token/table consumers remain unported and are not replaced by a SetTabNo shortcut. The native implicit SvtListener base destructor is bound through super.Dispose even when the derived temporary-cache destructor skips area work. Real inherited registrations are observed through an independently alive broadcaster. Native private destination-copy constructor logic remains internal to Clone;public constructors accept only empty or same-document copy forms. Unsigned32 keys and unsigned16 entry positions preserve native argument narrowing. The condition collection resolves the first available scale color independently from the condition style. Evaluates all original date periods from the native null date and signed calendar, with the original start/end rendering cache. GetData evaluates the first matching nonempty style, color scale and data bar independently in native entry order.\n0YX5RV: Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "justification": "TaskKVGGCR ports substantive native conditional-format copy owners with real date-entry enum/style state,polymorphic cloning,key-ordered unique list ownership,range value assignment,copy-as-move ordering and sheet-local deletion. Real ScColorFormatCache subscribes through existing area-slot owners,keeps a listening superset when ranges shrink,invalidates actual borrowed values on changes and ends subscriptions on Dying. Clone binds ranges before entries and temporary documents do not register live listeners. Native default IsEqual remains false for date entries. Calendar/date evaluation,condition-expression entry families,painting,repaint Idle,full table copy/paste orchestration and XML transport,nondefault styles and broad native service/parity remain unported. JS Map iteration orders the represented nonreentrant traversal by native key;reentrant collection mutation/iterator equivalence is not certified. No fake formatter,empty collection facade or alternate workbook is introduced. Native table1 UpdateReference now forwards to the real conditional-format list after column traversal;cache values are reset even for nonintersecting copied cells. Original list UpdateReference prunes empty ranges only in URM_INSDEL. Broader sheet insert/delete/move token/table consumers remain unported and are not replaced by a SetTabNo shortcut. The native implicit SvtListener base destructor is bound through super.Dispose even when the derived temporary-cache destructor skips area work. Real inherited registrations are observed through an independently alive broadcaster. Native private destination-copy constructor logic remains internal to Clone;public constructors accept only empty or same-document copy forms. Unsigned32 keys and unsigned16 entry positions preserve native argument narrowing. The condition collection resolves the first available scale color independently from the condition style. Evaluates all original date periods from the native null date and signed calendar, with the original start/end rendering cache. GetData evaluates the first matching nonempty style, color scale and data bar independently in native entry order.\n0YX5RV: Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.\nN77YNC: Extends the original conditional range from the predecessor column after a structural insert.",
       "knownViolations": [],
       "localSymbols": [
         "ScFormatEntry",
@@ -35,7 +37,8 @@
         "ScColorFormatCache",
         "ScConditionalFormat",
         "ScConditionalFormatList",
-        "InsertRow"
+        "InsertRow",
+        "InsertCol"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/conditio.cxx",
@@ -47,7 +50,9 @@
         "ScConditionalFormatList",
         "ScConditionalFormat::GetData",
         "ScConditionalFormat::InsertRow",
-        "ScConditionalFormatList::InsertRow"
+        "ScConditionalFormatList::InsertRow",
+        "ScConditionalFormatList::InsertCol",
+        "ScConditionalFormat::InsertCol"
       ]
     }
   }

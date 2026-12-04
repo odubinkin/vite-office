@@ -667,14 +667,16 @@ export function DeleteArea(
   broadcast = true,
   spans: ColumnSpanSet | null = null,
 ): void {
+  // The structural ALL flag deletes every represented payload owned by this column.
   if (
+    flags !== InsertDeleteFlags.ALL &&
     flags &
-    ~(
-      InsertDeleteFlags.CONTENTS |
-      InsertDeleteFlags.ATTRIB |
-      InsertDeleteFlags.EDITATTR |
-      InsertDeleteFlags.NOCAPTIONS
-    )
+      ~(
+        InsertDeleteFlags.CONTENTS |
+        InsertDeleteFlags.ATTRIB |
+        InsertDeleteFlags.EDITATTR |
+        InsertDeleteFlags.NOCAPTIONS
+      )
   )
     throw Error("Only native content and hard-attribute deletion are implemented");
   if (flags & InsertDeleteFlags.STYLES && !(flags & InsertDeleteFlags.HARDATTR))

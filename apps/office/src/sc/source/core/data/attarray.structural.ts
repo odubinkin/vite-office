@@ -75,3 +75,34 @@ export function DeleteRow(this: ScAttrArray, first: number, count: number): void
   }
   this.RemoveFlags(maxRow - count + 1, maxRow, ScMF.Hor | ScMF.Ver | ScMF.Auto);
 }
+
+/** Rebinds the attribute owner after a whole-column swap. @param this - Actual array. @param col - New owning column. @returns Nothing. */
+export function SetCol(this: ScAttrArray, col: number): void {
+  this["nCol"] = col;
+}
+
+/** Clears the directly set attributes from the native canonical runs. @param this - Actual array. @param first - First row. @param last - Last row. @param which - Original item IDs. @returns Nothing. */
+export function ClearItems(
+  this: ScAttrArray,
+  first: number,
+  last: number,
+  which: readonly number[],
+): void {
+  for (let row = first; row <= last;) {
+    const start: [number] = [row],
+      end: [number] = [last];
+    const original = this.GetPatternRange(start, end, row);
+    const stop = Math.min(end[0], last);
+    if (original?.HasItemsSet(which)) {
+      const pattern = new ScPatternAttr(original);
+      pattern.ClearItems(which);
+      const holder = new CellAttributeHolder(pattern, true);
+      try {
+        this.SetPatternArea(row, stop, holder);
+      } finally {
+        holder.Dispose();
+      }
+    }
+    row = stop + 1;
+  }
+}

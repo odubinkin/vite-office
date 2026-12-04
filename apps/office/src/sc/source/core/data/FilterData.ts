@@ -1,4 +1,4 @@
-/** @fileoverview Consumed original FilterData hidden/filtered row and hidden-column ownership over native compressed segments;objects and alternate-view synchronization remain unported. */
+/** @fileoverview Consumed original FilterData hidden and filtered row and column ownership over native compressed segments;objects and alternate-view synchronization remain unported. */
 import {
   ScFlatBoolRowSegments,
   type ScFlatBoolRowRangeData,
@@ -6,16 +6,18 @@ import {
   type ScFlatBoolColRangeData,
 } from "../../../inc/segmenttree";
 import type { ScTable } from "../../../inc/table";
-/** Original column-hidden subset keeps its source owner and segmented storage. */
+/** Original hidden and filtered intervals keeps its source owner and segmented storage. */
 export class FilterData {
   readonly mpHiddenRows: ScFlatBoolRowSegments;
   readonly mpFilteredRows: ScFlatBoolRowSegments;
   readonly mpHiddenCols: ScFlatBoolColSegments;
+  readonly mpFilteredCols: ScFlatBoolColSegments;
   /** Borrows the actual table and creates the original all-visible column domain. @param mrTable - Actual sheet. @returns Filter data. */
   constructor(private readonly mrTable: ScTable) {
     this.mpHiddenRows = new ScFlatBoolRowSegments(mrTable.GetDoc().MaxRow());
     this.mpFilteredRows = new ScFlatBoolRowSegments(mrTable.GetDoc().MaxRow());
     this.mpHiddenCols = new ScFlatBoolColSegments(mrTable.GetDoc().MaxCol());
+    this.mpFilteredCols = new ScFlatBoolColSegments(mrTable.GetDoc().MaxCol());
   }
   /** Original invalid-column true result retains output slots;valid segmented owners cover the entire validated domain. @param column - Column. @param first - Optional first-column output. @param last - Optional last-column output. @returns Hidden flag. */
   colHidden(column: number, first?: [number], last?: [number]): boolean {
@@ -31,6 +33,21 @@ export class FilterData {
     return hidden
       ? this.mpHiddenCols.setTrue(first, last)
       : this.mpHiddenCols.setFalse(first, last);
+  }
+  /** Reads source filtered column coverage. @param column - Column. @param first - Optional start coordinate. @param last - Optional inclusive endpoint. @returns Filtered flag. */
+  columnFiltered(column: number, first?: [number], last?: [number]): boolean {
+    if (!this.mrTable.GetDoc().ValidCol(column)) return false;
+    const data: ScFlatBoolColRangeData = { mnCol1: 0, mnCol2: 0, mbValue: false };
+    if (!this.mpFilteredCols.getRangeData(column, data)) return false;
+    if (first) first[0] = data.mnCol1;
+    if (last) last[0] = data.mnCol2;
+    return data.mbValue;
+  }
+  /** Updates the source filtered columns. @param first - First column. @param last - Last column. @param filtered - Requested filter flag. @returns Whether changed. */
+  setColFiltered(first: number, last: number, filtered: boolean): boolean {
+    return filtered
+      ? this.mpFilteredCols.setTrue(first, last)
+      : this.mpFilteredCols.setFalse(first, last);
   }
   /** Original hidden-run copy through the receiving real table. Valid ordered column domain is the source precondition. @param source - Actual source filter data. @param first - First column. @param last - Last column. @returns Nothing. */
   copyColHidden(source: FilterData, first: number, last: number): void {

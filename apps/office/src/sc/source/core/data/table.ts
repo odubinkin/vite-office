@@ -61,6 +61,7 @@ import {
 } from "./table.formula-admission";
 import * as table1 from "./table1";
 import * as table2 from "./table2";
+import { InsertCol, DeleteCol } from "./table2.columns";
 import { InsertRow, DeleteRow } from "./table2.rows";
 import { DoAutoOutline } from "./table2.outline";
 import * as table5 from "./table5";
@@ -87,19 +88,16 @@ export class ScTable {
   IsActiveScenario(): boolean {
     return this.bActiveScenario;
   }
-
   /** Stores the scenario activation written by ODF. @param active - Whether active. @returns Nothing. */
   SetActiveScenario(active: boolean): void {
     this.bActiveScenario = active;
   }
-
   /** Assigns native scenario attributes. @param comment - Description. @param color - Frame color. @param flags - Original option bits. @returns Nothing. */
   SetScenarioData(comment: string, color: Color, flags: ScScenarioFlags): void {
     this.aScenarioComment = comment;
     this.aScenarioColor = new Color(color.toUInt32());
     this.nScenarioFlags = flags;
   }
-
   /** Reads original scenario attributes. @returns Borrowed scenario values. */
   GetScenarioData(): { comment: string; color: Color; flags: ScScenarioFlags } {
     return {
@@ -240,6 +238,8 @@ export class ScTable {
   }
   InsertRow = InsertRow;
   DeleteRow = DeleteRow;
+  InsertCol = InsertCol;
+  DeleteCol = DeleteCol;
   UndoToTable = table2.UndoToTable;
   RemoveManualBreaks = table5.RemoveManualBreaks;
   HasManualBreaks = table5.HasManualBreaks;

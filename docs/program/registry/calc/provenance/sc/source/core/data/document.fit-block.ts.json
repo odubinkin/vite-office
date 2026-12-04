@@ -7,16 +7,19 @@
     "status": "mapped",
     "localSymbols": [
       "CanFitBlock",
-      "CanInsertRow"
+      "CanInsertRow",
+      "CanInsertCol"
     ],
     "upstreamPath": "sc/source/core/data/document.cxx",
     "upstreamSymbols": [
       "ScDocument::CanFitBlock",
-      "ScDocument::CanInsertRow"
+      "ScDocument::CanInsertRow",
+      "ScDocument::CanInsertCol"
     ],
     "preservedResponsibilities": [
       "Computes native FitBlock rectangles and rejects edge loss and split merges.",
-      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "Shares the source table admission check between direct structural edits and FitBlock fit checks."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -34,6 +37,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
           "marker": "CanInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanInsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
         }
       ],
       "upstream": [
@@ -48,6 +59,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::TestInsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertCol"
         }
       ]
     },

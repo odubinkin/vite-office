@@ -7,15 +7,20 @@
     "status": "mapped",
     "localSymbols": [
       "InsertRow",
-      "DeleteRow"
+      "DeleteRow",
+      "GetStructuralTabRanges",
+      "FinishStructuralReferenceUpdate"
     ],
     "upstreamPath": "sc/source/core/data/document.cxx",
     "upstreamSymbols": [
       "ScDocument::InsertRow",
-      "ScDocument::DeleteRow"
+      "ScDocument::DeleteRow",
+      "ScDocument::InsertCol",
+      "lcl_GetFirstTabRange"
     ],
     "preservedResponsibilities": [
-      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "Shares selected sheet chunks and the native listener and recalculation stages across both structural axes."
     ],
     "omittedResponsibilities": [
       "Horizontal structural changes, view and undo commands, FitBlock execution and linked-area sizing remain at their original follow-on owners.",
@@ -46,6 +51,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
           "marker": "restarts a formula group"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.ts",
+          "marker": "GetStructuralTabRanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
         }
       ],
       "upstream": [
@@ -56,6 +69,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "lcl_GetFirstTabRange"
         }
       ]
     },

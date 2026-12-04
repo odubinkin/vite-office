@@ -12,7 +12,8 @@
       "ScColorFormatCache",
       "ScConditionalFormat",
       "ScConditionalFormatList",
-      "InsertRow"
+      "InsertRow",
+      "InsertCol"
     ],
     "upstreamSymbols": [
       "ScFormatEntry",
@@ -22,7 +23,9 @@
       "ScConditionalFormatList",
       "ScConditionalFormat::GetData",
       "ScConditionalFormat::InsertRow",
-      "ScConditionalFormatList::InsertRow"
+      "ScConditionalFormatList::InsertRow",
+      "ScConditionalFormatList::InsertCol",
+      "ScConditionalFormat::InsertCol"
     ],
     "preservedResponsibilities": [
       "TaskKVGGCR ports substantive native conditional-format copy owners with real date-entry enum/style state,polymorphic cloning,key-ordered unique list ownership,range value assignment,copy-as-move ordering and sheet-local deletion. Real ScColorFormatCache subscribes through existing area-slot owners,keeps a listening superset when ranges shrink,invalidates actual borrowed values on changes and ends subscriptions on Dying. Clone binds ranges before entries and temporary documents do not register live listeners. Native default IsEqual remains false for date entries. Calendar/date evaluation,condition-expression entry families,painting,repaint Idle,full table copy/paste orchestration and XML transport,nondefault styles and broad native service/parity remain unported. JS Map iteration orders the represented nonreentrant traversal by native key;reentrant collection mutation/iterator equivalence is not certified. No fake formatter,empty collection facade or alternate workbook is introduced.",
@@ -31,7 +34,8 @@
       "The condition collection resolves the first available scale color independently from the condition style.",
       "Evaluates all original date periods from the native null date and signed calendar, with the original start/end rendering cache.",
       "GetData evaluates the first matching nonempty style, color scale and data bar independently in native entry order.",
-      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "Extends the original conditional range from the predecessor column after a structural insert."
     ],
     "omittedResponsibilities": [
       "Full conditional-format evaluation,style resolution,painting,Idle integration,other entry families and reentrant collection traversal remain unverified;task76 is not complete."
@@ -65,6 +69,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/conditio.ts",
           "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
         }
       ],
       "upstream": [
@@ -107,6 +119,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
           "marker": "ScConditionalFormatList::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormatList::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormat::InsertCol"
         }
       ]
     }

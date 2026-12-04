@@ -7,15 +7,19 @@
     "status": "mapped",
     "localSymbols": [
       "InsertRow",
-      "DeleteRow"
+      "DeleteRow",
+      "ClearItems",
+      "SetCol"
     ],
     "upstreamPath": "sc/source/core/data/attarray.cxx",
     "upstreamSymbols": [
       "ScAttrArray::InsertRow",
-      "ScAttrArray::DeleteRow"
+      "ScAttrArray::DeleteRow",
+      "ScAttrArray::ClearItems"
     ],
     "preservedResponsibilities": [
-      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary."
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
+      "Preserves native canonical attribute ownership when clearing a predecessor merge or swapping complete columns."
     ],
     "omittedResponsibilities": [
       "The document owns structural reference dispatch and listener sequencing. The table owns row geometry and sheet-wide services.",
@@ -38,6 +42,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
           "marker": "reports the joined deletion boundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.structural.ts",
+          "marker": "ClearItems"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
         }
       ],
       "upstream": [
@@ -48,6 +60,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
           "marker": "ScAttrArray::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::ClearItems"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::SwapCol"
         }
       ]
     },

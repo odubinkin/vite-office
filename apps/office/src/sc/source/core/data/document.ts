@@ -67,6 +67,7 @@ import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
 import { CanFitBlock } from "./document.fit-block";
+import { InsertCol, DeleteCol } from "./document.columns";
 import { InsertRow, DeleteRow } from "./document.rows";
 import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
@@ -333,6 +334,8 @@ export class ScDocument {
   CanFitBlock = CanFitBlock;
   InsertRow = InsertRow;
   DeleteRow = DeleteRow;
+  InsertCol = InsertCol;
+  DeleteCol = DeleteCol;
   HasMultipleDataCells = document10.HasMultipleDataCells;
   ApplySelectionStyle = documen3.ApplySelectionStyle;
   GetSelectionStyle = documen3.GetSelectionStyle;
@@ -614,7 +617,6 @@ export class ScDocument {
   GetDocLinkManager(): DocumentLinkManager {
     return this.mpDocLinkMgr;
   }
-
   /** Borrows or creates the actual Sfx2 link manager. @returns Registered link owner. */
   GetLinkManager(): LinkManager {
     return this.GetDocLinkManager().getLinkManager();
@@ -717,12 +719,10 @@ export class ScDocument {
   }
 
   private maSubTotalCells = new Set<ScFormulaCell>();
-
   /** Registers a formula that consumes the native subtotal data selection. @param cell - Formula owner. @returns Nothing. */
   AddSubTotalCell(cell: ScFormulaCell): void {
     this.maSubTotalCells.add(cell);
   }
-
   /** Releases a subtotal registration when the formula owner is destroyed. @param cell - Formula owner. @returns Nothing. */
   RemoveSubTotalCell(cell: ScFormulaCell): void {
     this.maSubTotalCells.delete(cell);
