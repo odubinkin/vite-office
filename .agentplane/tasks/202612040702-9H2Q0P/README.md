@@ -1,10 +1,11 @@
 ---
 id: "202612040702-9H2Q0P"
 title: "Connect Calc Fill Random Numbers with native bulk cell history"
-status: "DOING"
+result_summary: "62 distinct tests in 8 affected suites, 47 source markers and static checks passed"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "47 source evidence markers across 12 runtime modules"
   findings:
     - "Both pinned scenarios and the final native control, seeded distribution, multi-sheet reference and typed history cases passed. The port preserves CALC-1050 through CALC-1052."
-commit: null
+commit:
+  hash: "71ab31a720455b830ba3f2a44d4b8fd29875879b"
+  message: "✨ 9H2Q0P calc: connect native Fill Random Numbers and bulk cell history"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: source modeless random generator, native worksheet writes, seed and rounding, and grouped history."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "62 distinct tests in 8 affected suites passed, including both pinned Random Number Generator tests. Final UI and sampler rerun passed all eight tests. TypeScript, scoped ESLint, Prettier, JSDoc, resources, module boundaries, file size, whitespace and 47 evidence markers passed. Preserved CALC-1050 through CALC-1052."
+  -
+    type: "status"
+    at: "2026-12-04T07:20:36.349Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: source modeless random generator, native worksheet writes, seed and rounding, and grouped history."
 doc_version: 3
-doc_updated_at: "2026-12-04T07:18:44.994Z"
+doc_updated_at: "2026-12-04T07:20:36.350Z"
 doc_updated_by: "CODER"
 description: "Expose the original modeless Fill Random Numbers dialog and its data range, distribution parameters, seed, rounding and actions. Reuse native Calc column writes and document history, mirror the pinned distributions and defaults, and run only affected suites."
 sections:
