@@ -9720,3 +9720,36 @@ relative reference. Calc preserves the source offset.
 - [Native shared formula shift and listener teardown](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L2094)
 - [Native previous-position calculation](../../vendor/libreoffice-reference/sc/source/core/data/listenercontext.cxx#L53)
 - [Calc structural formula regression](../../apps/office/src/sc/source/core/data/column.shift.test.ts)
+
+## CALC-1002: A row deletion shifts default-column formatting on unaffected sheets
+
+The workbook sends non-copy reference updates to every sheet. Each sheet deletes
+rows from its default column when the vertical delta is negative, including
+sheets outside the update's tab interval and columns outside the shifted strip.
+Calc preserves this behavior at the default-column owner.
+
+- [Native all-sheet reference dispatch](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1102)
+- [Native default-column deletion](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1913)
+- [Calc workbook structural reference regression](../../apps/office/src/sc/source/core/data/document.reference-shift.test.ts)
+
+## CALC-1003: An adjacent named range can expand across an unrelated strip
+
+With reference expansion enabled, a non-intersecting absolute named range
+can expand when its bottom or right edge is adjacent to the insertion boundary.
+The checks for those edges omit the other coordinate axis. An insertion in a
+different column can therefore extend the named range downward. Calc preserves
+the named-expression path.
+
+- [Native bottom and right named range expansion](../../vendor/libreoffice-reference/sc/source/core/tool/token.cxx#L4089)
+- [Calc named range expansion regression](../../apps/office/src/sc/source/core/data/document.reference-shift.test.ts)
+
+## CALC-1004: Database filter criteria use a moving boundary within one column edit
+
+When a structural edit changes the two column edges by different amounts,
+`ScDBData::MoveTo` adjusts filter fields at the passed column boundary. It adds
+the left-edge delta to that boundary inside the loop for each stored criterion.
+If the left edge also moves, later criteria can be evaluated against a different
+boundary. Calc preserves this ordering for the represented filter criteria.
+
+- [Native database reference adjustment](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L1279)
+- [Native filter field loop](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L705)

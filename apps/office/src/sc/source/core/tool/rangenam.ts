@@ -11,6 +11,8 @@ import { ScTokenArray } from "../../../inc/tokenarray";
 import { ScDoubleRefToken, ScSingleRefToken } from "../../../inc/token";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { ScCompiler } from "./compiler";
+import type { RefUpdateContext } from "../../../inc/refupdatecontext";
+import { UpdateRefMode } from "../../../inc/global";
 import { UpdateTabReferences } from "./token.tab";
 
 /** Original flags of a named expression. */
@@ -31,6 +33,7 @@ export enum RangeDataType {
 export class ScRangeData {
   private code: ScTokenArray;
   private index = 0;
+  private bModified = false;
   private flags: RangeDataType;
   readonly pos: ScAddress;
 
@@ -92,7 +95,18 @@ export class ScRangeData {
     result.code = this.code.Clone();
     result.code.mxSheetLimits = document.GetSheetLimits();
     result.index = this.index;
+    result.bModified = this.bModified;
     return result;
+  }
+
+  /** Updates this definition before formulas resolve its index. @param context - Structural edit. @param localTab - Name scope or global sentinel. @returns Nothing. */
+  UpdateReference(context: RefUpdateContext, localTab: number): void {
+    this.bModified = this.code.AdjustReferenceInName(context, this.pos).mbReferenceModified;
+    if (this.bModified) context.maUpdatedNames.setUpdatedName(localTab, this.index);
+  }
+  /** Reports whether the last reference update modified this name. @returns Modification state. */
+  IsModified(): boolean {
+    return this.bModified;
   }
 
   /** Adjusts name references together with their sheet origin. @param map - Sheet-index update. @returns Nothing. */
@@ -285,6 +299,12 @@ export class ScRangeName {
     this.indexToData.set(index, value);
     this.highestIndex = Math.max(this.highestIndex, index);
     return true;
+  }
+
+  /** Updates all existing definitions in native key order. @param context - Structural edit. @param localTab - Name scope or global sentinel. @returns Nothing. */
+  UpdateReference(context: RefUpdateContext, localTab = -1): void {
+    if (context.meMode !== UpdateRefMode.URM_COPY)
+      for (const item of this) item.UpdateReference(context, localTab);
   }
 
   /** Copies entries and the no-reuse index boundary. @returns Independent name collection. */

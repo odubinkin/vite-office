@@ -6,6 +6,7 @@ import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { ScSingleRefData } from "../../../inc/refdata";
 import { CheckRelativeReferenceBounds, CheckExpandReferenceBounds } from "./token.group-bounds";
+import { AdjustReferenceInName } from "./token.name-shift";
 import { AdjustReferenceOnShift, type ScShiftRefUpdateResult } from "./token.shift";
 import { AdjustReferenceOnMove, type ScMoveRefUpdateResult } from "./token.move";
 import type { RefUpdateContext } from "../data/refupdatecontext";
@@ -795,6 +796,8 @@ export class ScTokenArray extends FormulaTokenArray {
         if (token && owner) yield [token, owner];
       }
   }
+  /** Shifts absolute operands of an original named expression. */
+  AdjustReferenceInName = AdjustReferenceInName;
   /** Checks group boundaries crossed by relative references. @param context - Native update. @param position - Group top. @param length - Group length. @param bounds - Split rows. @returns Nothing. */
   CheckRelativeReferenceBounds(
     context: RefUpdateContext,

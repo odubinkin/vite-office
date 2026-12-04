@@ -14,7 +14,8 @@
       "GetDBNearCursor",
       "ScDBDataPortion",
       "ExtendDataArea",
-      "Clone"
+      "Clone",
+      "UpdateReference"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -27,7 +28,9 @@
       "ScDBCollection::GetDBAtCursor",
       "ScDBCollection::GetDBNearCursor",
       "ScDBData::ExtendDataArea",
-      "ScDBCollection::CopyToTable"
+      "ScDBCollection::CopyToTable",
+      "ScDBData::UpdateReference",
+      "ScDBCollection::UpdateReference"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
@@ -37,7 +40,8 @@
       "Resolves an output owner at its actual top-left point without choosing another overlapping range.",
       "Extends unnamed source data downward according to the contiguous source and existing row limits.",
       "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct.",
-      "Retains the original database-range change flag in copies and reference updates."
+      "Retains the original database-range change flag in copies and reference updates.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -111,6 +115,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "UpdateReference"
         }
       ],
       "upstream": [
@@ -165,6 +173,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "SetModified(bChanged)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::UpdateReference"
         }
       ]
     }

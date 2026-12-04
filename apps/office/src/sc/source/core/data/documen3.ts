@@ -1,4 +1,5 @@
 /** @fileoverview Original documen3.cxx document grammar projection and copy-reference traversal;with exact range-name lookup. */
+import { UpdateRefAreaLinks } from "./documen8.arealink";
 import { Color, COL_AUTO } from "../../../../tools/inc/color";
 import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScRangeList } from "../../../inc/rangelst";
@@ -371,7 +372,7 @@ export function GetRangeAtBlock(
   const data = this.GetRangeName()?.findByRange(block);
   return data && { data, sheetLocal: false };
 }
-/** Original valid-range and sparse sheet traversal for copy updates. @param this - Actual native owner. @param context - Native context. @param undo - Optional actual undo document. @param includeDraw - Original default true. @param updateNoteCaptionPos - Original default true. @returns Nothing. */
+/** Original valid-range check, metadata update order and sparse sheet traversal. @param this - Actual native owner. @param context - Native context. @param undo - Optional actual undo document. @param includeDraw - Original default true. @param updateNoteCaptionPos - Original default true. @returns Nothing. */
 export function UpdateReference(
   this: ScDocument,
   context: RefUpdateContext,
@@ -379,24 +380,40 @@ export function UpdateReference(
   includeDraw = true,
   updateNoteCaptionPos = true,
 ): void {
-  if (!this.GetSheetLimits().ValidRange(context.maRange)) return;
-  const move = context.meMode === UpdateRefMode.URM_MOVE;
-  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+  const {
+    meMode: mode,
+    maRange: shifted,
+    mnColDelta: dx,
+    mnRowDelta: dy,
+    mnTabDelta: dz,
+  } = context;
+  const shift = mode === UpdateRefMode.URM_INSDEL;
+  const virtualStrip =
+    shift &&
+    ((dx < 0 &&
+      shifted.aStart.Col() === this.GetMaxColCount() &&
+      shifted.aEnd.Col() === this.GetMaxColCount()) ||
+      (dy < 0 &&
+        shifted.aStart.Row() === this.GetMaxRowCount() &&
+        shifted.aEnd.Row() === this.GetMaxRowCount()));
+  if (!this.GetSheetLimits().ValidRange(shifted) && !virtualStrip) return;
+  const copy = mode === UpdateRefMode.URM_COPY;
+  if (!copy && !shift && mode !== UpdateRefMode.URM_MOVE)
     throw new Error("Unsupported document reference update mode");
-  const first = move ? 0 : context.maRange.aStart.Tab();
+  const first = copy ? shifted.aStart.Tab() : 0;
   const last = Math.min(
-    move ? this.GetTableCount() - 1 : context.maRange.aEnd.Tab(),
+    copy ? shifted.aEnd.Tab() : this.GetTableCount() - 1,
     this.GetTableCount() - 1,
   );
-  if (move)
-    this.GetDetOpList()?.UpdateReference(
-      this,
-      context.meMode,
-      context.maRange,
-      context.mnColDelta,
-      context.mnRowDelta,
-      context.mnTabDelta,
-    );
+  if (!copy) {
+    this.GetColNameRanges().UpdateReference(mode, this, shifted, dx, dy, dz);
+    this.GetRowNameRanges().UpdateReference(mode, this, shifted, dx, dy, dz);
+    this.GetDBCollection().UpdateReference(context);
+    this.GetRangeName()?.UpdateReference(context);
+    UpdateRefAreaLinks(this, context);
+    this.GetValidationList()?.UpdateReference(context);
+    this.GetDetOpList()?.UpdateReference(this, mode, shifted, dx, dy, dz);
+  }
   for (let tab = first; tab <= last; ++tab)
     this.FetchTable(tab)?.UpdateReference(context, undo, includeDraw, updateNoteCaptionPos);
 }

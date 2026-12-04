@@ -1,5 +1,6 @@
 /** @fileoverview Native Calc validation list ownership from validat.cxx. */
 import type {
+  RefUpdateContext,
   RefUpdateDeleteTabContext,
   RefUpdateInsertTabContext,
 } from "../../../inc/refupdatecontext";
@@ -33,6 +34,11 @@ export class ScValidationDataList {
   public Assign(document: ScDocument, originals: readonly ScValidationData[]): void {
     this.Dispose();
     for (const original of originals) this.InsertNew(original.Clone(document));
+  }
+
+  /** Updates owned validation expressions in their original list order. @param context - Reference update. @returns Nothing. */
+  UpdateReference(context: RefUpdateContext): void {
+    for (const rule of this.entries.values()) rule.UpdateReference(context);
   }
 
   /** Updates every native rule before an existing tab is shifted. @param context - Sheet insertion. @returns Nothing. */

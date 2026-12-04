@@ -1,0 +1,177 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d",
+    "capabilityId": "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc workbook dispatches structural reference updates across its live metadata and sheets",
+    "assertions": [
+      "The workbook adjusts owned metadata before reference consumers in existing sheets.",
+      "Names preserve relative operands, report modified absolute references by scope, and are updated before dependent formula code.",
+      "Database ranges, linked destinations, labels, validation and print titles use native coordinate updates.",
+      "Virtual terminal deletion strips and protected-sheet editable exceptions are routed to the original represented owners."
+    ],
+    "stackDivergence": {
+      "kind": "none",
+      "rationale": "The size-bounded TypeScript partitions use the original Calc document, table, token and registered-link owners."
+    },
+    "gaps": [
+      "Physical table row and column mutation, broadcast staging and the UI FitBlock path follow at their original owners.",
+      "Native drawing, pivot and chart services remain outside the represented structural document reference pass."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceInName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx",
+          "marker": "ScDocument::UpdateRefAreaLinks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionEntry::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/validat.cxx",
+          "marker": "ScValidationDataList::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx",
+          "marker": "ScTableProtectionImpl::updateReference"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateNameDeleteRow"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::UpdateReference"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen8.arealink.ts",
+          "marker": "UpdateRefAreaLinks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.entry.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/validat.list.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/tabprotection.ts",
+          "marker": "updateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AdjustReferenceInName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.name-shift.ts",
+          "marker": "AdjustReferenceInName"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "from testFormulaRefUpdateName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "presents virtual last-row deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "keeps the later registered area link"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "updates validation operands"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "retargets existing editable exceptions"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040056-BSHF8T/README.md",
+          "marker": "Connect Calc workbook structural reference updates"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1002"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "model-operation",
+    "atomicOperation": "calc-workbook-structural-reference-dispatch",
+    "scopeLimitations": [
+      "Document and table reference phase. Physical editing and listener staging follow at the mutation operation."
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/token.name-shift.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/token.name-shift.ts",
+        "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/tool/token.cxx"
+      ],
+      "justification": "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "knownViolations": [],
+      "localSymbols": [
+        "AdjustReferenceInName"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/token.cxx",
+      "upstreamSymbols": [
+        "ScTokenArray::AdjustReferenceInName"
+      ]
+    }
+  }
+}
