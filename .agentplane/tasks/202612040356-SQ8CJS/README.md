@@ -1,10 +1,11 @@
 ---
 id: "202612040356-SQ8CJS"
 title: "Connect Calc Fill Series dialog and native sequence operations"
-status: "DOING"
+result_summary: "connected native Calc Fill Series, worksheet sequence operations and Autofill history"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 11
+revision: 12
 origin:
   system: "manual"
 depends_on:
@@ -45,11 +46,16 @@ quality_review:
     - "output/calc-next/fillseries-provenance.log"
   findings:
     - "The typed request, per-sheet fills, original date and filter behavior, warning and complete-column fill and undo pass."
-commit: null
+commit:
+  hash: "22736cdaa4aa729e136b4f7a8f7f221f5d1a7920"
+  message: "✨ SQ8CJS calc: connect native Fill Series"
 comments:
   -
     author: "CODER"
     body: "Start: connect the native Fill Series menu, dialog, table branches and original fill history."
+  -
+    author: "CODER"
+    body: "Verified: 139 targeted Calc tests pass in 20 suites, including complete-column fill and undo. Static checks and evaluator review pass."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "139 targeted tests in 20 Calc suites pass, including 10 Fill Series cases and the complete column and undo scenario. Typecheck, resources, lint, format, JSDoc, dependencies, file size and 65 registry markers pass. Preserved source behavior is documented in CALC-1028 and CALC-1029."
+  -
+    type: "status"
+    at: "2026-12-04T04:27:12.588Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 139 targeted Calc tests pass in 20 suites, including complete-column fill and undo. Static checks and evaluator review pass."
 doc_version: 3
-doc_updated_at: "2026-12-04T04:25:11.399Z"
+doc_updated_at: "2026-12-04T04:27:12.588Z"
 doc_updated_by: "CODER"
 description: "Connect the source Fill Series slot, dialog, sequence options and typed request to the existing Calc fill cell, format and history owners."
 sections:
