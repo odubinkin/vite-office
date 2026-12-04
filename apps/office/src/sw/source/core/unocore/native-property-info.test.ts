@@ -104,6 +104,8 @@ it("returns actual queried metadata References and native sequences from existin
     ).toEqual([
       ["DefaultPageMode", Id.WID_DOC_DEFAULT_PAGE_MODE, 0],
       ["InteropGrabBag", Id.WID_DOC_INTEROP_GRAB_BAG, 0],
+      ["RecordChanges", Id.WID_DOC_CHANGES_RECORD, 0],
+      ["ShowChanges", Id.WID_DOC_CHANGES_SHOW, 0],
     ]);
     const cursor = metadata(model.getText().getStart().getPropertySetInfo());
     const numbering = unicode("NumberingRules"),

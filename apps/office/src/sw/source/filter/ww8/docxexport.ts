@@ -9,6 +9,7 @@ import { getTokenFromUtf8 as token } from "../../../../oox/source/token/tokenmap
 import type { FastAttributeList } from "../../../../sax/source/tools/fastattribs";
 import { FastSerializerHelper, FSNS } from "../../../../sax/inc/fshelper";
 import type { SwDoc } from "../../core/doc/doc";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { MSWordSections, SectionProperties } from "./docxattributeoutput.section";
 import { DocxBookmarks } from "./docxattributeoutput.hyperlink";
@@ -86,7 +87,7 @@ export class DocxExport extends MSWordExportBase {
   setDefaultTabStop(distance: number): void {
     this.defaultTabStop = distance;
   }
-  /** Emits the original document compatibility and theme-language settings. @param document - Actual Writer graph. @param version - Selected OOXML filter version. @returns Nothing. */
+  /** Emits the original represented document settings. @param document - Actual Writer graph. @param version - Selected OOXML filter version. @returns Nothing. */
   private WriteSettings(document: SwDoc, version: OoxmlVersion): void {
     const language = document.themeFontLanguages;
     const serializer = this.m_rFilter.openFragmentStreamWithSerializer(
@@ -101,6 +102,17 @@ export class DocxExport extends MSWordExportBase {
     } finally {
       attributes.dispose();
     }
+    if (!this.m_bOrigShowChanges)
+      serializer.singleElementNS(
+        w,
+        token("revisionView"),
+        FSNS(w, token("insDel")),
+        "0",
+        FSNS(w, token("formatting")),
+        "0",
+      );
+    if (this.m_nOrigRedlineFlags & RedlineFlags.On)
+      serializer.singleElementNS(w, token("trackRevisions"));
     WriteDocumentProtection(document, serializer);
     if (this.defaultTabStop !== 0)
       serializer.singleElementNS(

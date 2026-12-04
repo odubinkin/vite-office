@@ -9,13 +9,16 @@
     "localSymbols": [
       "DocxExport",
       "WriteNumbering",
-      "InitStyles"
+      "InitStyles",
+      "WriteSettings"
     ],
     "upstreamSymbols": [
       "DocxExport::DocxExport",
       "DocxExport::WriteFonts",
       "DocxExport::MainXmlNamespaces",
-      "DocxExport::WriteNumbering"
+      "DocxExport::WriteNumbering",
+      "DocxExport::WriteSettings",
+      "DocxExport::ExportDocument_Impl"
     ],
     "evidence": {
       "local": [
@@ -38,12 +41,20 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.default-tabs.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/ww8/docxexport.cxx",
           "marker": "DocxExport::DocxExport"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport20.cxx",
+          "marker": "tdf89991_revisionView"
         }
       ]
     },
@@ -60,7 +71,8 @@
       "Writes the original theme-language settings through the DOCX part relationship.",
       "Writes compatibility before themeFontLang in the original settings fragment and selects ISO mode for Office Open XML Text.",
       "Writes the encountered default tab distance in the settings fragment before compatibility.",
-      "Tracks the current page descriptor for body frame direction and restores it after page-story output."
+      "Tracks the current page descriptor for body frame direction and restores it after page-story output.",
+      "Emits the original hidden revisionView attributes and optional trackRevisions setting from captured export state. This checkpoint covers settings, not serialization of the tracked ranges."
     ],
     "omittedResponsibilities": [
       "Only the explicitly admitted native responsibilities are ported; framework/ABI/full application export are not certified."

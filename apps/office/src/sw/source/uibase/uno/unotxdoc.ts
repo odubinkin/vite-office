@@ -2,9 +2,15 @@
 import { SwXTextDefaults } from "../../core/unocore/SwXTextDefaults";
 import { SwXDocumentSettings } from "./SwXDocumentSettings";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
-import { WID_DOC_DEFAULT_PAGE_MODE, WID_DOC_INTEROP_GRAB_BAG } from "../../../inc/unomap";
+import {
+  WID_DOC_CHANGES_RECORD,
+  WID_DOC_CHANGES_SHOW,
+  WID_DOC_DEFAULT_PAGE_MODE,
+  WID_DOC_INTEROP_GRAB_BAG,
+} from "../../../inc/unomap";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUnoTextDocumentPropertyMap, aSwMapProvider } from "../../core/unocore/unomap";
-import { unknown } from "../../core/unocore/unocrsrhelper";
+import { scalar, unknown } from "../../core/unocore/unocrsrhelper";
 import { SwXAutoStyles } from "../../core/unocore/unostyle-auto";
 
 import {
@@ -62,22 +68,42 @@ export class SwXTextDocument {
       aSwMapProvider.GetPropertySet(PROPERTY_MAP_TEXT_DOCUMENT).getPropertySetInfo().get(),
     );
   }
-  /** Original document page-mode getter. @param name - Native property name. @returns Owned Any. */
+  /** Reads represented native document properties. @param name - Native property name. @returns Owned Any. */
   getPropertyValue(name: OUStringConstReference): Any {
     const doc = this.GetDoc(),
       property = text(name);
     const which = SwUnoTextDocumentPropertyMap.get(property)?.which;
+    if (which === WID_DOC_CHANGES_RECORD || which === WID_DOC_CHANGES_SHOW) {
+      const flags = doc.GetIDocumentRedlineAccess().GetRedlineFlags();
+      return new Any(
+        which === WID_DOC_CHANGES_RECORD
+          ? (flags & RedlineFlags.On) !== 0
+          : (flags & RedlineFlags.ShowMask) === RedlineFlags.ShowMask,
+      );
+    }
     if (which === WID_DOC_DEFAULT_PAGE_MODE) return new Any(doc.IsSquaredPageMode());
     if (which !== WID_DOC_INTEROP_GRAB_BAG) return unknown(property);
     const value = new Any();
     doc.interopGrabBag.QueryValue(value);
     return value;
   }
-  /** Original page-mode setter intentionally ignores failed bool extraction and uses false. @param name - Native property name. @param value - Borrowed Any. @returns Nothing. */
+  /** Sets represented document properties through their native owners. @param name - Native property name. @param value - Borrowed Any. @returns Nothing. */
   setPropertyValue(name: OUStringConstReference, value: Any): void {
     const doc = this.GetDoc(),
       property = text(name);
     const which = SwUnoTextDocumentPropertyMap.get(property)?.which;
+    if (which === WID_DOC_CHANGES_RECORD || which === WID_DOC_CHANGES_SHOW) {
+      const enabled = scalar(value, "bool");
+      const access = doc.GetIDocumentRedlineAccess();
+      const flags = access.GetRedlineFlags();
+      if (which === WID_DOC_CHANGES_SHOW) {
+        if (!enabled) access.SetHideRedlines(true);
+        access.SetRedlineFlags(flags | RedlineFlags.ShowMask);
+      } else {
+        access.SetRedlineFlags(enabled ? flags | RedlineFlags.On : flags & ~RedlineFlags.On);
+      }
+      return;
+    }
     if (which === WID_DOC_INTEROP_GRAB_BAG) {
       doc.interopGrabBag.PutValue(value);
       return;

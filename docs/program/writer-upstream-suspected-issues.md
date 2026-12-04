@@ -7444,3 +7444,21 @@ Calc's EditEngine fixture exercises the behavior.
 - [Writer's title-case dispatch](../../vendor/libreoffice-reference/sw/source/core/txtnode/txtedt.cxx#L1845)
 - [Shared title-case body](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
 - [Calc observation](calc-upstream-suspected-issues.md#calc-963-title-case-appends-the-low-surrogate-of-a-supplementary-initial-character-twice)
+
+### WRITER-858 — ShowChanges can report true while revisions are hidden
+
+Setting the UNO document property `ShowChanges` to false sets the
+redline manager's layout hide flag and enables both display bits.
+The getter reads only the display bits, so it immediately reports
+true. Setting the same property to true enables both bits again and
+leaves the hide flag set. Word import uses the property during mapper
+teardown, and the layout starts with the manager's hide flag.
+
+The asymmetry may be intentional for import before a layout exists.
+Writer preserves it and tests the UNO result separately from the
+visibility state exposed by the Show Tracked Changes command.
+
+- [Original setter](../../vendor/libreoffice-reference/sw/source/uibase/uno/unotxdoc.cxx#L2014)
+- [Original getter](../../vendor/libreoffice-reference/sw/source/uibase/uno/unotxdoc.cxx#L2237)
+- [Word settings application](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/SettingsTable.cxx#L693)
+- [Layout initialization](../../vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx#L418)

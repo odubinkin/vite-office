@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 382
+revision: 383
 origin:
   system: "manual"
 depends_on:
@@ -204,6 +204,18 @@ comments:
       - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
 
       Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracking settings checkpoint.
+
+      - Apply Word's parsed revisionView and trackRevisions through the original ShowChanges and RecordChanges document-property selectors. Retain the pinned defaults and formatting override. The active Writer view takes the imported modes through its existing Record and Show Tracked Changes command state and records the next edit using the actual redline table.
+      - The Word exporter takes its settings from the original recording flags and layout visibility. It writes revisionView with insDel and formatting set to zero when hidden and writes trackRevisions when recording is on. Default settings omit both elements.
+      - Port the tdf89991_revisionView assertions using the unmodified native settings part in a supported editable DOCX body. The complete source package also contains tracked content using the unported OOXML definition 1769868. This checkpoint covers the settings and leaves the source document's tracked ranges and protection outside the verified slice.
+      - Document the pinned ShowChanges setter/getter asymmetry in WRITER-858. The UNO getter reads display bits; the menu reads layout visibility.
+      - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
+
+      Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
 
 events:
   -
@@ -422,9 +434,23 @@ events:
       - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
 
       Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
+  -
+    type: "comment"
+    at: "2026-12-04T00:44:00.225Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracking settings checkpoint.
+
+      - Apply Word's parsed revisionView and trackRevisions through the original ShowChanges and RecordChanges document-property selectors. Retain the pinned defaults and formatting override. The active Writer view takes the imported modes through its existing Record and Show Tracked Changes command state and records the next edit using the actual redline table.
+      - The Word exporter takes its settings from the original recording flags and layout visibility. It writes revisionView with insDel and formatting set to zero when hidden and writes trackRevisions when recording is on. Default settings omit both elements.
+      - Port the tdf89991_revisionView assertions using the unmodified native settings part in a supported editable DOCX body. The complete source package also contains tracked content using the unported OOXML definition 1769868. This checkpoint covers the settings and leaves the source document's tracked ranges and protection outside the verified slice.
+      - Document the pinned ShowChanges setter/getter asymmetry in WRITER-858. The UNO getter reads display bits; the menu reads layout visibility.
+      - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
+
+      Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T00:29:19.063Z"
+doc_updated_at: "2026-12-04T00:44:00.225Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -114,6 +114,14 @@
         {
           "path": "apps/office/e2e/writer-docx-table-shading.spec.ts",
           "marker": "preserves Word table style fills"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.settings.ts",
+          "marker": "SettingsResourceIds"
         }
       ],
       "upstream": [
@@ -156,12 +164,17 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport25.cxx",
           "marker": "testTdf138020_undefined_firstCol"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_TrackChangesView_formatting"
         }
       ]
     },
     "upstreamPath": "sw/source/writerfilter/ooxml/resourceids.py",
     "localSymbols": [
-      "NS_ooxml"
+      "NS_ooxml",
+      "SettingsResourceIds"
     ],
     "upstreamSymbols": [
       "ContentHandler",
@@ -199,7 +212,8 @@
       "Retains original page variant stream IDs and the generated header/footer reference attributes.",
       "The Word 2010 effect roots for glow, shadow, reflection, scene3d and props3d now use the original generated definitions and nested interoperability properties for DOCX run and style persistence through the browser Worker.",
       "The original CT_Lvl_pPr resource is available to the numbering callback owner and agrees with the generated WML table.",
-      "Publishes the pinned generated CT_TcPrBase resource ID 93179 consumed by the stylesheet handler."
+      "Publishes the pinned generated CT_TcPrBase resource ID 93179 consumed by the stylesheet handler.",
+      "Exposes the same generated settings and three revision viewing IDs already in the native Word parser tables."
     ],
     "omittedResponsibilities": [
       "DOCX document-model mapping, export and shell/UI integration are still being implemented in the same cohesive task.",

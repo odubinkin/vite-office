@@ -16,7 +16,9 @@
     ],
     "upstreamSymbols": [
       "SwXTextDocument",
-      "SwXTextDocument::createPageStyle"
+      "SwXTextDocument::createPageStyle",
+      "SwXTextDocument::getPropertyValue",
+      "SwXTextDocument::setPropertyValue"
     ],
     "preservedResponsibilities": [
       "Document API and supported service/style suppliers over the shell-owned canonical SwDoc.",
@@ -29,7 +31,8 @@
       "Supplies the actual represented Writer settings service.",
       "Native Writer metadata checkpoint removes the ordinary host-array property-info projection and createPropertySetInfo/-1 handles. Genuine SfxItemPropertySetInfo/WeakImplHelper, lazy property-set strong ownership, actual Reference<XPropertySetInfo>/Sequence<Property> suppliers and consumers, original static provider identities and six admitted map families are implemented. Explicit source types and literal source-derived family flags replace name heuristics. Original dispatch/member identities, RubyBelow/ParaIsConnectBorder names and BorderLine metadata are retained; cursor Para*Border aliases and family-inappropriate advertised rows are removed. Actual Writer/UNO/weak/RTF/ODF/Worker regressions accompany critical source-backed metadata tests. Other map families/TEXT_DEFAULT/SwXTextDefaults, full model/state-array/Stream/service ABI, DOCX-XLSX import/export and mounted UI remain incomplete; no broad parity/default/service promotion.",
       "Routes the original InteropGrabBag typed get and set through the document model item.",
-      "Supplies the native document-bound SwXTextDefaults for the consumed TabStopDistance property."
+      "Supplies the native document-bound SwXTextDefaults for the consumed TabStopDistance property.",
+      "Connects Word import to the actual ShowChanges and RecordChanges document properties. Retains native display-mask getter and one-way layout hiding in ShowChanges, plus independent On and Ignore recording bits."
     ],
     "omittedResponsibilities": [
       "Only the current canonical Writer core slice is represented. Full UNO service metadata/query interfaces, listeners, interactive undo/actions, Unicode cursor navigation, layout, unsupported character/table/conditional styles, ranges in unsupported sections, expanded bookmarks and wider properties remain unverified or unported. DomainMapper, OOXML package parser and export are outside this task; no whole-module parity claim."
@@ -98,6 +101,10 @@
         },
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.default-tabs.test.ts",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "@fileoverview"
         }
       ],
