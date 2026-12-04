@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/crsr/trvlreg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-cursor",
+    "capabilityIds": [
+      "CAP-0103",
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/crsr/trvlreg.ts#FindRegion",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx#tracks reference marks and selects or traverses visible named sections",
+        "vendor/libreoffice-reference/sw/source/core/crsr/trvlreg.cxx#GotoNextRegion"
+      ],
+      "justification": "Resolves native section endpoints and traverses connected section sentinels with hidden-section admission and boundary wrapping.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FindRegion",
+        "GetRegionBoundary"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/crsr/trvlreg.cxx",
+      "upstreamSymbols": [
+        "GotoNextRegion",
+        "GotoPrevRegion",
+        "SwCursor::GotoRegion"
+      ]
+    }
+  }
+}

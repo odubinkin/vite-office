@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 392
+revision: 393
 origin:
   system: "manual"
 depends_on:
@@ -350,6 +350,17 @@ comments:
       - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
       - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
       - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — named sections and reference marks
+
+      - Connects Sections (6) and References (8) to the native Navigator hierarchy, Go to and tracking settings. The section menu selects the original visible range, and Navigate By uses native element 20005 for forward and backward section travel.
+      - Projects section protection and hidden state, follows fly anchor ordering and preserves section depth in alphabetical display. Index content and headers remain in their original category.
+      - Ports the exact 13-name section ordering from tdf40427 using its ODT and the empty References sensitivity assertion from tdf144672. Mounted coverage also exercises reference tracking, section selection and movement around a hidden section.
+      - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
+      - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
 
 events:
   -
@@ -734,9 +745,22 @@ events:
       - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
       - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
       - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
+  -
+    type: "comment"
+    at: "2026-12-04T03:48:39.533Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — named sections and reference marks
+
+      - Connects Sections (6) and References (8) to the native Navigator hierarchy, Go to and tracking settings. The section menu selects the original visible range, and Navigate By uses native element 20005 for forward and backward section travel.
+      - Projects section protection and hidden state, follows fly anchor ordering and preserves section depth in alphabetical display. Index content and headers remain in their original category.
+      - Ports the exact 13-name section ordering from tdf40427 using its ODT and the empty References sensitivity assertion from tdf144672. Mounted coverage also exercises reference tracking, section selection and movement around a hidden section.
+      - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
+      - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T03:36:31.221Z"
+doc_updated_at: "2026-12-04T03:48:39.533Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

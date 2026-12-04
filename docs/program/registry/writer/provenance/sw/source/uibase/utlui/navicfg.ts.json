@@ -19,7 +19,8 @@
       "Reads and persists native HyperlinkTracking and CommentTracking flags with default true.",
       "Persists the original RootType ordinal and per-category natural sorting bit without changing other category bits.",
       "Reads and persists native category IDs and tracking defaults for frames and images.",
-      "Uses native root ID 9 and persists the original IndexTracking preference with its enabled default."
+      "Uses native root ID 9 and persists the original IndexTracking preference with its enabled default.",
+      "Persists native content IDs 6 and 8 with enabled-by-default SectionTracking and ReferenceTracking properties."
     ],
     "omittedResponsibilities": [
       "Other Navigator settings and unrepresented content types are outside the connected tracking slice."
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/src/sw/browser/storage/writer-navigator-configuration-store.test.ts",
           "marker": "keeps native defaults and round-trips tracking preferences"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
         }
       ],
       "upstream": [

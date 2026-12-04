@@ -22,9 +22,10 @@
         "apps/office/src/sw/source/uibase/ribbar/workctrl.ts#SwNavigationElement.Graphic",
         "apps/office/e2e/writer-navigator.spec.ts#selects and traverses actual inline images",
         "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx#tracks marks within their index and cycles through attached entries by native commands",
-        "vendor/libreoffice-reference/sw/source/uibase/inc/workctrl.hxx#NID_INDEX_ENTRY"
+        "vendor/libreoffice-reference/sw/source/uibase/inc/workctrl.hxx#NID_INDEX_ENTRY",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx#tracks reference marks and selects or traverses visible named sections"
       ],
-      "justification": "Uses the source navigation IDs and chooser order for the represented Writer elements. Represents original frame and image direction choices. Exposes the native Indexes movement element 20015 and its previous and next labels.",
+      "justification": "Uses the source navigation IDs and chooser order for the represented Writer elements. Represents original frame and image direction choices. Exposes the native Indexes movement element 20015 and its previous and next labels. Exposes the native Sections movement element 20005.",
       "knownViolations": [],
       "localSymbols": [
         "SwNavigationElement"

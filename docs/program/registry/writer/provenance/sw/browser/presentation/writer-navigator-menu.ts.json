@@ -16,7 +16,8 @@
       "Projects the native table row and category actions, including deletion sensitivity.",
       "Projects the original Navigator menu sensitivity for protected table cells.",
       "Projects frame and image tracking menu state from the native tree.",
-      "Projects the native frame and image deletion and rename menu placements."
+      "Projects the native frame and image deletion and rename menu placements.",
+      "Presents Section Tracking, Reference Tracking and native section selection in the applicable row menu."
     ],
     "evidence": {
       "local": [
@@ -79,6 +80,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
           "marker": "tracks marks within their index and cycles through attached entries by native commands"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
         }
       ],
       "upstream": [

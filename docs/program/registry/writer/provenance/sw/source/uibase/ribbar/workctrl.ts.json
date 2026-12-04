@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
           "marker": "tracks marks within their index and cycles through attached entries by native commands"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
         }
       ],
       "upstream": [
@@ -49,7 +53,8 @@
     "preservedResponsibilities": [
       "Uses the source navigation IDs and chooser order for the represented Writer elements.",
       "Represents original frame and image direction choices.",
-      "Exposes the native Indexes movement element 20015 and its previous and next labels."
+      "Exposes the native Indexes movement element 20015 and its previous and next labels.",
+      "Exposes the native Sections movement element 20005."
     ],
     "omittedResponsibilities": [
       "Other navigation families outside the represented Writer document profile."

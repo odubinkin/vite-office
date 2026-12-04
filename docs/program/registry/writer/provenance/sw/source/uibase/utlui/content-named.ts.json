@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/uibase/utlui/content-named.ts",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "GetNamedTargets",
+      "GetReferenceAt",
+      "IsRegion"
+    ],
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/utlui/content-named.ts",
+          "marker": "GetNamedTargets"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "orders nested sections by document and fly anchor in the pinned tdf40427 document"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "SwContentType::FillMemberList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf40427.py",
+          "marker": "test_tdf40427"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py",
+          "marker": "test_Tdf144672"
+        }
+      ]
+    },
+    "upstreamPath": "sw/source/uibase/utlui/content.cxx",
+    "upstreamSymbols": [
+      "SwContentType::FillMemberList",
+      "SwContentTree::UpdateTracking"
+    ],
+    "preservedResponsibilities": [
+      "Builds Sections and References from connected native owners, using section depth, index-section exclusions, fly anchor ordering and reference mark identity."
+    ],
+    "omittedResponsibilities": [
+      "Desktop frame-based sensitivity and the native named-section and reference editing commands are outside this projection."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/utlui/content-named.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "A focused source module handles section and reference membership as distinct native document families, leaving the content tree responsible for dispatch and tracking priority."
+    }
+  }
+}

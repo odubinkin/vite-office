@@ -23,6 +23,8 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     expect(config.GetContentTypeTrack("graphic")).toBe(true);
     expect(config.GetContentTypeTrack("bookmark")).toBe(true);
     expect(config.GetContentTypeTrack("hyperlink")).toBe(true);
+    expect(config.GetContentTypeTrack("section")).toBe(true);
+    expect(config.GetContentTypeTrack("reference")).toBe(true);
     expect(config.GetContentTypeTrack("index")).toBe(true);
     expect(config.GetContentTypeTrack("comment")).toBe(true);
     config.SetOutlineLevel(3);
@@ -30,6 +32,8 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     config.SetContentTypeTrack("table", false);
     config.SetContentTypeTrack("bookmark", false);
     config.SetContentTypeTrack("graphic", false);
+    config.SetContentTypeTrack("section", false);
+    config.SetContentTypeTrack("reference", false);
     config.SetContentTypeTrack("index", false);
     expect(store.Load()).toEqual({
       RootType: 1,
@@ -40,7 +44,9 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
       FrameTracking: true,
       ImageTracking: false,
       BookmarkTracking: false,
+      SectionTracking: false,
       HyperlinkTracking: true,
+      ReferenceTracking: false,
       IndexTracking: false,
       CommentTracking: true,
     });
@@ -50,6 +56,8 @@ it("keeps native defaults and round-trips tracking preferences while preserving 
     expect(reloaded.GetContentTypeTrack("table")).toBe(false);
     expect(reloaded.GetContentTypeTrack("bookmark")).toBe(false);
     expect(reloaded.GetContentTypeTrack("graphic")).toBe(false);
+    expect(reloaded.GetContentTypeTrack("section")).toBe(false);
+    expect(reloaded.GetContentTypeTrack("reference")).toBe(false);
     expect(reloaded.GetContentTypeTrack("index")).toBe(false);
   } finally {
     localStorage.removeItem(WRITER_NAVIGATOR_CONFIGURATION_KEY);

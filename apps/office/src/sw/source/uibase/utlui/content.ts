@@ -6,22 +6,22 @@ import {
   type SwNavigatorFlyType,
 } from "../../core/doc/docfly";
 import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids";
-import type { SwFormatField } from "../../../inc/fmtfld";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { GetCurTOX, GotoNextSameTOXMark } from "../../core/doc/doctxm";
+import { FindRegion, GetRegionBoundary } from "../../core/crsr/trvlreg";
+import { GetContentTargets, GetTableStart, type SwNavigatorTarget } from "./content-members";
+import { GetReferenceAt, IsRegion } from "./content-named";
 import { FindDirectionalTOXMark } from "../../core/crsr/crstrvl";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
-import { SwPostItFieldType } from "../../core/fields/docufld";
 import type { SwRootFrame } from "../../core/layout/newfrm";
-import type { SwTable } from "../../core/table/swtable";
 import { SwTextINetFormat } from "../../core/txtnode/txtatr2";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwPostItMgr } from "../docvw/PostItMgr";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
-import { GetIndexTargets, GetTOXMarkAt, type SwTOXIndexTarget } from "./content-index";
-import { GetURLFieldContents, GetURLFieldContentName } from "./content-hyperlink";
+import { GetIndexTargets, GetTOXMarkAt } from "./content-index";
+import { GetURLFieldContentName } from "./content-hyperlink";
 import {
   OutlineTrackingMode,
   SwNavigationConfig,
@@ -41,6 +41,8 @@ export interface SwNavigatorContent {
   readonly title: string;
   readonly level?: number;
   readonly invisible?: boolean;
+  readonly protected?: boolean;
+  readonly hidden?: boolean;
 }
 
 /** A root category in the native content tree. */
@@ -50,25 +52,15 @@ export interface SwNavigatorContentGroup {
   readonly alphabetical: boolean;
 }
 
-/** Internal target borrows its registered owner until the next snapshot. */
-interface SwNavigatorTarget extends SwNavigatorContent {
-  readonly type: SwNavigatorContentType;
-  readonly node: SwNode;
-  readonly offset: number;
-  readonly hyperlink?: SwTextINetFormat;
-  readonly comment?: SwFormatField;
-  readonly fly?: SwFlyFrameFormat;
-  readonly indexMark?: SwTOXIndexTarget["indexMark"];
-  readonly index?: SwTOXIndexTarget["index"];
-}
-
 const contentTypes = [
   "outline",
   "table",
   "frame",
   "graphic",
   "bookmark",
+  "section",
   "hyperlink",
+  "reference",
   "index",
   "comment",
 ] as const;
@@ -79,6 +71,7 @@ export class SwContentTree {
   private readonly identities = new WeakMap<object, string>();
   private nextIdentity = 1;
   private selectedBookmarkName = "";
+  private lastGotoSection: string | undefined;
   private lastGotoOutline: number | undefined;
   private rootType: SwNavigatorContentType | undefined;
   private readonly sortedCategories: Set<SwNavigatorContentType>;
@@ -108,6 +101,8 @@ export class SwContentTree {
       frame: config.GetContentTypeTrack("frame"),
       graphic: config.GetContentTypeTrack("graphic"),
       bookmark: config.GetContentTypeTrack("bookmark"),
+      section: config.GetContentTypeTrack("section"),
+      reference: config.GetContentTypeTrack("reference"),
       hyperlink: config.GetContentTypeTrack("hyperlink"),
       index: config.GetContentTypeTrack("index"),
       comment: config.GetContentTypeTrack("comment"),
@@ -147,6 +142,8 @@ export class SwContentTree {
     if (!target || target.invisible) return false;
     if (target.index && GetCurTOX(this.shell.GetCursor().GetPoint().GetNode()) === target.index)
       return false;
+    if (target.region && this.shell.IsTableMode()) return false;
+    this.lastGotoSection = target.region ? target.id : undefined;
     const oldBookmark = this.selectedBookmarkName;
     this.selectedBookmarkName = target.type === "bookmark" ? target.title : "";
     this.lastGotoOutline =
@@ -395,13 +392,18 @@ export class SwContentTree {
 
   /** Moves to the preceding or following native document item in the chosen category. @param type - Supported cursor target. @param forward - True for next. @returns Whether a target was reached. */
   public MoveContent(
-    type: "outline" | "table" | "bookmark" | "comment",
+    type: "outline" | "table" | "bookmark" | "comment" | "section",
     forward: boolean,
   ): boolean {
     if (type === "bookmark") return this.MoveBookmark(forward);
     if (type === "table") return this.MoveTableContent(forward);
     const point = this.shell.GetCursor().GetPoint();
     const currentNode = point.GetNode();
+    if (type === "section") {
+      this.lastGotoSection = undefined;
+      const node = FindRegion(currentNode, forward);
+      return node ? this.SetCursor(node, 0) : false;
+    }
     if (type === "outline") {
       const outlines = this.shell.GetDoc().GetNodes().GetOutLineNds();
       const { found, position } = outlines.Seek_Entry(currentNode);
@@ -532,6 +534,27 @@ export class SwContentTree {
     return selected;
   }
 
+  /** Selects the visible range of an ordinary named section. @param id - Content row identity. @returns Whether the selection was applied. */
+  public SelectRegion(id: string): boolean {
+    const region = this.GetTargets().find(
+      /** Resolves the original live section by tree identity. @param target - Content row. @returns Whether it matches. */
+      (target) => target.id === id && !target.invisible,
+    )?.region;
+    if (!region) return false;
+    const first = GetRegionBoundary(region, true);
+    const last = GetRegionBoundary(region, false);
+    if (!first || !last) return false;
+    const point = new SwPosition(first, 0);
+    const mark = new SwPosition(last, last.Len());
+    try {
+      this.shell.SetPaM(point, mark);
+      return true;
+    } finally {
+      point.Dispose();
+      mark.Dispose();
+    }
+  }
+
   /** Navigates by the original index entry movement slot. @param forward - True for next. @returns Whether an index entry was reached. */
   public GotoNxtPrvTOXMark(forward: boolean): boolean {
     if (this.shell.IsTableMode()) return false;
@@ -561,6 +584,11 @@ export class SwContentTree {
       const point = this.shell.GetCursor().GetPoint();
       const node = point.GetNode().GetTextNode();
       const offset = point.GetContentIndex();
+      if (!this.shell.IsTableMode() && (root === undefined || root === "reference")) {
+        const reference = GetReferenceAt(node, offset);
+        if (reference)
+          return this.GetContentTypeTracking("reference") ? this.GetIdentity(reference) : null;
+      }
       if (root === undefined || root === "hyperlink") {
         const attribute = node?.GetTextAttrAt(offset, RES_TXTATR_INETFMT);
         if (node && attribute instanceof SwTextINetFormat)
@@ -591,6 +619,14 @@ export class SwContentTree {
                 (entry) => entry.indexMark?.mark === mark && !entry.invisible,
               )?.id
             : null;
+      }
+      if (root === undefined || root === "section") {
+        const section = point.GetNode().FindSectionNode();
+        if (section && IsRegion(section)) {
+          const id = this.GetIdentity(section.GetSection().GetFormat());
+          if (this.GetContentTypeTracking("section")) return id;
+          if (this.lastGotoSection === id) return null;
+        }
       }
     }
     if (
@@ -836,7 +872,7 @@ export class SwContentTree {
           (frame) => frame.GetTextNodeFirst() === anchor,
         ))
     ) {
-      const node = this.GetTableStart(table.table, table.firstRow);
+      const node = GetTableStart(table.table, table.firstRow);
       if (node) return this.SetCursor(node, 0);
     }
     if (text) {
@@ -853,111 +889,9 @@ export class SwContentTree {
   }
 
   /** Collects the original outline, table and bookmark indexes. @returns Current content targets. */
+  /** Collects current document members using the original native owners. @returns Live content rows. */
   private GetTargets(): SwNavigatorTarget[] {
-    const document = this.shell.GetDoc();
-    const entries: SwNavigatorTarget[] = [];
-    for (const node of document.GetNodes().GetOutLineNds().entries()) {
-      entries.push({
-        type: "outline",
-        id: this.GetIdentity(node),
-        title: node.GetText().replace(/\s+/g, " ").trim(),
-        level: node.GetAttrOutlineLevel(),
-        node,
-        offset: 0,
-      });
-    }
-    for (const table of document.GetTables()) {
-      const node = this.GetTableStart(table);
-      if (node)
-        entries.push({
-          type: "table",
-          id: this.GetIdentity(table),
-          title: table.GetName(),
-          node,
-          offset: 0,
-        });
-    }
-    const flies = GetFlyFrameFormats(document);
-    flies.sort(
-      /** Orders fly rows by their physical top, retaining the anchor order for unformatted objects. @param first - First fly. @param second - Second fly. @returns Sort order. */
-      (first, second) => {
-        const a = this.shell.GetFlyPosition(first.format),
-          b = this.shell.GetFlyPosition(second.format);
-        return a && b
-          ? a.y - b.y
-          : a
-            ? -1
-            : b
-              ? 1
-              : (first.anchor ?? first.section).GetIndex() -
-                (second.anchor ?? second.section).GetIndex();
-      },
-    );
-    for (const { format, type, anchor, section } of flies) {
-      entries.push({
-        type,
-        id: this.GetIdentity(format),
-        title: format.GetName(),
-        node: anchor ?? section,
-        offset: format.GetAnchor().GetAnchorContentOffset(),
-        fly: format,
-      });
-    }
-    for (const bookmark of document.GetIDocumentMarkAccess().GetBookmarks()) {
-      const point = bookmark.GetMarkStart();
-      const node = point.GetNode();
-      if (node instanceof SwTextNode)
-        entries.push({
-          type: "bookmark",
-          id: this.GetIdentity(bookmark),
-          title: bookmark.GetName(),
-          node,
-          offset: point.GetContentIndex(),
-        });
-    }
-    for (const { text, attribute } of GetURLFieldContents(document)) {
-      const node = attribute.GetpTextNode();
-      if (!node) continue;
-      entries.push({
-        type: "hyperlink",
-        id: this.GetIdentity(attribute),
-        title: text,
-        node,
-        offset: attribute.GetStart(),
-        hyperlink: attribute,
-      });
-    }
-    for (const comment of SwPostItFieldType.Get(document).GatherFields()) {
-      const hint = comment.GetTextField();
-      const node = hint?.GetTextNode();
-      if (!hint || !node) continue;
-      entries.push({
-        type: "comment",
-        id: this.GetIdentity(comment),
-        title: comment
-          .GetField()
-          .GetPar2()
-          .replace(/[\n\r]/gu, " "),
-        node,
-        offset: hint.GetStart(),
-        comment,
-      });
-    }
-    return [...entries, ...GetIndexTargets(this.shell.GetDoc(), this.GetIdentity)];
-  }
-
-  /** Resolves the first content node of an original table row. @param table - Registered table owner. @param row - First or current follow row. @returns First cell text node. */
-  private GetTableStart(table: SwTable, row = 0): SwTextNode | undefined {
-    let box = table.GetTabLines()[row]?.GetTabBoxes()[0];
-    while (box && !box.GetSttNd()) box = box.GetTabLines()[0]?.GetTabBoxes()[0];
-    const start = box?.GetSttNd();
-    if (!start) return undefined;
-    const nodes = this.shell.GetDoc().GetNodes();
-    for (let index = start.GetIndex() + 1; index < start.EndOfSectionIndex(); ++index) {
-      const node = nodes.at(index);
-      if (node instanceof SwTextNode) return node;
-    }
-    return undefined;
+    return GetContentTargets(this.shell, this.GetIdentity);
   }
 
   private readonly GetIdentity =

@@ -54,7 +54,9 @@ const trackingLabels = {
   frame: ["frame-tracking", "Frame Tracking"],
   graphic: ["image-tracking", "Image Tracking"],
   bookmark: ["bookmark-tracking", "Bookmark Tracking"],
+  section: ["section-tracking", "Section Tracking"],
   hyperlink: ["hyperlink-tracking", "Hyperlink Tracking"],
+  reference: ["reference-tracking", "Reference Tracking"],
   index: ["index-tracking", "Index Tracking"],
   comment: ["comment-tracking", "Comment Tracking"],
 } as const;
@@ -117,7 +119,7 @@ export function getWriterNavigatorMenuItems(
       semantics: "action",
       activate: goTo,
     });
-    if (type === "table" && !readOnly)
+    if ((type === "table" || type === "section") && !readOnly)
       items.push({
         kind: "local",
         id: "805",

@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/doc.refmarks.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0103",
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/doc.refmarks.ts#ForEachRefMark",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx#tracks reference marks and selects or traverses visible named sections",
+        "vendor/libreoffice-reference/sw/source/core/doc/doc.cxx#SwDoc::ForEachRefMark"
+      ],
+      "justification": "Enumerates marks in native node and hint order from the attached Writer document.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ForEachRefMark"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/doc/doc.cxx",
+      "upstreamSymbols": [
+        "SwDoc::ForEachRefMark"
+      ]
+    }
+  }
+}

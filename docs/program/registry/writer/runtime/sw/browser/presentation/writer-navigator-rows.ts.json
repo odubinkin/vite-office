@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/writer-navigator-rows.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "navigator",
+    "capabilityIds": [
+      "CAP-0103",
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/writer-navigator-rows.ts#getRows",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx#orders nested sections by document and fly anchor in the pinned tdf40427 document",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::Display",
+        "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf40427.py#test_tdf40427",
+        "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py#test_Tdf144672"
+      ],
+      "justification": "Projects native hierarchy, collapsed ancestors, section indentation and sensitivity into browser tree rows.",
+      "knownViolations": [],
+      "localSymbols": [
+        "getRows",
+        "expandAncestors"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

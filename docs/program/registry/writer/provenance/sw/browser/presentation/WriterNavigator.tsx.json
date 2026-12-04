@@ -21,7 +21,8 @@
       "Connects Navigator to named-table unprotect through the original content tree.",
       "Projects the original frame and image Navigator categories.",
       "Connects row rename, deletion and category deletion to the Navigator content tree.",
-      "Displays enabled index sections and their nested marks from the existing Writer model."
+      "Displays enabled index sections and their nested marks from the existing Writer model.",
+      "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration."
     ],
     "evidence": {
       "local": [
@@ -100,6 +101,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
           "marker": "shows the three enabled indexes in the pinned tdf144672 document"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "orders nested sections by document and fly anchor in the pinned tdf40427 document"
         }
       ],
       "upstream": [
