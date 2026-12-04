@@ -1,10 +1,11 @@
 ---
 id: "202612040642-5XVWAN"
 title: "Connect Calc Shuffle and Refresh Range for worksheet database operations"
-status: "DOING"
+result_summary: "114 distinct tests in 13 affected suites, 65 source markers and static checks passed"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "65 resolved source markers and 23 runtime modules"
   findings:
     - "Source order, copied results and original history agree with the checked paths, including CALC-1047 through CALC-1049. Both temporarily unavailable pinned sort scenarios passed on retry."
-commit: null
+commit:
+  hash: "9df8e10af399384cb4ea41b4d950f57885516cf0"
+  message: "✨ 5XVWAN calc: connect native Shuffle and Refresh Range"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Shuffle and Refresh Range, worksheet descriptor replay and source history behavior."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "114 distinct tests in 13 affected Calc suites passed following the bounded pinned-fixture rerun. TypeScript, scoped ESLint, Prettier, JSDoc, resources, module boundaries, file size, whitespace and 65 source markers passed. Preserved CALC-1047 through CALC-1049."
+  -
+    type: "status"
+    at: "2026-12-04T07:01:33.605Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Shuffle and Refresh Range, worksheet descriptor replay and source history behavior."
 doc_version: 3
-doc_updated_at: "2026-12-04T07:00:07.671Z"
+doc_updated_at: "2026-12-04T07:01:33.606Z"
 doc_updated_by: "CODER"
 description: "Connect the original Data Shuffle and Refresh Range slots to native worksheet database descriptors, selection and history. Use the existing sort permutation, query and subtotal services, preserve original operation order and show the original range confirmation. Limit Refresh to the current local worksheet data sources and verify targeted regressions."
 sections:
