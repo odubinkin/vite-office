@@ -497,11 +497,13 @@ export abstract class SwCursorShell extends SwViewShell {
   }
   /** Leaves a flat table toward previous outer text, then tries following text, preserving failed selection. @returns Whether outer text exists. */
   public MoveOutOfTable(): boolean {
-    const table = this.IsCursorInTable();
-    if (table === undefined) return false;
-    const parent = FindTextStart(table),
-      nodes = parent.GetNodes();
+    const cursor = this.getShellCursor();
     for (const direction of [-1, 1]) {
+      const bound = direction < 0 ? cursor.Start() : cursor.End();
+      const table = bound.GetNode().FindTableNode();
+      if (!table) continue;
+      const parent = FindTextStart(table);
+      const nodes = parent.GetNodes();
       let index = direction < 0 ? table.GetIndex() - 1 : table.EndOfSectionNode().GetIndex() + 1;
       while (parent.GetIndex() < index && index < parent.EndOfSectionNode().GetIndex()) {
         const node = nodes.at(index);
@@ -510,7 +512,6 @@ export abstract class SwCursorShell extends SwViewShell {
           FindTextStart(node) === parent &&
           !node.IsInHiddenSection()
         ) {
-          const cursor = this.getShellCursor();
           cursor.DeleteMark();
           cursor.GetPoint().Assign(node, direction < 0 ? node.Len() : 0);
           return true;
@@ -520,7 +521,6 @@ export abstract class SwCursorShell extends SwViewShell {
     }
     return false;
   }
-
   /** Resolves a field at a collapsed caret or a selection covering its single marker. @returns Current field hint or absence. */
   public GetTextFieldAtCursor(): SwTextField<SwTextFieldValue> | undefined {
     const cursor = this.GetCursor();

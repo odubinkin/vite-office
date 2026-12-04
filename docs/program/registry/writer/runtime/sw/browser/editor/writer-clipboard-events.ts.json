@@ -18,9 +18,12 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/editor/writer-clipboard-events.ts#readBrowserWriterClipboardPaste"
+        "apps/office/src/sw/browser/editor/writer-clipboard-events.ts#readBrowserWriterClipboardPaste",
+        "vendor/libreoffice-reference/sw/source/uibase/dochdl/swdtflvr.cxx#SwTransferable::Paste",
+        "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx#copies and pastes the nested tables from tdf126504 with repeatable history",
+        "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx#round-trips named section and table structure through the browser clipboard"
       ],
-      "justification": "Parses native DataTransfer MIME values at the single browser edit-window boundary; no native LibreOffice source file is claimed as its owner.",
+      "justification": "Parses native DataTransfer MIME values at the single browser edit-window boundary; no native LibreOffice source file is claimed as its owner. Passes the browser HTML structural fragment into the Writer transfer owner alongside the existing text formats.",
       "knownViolations": [],
       "localSymbols": [
         "readBrowserWriterClipboardPaste",

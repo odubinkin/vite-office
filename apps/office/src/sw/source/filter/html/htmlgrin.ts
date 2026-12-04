@@ -14,7 +14,7 @@ import { fnMoveBackward, fnMoveForward } from "../../core/crsr/paminit";
 import { SvParserState } from "../../../../svtools/inc/svparser";
 import type { SwHTMLParser } from "./swhtml";
 import type { HTMLTable } from "./htmltab";
-import { SwContentNode } from "../../core/docnode/node";
+import { SwContentNode, SwEndNode } from "../../core/docnode/node";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwNodes } from "../../core/docnode/nodes";
 import { SwNodeIndex, SwPaM, SwPosition } from "../../core/crsr/pam";
@@ -120,9 +120,13 @@ export function NewAnchor(parser: SwHTMLParser): void {
   parser.PushContext(context);
 }
 
-/** Original CanRemoveNode admits preceding content. Transparent SwSectionNode is not represented by the current fixed/table/cell section types. @param parser - Actual importer. @param index - Current actual node offset. @returns Original admission for represented node kinds. */
+/** Original CanRemoveNode admits preceding content and the end of a named section. @param parser - Actual importer. @param index - Current actual node offset. @returns Original admission for represented node kinds. */
 export function CanRemoveNode(parser: SwHTMLParser, index: number): boolean {
-  return parser.m_xDoc.GetNodes().at(index - 1) instanceof SwContentNode;
+  const previous = parser.m_xDoc.GetNodes().at(index - 1);
+  return (
+    previous instanceof SwContentNode ||
+    (previous instanceof SwEndNode && Boolean(previous.StartOfSectionNode().GetSectionNode()))
+  );
 }
 /** Original cleanup closes pending attributes before deleting, moves complete contents with CutText, repositions actual marks in source order and finally resets the cursor mark. The explicit table borrows the original current-table field across the source fragment split. @param parser - Actual importer. @param current - Actual current table, or null outside tables. @returns Nothing. */
 export function StripTrailingPara(parser: SwHTMLParser, current: HTMLTable | null): void {

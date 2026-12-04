@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 410
+revision: 411
 origin:
   system: "manual"
 depends_on:
@@ -532,6 +532,23 @@ comments:
       Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
 
       The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer preserves nested tables and named text sections through browser Copy and Paste. Select All normalizes both native cursor endpoints when extending out of a nested table. The clipboard emits standard HTML from the actual source nodes. Native HTML import reconstructs complete table and section ranges and places them in one undo group. Native node and section-format ownership survive undo and redo.
+
+      - Command: `npm run test:writer -- WriterExtendedSelection WriterTableRedlines WriterMenuBar native-select-all native-table-delete native-table-paste native-table-plain-paste native-delete-history htmlnumwriter swhtml htmltab.make htmlgrin swdtflvr native-insert-storage native-frame-content-history odt-table-roundtrip`
+      - Result: pass. Evidence: 1,316 tests across 32 files. Scope: extended selection, clipboard, native table and section HTML, document history, adjacent editing paths, and ODT table round-trip.
+      - Command: `npm run test:writer -- WriterExtendedSelection`
+      - Result: pass. Evidence: 5 tests on the final assertions, including the pinned tdf126504 input with one-page layout, actual nested table parentage after browser paste and repeatable undo and redo, plus named section and table clipboard behavior.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`.
+      - Result: pass. Scope: changed paths and project static checks.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Scope: original source pointers and runtime registry. Semantic parity statuses remain at their previous levels.
+      - Command: `npm run test:static` while the pinned LibreOffice reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
+      - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
 
 events:
   -
@@ -1134,9 +1151,28 @@ events:
       Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
 
       The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
+  -
+    type: "comment"
+    at: "2026-12-04T08:20:49.756Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer preserves nested tables and named text sections through browser Copy and Paste. Select All normalizes both native cursor endpoints when extending out of a nested table. The clipboard emits standard HTML from the actual source nodes. Native HTML import reconstructs complete table and section ranges and places them in one undo group. Native node and section-format ownership survive undo and redo.
+
+      - Command: `npm run test:writer -- WriterExtendedSelection WriterTableRedlines WriterMenuBar native-select-all native-table-delete native-table-paste native-table-plain-paste native-delete-history htmlnumwriter swhtml htmltab.make htmlgrin swdtflvr native-insert-storage native-frame-content-history odt-table-roundtrip`
+      - Result: pass. Evidence: 1,316 tests across 32 files. Scope: extended selection, clipboard, native table and section HTML, document history, adjacent editing paths, and ODT table round-trip.
+      - Command: `npm run test:writer -- WriterExtendedSelection`
+      - Result: pass. Evidence: 5 tests on the final assertions, including the pinned tdf126504 input with one-page layout, actual nested table parentage after browser paste and repeatable undo and redo, plus named section and table clipboard behavior.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`.
+      - Result: pass. Scope: changed paths and project static checks.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Scope: original source pointers and runtime registry. Semantic parity statuses remain at their previous levels.
+      - Command: `npm run test:static` while the pinned LibreOffice reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
+      - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T07:57:35.269Z"
+doc_updated_at: "2026-12-04T08:20:49.756Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

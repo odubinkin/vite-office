@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/html/htmlsect.ts",
+          "marker": "NewDivision"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/html/htmlsect.ts",
+          "marker": "EndSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "round-trips named section and table structure through the browser clipboard"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/html/htmlsect.cxx",
+          "marker": "SwHTMLParser::NewDivision"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/html/htmlsect.cxx",
+          "marker": "SwHTMLParser::EndSection"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/filter/html/htmlsect.ts",
+    "localSymbols": [
+      "NewDivision",
+      "EndSection"
+    ],
+    "omittedResponsibilities": [
+      "Positioned containers, linked, multicolumn and HTML header and footer sections remain outside the represented path."
+    ],
+    "preservedResponsibilities": [
+      "Creates native named sections from HTML divisions and closes them at their matching end boundary."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/filter/html/htmlsect.cxx",
+    "upstreamSymbols": [
+      "SwHTMLParser::NewDivision",
+      "SwHTMLParser::EndSection"
+    ]
+  }
+}

@@ -1,6 +1,9 @@
 /** @fileoverview Owns represented SwUndoInserts/SwUndoInsDoc native numeric range and removed-content history from untblk.cxx. */
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwTextNode } from "../txtnode/ndtxt";
+import type { SwNode } from "../docnode/node";
+import { PaMCorrAbs } from "../doc/doccorr";
+import { ReparentSectionFormats } from "../docnode/nodes.section";
 import type { SwDoc } from "../doc/doc";
 import type { SwTextFormatColl } from "../doc/fmtcol";
 import { SwHistory } from "./rolbck";
@@ -130,5 +133,72 @@ export class SwUndoInsDoc extends SwUndoInserts {
   /** Captures the document-read boundary. @param point - Actual point. @param before - Original display state. @returns Nothing. */
   public constructor(point: SwPosition, before: SwUndoCursorState) {
     super(point, before);
+  }
+}
+
+/** Retains copied whole document nodes while an insertion is undone. */
+export class SwUndoCpyDoc extends SwUndo {
+  private readonly first: SwNode;
+  private readonly document: SwDoc;
+  private detached: number | undefined;
+
+  /** Retains imported nodes in the native undo array until they can be attached. @param target - Actual text boundary after the insertion. @param nodes - Original parsed document blocks. @param before - Original cursor. @returns Copy history. */
+  public constructor(
+    private readonly target: SwTextNode,
+    nodes: readonly SwNode[],
+    before: SwUndoCursorState,
+  ) {
+    super("Insert Document", before, before);
+    this.first = nodes[0] as SwNode;
+    this.document = target.GetDoc();
+    this.detached = this.document.GetUndoManager().GetUndoNodes().RetainSection(nodes);
+  }
+
+  /** Reattaches the copied original nodes before the current text boundary. @param context - Writer undo context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const nodes = doc.GetNodes();
+    const undo = doc.GetUndoManager().GetUndoNodes();
+    if (this.detached === undefined) throw new Error("Writer insertion history lost its nodes.");
+    const content = undo.TakeSection(this.detached);
+    this.detached = undefined;
+    const insertion = this.target.GetIndex();
+    nodes.RestoreSection(insertion, content);
+    ReparentSectionFormats(nodes, insertion, insertion + content.length);
+    const position = new SwPosition(this.target);
+    try {
+      this.SetAfterCursorPosition(position);
+    } finally {
+      position.Dispose();
+    }
+  }
+
+  /** Moves complete inserted nodes out of the document. @param context - Writer undo context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const nodes = doc.GetNodes();
+    const start = new SwPosition(this.first);
+    const finish = new SwPosition(this.target);
+    const range = new SwPaM(finish, start);
+    try {
+      PaMCorrAbs(range, finish);
+      this.detached = doc
+        .GetUndoManager()
+        .GetUndoNodes()
+        .RetainSection(
+          nodes.DetachNodeRange(this.first.GetIndex(), this.target.GetIndex(), this.target),
+        );
+    } finally {
+      range.Dispose();
+      finish.Dispose();
+      start.Dispose();
+    }
+  }
+
+  /** Releases the retained native insertion when discarded from history. @returns Nothing. */
+  public override Dispose(): void {
+    if (this.detached !== undefined)
+      this.document.GetUndoManager().GetUndoNodes().Release(this.detached);
+    super.Dispose();
   }
 }

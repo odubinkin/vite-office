@@ -12,5 +12,5 @@ export function readBrowserWriterClipboardPaste(
 
 /** Preserves native clipboard format when a parsed transfer enters Writer. @param paste - Browser import record. @returns Writer-owned transfer document. */
 export function createWriterTransferDocument(paste: WriterClipboardPaste): WriterTransferDocument {
-  return { isBlock: paste.isBlock, paragraphs: paste.paragraphs, source: paste.source };
+  return { ...paste };
 }
