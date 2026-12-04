@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.bookmark.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+    "localSymbols": [
+      "DomainMapperBookmarks"
+    ],
+    "upstreamSymbols": [
+      "DomainMapper_Impl::SetBookmarkName",
+      "DomainMapper_Impl::StartOrEndBookmark",
+      "DomainMapper_Impl::SetMoveBookmark",
+      "DomainMapper_Impl::CreateRedline"
+    ],
+    "preservedResponsibilities": [
+      "Pairs bookmark ranges at actual native text positions. Uses the original move bookmark prefixes, shared name order and last-ID fallback for the document's move groups."
+    ],
+    "omittedResponsibilities": [
+      "Native permission ranges, table move handling and positions across unsupported text stories remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.bookmark.ts",
+          "marker": "DomainMapperBookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+          "marker": "void DomainMapper_Impl::SetBookmarkName"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.bookmark.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps original bookmark and move identity operations together within the local source size limit."
+    }
+  }
+}

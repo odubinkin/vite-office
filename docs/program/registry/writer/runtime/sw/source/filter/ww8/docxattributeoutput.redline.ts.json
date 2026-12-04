@@ -21,7 +21,7 @@
         "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
         "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
       ],
-      "justification": "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens. Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open.\nDOCX run-format revisions checkpoint: Serializes the leading character-format change as rPrChange with author, date and prior character attributes. The represented native sequence number defaults to zero.\nDOCX paragraph-format revision checkpoint: Shares the native format-revision metadata writer between character and paragraph properties.",
+      "justification": "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens. Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open.\nDOCX run-format revisions checkpoint: Serializes the leading character-format change as rPrChange with author, date and prior character attributes. The represented native sequence number defaults to zero.\nDOCX paragraph-format revision checkpoint: Shares the native format-revision metadata writer between character and paragraph properties.\nDOCX tracked move checkpoint: Writes move run and marker wrappers when admitted by the original bookmark and index-section conditions, with ordinary text in a moved deletion.",
       "knownViolations": [],
       "localSymbols": [
         "DocxRedlineOutput"

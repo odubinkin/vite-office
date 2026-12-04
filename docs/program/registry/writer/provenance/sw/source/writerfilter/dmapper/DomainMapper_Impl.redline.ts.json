@@ -19,7 +19,8 @@
       "Creates represented run and paragraph-marker insertion/deletion redlines over actual XTextRange values, with native author, date and Epoch fallback.",
       "Captures previous character properties in a separate native mapper context and records the run-format layer after text revisions. Paragraph-property and marker-format revisions are outside this checkpoint.",
       "Captures previous paragraph properties in their native mapper context. Applies paragraph-format revisions in the original run order and keeps their lifetime scoped to a paragraph.",
-      "Keeps empty-paragraph marker changes in the paragraph lifetime, restores the separator range on DOCX reimport, and retains the native omission of the marker-specific prior character properties."
+      "Keeps empty-paragraph marker changes in the paragraph lifetime, restores the separator range on DOCX reimport, and retains the native omission of the marker-specific prior character properties.",
+      "Maps Word move directions to native Delete and Insert with RedlineMoved, including the original terminating-run paragraph marker behavior."
     ],
     "omittedResponsibilities": [
       "Moves, prior formatting and broader native layering and overlap normalization remain outside the represented text range operations."
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf124491"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
@@ -59,6 +64,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
           "marker": "testTdf124491"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },

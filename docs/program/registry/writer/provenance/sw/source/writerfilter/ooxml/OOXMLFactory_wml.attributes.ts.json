@@ -20,7 +20,8 @@
       "Adds the original run and paragraph-mark revision metadata attributes from CT_RunTrackChange and CT_ParaTrackChange.",
       "Admits the original CT_RPrChange author/date metadata.",
       "Admits generated paragraph-format redline metadata attributes.",
-      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker."
+      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker.",
+      "Uses the original CT_MoveBookmark definition and its move-range start callbacks."
     ],
     "omittedResponsibilities": [
       "Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open."
@@ -54,6 +55,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf124491"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
@@ -68,6 +73,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
           "marker": "testTdf124491"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },

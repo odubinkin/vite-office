@@ -3,6 +3,13 @@
 /** Native resources1 table. */
 // prettier-ignore
 export const resources1 = [
+  [1770080, "doc:moveFromRangeEnd", 92131],
+  [1770080, "doc:moveToRangeStart", 92152],
+  [1770080, "doc:moveToRangeEnd", 92133],
+  [1770080, "doc:commentRangeStart", 92143],
+  [1770080, "doc:commentRangeEnd", 92144],
+  [1770080, "doc:customXmlInsRangeStart", 92102],
+  [1770080, "doc:customXmlInsRangeEnd", 92105],
   [1770080, "doc:customXmlDelRangeStart", 92108],
   [1770080, "doc:customXmlDelRangeEnd", 92111],
   [1770080, "doc:customXmlMoveFromRangeStart", 92114],

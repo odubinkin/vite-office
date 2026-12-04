@@ -6,6 +6,7 @@ import { PropertyState } from "../../../../udkapi/com/sun/star/beans/PropertySta
 import { PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 import { SwPaM } from "../../core/crsr/pam";
 import { SwXTextRange } from "../../core/unocore/unoobj2";
+import { unicode } from "../../core/unocore/unocrsrhelper";
 import { NumberingPropertySequence } from "../../core/unocore/unosett-properties";
 import type { SwXText } from "../../core/unocore/unotext";
 import {
@@ -19,18 +20,27 @@ import { ConvertDateStringToDateTime } from "./ConversionHelper";
 import { getPropertyName, PropertyIds as P } from "./PropertyIds";
 import { RedlineParams } from "./PropertyMap";
 import type { DomainMapper } from "./DomainMapper";
-import { ContextType } from "./DomainMapper_Impl";
+import { ContextType, type DomainMapper_Impl } from "./DomainMapper_Impl";
 import { cppu_detail_getUnoType_PropertyValue } from "../../../../udkapi/com/sun/star/beans/PropertyValue";
 
 const insertToken = getNamespacedToken("doc:ins");
 const deleteToken = getNamespacedToken("doc:del");
+const moveFromToken = getNamespacedToken("doc:moveFrom");
+const moveToToken = getNamespacedToken("doc:moveTo");
 const formatToken = getNamespacedToken("doc:mod");
 const paragraphFormatToken = getNamespacedToken("doc:ParagraphFormat");
+
+/** Identifies the two native move directions. @param data - Parsed revision. @returns Whether it is a move. */
+function IsMove(data: RedlineParams): boolean {
+  return data.m_nToken === moveFromToken || data.m_nToken === moveToToken;
+}
 
 /** Owns the native active run stack and pending paragraph marker for the current text stream. */
 export class DomainMapperRedlines {
   private readonly m_aRedlines: RedlineParams[] = [];
   private m_pParaMarkerRedline: RedlineParams | undefined;
+  private m_pParaMarkerRedlineMove: RedlineParams | undefined;
+  private m_bIsParaMarkerMove = false;
   private m_currentRedline: RedlineParams | undefined;
   private m_runFormatRedline: RedlineParams | undefined;
   private m_paragraphFormatRedline: RedlineParams | undefined;
@@ -40,6 +50,22 @@ export class DomainMapperRedlines {
   /** Dispatches original tracked-content and run-format modifiers. @param mapper - Native mapper and context owner. @param modifier - Source SPRM. @returns Whether the modifier belongs to this owner. */
   HandleRedline(mapper: DomainMapper, modifier: Sprm): boolean {
     const id = modifier.getId();
+    switch (id) {
+      case N.LN_EG_RangeMarkupElements_moveFromRangeStart:
+      case N.LN_EG_RangeMarkupElements_moveToRangeStart:
+        mapper.impl.bookmarks.SetMoveBookmark(
+          mapper.impl.GetStreamState(),
+          id === N.LN_EG_RangeMarkupElements_moveFromRangeStart,
+        );
+        return true;
+      case N.LN_EG_RangeMarkupElements_moveFromRangeEnd:
+      case N.LN_EG_RangeMarkupElements_moveToRangeEnd:
+        return true;
+      case N.LN_CT_ParaRPr_moveFrom:
+      case N.LN_CT_ParaRPr_moveTo:
+        this.m_bIsParaMarkerMove = true;
+        return true;
+    }
     if ((id === N.LN_CT_RPrChange_rPr || id === N.LN_CT_PPrChange_pPr) && this.m_currentRedline) {
       const context =
         id === N.LN_CT_PPrChange_pPr
@@ -72,7 +98,7 @@ export class DomainMapperRedlines {
     if (id === N.LN_endtrackchange) {
       const previous = this.m_aRedlines.pop();
       if (!previous) throw new Error("OOXML endtrackchange has no starting redline");
-      previous.dispose();
+      if (previous !== this.m_pParaMarkerRedlineMove) previous.dispose();
       return true;
     }
     const formatting = id === N.LN_EG_RPrContent_rPrChange;
@@ -102,7 +128,8 @@ export class DomainMapperRedlines {
         !markerFormatting &&
         !paragraphFormatting &&
         current.m_nToken !== insertToken &&
-        current.m_nToken !== deleteToken
+        current.m_nToken !== deleteToken &&
+        !IsMove(current)
       )
         throw new Error(`Unsupported OOXML text redline token: ${current.m_nToken}`);
     } catch (error) {
@@ -155,25 +182,36 @@ export class DomainMapperRedlines {
     }
   }
 
-  /** Creates the original changes for a completed text portion and releases its temporary range. @param range - Owned range of inserted text. @returns Nothing. */
-  CheckRedline(range: SwXTextRange): void {
+  /** Releases the saved final move run if its original tracking scope has ended. @returns Nothing. */
+  private ClearParaMarkerRedlineMove(): void {
+    const move = this.m_pParaMarkerRedlineMove;
+    this.m_pParaMarkerRedlineMove = undefined;
+    if (move && !this.m_aRedlines.includes(move)) move.dispose();
+  }
+
+  /** Creates the original changes for a completed text portion and releases its temporary range. @param range - Owned range of inserted text. @param impl - Mapper that owns move bookmark identities. @returns Nothing. */
+  CheckRedline(range: SwXTextRange, impl: DomainMapper_Impl): void {
     try {
       if (range.GetPaM().Start().compare(range.GetPaM().End()) === 0) return;
+      this.ClearParaMarkerRedlineMove();
       if (
         this.m_paragraphFormatRedline &&
         (!this.paragraphHasText || (!this.m_runFormatRedline && this.m_aRedlines.length === 0))
       )
-        this.CreateRedline(range, this.m_paragraphFormatRedline);
+        this.CreateRedline(range, this.m_paragraphFormatRedline, impl);
       this.paragraphHasText = true;
-      for (const data of this.m_aRedlines) this.CreateRedline(range, data);
-      if (this.m_runFormatRedline) this.CreateRedline(range, this.m_runFormatRedline);
+      for (const data of this.m_aRedlines) {
+        this.CreateRedline(range, data, impl);
+        if (IsMove(data)) this.m_pParaMarkerRedlineMove = data;
+      }
+      if (this.m_runFormatRedline) this.CreateRedline(range, this.m_runFormatRedline, impl);
     } finally {
       range.dispose();
     }
   }
 
-  /** Applies the pending paragraph-mark change to the separator just appended by Writer. @param paragraph - Completed paragraph range. @param text - Active text owner. @returns Nothing. */
-  CheckParaMarkerRedline(paragraph: SwXTextRange, text: SwXText): void {
+  /** Applies the pending paragraph-mark change to the separator just appended by Writer. @param paragraph - Completed paragraph range. @param text - Active text owner. @param impl - Mapper that owns move bookmark identities. @returns Nothing. */
+  CheckParaMarkerRedline(paragraph: SwXTextRange, text: SwXText, impl: DomainMapper_Impl): void {
     this.EndCharacterGroup();
     const paragraphFormat = this.m_paragraphFormatRedline;
     const previous = this.m_previousRedline;
@@ -183,10 +221,12 @@ export class DomainMapperRedlines {
     this.m_paragraphFormatRedline = undefined;
     this.m_previousRedline = undefined;
     const data = this.m_pParaMarkerRedline;
+    const move = this.m_bIsParaMarkerMove ? this.m_pParaMarkerRedlineMove : undefined;
     this.m_pParaMarkerRedline = undefined;
-    if (!data && !emptyFormat) {
+    if (!data && !emptyFormat && !move) {
       previous?.dispose();
       paragraphFormat?.dispose();
+      this.EndParaMarkerMove();
       return;
     }
     const end = text.getEnd();
@@ -194,8 +234,9 @@ export class DomainMapperRedlines {
     const range = new SwXTextRange(cursor, text, false);
     try {
       if (cursor.Start().compare(cursor.End()) !== 0) {
-        if (emptyFormat) this.CreateRedline(range, emptyFormat);
-        if (data) this.CreateRedline(range, data);
+        if (emptyFormat) this.CreateRedline(range, emptyFormat, impl);
+        const marker = data ?? move;
+        if (marker) this.CreateRedline(range, marker, impl);
       }
     } finally {
       range.dispose();
@@ -204,17 +245,25 @@ export class DomainMapperRedlines {
       data?.dispose();
       previous?.dispose();
       paragraphFormat?.dispose();
+      this.EndParaMarkerMove();
     }
   }
 
-  /** Calls XRedline with the original type and metadata properties. @param range - Live Writer range. @param data - Parsed native parameters. @returns Nothing. */
-  private CreateRedline(range: SwXTextRange, data: RedlineParams): void {
+  /** Clears retained move information after processing a paragraph marker. @returns Nothing. */
+  private EndParaMarkerMove(): void {
+    if (!this.m_pParaMarkerRedlineMove) return;
+    this.ClearParaMarkerRedlineMove();
+    this.m_bIsParaMarkerMove = false;
+  }
+
+  /** Calls XRedline with the original type and metadata properties. @param range - Live Writer range. @param data - Parsed native parameters. @param impl - Mapper that owns move bookmark identities. @returns Nothing. */
+  private CreateRedline(range: SwXTextRange, data: RedlineParams, impl: DomainMapper_Impl): void {
     const type =
       data.m_nToken === formatToken
         ? "Format"
         : data.m_nToken === paragraphFormatToken
           ? "ParagraphFormat"
-          : data.m_nToken === insertToken
+          : data.m_nToken === insertToken || data.m_nToken === moveToToken
             ? "Insert"
             : "Delete";
     const date = ConvertDateStringToDateTime(
@@ -242,9 +291,17 @@ export class DomainMapperRedlines {
         value,
       ]) => new PropertyValue(getPropertyName(id), 0, value, PropertyState.DIRECT_VALUE),
     );
+    const movedName = unicode("RedlineMoved");
+    const movedValue = new Any(
+      [IsMove(data) ? impl.bookmarks.GetRedlineMovedID(impl.GetStreamState()) : 0],
+      "sal_uInt32",
+    );
+    properties.push(new PropertyValue(movedName, 0, movedValue, PropertyState.DIRECT_VALUE));
     try {
       range.makeRedline(type, properties);
     } finally {
+      movedName.dispose();
+      movedValue.dispose();
       for (const property of properties) property.dispose();
       for (const [, value] of values) value.dispose();
     }
@@ -253,6 +310,7 @@ export class DomainMapperRedlines {
   /** Discards unclosed source changes. @returns Nothing. */
   dispose(): void {
     this.EndCharacterGroup();
+    this.ClearParaMarkerRedlineMove();
     this.m_previousRedline?.dispose();
     this.m_previousRedline = undefined;
     this.m_paragraphFormatRedline?.dispose();

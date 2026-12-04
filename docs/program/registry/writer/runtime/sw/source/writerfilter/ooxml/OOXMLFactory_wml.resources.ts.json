@@ -21,9 +21,10 @@
         "vendor/libreoffice-reference/sw/source/writerfilter/ooxml/factoryimpl_ns.py",
         "apps/office/src/sw/source/filter/ww8/docxexport.numbered-list.test.ts",
         "apps/office/e2e/writer-docx-styles.spec.ts",
-        "apps/office/src/sw/source/writerfilter/ooxml/OOXMLDocumentImpl.test.ts"
+        "apps/office/src/sw/source/writerfilter/ooxml/OOXMLDocumentImpl.test.ts",
+        "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx"
       ],
-      "justification": "DOCX open and download reach the native Writer graph through the existing shell and dialogs. Original package relationships, represented text/runs and style import are exercised. Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open. Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document. Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
+      "justification": "DOCX open and download reach the native Writer graph through the existing shell and dialogs. Original package relationships, represented text/runs and style import are exercised. Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open. Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document. Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.\nDOCX tracked move checkpoint: Uses the original CT_MoveBookmark definition and its move-range start callbacks.",
       "knownViolations": [],
       "localSymbols": [
         "resources0"

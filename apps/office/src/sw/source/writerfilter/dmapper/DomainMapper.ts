@@ -299,7 +299,11 @@ export class DomainMapper implements Properties, Stream {
   }
   /** Native consumed attribute handlers retain source ordering and positive legacy twip ceiling. @param id - Original resource ID. @param value - Attribute. @returns Nothing. */
   attribute(id: Id, value: Value): void {
-    if (this.sdt.attribute(id) || this.impl.HandleBookmarkAttribute(id, value)) return;
+    if (
+      this.sdt.attribute(id) ||
+      this.impl.bookmarks.HandleBookmarkAttribute(this.impl.GetStreamState(), id, value)
+    )
+      return;
     const context = this.impl.GetTopContext();
     if (!context) return;
     const n = value.getInt();

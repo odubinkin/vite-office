@@ -106,6 +106,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
@@ -144,6 +148,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx",
           "marker": "TabAtLeftIndentForParagraphsInList"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },
@@ -191,7 +199,8 @@
       "Applies resolved text defaults during the original settings-table callback.",
       "Routes paragraph tab lists and paragraph-default resources through their original property callbacks.",
       "Dispatches the original trackchange, paratrackchange and endtrackchange modifiers to the active substream.",
-      "Dispatches the original run-format revision and closes its owner at the character group boundary."
+      "Dispatches the original run-format revision and closes its owner at the character group boundary.",
+      "Routes the original bookmark attributes to the scoped mapper bookmark owner."
     ],
     "omittedResponsibilities": [
       "Whole native module interfaces/ABI and unconsumed responsibilities are not claimed.",

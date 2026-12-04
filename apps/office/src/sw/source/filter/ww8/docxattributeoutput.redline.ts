@@ -3,6 +3,7 @@ import { getTokenFromUtf8 as token } from "../../../../oox/source/token/tokenmap
 import { FSNS, type FastSerializerHelper } from "../../../../sax/inc/fshelper";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { GetRedlineAuthor, type SwRedlineData } from "../../core/doc/docredln";
+import { SectionType } from "../../core/docnode/section";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { DateTimeToOUString } from "../../../../tools/source/datetime/datetimeutils";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
@@ -10,17 +11,39 @@ import { WriteRunPropertyItems } from "./docxattributeoutput.paragraph";
 
 const w = token("w");
 
-/** Supplies the native element for a represented revision. @param data - Original metadata. @returns Token when represented. */
-function revisionToken(data: SwRedlineData): number | undefined {
-  if (data.GetType() === RedlineType.Insert) return token("ins");
-  if (data.GetType() === RedlineType.Delete) return token("del");
+/** Supplies the native element for a represented revision. @param data - Original metadata. @param moved - Whether the move is valid in this position. @returns Token when represented. */
+function revisionToken(data: SwRedlineData, moved: boolean): number | undefined {
+  if (data.GetType() === RedlineType.Insert) return token(moved ? "moveTo" : "ins");
+  if (data.GetType() === RedlineType.Delete) return token(moved ? "moveFrom" : "del");
   return undefined;
 }
 
 /** Owns package-wide revision IDs and the active run revision. */
 export class DocxRedlineOutput {
   private m_nRedlineId = 0;
+  private inTOX = false;
+  InMoveBookmark = false;
   Run: SwRedlineData | null = null;
+
+  /** Applies GetCurTOX's original section lookup to select the revision syntax for this paragraph. @param node - Current source paragraph. @returns Nothing. */
+  SetParagraph(node: SwTextNode): void {
+    this.inTOX = false;
+    for (
+      let section = node.FindSectionNode();
+      section;
+      section = section.StartOfSectionNode().FindSectionNode()
+    ) {
+      if (section.GetSection().GetSectionData().type === SectionType.ToxContent) {
+        this.inTOX = true;
+        break;
+      }
+    }
+  }
+
+  /** Checks the original move wrapper admission for the text run or marker. @param data - Original revision. @param paragraph - Whether writing marker properties. @returns Whether to emit Word move tags. */
+  private IsMoved(data: SwRedlineData | null, paragraph = false): boolean {
+    return (this.InMoveBookmark || paragraph) && (data?.GetMovedID() ?? 0) !== 0 && !this.inTOX;
+  }
 
   /** Opens the original revision layers, oldest first. @param serializer - Current part. @param data - Current revision. @param paragraph - Whether writing the paragraph marker. @returns Nothing. */
   StartRedline(
@@ -31,7 +54,7 @@ export class DocxRedlineOutput {
     if (!data) return;
     if (!paragraph) this.StartRedline(serializer, data.GetNext());
     const id = String(this.m_nRedlineId++);
-    const element = revisionToken(data);
+    const element = revisionToken(data, this.IsMoved(data, paragraph));
     if (element === undefined) return;
     const author = GetRedlineAuthor(data.GetAuthor());
     const stamp = data.GetTimeStamp();
@@ -65,7 +88,7 @@ export class DocxRedlineOutput {
     paragraph = false,
   ): void {
     if (!data) return;
-    const element = revisionToken(data);
+    const element = revisionToken(data, this.IsMoved(data, paragraph));
     if (element !== undefined) serializer.endElementNS(w, element);
     if (!paragraph) this.EndRedline(serializer, data.GetNext());
   }
@@ -73,8 +96,9 @@ export class DocxRedlineOutput {
   /** Chooses the native deleted-text representation from the leading two layers. @returns Word text token. */
   GetTextToken(): number {
     return token(
-      this.Run?.GetType() === RedlineType.Delete ||
-        this.Run?.GetNext()?.GetType() === RedlineType.Delete
+      !this.IsMoved(this.Run) &&
+        (this.Run?.GetType() === RedlineType.Delete ||
+          this.Run?.GetNext()?.GetType() === RedlineType.Delete)
         ? "delText"
         : "t",
     );

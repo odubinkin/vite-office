@@ -714,3 +714,188 @@ it("round-trips and rejects a DOCX format revision on an empty paragraph marker"
     carrier.Dispose();
   }
 });
+
+it("ports pinned tdf145720 for named Word move ranges", /** Checks the shared native move ID and Word move range metadata. @returns Completion. */ async () => {
+  const doc = await importOOXML(
+    new Uint8Array(
+      readFileSync(
+        "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf104797.docx",
+      ),
+    ),
+    {},
+  );
+  try {
+    const moves = doc
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .entries()
+      .filter(
+        /** Selects the two directions, including split move portions. @param range - Native redline. @returns Whether it belongs to the move. */ (
+          range,
+        ) => range.GetRedlineData().GetMovedID() > 1,
+      );
+    expect(
+      new Set(
+        moves.map(
+          /** Reads the native group ID. @param range - Move portion. @returns Move ID. */ (
+            range,
+          ) => range.GetRedlineData().GetMovedID(),
+        ),
+      ),
+    ).toEqual(new Set([2]));
+    expect(
+      new Set(
+        moves.map(
+          /** Reads the native direction. @param range - Move portion. @returns Redline type. */ (
+            range,
+          ) => range.GetRedlineData().GetType(),
+        ),
+      ),
+    ).toEqual(new Set([RedlineType.Insert, RedlineType.Delete]));
+    expect(
+      moves.some(
+        /** Detects a terminating move that tracks the paragraph separator. @param range - Move portion. @returns Whether the range crosses a separator. */ (
+          range,
+        ) => range.Start().GetNodeIndex() < range.End().GetNodeIndex(),
+      ),
+    ).toBe(true);
+    const archive = await DocumentArchive.open(await DocxExport.WriteDocument(doc));
+    const word = new DOMParser().parseFromString(
+      await archive.readTextEntry("word/document.xml"),
+      "application/xml",
+    );
+    const paragraphs = word.getElementsByTagName("w:p");
+    for (const [index, direction] of ["From", "To"].entries()) {
+      const starts = paragraphs[index]?.getElementsByTagName(`w:move${direction}RangeStart`);
+      const ends = paragraphs[index]?.getElementsByTagName(`w:move${direction}RangeEnd`);
+      expect(starts).toHaveLength(1);
+      expect(ends).toHaveLength(1);
+      expect(starts?.[0]?.getAttribute("w:id")).toBe(ends?.[0]?.getAttribute("w:id"));
+      expect(starts?.[0]?.getAttribute("w:name")).toBe("move471382752");
+      expect(starts?.[0]?.getAttribute("w:author")).toBe("Tekijä");
+      expect(starts?.[0]?.getAttribute("w:date")).toBe("1970-01-01T00:00:00Z");
+    }
+  } finally {
+    doc.Dispose();
+  }
+});
+
+it.each([
+  ["Accept", "A||move|B"],
+  ["Reject", "A|move||B"],
+] as const)(
+  "%s in Manage Changes reviews both sides of an imported DOCX move",
+  /** Exercises paired native decisions, preserved unrelated insertion and one-step undo. @param action - Review decision. @param result - Reviewed text. @returns Completion. */ async (
+    action,
+    result,
+  ) => {
+    const carrier = createWriterDocument();
+    const session = createWriterDocumentSession();
+    const workbench = render(<WriterWorkbench view={session.view} isActive />);
+    try {
+      const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
+        <w:r><w:t>A|</w:t></w:r>
+        <w:moveFromRangeStart w:id="11" w:name="paired" w:author="Ada"/>
+        <w:moveFrom w:id="12" w:author="Ada"><w:r><w:t>move</w:t></w:r></w:moveFrom>
+        <w:moveFromRangeEnd w:id="11"/>
+        <w:r><w:t>|</w:t></w:r>
+        <w:moveToRangeStart w:id="13" w:name="paired" w:author="Ada"/>
+        <w:moveTo w:id="14" w:author="Ada"><w:r><w:t>move</w:t></w:r></w:moveTo>
+        <w:moveToRangeEnd w:id="13"/>
+        <w:ins w:id="15" w:author="Ada"><w:r><w:t>|B</w:t></w:r></w:ins>
+        </w:p></w:body></w:document>`;
+      const bytes = await withPart(
+        await DocxExport.WriteDocument(carrier),
+        xml,
+        "word/document.xml",
+      );
+      await act(
+        /** Opens the package through the normal Writer shell. @returns Completion. */ async () => {
+          await session.docShell.OpenDocx(bytes, session.docShell.GetDocumentState(), {
+            kind: "input",
+            name: "move.docx",
+            filterId: "Office Open XML Text",
+            source: { kind: "external", reference: bytes },
+          });
+        },
+      );
+      const doc = session.docShell.GetDoc();
+      const table = doc.GetIDocumentRedlineAccess().GetRedlineTable();
+      expect(
+        table
+          .entries()
+          .map(
+            /** Reads original group identities in range order. @param range - Native change. @returns Move group. */ (
+              range,
+            ) => range.GetRedlineData().GetMovedID(),
+          ),
+      ).toEqual([2, 2, 0]);
+      act(
+        /** Opens the review dialog from the original Writer command. @returns Nothing. */ () => {
+          session.view.Execute(Commands.acceptTrackedChanges);
+        },
+      );
+      const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+      fireEvent.click(review.getByRole("button", { name: "Moved (deletion)" }));
+      fireEvent.click(review.getByRole("button", { name: action }));
+      expect(doc.paragraphs[0]?.GetText()).toBe(result);
+      expect(table.entries()).toHaveLength(1);
+      expect(table.entries()[0]?.GetRedlineData().GetMovedID()).toBe(0);
+      act(
+        /** Restores both sides of the original move. @returns Nothing. */ () => {
+          expect(session.view.GetWrtShell().Undo()).toBe(true);
+        },
+      );
+      expect(doc.paragraphs[0]?.GetText()).toBe("A|move|move|B");
+      expect(table.entries()).toHaveLength(3);
+    } finally {
+      workbench.unmount();
+      session.Close();
+      carrier.Dispose();
+    }
+  },
+);
+
+it.each([
+  ["tdf165059_broken.docx", "outside move ranges"],
+  ["tdf165933.docx", "moved deletion text"],
+] as const)(
+  "ports pinned %s for %s",
+  /** Runs the original export assertions, including a positive assertion for a real moved source. @param fixture - Original document. @param scenario - Original behavior. @returns Completion. */ async (
+    fixture,
+    scenario,
+  ) => {
+    const doc = await importOOXML(
+      new Uint8Array(
+        readFileSync("../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/" + fixture),
+      ),
+      {},
+    );
+    try {
+      const archive = await DocumentArchive.open(await DocxExport.WriteDocument(doc));
+      const word = new DOMParser().parseFromString(
+        await archive.readTextEntry("word/document.xml"),
+        "application/xml",
+      );
+      const from = word.getElementsByTagName("w:moveFrom");
+      if (scenario === "outside move ranges") {
+        expect(from).toHaveLength(0);
+        expect(word.getElementsByTagName("w:moveTo")).toHaveLength(0);
+        expect(word.getElementsByTagName("w:ins")).toHaveLength(1);
+        expect(word.getElementsByTagName("w:del")).toHaveLength(1);
+        expect(word.getElementsByTagName("w:delText")).toHaveLength(1);
+      } else {
+        const run = Array.from(from).find(
+          /** Finds a real move wrapper rather than a marker property. @param element - Move element. @returns Whether it wraps a run. */ (
+            element,
+          ) => element.firstElementChild?.tagName === "w:r",
+        );
+        assert(run);
+        expect(run.getElementsByTagName("w:delText")).toHaveLength(0);
+        expect(run.getElementsByTagName("w:t").length).toBeGreaterThan(0);
+      }
+    } finally {
+      doc.Dispose();
+    }
+  },
+);

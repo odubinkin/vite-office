@@ -18,7 +18,8 @@
     ],
     "preservedResponsibilities": [
       "DOCX exports native hyperlink ranges using relationship and field representations and emits the represented collapsed bookmark start and end positions.",
-      "DOCX serializes start and end as separate events using the same Word ID for overlapping and multi-paragraph bookmark ranges."
+      "DOCX serializes start and end as separate events using the same Word ID for overlapping and multi-paragraph bookmark ranges.",
+      "Writes named move ranges by their original bookmark prefixes, pairing Word IDs and requiring first-run move metadata for a serialized start."
     ],
     "omittedResponsibilities": [
       "Column bookmarks, implicit and TOX bookmarks, and desktop file base rewriting remain open."
@@ -36,12 +37,20 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docx-bookmarks.test.ts",
           "marker": "retains overlapping bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx",
           "marker": "DocxAttributeOutput::StartURL"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },

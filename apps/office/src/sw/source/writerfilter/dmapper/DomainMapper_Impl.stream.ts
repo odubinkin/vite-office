@@ -15,6 +15,7 @@ export class StreamState {
   readonly bookmarks = new Map<string, { name: string; position: SwPosition }>();
   currentBookmarkId = "";
   currentBookmarkName = "";
+  currentBookmarkPrefix = "";
 
   /** Borrows the original destination text for this parser stream. @param text - Native Writer text owner. @returns Stream state. */
   constructor(readonly text: SwXText) {}

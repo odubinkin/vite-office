@@ -133,6 +133,7 @@ function Out_SwTextNode(
   const serializer = output.GetSerializer();
   const paragraph = token("p");
   serializer.startElementNS(w, paragraph);
+  output.Redlines.SetParagraph(node);
   output.OutputParagraphProperties(node, section);
   const text = node.GetText();
   const hints = node.GetpSwpHints()?.entries() ?? [];
@@ -184,7 +185,13 @@ function Out_SwTextNode(
       if (link?.format instanceof SwFormatINetFormat)
         linkField = StartURL(output, link.format.GetHyperlink());
     }
-    bookmarks.WriteAt(output, node, start);
+    const redline = redlines.find(
+      /** Looks up the current native redline at this run. @param change - Clipped range. @returns Whether the revision covers the run. */ (
+        change,
+      ) => change.start <= start && end <= change.end,
+    );
+    bookmarks.WriteAt(output, node, start, redline?.data);
+    output.Redlines.InMoveBookmark = bookmarks.IsInMoveBookmark();
     drawings.WriteAt(serializer, node, start);
     if (!snippet) continue;
     let charSlot = 0x0fff;
@@ -208,11 +215,6 @@ function Out_SwTextNode(
         : paragraphItems?.GetItemIfSet(which, inherit);
       if (item) items.push(item);
     }
-    const redline = redlines.find(
-      /** Looks up the current native redline at this run. @param change - Clipped range. @returns Whether the revision covers the run. */ (
-        change,
-      ) => change.start <= start && end <= change.end,
-    );
     output.StartRun(redline?.data ?? null, start);
     if (items.length || charSlot !== 0x0fff || redline?.data.GetType() === RedlineType.Format) {
       output.StartRunProperties();
@@ -231,6 +233,7 @@ function Out_SwTextNode(
   }
   if (openLink) EndURL(output, linkField);
   bookmarks.WriteAt(output, node, text.length);
+  output.Redlines.InMoveBookmark = bookmarks.IsInMoveBookmark();
   drawings.WriteAt(serializer, node, text.length);
   const emptyRunRedline = snippets.GetEmptyRunRedline(node);
   if (emptyRunRedline) {

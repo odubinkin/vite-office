@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Isolates the currently imported section's appended text, paragraph range and open field and bookmark positions.",
-      "Owns the active redline stack and pending paragraph mark in the same text substream used by the existing append operations."
+      "Owns the active redline stack and pending paragraph mark in the same text substream used by the existing append operations.",
+      "Owns the original pending move bookmark prefix with the current open bookmark state."
     ],
     "omittedResponsibilities": [
       "The broader native substream state for shapes, annotations and note stories is outside the supported page-story path."
@@ -32,12 +33,20 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
         {
           "path": "sw/source/writerfilter/dmapper/DomainMapper_Impl.hxx",
           "marker": "SubstreamContext"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },

@@ -7527,3 +7527,27 @@ inspection and the portable empty-paragraph test.
 - [Original marker resource](../../vendor/libreoffice-reference/sw/source/writerfilter/ooxml/model.xml#L17716)
 - [Original formatting revision dispatch](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3230)
 - [Original empty-paragraph behavior](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L3026)
+
+### WRITER-864 — An unnamed move can inherit a preceding named move's identifier
+
+When the OOXML mapper receives a `moveFrom` or `moveTo` run without a
+current bookmark ID, it uses the last named move ID. The initial value
+is the unnamed sentinel 1. After a named move the fallback can associate
+an unrelated range-less run with that move, so a grouped review can act
+on it too. Writer retains the source fallback. The fallback also
+carries the correct group to the paragraph marker when the preceding
+run has already closed its move bookmark.
+
+- [Source move identity lookup](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4381)
+- [Source final paragraph marker processing](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4442)
+
+### WRITER-865 — An empty moved paragraph can leave a pending marker flag
+
+The OOXML paragraph marker sets the move flag before reading the text
+runs. The mapper clears it only when it also has a remembered final
+moved run. A marked paragraph without such a run can leave the flag set
+for the first later paragraph whose final run is a move. Writer keeps
+the same flag lifetime.
+
+- [Source paragraph marker move detection](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3222)
+- [Source marker flag reset condition](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4442)

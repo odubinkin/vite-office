@@ -34,11 +34,9 @@ import {
   cppu_detail_getUnoType_LineSpacing as lineSpacingType,
 } from "../../../../offapi/com/sun/star/style/LineSpacing";
 import * as LineSpacingMode from "../../../../offapi/com/sun/star/style/LineSpacingMode";
-import { FieldControl, type Value } from "../inc/dmapper/resourcemodel";
+import { FieldControl } from "../inc/dmapper/resourcemodel";
 import { CurrentTextPosition, FieldContext } from "./FieldContext";
-import { SwPaM } from "../../core/crsr/pam";
-import { SwXBookmark } from "../../core/unocore/unobkm";
-import { SwXTextRange } from "../../core/unocore/unoobj2";
+import { DomainMapperBookmarks } from "./DomainMapper_Impl.bookmark";
 
 /** Original ContextType declaration order. */
 export enum ContextType {
@@ -244,6 +242,7 @@ export class DomainMapper_Impl {
   private m_xNextUnusedPageStyleNo: number | undefined;
   private readonly contexts: Context[] = [];
   private readonly m_StreamStateStack: StreamState[] = [];
+  readonly bookmarks = new DomainMapperBookmarks();
   /** Borrows the original active substream. @returns Current native stream state. */
   GetStreamState(): StreamState {
     const state = this.m_StreamStateStack.at(-1);
@@ -264,70 +263,6 @@ export class DomainMapper_Impl {
     } finally {
       this.m_StreamStateStack.pop();
       state.dispose();
-    }
-  }
-
-  /** Receives the native bookmark name and the paired range ID. @param id - Source attribute ID. @param value - Source value. @returns Whether consumed. */
-  HandleBookmarkAttribute(id: number, value: Value): boolean {
-    if (id !== NS_ooxml.LN_CT_Bookmark_name && id !== NS_ooxml.LN_CT_MarkupRangeBookmark_id)
-      return false;
-    const name = value.getString();
-    try {
-      if (id === NS_ooxml.LN_CT_Bookmark_name) {
-        const entry = this.GetStreamState().bookmarks.get(this.GetStreamState().currentBookmarkId);
-        if (entry) entry.name = text(name);
-        else this.GetStreamState().currentBookmarkName = text(name);
-      } else this.StartOrEndBookmark(text(name));
-    } finally {
-      name.dispose();
-    }
-    return true;
-  }
-
-  /** Pairs the Word marker ID and inserts the resulting native selection as a bookmark. @param id - Word range ID. @returns Nothing. */
-  private StartOrEndBookmark(id: string): void {
-    const position = CurrentTextPosition(this.body);
-    if (!position) return;
-    const opening = this.GetStreamState().bookmarks.get(id);
-    if (!opening) {
-      this.GetStreamState().currentBookmarkId = id;
-      this.GetStreamState().bookmarks.set(id, {
-        name: this.GetStreamState().currentBookmarkName,
-        position,
-      });
-      this.GetStreamState().currentBookmarkName = "";
-      return;
-    }
-    this.GetStreamState().bookmarks.delete(id);
-    this.GetStreamState().currentBookmarkId = "";
-    try {
-      if (
-        this.m_StreamStateStack.at(-1)?.bIsOutsideAParagraph &&
-        position.GetContentIndex() === 0
-      ) {
-        const previous = this.body.GetTextNodes().at(-2);
-        if (
-          previous &&
-          position.GetNode().FindTableBoxStartNode() === previous.FindTableBoxStartNode()
-        )
-          position.Assign(previous, previous.Len());
-      }
-      const expanded = opening.position.compare(position) !== 0;
-      const bookmark = new SwXBookmark();
-      const name = unicode(opening.name);
-      const selection = new SwPaM(position, expanded ? opening.position : undefined);
-      const range = new SwXTextRange(selection, this.body);
-      try {
-        bookmark.setName(name);
-        this.body.insertTextContent(range, bookmark, expanded);
-      } finally {
-        range.dispose();
-        selection.Dispose();
-        name.dispose();
-      }
-    } finally {
-      opening.position.Dispose();
-      position.Dispose();
     }
   }
 
@@ -859,6 +794,7 @@ export class DomainMapper_Impl {
     if (value.getLength()) this.processDeferredCharacterProperties();
     this.GetStreamState().redlines.CheckRedline(
       this.body.appendTextPortion(value, properties?.GetPropertyValues() ?? []),
+      this,
     );
   }
   /** Native finishParagraph extracts Char-prefixed values into ListAutoFormat while retaining the original direct properties. The caller owns this value vector. @param properties - Actual paragraph context. @returns Owned generated values. */
@@ -931,7 +867,7 @@ export class DomainMapper_Impl {
             section.SetStartingNode(paragraph.GetPaM().Start().GetNode().GetTextNode());
         }
         this.FinishParagraphNumbering(paragraph, context, numbering);
-        this.GetStreamState().redlines.CheckParaMarkerRedline(paragraph, this.body);
+        this.GetStreamState().redlines.CheckParaMarkerRedline(paragraph, this.body, this);
       } finally {
         paragraph.Release();
       }

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 388
+revision: 389
 origin:
   system: "manual"
 depends_on:
@@ -277,6 +277,27 @@ comments:
       The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
 
       - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: native DOCX named moves through Manage Changes. The factory and mapper retain bookmark ranges, allocate the shared original move ID and call XRedline with RedlineMoved. Word export uses the original range names, marker and run wrappers, and the plain insertion/deletion fallback outside move ranges. Ordinary review uses the existing core grouping, with accept, reject and one-step undo over both imported sides. WRITER-864 and WRITER-865 record the preserved source fallback and marker flag lifetime.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned resource maps, source and runtime ownership, Writer inventory audit.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'pinned tdf150166' --maxWorkers=1` against the original fixture and exact upstream assertions.
+      - Result: fail. Evidence: output had 11 matching move elements where the original asserts zero. Scope: Word moved content around an imported table of contents. The current DOCX field mapper materializes hyperlink results. TOC fields need native index section construction and the corresponding Word index export. The move writer retains the index-section guard for represented section nodes. This fixture is pending a real DOCX TOC implementation.
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-moved-redlines native-review-format-redlines docx-bookmarks docx-paragraph-marker docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: 84 passed and one existing formatting test timed out at 30 seconds. Scope: 8 affected Writer test files, including all five new scenarios and the three pinned export regressions.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'round-trips run formatting above an insertion' --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 1 passed in 11.89 seconds including runner setup, completing 85 distinct passing cases. The repeat was limited to the timed-out case.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source and static type and module contracts.
+
+      The current goal requires focused verification and rules out the full suite. The broader task stays active. Moves involving Word tables, custom XML, and import of TOC fields remain follow-ups.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
+      - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
 
 events:
   -
@@ -580,9 +601,32 @@ events:
       The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
 
       - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
+  -
+    type: "comment"
+    at: "2026-12-04T02:28:05.652Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: native DOCX named moves through Manage Changes. The factory and mapper retain bookmark ranges, allocate the shared original move ID and call XRedline with RedlineMoved. Word export uses the original range names, marker and run wrappers, and the plain insertion/deletion fallback outside move ranges. Ordinary review uses the existing core grouping, with accept, reject and one-step undo over both imported sides. WRITER-864 and WRITER-865 record the preserved source fallback and marker flag lifetime.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned resource maps, source and runtime ownership, Writer inventory audit.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'pinned tdf150166' --maxWorkers=1` against the original fixture and exact upstream assertions.
+      - Result: fail. Evidence: output had 11 matching move elements where the original asserts zero. Scope: Word moved content around an imported table of contents. The current DOCX field mapper materializes hyperlink results. TOC fields need native index section construction and the corresponding Word index export. The move writer retains the index-section guard for represented section nodes. This fixture is pending a real DOCX TOC implementation.
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-moved-redlines native-review-format-redlines docx-bookmarks docx-paragraph-marker docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: 84 passed and one existing formatting test timed out at 30 seconds. Scope: 8 affected Writer test files, including all five new scenarios and the three pinned export regressions.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'round-trips run formatting above an insertion' --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 1 passed in 11.89 seconds including runner setup, completing 85 distinct passing cases. The repeat was limited to the timed-out case.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source and static type and module contracts.
+
+      The current goal requires focused verification and rules out the full suite. The broader task stays active. Moves involving Word tables, custom XML, and import of TOC fields remain follow-ups.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
+      - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T02:11:56.565Z"
+doc_updated_at: "2026-12-04T02:28:05.652Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

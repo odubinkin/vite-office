@@ -126,6 +126,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf124491"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
         }
       ],
       "upstream": [
@@ -176,6 +180,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
           "marker": "testTdf124491"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
         }
       ]
     },
@@ -225,7 +233,8 @@
       "Admits the fixed token, trackchange, endtrackchange and paratrackchange resource IDs.",
       "Retains the original run-format revision resource IDs.",
       "Adds the original native previous-paragraph-properties resource ID.",
-      "Includes the original CT_ParaRPr_rPrChange resource identity used to dispatch paragraph-marker formatting revisions."
+      "Includes the original CT_ParaRPr_rPrChange resource identity used to dispatch paragraph-marker formatting revisions.",
+      "Supplies the pinned move range boundaries and paragraph-marker move resource identities."
     ],
     "omittedResponsibilities": [
       "DOCX document-model mapping, export and shell/UI integration are still being implemented in the same cohesive task.",
