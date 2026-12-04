@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040852-SNVJHN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T09:07:26.186Z",
+  "verdict": "pass",
+  "summary": "The original paired t-test report and represented matrix and Student worksheet cases passed.",
+  "evaluated_sha": "809830d7e1874c938c0c64fb203d8b281b7337c8",
+  "blueprint_digest": "c65ef97dd4edb94485d0c57db5cf1d05f025fde4cf7e50c8b9d5e443251a2032",
+  "findings": [
+    "The pinned UI report, matrix conditional regressions and 196 Student and predicate worksheet fixture results passed. CALC-1063 records the source probability label mismatch."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040852-SNVJHN/README.md",
+    "output/calc-next/ttest-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
