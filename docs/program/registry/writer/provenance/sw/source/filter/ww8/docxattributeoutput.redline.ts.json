@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/filter/ww8/docxattributeoutput.cxx",
+    "localSymbols": [
+      "DocxRedlineOutput"
+    ],
+    "upstreamSymbols": [
+      "DocxAttributeOutput::StartRedline",
+      "DocxAttributeOutput::EndRedline",
+      "GetRedlineTypeForTextToken"
+    ],
+    "preservedResponsibilities": [
+      "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens."
+    ],
+    "omittedResponsibilities": [
+      "Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+          "marker": "DocxRedlineOutput"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf146171"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/filter/ww8/docxattributeoutput.cxx",
+          "marker": "DocxAttributeOutput::StartRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport16.cxx",
+          "marker": "testTdf146171_invalid_change_date"
+        },
+        {
+          "path": "sw/source/filter/ww8/ww8atr.cxx",
+          "marker": "AttributeOutputBase::GetParagraphMarkerRedline"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original DOCX attribute output revision operations together within the authored source size limit."
+    }
+  }
+}

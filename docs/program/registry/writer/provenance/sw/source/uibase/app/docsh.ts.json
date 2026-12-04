@@ -140,7 +140,8 @@
       "S3HW1E HTML85: LibreOffice dictionary range dispatch retains native Unicode category and directional skip behavior, locale overrides and Hungarian fallback. Original source boundary results agreed on 241428 inputs. Writer borrows its actual LanguageTag locale. Browser prepares the five local ICU assets through the existing Markdown open command and supplies the native word factory before shell import.",
       "Transfers the represented title through the existing document shell metadata boundary, preserving the file source and browser nonblank title contract.",
       "The Writer shell classifies DOCX filter parse diagnostics before replacing the active browser graph.",
-      "Allows the modeless review child to restore a clean document state after its initial forced visibility pass."
+      "Allows the modeless review child to restore a clean document state after its initial forced visibility pass.",
+      "Makes saved deletion text available to the Word exporter through the host-owned copy before writing a package. The browser session disposes the copy and keeps the original document and section identities."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/app/docsh.cxx",

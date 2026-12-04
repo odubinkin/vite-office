@@ -7462,3 +7462,15 @@ visibility state exposed by the Show Tracked Changes command.
 - [Original getter](../../vendor/libreoffice-reference/sw/source/uibase/uno/unotxdoc.cxx#L2237)
 - [Word settings application](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/SettingsTable.cxx#L693)
 - [Layout initialization](../../vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx#L418)
+
+### WRITER-859 — DOCX chooses deleted text from the first two revision layers
+
+Word run wrappers traverse the redline stack recursively. The native
+lookup for `w:delText` inspects the current layer and its immediate
+successor. A deletion deeper in that stack could therefore produce a
+`w:del` wrapper containing `w:t`. Whether a native producer emits this
+stack during export remains unverified. Writer retains the original
+lookup depth.
+
+- [Original deleted-text lookup](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4051)
+- [Original recursive revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4515)

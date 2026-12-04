@@ -257,6 +257,7 @@ function WriteParagraphProperties(
   if (marker) {
     output.StartRunProperties();
     WriteParagraphMarkerProperties(output, marker);
+    if (node) output.Redlines.ParagraphMarkerRedline(serializer, node);
     output.EndRunProperties();
   }
   if (section) SectionProperties(output, section);

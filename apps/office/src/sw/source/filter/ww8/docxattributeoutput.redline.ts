@@ -1,0 +1,100 @@
+/** @fileoverview Native DOCX run and paragraph-marker revision output. */
+import { getTokenFromUtf8 as token } from "../../../../oox/source/token/tokenmap";
+import { FSNS, type FastSerializerHelper } from "../../../../sax/inc/fshelper";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { GetRedlineAuthor, type SwRedlineData } from "../../core/doc/docredln";
+import type { SwTextNode } from "../../core/txtnode/ndtxt";
+import { DateTimeToOUString } from "../../../../tools/source/datetime/datetimeutils";
+
+const w = token("w");
+
+/** Supplies the native element for a represented revision. @param data - Original metadata. @returns Token when represented. */
+function revisionToken(data: SwRedlineData): number | undefined {
+  if (data.GetType() === RedlineType.Insert) return token("ins");
+  if (data.GetType() === RedlineType.Delete) return token("del");
+  return undefined;
+}
+
+/** Owns package-wide revision IDs and the active run revision. */
+export class DocxRedlineOutput {
+  private m_nRedlineId = 0;
+  Run: SwRedlineData | null = null;
+
+  /** Opens the original revision layers, oldest first. @param serializer - Current part. @param data - Current revision. @param paragraph - Whether writing the paragraph marker. @returns Nothing. */
+  StartRedline(
+    serializer: FastSerializerHelper,
+    data?: SwRedlineData | null,
+    paragraph = false,
+  ): void {
+    if (!data) return;
+    if (!paragraph) this.StartRedline(serializer, data.GetNext());
+    const id = String(this.m_nRedlineId++);
+    const element = revisionToken(data);
+    if (element === undefined) return;
+    const author = GetRedlineAuthor(data.GetAuthor());
+    const stamp = data.GetTimeStamp();
+    const date = stamp.GetDate();
+    if (date === 19700101 || date === 0)
+      serializer.startElementNS(
+        w,
+        element,
+        FSNS(w, token("id")),
+        id,
+        FSNS(w, token("author")),
+        author,
+      );
+    else
+      serializer.startElementNS(
+        w,
+        element,
+        FSNS(w, token("id")),
+        id,
+        FSNS(w, token("author")),
+        author,
+        FSNS(w, token("date")),
+        DateTimeToOUString(stamp),
+      );
+  }
+
+  /** Closes the original revision layers, newest first. @param serializer - Current part. @param data - Current revision. @param paragraph - Whether writing the paragraph marker. @returns Nothing. */
+  EndRedline(
+    serializer: FastSerializerHelper,
+    data?: SwRedlineData | null,
+    paragraph = false,
+  ): void {
+    if (!data) return;
+    const element = revisionToken(data);
+    if (element !== undefined) serializer.endElementNS(w, element);
+    if (!paragraph) this.EndRedline(serializer, data.GetNext());
+  }
+
+  /** Chooses the native deleted-text representation from the leading two layers. @returns Word text token. */
+  GetTextToken(): number {
+    return token(
+      this.Run?.GetType() === RedlineType.Delete ||
+        this.Run?.GetNext()?.GetType() === RedlineType.Delete
+        ? "delText"
+        : "t",
+    );
+  }
+
+  /** Writes original paragraph-mark deletion and insertion metadata inside paragraph run properties. @param serializer - Current part. @param node - Original paragraph. @returns Nothing. */
+  ParagraphMarkerRedline(serializer: FastSerializerHelper, node: SwTextNode): void {
+    const ranges = node.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
+    const index = node.GetIndex();
+    for (const type of [RedlineType.Delete, RedlineType.Insert]) {
+      const marker = ranges
+        .find(
+          /** Finds the first native range crossing this paragraph boundary. @param change - Original range. @returns Whether the marker is tracked. */ (
+            change,
+          ) =>
+            change.GetRedlineData().GetType() === type &&
+            change.Start().GetNodeIndex() <= index &&
+            index < change.End().GetNodeIndex(),
+        )
+        ?.GetRedlineData();
+      this.StartRedline(serializer, marker, true);
+      this.EndRedline(serializer, marker, true);
+    }
+  }
+}

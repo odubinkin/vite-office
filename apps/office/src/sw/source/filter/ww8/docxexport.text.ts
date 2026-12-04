@@ -134,6 +134,8 @@ function Out_SwTextNode(
   const text = node.GetText();
   const hints = node.GetpSwpHints()?.entries() ?? [];
   const drawings = output.GetExport().SdrExport;
+  const snippets = new SwWW8AttrIter();
+  const redlines = snippets.Redlines(node);
   const boundaries = new Set([
     0,
     text.length,
@@ -144,6 +146,10 @@ function Out_SwTextNode(
     boundaries.add(Math.min(text.length, hint.start));
     boundaries.add(Math.min(text.length, hint.end));
   }
+  for (const { start, end } of redlines) {
+    boundaries.add(start);
+    boundaries.add(end);
+  }
   const offsets = [...boundaries].sort(
     /** Orders UTF16 offsets. @param first - Offset. @param second - Offset. @returns Difference. */ (
       first,
@@ -151,7 +157,6 @@ function Out_SwTextNode(
     ) => first - second,
   );
   const iterator = new SwAttrIter(node);
-  const snippets = new SwWW8AttrIter();
   const styles = output.GetExport().m_pStyles;
   const inherit = styles === undefined || styles.GetSlot(node.GetTextFormatColl()) === 0x0fff;
   const paragraphItems = inherit ? node.GetSwAttrSet() : node.GetpSwAttrSet();
@@ -200,7 +205,12 @@ function Out_SwTextNode(
         : paragraphItems?.GetItemIfSet(which, inherit);
       if (item) items.push(item);
     }
-    output.StartRun(null, start);
+    const redline = redlines.find(
+      /** Looks up the current native redline at this run. @param change - Clipped range. @returns Whether the revision covers the run. */ (
+        change,
+      ) => change.start <= start && end <= change.end,
+    );
+    output.StartRun(redline?.data ?? null, start);
     if (items.length || charSlot !== 0x0fff) {
       output.StartRunProperties();
       if (styles && charSlot !== 0x0fff)

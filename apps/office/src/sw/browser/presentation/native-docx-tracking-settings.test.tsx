@@ -142,6 +142,18 @@ it("ports pinned tdf89991 and displays the original tracked changes after openin
     );
     const output = await DocumentArchive.open(await session.docShell.SerializeDocx());
     const xml = await output.readTextEntry("word/settings.xml");
+    const body = await output.readTextEntry("word/document.xml");
+    const markup = new DOMParser().parseFromString(body, "application/xml");
+    const marker = Array.from(markup.getElementsByTagName("w:del")).find(
+      /** Locates the empty revision within paragraph properties. @param change - Word revision element. @returns Whether this is a paragraph marker. */ (
+        change,
+      ) =>
+        change.parentElement?.tagName === "w:rPr" &&
+        change.parentElement.parentElement?.tagName === "w:pPr",
+    );
+    expect(marker?.getAttribute("w:id")).toBe("0");
+    expect(marker?.children).toHaveLength(0);
+    expect(body).toContain("<w:delText>Integer sodales tincidunt tristique.");
     expect(xml).toContain('<w:revisionView w:insDel="0" w:formatting="0"/>');
     expect(xml).toContain("<w:trackRevisions/>");
     expect(xml).toMatch(/<w:compatSetting[^>]*w:name="compatibilityMode"[^>]*w:val="12"/u);
@@ -215,7 +227,7 @@ it("ports pinned tdf89991 and displays the original tracked changes after openin
   }
 });
 
-it("imports inline insertions and deletions, retaining the Epoch fallback and exact boundaries", /** Checks the real package pipeline and native redline range owners. @returns Completion. */ async () => {
+it("round-trips inline insertions and deletions, retaining the Epoch fallback and exact boundaries", /** Checks the real package pipeline and native redline range owners. @returns Completion. */ async () => {
   const source = createWriterDocument();
   try {
     const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>
@@ -225,8 +237,17 @@ it("imports inline insertions and deletions, retaining the Epoch fallback and ex
       <w:del w:id="2" w:author="Lin" w:date="2025-04-05T06:07:08Z"><w:r><w:delText>gone</w:delText></w:r></w:del>
       <w:r><w:t>after</w:t></w:r></w:p></w:body></w:document>`;
     const input = await withPart(await DocxExport.WriteDocument(source), xml, "word/document.xml");
-    const doc = await importOOXML(input, {});
+    const imported = await importOOXML(input, {});
+    let doc: typeof imported | undefined;
     try {
+      const bytes = await DocxExport.WriteDocument(imported);
+      const archive = await DocumentArchive.open(bytes);
+      const body = await archive.readTextEntry("word/document.xml");
+      expect(body).toContain('<w:ins w:id="0" w:author="Ada"><w:r><w:t>added</w:t></w:r></w:ins>');
+      expect(body).toContain(
+        '<w:del w:id="1" w:author="Lin" w:date="2025-04-05T06:07:08Z"><w:r><w:delText>gone</w:delText></w:r></w:del>',
+      );
+      doc = await importOOXML(bytes, {});
       const node = doc.paragraphs[0];
       assert(node);
       expect(node.GetText()).toBe("beforeadded-goneafter");
@@ -251,9 +272,36 @@ it("imports inline insertions and deletions, retaining the Epoch fallback and ex
         [RedlineType.Delete, "Lin", 20250405, 12, 16],
       ]);
     } finally {
-      doc.Dispose();
+      doc?.Dispose();
+      imported.Dispose();
     }
   } finally {
     source.Dispose();
+  }
+});
+
+it("ports pinned tdf146171 invalid change dates across a DOCX save and reload", /** Checks the same five insertions, two deletions and absent zero dates as the native test. @returns Completion. */ async () => {
+  const input = await importOOXML(
+    new Uint8Array(
+      readFileSync(
+        "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf146171.docx",
+      ),
+    ),
+    {},
+  );
+  try {
+    const saved = await importOOXML(await DocxExport.WriteDocument(input), {});
+    try {
+      const archive = await DocumentArchive.open(await DocxExport.WriteDocument(saved));
+      const body = await archive.readTextEntry("word/document.xml");
+      expect(body.match(/<w:ins\b/gu)).toHaveLength(5);
+      const deletions = body.match(/<w:del\b[^>]*>/gu);
+      expect(deletions).toHaveLength(2);
+      expect(deletions?.join("")).not.toContain("w:date=");
+    } finally {
+      saved.Dispose();
+    }
+  } finally {
+    input.Dispose();
   }
 });

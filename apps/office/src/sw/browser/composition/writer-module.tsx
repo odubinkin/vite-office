@@ -32,6 +32,7 @@ import { SwView } from "../../source/uibase/uiview/view";
 import { createWriterWorkbenchDocument } from "../../source/uibase/uiview/viewfunc";
 import { WriterPrimaryOdtFilterService } from "../filter/xml/writer-primary-odt-filter";
 import { createBrowserOdtFilterService } from "../filter/xml/odt-worker-client";
+import { decodeWriterDocument, encodeWriterDocument } from "../filter/xml/writer-document-codec";
 import { WriterWorkbench } from "../presentation/writer-view";
 import { WriterViewStore } from "../presentation/writer-view-projection";
 import { WriterSearchOptionsStore } from "../storage/writer-search-options-store";
@@ -210,6 +211,9 @@ export function createWriterDocumentSession(
     documentState,
     { kind: "untitled", name: "Untitled Writer Document" },
     odtFilter,
+    /** Creates an isolated document for Word's temporary redline visibility pass. @param document - Live Writer graph. @returns Export-owned graph. */ (
+      document,
+    ) => decodeWriterDocument(encodeWriterDocument(document), document.GetDefaultFontDevice()),
   );
   if (services.tableConfiguration)
     SwModule.get().SetTableConfiguration(services.tableConfiguration);

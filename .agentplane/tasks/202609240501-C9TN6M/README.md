@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 384
+revision: 385
 origin:
   system: "manual"
 depends_on:
@@ -227,6 +227,17 @@ comments:
       - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
 
       Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked-text export checkpoint.
+
+      - Split the native run traversal at represented redline boundaries. Emit ordered revision wrappers around the real text runs, select the native deleted-text token, and write revision markers from the paragraph boundaries inside paragraph run properties.
+      - Reuse Writer author data and the original Word date formatter. Preserve the Epoch and all-zero date omissions and the leading-two-layer deleted-text selection. Document the possible deep-layer source asymmetry in WRITER-859 without changing it.
+      - For independently saved redline sections, the normal browser session injects a graph copy using the existing codec. The document shell shows saved content on the export copy and disposes it. A multi-paragraph saved deletion exports through the same shell method and leaves the live section, cursor, content generation and visibility intact.
+      - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
+
+      Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
 
 events:
   -
@@ -472,9 +483,22 @@ events:
       - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
 
       Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:20:09.226Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked-text export checkpoint.
+
+      - Split the native run traversal at represented redline boundaries. Emit ordered revision wrappers around the real text runs, select the native deleted-text token, and write revision markers from the paragraph boundaries inside paragraph run properties.
+      - Reuse Writer author data and the original Word date formatter. Preserve the Epoch and all-zero date omissions and the leading-two-layer deleted-text selection. Document the possible deep-layer source asymmetry in WRITER-859 without changing it.
+      - For independently saved redline sections, the normal browser session injects a graph copy using the existing codec. The document shell shows saved content on the export copy and disposes it. A multi-paragraph saved deletion exports through the same shell method and leaves the live section, cursor, content generation and visibility intact.
+      - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
+
+      Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T00:57:06.701Z"
+doc_updated_at: "2026-12-04T01:20:09.226Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

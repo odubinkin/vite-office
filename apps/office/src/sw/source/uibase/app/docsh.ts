@@ -71,12 +71,13 @@ export class SwDocShell extends SfxObjectShell {
   private view: SwView | undefined;
   private readonly commandShell = createSfxShell(this, createWriterDocStyleInterface());
 
-  /** Creates a shell around an existing Writer model and explicit object-shell state. @param document - Active model. @param documentState - Shell lifecycle state. @param medium - Current medium. @param odtFilter - ODT filter service. @returns Nothing. */
+  /** Creates a shell around an existing Writer model and explicit object-shell state. @param document - Active model. @param documentState - Shell lifecycle state. @param medium - Current medium. @param odtFilter - ODT filter service. @param copyDocxExportDocument - Optional isolated document copy from the host. @returns Nothing. */
   public constructor(
     private document: SwDoc,
     documentState: SfxObjectShellState,
     medium: SfxMediumInput = { kind: "untitled", name: documentState.title },
     private readonly odtFilter: OdtFilterService = createInlineOdtFilterService(),
+    private readonly copyDocxExportDocument?: (document: SwDoc) => SwDoc,
   ) {
     super(documentState, medium);
     this.SetMapUnit(MapUnit.MapTwip);
@@ -117,9 +118,26 @@ export class SwDocShell extends SfxObjectShell {
   }
 
   /** Serializes the live Writer document through its OOXML export filter. @returns DOCX bytes. */
-  public SerializeDocx(): Promise<Uint8Array> {
+  public async SerializeDocx(): Promise<Uint8Array> {
     this.EnsureOpen();
-    return DocxExport.WriteDocument(this.document);
+    const document = this.document;
+    const saved = document
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .entries()
+      .some(
+        /** Finds redlines that Word export must show before traversing runs. @param range - Original range. @returns Whether it owns saved content. */ (
+          range,
+        ) => range.GetContentIdx() !== undefined,
+      );
+    if (!saved || !this.copyDocxExportDocument) return DocxExport.WriteDocument(document);
+    const exportDocument = this.copyDocxExportDocument(document);
+    try {
+      exportDocument.GetIDocumentRedlineAccess().ShowChanges();
+      return await DocxExport.WriteDocument(exportDocument);
+    } finally {
+      exportDocument.Dispose();
+    }
   }
 
   /** Serializes the live Writer model through the native Markdown writer. @returns UTF-8 Markdown bytes. */

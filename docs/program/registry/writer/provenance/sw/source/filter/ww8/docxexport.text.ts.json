@@ -20,7 +20,8 @@
       "Routes the native character interoperability item through DOCX attribute output.",
       "Dispatches original Asian and complex-script fonts for run and style serialization.",
       "Delegates row and cell formatting to the table output owner and selects the current page descriptor before content emission.",
-      "Ports the original cell background output position between cell merges and cell margins."
+      "Ports the original cell background output position between cell merges and cell margins.",
+      "Splits actual Writer text runs at tracked range boundaries as well as the original attribute and bookmark boundaries."
     ],
     "omittedResponsibilities": [
       "Nested and floating tables, links, bookmarks and page fidelity remain open."
@@ -46,6 +47,10 @@
         {
           "path": "apps/office/e2e/writer-docx-table-shading.spec.ts",
           "marker": "preserves Word table style fills"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf146171"
         }
       ],
       "upstream": [

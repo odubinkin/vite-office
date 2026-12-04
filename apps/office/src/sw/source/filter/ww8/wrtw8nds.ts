@@ -1,6 +1,24 @@
 /** @fileoverview Native MSWord text snippets, frame direction and paragraph numbering from wrtw8nds.cxx. */
 /** MSWord attribute iterator text extraction; script/bidi iteration remains on its separate producer frontier. */
 export class SwWW8AttrIter {
+  /** Splits a native run at tracked-range boundaries for this paragraph. @param node - Original paragraph. @returns Original range offsets and metadata. */
+  public Redlines(node: SwTextNode) {
+    return node
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .entries()
+      .flatMap(
+        /** Clips an actual document redline to the current paragraph. @param entry - Existing change. @returns Run interval or an empty list. */ (
+          entry,
+        ) => {
+          const interval = entry.CalcStartEnd(node);
+          return interval
+            ? [{ start: interval[0], end: interval[1], data: entry.GetRedlineData() }]
+            : [];
+        },
+      );
+  }
   /** Original code-unit slice, control substitutions and content-control marker removal. RES_CHRATR_CASEMAP is not represented by the current Writer item pool, so the source title-case branch is not admitted here. @param text - Original node text. @param start - Native UTF16 offset. @param length - Native UTF16 length. @returns Export snippet. */
   public GetSnippet(text: string, start: number, length: number): string {
     if (!length) return "";

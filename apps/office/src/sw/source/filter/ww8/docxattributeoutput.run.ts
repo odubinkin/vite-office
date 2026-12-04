@@ -11,6 +11,7 @@ import type { Reference as RtlReference } from "../../../../sal/inc/rtl/ref";
 import type { FastAttributeList } from "../../../../sax/source/tools/fastattribs";
 import { readTextEffect } from "../../writerfilter/dmapper/TextEffectsHandler";
 import type { DrawingTextEffect } from "../../writerfilter/dmapper/TextEffectsHandler.drawing";
+import { LINE_BREAK } from "../../../../offapi/com/sun/star/text/ControlCharacter";
 const w = token("w");
 const w14 = token("w14");
 /** Original InitCollectedRunProperties schema order shared by the actual attribute owner. */
@@ -223,4 +224,48 @@ export function AddToAttrList(
     }
   }
   attributes.operatorArrow().add(...args);
+}
+
+/** Splits native controls and emits the selected text element. @param serializer - Active output. @param text - UTF16 text. @param textToken - Native t or delText token. @param symbolFont - Final segment symbol family. @returns Nothing. */
+export function WriteRunText(
+  serializer: FastSerializerHelper,
+  text: string,
+  textToken: number,
+  symbolFont: string,
+): void {
+  const begin: [number] = [0];
+  let previous = text.charCodeAt(0);
+  for (let index = 0; index < text.length; ++index) {
+    const code = text.charCodeAt(index);
+    switch (code) {
+      case 9:
+        impl_WriteRunText(serializer, textToken, text, begin, index);
+        serializer.singleElementNS(w, token("tab"));
+        previous = code;
+        break;
+      case 11:
+      case LINE_BREAK:
+        /* istanbul ignore else -- B8TCAE-W04: an empty segment starts at a control delimiter; its predecessor is a control too, so this condition is always true for the actual immutable run. */
+        if (impl_WriteRunText(serializer, textToken, text, begin, index) || previous < 32) {
+          serializer.singleElementNS(w, token("br"));
+          previous = code;
+        }
+        break;
+      case 30:
+        impl_WriteRunText(serializer, textToken, text, begin, index);
+        serializer.singleElementNS(w, token("noBreakHyphen"));
+        previous = code;
+        break;
+      case 31:
+        impl_WriteRunText(serializer, textToken, text, begin, index);
+        serializer.singleElementNS(w, token("softHyphen"));
+        previous = code;
+        break;
+      default:
+        if (code < 32) impl_WriteRunText(serializer, textToken, text, begin, index);
+        previous = code;
+        break;
+    }
+  }
+  impl_WriteRunText(serializer, textToken, text, begin, text.length, false, symbolFont);
 }
