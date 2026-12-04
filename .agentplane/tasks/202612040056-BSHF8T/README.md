@@ -1,10 +1,11 @@
 ---
 id: "202612040056-BSHF8T"
 title: "Connect Calc workbook structural reference updates"
-status: "DOING"
+result_summary: "Connected native workbook structural reference updates across represented metadata owners and sheet formulas. Documented CALC-1002 through CALC-1004."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "7c45ce71e35793067c30f55c3cdc249ffead2f88"
   findings:
     - "Metadata updates reach existing workbook and table owners in native order, and named formulas recalculate using their relocated definitions."
-commit: null
+commit:
+  hash: "7c45ce71e35793067c30f55c3cdc249ffead2f88"
+  message: "✨ BSHF8T calc: connect workbook structural reference updates"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 72 targeted Calc tests, application typecheck, scoped quality checks and pinned provenance passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "72 focused tests passed with application typecheck, scoped lint and formatting, JSDoc, size, boundaries and pinned provenance."
+  -
+    type: "status"
+    at: "2026-12-04T01:08:24.028Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 72 targeted Calc tests, application typecheck, scoped quality checks and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T01:07:10.455Z"
+doc_updated_at: "2026-12-04T01:08:24.029Z"
 doc_updated_by: "CODER"
 description: "Admit structural shifts at ScDocument and ScTable, preserving the upstream order for names, database ranges, linked-area destinations, validation, print ranges and live formula owners. Carry forward pinned reference tests and document source edge cases."
 sections:
