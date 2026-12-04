@@ -13,7 +13,8 @@
       "lcl_RejectRedline"
     ],
     "preservedResponsibilities": [
-      "Accepts the whole structural insertion or rejects its complete node section and restores its original nodes, tracked range and content owners on undo."
+      "Accepts the whole structural insertion or rejects its complete node section and restores its original nodes, tracked range and content owners on undo.",
+      "Applies whole-table acceptance and rejection with original node retention and the insertion layer exposed by rejecting a stacked deletion."
     ],
     "omittedResponsibilities": [
       "Partial structural selection and complete native AppendRedline overlap and display behavior remain outside this review owner."
@@ -27,6 +28,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
         }
       ],
       "upstream": [
@@ -37,6 +46,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
           "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
         }
       ]
     },

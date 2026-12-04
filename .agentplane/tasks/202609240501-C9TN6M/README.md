@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 405
+revision: 406
 origin:
   system: "manual"
 depends_on:
@@ -482,6 +482,16 @@ comments:
       Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
 
       New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
+  -
+    author: "CODER"
+    body: |-
+      Progress: native save, reopen, and review of structural whole-table redlines.
+
+      Writer copies an exact whole-table deletion into the native ODT deletion section and collapses its outer marker. The original live table and its cell bookmarks are restored after the save. The ODT importer moves the saved table back before the marker. Surviving text, a following table, the end of its story, and consecutive table deletions that share an anchor are covered. The browser opens the restored table through the existing visibility control, accepts and undoes the physical deletion, and rejects the change from both the document and Manage Changes. Rejection exposes an underlying table insertion when present. The native Delete Table command retains its row-based recording path.
+
+      Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
 
 events:
   -
@@ -1024,9 +1034,21 @@ events:
       Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
 
       New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T06:43:41.862Z"
+    author: "CODER"
+    body: |-
+      Progress: native save, reopen, and review of structural whole-table redlines.
+
+      Writer copies an exact whole-table deletion into the native ODT deletion section and collapses its outer marker. The original live table and its cell bookmarks are restored after the save. The ODT importer moves the saved table back before the marker. Surviving text, a following table, the end of its story, and consecutive table deletions that share an anchor are covered. The browser opens the restored table through the existing visibility control, accepts and undoes the physical deletion, and rejects the change from both the document and Manage Changes. Rejection exposes an underlying table insertion when present. The native Delete Table command retains its row-based recording path.
+
+      Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T06:30:56.542Z"
+doc_updated_at: "2026-12-04T06:43:41.862Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

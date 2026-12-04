@@ -19,9 +19,12 @@
         "apps/office/src/sw/source/core/undo/unredln-section-review.ts#SwUndoReviewSection",
         "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#reviews one tracked section insertion independently of its paragraph splits",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#lcl_RejectRedline",
-        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection"
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#lcl_AcceptRedline",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order"
       ],
-      "justification": "Accepts the whole structural insertion or rejects its complete node section and restores its original nodes, tracked range and content owners on undo.",
+      "justification": "Accepts the whole structural insertion or rejects its complete node section and restores its original nodes, tracked range and content owners on undo. Applies whole-table acceptance and rejection with original node retention and the insertion layer exposed by rejecting a stacked deletion.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoReviewSection"

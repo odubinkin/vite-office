@@ -168,7 +168,7 @@ export class DocumentRedlineManager {
     const undo = document.GetUndoManager();
     const recording = undo.DoesUndo();
     const copied: number[] = [];
-    const multiParagraph: number[] = [];
+    const structural: number[] = [];
     return document.GetDocumentStateManager().RunModelTransaction(
       /** Applies the save visibility flags and restores the live model. @returns Export result. */
       () => {
@@ -177,19 +177,18 @@ export class DocumentRedlineManager {
         try {
           for (const [index, range] of ranges.entries()) {
             if (!range.CopyToSection(ranges)) continue;
-            if (range.HasMultiParagraphSaveCopy()) multiParagraph.push(index);
+            if (range.HasStructuralSaveCopy()) structural.push(index);
             else copied.push(index);
           }
-          for (const index of [...copied, ...multiParagraph]) ranges[index]?.DelCopyOfSection();
+          for (const index of [...copied, ...structural]) ranges[index]?.DelCopyOfSection();
           this.SetRedlineFlags(exportFlags);
           return write();
         } finally {
           try {
             this.SetRedlineFlags(this.GetRedlineFlags() | RedlineFlags.Ignore);
             // Keep every copied section connected until all native undo indices have been used.
-            for (const index of multiParagraph.reverse())
-              ranges[index]?.RestoreMultiParagraphSaveCopy();
-            for (const index of multiParagraph) ranges[index]?.DiscardContentSection();
+            for (const index of structural.reverse()) ranges[index]?.RestoreStructuralSaveCopy();
+            for (const index of structural) ranges[index]?.DiscardContentSection();
             for (const index of copied) {
               const range = ranges[index];
               if (range?.HasMark()) range.DiscardContentSection();

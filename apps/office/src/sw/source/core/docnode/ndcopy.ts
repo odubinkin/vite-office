@@ -2,6 +2,7 @@
 import type { SwNode, SwStartNode, SwTableNode } from "./node";
 import { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTableBox } from "../table/swtable";
+import { SwNodeIndex } from "../crsr/pam";
 import { RES_CNTNT } from "../../../inc/hintids";
 import { SwSectionNode } from "./ndsect";
 import type { SwSectionBlock } from "./nodes";
@@ -36,7 +37,7 @@ function CopyBlocks(
       copies?.set(block, copy);
       textCount++;
     } else if (block instanceof SwSectionNode) textCount += MakeSectionCopy(block, before, copies);
-    else MakeTableCopy(block, before);
+    else MakeTableCopy(block, before, copies);
   }
   return textCount;
 }
@@ -99,13 +100,35 @@ function MakeSectionCopy(
   return count || 1;
 }
 
-/** Clones the native table frame, flat row geometry and each cell's whole section. @param node - Source table node. @param before - Connected destination boundary. @returns Nothing. */
-function MakeTableCopy(node: SwTableNode, before: SwNode): void {
+/** Copies the full table payload into the redline storage section. @param table - Whole original table. @param section - Section provisionally containing one paragraph. @returns Original and copied cell text nodes. */
+export function CopyTableToSection(
+  table: SwTableNode,
+  section: SwStartNode,
+): Map<SwTextNode, SwTextNode> {
+  const nodes = section.GetNodes();
+  const placeholder = nodes.at(section.GetIndex() + 1);
+  const copies = new Map<SwTextNode, SwTextNode>();
+  MakeTableCopy(table, placeholder, copies);
+  const index = new SwNodeIndex(placeholder);
+  try {
+    nodes.DelNodes(index);
+  } finally {
+    index.Dispose();
+  }
+  return copies;
+}
+
+/** Clones the native table frame, flat row geometry and each cell's whole section. @param node - Source table node. @param before - Connected destination boundary. @param copies - Text owners tracked when the copy represents a move. @returns Nothing. */
+function MakeTableCopy(
+  node: SwTableNode,
+  before: SwNode,
+  copies?: Map<SwTextNode, SwTextNode>,
+): void {
   const nodes = node.GetNodes();
   const source = node.GetTable();
   const table = nodes.MakeTableNodeBefore(
     before,
-    nodes.GetDoc().GetUniqueTableName(),
+    copies ? source.GetFrameFormat().GetName() : nodes.GetDoc().GetUniqueTableName(),
     source.GetFormat(),
   );
   table.GetFrameFormat().SetFormatAttrSet(source.GetFrameFormat().GetAttrSet());
@@ -121,7 +144,8 @@ function MakeTableCopy(node: SwTableNode, before: SwNode): void {
       box.setRowSpan(original.getRowSpan());
       const start = box.GetStartNode();
       const placeholder = nodes.at(start.GetIndex() + 1) as SwTextNode;
-      if (CopyNodes(original.GetStartNode(), start, placeholder)) nodes.removeTextNode(placeholder);
+      const contents = nodes.GetSectionBlocks(original.GetStartNode());
+      if (CopyBlocks(contents, start, placeholder, copies)) nodes.removeTextNode(placeholder);
     }
   }
 }

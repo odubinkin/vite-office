@@ -1,7 +1,7 @@
 /** @fileoverview Section-bound redline ranges from docredln.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { SwPosition } from "../crsr/pam";
-import { SwStartNode, type SwNode } from "../docnode/node";
+import { SwStartNode, type SwNode, type SwTableNode } from "../docnode/node";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import { SwRangeRedline } from "./docredln";
@@ -148,4 +148,23 @@ export function GetInsertedRedlineSection(change: SwRangeRedline): SwSectionNode
     end.GetNode() === section.EndOfSectionNode()
     ? section
     : undefined;
+}
+
+/** Identifies a complete structural table change rather than individual cell or row changes. @param change - Native redline. @returns Covered table when both structural boundaries are present. */
+export function GetWholeTableRedline(change: SwRangeRedline): SwTableNode | undefined {
+  const type = change.GetRedlineData().GetType();
+  if (
+    (type !== RedlineType.Insert && type !== RedlineType.Delete) ||
+    !change.HasMark() ||
+    change.GetContentIdx() ||
+    change.IsDeleteLastPara()
+  )
+    return undefined;
+  const [start, end] = change.StartEnd();
+  const node = start.GetNode();
+  const table = node.FindTableNode();
+  if (!table || table !== node || end.GetContentIndex() !== 0) return undefined;
+  const endOfTable = table.EndOfSectionNode();
+  const following = table.GetNodes().at(endOfTable.GetIndex() + 1);
+  return end.GetNode() === endOfTable || end.GetNode() === following ? table : undefined;
 }

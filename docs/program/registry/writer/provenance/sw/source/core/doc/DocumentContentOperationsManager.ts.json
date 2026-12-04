@@ -116,6 +116,18 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
           "marker": "MoveWholeTextRange"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DetachCopyOfTable"
         }
       ],
       "upstream": [
@@ -182,6 +194,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "SwRangeRedline::MoveFromSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
         }
       ]
     },
@@ -194,7 +210,8 @@
       "MoveNodeRange",
       "AppendTextNode",
       "DeleteAndJoin",
-      "MoveWholeTextRange"
+      "MoveWholeTextRange",
+      "DetachCopyOfTable"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -225,7 +242,8 @@
       "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text.",
       "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo.",
       "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled.",
-      "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries."
+      "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries.",
+      "Dispatches complete-table save removal through the original table node and reversible structural splice."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

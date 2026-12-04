@@ -4,6 +4,8 @@
  */
 
 import { SwUndoDelete } from "../undo/undel";
+import { SwUndoDeleteTable } from "../undo/undel-table";
+import type { SwTableNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwUndoReviewOverlaps } from "../undo/unredln-overlap";
 import type { SwUndoCursorState } from "../undo/undobj";
@@ -660,6 +662,15 @@ export class DocumentContentOperationsManager {
     paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
   ): () => void {
     return SwUndoDelete.DetachCopyOfTextRange(change, paragraphs);
+  }
+
+  /** Collapses a whole table's structural redline for ODT export. @param change - Native deletion range. @param table - Table being removed. @param paragraphs - Original and copied cells. @returns Callback reattaching the original graph. */
+  public DetachCopyOfTable(
+    change: SwRangeRedline,
+    table: SwTableNode,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    return SwUndoDeleteTable.DetachCopyForExport(change, table, paragraphs);
   }
 
   /** Moves native text while retaining owned attributes. ALLFLYS also moves complete saved redline paragraphs and their paragraph anchors. @param source - Source range. @param target - Destination before removal. @param flags - Native movement flags. @returns Destination after the move. */

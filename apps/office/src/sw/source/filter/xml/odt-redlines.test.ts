@@ -597,3 +597,50 @@ it("preserves adjacent inline and nested deletion boundaries when saving ODT", /
     document.Dispose();
   }
 });
+
+it("restores two saved whole tables at the same ODT anchor in original order", /** Covers consecutive structural deletions through the real Worker graph and ODT filter. @returns Completion. */ async () => {
+  const document = new SwDoc();
+  const first = document.nodes.MakeTableNode("First deletion");
+  const second = document.nodes.MakeTableNode("Second deletion");
+  const firstText = document.nodes.AppendTableRow(first, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  const secondText = document.nodes.AppendTableRow(second, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  assert(firstText && secondText);
+  firstText.SetText("First content");
+  secondText.SetText("Second content");
+  const tail = document.nodes.MakeTextNode("Remaining");
+  const a = new SwPosition(first.GetTableNode());
+  const b = new SwPosition(second.GetTableNode());
+  const c = new SwPosition(tail);
+  const table = document.GetIDocumentRedlineAccess().GetRedlineTable();
+  const data = new SwRedlineData(RedlineType.Delete, 0, new DateTime(DateTime.SYSTEM), 0, "");
+  table.Insert(new SwRangeRedline(data, b, a));
+  table.Insert(new SwRangeRedline(data.Clone(), c, b));
+  a.Dispose();
+  b.Dispose();
+  c.Dispose();
+  const content = await roundTrip(
+    document,
+    /** Rebinds the two native structural changes consecutively before the same surviving paragraph. @param model - Current Writer document. @returns Nothing. */
+    (model) => {
+      const [firstTable, secondTable] = model.GetTables();
+      assert(firstTable && secondTable);
+      const [firstChange, secondChange] = model
+        .GetIDocumentRedlineAccess()
+        .GetRedlineTable()
+        .entries();
+      assert(firstChange && secondChange);
+      expect(firstChange.Start().GetNode()).toBe(firstTable.GetTableNode());
+      expect(firstChange.End().GetNode()).toBe(secondTable.GetTableNode());
+      expect(secondChange.Start().GetNode()).toBe(secondTable.GetTableNode());
+      expect(secondChange.End().GetNode().GetTextNode()?.GetText()).toBe("Remaining");
+      expect(firstTable.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText()).toBe(
+        "First content",
+      );
+      expect(secondTable.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText()).toBe(
+        "Second content",
+      );
+    },
+  );
+  expect([...content.matchAll(/<text:deletion>/gu)]).toHaveLength(2);
+  expect(content.split("</text:tracked-changes>")[1]).not.toContain("<table:table ");
+});

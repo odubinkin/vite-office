@@ -18,12 +18,17 @@
       "evidence": [
         "apps/office/src/sw/source/core/undo/undel-table.ts#SwUndoDeleteTable",
         "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts#deletes and restores the native table section with its cell bookmarks",
-        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete"
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::DelCopyOfSection",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::MoveFromSection",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order"
       ],
-      "justification": "Retains and restores the original table section, attached content history and cursor during complete table deletion.",
+      "justification": "Retains and restores the original table section, attached content history and cursor during complete table deletion. Keeps original table nodes and content indices across temporary export, including a terminal section's save anchor paragraph.",
       "knownViolations": [],
       "localSymbols": [
-        "SwUndoDeleteTable"
+        "SwUndoDeleteTable",
+        "DetachCopyForExport"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/undo/undel.cxx",

@@ -24,7 +24,8 @@
       "Resolves the selected portion of a tracked section, preserves text when accepting a structural edge, and expands a complete text selection to adjacent imported structural endpoints. A rejection contained inside one section text range uses physical overlap history.",
       "Preserves the native full-paragraph deletion guard for a tracked suffix ending at its own section sentinel, and retains whole structural bounds across exposure of saved changes.",
       "Resolves native insertion rejection at a leading section start or a trailing section sentinel, with the full-paragraph deletion guard and text protection.",
-      "Admits native text review with same-owner endpoints around complete named sections and resolves selected rejection before the covered changes."
+      "Admits native text review with same-owner endpoints around complete named sections and resolves selected rejection before the covered changes.",
+      "Resolves a table-start to table-end structural redline as one review range independent of row and column editing markers."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
@@ -90,6 +91,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
           "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
         }
       ],
       "upstream": [
@@ -128,6 +137,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
         }
       ]
     },

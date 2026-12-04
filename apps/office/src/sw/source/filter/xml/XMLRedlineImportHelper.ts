@@ -80,8 +80,18 @@ export class XMLRedlineImportHelper implements XMLRedlineImportTarget {
     if (!content) return;
     const nodes = content.GetNodes();
     const last = nodes.at(content.EndOfSectionIndex() - 1);
-    if (last instanceof SwTextNode && last.Len() === 0 && last.GetIndex() > content.GetIndex() + 1)
-      nodes.removeTextNode(last);
+    if (
+      last instanceof SwTextNode &&
+      last.Len() === 0 &&
+      last.GetIndex() > content.GetIndex() + 1
+    ) {
+      const index = new SwNodeIndex(last);
+      try {
+        nodes.DelNodes(index);
+      } finally {
+        index.Dispose();
+      }
+    }
   }
 
   /** Captures a real document position using the original change identifier. @param id - Declared change ID. @param start - Use the leading endpoint. @param range - Actual UNO range. @param outside - Whether a structural boundary needs deferred completion. @param collapsed - Whether both endpoints are the same source marker. @returns Nothing. */

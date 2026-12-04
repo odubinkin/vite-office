@@ -9,14 +9,16 @@
     "localSymbols": [
       "CopyNodes",
       "MakeTableCopy",
-      "CopyTextRangeToSection"
+      "CopyTextRangeToSection",
+      "CopyTableToSection"
     ],
     "upstreamSymbols": [
       "SwTableNode::MakeCopy"
     ],
     "preservedResponsibilities": [
       "Copies same-document linked page story paragraphs, flat table rows, cell content and native frame attributes without sharing model nodes.",
-      "Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract."
+      "Copies the selected original paragraph fragments and complete named sections for the save copy, retaining original section names under the copy-is-move contract.",
+      "Copies a complete table into the saved redline section, preserving table metadata and pairing original cell text owners with the copied ones."
     ],
     "omittedResponsibilities": [
       "Copying floating shapes, note objects and complete legacy nested-row tables remains outside this native section-copy binding."
@@ -46,6 +48,18 @@
         {
           "path": "apps/office/src/sw/source/core/docnode/ndcopy.ts",
           "marker": "CopyTextRangeToSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndcopy.ts",
+          "marker": "CopyTableToSection"
         }
       ],
       "upstream": [

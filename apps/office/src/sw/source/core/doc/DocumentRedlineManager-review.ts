@@ -12,8 +12,10 @@ import {
   GetAllValidSectionRedlineRanges,
   GetInsertedRedlineSection,
   GetSectionRedlineEnd,
+  GetWholeTableRedline,
 } from "./docredln.section";
 import type { SwSectionNode } from "../docnode/ndsect";
+import type { SwTableNode } from "../docnode/node";
 import type { SwRangeRedline } from "./docredln";
 import { GetDeleteAndJoinNodes } from "./docedt";
 
@@ -27,7 +29,7 @@ export interface SwRedlineReviewRange {
   readonly last: SwUndoCursorPosition;
   readonly removeText: boolean;
   readonly structural: boolean;
-  readonly section?: SwSectionNode;
+  readonly section?: SwSectionNode | SwTableNode;
   readonly wholeRange?: boolean;
   /** Structural boundary used by the native deletion before any paragraph join. */
   readonly sectionEdge?: "prefix" | "suffix";
@@ -62,6 +64,12 @@ export function CollectRedlineReview(
     candidates = table.filter(
       /** Finds changes in the actual selected cells. @param change - Original change. @returns Whether its cell is selected. */
       (change) => {
+        const wholeTable = GetWholeTableRedline(change)?.GetTable();
+        if (wholeTable)
+          return [...wholeTable.GetTabSortBoxes()].every(
+            /** Matches a structural redline only for the complete table selection. @param cell - Actual cell. @returns Whether selected. */
+            (cell) => selected.has(cell),
+          );
         const cell = change.Start().GetNode().GetTableBox();
         return cell !== null && selected.has(cell);
       },
@@ -220,22 +228,31 @@ export function ResolveRedlineReviewRange(
   movedId?: number,
 ): SwRedlineReviewRange | undefined {
   const inserted = GetInsertedRedlineSection(change);
-  if (inserted && first.compare(change.Start()) === 0 && last.compare(change.End()) === 0) {
-    const nodes = inserted.GetNodes();
-    const content = nodes.entries().slice(inserted.GetIndex() + 1, inserted.EndOfSectionIndex());
+  const table = GetWholeTableRedline(change);
+  const wholeSection = inserted ?? table;
+  if (wholeSection && first.compare(change.Start()) === 0 && last.compare(change.End()) === 0) {
+    const nodes = wholeSection.GetNodes();
+    const content = nodes
+      .entries()
+      .slice(wholeSection.GetIndex() + 1, wholeSection.EndOfSectionIndex());
     const firstText = content.find(
-      /** Locates the first text cursor in the section. @param block - Original section block. @returns Whether it is a text node. */
+      /** Locates the first text cursor in the original structural range. @param block - Original section block. @returns Whether it is a text node. */
       (block): block is SwTextNode => block.IsTextNode(),
     );
-    if (!firstText || IsProtectedContent(inserted)) return undefined;
+    if (
+      !firstText ||
+      IsProtectedContent(wholeSection) ||
+      (table && content.some(IsProtectedContent))
+    )
+      return undefined;
     const caret = { node: firstText, offset: 0 };
     return {
       change,
       first: caret,
       last: caret,
-      removeText: !accept,
+      removeText: change.GetRedlineData().GetType() === RedlineType.Delete ? accept : !accept,
       structural: true,
-      section: inserted,
+      section: wholeSection,
       mode,
     };
   }

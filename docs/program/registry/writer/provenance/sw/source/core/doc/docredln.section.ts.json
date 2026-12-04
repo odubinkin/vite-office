@@ -11,7 +11,8 @@
       "GetInsertedRedlineSection",
       "GetSectionRedlineEnd",
       "GetAllValidSectionRedlineRanges",
-      "GetAllValidRedlineRanges"
+      "GetAllValidRedlineRanges",
+      "GetWholeTableRedline"
     ],
     "upstreamSymbols": [
       "GetAllValidRanges",
@@ -21,7 +22,8 @@
       "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
       "Resolves complete inserted section ranges by the original section start and following-node positions.",
       "Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting.",
-      "Walks the native section end and clips invalid incoming deletion redlines. The pinned rejected-candidate advancement is retained when an outer section ends in a nested section."
+      "Walks the native section end and clips invalid incoming deletion redlines. The pinned rejected-candidate advancement is retained when an outer section ends in a nested section.",
+      "Recognizes full table changes bounded by the table sentinel or the following original node at offset zero."
     ],
     "omittedResponsibilities": [
       "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
@@ -83,6 +85,18 @@
         {
           "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
           "marker": "GetAllValidRedlineRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetWholeTableRedline"
         }
       ],
       "upstream": [
@@ -109,6 +123,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::CopyToSection"
         }
       ]
     },

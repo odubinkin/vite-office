@@ -7,8 +7,10 @@ import { RedlineType } from "../../../svx/inc/ctredlin";
 import { Date } from "../../../tools/source/datetime/tdate";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { RES_PRINT } from "../../inc/hintids";
-import { SwPosition } from "../../source/core/crsr/pam";
+import { DocumentArchive } from "../../../package/source/zippackage/document-archive";
+import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import type { SwNode } from "../../source/core/docnode/node";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
@@ -308,3 +310,144 @@ it("accepts an imported structural row from the Track Changes menu and restores 
     session.Close();
   }
 });
+
+it.each(["text", "table", "end"] as const)(
+  "reopens and reviews a saved whole-table deletion before %s",
+  /** Exercises native deletion payloads and the actual Writer review slots. @param next - Original block or story end following the deleted table. @returns Completion. */
+  async (next) => {
+    const source = createWriterDocumentSession();
+    const document = source.view.GetWrtShell().GetDoc();
+    const preceding = document.paragraphs[0];
+    assert(preceding);
+    preceding.SetText("Before");
+    const table = document.nodes.MakeTableNode("Whole deletion", {}, preceding);
+    const row = document.nodes.AppendTableRow(table, 2);
+    const left = row.GetTabBoxes()[0]?.GetParagraphs()[0];
+    const right = row.GetTabBoxes()[1]?.GetParagraphs()[0];
+    assert(left && right);
+    left.SetText("First cell");
+    right.SetText("Second cell");
+    const tableNode = table.GetTableNode();
+    let anchor: SwNode = tableNode.EndOfSectionNode();
+    if (next === "text") anchor = document.nodes.MakeTextNode("After");
+    else if (next === "table") {
+      const following = document.nodes.MakeTableNode("Following table");
+      document.nodes.AppendTableRow(following, 1);
+      anchor = following.GetTableNode();
+    }
+    const start = new SwPosition(tableNode);
+    const end = new SwPosition(anchor);
+    const markStart = new SwPosition(left, 1);
+    const markEnd = new SwPosition(left, 4);
+    const mark = new SwPaM(markEnd, markStart);
+    const changes = document.GetIDocumentRedlineAccess().GetRedlineTable();
+    const stamp = new DateTime(DateTime.SYSTEM);
+    const inserted =
+      next === "end" ? new SwRedlineData(RedlineType.Insert, 0, stamp, 0, "") : undefined;
+    const redline = new SwRangeRedline(
+      new SwRedlineData(RedlineType.Delete, 0, stamp, 0, "", inserted),
+      end,
+      start,
+    );
+    changes.Insert(redline);
+    let reopened: ReturnType<typeof mountTableDocument> | undefined;
+    try {
+      const bookmark = document.GetIDocumentMarkAccess().MakeBookmark(mark, "Table text");
+      assert(bookmark);
+      const originalNodes = document.nodes.entries();
+      const bytes = await writeOdtDocument(document, metadata);
+      const archive = await DocumentArchive.open(bytes);
+      const content = await archive.readTextEntry("content.xml");
+      const deletion = /<text:deletion>([\s\S]*?)<\/text:deletion>/u.exec(content)?.[1];
+      expect(deletion).toContain('<table:table table:name="Whole deletion"');
+      expect(deletion).toContain('<text:bookmark-start text:name="Table text"');
+      expect(content.split("</text:tracked-changes>")[1]).not.toContain("Whole deletion");
+      expect(document.nodes.entries()).toEqual(originalNodes);
+      expect(redline.Start().GetNode()).toBe(tableNode);
+      expect(redline.End().GetNode()).toBe(anchor);
+      expect(document.GetIDocumentMarkAccess().FindMark("Table text")).toBe(bookmark);
+      expect(bookmark.GetMarkStart().GetNode()).toBe(left);
+
+      const model = (await readOdtDocument(bytes, metadata)).document;
+      reopened = mountTableDocument(model);
+      const { session } = reopened;
+      const shell = session.view.GetWrtShell();
+      const restored = model.GetTables()[0];
+      assert(restored);
+      const restoredNode = restored.GetTableNode();
+      const cell = restored.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+      assert(cell);
+      const records = model.GetIDocumentRedlineAccess().GetRedlineTable();
+      expect(records.entries()).toHaveLength(1);
+      expect(records.entries()[0]?.Start().GetNode()).toBe(restoredNode);
+      expect(model.GetIDocumentMarkAccess().FindMark("Table text")?.GetMarkStart().GetNode()).toBe(
+        cell,
+      );
+      expect(rows("Whole deletion")).toHaveLength(1);
+      toggle(session);
+      expect(rows("Whole deletion")).toHaveLength(0);
+      toggle(session);
+      const position = new SwPosition(cell);
+      try {
+        act(
+          /** Accepts the actual structural deletion and restores it through Undo. @returns Nothing. */
+          () => {
+            shell.SetCursor(position);
+            expect(session.view.Execute(WRITER_COMMAND_IDS.acceptTrackedChange).status).toBe(
+              "executed",
+            );
+            expect(model.GetTables()).toHaveLength(next === "table" ? 1 : 0);
+            expect(shell.Undo()).toBe(true);
+            expect(model.GetTables()[0]).toBe(restored);
+          },
+        );
+        if (next === "table") {
+          act(
+            /** Opens the original review dialog for the restored table deletion. @returns Nothing. */
+            () =>
+              expect(session.view.Execute(WRITER_COMMAND_IDS.acceptTrackedChanges).status).toBe(
+                "executed",
+              ),
+          );
+          const manage = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+          fireEvent.click(manage.getByRole("button", { name: "Deleted" }));
+          fireEvent.click(manage.getByRole("button", { name: "Reject" }));
+        } else
+          act(
+            /** Rejects the same tracked deletion through its restored cell caret. @returns Nothing. */
+            () => {
+              position.Assign(cell, 0);
+              shell.SetCursor(position);
+              expect(session.view.Execute(WRITER_COMMAND_IDS.rejectTrackedChange).status).toBe(
+                "executed",
+              );
+            },
+          );
+        expect(model.GetTables()[0]).toBe(restored);
+        expect(records.entries()).toHaveLength(inserted ? 1 : 0);
+        if (inserted) {
+          expect(records.entries()[0]?.GetRedlineData().GetType()).toBe(RedlineType.Insert);
+          act(
+            /** Reinstates both tracked layers before a second structural review. @returns Nothing. */
+            () => expect(shell.Undo()).toBe(true),
+          );
+          expect(records.entries()[0]?.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+          expect(records.entries()[0]?.GetRedlineData().GetNext()?.GetType()).toBe(
+            RedlineType.Insert,
+          );
+        }
+      } finally {
+        position.Dispose();
+      }
+    } finally {
+      reopened?.workbench.unmount();
+      reopened?.session.Close();
+      mark.Dispose();
+      markEnd.Dispose();
+      markStart.Dispose();
+      end.Dispose();
+      start.Dispose();
+      source.Close();
+    }
+  },
+);

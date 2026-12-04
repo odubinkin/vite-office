@@ -71,6 +71,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
         }
       ],
       "upstream": [
@@ -129,7 +137,8 @@
       "Applies the retained previous-format items and named or pooled collections while preserving the native trailing paragraph boundary.",
       "Uses the same connected text-section admission for visibility and review and restores neighboring bounds in the original table order.",
       "Exposes the native retained paragraph-style name and pool identity and the represented prior paragraph item ranges.",
-      "Copies multi-paragraph deletions with complete named sections into the saved redline area, retains original live nodes and content indices across export, and restores imported named sections through the native range move."
+      "Copies multi-paragraph deletions with complete named sections into the saved redline area, retains original live nodes and content indices across export, and restores imported named sections through the native range move.",
+      "Copies a whole recorded deletion into the table-only ODF deletion section, then moves the imported table to its original collapse anchor and repairs adjacent ranges."
     ],
     "omittedResponsibilities": [
       "Desktop edit tracking, redline undo and complex show/hide transitions."

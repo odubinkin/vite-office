@@ -51,6 +51,14 @@
         {
           "path": "apps/office/src/sw/source/core/doc/DocumentRedlineManager.ts",
           "marker": "WithRedlinesHiddenForExport"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
         }
       ],
       "upstream": [
@@ -96,7 +104,8 @@
       "Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity.",
       "Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo.",
       "Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo.",
-      "Restores all multi-paragraph save operations in reverse before freeing their temporary node sections and then shows the remaining inline saved ranges."
+      "Restores all multi-paragraph save operations in reverse before freeing their temporary node sections and then shows the remaining inline saved ranges.",
+      "Restores saved whole-table redlines in the reverse structural restoration pass before temporary redline sections are freed."
     ],
     "omittedResponsibilities": [
       "Complete ordinary text recording, compatibility modes, complex visibility transitions and notifications."
