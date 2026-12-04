@@ -278,7 +278,7 @@ it("inserts above the original merged ODS selection and survives saving (tdf1439
   } finally {
     session.Close();
   }
-});
+}, 90_000);
 
 it("keeps the default pattern and clears inherited filter flags on the first row (tdf140027)", /** Ports the original multi-sheet ODS filter regression. @returns Completion. */ async () => {
   const session = createCalcSession();

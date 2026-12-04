@@ -12,12 +12,16 @@ for (const width of [1280, 390])
       await editor.fill("Native plain text");
       await editor.press("Shift+F10");
       const menu = page.getByRole("menu", { name: "Writer context menu" }),
+        section = menu.getByRole("menuitem", { name: "Edit Section…", exact: true }),
         remove = menu.getByRole("menuitem", { name: "Remove Hyperlink", exact: true }),
         edit = menu.getByRole("menuitem", { name: "Edit Hyperlink…", exact: true });
+      await expect(section).toBeDisabled();
       await expect(remove).toBeDisabled();
       await expect(edit).toBeDisabled();
       await page.keyboard.press("End");
       await expect(menu.getByRole("menuitem", { name: "Page Style…", exact: true })).toBeFocused();
+      await page.keyboard.press("ArrowUp");
+      await expect(section).toHaveAttribute("data-popup-highlighted", "true");
       await page.keyboard.press("ArrowUp");
       await expect(remove).toHaveAttribute("data-popup-highlighted", "true");
       await expect(menu).toBeFocused();
