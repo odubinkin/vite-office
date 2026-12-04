@@ -1,4 +1,5 @@
 /** @fileoverview Native named and anonymous Calc database range data and ownership. */
+import { STR_DB_GLOBAL_NONAME } from "../../../inc/globalnames";
 import { STR_DB_LOCAL_NONAME } from "../../../inc/globalnames";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
@@ -430,6 +431,14 @@ class NamedDBs {
 /** Native anonymous database ranges in insertion order. */
 class AnonDBs {
   private readonly ranges: ScDBData[] = [];
+
+  /** Gets or creates the native document-wide anonymous database for an exact range. @param area - Original data rectangle. @returns Database range. */
+  getByRange(area: ScRange): ScDBData {
+    for (const entry of this.ranges) if (entry.GetArea().equals(area)) return entry;
+    const entry = new ScDBData(STR_DB_GLOBAL_NONAME, area);
+    this.insert(entry);
+    return entry;
+  }
 
   /** Adopts an anonymous definition. @param range - Range data. @returns Nothing. */
   insert(range: ScDBData): void {

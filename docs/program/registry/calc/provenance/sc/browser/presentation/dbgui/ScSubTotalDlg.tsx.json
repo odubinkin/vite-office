@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScSubTotalDlg.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSubTotalDialogHost"
+    ],
+    "upstreamPath": "sc/source/ui/dbgui/subtdlg.cxx",
+    "upstreamSymbols": [
+      "ScSubTotalDlg::ScSubTotalDlg"
+    ],
+    "preservedResponsibilities": [
+      "Presents the original grouping pages, options and confirmation with native browser controls."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/dbgui/ScSubTotalDlg.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSubTotalDlg.tsx",
+          "marker": "ScSubTotalDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/subtdlg.cxx",
+          "marker": "ScSubTotalDlg::ScSubTotalDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/subtotaldialog.ui",
+          "marker": "id=\"SubTotalDialog\""
+        }
+      ]
+    }
+  }
+}

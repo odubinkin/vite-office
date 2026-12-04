@@ -233,6 +233,16 @@ export class ScDocument {
   GetDBCollection(): ScDBCollection {
     return this.pDBCollection;
   }
+  /** Reads the native sheet-level summary direction, defaulting to below. @param tab - Sheet number. @returns Whether summaries follow data. */
+  GetTotalsRowBelow(tab: number): boolean {
+    return this.FetchTable(tab)?.GetTotalsRowBelow() ?? true;
+  }
+  /** Stores native summary direction on an existing sheet. @param tab - Sheet number. @param value - Whether summaries follow data. @returns Whether a sheet was found. */
+  SetTotalsRowBelow(tab: number, value: boolean): boolean {
+    const sheet = this.FetchTable(tab);
+    sheet?.SetTotalsRowBelow(value);
+    return !!sheet;
+  }
   /** Borrows a sheet-local or document-temporary anonymous range. @param tab - Optional sheet index. @returns Range or null. */
   GetAnonymousDBData(tab?: number): ScDBData | null {
     if (tab === undefined) return this.pAnonymousDBData;

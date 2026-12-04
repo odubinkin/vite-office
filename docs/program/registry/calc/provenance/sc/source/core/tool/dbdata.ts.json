@@ -17,7 +17,8 @@
       "Clone",
       "UpdateReference",
       "HasHeader",
-      "GetDBAtArea"
+      "GetDBAtArea",
+      "getByRange"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -33,7 +34,8 @@
       "ScDBCollection::CopyToTable",
       "ScDBData::UpdateReference",
       "ScDBCollection::UpdateReference",
-      "ScDBCollection::GetDBAtArea"
+      "ScDBCollection::GetDBAtArea",
+      "ScDBCollection::AnonDBs::getByRange"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
@@ -46,7 +48,8 @@
       "Retains the original database-range change flag in copies and reference updates.",
       "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
       "Supplies the native database header flag for automatic Duplicate Records dialog setup.",
-      "Includes the document-temporary range at the last lookup priority."
+      "Includes the document-temporary range at the last lookup priority.",
+      "Finds or constructs the original document-wide anonymous database range descriptor."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -140,6 +143,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "getByRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -210,6 +221,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::GetDBAtArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::AnonDBs::getByRange"
         }
       ]
     }

@@ -77,10 +77,11 @@ function TestSortBlock(shell: ScDocShell, tab: number, param: ScSortParam): bool
 
 /** Applies source sort admission, the effective rectangle and native history. */
 export class SortOperation {
-  /** Captures the source sort descriptor. @param shell - Workbook shell. @param param - Source sort settings. @returns Sort operation. */
+  /** Captures the source sort descriptor. @param shell - Workbook shell. @param param - Source sort settings. @param record - Whether the original sort history is recorded. @returns Sort operation. */
   constructor(
     private readonly shell: ScDocShell,
     private readonly param: ScSortParam,
+    private readonly record = true,
   ) {}
 
   /** Sorts the worksheet data and retains the user's original database descriptor. @returns Whether the operation completed. */
@@ -131,7 +132,7 @@ export class SortOperation {
             doc.RowHidden(top, tab, undefined, hiddenEnd) ||
             hiddenEnd[0] < range.aEnd.Row());
         const order = doc.Sort(range, local, keepQuery, shell.GetAppOptions().GetUserList());
-        shell.GetUndoManager().AddUndoAction(new UndoSort(order));
+        if (this.record) shell.GetUndoManager().AddUndoAction(new UndoSort(order));
       }
       database.SetSortParam(param);
       if (

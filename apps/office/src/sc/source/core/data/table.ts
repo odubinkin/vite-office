@@ -172,6 +172,15 @@ export class ScTable {
   GetRangeName(): ScRangeName {
     return this.pRangeName;
   }
+  private mbTotalsRowBelow = true;
+  /** Reads the source worksheet summary direction. @returns Whether summaries follow the data. */
+  GetTotalsRowBelow(): boolean {
+    return this.mbTotalsRowBelow;
+  }
+  /** Sets the source worksheet summary direction. @param value - Whether summaries follow the data. @returns Nothing. */
+  SetTotalsRowBelow(value: boolean): void {
+    this.mbTotalsRowBelow = value;
+  }
   private mpDBDataNoName: ScDBData | null = null;
   /** Borrows the anonymous range owned by this sheet. @returns Range or null. */
   GetAnonymousDBData(): ScDBData | null {

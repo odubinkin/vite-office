@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/uiitems.subtotals.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSubTotalItem"
+    ],
+    "upstreamPath": "sc/source/ui/app/uiitems.cxx",
+    "upstreamSymbols": [
+      "ScSubTotalItem::ScSubTotalItem"
+    ],
+    "preservedResponsibilities": [
+      "Copies the original typed subtotal parameter item and its view identity."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/uiitems.subtotals.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.subtotals.ts",
+          "marker": "ScSubTotalItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSubTotalItem::ScSubTotalItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/scitems.hxx",
+          "marker": "TypedWhichId<ScSubTotalItem>(1104)"
+        }
+      ]
+    }
+  }
+}

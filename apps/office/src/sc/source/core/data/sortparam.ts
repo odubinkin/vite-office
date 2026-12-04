@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc sort parameter values consumed by the database range and ODS filter. */
+import type { ScSubTotalParam } from "./subtotalparam";
 import type { ScRange } from "../../../inc/address";
 import { LANGUAGE_SYSTEM } from "../../../../i18nlangtag/inc/lang";
 import { LanguageTag } from "../../../../i18nlangtag/inc/languagetag";
@@ -51,6 +52,50 @@ export class ScSortParam {
   public constructor() {
     this.aDataAreaExtras.mbCellDrawObjects = true;
     this.aDataAreaExtras.mbCellFormats = true;
+  }
+
+  /** Builds the native subtotal sort with grouping keys before the prior nonduplicate keys. @param subtotal - Original subtotal operation. @param prior - Previous database sort. @param tab - Operation sheet. @returns Owned sort descriptor. */
+  static FromSubTotals(subtotal: ScSubTotalParam, prior: ScSortParam, tab: number): ScSortParam {
+    const result = new ScSortParam();
+    result.nCol1 = subtotal.nCol1;
+    result.nRow1 = subtotal.nRow1;
+    result.nCol2 = subtotal.nCol2;
+    result.nRow2 = subtotal.nRow2;
+    result.nSourceTab = tab;
+    result.bHasHeader = true;
+    result.bCaseSens = subtotal.bCaseSens;
+    result.nUserIndex = subtotal.nUserIndex;
+    result.bUserDef = subtotal.bUserDef;
+    result.eSortNumberBehavior = prior.eSortNumberBehavior;
+    result.aCollatorLocale.assign(prior.aCollatorLocale);
+    result.aCollatorAlgorithm = prior.aCollatorAlgorithm;
+    result.nCompatHeader = prior.nCompatHeader;
+    Object.assign(result.aDataAreaExtras, prior.aDataAreaExtras);
+    result.aDataAreaExtras.mbCellFormats = subtotal.bIncludePattern;
+    const keys: ScSortKeyState[] = [];
+    if (subtotal.bDoSort)
+      for (const group of subtotal.aGroups)
+        if (group.bActive)
+          keys.push(
+            Object.assign(new ScSortKeyState(), {
+              bDoSort: true,
+              nField: group.nField,
+              bAscending: subtotal.bAscending,
+            }),
+          );
+    const fields = new Set(
+      keys.map(
+        /** Records subtotal field identities already used. @param key - Active field. @returns Native field. */
+        (key) => key.nField,
+      ),
+    );
+    for (const key of prior.maKeyState) {
+      if (!key.bDoSort || fields.has(key.nField)) continue;
+      fields.add(key.nField);
+      keys.push(Object.assign(new ScSortKeyState(), key));
+    }
+    result.maKeyState = keys;
+    return result;
   }
 
   /** Copies the native value fields and independently owned locale and keys. @param source - Source descriptor. @returns This descriptor. */

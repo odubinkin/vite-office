@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -46,7 +50,8 @@
     ],
     "preservedResponsibilities": [
       "Commits the private named database draft, removes deleted header button flags, and records one original database history action.",
-      "Runs the same document operation owner from the database view command."
+      "Runs the same document operation owner from the database view command.",
+      "Forwards the original sort recording flag for operations with their own Undo action."
     ],
     "omittedResponsibilities": [
       "Limited to represented named database definitions and their associated workbook descriptors."

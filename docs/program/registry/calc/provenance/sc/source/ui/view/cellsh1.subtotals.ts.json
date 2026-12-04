@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.subtotals.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetSubTotalData",
+      "SID_SUBTOTALS"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteSubtotals"
+    ],
+    "preservedResponsibilities": [
+      "Prepares the source slot's native database range and typed descriptor."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.subtotals.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.subtotals.ts",
+          "marker": "GetSubTotalData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteSubtotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::GetAnonymousDBData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataSubTotals SID_SUBTOTALS"
+        }
+      ]
+    }
+  }
+}

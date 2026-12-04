@@ -77,7 +77,9 @@
       "SetString",
       "Reorder",
       "Sort",
-      "GetAnonymousDBData"
+      "GetAnonymousDBData",
+      "GetTotalsRowBelow",
+      "SetTotalsRowBelow"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -117,7 +119,9 @@
       "ScDocument::FillTab",
       "ScDocument::FillTabMarked",
       "ScDocument::GetString",
-      "ScDocument::GetAnonymousDBData()"
+      "ScDocument::GetAnonymousDBData()",
+      "ScDocument::GetTotalsRowBelow",
+      "ScDocument::SetTotalsRowBelow"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -189,7 +193,8 @@
       "Exposes the original note-specific query on the workbook.",
       "Binds the original separate fill routes to the workbook.",
       "Exposes the native worksheet scalar string contracts on the document instance.",
-      "Keeps the native document sort contract and the document-temporary database range owner."
+      "Keeps the native document sort contract and the document-temporary database range owner.",
+      "Reads and writes the original sheet summary direction through document methods."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -619,6 +624,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetTotalsRowBelow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -1013,6 +1026,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
           "marker": "ScDocument::Reorder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetTotalsRowBelow"
         }
       ]
     }

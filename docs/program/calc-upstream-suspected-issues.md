@@ -10227,3 +10227,15 @@ the Copy history action remain, with no Sort history action.
 - [Native block copy before sort validation](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L79)
 - [Native merged-cell sort admission](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L173)
 - [Calc copy and merged-cell sort regression](../../apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx)
+
+## CALC-1046: Redo of a sort that rebuilt subtotals can restore the prior sort order
+
+The original UISort passes the new sort as a temporary argument to DoSubTotals.
+The Undo action stores the subtotal descriptor and the database collection
+from before the operation. Redo calls DoSubTotals with the saved descriptor
+and no forced sort. It can therefore rebuild the same groups and totals using
+the restored database order instead of reapplying the user's sort key.
+
+- [Native UISort passes the forced sort](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx#L186)
+- [Native Subtotals Redo uses the saved descriptor](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L722)
+- [Calc regression for regenerated subtotals](../../apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx)

@@ -16,6 +16,7 @@ import {
   SID_SORT_ASCENDING,
   SID_SORT_DESCENDING,
 } from "../../source/ui/view/cellsh2.sort";
+import type { CalcSubTotalsWorkflow } from "./calc-subtotals-workflow";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 /** Original range preview and formatted arguments for the Sort Range warning. */
@@ -33,10 +34,11 @@ type SortRequest = SortWarning | { readonly kind: "sort"; readonly model: ScSort
 export class CalcQuickSortWorkflow {
   readonly dialogs = new SfxDialogController<SortRequest, "extend" | "current" | ScSortItem>();
 
-  /** Connects a native worksheet and shared modal admission. @param controller - Active workbook controller. @param canOpen - Whether the worksheet can open a modal. @returns Workflow. */
+  /** Connects a native worksheet and shared modal admission. @param controller - Active workbook controller. @param canOpen - Whether the worksheet can open a modal. @param subtotals - Native subtotal regeneration owner. @returns Workflow. */
   constructor(
     private readonly controller: CalcViewController,
     private readonly canOpen: () => boolean,
+    private readonly subtotals: CalcSubTotalsWorkflow,
   ) {}
 
   /** Exposes quick-sort state to the original menu and toolbar. @returns Whether the slot is available. */
@@ -117,7 +119,10 @@ export class CalcQuickSortWorkflow {
             }
           }
         }
-        if (new ScDBDocFunc(shell).SortTab(param) && !param.bInplace)
+        const subtotal = source.database.GetSubTotalParam();
+        if (subtotal.aGroups[0]?.bActive && !subtotal.bRemoveOnly) {
+          await this.subtotals.Apply(view, subtotal, param);
+        } else if (new ScDBDocFunc(shell).SortTab(param) && !param.bInplace)
           view.MarkRange(
             new ScRange(
               param.nDestCol,
@@ -140,10 +145,16 @@ export class CalcQuickSortWorkflow {
     }
   }
 
+  /** Reports related native Data modals used by sorting and subtotal regeneration. @returns Whether either modal is active. */
+  IsOpen(): boolean {
+    return !!(this.dialogs.GetSnapshot() ?? this.subtotals.dialogs.GetSnapshot());
+  }
+
   /** Cancels an outstanding warning when the workbook closes. @returns Nothing. */
   Close(): void {
     const active = this.dialogs.GetSnapshot();
     if (active) this.dialogs.Cancel(active.id);
+    this.subtotals.Close();
   }
 }
 

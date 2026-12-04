@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/tpsubt.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTpSubTotalGroup",
+      "ScTpSubTotalOptions"
+    ],
+    "upstreamPath": "sc/source/ui/dbgui/tpsubt.cxx",
+    "upstreamSymbols": [
+      "ScTpSubTotalGroup::DoReset",
+      "ScTpSubTotalGroup::DoFillItemSet",
+      "ScTpSubTotalOptions::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Applies original field, function, options and selected worksheet defaults."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/tpsubt.ts",
+          "marker": "ScTpSubTotalGroup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalGroup::DoReset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalGroup::DoFillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalOptions::FillItemSet"
+        }
+      ]
+    }
+  }
+}

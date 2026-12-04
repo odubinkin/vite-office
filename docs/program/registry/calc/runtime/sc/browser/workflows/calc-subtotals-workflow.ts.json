@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "subtotals",
+    "capabilityIds": [
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx"
+      ],
+      "justification": "Connects the typed worksheet action, dialog answers and original removal confirmation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcSubTotalsWorkflow",
+        "createCalcSubTotalSlot"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "ScCellShell::ExecuteSubtotals"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

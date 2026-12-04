@@ -20,6 +20,7 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
   const links = useCalcDialog(workflows.controller.links.dialogs);
   const externalData = useCalcDialog(workflows.controller.links.externalData.dialogs);
   const dataForm = useCalcDialog(workflows.dataForm.dialogs);
+  const subtotals = useCalcDialog(workflows.subtotals.dialogs);
   const quickSort = useCalcDialog(workflows.quickSort.dialogs);
   const duplicateRecords = useCalcDialog(workflows.duplicateRecords.dialogs);
   return (
@@ -32,7 +33,8 @@ export function useCalcSecondaryDialogs(workflows: CalcSheetWorkflows) {
     externalData ??
     dataForm ??
     duplicateRecords ??
-    quickSort
+    quickSort ??
+    subtotals
   );
 }
 

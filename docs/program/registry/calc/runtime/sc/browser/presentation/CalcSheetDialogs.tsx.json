@@ -39,7 +39,8 @@
       "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f",
       "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc",
       "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
-      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -77,9 +78,10 @@
         "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx"
       ],
-      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook. Mounts the requested worksheet External Data dialog. Routes the native file-link actions from the mounted workbook.\nJG9075: Mounts the current original cell-shift request alongside native sheet dialogs.\nKNZAG7: Passes native shift sensitivity and options to the current Paste Special request.\nBZQ6YH: Passes Fill Mode through the shared Insert Contents dialog request.\nSQ8CJS: Mounts the Fill Series modal through the existing sheet host.\n1RWK1F: Presents the original consolidation child dialog within the native Calc browser sheet workflow host.\nW3P18H: Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface.\n3Y742J: Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host.\n6SE87B: Mounts the Sort Range warning with the existing Calc dialog host.\nFDEW9M: Hosts both original sort dialogs through existing native modal lifecycle.",
+      "justification": "Mounts existing Calc sheet modal presenters for active Sfx dialog requests. Mounts the native Character dialog for the active Calc selection request. Passes the actual selected edit transfer formats to the Calc Paste Special dialog. Projects the active Calc hyperlink request into the workbench dialog surface. Opens the shared character picker for the typed Calc modal request. Hosts the native workbook password requests beside sheet protection in the Calc modal lifecycle. Hosts the original comment request in the existing Calc modal lifecycle. Presents the original shared Sfx naming modal in Calc. Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface. Mounts the original link list as a modal bound to the current workbook. Mounts the requested worksheet External Data dialog. Routes the native file-link actions from the mounted workbook.\nJG9075: Mounts the current original cell-shift request alongside native sheet dialogs.\nKNZAG7: Passes native shift sensitivity and options to the current Paste Special request.\nBZQ6YH: Passes Fill Mode through the shared Insert Contents dialog request.\nSQ8CJS: Mounts the Fill Series modal through the existing sheet host.\n1RWK1F: Presents the original consolidation child dialog within the native Calc browser sheet workflow host.\nW3P18H: Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface.\n3Y742J: Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host.\n6SE87B: Mounts the Sort Range warning with the existing Calc dialog host.\nFDEW9M: Hosts both original sort dialogs through existing native modal lifecycle.\nQHBVCR: Hosts native subtotals in the common sheet dialog lifecycle.",
       "knownViolations": [],
       "localSymbols": [
         "CalcSheetDialogs"

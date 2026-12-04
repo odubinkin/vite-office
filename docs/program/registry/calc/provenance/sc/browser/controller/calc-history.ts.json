@@ -31,7 +31,8 @@
       "Repeats cell shifts from the active worksheet and range.",
       "Uses the Fill Sheets action's tab group and repeats its options with current view marks.",
       "Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.",
-      "Restores the active source sheet and range after browser invocation of native sort history."
+      "Restores the active source sheet and range after browser invocation of native sort history.",
+      "Restores the marked area and sheet through the browser history dispatcher."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -174,6 +175,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [

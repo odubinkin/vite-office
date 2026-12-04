@@ -15,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Applies original protection and matrix checks, in-place data trimming, row history and retained database sorting settings.",
-      "Applies native editing admission, boundary extras, direction, destination copy and descriptor retention."
+      "Applies native editing admission, boundary extras, direction, destination copy and descriptor retention.",
+      "Retains the original scoped sort and allows subtotal sorting to use a single history action."
     ],
     "omittedResponsibilities": [
       "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
@@ -33,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [

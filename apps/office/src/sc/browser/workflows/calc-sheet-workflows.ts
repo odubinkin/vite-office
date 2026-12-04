@@ -1,4 +1,5 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import * as subtotal from "./calc-subtotals-workflow";
 import { CalcQuickSortWorkflow, createCalcQuickSortSlots } from "./calc-quick-sort-workflow";
 import {
   CalcDuplicateRecordsWorkflow,
@@ -138,6 +139,7 @@ export class CalcSheetWorkflows {
   readonly clipboard: CalcClipboardWorkflow;
   readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly subtotals: subtotal.CalcSubTotalsWorkflow;
   readonly quickSort: CalcQuickSortWorkflow;
   readonly duplicateRecords: CalcDuplicateRecordsWorkflow;
   readonly dataForm: CalcDataFormWorkflow;
@@ -245,7 +247,8 @@ export class CalcSheetWorkflows {
       /** Shares worksheet modal admission among the original data commands. @returns Whether the worksheet dialog can open. */
       () => !this.HasSheetDialog();
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenDataDialog);
-    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenDataDialog);
+    this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenDataDialog);
+    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenDataDialog, this.subtotals);
     this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenDataDialog);
     this.dataForm = new CalcDataFormWorkflow(controller, canOpenDataDialog);
     this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenDataDialog);
@@ -365,6 +368,7 @@ export class CalcSheetWorkflows {
         createCalcDataFormSlot(),
         createCalcDuplicateRecordsSlot(),
         ...createCalcQuickSortSlots(),
+        subtotal.createCalcSubTotalSlot(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -719,7 +723,7 @@ export class CalcSheetWorkflows {
       this.labelRanges.dialogs.GetSnapshot() ||
       this.consolidation.dialogs.GetSnapshot() ||
       this.dataForm.dialogs.GetSnapshot() ||
-      this.quickSort.dialogs.GetSnapshot() ||
+      this.quickSort.IsOpen() ||
       this.duplicateRecords.dialogs.GetSnapshot() ||
       this.functionWizard.dialogs.GetSnapshot() ||
       this.validation.dialogs.GetSnapshot() ||

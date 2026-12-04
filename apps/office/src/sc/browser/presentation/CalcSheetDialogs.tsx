@@ -18,6 +18,7 @@ import type { ScRange } from "../../inc/address";
 import { ScPrintAreasDlg, type ScPrintReferenceInput } from "./ScPrintAreasDlg";
 import { ScNameManagerDlg, ScNamePasteDlg } from "./namedlg/ScNameDialogs";
 import { ScNameCreateDlg } from "./namedlg/ScNameCreateDlg";
+import { ScSubTotalDialogHost } from "./dbgui/ScSubTotalDlg";
 import { ScSortDialogHost } from "./dbgui/ScSortDlg";
 import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
 import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
@@ -147,6 +148,7 @@ export function CalcSheetDialogs({
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
       <ScSortWarningDlg workflow={sheetWorkflows.quickSort} />
       <ScSortDialogHost workflow={sheetWorkflows.quickSort} />
+      <ScSubTotalDialogHost workflow={sheetWorkflows.subtotals} />
       <ScDuplicateRecordsDialogHost workflow={sheetWorkflows.duplicateRecords} />
       {externalData && (
         <ScLinkedAreaDialog

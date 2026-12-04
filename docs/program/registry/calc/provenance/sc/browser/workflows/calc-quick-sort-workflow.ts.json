@@ -8,7 +8,8 @@
     "rationale": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
     "responsibilities": [
       "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
-      "Routes the original Sort and quick commands through shared range confirmation and native dispatch."
+      "Routes the original Sort and quick commands through shared range confirmation and native dispatch.",
+      "Regenerates existing subtotal rows when the original sort command targets an active group descriptor."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": []

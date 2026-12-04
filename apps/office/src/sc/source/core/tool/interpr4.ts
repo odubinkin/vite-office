@@ -389,6 +389,8 @@ export class ScInterpreter {
   private IterateParameters(op: MatrixAggregate, parameterCount: number): void {
     const result = new KahanSum(op === OpCode.ocProduct ? 1 : 0);
     let count = 0;
+    let formatType: SvNumFormatType = SvNumFormatType.NUMBER;
+    let formatIndex = 0;
     while (parameterCount-- > 0) {
       const token = this.pStack[this.pStack.length - 1];
       if (!token) {
@@ -406,6 +408,7 @@ export class ScInterpreter {
         case StackVar.svMissing:
         case StackVar.svEmptyCell:
           value = this.GetDouble();
+          formatType = SvNumFormatType.NUMBER;
           break;
         case StackVar.svSingleRef: {
           const address = this.PopSingleRef();
@@ -424,6 +427,8 @@ export class ScInterpreter {
           if (!cell.hasNumeric()) continue;
           value = this.GetCellValue(address, cell);
           if (this.nGlobalError !== FormulaError.NONE) continue;
+          formatIndex = this.mrDoc.GetNumberFormat(address.Col(), address.Row(), address.Tab());
+          formatType = this.mrContext.GetFormatTable().GetType(formatIndex);
           break;
         }
         case StackVar.svExternalSingleRef: {
@@ -463,10 +468,13 @@ export class ScInterpreter {
               return;
             }
             result.add(action.getSum());
+            formatIndex = action.getNumberFormat();
+            formatType = this.mrContext.GetFormatTable().GetType(formatIndex);
           } else {
             const iterator = new ScValueIterator(this.mrContext, range, this.mnSubTotalFlags),
               output = { error: FormulaError.NONE, value: 0 };
             if (iterator.GetFirst(output)) {
+              ({ type: formatType, index: formatIndex } = iterator.GetCurNumFmtInfo());
               do {
                 this.SetError(output.error);
                 if (op === OpCode.ocProduct) result.multiply_assign(output.value);
@@ -488,6 +496,8 @@ export class ScInterpreter {
     let value = result.get();
     if (op === OpCode.ocAverage) value = div(value, count);
     else if (op === OpCode.ocProduct && count === 0) value = 0;
+    this.nRetFmtType = formatType === SvNumFormatType.LOGICAL ? SvNumFormatType.NUMBER : formatType;
+    this.nRetFmtIndex = formatIndex;
     this.PushDouble(value);
   }
   /** Resolves actual initialized reference data through its original owner. @returns Absolute address. */

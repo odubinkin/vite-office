@@ -17,7 +17,8 @@
       "PopExternalSingleRef",
       "PopExternalDoubleRef",
       "Interpret",
-      "AssertFormulaMatrix"
+      "AssertFormulaMatrix",
+      "IterateParameters"
     ],
     "upstreamSymbols": [
       "ScInterpreter::ScInterpreter",
@@ -51,7 +52,8 @@
       "Forces native matrix result behavior for transient input formulas.",
       "Produces the original NoName outcome from a surviving bad-name operand at interpretation time.",
       "Dispatches the statistical and counting opcodes with native error-aware handling for COUNT and COUNTA.",
-      "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling."
+      "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling.",
+      "Retains the calculated aggregate format so source subtotal cells can inherit the original amount format."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim."
@@ -161,6 +163,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "IterateParameters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -255,6 +265,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "ScInterpreter::GetStringFromMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "aValIter.GetCurNumFmtInfo"
         }
       ]
     }

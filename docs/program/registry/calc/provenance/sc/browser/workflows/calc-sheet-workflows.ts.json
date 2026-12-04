@@ -43,7 +43,8 @@
       "Registers the Calc consolidation slots and coordinates their admission and lifetime with the represented sheet dialogs.",
       "Registers the original Data Form slot beside the other Calc data commands and shares the modal gate.",
       "Registers the original Duplicate Records slot and applies the existing Calc sheet dialog admission and lifetime.",
-      "Registers both quick-sort slots with shared Calc sheet dialog ownership."
+      "Registers both quick-sort slots with shared Calc sheet dialog ownership.",
+      "Installs the original Data Subtotals slot in the native worksheet dispatcher."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -250,6 +251,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [

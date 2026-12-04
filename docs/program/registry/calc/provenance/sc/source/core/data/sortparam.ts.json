@@ -14,19 +14,22 @@
       "ReorderParam",
       "reverse",
       "MoveToDest",
-      "equals"
+      "equals",
+      "FromSubTotals"
     ],
     "upstreamSymbols": [
       "ScSortParam::Clear",
       "ScSortParam::operator=",
       "ReorderParam::reverse",
       "ScSortParam::MoveToDest",
-      "ScSortParam::operator=="
+      "ScSortParam::operator==",
+      "ScSortParam::ScSortParam( const ScSubTotalParam&"
     ],
     "preservedResponsibilities": [
       "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags.",
       "Retains the effective row permutation and reverses it for Undo.",
-      "Retains native value comparison and moves copied sort keys and bounds to their new origin."
+      "Retains native value comparison and moves copied sort keys and bounds to their new origin.",
+      "Prefixes the sort criteria with active group fields and appends distinct fields from the previous sort."
     ],
     "omittedResponsibilities": [
       "Active sorting, non-content color sort and draw-object relocation are outside this ODS slice."
@@ -56,6 +59,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "FromSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -90,6 +101,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
           "marker": "ScSortParam::operator=="
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::ScSortParam( const ScSubTotalParam&"
         }
       ]
     }

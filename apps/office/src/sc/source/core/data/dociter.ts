@@ -5,6 +5,7 @@ import type { ScTable } from "../../../inc/table";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import type { ScInterpreterContext } from "../../../inc/interpretercontext";
 import type { FormulaResultNumber } from "../../../inc/formularesult";
+import type { SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { SubtotalFlags } from "../../../inc/global";
 import {
@@ -212,7 +213,7 @@ export class ScValueIterator {
   private maCurPos: ReturnType<CellStoreType["cposition"]> | null = null;
   /** Binds the genuine context/range with native out-of-domain coordinate clamping. @param context - Context. @param range - Source range. @param flags - Native subtotal flags. @param textAsZero - Native text mode. @returns Iterator. */
   constructor(
-    context: ScInterpreterContext,
+    private readonly context: ScInterpreterContext,
     range: ScRange,
     private readonly flags = SubtotalFlags.NONE,
     textAsZero = false,
@@ -244,6 +245,11 @@ export class ScValueIterator {
     const position = this.maCurPos as ReturnType<CellStoreType["cposition"]>;
     if (position.second + 1 < position.first.get().size) position.second++;
     else this.IncBlock();
+  }
+  /** Returns the native cursor's effective number format. @returns Format type and index. */
+  GetCurNumFmtInfo(): { type: SvNumFormatType; index: number } {
+    const index = this.mrDoc.GetNumberFormat(this.mnCol, this.GetRow(), this.mnTab);
+    return { type: this.context.GetFormatTable().GetType(index), index };
   }
   /** Original GetThis scans native allocated columns and typed blocks without expanding empty rows. @param output - Native error/value references. @returns Found numeric/error cell. */
   private GetThis(output: FormulaResultNumber): boolean {

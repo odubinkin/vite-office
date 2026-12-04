@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/tpsubt.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "subtotals",
+    "capabilityIds": [
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/tpsubt.ts",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx"
+      ],
+      "justification": "Applies original field, function, options and selected worksheet defaults.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScTpSubTotalGroup",
+        "ScTpSubTotalOptions"
+      ],
+      "upstreamFile": "sc/source/ui/dbgui/tpsubt.cxx",
+      "upstreamSymbols": [
+        "ScTpSubTotalGroup::DoReset",
+        "ScTpSubTotalGroup::DoFillItemSet",
+        "ScTpSubTotalOptions::FillItemSet"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

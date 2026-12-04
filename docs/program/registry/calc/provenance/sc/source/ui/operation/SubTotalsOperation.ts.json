@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SubTotalsOperation"
+    ],
+    "upstreamPath": "sc/source/ui/view/dbfunc3.cxx",
+    "upstreamSymbols": [
+      "ScDBFunc::DoSubTotals"
+    ],
+    "preservedResponsibilities": [
+      "Coordinates group admission, cleanup, native sort, generation and database extent updates."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+          "marker": "SubTotalsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::DoSubTotals"
+        }
+      ]
+    }
+  }
+}
