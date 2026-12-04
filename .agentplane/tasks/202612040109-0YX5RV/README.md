@@ -1,10 +1,11 @@
 ---
 id: "202612040109-0YX5RV"
 title: "Wire Calc document and sheet vertical structural edits"
-status: "DOING"
+result_summary: "Connected native document and table vertical edits with formula listening, geometry, outline and conditional coverage. Recorded CALC-1005 and CALC-1006."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on:
@@ -44,11 +45,16 @@ quality_review:
     - "fe840ae16a3590f4aae7fb33df2807f5e9a2ffb4"
   findings:
     - "Affected formulas and sheet metadata survive real row operations. Terminal deletion, shared listener repair, marked sheets and conditional predecessor coverage are verified."
-commit: null
+commit:
+  hash: "fe840ae16a3590f4aae7fb33df2807f5e9a2ffb4"
+  message: "🧩 0YX5RV calc: keep row operation facades within file limits"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 87 targeted Calc tests, typecheck, scoped quality checks and pinned provenance passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "87 focused tests passed. Application typecheck, scoped lint, formatting and JSDoc, file limits, module boundaries and provenance passed."
+  -
+    type: "status"
+    at: "2026-12-04T01:21:26.080Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 87 targeted Calc tests, typecheck, scoped quality checks and pinned provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T01:20:10.316Z"
+doc_updated_at: "2026-12-04T01:21:26.081Z"
 doc_updated_by: "CODER"
 description: "Connect native row strip insertion/deletion at ScDocument and ScTable with admission, broadcasting, shared formula repair, visibility, outline, page breaks and conditional format growth. Verify real worksheet and cross-sheet editing via pinned core scenarios."
 sections:
