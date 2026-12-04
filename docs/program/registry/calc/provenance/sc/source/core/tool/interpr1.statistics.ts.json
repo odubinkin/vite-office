@@ -45,6 +45,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -91,6 +95,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "case ocTInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiTest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatMult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatTrans"
         }
       ]
     },
@@ -114,7 +134,8 @@
       "Dispatches the original paired statistical family using source opcodes.",
       "Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.",
       "Dispatches source standard normal functions alongside the other implemented statistical operations.",
-      "Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners."
+      "Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners.",
+      "Dispatches the source report's native contingency, inverse and matrix operations."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

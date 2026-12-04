@@ -10427,3 +10427,16 @@ The Calc port preserves the original labels and formulas.
 - [Native paired t-test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L349)
 - [Native paired t-test probability formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TTestDialog.cxx#L155)
 - [Calc paired t-test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1064: Chi-Square reports use zero displayed degrees of freedom for a single vector
+
+The dialog computes degrees of freedom as `(COLUMNS(range)-1)*(ROWS(range)-1)`.
+For a single row or column, that formula returns zero. The worksheet
+`CHITEST` function instead uses the number of vector elements minus one.
+It can therefore produce a valid probability while the report's two
+`CHIINV` rows reject the displayed zero degrees of freedom. The Calc port
+preserves the original formulas and worksheet behavior.
+
+- [Native report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.cxx#L60)
+- [Native CHITEST degrees of freedom](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L2848)
+- [Calc single-column report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)

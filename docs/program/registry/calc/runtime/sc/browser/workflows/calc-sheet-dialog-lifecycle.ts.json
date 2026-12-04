@@ -14,7 +14,8 @@
       "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
       "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
       "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
-      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -31,7 +32,7 @@
         "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
       ],
-      "justification": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.\nF72MTV: Checks Sampling child ownership together with the existing original dialog requests.\nZXGDVK: Includes the active Descriptive Statistics dialog in the modeless lifecycle.\nSKQEM9: Includes both comparison windows in the shared sheet child admission.\nGDWQC6: Shares existing modeless admission with the source series child windows.\nP3P3C8: Coordinates admission and teardown of the original modeless ANOVA window.\nM6DYYV: Coordinates two-variable child-window ownership and teardown.",
+      "justification": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.\nF72MTV: Checks Sampling child ownership together with the existing original dialog requests.\nZXGDVK: Includes the active Descriptive Statistics dialog in the modeless lifecycle.\nSKQEM9: Includes both comparison windows in the shared sheet child admission.\nGDWQC6: Shares existing modeless admission with the source series child windows.\nP3P3C8: Coordinates admission and teardown of the original modeless ANOVA window.\nM6DYYV: Coordinates two-variable child-window ownership and teardown.\n0X86QW: Coordinates the original Chi-Square report child-window admission and teardown.",
       "knownViolations": [],
       "localSymbols": [
         "HasOpenSheetDialog",

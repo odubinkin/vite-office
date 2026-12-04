@@ -57,6 +57,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     workflows.seriesStatistics.exponentialSmoothing.dialogs,
   );
   const anova = useCalcDialog(workflows.anova.dialogs);
+  const chiSquare = useCalcDialog(workflows.chiSquare.dialogs);
   const tTest = useCalcDialog(workflows.twoVariableStatistics.tTest.dialogs);
   const fTest = useCalcDialog(workflows.twoVariableStatistics.fTest.dialogs);
   const zTest = useCalcDialog(workflows.twoVariableStatistics.zTest.dialogs);
@@ -81,6 +82,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     movingAverage ??
     exponentialSmoothing ??
     anova ??
+    chiSquare ??
     tTest ??
     fTest ??
     zTest ??
@@ -104,6 +106,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
       movingAverage,
       exponentialSmoothing,
       anova,
+      chiSquare,
       tTest,
       fTest,
       zTest,

@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
       "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
-      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8",
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,7 +24,7 @@
         "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
         "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
       ],
-      "justification": "Keeps the existing native byte-token kernel admissions together with the ANOVA functions.\nM6DYYV: Admits source ABS and both spellings of the standard normal functions through the existing byte-token owner.\nSNVJHN: Admits the source paired report's numeric predicates and Student function spellings through the existing byte-token owner.",
+      "justification": "Keeps the existing native byte-token kernel admissions together with the ANOVA functions.\nM6DYYV: Admits source ABS and both spellings of the standard normal functions through the existing byte-token owner.\nSNVJHN: Admits the source paired report's numeric predicates and Student function spellings through the existing byte-token owner.\n0X86QW: Admits the original operand and right-tail chi-square function opcodes.",
       "knownViolations": [],
       "localSymbols": [
         "operators"

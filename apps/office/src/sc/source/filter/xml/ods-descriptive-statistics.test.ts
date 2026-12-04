@@ -43,6 +43,18 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
   ["t.inv.2t", 20, "COM.MICROSOFT."],
   ["isnumber", 12, "", "information"],
   ["isodd", 9, "", "information"],
+  ["chidist", 111, "LEGACY."],
+  ["chiinv", 11, "LEGACY."],
+  ["chitest", 28, "LEGACY."],
+  ["chisq.dist.rt", 7, "COM.MICROSOFT."],
+  ["chisq.inv.rt", 11, "COM.MICROSOFT."],
+  ["chisq.test", 28, "COM.MICROSOFT."],
+  ["mmult", 6, "", "array"],
+  ["transpose", 3, "", "array"],
+  ["row", 11, "", "spreadsheet"],
+  ["column", 9, "", "spreadsheet"],
+  ["rows", 4, "", "spreadsheet"],
+  ["columns", 8, "", "spreadsheet"],
 ] as const) {
   it(`recalculates the pinned ${name}.fods function cells`, /** Replays the original numeric and error cases for the implemented function. @returns Nothing. */ () => {
     const source = readFileSync(
@@ -62,19 +74,29 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
           let column = 0;
           for (const cell of Array.from(rowElement.children)) {
             const formula = cell.getAttributeNS(table, "formula");
-            const matrix = matrixColumns.get(column);
-            if (matrix && row <= matrix.lastRow)
+            const repeatedColumns = Number(
+              cell.getAttributeNS(table, "number-columns-repeated") ?? 1,
+            );
+            for (const [resultColumn, matrix] of matrixColumns) {
+              if (
+                resultColumn < column ||
+                resultColumn >= column + repeatedColumns ||
+                row > matrix.lastRow
+              )
+                continue;
               matrixResults.push({
-                address: new ScAddress(column, row, tab),
+                address: new ScAddress(resultColumn, row, tab),
                 expected: expectedValue(cell),
                 formula: matrix.formula,
               });
+            }
             // Each workbook also exercises unrelated functions in its checking formulas.
             // Keep the represented function paths, including the original fixed Student and predicate arrays.
             if (
               formula?.startsWith(functionPrefix) &&
               !formula.includes("MEDIAN(IF(") &&
               !formula.includes("MEDIAN({DATE(") &&
+              !(name === "columns" && formula.includes("~")) &&
               !formula.includes("DEVSQ([.I2:.I4]~") &&
               !formula.includes("DEVSQ({1;-2;3;1/0;5})") &&
               !formula.endsWith(";a)") &&
@@ -90,8 +112,13 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
               const rowsSpanned = Number(
                 cell.getAttributeNS(table, "number-matrix-rows-spanned") ?? 1,
               );
-              if (rowsSpanned > 1)
-                matrixColumns.set(column, { lastRow: row + rowsSpanned - 1, formula });
+              const colsSpanned = Number(
+                cell.getAttributeNS(table, "number-matrix-columns-spanned") ?? 1,
+              );
+              const lastRow = row + rowsSpanned - 1;
+              for (let offset = 0; offset < colsSpanned; offset++)
+                if (offset !== 0 || rowsSpanned > 1)
+                  matrixColumns.set(column + offset, { lastRow, formula });
               comparisons.push({
                 address: new ScAddress(column, row, tab),
                 expected: expectedValue(cell),
@@ -105,7 +132,7 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
               // Keep formulas that supply the original typed error operands.
               cell.removeAttributeNS(table, "formula");
             }
-            column += Number(cell.getAttributeNS(table, "number-columns-repeated") ?? 1);
+            column += repeatedColumns;
           }
           row += Number(rowElement.getAttributeNS(table, "number-rows-repeated") ?? 1);
         }
@@ -132,6 +159,13 @@ for (const [name, targetCount, namespace = "", directory = "statistical"] of [
         "t.inv.2t": 16,
         isnumber: 5,
         isodd: 1,
+        "chisq.dist.rt": 4,
+        "chisq.inv.rt": 39,
+        mmult: 19,
+        transpose: 2,
+        row: 10,
+        column: 12,
+        columns: 10,
       };
       const vectorCount = vectorResultCounts[name as keyof typeof vectorResultCounts];
       if (vectorCount !== undefined) expect(matrixResults).toHaveLength(vectorCount);

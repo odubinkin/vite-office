@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import type { ScRange } from "../../../inc/address";
 import type { CalcSheetWorkflows } from "../../workflows/calc-sheet-workflows";
 import type { ScPrintReferenceInput } from "../ScPrintAreasDlg";
+import { chiSquareTitle } from "../../../source/ui/StatisticsDialogs/ChiSquareTestDialog";
 import { ScAnalysisOfVarianceDialog } from "./ScAnalysisOfVarianceDialog";
 import { ScSeriesStatisticsDialog } from "./ScSeriesStatisticsDialog";
 import { correlationTitle } from "../../../source/ui/StatisticsDialogs/CorrelationDialog";
@@ -32,6 +33,7 @@ export interface CalcStatisticsDialogRequests {
     CalcSheetWorkflows["seriesStatistics"]["exponentialSmoothing"]["dialogs"]["GetSnapshot"]
   >;
   readonly anova: ReturnType<CalcSheetWorkflows["anova"]["dialogs"]["GetSnapshot"]>;
+  readonly chiSquare: ReturnType<CalcSheetWorkflows["chiSquare"]["dialogs"]["GetSnapshot"]>;
   readonly tTest: ReturnType<
     CalcSheetWorkflows["twoVariableStatistics"]["tTest"]["dialogs"]["GetSnapshot"]
   >;
@@ -64,6 +66,7 @@ export function CalcStatisticsDialogs({
     movingAverage,
     exponentialSmoothing,
     anova,
+    chiSquare,
     tTest,
     fTest,
     zTest,
@@ -175,6 +178,26 @@ export function CalcStatisticsDialogs({
           onAccept={
             /** Writes the native two-variable report. @returns Nothing. */
             () => twoVariableWorkflow.Calculate(twoVariable.id)
+          }
+        />
+      )}
+      {chiSquare && (
+        <ScStatisticsInputOutputDialog
+          key={chiSquare.id}
+          title={chiSquareTitle}
+          model={chiSquare.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Highlights the original input or report address. @param range - Worksheet range. @returns Nothing. */
+            (range) => onReference(chiSquare, range)
+          }
+          onClose={
+            /** Cancels the native child. @returns Nothing. */
+            () => sheetWorkflows.chiSquare.Close()
+          }
+          onAccept={
+            /** Writes the original independence report. @returns Nothing. */
+            () => sheetWorkflows.chiSquare.Calculate(chiSquare.id)
           }
         />
       )}

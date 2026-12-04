@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "paired-t-test",
     "capabilityIds": [
-      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8",
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,12 +22,13 @@
         "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
         "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx"
       ],
-      "justification": "Evaluates only the selected matrix branch at each original coordinate and preserves typed branch output, source enlargement and independent element errors.",
+      "justification": "Evaluates only the selected matrix branch at each original coordinate and preserves typed branch output, source enlargement and independent element errors.\n0X86QW: Admits array parameters in a compiled force-array expression without replacing the normal worksheet result with a fixed array entry.",
       "knownViolations": [],
       "localSymbols": [
         "ScIfJump",
         "GetDoubleFromMatrix",
-        "StoreJumpResult"
+        "StoreJumpResult",
+        "IsMatrixParameter"
       ],
       "upstreamFile": "sc/source/core/tool/interpr1.cxx",
       "upstreamSymbols": [

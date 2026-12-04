@@ -20,7 +20,9 @@
       "MulDivLine",
       "AddSubLine",
       "Expression",
-      "IsOpCodeJumpCommand"
+      "IsOpCodeJumpCommand",
+      "ForceArrayOperator",
+      "ParameterExpression"
     ],
     "upstreamSymbols": [
       "FormulaCompiler::CompileTokenArray",
@@ -37,7 +39,9 @@
       "FormulaCompiler::Expression",
       "FormulaCompiler::IsOpCodeJumpCommand",
       "lcl_GetRetFormat",
-      "FormulaCompiler::Factor("
+      "FormulaCompiler::Factor(",
+      "FormulaCompiler::ForceArrayOperator(",
+      "FormulaCompiler::CheckSetForceArrayParameter("
     ],
     "preservedResponsibilities": [
       "Task199 adds the default-mode shared scalar arithmetic token-to-RPN subset over the existing FormulaTokenArray. Native recursive precedence, original token identities, prefix-plus elision, whitespace skipping, first-error virtual boundary, expression/token recursion limits, forced recalc retention and subtotal-return meaning are preserved for supported tokens. The base error hook remains the actual native empty operation. Unsupported opcode families, existing array-context tokens and implicit-intersection/matrix modes reject explicitly before RPN mutation. No text scanner, function/reference-operator grammar, formula-cell evaluation/recalc, ODS, UI, full compiler constructor/services, or broad parity is claimed. Existing token-array limit bounds emitted scalar RPN; native overflow paths requiring expansions are outside this subset. Scope reduction is explicit and broad flags remain unverified.",
@@ -64,7 +68,8 @@
       "Compiles paired formula calls with the original parameter byte.",
       "Compiles the ANOVA functions with native byte arity and parameter order.",
       "Compiles the original Z-Test worksheet functions with native argument ordering.",
-      "Compiles the native Student and predicate function arguments into the existing original RPN and jump table representation."
+      "Compiles the native Student and predicate function arguments into the existing original RPN and jump table representation.",
+      "Propagates original compiled forced-array parameter classes and preserves scalar implicit intersection outside the inherited array contexts."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -207,6 +212,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "ForceArrayOperator"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -305,6 +318,14 @@
         {
           "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
           "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::ForceArrayOperator("
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::CheckSetForceArrayParameter("
         }
       ]
     }

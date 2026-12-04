@@ -24,7 +24,8 @@
     "preservedResponsibilities": [
       "Calc's common matrix lookup handles ordered and exact VLOOKUP and HLOOKUP over external cache matrices and inline arrays with the original type ordering, first and last match behavior, default sorted argument and scalar result rules.",
       "Evaluates logical arguments and local reference functions with original stack order and address conventions.",
-      "Evaluates the source formula-cell predicate over scalar and matrix references."
+      "Evaluates the source formula-cell predicate over scalar and matrix references.",
+      "Dispatches native coordinate and dimension reference operations through their interpreter owner."
     ],
     "omittedResponsibilities": [
       "Worksheet ranges are handled by the separate direct query iterator. Matrix jump execution outside the represented scalar path remains pending. The original matrix search ignores wildcard and regular-expression expansion. Locale comparison uses the browser Intl collator with the configured Calc language and case-insensitive sensitivity."
@@ -50,6 +51,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
           "marker": "ports tdf131326"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.ts",
+          "marker": "InterpretReferenceOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -80,6 +89,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
           "marker": "ScInterpreter::ScIsFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocColumns"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocRow"
         }
       ]
     }

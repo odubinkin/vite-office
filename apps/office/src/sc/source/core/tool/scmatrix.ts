@@ -172,6 +172,10 @@ export class ScMatrixImpl {
     }
     this.maMatFlag = new multi_type_matrix(flags, nR, nC);
   }
+  /** Copies and transposes the original value storage without the source flag matrix. @param result - Allocated transposed result. @returns Nothing. */
+  MatTrans(result: ScMatrixImpl): void {
+    result.maMat.assign(this.maMat).transpose();
+  }
   /** Original explicit content reset, separate from JS object lifetime. @returns Nothing. */
   Clear(): void {
     this.maMat.clear();
@@ -605,6 +609,10 @@ export class ScMatrix {
   /** Original empty path type test. @param nType - UInt8 type. @returns Classification. */
   static IsEmptyPathType(nType: ScMatValType): boolean {
     return (nType & ScMatValType.NonvalueMask) === ScMatValType.EmptyPath;
+  }
+  /** Transposes the original typed value storage. @param result - Allocated transposed target. @returns Nothing. */
+  MatTrans(result: ScMatrix): void {
+    this.pImpl.MatTrans(result.pImpl);
   }
   /** Original resize delegates to its actual implementation. @param nC - Columns. @param nR - Rows. @param fVal - Optional fill. @returns Nothing. */
   Resize(nC: number, nR: number, fVal?: number): void {

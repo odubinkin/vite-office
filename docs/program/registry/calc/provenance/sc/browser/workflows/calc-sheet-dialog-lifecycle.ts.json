@@ -13,7 +13,8 @@
       "Includes both comparison windows in the shared sheet child admission.",
       "Shares existing modeless admission with the source series child windows.",
       "Coordinates admission and teardown of the original modeless ANOVA window.",
-      "Coordinates two-variable child-window ownership and teardown."
+      "Coordinates two-variable child-window ownership and teardown.",
+      "Coordinates the original Chi-Square report child-window admission and teardown."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -56,6 +57,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": []

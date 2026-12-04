@@ -34,6 +34,7 @@ import {
   createCalcSeriesStatisticsSlots,
 } from "./calc-series-statistics-workflows";
 import { CalcAnovaWorkflow, createCalcAnovaSlot } from "./calc-anova-workflow";
+import { CalcChiSquareWorkflow, createCalcChiSquareSlot } from "./calc-chi-square-workflow";
 import {
   CalcTwoVariableStatisticsWorkflows,
   createCalcTwoVariableStatisticsSlots,
@@ -164,6 +165,7 @@ export class CalcSheetWorkflows {
   readonly matrixComparison: CalcMatrixComparisonWorkflows;
   readonly seriesStatistics: CalcSeriesStatisticsWorkflows;
   readonly anova: CalcAnovaWorkflow;
+  readonly chiSquare: CalcChiSquareWorkflow;
   readonly twoVariableStatistics: CalcTwoVariableStatisticsWorkflows;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
   readonly subtotals: subtotal.CalcSubTotalsWorkflow;
@@ -220,16 +222,8 @@ export class CalcSheetWorkflows {
       () => !this.HasSheetDialog();
     this.textCommands = new CalcTextWorkflows(controller, canOpenData);
     this.cellFormat = new CalcCellFormatWorkflow(controller, canOpenData);
-    this.pageStyles = new CalcPageStyleWorkflow(
-      controller,
-      /** Checks whether the sheet workflow currently permits opening Calc Options. @returns Whether the dialog can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.options = new CalcOptionsWorkflow(
-      controller,
-      /** Checks whether the sheet workflow currently permits opening the label range dialog. @returns Whether the dialog can open. */ () =>
-        !this.HasSheetDialog(),
-    );
+    this.pageStyles = new CalcPageStyleWorkflow(controller, canOpenData);
+    this.options = new CalcOptionsWorkflow(controller, canOpenData);
     this.cellShift = new CalcCellShiftWorkflow(
       controller,
       /** Checks ownership of the sheet dialog surface. @returns Whether it is available. */
@@ -272,6 +266,7 @@ export class CalcSheetWorkflows {
     this.matrixComparison = new CalcMatrixComparisonWorkflows(controller, canOpenData);
     this.seriesStatistics = new CalcSeriesStatisticsWorkflows(controller, canOpenData);
     this.anova = new CalcAnovaWorkflow(controller, canOpenData);
+    this.chiSquare = new CalcChiSquareWorkflow(controller, canOpenData);
     this.twoVariableStatistics = new CalcTwoVariableStatisticsWorkflows(controller, canOpenData);
     this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
     this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
@@ -431,6 +426,7 @@ export class CalcSheetWorkflows {
         ...createCalcMatrixComparisonSlots(),
         ...createCalcSeriesStatisticsSlots(),
         createCalcAnovaSlot(),
+        createCalcChiSquareSlot(),
         ...createCalcTwoVariableStatisticsSlots(),
         ...(
           [

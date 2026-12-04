@@ -15,7 +15,8 @@
     "preservedResponsibilities": [
       "Keeps the existing native byte-token kernel admissions together with the ANOVA functions.",
       "Admits source ABS and both spellings of the standard normal functions through the existing byte-token owner.",
-      "Admits the source paired report's numeric predicates and Student function spellings through the existing byte-token owner."
+      "Admits the source paired report's numeric predicates and Student function spellings through the existing byte-token owner.",
+      "Admits the original operand and right-tail chi-square function opcodes."
     ],
     "omittedResponsibilities": [
       "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
@@ -42,6 +43,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [

@@ -9,7 +9,6 @@ import {
 } from "../../../../formula/inc/token";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { ScAddress } from "../../../inc/address";
-import { ScMatrixMode } from "../../../inc/formulacell";
 import { ScMatrixToken } from "../../../inc/token";
 import { ScMatValType } from "../../../inc/types";
 import type { ScInterpreter } from "./interpr4";
@@ -17,18 +16,13 @@ import { GetMatrix } from "./interpr5.matrix";
 import { ScJumpMatrix } from "./jumpmatrix";
 import type { ScMatrix, MatrixCoordinates } from "./scmatrix";
 
-/** Reads the source array context flag. @param this - Formula interpreter. @returns Whether operands are evaluated as arrays. */
-export function IsInArrayContext(this: ScInterpreter): boolean {
-  return this["bMatrixFormula"] || this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula;
-}
-
 /** Tests whether the source value is already a matrix or represents a range in an explicit calculation. @param this - Active interpreter. @param offset - Operand position from the top of the stack. @returns Native matrix admission. */
 export function IsMatrixParameter(this: ScInterpreter, offset = 1): boolean {
   const type = this["pStack"].at(-offset)?.GetType();
   return (
     type === StackVar.svMatrix ||
     type === StackVar.svExternalDoubleRef ||
-    (type === StackVar.svDoubleRef && IsInArrayContext.call(this))
+    (type === StackVar.svDoubleRef && this.IsInArrayContext())
   );
 }
 

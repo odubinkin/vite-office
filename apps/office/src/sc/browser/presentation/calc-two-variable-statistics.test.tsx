@@ -6,6 +6,10 @@ import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.table
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { ScMatrixMode } from "../../inc/formulacell";
+import {
+  chiSquareTitle,
+  ScChiSquareTestDialog,
+} from "../../source/ui/StatisticsDialogs/ChiSquareTestDialog";
 import { fTestTitle, ScFTestDialog } from "../../source/ui/StatisticsDialogs/FTestDialog";
 import { tTestTitle } from "../../source/ui/StatisticsDialogs/TTestDialog";
 import { zTestTitle } from "../../source/ui/StatisticsDialogs/ZTestDialog";
@@ -323,4 +327,78 @@ it("ports the pinned paired t-test and retains live matrix pair selection", /** 
   const critical = doc.GetValue(new ScAddress(6, 15));
   doc.SetValue(new ScAddress(6, 1), 0.1);
   expect(doc.GetValue(new ScAddress(6, 15))).toBeLessThan(critical);
+});
+
+it("ports the pinned Chi-Square Test of Independence report", /** Runs the original non-array report formulas from the worksheet menu and checks live history. @returns Completion. */ async () => {
+  const doc = mount();
+  fireEvent.click(screen.getByRole("menuitem", { name: "Data" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Statistics" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: /chi-square test/i }));
+  const dialog = within(screen.getByRole("dialog", { name: chiSquareTitle }));
+  expect(dialog.getByRole("textbox", { name: "Input range:" })).toHaveValue("$Sheet1.$A$1:$B$13");
+  expect(dialog.getByRole("radio", { name: "Columns" })).toBeChecked();
+  expect(dialog.getByRole("button", { name: "OK" })).toBeDisabled();
+  fireEvent.click(dialog.getByRole("button", { name: "Select output range" }));
+  const target = screen.getByRole("gridcell", { name: /^F1(?: |$)/u });
+  fireEvent.pointerDown(target, { pointerId: 1, button: 0 });
+  fireEvent.pointerUp(target, { pointerId: 1, button: 0 });
+  expect(dialog.getByRole("textbox", { name: "Results to:" })).toHaveValue("$F$1");
+  fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+  checkLabels(doc, [chiSquareTitle, "Alpha", "df", "P-value", "Test Statistic", "Critical Value"]);
+  expect(doc.GetValue(new ScAddress(6, 1))).toBe(0.05);
+  checkFormula(doc, 6, 2, 12);
+  const probability = doc.GetFormulaCell(new ScAddress(6, 3));
+  assert(probability);
+  expect(probability.GetErrCode()).toBe(FormulaError.NONE);
+  const halfChi = 91.687005584173 / 2;
+  const expectedProbability =
+    Math.exp(-halfChi) *
+    (1 + halfChi + halfChi ** 2 / 2 + halfChi ** 3 / 6 + halfChi ** 4 / 24 + halfChi ** 5 / 120);
+  expect(probability.GetValue() / expectedProbability).toBeCloseTo(1, 11);
+  expect(probability.GetMatrixFlag()).toBe(ScMatrixMode.NONE);
+  checkFormula(doc, 6, 4, 91.687005584173);
+  checkFormula(doc, 6, 5, 21.026069817483);
+  expect(session?.controller.shell.GetUndoManager().GetUndoAction()?.GetComment()).toBe(
+    chiSquareTitle,
+  );
+  await dispatch(".uno:Undo");
+  expect(label(doc, 5, 0)).toBe("");
+  await dispatch(".uno:Redo");
+  checkFormula(doc, 6, 4, 91.687005584173);
+  doc.SetValue(new ScAddress(6, 1), 0.1);
+  const updated = doc.GetValue(new ScAddress(6, 5));
+  expect(updated).toBeLessThan(21.026069817483);
+  doc.SetValue(new ScAddress(0, 0), 200);
+  expect(doc.GetValue(new ScAddress(6, 4))).toBeGreaterThan(91.687005584173);
+  await dispatch(".uno:ChiSquareTestDialog");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog", { name: chiSquareTitle })).toBeNull();
+});
+
+it("uses sheet-qualified contingency data and preserves the original one-column report", /** Checks row radio behavior, native result-sheet references and the source dimension mismatch. @returns Nothing. */ () => {
+  const doc = mount();
+  assert(session);
+  const sheet = unicode("Reports");
+  try {
+    assert(doc.InsertTab(1, sheet));
+  } finally {
+    sheet.dispose();
+  }
+  const model = new ScChiSquareTestDialog(session.controller.viewData);
+  model.SetText("output", "$Reports.$F$1:$H$4");
+  model.groupedBy = "rows";
+  expect(model.outputText).toBe("$Reports.$F$1");
+  expect(model.CalculateInputAndWriteToOutput(session.controller.shell)?.aStart.Tab()).toBe(1);
+  const full = doc.GetFormulaCell(new ScAddress(6, 4, 1));
+  expect(full?.GetErrCode()).toBe(FormulaError.NONE);
+  expect(full?.GetValue()).toBeCloseTo(91.687005584173, 11);
+  model.SetText("input", "$Sheet1.$A$1:$A$8");
+  model.SetText("output", "$Reports.$J$1");
+  assert(model.CalculateInputAndWriteToOutput(session.controller.shell));
+  expect(doc.GetValue(new ScAddress(10, 2, 1))).toBe(0);
+  expect(doc.GetFormulaCell(new ScAddress(10, 3, 1))?.GetErrCode()).toBe(FormulaError.NONE);
+  expect(doc.GetValue(new ScAddress(10, 3, 1))).toBeCloseTo(1, 12);
+  expect(doc.GetFormulaCell(new ScAddress(10, 4, 1))?.GetErrCode()).toBe(
+    FormulaError.IllegalArgument,
+  );
 });

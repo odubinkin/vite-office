@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InterpretReferenceAxis",
+      "ScRowColumn",
+      "ScRowsColumns"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr1.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScColumn()",
+      "ScInterpreter::ScRow()",
+      "ScInterpreter::ScColumns()",
+      "ScInterpreter::ScRows()"
+    ],
+    "preservedResponsibilities": [
+      "Preserves native row and column vectors, dimensions of local, named and external references, and original zero-argument behavior."
+    ],
+    "omittedResponsibilities": [
+      "The original independence dialog uses the shared browser modeless form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+          "marker": "InterpretReferenceAxis"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScColumn()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScRow()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScColumns()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScRows()"
+        }
+      ]
+    }
+  }
+}

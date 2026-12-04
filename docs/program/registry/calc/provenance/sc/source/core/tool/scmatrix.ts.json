@@ -63,7 +63,8 @@
       "GetMaxValue",
       "CreateMatrixTraits",
       "GetDoubleArray",
-      "MergeDoubleArrayMultiply"
+      "MergeDoubleArrayMultiply",
+      "MatTrans"
     ],
     "upstreamSymbols": [
       "ScMatrixValue",
@@ -80,7 +81,9 @@
       "ScMatrix::GetMinValue",
       "ScMatrix::GetMaxValue",
       "ScMatrixImpl::GetDoubleArray",
-      "ScMatrixImpl::MergeDoubleArrayMultiply"
+      "ScMatrixImpl::MergeDoubleArrayMultiply",
+      "ScMatrixImpl::MatTrans(",
+      "ScMatrix::MatTrans("
     ],
     "preservedResponsibilities": [
       "Original inline matrix value owner/header boundary and genuine shared value/error reuse.",
@@ -92,7 +95,8 @@
       "Native matrix SUM, SUMSQ and PRODUCT reduce actual mdds data blocks in storage order, with compensated sums, boolean values, and original text counting and non-finite policies.",
       "Provides the source matrix count and extrema queries over native typed blocks, including encoded errors and logical values.",
       "Initializes native matrix block traits after their shared scalar owners, independent of JavaScript module evaluation order.",
-      "Uses a native typed binary64 vector to preserve coordinate geometry and encoded errors."
+      "Uses a native typed binary64 vector to preserve coordinate geometry and encoded errors.",
+      "Copies and transposes original typed matrix value storage using the existing matrix owner."
     ],
     "omittedResponsibilities": [
       "Iteration85 implements original coordinate scalar number/string/boolean/error/empty/path writes, empty-result vector, owned Get value extraction and all coordinate type/empty predicates with actual public ScMatrix delegates. Existing mdds and SharedString are reused, const string input remains borrowed and returned values copy actual shared data. Original flags persist across scalar writes; Empty clears both stores, Get hides the empty-result distinction and predicates retain it. Invalid IsEmptyPath is true, other predicates false; invalid writes are no-ops except unguarded PutError, including in-storage row spill (CALC-073). Ordinary production assertion-mode source-excerpt stream37464bytes over genuine original dependencies compares five shapes, transition histories, UTF16 embedded NUL/non-ASCII, retained returned strings, errors, replication, invalid coordinates and actual internal block/flag witnesses. Internal unsupported flag witness follows release no-op assertions only, with no public reachability/debug-assertion subsystem claim. Existing GC per-matrix limit/refcount adaptation remains; no interpreter substitute or numeric wrapper. Index/transposed/bulk operation families, interpreter-specific queries/Clone/results/document/UI and native exception/ABI/full QA remain incomplete; broad parity flags false. Original QA anchors are unexecuted context, next full91.",
@@ -179,6 +183,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
           "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "MatTrans"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -241,6 +253,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
           "marker": "ScMatrixImpl::MergeDoubleArrayMultiply"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::MatTrans("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrix::MatTrans("
         }
       ]
     }

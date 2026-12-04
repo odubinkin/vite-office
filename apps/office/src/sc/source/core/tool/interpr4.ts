@@ -36,6 +36,7 @@ import { SharedString, type SharedStringConstReference } from "../../../../svl/i
 import type { FormulaConstTokenRef } from "../../../../formula/inc/types";
 import { FormulaError, GetDoubleErrorValue } from "../../../../formula/inc/errorcodes";
 import { OpCode } from "../../../../formula/inc/opcode";
+import { ParamClass } from "../../../../formula/inc/paramclass";
 import { approxAdd, approxCeil, approxFloor, approxSub } from "../../../../sal/inc/rtl/math";
 import { ScMatrixMode, type ScFormulaCell } from "../../../inc/formulacell";
 import type { ScDocument } from "../../../inc/document";
@@ -153,7 +154,19 @@ export class ScInterpreter {
     return this.nGlobalError;
   }
   private bMatrixFormula = false;
+  private forceArray = ParamClass.Unknown;
   private matrixPosition: MatrixCoordinates | undefined;
+
+  /** Reads the original explicit matrix or compiled forced-array operation context. @returns Whether range operands can be materialized. */
+  IsInArrayContext(): boolean {
+    return (
+      this.bMatrixFormula ||
+      this.pMyFormulaCell?.GetMatrixFlag() === ScMatrixMode.Formula ||
+      this.forceArray === ParamClass.ForceArray ||
+      this.forceArray === ParamClass.ReferenceOrForceArray ||
+      this.forceArray === ParamClass.ReferenceOrRefArray
+    );
+  }
 
   /** Forces the matrix result path for the temporary simple formula calculator. @returns Nothing. */
   AssertFormulaMatrix(): void {
@@ -757,6 +770,7 @@ export class ScInterpreter {
     for (let pc = start; pc < end; ++pc) {
       const token = code[pc] as FormulaToken;
       const op = token.GetOpCode();
+      this.forceArray = token.GetInForceArray();
       const stackSize = this.pStack.length;
       if (IsErrFunc(op)) ++errorFunctions;
       if (token instanceof FormulaJumpToken && (op === OpCode.ocIfError || op === OpCode.ocIfNA)) {

@@ -14,6 +14,7 @@ import {
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import { OpCode } from "../../../../formula/inc/opcode";
+import { ParamClass } from "../../../../formula/inc/paramclass";
 import {
   rtl_math_uStringToDouble,
   rtl_math_ConversionStatus,
@@ -160,6 +161,12 @@ export class ScCompiler extends FormulaCompiler {
     operation: FormulaToken;
   }[] = [];
   private readonly mUnhandledPossibleImplicitIntersections = new Set<FormulaToken>();
+  /** Returns Calc's native force-array parameter or result class. @param token - Source formula token. @param parameter - Parameter index or result sentinel. @returns Native class. */
+  protected override GetForceArrayParameter(token: FormulaToken, parameter: number): ParamClass {
+    return token.GetOpCode() === OpCode.ocExternal
+      ? ParamClass.Unknown
+      : ScParameterClassification.GetParameterType(token, parameter);
+  }
   /** Original II hook for the admitted scalar grammar. Every shared-parser call is already gated by mbComputeII;native array/function exclusions remain at admission. @param token - Operation. @param parameters - Borrowed actual RPN slot locations. @param count - Argument count. @returns Nothing. */
   protected override HandleIIOpCode(
     token: FormulaToken,
@@ -190,8 +197,6 @@ export class ScCompiler extends FormulaCompiler {
       opcode !== OpCode.ocAnd &&
       opcode !== OpCode.ocOr
     ) {
-      // The admitted binary grammar supplies exactly two scalar/array-value parameters.
-      // Array contexts and matrix operands are rejected before parsing.
       const locations = parameters as readonly (readonly [FormulaToken[], number])[],
         first = locations[0] as readonly [FormulaToken[], number],
         second = locations[1] as readonly [FormulaToken[], number];
@@ -205,7 +210,6 @@ export class ScCompiler extends FormulaCompiler {
       (opcode >= OpCode.ocStartUnaryOperators && opcode < OpCode.ocStopUnaryOperators) ||
       opcode === OpCode.ocPercentSign
     ) {
-      // Unary negation and percent have one scalar/array-value parameter in native data.
       const location = (
         parameters as readonly (readonly [FormulaToken[], number])[]
       )[0] as readonly [FormulaToken[], number];
@@ -213,8 +217,6 @@ export class ScCompiler extends FormulaCompiler {
         this.addPendingIntersection(location, token);
       return true;
     }
-    // The admitted SUM,SUMSQ,PRODUCT,AVERAGE parameters are all reference-like.
-    // Other native function families remain outside scalar admission.
     for (let index = 0; index < count; index++) {
       const location = (parameters as readonly (readonly [FormulaToken[], number])[])[
         index
@@ -240,7 +242,6 @@ export class ScCompiler extends FormulaCompiler {
     // Bad expressions can capture one slot twice;retain the native identity
     // check after the first replacement. A surviving non-null slot is in this
     // same dense code buffer,so the native pointer-end check is implied.
-    // Admission forbids forced-array context propagation and matrix functions.
     for (const item of this.mPendingImplicitIntersectionOptimizations) {
       const [buffer, offset] = item.parameterLocation;
       if (buffer[offset] !== item.parameter) continue;
