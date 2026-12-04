@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040427-4FN58D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T04:40:50.104Z",
+  "verdict": "pass",
+  "summary": "Sort Lists uses application-owned upstream preferences and native AutoFill",
+  "evaluated_sha": "86e2ebb7ca5f9c38b90ea9e7614e1cfe62fe7438",
+  "blueprint_digest": "1d9522789ea5a816980c42547b49bd3b6bba0759dc5b6bfae27e90e618e1c9b1",
+  "findings": [
+    "The transferred tdf79983 and both documented source edge cases pass. Scoped runtime and parity validation passes."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040427-4FN58D/README.md",
+    "output/calc-next/sortlists-final-tests.log",
+    "output/calc-next/sortlists-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Data Sort execution is separately owned."
+  ]
+}

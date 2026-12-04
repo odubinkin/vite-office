@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScExponentialSmoothingDialog"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx",
+    "upstreamSymbols": [
+      "ScExponentialSmoothingDialog::ApplyOutput"
+    ],
+    "preservedResponsibilities": [
+      "Writes the original bold Alpha and group headings, the numeric coefficient, original seed and live recursive formula sequence."
+    ],
+    "omittedResponsibilities": [
+      "Native spin inputs and reference picking use existing browser controls. Browser Help remains disabled."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.ts",
+          "marker": "ScExponentialSmoothingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx",
+          "marker": "ScExponentialSmoothingDialog::ApplyOutput"
+        }
+      ]
+    }
+  }
+}

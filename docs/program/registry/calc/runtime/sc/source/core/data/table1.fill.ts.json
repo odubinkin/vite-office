@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table1.fill.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table1.fill.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table1.cxx"
+      ],
+      "justification": "Scans the original sparse directional source edge by stored empty blocks.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetEmptyLinesInBlock"
+      ],
+      "upstreamFile": "sc/source/core/data/table1.cxx",
+      "upstreamSymbols": [
+        "ScTable::GetEmptyLinesInBlock"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

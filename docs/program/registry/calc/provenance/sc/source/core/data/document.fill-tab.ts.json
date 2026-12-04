@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillTab",
+      "FillTabMarked"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::FillTab",
+      "ScDocument::FillTabMarked"
+    ],
+    "preservedResponsibilities": [
+      "Copies source cells to each selected destination sheet with the original deletion mask, attributes and destination mix snapshot."
+    ],
+    "omittedResponsibilities": [
+      "Live change-track action recording and native desktop drawing, sparkline and caption services are outside the represented workbook slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Sheets responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+          "marker": "FillTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTabMarked"
+        }
+      ]
+    }
+  }
+}

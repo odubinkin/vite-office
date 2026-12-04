@@ -22,7 +22,11 @@
       "RemoveFlags",
       "ScAttrEntry",
       "SetAttrEntries",
-      "HasAttrib"
+      "HasAttrib",
+      "InsertRow",
+      "DeleteRow",
+      "ClearItems",
+      "SetCol"
     ],
     "upstreamSymbols": [
       "ScAttrArray",
@@ -34,7 +38,10 @@
       "ScAttrArray::RemoveFlags",
       "ScAttrEntry",
       "ScAttrArray::SetAttrEntries",
-      "ScAttrArray::HasAttrib"
+      "ScAttrArray::HasAttrib",
+      "ScAttrArray::InsertRow",
+      "ScAttrArray::DeleteRow",
+      "ScAttrArray::ClearItems"
     ],
     "preservedResponsibilities": [
       "TaskWP2DC4 connects the actual shared Writer FontSizeSelect through Calc FontHeight slot10015 and ScFormatShell to real document/sheet/column/default-column ScAttrArray runs, ScPatternAttr and shared itemsets. Original height200twips100percent defaults and three-script font-size application are retained. Real ScUndoSelectionAttr stores an attribute-only ScDocument plus marks and redo delta; content remains in original cell stores. Automatic ODF cell styles preserve script font heights and styled empty row/column spans through actual package/autosave/open. ScDocumentPool exports only original contiguous character prefix100..124; no defaults are invented for unsupported cell/page items. Default fonts use source script-language fallbacks, shipped configuration and original no-device OnlyOne logical-family branch without claiming installed faces. Full native format/dialog/script-aware painting,automatic row height,named cell styles,family application and remaining cell/page defaults remain unverified. Writer visible-content/two-word naming,primary storage and no-recovery deviations remain. This leaf does not certify complete Calc UI parity.",
@@ -55,7 +62,9 @@
       "J0Z0KF attribute-import checkpoint: ScAttrEntry now contains its actual CellAttributeHolder member rather than inheriting it, preserving implicit-copy row endpoints, canonical registration, complete equality and source holder assignment. ScAttrArray::SetAttrEntries replaces the actual run vector without normalizing runs or adding cache invalidation.",
       "Checks the native protection and hidden-cell values of each stored or default attribute pattern.",
       "Recognizes the native Merged flag by testing the actual merge span at each pattern run.",
-      "Admits the source standalone overlapped attribute query through the existing real flag and interval implementation."
+      "Admits the source standalone overlapped attribute query through the existing real flag and interval implementation.",
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
+      "Rebinds the actual attribute-array column and exposes item clearing on canonical pattern runs."
     ],
     "omittedResponsibilities": [
       "Only the consumed responsibilities are represented; full original constructors, UNO/property-map graph, VCL/device/layout and native dialogs remain unverified."
@@ -117,6 +126,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx",
           "marker": "wraps Tab through marked cells and leaves API Enter relative to the cursor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.ts",
+          "marker": "ClearItems"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
         }
       ],
       "upstream": [
@@ -167,6 +188,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
           "marker": "ScAttrArray::HasAttrib"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::ClearItems"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::SwapCol"
         }
       ]
     }

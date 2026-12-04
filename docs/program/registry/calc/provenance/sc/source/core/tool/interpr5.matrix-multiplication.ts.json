@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InterpretMatrixProduct",
+      "Product"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr5.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScMatMult()",
+      "ScInterpreter::ScMatTrans()"
+    ],
+    "preservedResponsibilities": [
+      "Performs typed transposition and original matrix shape and numeric checks with a compensated dot product."
+    ],
+    "omittedResponsibilities": [
+      "The original independence dialog uses the shared browser modeless form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+          "marker": "InterpretMatrixProduct"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScMatMult()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScMatTrans()"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-363955d0-3f84-4993-9052-590b884b5541",
+    "capabilityId": "CAP-363955d0-3f84-4993-9052-590b884b5541",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Insert Cells and Delete Cells dialogs, typed input and bounded structural edit",
+    "assertions": [
+      "Uses the original radio options, numeric controls, selection restrictions and last accepted defaults.",
+      "Routes original slot identities and typed Flags through the marked worksheet and actual document movement owners.",
+      "Undo and redo restore moved or deleted cells, merged geometry and sparse changed references."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser radio and number widgets and the typed browser Sfx dialog controller for the original resource."
+    },
+    "gaps": [
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point.",
+      "Pivot table intersection checks depend on the native ScDPCollection owner."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscldlg.cxx",
+          "marker": "ScInsertCellDlg::ScInsertCellDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/delcldlg.cxx",
+          "marker": "ScDeleteCellDlg::ScDeleteCellDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_INS_CELL:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_DELETE_CELL:"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_dialogs/openDialogs.py",
+          "marker": ".uno:InsertCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_dialogs/openDialogs.py",
+          "marker": ".uno:DeleteCell"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/insertcells.ui",
+          "marker": "Selection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/deletecells.ui",
+          "marker": "Selection"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscldlg.ts",
+          "marker": "ScInsertCellDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/delcldlg.ts",
+          "marker": "ScDeleteCellDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
+          "marker": "RunShiftCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+          "marker": "RunWholeCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
+          "marker": "ExecuteStructuralCellCommand"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
+          "marker": "ScUndoStructuralCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellShiftDlg.tsx",
+          "marker": "ScCellShiftDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-cell-shift-workflow.ts",
+          "marker": "CalcCellShiftWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatUndoAction"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "CALC-1011"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "CALC-1012"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "dispatches typed Flags"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "dispatches the direct down and right slots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "deletes upward from the original dialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "keeps a perpendicular merge intact"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "retains whole-axis choices for disjoint deletion"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040228-JG9075/README.md",
+          "marker": "Connect native Calc Insert Cells and Delete Cells dialogs"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1011"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1012"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1013"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-bounded-cell-edit",
+    "scopeLimitations": [
+      "Original worksheet slots, bounded shifts and cell history in the browser document."
+    ]
+  }
+}

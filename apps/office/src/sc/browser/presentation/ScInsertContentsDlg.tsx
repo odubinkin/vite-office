@@ -1,9 +1,10 @@
 /** @fileoverview Browser rendering of the original Calc Paste Special groups. */
 import { useState } from "react";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
-import { InsertDeleteFlags as F, ScPasteFunc } from "../../inc/global";
+import { InsCellCmd, InsertDeleteFlags as F, ScPasteFunc } from "../../inc/global";
 import {
   pasteSpecialPresets,
+  type PasteCellShiftState,
   type ScInsertContentsResponse,
   type ScInsertContentsState,
 } from "../../source/ui/miscdlgs/inscodlg";
@@ -24,14 +25,21 @@ const buttonClass = "office-dialog-secondary";
 /** Pending source options and dialog response. */
 interface Props {
   readonly initial: ScInsertContentsState;
+  readonly shift: PasteCellShiftState;
+  readonly fill?: boolean;
   readonly onRespond: (result: ScInsertContentsResponse) => void;
 }
 
 /** Presents the native Paste Special groups and their represented choices. @param props - Active request. @returns Paste Special dialog. */
-export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.Element {
+export function ScInsertContentsDlg({
+  initial,
+  shift,
+  fill = false,
+  onRespond,
+}: Props): React.JSX.Element {
   const [state, setState] = useState(initial);
   const [immediate, setImmediate] = useState(true);
-  const title = "Paste Special";
+  const title = fill ? "Fill Sheets" : "Paste Special";
   /** Closes with the current options and the native acceptance decision. @param accepted - Whether to paste. @returns Nothing. */
   const close =
     /** Closes Paste Special with the current selection and the requested disposition. @param accepted - Whether the user accepted the operation. @returns Nothing. */ (
@@ -131,7 +139,7 @@ export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.El
                   <input
                     type="checkbox"
                     checked={Boolean(state.flags & flag)}
-                    disabled={state.all || flag === F.NOTE || flag === F.OBJECTS}
+                    disabled={state.all || flag === F.OBJECTS}
                     onChange={
                       /** Updates the state. @param event - Control change event. @returns Nothing. */ (
                         event,
@@ -151,18 +159,25 @@ export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.El
           </fieldset>
           <fieldset className={fieldClass}>
             <legend>Shift Cells</legend>
-            {["Don't shift", "Down", "Right"].map(
-              /** Renders one label for the source entry. @param label - Source entry. @param index - Entry index. @returns Rendered element. */ (
-                label,
-                index,
-              ) => (
-                <label key={label} className={labelClass}>
+            {(
+              [
+                [InsCellCmd.INS_NONE, "Don't shift", shift.down || shift.right],
+                [InsCellCmd.INS_CELLSDOWN, "Down", shift.down],
+                [InsCellCmd.INS_CELLSRIGHT, "Right", shift.right],
+              ] as const
+            ).map(
+              /** Connects the original shift radio to the native option value. @param option - Mode, label, and availability. @returns Radio control. */
+              ([move, label, enabled]) => (
+                <label key={move} className={labelClass}>
                   <input
                     type="radio"
                     name="shift"
-                    checked={index === 0}
-                    readOnly
-                    disabled={index !== 0}
+                    checked={state.move === move}
+                    disabled={!enabled}
+                    onChange={
+                      /** Sets the requested structural move mode. @returns Nothing. */
+                      () => setState({ ...state, move })
+                    }
                   />
                   {label}
                 </label>
@@ -189,6 +204,7 @@ export function ScInsertContentsDlg({ initial, onRespond }: Props): React.JSX.El
               <input
                 type="checkbox"
                 checked={state.transpose}
+                disabled={fill}
                 onChange={
                   /** Updates the state. @param event - Control change event. @returns Nothing. */ (
                     event,

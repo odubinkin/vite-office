@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/jumpmatrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScJumpMatrix",
+      "GetJump",
+      "AdjustResult"
+    ],
+    "upstreamPath": "sc/source/core/tool/jumpmatrix.cxx",
+    "upstreamSymbols": [
+      "ScJumpMatrix::GetJump",
+      "ScJumpMatrix::Next",
+      "ScJumpMatrix::SetNewResMat"
+    ],
+    "preservedResponsibilities": [
+      "Owns the original conditional lookup and per-coordinate result bounds, including expansion along singleton condition axes."
+    ],
+    "omittedResponsibilities": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/jumpmatrix.ts",
+          "marker": "ScJumpMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::GetJump("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::Next("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/jumpmatrix.cxx",
+          "marker": "ScJumpMatrix::SetNewResMat("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::IfJump("
+        }
+      ]
+    }
+  }
+}

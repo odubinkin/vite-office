@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040123-GM1T3K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T01:47:24.257Z",
+  "verdict": "pass",
+  "summary": "Whole-row menu slots, native row metadata and history verified on the Calc branch.",
+  "evaluated_sha": "38c9769eacbc29c57d85d099fd04f34bd20421ae",
+  "blueprint_digest": "d3f1199a7ad124334f2bd5ba54f5a810146405939123916dcdb34cb3698bfc1a",
+  "findings": [
+    "Sheet insertion submenu and row-header popup dispatch the original three Sfx slots. Protected header selection, contiguous grouped-sheet and active-sheet multirow editing, merges, and sparse undo and redo are routed to the document.",
+    "105 Calc and 12 shared compiler tests pass, along with the declared code and resource checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040123-GM1T3K/README.md",
+    "output/calc-next/rowui-verified-calc.log",
+    "output/calc-next/rowui-final-shared.log",
+    "output/calc-next/rowui-final-provenance.log",
+    "output/calc-next/rowui-final-resources.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The XLSX importer and desktop drawing, change tracking, horizontal shifts, and shift dialogs retain separate owners."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "operators"
+    ],
+    "upstreamPath": "sc/source/core/tool/token.cxx",
+    "upstreamSymbols": [
+      "ScTokenArray::AddOpCode"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the existing native byte-token kernel admissions together with the ANOVA functions.",
+      "Admits source ABS and both spellings of the standard normal functions through the existing byte-token owner.",
+      "Admits the source paired report's numeric predicates and Student function spellings through the existing byte-token owner.",
+      "Admits the original operand and right-tail chi-square function opcodes."
+    ],
+    "omittedResponsibilities": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original ANOVA responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        }
+      ]
+    }
+  }
+}

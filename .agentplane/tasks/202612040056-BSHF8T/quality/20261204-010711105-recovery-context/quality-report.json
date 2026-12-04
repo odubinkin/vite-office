@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040056-BSHF8T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T01:07:11.105Z",
+  "verdict": "pass",
+  "summary": "Workbook structural reference dispatch retains pinned ownership and passes document and browser regressions.",
+  "evaluated_sha": "7c45ce71e35793067c30f55c3cdc249ffead2f88",
+  "blueprint_digest": "4a224913f1880360b6eefb4dedd7a0394139a732cf4385794af6302fb32f5b77",
+  "findings": [
+    "Metadata updates reach existing workbook and table owners in native order, and named formulas recalculate using their relocated definitions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040056-BSHF8T/README.md",
+    "output/calc-next/docshift-verified-tests.log",
+    "output/calc-next/docshift-provenance.log",
+    "7c45ce71e35793067c30f55c3cdc249ffead2f88"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Reference dispatch is complete for the represented owners. Physical table mutations, broadcast staging and linked-area resize are follow-on work."
+  ]
+}

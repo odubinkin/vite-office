@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScAnalysisOfVarianceDialog",
+      "AnovaOutput"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+    "upstreamSymbols": [
+      "ScAnalysisOfVarianceDialog::AnovaSingleFactor",
+      "ScAnalysisOfVarianceDialog::AnovaTwoFactor",
+      "ScAnalysisOfVarianceDialog::FactorChanged"
+    ],
+    "preservedResponsibilities": [
+      "Writes the original group summary, factor tables, significance cells, live formulas and exact native labels in source order."
+    ],
+    "omittedResponsibilities": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.ts",
+          "marker": "ScAnalysisOfVarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::AnovaSingleFactor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::AnovaTwoFactor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx",
+          "marker": "ScAnalysisOfVarianceDialog::FactorChanged"
+        }
+      ]
+    }
+  }
+}

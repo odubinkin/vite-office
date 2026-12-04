@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "external-area-links",
     "capabilityIds": [
-      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,16 @@
       "evidence": [
         "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx"
       ],
-      "justification": "Applies the native non-inserting clipboard transfer and captures cell history.",
+      "justification": "Applies the native non-inserting clipboard transfer and captures cell history.\nGFGC6A: Snapshots original formula and linked-area stores and restores them through native UndoToDocument and regular copy.",
       "knownViolations": [],
       "localSymbols": [
-        "PasteAreaLink"
+        "PasteAreaLink",
+        "SnapshotAreaLinkContent",
+        "RestoreAreaLinkContent"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/docshell/arealink.cxx",

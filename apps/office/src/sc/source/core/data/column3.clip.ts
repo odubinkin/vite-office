@@ -212,10 +212,10 @@ export class CopyCellsFromClipHandler implements BlockFunction {
           }
         break;
       case element_type_edittext:
-        if (!(flags & InsertDeleteFlags.STRING)) return;
+        if (!(flags & InsertDeleteFlags.STRING)) break;
         if (this.context.isAsLink()) {
           for (let index = 0; index < size; ++index) this.InsertRefCell(first + index);
-          return;
+          break;
         }
         for (let index = 0; index < size; ++index) {
           const edit = edittext_block.at(node.data as base_element_block, offset + index);
@@ -231,10 +231,20 @@ export class CopyCellsFromClipHandler implements BlockFunction {
             first + index,
           );
         break;
-      // Empty source runs copy no content;pre-deletion owns removal of the old destination.
       default:
-        return;
+        break;
     }
+    if (
+      this.context.isCloneNotes() &&
+      (node.type !== element_type_empty || !this.context.isSkipEmptyCells())
+    )
+      CopyCellNotesToDocument.call(
+        this.source,
+        first,
+        first + size - 1,
+        this.destination,
+        this.mnRowOffset,
+      );
   }
 }
 /** Original separate text-metadata functor copies original source widths/script types after content insertion. */
@@ -302,8 +312,6 @@ export function CopyFromClip(
     } else sourceAttrs.CopyArea(first, last, delta, targetAttrs);
     targetAttrs.RemoveCondFormat(first, last, 0);
   }
-  if (flags & InsertDeleteFlags.NOTE && context.getClipDoc().GetClipParam().mbCutMode)
-    CopyCellNotesToDocument.call(source, first - delta, last - delta, this, delta);
   if (!(flags & InsertDeleteFlags.CONTENTS)) return;
   const cells = new CopyCellsFromClipHandler(
       context,

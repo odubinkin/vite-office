@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/optdlg/tpusrlst.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTpUserLists",
+      "CopyListFromArea",
+      "FillItemSet"
+    ],
+    "upstreamPath": "sc/source/ui/optdlg/tpusrlst.cxx",
+    "upstreamSymbols": [
+      "ScTpUserLists::CopyListFromArea",
+      "ScTpUserLists::FillItemSet",
+      "ScTpUserLists::MakeListStr"
+    ],
+    "preservedResponsibilities": [
+      "Keeps native list editing transitions, draft acceptance, absolute source copy and ignored-cell notices."
+    ],
+    "omittedResponsibilities": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpusrlst.ts",
+          "marker": "ScTpUserLists"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::CopyListFromArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx",
+          "marker": "ScTpUserLists::MakeListStr"
+        }
+      ]
+    }
+  }
+}

@@ -8,9 +8,10 @@ import { ScMarkData } from "../../../inc/markdata";
 import { ScRangeList } from "../../../inc/rangelst";
 import { SfxHintId } from "../../../../svl/inc/hint";
 import { ScRange } from "../../../inc/address";
-import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
+import { HasAttrFlags, InsCellCmd, InsertDeleteFlags, ScPasteFunc } from "../../../inc/global";
 import { AdjustBlockHeight } from "../view/viewfun2";
 import { scMergeResourcesEnglish } from "../../../inc/globstr";
+import type { PasteCellShift } from "../miscdlgs/inscodlg";
 import type { ScCellMergeOption } from "../view/cellmergeoption";
 import { SfxStyleFamily } from "../../../../svl/inc/style-values";
 import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -194,13 +195,13 @@ export class ScUndoIndent extends ScSimpleUndo {
   }
 }
 
-/** Original undoblk.hxx repeat-option value defaults;enum values are projected from native global.hxx ScPasteFunc::NONE0 and INS_NONE4. Repeat dispatch itself remains unported. */
+/** Original undoblk.hxx repeat options and defaults. */
 export class ScUndoPasteOptions {
-  nFunction = 0;
+  nFunction = ScPasteFunc.NONE;
   bSkipEmptyCells = false;
   bTranspose = false;
   bAsLink = false;
-  eMoveMode = 4;
+  eMoveMode: PasteCellShift = InsCellCmd.INS_NONE;
   /** Original implicit struct copy/default constructor. @param source - Optional actual copied fields. @returns Value. */
   constructor(source?: ScUndoPasteOptions) {
     if (source) {
@@ -212,11 +213,11 @@ export class ScUndoPasteOptions {
     }
   }
 }
-/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. ScMultiBlockUndo drawing/view, change tracking and Repeat services remain unrepresented;no replacement snapshots or fake shell are installed. */
+/** Native default-content ScUndoPaste with optional full attribute undo owns actual Undo/Redo documents and base range/mark value fields. The retained paste options are available to the active native clipboard request. */
 export class ScUndoPaste extends ScSimpleUndo {
   private readonly maBlockRanges: ScRangeList;
   private readonly aMarkData: ScMarkData;
-  /** Native private repeat-option value projects to protected TypeScript state while Repeat dispatch is unrepresented;no public accessor or fake lifecycle hook is added. */
+  /** Original options retained across undo, redo and repeat. */
   protected readonly aPasteOptions: ScUndoPasteOptions;
   /** Original ownership/default fields;native content and attribute undo flags retain their original validation. @param shell - Actual owning shell. @param ranges - Actual base range list copied by value. @param marks - Original native marks. @param undo - Owned native Undo document. @param redo - Optional owned Redo document. @param flags - Original content flags. @param refData - Native move reference history or null for copy. @param redoFilled - Original filled flag. @param options - Original optional repeat options. @returns Action. */
   constructor(
@@ -231,11 +232,12 @@ export class ScUndoPaste extends ScSimpleUndo {
     options: ScUndoPasteOptions | null = null,
   ) {
     super();
+    const undoFlags = flags & ~InsertDeleteFlags.ADDNOTES;
     if (
-      flags !== InsertDeleteFlags.CONTENTS &&
-      flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
-      flags !== (InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
-      flags !==
+      undoFlags !== InsertDeleteFlags.CONTENTS &&
+      undoFlags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
+      undoFlags !== (InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
+      undoFlags !==
         (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS)
     ) {
       // Original unique_ptr parameters/members are destroyed when construction cannot complete.
@@ -337,6 +339,14 @@ export class ScUndoPaste extends ScSimpleUndo {
   getAffectedRange(): ScRange {
     return this.maBlockRanges.Combine();
   }
+  /** Borrows the actual paste options for a repeat using the current clipboard. @returns Independent options and the native content mask. */
+  GetRepeatOptions(): { readonly flags: InsertDeleteFlags; readonly options: ScUndoPasteOptions } {
+    return {
+      flags: this.flags & ~InsertDeleteFlags.NOCAPTIONS,
+      options: new ScUndoPasteOptions(this.aPasteOptions),
+    };
+  }
+
   /** Original resolved STR_UNDO_PASTE English resource. @returns Label. */
   override GetComment(): string {
     return "Paste";

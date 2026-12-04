@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undoblk.fill-tab.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undoblk.fill-tab.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx"
+      ],
+      "justification": "Owns the original Fill Sheets capture and replay, including the native disjoint and cursor-only behavior.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoFillTable"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undoblk3.cxx",
+      "upstreamSymbols": [
+        "ScUndoFillTable::DoChange",
+        "ScUndoFillTable::Repeat"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Preserves the rectangular display and history extent alongside the sequence of visible destination ranges and native confirmation geometry.",
-      "Uses the original marked filtered destination link exclusion."
+      "Uses the original marked filtered destination link exclusion.",
+      "Uses the exact prepared clipboard rectangle and original marked filtered shift admission."
     ],
     "omittedResponsibilities": [
       "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
@@ -31,11 +32,15 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
-          "marker": "filtered && asLink"
+          "marker": "filtered && (asLink || move !== InsCellCmd.INS_NONE)"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
         }
       ],
       "upstream": [

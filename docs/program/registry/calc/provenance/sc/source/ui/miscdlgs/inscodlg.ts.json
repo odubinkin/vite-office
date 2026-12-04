@@ -7,16 +7,21 @@
     "status": "mapped",
     "upstreamPath": "sc/source/ui/miscdlgs/inscodlg.cxx",
     "localSymbols": [
-      "GetInsContentsCmdBits"
+      "GetInsContentsCmdBits",
+      "PasteCellShift"
     ],
     "upstreamSymbols": [
       "ScInsertContentsDlg::GetInsContentsCmdBits",
-      "ShortCutHdl"
+      "ShortCutHdl",
+      "ScInsertContentsDlg::GetMoveMode",
+      "ScInsertContentsDlg::SetCellShiftDisabled"
     ],
     "preservedResponsibilities": [
       "Models the original Paste Special content selection, registry defaults and four clipboard quick presets.",
       "Retains the native None default and numeric operation identity.",
-      "Stores the current Paste Special link option and its default."
+      "Stores the current Paste Special link option and its default.",
+      "Retains the source move defaults, option values and preset resets in the original dialog model.",
+      "Produces the original NOTE and ADDNOTES mask when the Comments option is selected."
     ],
     "omittedResponsibilities": [
       "Installation registry persistence and the nonrepresented drawing, link, arithmetic and shift modes remain outside this slice."
@@ -46,6 +51,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "PasteCellShift"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
@@ -68,6 +85,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
           "marker": "TestModes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::GetMoveMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::SetCellShiftDisabled"
         }
       ]
     }

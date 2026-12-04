@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScDBRangeUndoState"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undodat.cxx",
+    "upstreamSymbols": [
+      "ScUndoSubTotals::Undo",
+      "ScUndoRepeatDB::Undo"
+    ],
+    "preservedResponsibilities": [
+      "Shares original row geometry, full-width source cells and workbook reference snapshots between native database actions."
+    ],
+    "omittedResponsibilities": [
+      "Refresh Range currently operates on worksheet-backed database ranges and the represented fixed copy query destinations. The external import and pivot refresh branches and move-on-size destination support are outside this local worksheet slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original database range responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+          "marker": "ScDBRangeUndoState"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoRepeatDB::Undo"
+        }
+      ]
+    }
+  }
+}

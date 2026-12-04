@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/userlist.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUserListData",
+      "ScUserList",
+      "GetSubIndex",
+      "AddDefaults",
+      "GetData",
+      "Compare",
+      "ICompare"
+    ],
+    "upstreamPath": "sc/source/core/tool/userlist.cxx",
+    "upstreamSymbols": [
+      "ScUserListData::GetSubIndex",
+      "ScUserList::GetData",
+      "ScUserList::AddDefaults",
+      "ScUserListData::Compare",
+      "ScUserListData::ICompare"
+    ],
+    "preservedResponsibilities": [
+      "Keeps native text tokenization, locale uppercase, exact-case precedence, and ordered system calendar defaults.",
+      "Compares custom-list items by native indices and uses system collation for two unknown keys."
+    ],
+    "omittedResponsibilities": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+          "marker": "ScUserListData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+          "marker": "Compare"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::GetSubIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::GetData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserList::AddDefaults"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::Compare"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+          "marker": "ScUserListData::ICompare"
+        }
+      ]
+    }
+  }
+}

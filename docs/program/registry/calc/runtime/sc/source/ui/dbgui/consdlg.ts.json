@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/dbgui/consdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "consolidation",
+    "capabilityIds": [
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/dbgui/consdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx"
+      ],
+      "justification": "Initializes saved document settings, verifies source references, and emits the typed completion.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScConsolidateDlg",
+        "SelectArea",
+        "SetReference",
+        "Accept"
+      ],
+      "upstreamFile": "sc/source/ui/dbgui/consdlg.cxx",
+      "upstreamSymbols": [
+        "ScConsolidateDlg::Init",
+        "ScConsolidateDlg::SetReference",
+        "ScConsolidateDlg::VerifyEdit",
+        "ScConsolidateDlg::LbPosToFunc"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

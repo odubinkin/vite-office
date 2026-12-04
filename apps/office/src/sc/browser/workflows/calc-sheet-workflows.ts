@@ -1,4 +1,11 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import * as subtotal from "./calc-subtotals-workflow";
+import { CalcQuickSortWorkflow, createCalcQuickSortSlots } from "./calc-quick-sort-workflow";
+import {
+  CalcDuplicateRecordsWorkflow,
+  createCalcDuplicateRecordsSlot,
+} from "./calc-duplicate-records-workflow";
+import { CalcDataFormWorkflow, createCalcDataFormSlot } from "./calc-data-form-workflow";
 import {
   CalcStyleExampleWorkflow,
   createCalcStyleExampleSlots,
@@ -12,6 +19,29 @@ import { confirmCalcScenarioDeletion } from "./calc-scenario-workflow";
 import { CalcTextWorkflows, createCalcTextSlots } from "./calc-text-workflows";
 import { CalcCellFormatWorkflow, createCellFormatSlots } from "./calc-cell-format-workflow";
 import { CalcAutoFilterWorkflow, createCalcAutoFilterSlots } from "./calc-autofilter-workflow";
+import { CloseStatisticalDialogs, HasOpenSheetDialog } from "./calc-sheet-dialog-lifecycle";
+import { CalcSamplingWorkflow, createCalcSamplingSlot } from "./calc-sampling-workflow";
+import {
+  CalcDescriptiveStatisticsWorkflow,
+  createCalcDescriptiveStatisticsSlot,
+} from "./calc-descriptive-statistics-workflow";
+import {
+  CalcMatrixComparisonWorkflows,
+  createCalcMatrixComparisonSlots,
+} from "./calc-matrix-comparison-workflows";
+import {
+  CalcSeriesStatisticsWorkflows,
+  createCalcSeriesStatisticsSlots,
+} from "./calc-series-statistics-workflows";
+import { CalcAnovaWorkflow, createCalcAnovaSlot } from "./calc-anova-workflow";
+import { CalcChiSquareWorkflow, createCalcChiSquareSlot } from "./calc-chi-square-workflow";
+import {
+  CalcTwoVariableStatisticsWorkflows,
+  createCalcTwoVariableStatisticsSlots,
+} from "./calc-two-variable-statistics-workflows";
+import { CalcRandomFillWorkflow, createCalcRandomFillSlot } from "./calc-random-fill-workflow";
+import { createCalcFillSeriesDialogs, createCalcFillSeriesSlot } from "./calc-fill-series-workflow";
+import { createCalcFillSheetsSlot } from "./calc-fill-sheets-workflow";
 import { CalcClipboardWorkflow } from "./calc-clipboard-workflow";
 import { CalcOptionsWorkflow } from "./calc-options-workflow";
 import {
@@ -20,6 +50,10 @@ import {
 } from "./calc-database-range-workflow";
 import { CalcSidebarController } from "./calc-sidebar";
 import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
+import {
+  CalcConsolidationWorkflow,
+  createCalcConsolidationSlots,
+} from "./calc-consolidation-workflow";
 import { CalcLabelRangeWorkflow, createCalcLabelRangeSlot } from "./calc-label-range-workflow";
 import {
   CalcDeleteContentsWorkflow,
@@ -49,9 +83,6 @@ import { SfxIntegerListItem } from "../../../svl/source/items/ilstitem";
 import { Color } from "../../../tools/inc/color";
 import { createBrowserColorItem } from "../../../svx/browser/tbxctrls/color-item";
 import { ScRange } from "../../inc/address";
-import { SvStream } from "../../../tools/source/stream/stream";
-import { ScImportExport } from "../../source/ui/docshell/impex";
-import { GetTextToColumnsRange, ImportTextToColumns } from "../../source/ui/view/cellsh2";
 import {
   applyOutlineControl,
   changeOutline,
@@ -119,17 +150,34 @@ export type CreateNamesRequest =
   | { readonly kind: "invalid" };
 /** Source response to orientation or replacement. */
 export type CreateNamesResult = CreateNameFlags | Exclude<CreateNameAnswer, "cancel">;
+import { CalcCellShiftWorkflow, createCalcCellShiftSlots } from "./calc-cell-shift-workflow";
+import { createCalcStructuralEditSlots } from "./calc-structural-edit-workflow";
 import { createCalcDimensionSlots } from "./calc-dimension-workflow";
 /** Session-owned native Go to Sheet request and asynchronous result application. */
 export class CalcSheetWorkflows {
   readonly options: CalcOptionsWorkflow;
   readonly autoFilter: CalcAutoFilterWorkflow;
   readonly clipboard: CalcClipboardWorkflow;
+  readonly fillSeriesDialogs = createCalcFillSeriesDialogs();
+  readonly randomFill: CalcRandomFillWorkflow;
+  readonly sampling: CalcSamplingWorkflow;
+  readonly descriptiveStatistics: CalcDescriptiveStatisticsWorkflow;
+  readonly matrixComparison: CalcMatrixComparisonWorkflows;
+  readonly seriesStatistics: CalcSeriesStatisticsWorkflows;
+  readonly anova: CalcAnovaWorkflow;
+  readonly chiSquare: CalcChiSquareWorkflow;
+  readonly twoVariableStatistics: CalcTwoVariableStatisticsWorkflows;
   readonly databaseRanges: CalcDatabaseRangeWorkflow;
+  readonly subtotals: subtotal.CalcSubTotalsWorkflow;
+  readonly quickSort: CalcQuickSortWorkflow;
+  readonly duplicateRecords: CalcDuplicateRecordsWorkflow;
+  readonly dataForm: CalcDataFormWorkflow;
+  readonly consolidation: CalcConsolidationWorkflow;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
   readonly sidebar: CalcSidebarController;
   readonly validation: CalcValidationWorkflow;
+  readonly cellShift: CalcCellShiftWorkflow;
   readonly clearContents: CalcDeleteContentsWorkflow;
   readonly merge: CalcMergeWorkflow;
   readonly protection: CalcSheetProtectionWorkflow;
@@ -169,24 +217,17 @@ export class CalcSheetWorkflows {
       /** Invalidates the native Sidebar and Function List bindings. @returns Nothing. */ () =>
         dispatcher.Invalidate("calc-sidebar"),
     );
-    this.textCommands = new CalcTextWorkflows(
+    const canOpenData =
+      /** Applies the shared input-dialog admission. @returns Whether the worksheet dialog can open. */
+      () => !this.HasSheetDialog();
+    this.textCommands = new CalcTextWorkflows(controller, canOpenData);
+    this.cellFormat = new CalcCellFormatWorkflow(controller, canOpenData);
+    this.pageStyles = new CalcPageStyleWorkflow(controller, canOpenData);
+    this.options = new CalcOptionsWorkflow(controller, canOpenData);
+    this.cellShift = new CalcCellShiftWorkflow(
       controller,
-      /** Admits one native dialog at a time. @returns Availability. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.cellFormat = new CalcCellFormatWorkflow(
-      controller,
-      /** Checks modal admission. @returns Availability. */ () => !this.HasSheetDialog(),
-    );
-    this.pageStyles = new CalcPageStyleWorkflow(
-      controller,
-      /** Checks whether the sheet workflow currently permits opening Calc Options. @returns Whether the dialog can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.options = new CalcOptionsWorkflow(
-      controller,
-      /** Checks whether the sheet workflow currently permits opening the label range dialog. @returns Whether the dialog can open. */ () =>
-        !this.HasSheetDialog(),
+      /** Checks ownership of the sheet dialog surface. @returns Whether it is available. */
+      () => !this.HasSheetDialog(),
     );
     this.clearContents = new CalcDeleteContentsWorkflow(
       controller,
@@ -219,21 +260,22 @@ export class CalcSheetWorkflows {
       /** Keeps the original modeless child exclusive. @returns Availability. */ () =>
         !this.HasSheetDialog(),
     );
-    this.databaseRanges = new CalcDatabaseRangeWorkflow(
-      controller,
-      /** Uses shared sheet dialog admission. @returns Whether the database dialog can open. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.labelRanges = new CalcLabelRangeWorkflow(
-      controller,
-      /** Checks shared sheet dialog admission. @returns Whether available. */ () =>
-        !this.HasSheetDialog(),
-    );
-    this.validation = new CalcValidationWorkflow(
-      controller,
-      /** Shares validity dialog admission with the other sheet dialogs. @returns Availability. */ () =>
-        !this.HasSheetDialog(),
-    );
+    this.randomFill = new CalcRandomFillWorkflow(controller, canOpenData);
+    this.sampling = new CalcSamplingWorkflow(controller, canOpenData);
+    this.descriptiveStatistics = new CalcDescriptiveStatisticsWorkflow(controller, canOpenData);
+    this.matrixComparison = new CalcMatrixComparisonWorkflows(controller, canOpenData);
+    this.seriesStatistics = new CalcSeriesStatisticsWorkflows(controller, canOpenData);
+    this.anova = new CalcAnovaWorkflow(controller, canOpenData);
+    this.chiSquare = new CalcChiSquareWorkflow(controller, canOpenData);
+    this.twoVariableStatistics = new CalcTwoVariableStatisticsWorkflows(controller, canOpenData);
+    this.subtotals = new subtotal.CalcSubTotalsWorkflow(controller, canOpenData);
+    this.databaseRanges = new CalcDatabaseRangeWorkflow(controller, canOpenData, this.subtotals);
+    this.quickSort = new CalcQuickSortWorkflow(controller, canOpenData, this.subtotals);
+    this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenData);
+    this.dataForm = new CalcDataFormWorkflow(controller, canOpenData);
+    this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenData);
+    this.labelRanges = new CalcLabelRangeWorkflow(controller, canOpenData);
+    this.validation = new CalcValidationWorkflow(controller, canOpenData);
     this.styleExample = new CalcStyleExampleWorkflow(
       controller,
       /** Shares ordinary sheet modal admission. @returns Whether available. */ () =>
@@ -269,12 +311,12 @@ export class CalcSheetWorkflows {
             /** Checks whether the active selection can be split into columns. @param target - Active Calc slot target. @returns Text to Columns command state. */ (
               target: CalcSheetWorkflows,
             ) => ({
-              enabled: target.CanTextToColumns(),
+              enabled: target.clipboard.CanTextToColumns(),
             }),
           execute:
             /** Starts the Text to Columns workflow for the active selection. @param target - Active Calc slot target. @returns Conversion completion. */ (
               target: CalcSheetWorkflows,
-            ) => target.TextToColumns(),
+            ) => target.clipboard.TextToColumns(),
         },
         {
           commandUrl: ".uno:AddName",
@@ -344,6 +386,11 @@ export class CalcSheetWorkflows {
             !this.HasSheetDialog(),
         ),
         createCalcLabelRangeSlot(),
+        ...createCalcConsolidationSlots(),
+        createCalcDataFormSlot(),
+        createCalcDuplicateRecordsSlot(),
+        ...createCalcQuickSortSlots(),
+        subtotal.createCalcSubTotalSlot(),
         createCalcFormulaSlot(),
         ...conditionalFormatCommands.map(
           /** Binds one original conditional-format Sfx command. @param slot - Source command. @returns Slot definition. */ ([
@@ -369,6 +416,18 @@ export class CalcSheetWorkflows {
           }),
         ),
         ...createCalcDimensionSlots(),
+        ...createCalcStructuralEditSlots(),
+        ...createCalcCellShiftSlots(),
+        createCalcFillSheetsSlot(),
+        createCalcFillSeriesSlot(),
+        createCalcRandomFillSlot(),
+        createCalcSamplingSlot(),
+        createCalcDescriptiveStatisticsSlot(),
+        ...createCalcMatrixComparisonSlots(),
+        ...createCalcSeriesStatisticsSlots(),
+        createCalcAnovaSlot(),
+        createCalcChiSquareSlot(),
+        ...createCalcTwoVariableStatisticsSlots(),
         ...(
           [
             [".uno:HideColumn", 26292, false, true],
@@ -667,82 +726,13 @@ export class CalcSheetWorkflows {
       if (this.creatingNames === owner) this.creatingNames = undefined;
     }
   }
-  /** Resolves the source command state against the active native selection. @returns Whether the command is available. */
-  private CanTextToColumns(): boolean {
-    return (
-      !this.HasSheetDialog() &&
-      this.controller.mode === ScInputMode.SC_INPUT_NONE &&
-      GetTextToColumnsRange(this.controller.viewData, new ScRange(), true)
-    );
-  }
-  /** Routes the native single-column import and its overwrite warning through browser dialogs. @returns Whether cells changed. */
-  private async TextToColumns(): Promise<boolean> {
-    if (!this.CanTextToColumns()) return false;
-    const { controller } = this;
-    const doc = controller.shell.GetDocument();
-    const source = new ScRange();
-    if (!GetTextToColumnsRange(controller.viewData, source, false)) return false;
-    const revision = controller.GetCommandStateRevision();
-    /** Protects the originating range as modal responses arrive. @returns Whether the target remains current. */
-    const current =
-      /** Checks that an asynchronous sheet command still refers to the active document and revision. @returns Whether it is safe to apply the command result. */ (): boolean =>
-        doc === controller.shell.GetDocument() && revision === controller.GetCommandStateRevision();
-    const importer = new ScImportExport(doc, source.aStart);
-    const value = importer.ExportTextToColumns(source);
-    const options = await this.clipboard.RequestTextOptions("textToColumns", value, current);
-    if (!options || !current()) return false;
-    importer.SetExtOptions(options);
-    importer.SetOverwriting(true);
-    const stream = new SvStream(new TextEncoder().encode(value), options.eCharSet);
-    const range = importer.DetermineImportRange(stream);
-    if (!range) return false;
-    const { aStart, aEnd } = range;
-    if (
-      aStart.Col() < aEnd.Col() &&
-      !doc.IsBlockEmpty(aStart.Col() + 1, aStart.Row(), aEnd.Col(), aEnd.Row(), aStart.Tab()) &&
-      (!(await this.clipboard.ConfirmReplacement()) || !current())
-    )
-      return false;
-    if (!ImportTextToColumns(controller.shell, importer, stream, range)) return false;
-    controller.SyncSheetView();
-    return true;
-  }
   /** Opens the original scenario deletion question. @param name - Selected scenario. @returns Completion. */
   ConfirmScenarioDeletion(name: string): void {
     if (!this.HasSheetDialog()) void confirmCalcScenarioDeletion(this, this.dispatcher, name);
   }
   /** Checks whether the sheet workflows already own a modal. @returns Active modal state. */
   HasSheetDialog(): boolean {
-    return Boolean(
-      this.controller.links.IsOpen() ||
-      this.showChanges.IsOpen() ||
-      this.changeComment.IsOpen() ||
-      this.styleExample.dialogs.GetSnapshot() ||
-      this.tabDialogs.GetSnapshot() ||
-      this.dialogs.GetSnapshot() ||
-      this.metricDialogs.GetSnapshot() ||
-      this.printDialogs.GetSnapshot() ||
-      this.cellFormat.IsOpenDialog() ||
-      this.textCommands.IsOpen() ||
-      this.pageStyles.pageStyleDialogs.GetSnapshot() ||
-      this.pageStyles.headerFooterDialogs.GetSnapshot() ||
-      this.managing ||
-      this.creatingNames ||
-      this.namePasteDialogs.GetSnapshot() ||
-      this.nameDialogs.GetSnapshot() ||
-      this.databaseRanges.dialogs.GetSnapshot() ||
-      this.labelRanges.dialogs.GetSnapshot() ||
-      this.functionWizard.dialogs.GetSnapshot() ||
-      this.validation.dialogs.GetSnapshot() ||
-      this.autoFilter.dialogs.GetSnapshot() ||
-      this.autoFilter.standard.GetSnapshot() ||
-      this.clipboard.dialogs.GetSnapshot() ||
-      this.merge.dialogs.GetSnapshot() ||
-      this.clearContents.dialogs.GetSnapshot() ||
-      this.protection.IsOpen() ||
-      this.options.dialogs.GetSnapshot() ||
-      this.conditionals.IsOpen(),
-    );
+    return Boolean(this.managing || this.creatingNames) || HasOpenSheetDialog(this);
   }
   /** Applies a level or group button through the active Calc shell. @param control - Native outline window action. @returns Nothing. */
   OutlineControl(control: ScOutlineControl): void {
@@ -960,12 +950,18 @@ export class CalcSheetWorkflows {
     this.options.Close();
     this.autoFilter.Close();
     this.clipboard.Close();
+    CloseStatisticalDialogs(this);
     this.merge.Close();
     this.clearContents.Close();
+    this.cellShift.Close();
     this.protection.Close();
     this.conditionals.Close();
     this.databaseRanges.Close();
     this.labelRanges.Close();
+    this.consolidation.Close();
+    this.dataForm.Close();
+    this.quickSort.Close();
+    this.duplicateRecords.Close();
     this.functionWizard.Close();
     this.validation.Close();
     this.showChanges.Close();

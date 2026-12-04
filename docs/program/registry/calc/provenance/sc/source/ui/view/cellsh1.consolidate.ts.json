@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ExecuteConsolidation",
+      "SID_OPENDLG_CONSOLIDATE",
+      "SID_CONSOLIDATE"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_CONSOLIDATE:"
+    ],
+    "preservedResponsibilities": [
+      "Executes the original typed Sfx request and retains the accepted dialog settings in the document."
+    ],
+    "omittedResponsibilities": [
+      "Window management and reference selection use the existing Calc browser grid and request host."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Consolidation responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+          "marker": "ExecuteConsolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_CONSOLIDATE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_OPENDLG_CONSOLIDATE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_CONSOLIDATE "
+        }
+      ]
+    }
+  }
+}

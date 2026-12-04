@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040751-SKQEM9",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T08:04:03.479Z",
+  "verdict": "pass",
+  "summary": "Both source modeless reports, their typed paired formulas and shared number format rounding are verified.",
+  "evaluated_sha": "edf70f45d4ea8eaabfccfae249b52d13c11da069",
+  "blueprint_digest": "9000df1e3c9eb856da725b96cf95c5e2e10fdcff3693036da4876e263a9b9e60",
+  "findings": [
+    "All four pinned dialog cases, 31 pinned FODS results and two preserved source edge behaviors are covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040751-SKQEM9/README.md",
+    "output/calc-next/matrix-compare-target-final.log",
+    "output/calc-next/matrix-compare-shared-tests.log",
+    "output/calc-next/matrix-compare-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

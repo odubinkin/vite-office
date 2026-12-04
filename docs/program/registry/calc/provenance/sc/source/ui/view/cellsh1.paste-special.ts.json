@@ -1,0 +1,77 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+          "marker": "GetPasteSpecialShiftState"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+          "marker": "FlagsFromString"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_INS_CELL_CONTENTS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "nDisableShiftX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "MoveMode FN_PARAM_5"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FlagsFromString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FlagsToString"
+        }
+      ]
+    },
+    "localSymbols": [
+      "GetPasteSpecialShiftState",
+      "GetInsertContentsOptions",
+      "FlagsFromString",
+      "FlagsToString"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case FID_INS_CELL_CONTENTS:",
+      "nDisableShiftX",
+      "FlagsFromString",
+      "FlagsToString"
+    ],
+    "preservedResponsibilities": [
+      "Applies original capacity and cut admission and reads the source typed Flags and MoveMode options.",
+      "Shares the native Flags encoding between the cell shell commands."
+    ],
+    "omittedResponsibilities": [
+      "Browser source acquisition is limited to the current owned cell clipboard for structural repeat and typed native cell paste.",
+      "Desktop drawings, DDE connections and live Change Tracking remain their own services."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original Paste Special move sensitivity and staged paste responsibilities into one focused TypeScript file for each native owner."
+    }
+  }
+}

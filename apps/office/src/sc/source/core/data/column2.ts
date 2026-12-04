@@ -8,6 +8,7 @@ import {
   type BroadcasterStoreType,
   type ColumnBlockPosition,
 } from "../../../inc/mtvelements";
+import { element_type_empty } from "../../../../external/mdds/include/mdds/multi_type_vector/types";
 import type { base_element_block } from "../../../../external/mdds/include/mdds/multi_type_vector/types.ts";
 import type { SfxHint } from "../../../../svl/inc/hint";
 import { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
@@ -160,6 +161,14 @@ export function EndListening(
   }
 }
 
+/** Checks the original independent note block for the first nonempty boundary. @param this - Allocated column. @param first - First row. @param last - Last row. @returns Whether no note intersects the range. */
+export function IsNotesEmptyBlock(this: ScColumn, first: number, last: number): boolean {
+  if (!this.GetDoc().ValidRow(first)) return false;
+  const { first: position, second: offset } = this["maCellNotes"].cposition(first);
+  const block = position.get();
+  return block.type === element_type_empty && last < first + block.size - offset;
+}
+
 /** Copies owned note clones from the independent sparse column store. @param this - Source column. @param first - First row. @param last - Last row. @param target - Destination column. @param offset - Destination row offset. @returns Nothing. */
 export function CopyCellNotesToDocument(
   this: ScColumn,
@@ -171,4 +180,19 @@ export function CopyCellNotesToDocument(
   const notes: NoteEntry[] = [];
   this.GetNotesInRange(first, last, notes);
   for (const { maPos, mpNote } of notes) target.SetCellNote(maPos.Row() + offset, mpNote.Clone());
+}
+
+/** Trims only empty cell-store blocks on the edges of the bounded range. @param this - Native column. @param first - Mutable first row. @param last - Mutable final row. @returns Whether stored contents intersect the range. */
+export function TrimEmptyBlocks(this: ScColumn, first: [number], last: [number]): boolean {
+  const cells = this.GetCellStore();
+  const { first: start, second: offset } = cells.position(first[0]);
+  if (start.equals(cells.end())) return false;
+  const leading = start.get();
+  const trimmedFirst =
+    leading.type === element_type_empty ? first[0] + leading.size - offset : first[0];
+  if (trimmedFirst > last[0]) return false;
+  const { first: end, second: tail } = cells.position(last[0]);
+  if (!end.equals(cells.end()) && end.get().type === element_type_empty) last[0] -= tail + 1;
+  first[0] = trimmedFirst;
+  return true;
 }

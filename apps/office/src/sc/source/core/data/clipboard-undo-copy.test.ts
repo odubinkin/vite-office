@@ -197,13 +197,21 @@ it("rejects nondefault copy services before mutation and retains NONE as a no-co
   source.SetValue(0, 5);
   target.SetValue(0, 9);
   expect(
-    /** Link mode requires the original unported link handler. @returns Nothing. */ () =>
-      source.CopyToColumn(context, 0, 0, InsertDeleteFlags.CONTENTS, false, target, null, true),
+    /** Rejects unrepresented clone policies. @returns Nothing. */ () =>
+      source.CopyToColumn(
+        context,
+        0,
+        0,
+        InsertDeleteFlags.CONTENTS,
+        false,
+        target,
+        null,
+        false,
+        ScCloneFlags.NoMakeAbsExternal,
+      ),
   ).toThrow("Nondefault");
-  expect(
-    /** Drawing-copy flags require their native owner outside this column profile. @returns Nothing. */ () =>
-      source.CopyToColumn(context, 0, 0, InsertDeleteFlags.OBJECTS, false, target),
-  ).toThrow("Nondefault");
+  source.CopyToColumn(context, 0, 0, InsertDeleteFlags.OBJECTS, false, target);
+  expect(target.GetValue(0)).toBe(9);
   source.CopyToColumn(context, 0, 0, InsertDeleteFlags.NONE, false, target);
   expect(target.GetValue(0)).toBe(9);
   source.CopyToColumn(context, 0, 0, InsertDeleteFlags.VALUE, false, target);

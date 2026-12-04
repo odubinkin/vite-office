@@ -23,6 +23,19 @@ export function SetFormulaCell(
   return this.CreateColumnIfNotExists(col).SetFormulaCell(row, cell, ConvertToGroupListening);
 }
 
+/** Adopts a contiguous formula column through the original storage owner. @param this - Native sheet. @param col - Column. @param row - First row. @param cells - Prepared formula cells. @returns Whether inserted. */
+export function SetFormulaCells(
+  this: ScTable,
+  col: number,
+  row: number,
+  cells: readonly ScFormulaCell[],
+): boolean {
+  return (
+    this.GetDoc().ValidColRow(col, row) &&
+    this.CreateColumnIfNotExists(col).SetFormulaCells(row, cells)
+  );
+}
+
 /** Reads the native formula error with empty default. @param position - Address. @returns Error.  @param this - Original native owner shared by its implementation fragments. */
 export function GetErrCode(this: ScTable, position: ScAddress): FormulaError {
   return this.GetDoc().ValidColRow(position.Col(), position.Row()) &&

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CompareNatural",
+      "SplitString"
+    ],
+    "upstreamPath": "sc/source/core/data/table3.cxx",
+    "upstreamSymbols": [
+      "static bool SplitString",
+      "static short Compare"
+    ],
+    "preservedResponsibilities": [
+      "Reads source unsigned embedded number tokens as decimal or integer and compares sequential prefix and suffix groups."
+    ],
+    "omittedResponsibilities": [
+      "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Sort dialog responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+          "marker": "CompareNatural"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "static bool SplitString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "static short Compare"
+        }
+      ]
+    }
+  }
+}

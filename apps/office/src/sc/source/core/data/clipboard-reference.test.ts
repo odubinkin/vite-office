@@ -158,7 +158,7 @@ it("recompiles the actual referenced cell and preserves the first on-move undo f
   undo.Dispose();
   doc.Dispose();
 });
-it("retains copy dispatch guards,unrepresented shift boundaries and cached column positions", /** Actual normal,clipboard and undo owners exercise their native early returns. @returns Nothing. */ () => {
+it("retains copy dispatch guards, shift no-ops and cached column positions", /** Actual normal,clipboard and undo owners exercise their native early returns. @returns Nothing. */ () => {
   const doc = new ScDocument(),
     clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
   doc.InsertTab(0, unicode("Data"));
@@ -167,6 +167,8 @@ it("retains copy dispatch guards,unrepresented shift boundaries and cached colum
     column = (doc.FetchTable(0) as ScTable).CreateColumnIfNotExists(0);
   expect(column.UpdateReference(context)).toBe(false);
   doc.SetValue(new ScAddress(), 8);
+  expect(column.UpdateReference(context)).toBe(false);
+  context.meMode = UpdateRefMode.URM_REORDER;
   expect(
     /** Unsupported modes are an explicit admission boundary. @returns Flag. */ () =>
       column.UpdateReference(context),
@@ -306,10 +308,9 @@ it("retains clipboard compile guards and the shared recompilation boundary", /**
     doc.SetFormula(new ScAddress(0, row, 0), unicode(`=B${row + 1}`), grammar);
   (doc.FetchTable(0) as ScTable).CreateColumnIfNotExists(0).RegroupFormulaCells();
   const member = doc.GetFormulaCell(new ScAddress(0, 1, 0)) as ScFormulaCell;
-  expect(
-    /** Native shared shift remains unported. @returns Flag. */ () =>
-      member.UpdateReference(new RefUpdateContext(doc)),
-  ).toThrow("shared formula shift");
+  const code = member.GetCode();
+  expect(member.UpdateReference(new RefUpdateContext(doc))).toBe(false);
+  expect(member.GetCode()).toBe(code);
   expect(
     /** Shared recompilation requires the native unsharing caller. @returns Nothing. */ () =>
       member.Compile(unicode("=1"), true, grammar),

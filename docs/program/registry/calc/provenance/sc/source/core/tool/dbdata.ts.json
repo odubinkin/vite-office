@@ -14,7 +14,14 @@
       "GetDBNearCursor",
       "ScDBDataPortion",
       "ExtendDataArea",
-      "Clone"
+      "Clone",
+      "UpdateReference",
+      "HasHeader",
+      "GetDBAtArea",
+      "getByRange",
+      "HasSortParam",
+      "HasQueryParam",
+      "HasSubTotalParam"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -27,7 +34,14 @@
       "ScDBCollection::GetDBAtCursor",
       "ScDBCollection::GetDBNearCursor",
       "ScDBData::ExtendDataArea",
-      "ScDBCollection::CopyToTable"
+      "ScDBCollection::CopyToTable",
+      "ScDBData::UpdateReference",
+      "ScDBCollection::UpdateReference",
+      "ScDBCollection::GetDBAtArea",
+      "ScDBCollection::AnonDBs::getByRange",
+      "ScDBData::HasSortParam",
+      "ScDBData::HasQueryParam",
+      "ScDBData::HasSubTotalParam"
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
@@ -36,7 +50,13 @@
       "Resolves exact, contained and neighboring database ranges and sets bounds on the original database descriptor owner.",
       "Resolves an output owner at its actual top-left point without choosing another overlapping range.",
       "Extends unnamed source data downward according to the contiguous source and existing row limits.",
-      "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct."
+      "Clones native database range descriptors for the inserted tab and keeps their formula indices and names distinct.",
+      "Retains the original database-range change flag in copies and reference updates.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Supplies the native database header flag for automatic Duplicate Records dialog setup.",
+      "Includes the document-temporary range at the last lookup priority.",
+      "Finds or constructs the original document-wide anonymous database range descriptor.",
+      "Reports presence of the original sort, filter and subtotal metadata from their native owners."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -102,6 +122,50 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
           "marker": "ports the two native Scenario Manager interactions for B1:B4"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "IsModified"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "HasHeader"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "GetDBAtArea"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "getByRange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "HasSortParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -152,6 +216,42 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBCollection::CopyToTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "SetModified(bChanged)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/dbdata.hxx",
+          "marker": "HasHeader() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::GetDBAtArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::AnonDBs::getByRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasSortParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasQueryParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasSubTotalParam"
         }
       ]
     }

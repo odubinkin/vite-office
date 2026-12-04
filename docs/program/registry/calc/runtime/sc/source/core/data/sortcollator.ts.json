@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/sortcollator.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "capabilityIds": [
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/sortcollator.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx"
+      ],
+      "justification": "Maps represented source collation names to the browser's locale-specific Intl choices.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetSortCollation",
+        "GetSortCollations"
+      ],
+      "upstreamFile": "sc/source/core/data/table3.cxx",
+      "upstreamSymbols": [
+        "ScTable::InitSortCollator"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

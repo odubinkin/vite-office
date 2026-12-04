@@ -8,18 +8,21 @@
     "upstreamPath": "sc/source/core/data/conditio.cxx",
     "localSymbols": [
       "ScConditionEntry",
-      "ScCondFormatEntry"
+      "ScCondFormatEntry",
+      "UpdateReference"
     ],
     "upstreamSymbols": [
       "ScConditionEntry::IsCellValid",
-      "ScConditionEntry::GetExpression"
+      "ScConditionEntry::GetExpression",
+      "ScConditionEntry::UpdateReference"
     ],
     "preservedResponsibilities": [
       "Owns source-relative condition formulas, the represented comparisons, and named cell style binding.",
       "Evaluates the four native text conditions with the original number conversion, transliteration and character classification owners.",
       "Preserves the original ExtCondition discriminator through cloning and native equality.",
       "Evaluates the original error and no-error rule modes on the actual formula cell at the evaluated address.",
-      "Evaluates duplicate, unique, count, percentage and average conditions over native ranges and retains the original per-render cache lifecycle."
+      "Evaluates duplicate, unique, count, percentage and average conditions over native ranges and retains the original per-render cache lifecycle.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
     ],
     "omittedResponsibilities": [
       "Full shift/move token updates and native listener caches remain outside the current slice."
@@ -69,6 +72,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-statistical-conditions.test.ts",
           "marker": "evaluates range statistics through ODS"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.entry.ts",
+          "marker": "UpdateReference"
         }
       ],
       "upstream": [
@@ -107,6 +114,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
           "marker": "ScConditionEntry::FillCache"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionEntry::UpdateReference"
         }
       ]
     },

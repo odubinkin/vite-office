@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ShiftWholeCells",
+      "WholeCellRange",
+      "ShiftCells"
+    ],
+    "upstreamPath": "sc/source/ui/operation/InsertCellsOperation.cxx",
+    "upstreamSymbols": [
+      "InsertCellsOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Connects whole-column bounds and original insertion or deletion command mode to the native document.",
+      "Passes exact perpendicular bounds to the native document movement API."
+    ],
+    "omittedResponsibilities": [
+      "The represented commands apply to whole rows and columns.",
+      "The native partial-cell shift dialogs, live Change Tracking and desktop drawing anchors require their corresponding operation entry points."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftWholeCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps source whole-axis admission and document-shift geometry shared between the original cell operation, history, and browser dispatch owners."
+    }
+  }
+}

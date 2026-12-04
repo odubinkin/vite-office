@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040805-GDWQC6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T08:17:30.126Z",
+  "verdict": "pass",
+  "summary": "Both original Calc series dialogs, bulk formula ownership and editable Alpha are verified.",
+  "evaluated_sha": "0cb5d08737c4b462f80ea5599f51fdf5e41a30c6",
+  "blueprint_digest": "279d93635043b1b335de1daccdd8afe4b306210d435749331d11cf3176907b1b",
+  "findings": [
+    "The four pinned dialogs and the original repaint, clipping, and cross-sheet behavior are covered by working regressions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040805-GDWQC6/README.md",
+    "output/calc-next/smoothing-target-final.log",
+    "output/calc-next/smoothing-facade-retest.log",
+    "output/calc-next/smoothing-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

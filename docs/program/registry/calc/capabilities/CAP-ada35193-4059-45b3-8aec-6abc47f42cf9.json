@@ -1,0 +1,204 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
+    "capabilityId": "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Paste Special shifts cells Down or Right with native options and compound history",
+    "assertions": [
+      "The original radios use clipboard bounds, cut overlap, and the supported current selection for eligibility.",
+      "The original typed MoveMode and Paste Special dialog execute the same bounded structural shift and clipboard transfer.",
+      "Undo and redo group cell movement and paste, and Repeat uses the stored paste options and the current clipboard."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Original operation order uses existing browser-compatible Sfx compound history and native radio controls. Repeat resolves the current browser clipboard."
+    },
+    "gaps": [
+      "Browser source acquisition is limited to the current owned cell clipboard for structural repeat and typed native cell paste.",
+      "Desktop drawings, DDE connections and live Change Tracking remain their own services."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::GetMoveMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::SetCellShiftDisabled"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_INS_CELL_CONTENTS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "nDisableShiftX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "MoveMode FN_PARAM_5"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteMultiRangesFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_REPEAT"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf65856.py",
+          "marker": "test_tdf65856_paste_special_shift_right("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf65856.py",
+          "marker": "test_tdf65856_paste_special_shift_right_2("
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/pastespecial.ui",
+          "marker": "id=\"move_down\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/pastespecial.ui",
+          "marker": "id=\"move_right\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "PasteCellShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+          "marker": "GetPasteSpecialShiftState"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "PasteFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+          "marker": "PasteWithCellShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
+          "marker": "GetSingleRangePasteTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",
+          "marker": "PasteMultiRangesFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.ts",
+          "marker": "createCalcViewSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetClipboardHistory"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "CalcClipboardWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
+          "marker": "PasteOwned"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "ScInsertContentsDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "shifts down in the marked clipboard width"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "disables occupied edge directions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "locks all three shift radios"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "repeats the shifted paste using the current owned clipboard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "CALC-1017"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "dispatches original typed MoveMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "CALC-1018"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040303-KNZAG7/README.md",
+          "marker": "Enable native Calc Paste Special shift-cell modes"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1017"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1018"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-paste-special-shift",
+    "scopeLimitations": [
+      "Owned native clipboard, structural paste and its repeat through the active browser workbook."
+    ]
+  }
+}

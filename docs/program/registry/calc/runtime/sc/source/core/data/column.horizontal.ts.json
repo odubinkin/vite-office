@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/column.horizontal.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-d159c75e-ef6f-4333-85dc-e57fe46ab4a3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/column.horizontal.ts",
+        "apps/office/src/sc/source/core/data/document.columns.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+        "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+        "vendor/libreoffice-reference/sc/source/core/data/column.cxx"
+      ],
+      "justification": "Moves complete or sparse column stores retaining block callbacks, merged flags, notes and formula identities.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwapCol",
+        "MoveTo",
+        "TestInsertCol"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/column.cxx",
+      "upstreamSymbols": [
+        "ScColumn::SwapCol",
+        "ScColumn::MoveTo",
+        "ScColumn::TestInsertCol"
+      ]
+    }
+  }
+}

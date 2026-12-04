@@ -43,6 +43,14 @@ function adaptItems(nodes: readonly ResourceNode[]): CommandMenuItemPlacement[] 
 }
 /** Native cell context surface, with menu structure and source dispatch identities. */
 export const calcCellPopupItems = adaptItems(generated.surfaces.cell as readonly ResourceNode[]);
+/** Original grid row-header context placement. */
+export const calcRowHeaderPopupItems = adaptItems(
+  generated.surfaces.rowheader as readonly ResourceNode[],
+);
+/** Original grid column-header context placement. */
+export const calcColumnHeaderPopupItems = adaptItems(
+  generated.surfaces.colheader as readonly ResourceNode[],
+);
 /** Original Calc EditShell context menu. */
 export const calcCellEditPopupItems = adaptItems(
   generated.surfaces.celledit as readonly ResourceNode[],

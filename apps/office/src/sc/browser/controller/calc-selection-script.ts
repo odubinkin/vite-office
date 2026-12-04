@@ -7,7 +7,11 @@ import type { ScDocument } from "../../inc/document";
 import { HasStringWeakCharacters } from "../../source/core/data/documen6";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { ScAddress } from "../../inc/address";
-import { ScHorizontalCellIterator } from "../../inc/dociter";
+import type { ScCondFormatItem } from "../../inc/attrib";
+import { ATTR_CONDITIONAL } from "../../inc/scitems";
+import { element_type_empty, element_type_numeric, numeric_block } from "../../inc/mtvelements";
+import { ParseBlock } from "../../inc/mtvfunctions";
+import type { base_element_block } from "../../../external/mdds/include/mdds/multi_type_vector/types";
 import { cellPresentation } from "../editor/cell-input";
 import { ScGlobal } from "../../inc/global";
 import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
@@ -79,21 +83,53 @@ export function getCalcSelectionScriptType(view: ScViewData): SvtScriptType {
     };
   if (!marks.IsMarked() && !marks.IsMultiMarked())
     classify(new ScAddress(view.GetCurX(), view.GetCurY(), tab));
-  else
+  else {
+    const all = SvtScriptType.LATIN | SvtScriptType.ASIAN | SvtScriptType.COMPLEX;
     for (const range of marks.GetMarkedRanges()) {
-      const cells = new ScHorizontalCellIterator(
-        doc,
-        range.aStart.Tab(),
-        range.aStart.Col(),
-        range.aStart.Row(),
-        range.aEnd.Col(),
-        range.aEnd.Row(),
-      );
-      const col: [number] = [0],
-        row: [number] = [0];
-      while (cells.GetNext(col, row) !== null)
-        classify(new ScAddress(col[0], row[0], range.aStart.Tab()));
+      const [firstCol, top, sheet, lastCol, bottom] = range.GetVars();
+      const table = doc.FetchTable(sheet);
+      if (!table) continue;
+      const last = table.ClampToAllocatedColumns(lastCol);
+      for (let col = firstCol; col <= last && script !== all; ++col) {
+        const column = table.FetchColumn(col);
+        if (!column) continue;
+        const cells = column.GetCellStore();
+        const patternStart: [number] = [top];
+        const patternEnd: [number] = [top - 1];
+        let general = false;
+        ParseBlock(
+          cells.cbegin(),
+          cells,
+          {
+            /** Classifies only occupied blocks and skips plain General integers, whose displayed digits carry no script. @param node - Native cell-store block. @param offset - First visible row offset. @param count - Cell count. @returns Nothing. */
+            call(node, offset, count) {
+              if (node.type === element_type_empty) return;
+              for (let index = offset; index < offset + count && script !== all; ++index) {
+                const row = node.position + index;
+                if (node.type === element_type_numeric) {
+                  if (row > patternEnd[0]) {
+                    const pattern = column.GetPatternRange(patternStart, patternEnd, row);
+                    const conditional = pattern?.GetItem(ATTR_CONDITIONAL) as
+                      ScCondFormatItem | undefined;
+                    general =
+                      doc.GetNumberFormat(col, row, sheet) === 0 &&
+                      (conditional?.GetCondFormatData().empty() ?? true);
+                  }
+                  if (general) {
+                    const value = numeric_block.at(node.data as base_element_block, index);
+                    if (Number.isInteger(value) && Math.abs(value) < 10_000_000) continue;
+                  }
+                }
+                classify(new ScAddress(col, row, sheet));
+              }
+            },
+          },
+          top,
+          bottom,
+        );
+      }
     }
+  }
   if (script === SvtScriptType.NONE) script = ScGlobal.GetDefaultScriptType();
   return script;
 }

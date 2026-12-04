@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undosort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UndoSort",
+      "RestoreView"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undosort.cxx",
+    "upstreamSymbols": [
+      "UndoSort::Execute",
+      "STR_UNDO_SHUFFLE"
+    ],
+    "preservedResponsibilities": [
+      "Reverses the original row permutation for Undo and restores the source marked range including the header.",
+      "Selects the original header and effective data area on both undo directions.",
+      "Displays the original Shuffle history caption and reuses the retained permutation for both directions."
+    ],
+    "omittedResponsibilities": [
+      "Quick commands use the pinned false reference-update preference and browser Intl collation. Custom locale-specific ICU algorithm names and the general Sort dialog are outside this block."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undosort.ts",
+          "marker": "UndoSort"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "UndoSort::Execute"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "STR_UNDO_SHUFFLE"
+        }
+      ]
+    }
+  }
+}

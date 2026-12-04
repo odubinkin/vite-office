@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/userlist.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-lists",
+    "capabilityIds": [
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/userlist.ts",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/userlist.cxx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx"
+      ],
+      "justification": "Keeps native text tokenization, locale uppercase, exact-case precedence, and ordered system calendar defaults.\n6SE87B: Compares custom-list items by native indices and uses system collation for two unknown keys.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUserListData",
+        "ScUserList",
+        "GetSubIndex",
+        "AddDefaults",
+        "GetData",
+        "Compare",
+        "ICompare"
+      ],
+      "upstreamFile": "sc/source/core/tool/userlist.cxx",
+      "upstreamSymbols": [
+        "ScUserListData::GetSubIndex",
+        "ScUserList::GetData",
+        "ScUserList::AddDefaults"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-input.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sampling",
+    "capabilityIds": [
+      "CAP-ae462c9d-5143-4800-8af9-404405678f96"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-input.ts",
+        "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx"
+      ],
+      "justification": "Projects an original worksheet ref edit gesture and restores the source field's focus.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useStatisticsReferenceInput"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

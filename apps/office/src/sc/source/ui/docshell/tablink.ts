@@ -6,12 +6,16 @@ import {
 } from "../../../../sfx2/source/appl/lnkbase2";
 import { SotClipboardFormatId } from "../../../../sot/inc/formats";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import type { ScDocShell } from "./docsh";
 import { RefreshTableLink } from "./tablink.refresh";
 import type { ScDocument } from "../../../inc/document";
 
 /** Represents one source document for all linked sheets using its file and filter options. */
 export class ScTableLink extends SvBaseLink {
-  Refresh = RefreshTableLink;
+  /** Refreshes linked worksheets from the client’s loaded source. @param shell - Receiving workbook. @param loaded - Loaded source. @param file - Source reference. @returns Whether updated. */
+  Refresh(shell: ScDocShell, loaded: ScDocShell, file: string): boolean {
+    return RefreshTableLink.call(this, shell, loaded, file);
+  }
   /** Creates the native file client. @param file - Source workbook. @param filter - Source filter. @param options - Filter options. @returns Link client. */
   constructor(
     readonly file: string,

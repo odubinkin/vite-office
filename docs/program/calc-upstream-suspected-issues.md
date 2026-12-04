@@ -9692,3 +9692,751 @@ transferred print ranges. Calc preserves the original history scope.
 
 - [Native print-range replacement](../../vendor/libreoffice-reference/sc/source/core/data/documen2.cxx#L1085)
 - [Native linked-sheet refresh history](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1390)
+
+## CALC-1000: The first area-link import checks sheet edges even when it does not shift cells
+
+`ScDocFunc::InsertAreaLink` can start the first refresh with cell insertion
+disabled. `ScAreaLink::Refresh` still calls `CanFitBlock`, which checks whether
+an insertion would split merged cells or push content off the sheet.
+A merge beyond the copied data can therefore prevent the initial copy.
+The already-registered empty link remains available for undo. Calc preserves
+that sequence.
+
+- [Native area-link registration and first refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L2528)
+- [Native fit admission before the insert decision](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L323)
+- [Mounted Calc regression](../../apps/office/src/sc/browser/presentation/calc-external-data.test.tsx)
+
+## CALC-1001: Structural shift listener teardown offsets stationary formula groups
+
+A shared formula group can stay at its original coordinates while references in
+its code change because a different column or row strip shifts.
+`UpdateRefOnNonCopy::updateRefOnShift` uses an end-listening context with the
+inverse shift delta whenever it rebuilds group listeners, including for a group
+whose position stayed fixed. The end-listening context adds that delta to the
+member's current position when resolving the old relative references. Listener
+removal can therefore look up a different address than the formula's original
+relative reference. Calc preserves the source offset.
+
+- [Native shared formula shift and listener teardown](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L2094)
+- [Native previous-position calculation](../../vendor/libreoffice-reference/sc/source/core/data/listenercontext.cxx#L53)
+- [Calc structural formula regression](../../apps/office/src/sc/source/core/data/column.shift.test.ts)
+
+## CALC-1002: A row deletion shifts default-column formatting on unaffected sheets
+
+The workbook sends non-copy reference updates to every sheet. Each sheet deletes
+rows from its default column when the vertical delta is negative, including
+sheets outside the update's tab interval and columns outside the shifted strip.
+Calc preserves this behavior at the default-column owner.
+
+- [Native all-sheet reference dispatch](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1102)
+- [Native default-column deletion](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L1913)
+- [Calc workbook structural reference regression](../../apps/office/src/sc/source/core/data/document.reference-shift.test.ts)
+
+## CALC-1003: An adjacent named range can expand across an unrelated strip
+
+With reference expansion enabled, a non-intersecting absolute named range
+can expand when its bottom or right edge is adjacent to the insertion boundary.
+The checks for those edges omit the other coordinate axis. An insertion in a
+different column can therefore extend the named range downward. Calc preserves
+the named-expression path.
+
+- [Native bottom and right named range expansion](../../vendor/libreoffice-reference/sc/source/core/tool/token.cxx#L4089)
+- [Calc named range expansion regression](../../apps/office/src/sc/source/core/data/document.reference-shift.test.ts)
+
+## CALC-1004: Database filter criteria use a moving boundary within one column edit
+
+When a structural edit changes the two column edges by different amounts,
+`ScDBData::MoveTo` adjusts filter fields at the passed column boundary. It adds
+the left-edge delta to that boundary inside the loop for each stored criterion.
+If the left edge also moves, later criteria can be evaluated against a different
+boundary. Calc preserves this ordering for the represented filter criteria.
+
+- [Native database reference adjustment](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L1279)
+- [Native filter field loop](../../vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx#L705)
+
+## CALC-1005: Deleting the tail of a hidden outline can skip the original outline snapshot
+
+When a row deletion removes the bottom of a group and ends exactly at its
+last row, the outline shrinks without setting the flag that requests the
+original outline for undo. Inserting rows after the shortened group expands it
+only if the group is visible. A hidden group can therefore stay shortened
+after the inverse insertion. Calc preserves the native flag and insertion rule.
+
+- [Native outline insertion and deletion cases](../../vendor/libreoffice-reference/sc/source/core/data/olinetab.cxx#L603)
+- [Calc row operation regression](../../apps/office/src/sc/source/core/data/document.rows.test.ts)
+
+## CALC-1006: An empty sheet mark updates references without shifting cell storage
+
+Supplying a sheet mark sets the initial reference-update interval to all
+existing sheets. If the mark contains no selected sheets, the native interval
+finder leaves those initial bounds in place. Insertion and deletion still run
+their reference phase over that interval, whereas the later storage loop
+visits only selected sheets. Calc preserves the distinction. Normal sheet
+selections provide at least one selected tab.
+
+- [Native first selected interval and operation staging](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1240)
+- [Calc empty mark regression](../../apps/office/src/sc/source/core/data/document.rows.test.ts)
+
+## CALC-1007: Horizontal reference updates reuse the first selected sheet interval
+
+Column insertion and deletion advance the selected sheet interval for
+broadcast areas. Both operations store only the first interval in the
+reference context before traversing the intervals again. The loop advances its
+local interval bounds without assigning them back to the reference context.
+With sheets one and three selected, sheet one can receive two reference
+adjustments while sheet three receives none. The actual column stores still
+move on both selected sheets. Calc preserves both loops independently.
+
+- [Native column insertion and deletion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1600)
+- [Calc disjoint sheet regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1008: A note in the discarded column can move into the inserted columns
+
+The native column insertion capacity test checks cell contents and covered
+horizontal merges at the right edge. The cell contents test does not count
+notes. The full-height insertion then swaps the entire column stores, including
+notes, with the columns that would otherwise be empty. A note by itself in the
+last column can therefore reappear in the newly inserted column. Calc keeps
+the native capacity test and store swap.
+
+- [Native column admission](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L641)
+- [Native whole-column swap loop](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L320)
+- [Calc right-edge note regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1009: A newly inserted column at the right edge can miss the original width
+
+Whole-column insertion fills the new positions with the standard width and
+copies widths back from the moved columns. The copy length uses the maximum
+column index minus the insertion count and starting index. When inserting one
+column at the penultimate index, the source column moves to the last valid
+position but the copy length is zero. The inserted column retains the standard
+width. Calc preserves the original bound.
+
+- [Native width-copy loop](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L287)
+- [Calc terminal column regression](../../apps/office/src/sc/source/core/data/document.columns.test.ts)
+
+## CALC-1010: Column deletion undo omits the independent filtered-column intervals
+
+The column deletion history copies whole columns into an undo document.
+ScTable::CopyToTable copies column widths, column flags, hidden-column intervals
+and manual breaks. Unlike CopyToClip, it does not copy FilterData's independent
+filtered-column intervals. A deleted column's hidden state can therefore return
+on undo while the separate filtered state remains cleared. Calc preserves the
+native copy contract.
+
+- [Native column copy and geometry](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L1412)
+- [Native clipboard copy for independent filter intervals](../../vendor/libreoffice-reference/sc/source/core/data/table2.cxx#L490)
+- [Calc column deletion undo regression](../../apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx)
+
+## CALC-1011: Changing the Insert Cells radio choice can enable a count for marked cells
+
+The dialog constructor disables the count fields when the view has a marked
+selection. The row and column toggled signal updates the two fields using only
+the active radio button. Selecting either whole-axis option then enables its
+count even while the existing selection remains marked. The operation adds the
+extra count to the selected extent. Calc preserves the constructor and toggle
+behavior.
+
+- [Native count initialization and radio signal](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscldlg.cxx#L102)
+- [Calc Insert Cells regression](../../apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx)
+
+## CALC-1012: Counted column insertion also validates the row extent
+
+The insertion operation adds the extra count to both ending coordinates. It
+checks the resulting row extent before expanding a column insertion to the full
+sheet height. A request for two columns from a cursor on the last row can fail
+even when the columns would fit. Calc preserves the original row check.
+
+- [Native range calculation and row validation](../../vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx#L222)
+- [Calc counted column insertion regression](../../apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx)
+
+## CALC-1013: The Delete Cells dialog completes through an Insert Cell request slot
+
+The accepted Delete Cells callback constructs a fresh request with
+`FID_INS_CELL`. It then calls the deletion helper, which runs the chosen delete
+mode and appends the typed `FID_DELETE_CELL` flags. Calc preserves those two
+identifiers in the dialog callback and its completion.
+
+- [Native Delete Cells dialog callback](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L475)
+- [Native deletion completion](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L259)
+
+## CALC-1014: Area link history can extend the recorded destination during replay
+
+Area link undo and redo assign the recorded destination to the live link
+before running `FitBlock`. Its row and column operations also apply the
+normal area-link reference update to the live destination. When replay grows
+both dimensions, the final row can therefore move again even though the
+restored cells occupy the recorded rectangle. The subsequent history lookup
+uses the source properties and the starting cell. Calc preserves the update
+order and anchor-based lookup.
+
+- [Native area-link undo and redo order](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1711)
+- [Native area-link reference update](../../vendor/libreoffice-reference/sc/source/core/data/documen8.cxx#L1074)
+- [Native link descriptor lookup](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L175)
+- [Calc link history regression](../../apps/office/src/sc/browser/presentation/calc-links.test.tsx)
+
+## CALC-1015: FitBlock grows workbook names and leaves equivalent sheet-local names unchanged
+
+`ScDocument::UpdateGrow` updates the global named-expression collection and
+then walks the formula cells on each sheet. The table traversal visits the
+formula columns. A sheet-local named range with the same absolute definition
+therefore keeps its previous bounds while a workbook name grows to cover the
+new cells. Calc preserves those two routes.
+
+- [Native document growth routing](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1182)
+- [Native table formula traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L2013)
+- [Calc growth regression](../../apps/office/src/sc/source/core/data/document.fit-block.test.ts)
+
+## CALC-1016: Structural area link refresh can discard a local note permanently
+
+The structural refresh uses `FitBlock`, whose default clears the former area
+with all cell fields. The undo snapshot of the former area excludes notes.
+A local note inside the linked block can therefore disappear on refresh and
+stay absent even when undo restores the cell contents. Calc preserves the
+original clear and snapshot masks.
+
+- [Native area-link snapshot and structural refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L343)
+- [Native FitBlock clear](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1960)
+- [Calc link history regression](../../apps/office/src/sc/browser/presentation/calc-links.test.tsx)
+
+## CALC-1017: Paste Special compares cut and paste coordinates on the destination sheet
+
+For a same-workbook cut, Paste Special builds both overlap rectangles with the
+destination sheet index. If the source and destination have intersecting cell
+coordinates on two different sheets, the dialog can disable both shift
+directions even though the actual areas are on different sheets. Calc
+preserves the original overlap test.
+
+- [Native source and destination rectangles](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L1624)
+- [Calc cross-sheet cut regression](../../apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx)
+
+## CALC-1018: Paste Special checks shift capacity using the untransposed clipboard
+
+The dialog checks the sheet edges with the original clipboard dimensions
+before the user chooses the paste options. Toggling Transpose leaves the
+radio sensitivity unchanged. An enabled direction can fail later if the
+transposed clipboard reaches an occupied part of the sheet edge. Calc
+preserves the original preview and operation checks.
+
+- [Native dialog capacity check](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L1607)
+- [Native transpose and paste preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1107)
+- [Calc transpose sensitivity regression](../../apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx)
+
+## CALC-1019: Comments-only paste can clear destination formulas
+
+The original column preparation adds the formula deletion flag for any
+clipboard content mask, including a comment. It later removes the note
+deletion flag for comments-only paste with Add Notes, leaving the formula
+deletion flag in place. The copy step then transfers the comments. Existing
+formulas in the paste rectangle can disappear while basic values survive. Calc
+preserves the deletion masks and includes the original contents in undo.
+
+- [Native paste deletion mask](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3012)
+- [Native destination column deletion](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L106)
+- [Calc formula and comment regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1020: Comments-only paste from packed disjoint ranges can clear destination values
+
+The packed clipboard path clears all destination contents with Skip empty
+cells disabled. This happens before the copy context receives the chosen
+insert flags. A comments-only paste from disjoint source ranges can therefore
+clear destination numbers and text. Calc preserves the original clearing
+order and undo snapshot.
+
+- [Native packed clipboard deletion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3200)
+- [Calc disjoint comment regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1021: Skip empty cells can treat the same source note differently depending on clipboard height
+
+The general clipboard handler copies notes from empty cell blocks only when
+Skip empty cells is off. The single-row optimization prepares each source note
+separately and duplicates it over the target even if the source cell has no
+value and Skip empty cells is on. Calc preserves the distinction.
+
+- [Native general clipboard note handling](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1273)
+- [Native optimized note duplication](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L341)
+- [Calc Skip empty cells regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1022: Undo can leave filled disjoint cells empty
+
+Fill Sheets captures a disjoint selection with the marked copy flag and
+omits the mark data argument. The column copy returns immediately. Undo
+clears the originally marked cells and attempts to restore their snapshot,
+which has no copies of their previous values. The gaps between the selected
+cells retain their values. Calc preserves the original capture and restore
+arguments.
+
+- [Native Fill Sheets snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1728)
+- [Native marked column copy](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L1531)
+- [Native Fill Sheets undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L283)
+- [Calc disjoint history regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1023: Redo of a cursor-only Fill Sheets can leave the old destination value
+
+The initial operation constructs a one-cell rectangle when the view has no
+cell marks. Redo always converts the original marks to a multi-selection and
+uses the marked copy route. A cursor-only action has no cell mark to convert,
+so Redo does not copy the scalar again. Calc preserves both original routes.
+
+- [Native initial cursor rectangle](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1715)
+- [Native marked Redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L307)
+- [Calc cursor history regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1024: Fill Sheets with Comments clears destination scalar contents
+
+The Fill Sheets deletion mask expands any content flag to all contents.
+Comments participates in that mask. The following copy only applies the
+requested comments, so destination numbers and text in the selected area can
+disappear. Calc preserves the original deletion and copy masks.
+
+- [Native content deletion mask](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3406)
+- [Calc Comments flag regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1025: Fill Sheets with Skip empty cells can create NoValue errors with operation None
+
+Fill Sheets sends the previous destination contents to the mix handler when
+Skip empty cells is on. With operation None, the numeric overload has no
+arithmetic case to execute and stores NoValue for a previously numeric
+destination cell. An empty cell in the snapshot also causes the mix handler
+to skip the incoming value. Calc preserves the original snapshot direction
+and mix options.
+
+- [Native Fill Sheets mix inputs](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3419)
+- [Native arithmetic cases and error result](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1628)
+- [Native empty-source mix branch](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1867)
+- [Calc mix regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1026: Fill Sheets links from numeric cells do not register source listeners during copy
+
+The link copy handler inserts numeric and date references directly into the
+cell store and sets the default text attributes. Its text, rich text and
+formula branches insert the reference formulas through the overload that
+starts listening. Calc preserves the type-specific listener registration.
+
+- [Native link formula adoption and numeric store writes](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L1134)
+- [Calc link regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1027: Fill Sheets checks destination protection only when cell marks exist
+
+The command tests editability through the active view. A marked cell
+selection is checked on all selected sheets. A cursor-only selection checks
+the active sheet and then fills the other selected sheets, including a
+protected destination. Calc preserves the original admission paths.
+
+- [Native cursor and marked editability](../../vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx#L355)
+- [Native Fill Sheets editability and destination loop](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1695)
+- [Calc protection regression](../../apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx)
+
+## CALC-1028: Fill Series can open for a filtered selection and then leave it unchanged
+
+The cell-shell slot enables Fill Series for both simple and simple-filtered
+selections. The view execution accepts only the simple selection type.
+A filtered selection can therefore show the dialog, accept the inputs and
+leave its cells unchanged. Calc preserves the two original checks.
+
+- [Native command state](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx#L108)
+- [Native view execution check](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1461)
+- [Calc filtered range regression](../../apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx)
+
+## CALC-1029: AutoFill treats a date seed as constant when its first two dates match
+
+The date analyzer validates the rest of the seed only when the first two
+dates differ. Two equal first dates select a day series with zero increment.
+Fill Series then starts at the first date and can replace later seed cells
+whose dates differ. Calc preserves the analysis and fill order.
+
+- [Native repeated first dates branch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L584)
+- [Native AutoFill series dispatch](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1187)
+- [Calc first equal dates regression](../../apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx)
+
+## CALC-1030: Cancelling Copy List consumes the page's copy action
+
+When the Sort Lists source is a rectangle, Copy opens the Rows or Columns
+dialog. Cancelling that dialog appends no lists. The original routine still
+sets the copy-completed flag, and the calling button handler disables Copy.
+The page's Reset does not clear the flag. Calc preserves the flag's
+lifetime within the open Options request.
+
+- [Native copy direction and completed flag](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx#L351)
+- [Native Reset copy sensitivity](../../vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx#L183)
+- [Calc cancelled Copy regression](../../apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx)
+
+## CALC-1031: A sole Sort List named NULL reloads the localized defaults
+
+The Sort Lists preference stores the application's complete list strings.
+On reload, the reader interprets a single string equal to `NULL` as the
+request for localized default lists. This collides with a configuration
+containing one literal user list named `NULL`. Calc preserves the native
+configuration sentinel and distinguishes it from an explicitly empty list.
+
+- [Native SortList configuration reader](../../vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx#L426)
+- [Calc preference sentinel regression](../../apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx)
+
+## CALC-1032: Consolidation keeps the accepted reference options after rejecting the output
+
+Linked consolidation rejects sources on the destination sheet that end at
+or below the destination row. The document shell returns before writing
+cells. The caller still switches to the destination sheet and stores the
+requested parameters. Calc preserves that sequence.
+
+- [Native linked consolidation admission](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L655)
+- [Native command keeps the consolidation parameters](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L2125)
+- [Calc rejected reference regression](../../apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx)
+
+## CALC-1033: Consolidation expands the undo snapshot along the opposite heading axis
+
+A column label consumes an extra output row, and a row label consumes an
+extra output column. The native undo snapshot expands the column end for
+column labels and the row end for row labels. With only one heading flag
+enabled, a small output can therefore leave a modified cell outside the
+captured region. Calc preserves the native snapshot bounds.
+
+- [Native consolidation undo area](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L718)
+- [Native output offsets](../../vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx#L397)
+
+## CALC-1034: Consolidation range helpers split at the first literal colon or dot
+
+The Consolidate dialog's native range utilities use a literal first colon
+or dot when splitting ranges and qualifying endpoints. The source marks
+all three helpers as broken. Calc preserves the literal delimiter checks
+and the fallback through the document's address parser.
+
+- [Native Consolidate-only range helpers](../../vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx#L36)
+- [Native dialog source validation](../../vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx#L382)
+
+
+## CALC-1035: ODS consolidation can append default sources when sheet names are quoted
+
+The consolidation import allocates its area array using the swapped token
+separator and quote described in CALC-349. It then parses the addresses
+with the normal token arguments and ignores parse failures. In the pinned
+Consolidate UI workbook, saving two sources with quoted sheet names and
+reopening creates five source entries. The last three are default areas
+at the first cell of the first sheet. Calc preserves the native import.
+
+- [Native source count and parse loop](../../vendor/libreoffice-reference/sc/source/filter/xml/XMLConsolidationContext.cxx#L86)
+- [Calc consolidation ODS regression](../../apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx)
+
+## CALC-1036: Data Form Undo saves only numeric values and Redo writes the same snapshot
+
+Data Form writes strings via the worksheet's standard cell input path. Its
+undo snapshot uses the numeric value flag. Undo writes each snapshot cell
+back as text, so original text and formulas outside that flag can be lost.
+The native Redo path creates and retains a separate copy but its cell loop
+still reads the same original undo snapshot. Calc preserves the cell
+results in both history directions.
+
+- [Native value-only snapshot](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2191)
+- [Native history cell restoration](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L2131)
+- [Calc Data Form history regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1037: Data Form deletion clears history and leaves the previous scrollbar upper bound
+
+Deleting a record shifts the selected columns upward and decrements the
+record count. The source clears the complete undo manager and reloads the
+controls. It does not update the scrollbar upper bound on this branch.
+Calc preserves the original worksheet shift, history clear and scrollbar
+behavior.
+
+- [Native Delete handler](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx#L275)
+- [Calc record deletion regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1038: Cursor-discovered Data Form bounds can exceed the explicit column limit
+
+The Data Form command rejects a marked rectangle wider than 32 columns.
+When the selection is a single cell, the dialog instead searches up to 32
+columns in each direction independently. The leftward search also uses
+the width of the right endpoint to decide whether an empty cell ends the
+search. Calc preserves the original admission and inference paths.
+
+- [Native explicit selection width check](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L356)
+- [Native cursor-based inference](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx#L59)
+- [Calc explicit and inferred column limit regressions](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1039: Data Form history permits Repeat but performs no record operation
+
+The native history action accepts a Calc sheet repeat target. Its Repeat
+method has an empty body. Calc preserves the available command and the
+absence of a worksheet change.
+
+- [Native Data Form Repeat](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L2097)
+- [Calc history regression](../../apps/office/src/sc/browser/presentation/calc-data-form.test.tsx)
+
+## CALC-1040: Duplicate Records can rebuild checked fields while All stays cleared
+
+Changing the header or orientation option rebuilds the field checklist
+with every field checked. Those handlers leave the All checkbox state
+alone. Calc preserves the separate controls and uses the actual checklist
+for comparisons.
+
+- [Native checklist, header and orientation handlers](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx#L180)
+- [Calc field rebuild regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1041: Typed Duplicate Records requests read records from the active sheet
+
+The command clips the typed rectangle to the sheet given in the TabNo
+argument. It still retrieves its record array from the active sheet. For
+removal, the cell shifts use the typed rectangle's sheet. Calc preserves
+the separate worksheet owners.
+
+- [Native active sheet and typed area discovery](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L1881)
+- [Native duplicate removal](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx#L2044)
+- [Native sheet range removal](../../vendor/libreoffice-reference/sc/source/ui/unoobj/cellsuno.cxx#L6799)
+- [Calc typed request regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1042: Duplicate Records treats different formula errors as the same checked value
+
+The original range-data accessor emits a void value for every formula error
+and an empty string for blank cells. The duplicate comparison retains the
+difference between void and an empty string. Different error codes in the
+same comparison field therefore compare equal. Calc preserves the original
+range-data contract and comparison.
+
+- [Native mixed range values](../../vendor/libreoffice-reference/sc/source/core/tool/rangeseq.cxx#L239)
+- [Calc mixed comparison regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx)
+
+## CALC-1043: A missing custom sort list leaves all string keys tied
+
+The native comparison evaluates the custom list only when its index
+exists. When a database sort descriptor still selects a removed list,
+it also skips the regular collation branch. String keys keep their
+incoming order. The numeric, error and empty cell comparisons still apply.
+
+- [Native custom-list sort comparison](../../vendor/libreoffice-reference/sc/source/core/data/table3.cxx#L1540)
+- [Calc custom sort regression](../../apps/office/src/sc/source/core/data/table3.sort.test.ts)
+
+## CALC-1044: Quick sort can disregard the header from a named database range
+
+The quick-sort slots read the database descriptor, then overwrite the
+header flag with the result of inspecting the first two worksheet rows.
+A named database with a declared header can therefore include its first
+row in quick sort when the worksheet values do not match that heuristic.
+The named definition keeps its explicit header flag.
+
+- [Native quick-sort parameter overrides](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L385)
+- [Native retention of anonymous header settings](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L274)
+
+## CALC-1045: Copy sort results can leave an unsorted copy after a sort validation error
+
+The original SortOperation completes MoveBlock in the copy branch before
+checking whether the destination contains merge attributes that can travel
+with the sort. A range with merged cells can therefore be copied to an empty
+destination and then rejected for sorting with formats. The copied cells and
+the Copy history action remain, with no Sort history action.
+
+- [Native block copy before sort validation](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L79)
+- [Native merged-cell sort admission](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L173)
+- [Calc copy and merged-cell sort regression](../../apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx)
+
+## CALC-1046: Redo of a sort that rebuilt subtotals can restore the prior sort order
+
+The original UISort passes the new sort as a temporary argument to DoSubTotals.
+The Undo action stores the subtotal descriptor and the database collection
+from before the operation. Redo calls DoSubTotals with the saved descriptor
+and no forced sort. It can therefore rebuild the same groups and totals using
+the restored database order instead of reapplying the user's sort key.
+
+- [Native UISort passes the forced sort](../../vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx#L186)
+- [Native Subtotals Redo uses the saved descriptor](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L722)
+- [Calc regression for regenerated subtotals](../../apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx)
+
+## CALC-1047: Shuffle can leave the next Sort command in random mode
+
+The original Shuffle stores its random order type in the database sort
+descriptor. Sort Ascending and Sort Descending copy that descriptor and
+replace the sort keys and direction while retaining the order type.
+They can therefore shuffle the row records again.
+
+- [Native quick and random sort slot preparation](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx#L395)
+- [Native sort descriptor persistence](../../vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx#L271)
+- [Calc shuffle descriptor regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1048: Undo of Refresh Range can preserve copied filter output
+
+The original RepeatDB action snapshots the full source rows and workbook
+formula references. Undo restores those rows and database descriptors. Its
+destination handling covers size adjustment but has a TODO for filter data
+copied to another range. Fixed copied cells outside the saved rows can
+therefore survive Undo.
+
+- [Native Refresh Range undo](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L1555)
+- [Calc copied filter output regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1049: Undo of Refresh Range calculates a wrapped row insertion count
+
+When repeated database operations shorten the source range, the original
+ScUndoRepeatDB subtracts the old end from the new end and casts the negative
+difference to the unsigned SCSIZE insertion count. The Calc port preserves
+that calculation. Its bounded row insertion API rejects the resulting
+oversize count before the original snapshot contents are restored.
+
+- [Native size adjustment in ScUndoRepeatDB](../../vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx#L1599)
+- [Calc shrinking subtotal range regression](../../apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx)
+
+## CALC-1050: The Cauchy generator displays Sigma but uses the default scale
+
+The original distribution change handler shows both Median and Sigma. The
+Cauchy dispatch constructs the distribution from the first parameter alone,
+so changing Sigma leaves its scale and seeded output unchanged.
+
+- [Native Cauchy dispatch](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L206)
+- [Native Cauchy parameter controls](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L435)
+- [Calc Cauchy parameter regression](../../apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.test.ts)
+
+## CALC-1051: High Decimal places settings can round to the left of the decimal point
+
+The original widget accepts decimal place counts through 255. The generator
+casts that setting to a signed eight-bit value before rounding, so values
+from 128 through 255 become negative. A setting of 255 rounds to tens.
+
+- [Native rounding adjustment](../../vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui#L10)
+- [Native signed conversion](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx#L183)
+- [Calc decimal places regression](../../apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx)
+
+## CALC-1052: Bulk input history broadcasts one extra row
+
+The original UndoSetCells copies the saved values and then constructs an
+inclusive notification range by incrementing its last row by the full
+number of values. This also notifies the row after the replaced cells
+when it exists within the sheet.
+
+- [Native history notification extent](../../vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx#L23)
+- [Calc bulk history regression](../../apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx)
+
+## CALC-1053: Unordered Sampling without replacement favors neighbors of previous draws
+
+When an original random draw reaches an already sampled row, Calc searches
+for an unused row at increasing distances, checking forward first at each
+distance. This means the next row is not uniformly distributed over the
+remaining rows. In a four-row population where the second row was used,
+the third row is chosen by two possible draws while each other available
+row is chosen by one.
+
+- [Native repeated draw handling](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L244)
+- [Calc nearest-unused regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1054: Sampling reports an affected endpoint based on the output sheet index
+
+The original sampling methods return an affected range whose final address
+uses the incremented output sheet index for its column and sheet. The row
+also ends after the last write. The Calc port keeps the returned range.
+The workbook view refreshes from the actual edited cells.
+
+- [Native periodic Sampling range](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L204)
+- [Native unordered Sampling range](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L285)
+- [Calc reported endpoint regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1055: Sampling can read a value it just wrote into overlapping input
+
+The original methods read each numeric source cell and write its result
+before proceeding to the next draw. Overlapping input and output can make a
+later sample read a value already written by the operation. For a period of
+one over A1:A4 with results starting at A2, each later row can inherit A1.
+
+- [Native periodic read and write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx#L195)
+- [Calc overlapping input regression](../../apps/office/src/sc/browser/presentation/calc-sampling.test.tsx)
+
+## CALC-1056: Descriptive Statistics allows labels to overwrite its input
+
+The original dialog validates both references without checking their overlap.
+It writes the headers and calculation labels before creating the formulas.
+With A1:A4 as input and A1 as output, the labels replace A2:A4, and the mean
+formula in B2 uses the single numeric value still in A1. Undo restores the
+input and removes the report as one action.
+
+- [Native input validation](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx#L296)
+- [Native report write order](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx#L89)
+- [Calc overlapping report regression](../../apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx)
+
+## CALC-1057: Correlation and Covariance use output-sheet data in cross-sheet reports
+
+The original comparison generator builds its vectors on the input sheet,
+then substitutes them without explicit sheet qualifiers. When a report is
+placed on a different sheet, its formulas resolve the corresponding
+coordinates on that sheet. The Calc port preserves those implicit
+references.
+
+- [Native formula substitution](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx#L27)
+- [Native range formatting](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx#L68)
+- [Calc cross-sheet comparison regression](../../apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx)
+
+## CALC-1058: CORREL can underflow while combining individually valid variances
+
+The original Pearson calculation checks each centered sum of squares
+against the minimum normal double before multiplying the sums under the
+square root. For vectors containing 1e-100, 2e-100, and 3e-100, both sums
+pass that check, but their product underflows to zero. CORREL returns the
+nonfinite-result error even when the two vectors are identical.
+
+- [Native Pearson denominator and underflow check](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L5060)
+- [Calc paired-statistics regression](../../apps/office/src/sc/source/core/tool/interpr3.paired.test.ts)
+
+## CALC-1059: Moving Average reports only the first row of the formula column
+
+The original writer inserts all of a Moving Average series as one formula
+column without advancing its current row or repaint extent. The returned
+rectangle ends at the first results row even when the worksheet contains
+a longer output series. The port preserves the returned range and updates
+the browser worksheet from the actual cells.
+
+- [Native Moving Average bulk write](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx#L108)
+- [Native formula writer cursor behavior](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx#L179)
+- [Calc reported range regression](../../apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx)
+
+## CALC-1060: Moving Average and Exponential Smoothing use implicit output-sheet input coordinates
+
+The original series tools substitute locally absolute references into the
+result formulas. When the output is on a different sheet, the formulas
+use the matching coordinates on the output sheet. For Exponential
+Smoothing, this includes the initial value and every sampled input value.
+
+- [Native Moving Average formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx#L99)
+- [Native Exponential Smoothing formula template](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx#L91)
+- [Calc output-sheet series regression](../../apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx)
+
+## CALC-1061: Single-factor ANOVA can combine data from different sheets in one report
+
+The original group-summary formulas substitute ranges without sheet names.
+The within-group and total sum-of-squares formulas use explicit input sheet
+names. When the report is placed on another sheet, the summary uses values
+on the output sheet and the sum-of-squares formulas use the selected input
+sheet. The Calc port preserves both original reference forms.
+
+- [Native group-summary references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L153)
+- [Native group sum-of-squares references](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/AnalysisOfVarianceDialog.cxx#L290)
+- [Calc cross-sheet ANOVA regression](../../apps/office/src/sc/browser/presentation/calc-anova.test.tsx)
+
+## CALC-1062: F-Test right-tail probability label uses the left-tail inequality
+
+The F-Test report labels both one-sided probabilities with `F<=f`.
+The right-tail formula uses `FDIST`, which returns the upper-tail
+probability. The left-tail formula subtracts that result from one.
+The Calc port preserves the original labels and formulas.
+
+- [Native F-Test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L339)
+- [Native F-Test report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx#L130)
+- [Calc F-Test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1063: Paired t-test probability rows use lower-tail labels for absolute-statistic tails
+
+The paired t-test labels both probability rows with `T<=t`. Its one-tail
+formula passes the absolute t statistic to the right-tail Student function.
+Its two-tail formula uses the same absolute statistic with a two-tail argument.
+The Calc port preserves the original labels and formulas.
+
+- [Native paired t-test labels](../../vendor/libreoffice-reference/sc/inc/strings.hrc#L349)
+- [Native paired t-test probability formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TTestDialog.cxx#L155)
+- [Calc paired t-test report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1064: Chi-Square reports use zero displayed degrees of freedom for a single vector
+
+The dialog computes degrees of freedom as `(COLUMNS(range)-1)*(ROWS(range)-1)`.
+For a single row or column, that formula returns zero. The worksheet
+`CHITEST` function instead uses the number of vector elements minus one.
+It can therefore produce a valid probability while the report's two
+`CHIINV` rows reject the displayed zero degrees of freedom. The Calc port
+preserves the original formulas and worksheet behavior.
+
+- [Native report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.cxx#L60)
+- [Native CHITEST degrees of freedom](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L2848)
+- [Calc single-column report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)

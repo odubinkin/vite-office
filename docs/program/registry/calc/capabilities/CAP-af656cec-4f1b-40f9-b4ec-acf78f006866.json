@@ -1,0 +1,329 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+    "capabilityId": "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+    "suite": "calc",
+    "subsystem": "two-variable-statistics",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates original F-Test and Z-Test two-variable worksheet reports",
+    "assertions": [
+      "Both commands expose two source references, the output cell, and original grouping.",
+      "The reports retain the original complete worksheet layout, calculations, and compound history.",
+      "Z-Test has live editable significance, known variances and hypothesized mean difference. Standard normal probabilities and inverse functions are available through original aliases."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original reference controls are hosted by a shared modeless form and native browser grid selection."
+    },
+    "gaps": [
+      "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation.",
+      "The normal cumulative function evaluates the equivalent half-shape gamma integral using the Calc continued fraction and series. The native build calls platform erfc.",
+      "The normal worksheet function fixture projection covers scalar formulas and single-cell operands. The source forced matrix vectorization cases remain outside this connection."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ABS\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.NORMSDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.NORMSINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.NORM.S.DIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.NORM.S.INV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocStdNormDist"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocSNormInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetLogGamma("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScStdNormDist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScStdNormDist_MS()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScSNormInv()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::gaussinv("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::integralPhi("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetUpRegIGamma("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetGammaContFraction("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetGammaSeries("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocAbs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr2.cxx",
+          "marker": "ScInterpreter::ScAbs()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::GetRangeFromSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::CalculateInputAndWriteToOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::InputRangesValid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx",
+          "marker": "ScFTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_FTEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ZTestDialog.cxx",
+          "marker": "ScZTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_ZTEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+          "marker": "id=\"variable1-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ztestdialog.ui",
+          "marker": "id=\"variable2-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog, GetEditFocusHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_FTEST_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_ZTEST_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "FTestDialog SID_FTEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ZTestDialog SID_ZTEST_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/fTest.py",
+          "marker": "def test_fTest_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/zTest.py",
+          "marker": "def test_zTest_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/functions_statistical.cxx",
+          "marker": "StatisticalFunctionsTest::testStatisticalFormulasFODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+          "marker": "id=\"TTestDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ztestdialog.ui",
+          "marker": "id=\"ZTestDialog\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.beta-distribution.ts",
+          "marker": "GetLogGamma"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+          "marker": "InterpretStandardNormal"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+          "marker": "GetUpRegIGamma"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "Interpret"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.ts",
+          "marker": "ScStatisticsTwoVariableDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/FTestDialog.ts",
+          "marker": "ScFTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/ZTestDialog.ts",
+          "marker": "ScZTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "WriteMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-fields.tsx",
+          "marker": "useStatisticsReferenceFields"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-two-variable-statistics-workflows.ts",
+          "marker": "createCalcTwoVariableStatisticsSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+          "marker": "CalcStatisticsInputOutputWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "CloseStatisticalDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Z-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "uses only the first source row"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "commits the active second variable from the grid"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.test.ts",
+          "marker": "calculates legacy and modern normal probabilities"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"normsdist\","
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040837-M6DYYV/README.md",
+          "marker": "Connect Calc F-Test and Z-Test with live two-variable analysis reports"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1062"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-two-variable-statistical-tests",
+    "scopeLimitations": [
+      "Original modeless F-Test and Z-Test with live worksheet report formulas and represented scalar standard normal operations."
+    ]
+  }
+}

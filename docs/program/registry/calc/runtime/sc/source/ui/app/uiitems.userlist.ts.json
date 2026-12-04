@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-lists",
+    "capabilityIds": [
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/app/uiitems.userlist.ts",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx"
+      ],
+      "justification": "Copies the native list configuration into the original typed Sfx item.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUserListItem"
+      ],
+      "upstreamFile": "sc/source/ui/app/uiitems.cxx",
+      "upstreamSymbols": [
+        "ScUserListItem::Clone",
+        "ScUserListItem::SetUserList"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

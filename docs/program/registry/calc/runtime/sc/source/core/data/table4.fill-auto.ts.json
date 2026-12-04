@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+        "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx"
+      ],
+      "justification": "Extends original scalar, text, localized list and calendar AutoFill patterns with source attributes.\n4FN58D: Runs the original case-prioritized list lookup and cyclic stepping on the AutoFill source.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FillAuto",
+        "FillAnalyse",
+        "AnalyseLists"
+      ],
+      "upstreamFile": "sc/source/core/data/table4.cxx",
+      "upstreamSymbols": [
+        "ScTable::FillAuto",
+        "ScTable::FillAnalyse"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

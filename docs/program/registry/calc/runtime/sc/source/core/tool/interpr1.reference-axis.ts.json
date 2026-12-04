@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "chi-square-test",
+    "capabilityIds": [
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx"
+      ],
+      "justification": "Preserves native row and column vectors, dimensions of local, named and external references, and original zero-argument behavior.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretReferenceAxis",
+        "ScRowColumn",
+        "ScRowsColumns"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr1.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScColumn()",
+        "ScInterpreter::ScRow()",
+        "ScInterpreter::ScColumns()",
+        "ScInterpreter::ScRows()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

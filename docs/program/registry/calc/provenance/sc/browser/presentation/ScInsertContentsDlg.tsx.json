@@ -9,7 +9,10 @@
     "responsibilities": [
       "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc.",
       "Connects the native Operations radio group to the dialog selection.",
-      "Enables the existing native As Link checkbox for owned worksheet clipboard transfers."
+      "Enables the existing native As Link checkbox for owned worksheet clipboard transfers.",
+      "Presents the original Don't shift, Down and Right radio controls with source sensitivity.",
+      "Presents the original Comments checkbox and includes it in the retained browser dialog selection.",
+      "Uses the same Paste Special fields with the original Fill Sheets title and disabled controls."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -40,6 +43,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
         }
       ],
       "upstream": [

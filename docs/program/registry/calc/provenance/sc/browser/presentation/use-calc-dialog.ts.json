@@ -11,7 +11,23 @@
       "Subscribes the workbench to the active cell-edit formatting and hyperlink dialogs.",
       "Includes the character picker in the existing Calc modal ownership check.",
       "Includes Edit Links in the existing modal worksheet input gate.",
-      "Includes External Data in the standard Calc modal input gate."
+      "Includes External Data in the standard Calc modal input gate.",
+      "Publishes the active cell-shift modal to the worksheet's shared focus and input admission.",
+      "Includes Fill Series in native modal focus and inert state.",
+      "Subscribes to the native modeless child and identifies which dialog owns worksheet reference selection.",
+      "Subscribes to the active Data Form request for native worksheet modal input and focus restoration.",
+      "Subscriptions retain the native modal admission and document focus for the Duplicate Records workflow.",
+      "Includes the warning in Calc workbench modal admission and focus restoration.",
+      "Synchronizes the subtotal modal with the Calc view.",
+      "Subscribes to the original modeless range input and feeds native worksheet picking.",
+      "Keeps both original statistical child requests under the shared worksheet reference owner.",
+      "Shares the worksheet reference owner with the new statistical child.",
+      "Selects either comparison request through the existing worksheet reference owner.",
+      "Selects either series request through Calc's modeless worksheet reference owner.",
+      "Binds the ANOVA child to the original worksheet reference owner.",
+      "Makes the active two-variable report own the worksheet references.",
+      "Lets the original paired t-test select both variable references and the worksheet report destination.",
+      "Makes the native Chi-Square report the active worksheet reference owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -50,6 +66,74 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [

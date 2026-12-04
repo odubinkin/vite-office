@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/inc/userlist.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUserList",
+      "ScUserListData"
+    ],
+    "upstreamPath": "sc/inc/userlist.hxx",
+    "upstreamSymbols": [
+      "class SC_DLLPUBLIC ScUserList"
+    ],
+    "preservedResponsibilities": [
+      "Exposes the original ordered list and list data owners."
+    ],
+    "omittedResponsibilities": [
+      "The current list consumer is Calc series AutoFill. Data Sort execution remains owned separately."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/inc/userlist.ts",
+          "marker": "ScUserList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/userlist.hxx",
+          "marker": "class SC_DLLPUBLIC ScUserList"
+        }
+      ]
+    }
+  }
+}

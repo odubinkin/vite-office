@@ -14,6 +14,9 @@ import * as matrix from "./column.matrix";
 import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
+import * as structural from "./column.structural";
+import * as horizontal from "./column.horizontal";
+import { SetDirtyIfPostponed, UpdateReferenceOnShift } from "./column.shift";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import {
   ConvertToGroupListening,
@@ -53,6 +56,7 @@ import {
   element_type_broadcaster,
   toRefCell,
 } from "../../../inc/mtvelements";
+import { UpdateGrow } from "./column.grow";
 import { ProcessFormula } from "../../../inc/mtvcellfunc";
 import { ScFormulaCell } from "../../../inc/formulacell";
 import {
@@ -86,6 +90,19 @@ export { ScColumnData } from "./column.attributes";
 
 /** Numeric/string/formula column owner;cells are not stored in an application-side grid. */
 export class ScColumn extends ScColumnData {
+  /** Applies deferred formula invalidation after a structural operation. */
+  SetDirtyIfPostponed = SetDirtyIfPostponed;
+  /** Inserts vertical storage slots after the caller has updated formula references and positions. @param first - First inserted row. @param count - Inserted row count. @returns Nothing. */
+  override InsertRow(first: number, count: number): void {
+    structural.InsertRow.call(this, first, count);
+  }
+  /** Erases vertical storage slots after the caller has prepared formula groups and listeners. @param first - First removed row. @param count - Removed row count. @param groups - Optional output positions for newly joined groups. @returns Nothing. */
+  override DeleteRow(first: number, count: number, groups: ScAddress[] | null = null): void {
+    structural.DeleteRow.call(this, first, count, groups);
+  }
+  TestInsertCol = horizontal.TestInsertCol;
+  SwapCol = horizontal.SwapCol;
+  MoveTo = horizontal.MoveTo;
   /** Original format compatibility application on real attribute runs. @param args - Range,pattern and category. @returns Nothing. */
   ApplyPatternIfNumberformatIncompatible(
     ...args: Parameters<typeof column3.ApplyPatternIfNumberformatIncompatible>
@@ -137,6 +154,8 @@ export class ScColumn extends ScColumnData {
   /** Original reference-update dispatch skips empty and clipboard/undo columns. @param context - Native operation. @param undo - Optional native undo document. @returns Updated flag. */
   UpdateReference(context: RefUpdateContext, undo: ScDocument | null = null): boolean {
     if (this.IsEmptyData() || this.GetDoc().IsClipOrUndo()) return false;
+    if (context.meMode === UpdateRefMode.URM_INSDEL)
+      return UpdateReferenceOnShift.call(this, context, undo);
     if (context.meMode === UpdateRefMode.URM_MOVE) return this.UpdateReferenceOnMove(context, undo);
     if (context.meMode !== UpdateRefMode.URM_COPY)
       throw new Error("Unsupported column reference update mode");
@@ -162,6 +181,7 @@ export class ScColumn extends ScColumnData {
     }
     return handler.isUpdated();
   }
+  UpdateGrow = UpdateGrow;
   /** Updates moved references throughout an allocated column and reestablishes affected formula group listeners. @param context - Native move operation. @param undo - Reference undo sheet owner. @returns Whether formulas were updated. */
   private UpdateReferenceOnMove(context: RefUpdateContext, undo: ScDocument | null): boolean {
     const doc = this.GetDoc();
@@ -507,6 +527,7 @@ export class ScColumn extends ScColumnData {
   GetCellStore(): CellStoreType {
     return this.maCells;
   }
+  IsNotesEmptyBlock = column2.IsNotesEmptyBlock;
   /** Reads the final occupied native cell-note row. @returns Row or a negative value when empty. */
   GetCellNotesMaxRow(): number {
     if (!this.mnBlkCountCellNotes) return -1;
@@ -714,6 +735,8 @@ export class ScColumn extends ScColumnData {
     );
     this.SetFormulaCell(row, cell);
   }
+  TrimEmptyBlocks = column2.TrimEmptyBlocks;
+  SetFormulaCells = column3.SetFormulaCells;
   /** Adopts an already compiled native formula owner without reparsing its input text. The cell position/document must match this column and row. @param row - Target row. @param cell - Compiled owner. @param listening - Original column listening mode. @param inheritNumFormatIfNeeded - Native default true. @returns Adopted cell or null for invalid row. */
   SetFormulaCell(
     row: number,

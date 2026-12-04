@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScCellShiftDlg.tsx",
+    "status": "local-only",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellShiftDlg.tsx",
+          "marker": "ScCellShiftDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        }
+      ],
+      "upstream": []
+    },
+    "rationale": "Presents the original Selection group and axis count widgets using browser radio and number controls.",
+    "responsibilities": [
+      "Presents the original Selection group and axis count widgets using browser radio and number controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original Selection group and axis count widgets using browser radio and number controls."
+    }
+  }
+}

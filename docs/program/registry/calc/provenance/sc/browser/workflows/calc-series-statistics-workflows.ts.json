@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcSeriesStatisticsWorkflows",
+      "createCalcSeriesStatisticsSlots"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_MOVING_AVERAGE_DIALOG:",
+      "case SID_EXPONENTIAL_SMOOTHING_DIALOG:"
+    ],
+    "preservedResponsibilities": [
+      "Registers both original modeless statistical commands with their native slot identities."
+    ],
+    "omittedResponsibilities": [
+      "Native spin inputs and reference picking use existing browser controls. Browser Help remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical series responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+          "marker": "CalcSeriesStatisticsWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_MOVING_AVERAGE_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_EXPONENTIAL_SMOOTHING_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "MovingAverageDialog SID_MOVING_AVERAGE_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ExponentialSmoothingDialog SID_EXPONENTIAL_SMOOTHING_DIALOG"
+        }
+      ]
+    }
+  }
+}

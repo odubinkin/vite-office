@@ -17,7 +17,11 @@
       "PopExternalSingleRef",
       "PopExternalDoubleRef",
       "Interpret",
-      "AssertFormulaMatrix"
+      "AssertFormulaMatrix",
+      "IterateParameters",
+      "ExecuteRpn",
+      "DoubleRefToPosSingleRef",
+      "IsInArrayContext"
     ],
     "upstreamSymbols": [
       "ScInterpreter::ScInterpreter",
@@ -29,7 +33,13 @@
       "bMatrixFormula = ( cMatFlag == ScMatrixMode::Formula )",
       "ScInterpreter::AssertFormulaMatrix",
       "case ocBad",
-      "IsErrFunc"
+      "IsErrFunc",
+      "CreateMatrixFromDoubleRef(",
+      "case ocAbs",
+      "ScInterpreter::Interpret()",
+      "ScInterpreter::DoubleRefToPosSingleRef(",
+      "ScInterpreter::GetDoubleFromMatrix(",
+      "ScInterpreter::ConvertMatrixParameters()"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -51,7 +61,12 @@
       "Forces native matrix result behavior for transient input formulas.",
       "Produces the original NoName outcome from a surviving bad-name operand at interpretation time.",
       "Dispatches the statistical and counting opcodes with native error-aware handling for COUNT and COUNTA.",
-      "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling."
+      "Coerces the native scalar matrix element for text functions and preserves source numeric, empty, and error handling.",
+      "Retains the calculated aggregate format so source subtotal cells can inherit the original amount format.",
+      "Uses the original 2D reference materialization through its matrix-interpreter owner.",
+      "Evaluates the original absolute value opcode on worksheet numeric operands.",
+      "Adds coordinate-sensitive range resolution and dispatch for original matrix conditional paths, retaining the existing scalar and native result entry points.",
+      "Reads the original explicit or compiled array context for each operation and preserves localized matrix path execution."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim."
@@ -161,6 +176,38 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "IterateParameters"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "ExecuteRpn"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "IsInArrayContext"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -255,6 +302,38 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
           "marker": "ScInterpreter::GetStringFromMatrix"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "aValIter.GetCurNumFmtInfo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "CreateMatrixFromDoubleRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocAbs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr2.cxx",
+          "marker": "ScInterpreter::ScAbs()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::Interpret()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::DoubleRefToPosSingleRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetDoubleFromMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ConvertMatrixParameters()"
         }
       ]
     }

@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "capabilityIds": [
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx"
+      ],
+      "justification": "Applies original capacity and cut admission and reads the source typed Flags and MoveMode options.\nBZQ6YH: Shares the native Flags encoding between the cell shell commands.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetPasteSpecialShiftState",
+        "GetInsertContentsOptions",
+        "FlagsFromString",
+        "FlagsToString"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "case FID_INS_CELL_CONTENTS:",
+        "nDisableShiftX"
+      ]
+    }
+  }
+}

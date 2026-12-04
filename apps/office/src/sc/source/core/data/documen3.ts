@@ -1,15 +1,21 @@
 /** @fileoverview Original documen3.cxx document grammar projection and copy-reference traversal;with exact range-name lookup. */
+import { UpdateRefAreaLinks } from "./documen8.arealink";
 import { Color, COL_AUTO } from "../../../../tools/inc/color";
 import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScUserList } from "../../../inc/userlist";
 import type { ScRangeList } from "../../../inc/rangelst";
 import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTableProtection } from "./tabprotection";
 import { FillSimple as FillTableSimple } from "./table4";
+import { FillAuto as FillTableAuto } from "./table4.fill-auto";
+import { FillSeries as FillTableSeries } from "./table4.fill-series";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
 import {
   CellType,
+  FillCmd,
   FillDir,
+  type FillSeriesOptions,
   ScLinkMode,
   type ScScenarioFlags,
   UpdateRefMode,
@@ -26,7 +32,6 @@ import {
   ATTR_VALIDDATA,
 } from "../../../inc/scitems";
 import { ScCellValue } from "../../../inc/cellvalue";
-import { ScCellFormat } from "../tool/cellform";
 import { GetMergeFlags } from "./document10";
 import { SvxHorJustifyItem, SvxVerJustifyItem } from "../../../../editeng/inc/justifyitem";
 import { SvxCellHorJustify, SvxCellVerJustify } from "../../../../editeng/inc/svxenum";
@@ -214,16 +219,6 @@ export function ApplyMergeAlignment(document: ScDocument, anchor: ScAddress): vo
   }
 }
 
-/** Resolves the native display string after interpreting a formula with an inherited format. @param document - Actual workbook. @param position - Source cell. @returns Owned cell display string. */
-function GetString(document: ScDocument, position: ScAddress): OUString {
-  const cell = document.GetRefCellValue(position);
-  if (cell.isEmpty()) return new OUString();
-  cell.getFormula()?.GetErrCode();
-  const context = document.GetNonThreadedContext();
-  const format = document.GetPattern(position)?.GetNumberFormat(context) ?? 0;
-  return ScCellFormat.GetString(cell, format, [null], context, document);
-}
-
 /** Joins displayed cell contents in source row order and preserves the first rich-text cell when the anchor is empty. @param this - Actual workbook. @param startCol - First column. @param startRow - First row. @param endCol - Last column. @param endRow - Last row. @param tab - Source sheet. @returns Nothing. */
 export function DoMergeContents(
   this: ScDocument,
@@ -241,7 +236,7 @@ export function DoMergeContents(
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
         const position = new ScAddress(col, row, tab);
-        const value = GetString(this, position);
+        const value = this.GetString(position);
         try {
           if (value.getLength()) {
             if (total.getLength()) total.appendUtf32(0x20);
@@ -255,7 +250,7 @@ export function DoMergeContents(
         if (col !== startCol || row !== startRow) this.SetString(position, empty);
       }
     }
-    const anchorText = GetString(this, anchor);
+    const anchorText = this.GetString(anchor);
     const replace = rich.isEmpty() || anchorText.getLength() !== 0;
     anchorText.dispose();
     if (replace) {
@@ -371,7 +366,7 @@ export function GetRangeAtBlock(
   const data = this.GetRangeName()?.findByRange(block);
   return data && { data, sheetLocal: false };
 }
-/** Original valid-range and sparse sheet traversal for copy updates. @param this - Actual native owner. @param context - Native context. @param undo - Optional actual undo document. @param includeDraw - Original default true. @param updateNoteCaptionPos - Original default true. @returns Nothing. */
+/** Original valid-range check, metadata update order and sparse sheet traversal. @param this - Actual native owner. @param context - Native context. @param undo - Optional actual undo document. @param includeDraw - Original default true. @param updateNoteCaptionPos - Original default true. @returns Nothing. */
 export function UpdateReference(
   this: ScDocument,
   context: RefUpdateContext,
@@ -379,24 +374,40 @@ export function UpdateReference(
   includeDraw = true,
   updateNoteCaptionPos = true,
 ): void {
-  if (!this.GetSheetLimits().ValidRange(context.maRange)) return;
-  const move = context.meMode === UpdateRefMode.URM_MOVE;
-  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+  const {
+    meMode: mode,
+    maRange: shifted,
+    mnColDelta: dx,
+    mnRowDelta: dy,
+    mnTabDelta: dz,
+  } = context;
+  const shift = mode === UpdateRefMode.URM_INSDEL;
+  const virtualStrip =
+    shift &&
+    ((dx < 0 &&
+      shifted.aStart.Col() === this.GetMaxColCount() &&
+      shifted.aEnd.Col() === this.GetMaxColCount()) ||
+      (dy < 0 &&
+        shifted.aStart.Row() === this.GetMaxRowCount() &&
+        shifted.aEnd.Row() === this.GetMaxRowCount()));
+  if (!this.GetSheetLimits().ValidRange(shifted) && !virtualStrip) return;
+  const copy = mode === UpdateRefMode.URM_COPY;
+  if (!copy && !shift && mode !== UpdateRefMode.URM_MOVE)
     throw new Error("Unsupported document reference update mode");
-  const first = move ? 0 : context.maRange.aStart.Tab();
+  const first = copy ? shifted.aStart.Tab() : 0;
   const last = Math.min(
-    move ? this.GetTableCount() - 1 : context.maRange.aEnd.Tab(),
+    copy ? shifted.aEnd.Tab() : this.GetTableCount() - 1,
     this.GetTableCount() - 1,
   );
-  if (move)
-    this.GetDetOpList()?.UpdateReference(
-      this,
-      context.meMode,
-      context.maRange,
-      context.mnColDelta,
-      context.mnRowDelta,
-      context.mnTabDelta,
-    );
+  if (!copy) {
+    this.GetColNameRanges().UpdateReference(mode, this, shifted, dx, dy, dz);
+    this.GetRowNameRanges().UpdateReference(mode, this, shifted, dx, dy, dz);
+    this.GetDBCollection().UpdateReference(context);
+    this.GetRangeName()?.UpdateReference(context);
+    UpdateRefAreaLinks(this, context);
+    this.GetValidationList()?.UpdateReference(context);
+    this.GetDetOpList()?.UpdateReference(this, mode, shifted, dx, dy, dz);
+  }
   for (let tab = first; tab <= last; ++tab)
     this.FetchTable(tab)?.UpdateReference(context, undo, includeDraw, updateNoteCaptionPos);
 }
@@ -568,29 +579,49 @@ export function GetFormulaEntries(this: ScDocument): ScFormulaEntry[] {
   return entries;
 }
 
-/** Fills the marked sheets with the native simple fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @returns Nothing. */
+/** Sets the initial number in the active source corner when supplied. @param doc - Workbook. @param area - Original fill block or captured source. @param options - Direction and start value. @returns Nothing. */
+export function SetFillStart(doc: ScDocument, area: ScRange, options: FillSeriesOptions): void {
+  if (options.start === Number.MAX_VALUE) return;
+  doc.SetValue(
+    new ScAddress(
+      options.direction === FillDir.FILL_TO_LEFT ? area.aEnd.Col() : area.aStart.Col(),
+      options.direction === FillDir.FILL_TO_TOP ? area.aEnd.Row() : area.aStart.Row(),
+      area.aStart.Tab(),
+    ),
+    options.start,
+  );
+}
+
+/** Fills the marked sheets with the native Fill command. @param this - Workbook. @param source - Source edge strip. @param marks - Selected sheets and original mark area. @param count - Extent outside source. @param direction - Native direction. @param series - Sequence options if present. @param lists - Active application sort lists. @returns Nothing. */
 export function Fill(
   this: ScDocument,
   source: ScRange,
   marks: ScMarkData,
   count: number,
   direction: FillDir,
+  series?: FillSeriesOptions,
+  lists?: ScUserList,
 ): void {
   const range = new ScRange(source);
+  const edge = new ScRange(source);
   switch (direction) {
     case FillDir.FILL_TO_BOTTOM:
+      edge.aEnd.SetRow(edge.aStart.Row());
       range.aStart.IncRow(1);
       range.aEnd.IncRow(count);
       break;
     case FillDir.FILL_TO_RIGHT:
+      edge.aEnd.SetCol(edge.aStart.Col());
       range.aStart.IncCol(1);
       range.aEnd.IncCol(count);
       break;
     case FillDir.FILL_TO_TOP:
+      edge.aStart.SetRow(edge.aEnd.Row());
       range.aStart.IncRow(-count);
       range.aEnd.IncRow(-1);
       break;
     case FillDir.FILL_TO_LEFT:
+      edge.aStart.SetCol(edge.aEnd.Col());
       range.aStart.IncCol(-count);
       range.aEnd.IncCol(-1);
       break;
@@ -601,7 +632,12 @@ export function Fill(
     if (tab >= this.GetTableCount()) break;
     const table = this.FetchTable(tab);
     if (!table) continue;
-    if (count > 0) FillTableSimple(table, tab, source, range, direction);
+    if (series?.command === FillCmd.FILL_AUTO)
+      FillTableAuto(table, tab, source, count, direction, lists);
+    else if (series && series.command !== FillCmd.FILL_SIMPLE)
+      FillTableSeries(table, tab, source, count, series);
+    else if (range.aStart.Col() <= range.aEnd.Col() && range.aStart.Row() <= range.aEnd.Row())
+      FillTableSimple(table, tab, edge, range, direction);
     this.RefreshAutoFilter(
       marked.aStart.Col(),
       marked.aStart.Row(),

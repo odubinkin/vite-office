@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScStatisticsTwoVariableDialog",
+      "SetReference",
+      "CalculateInputAndWriteToOutput"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+    "upstreamSymbols": [
+      "ScStatisticsTwoVariableDialog::GetRangeFromSelection",
+      "ScStatisticsTwoVariableDialog::SetReference",
+      "ScStatisticsTwoVariableDialog::CalculateInputAndWriteToOutput",
+      "ScStatisticsTwoVariableDialog::InputRangesValid"
+    ],
+    "preservedResponsibilities": [
+      "Owns the original paired worksheet variables and destination, initial two-column split, range validity, grouping and compound worksheet action."
+    ],
+    "omittedResponsibilities": [
+      "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.ts",
+          "marker": "ScStatisticsTwoVariableDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::GetRangeFromSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::CalculateInputAndWriteToOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx",
+          "marker": "ScStatisticsTwoVariableDialog::InputRangesValid"
+        }
+      ]
+    }
+  }
+}

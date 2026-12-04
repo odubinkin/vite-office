@@ -37,6 +37,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "ports Standard Filter Copy Results to the same sheet with relative formulas, patterns and Undo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "DBShowRows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "ApplyStoredQuery"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
@@ -47,6 +63,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
           "marker": "lcl_PrepareQuery"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DBShowRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::RepeatDB"
         }
       ]
     },
@@ -59,14 +83,18 @@
     "localSymbols": [
       "Query",
       "CanQuery",
-      "CreateQueryPredicate"
+      "CreateQueryPredicate",
+      "DBShowRows",
+      "ApplyStoredQuery"
     ],
     "preservedResponsibilities": [
       "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
       "Runs the represented regular expression, normal and wildcard descriptors over compressed worksheet visibility spans.",
       "Prepares ranked thresholds and admits stored typed font and fill criteria for compressed in-place worksheet queries.",
       "Admits original typed day operands in existing in-place worksheet query execution without changing persisted descriptors.",
-      "Shares native query evaluation and duplicate state across in-place row visibility and copied query results."
+      "Shares native query evaluation and duplicate state across in-place row visibility and copied query results.",
+      "Reuses the live filtered-row visibility path for inserted summary rows.",
+      "Applies native filter state and descriptors without staging another worksheet history entry."
     ],
     "omittedResponsibilities": [
       "Limited to in-place AutoFilter and represented checklist query values."

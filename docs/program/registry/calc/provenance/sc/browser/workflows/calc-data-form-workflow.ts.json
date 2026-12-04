@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-data-form-workflow.ts",
+    "status": "local-only",
+    "rationale": "Connects the original Form slot and record operations to the active worksheet and the browser's shared modal lifecycle.",
+    "responsibilities": [
+      "Connects the original Form slot and record operations to the active worksheet and the browser's shared modal lifecycle."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Connects the original Form slot and record operations to the active worksheet and the browser's shared modal lifecycle."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-data-form-workflow.ts",
+          "marker": "CalcDataFormWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

@@ -9,7 +9,9 @@
     "localSymbols": [
       "ScColumnData",
       "GetNumberFormat",
-      "SetAttrEntries"
+      "SetAttrEntries",
+      "InsertRow",
+      "DeleteRow"
     ],
     "upstreamSymbols": [
       "ScColumnData::GetNumberFormat",
@@ -17,7 +19,8 @@
     ],
     "preservedResponsibilities": [
       "Keeps the original Calc column attribute owner and its default-column responsibilities together with its pattern-run queries and mutations.",
-      "Finds all used rows for the affected style and resets style assignments when the definition is deleted."
+      "Finds all used rows for the affected style and resets style assignments when the definition is deleted.",
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary."
     ],
     "omittedResponsibilities": [
       "Cell value, formula and broadcaster storage continue to use the existing column implementation."
@@ -48,6 +51,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
           "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.attributes.ts",
+          "marker": "InsertRow"
         }
       ],
       "upstream": [
@@ -62,6 +69,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
           "marker": "ScAttrArray::FindStyleSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/column.hxx",
+          "marker": "ScColumnData::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/column.hxx",
+          "marker": "ScColumnData::DeleteRow"
         }
       ]
     }

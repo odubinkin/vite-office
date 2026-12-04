@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "matrix-comparison",
+    "capabilityIds": [
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx"
+      ],
+      "justification": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.\nM6DYYV: Admits the shared output operation of the original two-variable and paired range children.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcStatisticsInputOutputWorkflow"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

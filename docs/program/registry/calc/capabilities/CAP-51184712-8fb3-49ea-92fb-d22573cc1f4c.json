@@ -1,0 +1,240 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c",
+    "capabilityId": "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c",
+    "suite": "calc",
+    "subsystem": "clipboard",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Paste Special Comments transfers native notes with original warnings and history",
+    "assertions": [
+      "Uses the original Comments choice and note insertion flags.",
+      "Warns before overwriting a destination note for the original Add Notes-only mask.",
+      "Transfers native note contents, author, timestamps and identity through copy, transpose and history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original Comments widget and replacement confirmation use the existing native browser clipboard and modal controls."
+    },
+    "gaps": [
+      "Original note data and clipboard history are represented. Desktop drawing captions and LibreOfficeKit notification ownership remain separate.",
+      "Clipboard flavors in this task use the browser's owned Calc workbook transfer."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::isCloneNotes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::IsNotesEmptyBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::CopyFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::DeleteBeforeCopyFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::IsNotesBlockEmpty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::IsNotesBlockEmpty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TransposeColNotes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::GetInsContentsCmdBits"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "checkDestRangeForOverwrite"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/clipcontext.cxx",
+          "marker": "CopyFromClipContext::setSingleCell"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteCopyPaste"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf139858.py",
+          "marker": "test_tdf139858_paste_comment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf158110.py",
+          "marker": "test_tdf158110_paste_special_overwrite_comments"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/pasteSpecial/tdf160765.py",
+          "marker": "test_tdf160765_undo_paste_comment"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/pastespecial.ui",
+          "marker": "id=\"comments\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "ScInsertContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
+          "marker": "PasteOwned"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipcontext.ts",
+          "marker": "CopyFromClipContext"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "IsNotesEmptyBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column2.ts",
+          "marker": "IsNotesEmptyBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.clip.ts",
+          "marker": "CopyFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "CopyOneCellFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.notes.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "CopyOneCellFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.transpose.ts",
+          "marker": "TransposeTableClip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/inscodlg.ts",
+          "marker": "GetInsContentsCmdBits"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
+          "marker": "HasOccupiedDestination"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports both tdf158110 cases"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "transposes cell comments"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "preserves the original single-row"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "CALC-1019"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "CALC-1020"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports testNoteCopyPaste"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "pastes ordinary cell content"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "uses the native single-row note pass"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040320-Z0ZGPM/README.md",
+          "marker": "Connect Calc Paste Special Comments to native clipboard note ownership"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1019"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1020"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1021"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-paste-special-comments",
+    "scopeLimitations": [
+      "Clipboard note stores and paste history in the browser workbook."
+    ]
+  }
+}

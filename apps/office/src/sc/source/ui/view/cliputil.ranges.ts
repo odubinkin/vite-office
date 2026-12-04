@@ -1,4 +1,5 @@
 /** @fileoverview Original clipboard target range admission and overwrite checks. */
+import { InsertDeleteFlags as F } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
 import type { ScMarkData } from "../../../inc/markdata";
 import { ScRangeList } from "../../../inc/rangelst";
@@ -25,16 +26,21 @@ export function CheckDestRanges(
   return true;
 }
 
-/** Checks every represented destination block for native overwrite confirmation. @param doc - Destination workbook. @param marks - Selected sheets. @param ranges - Destination ranges. @returns Whether a target contains data. */
+/** Checks every represented destination block for native overwrite confirmation. @param doc - Destination workbook. @param marks - Selected sheets. @param ranges - Destination ranges. @param flags - Native paste flags. @returns Whether a target contains data. */
 export function HasOccupiedDestination(
   doc: ScDocument,
   marks: ScMarkData,
   ranges: ScRangeList,
+  flags = F.CONTENTS,
 ): boolean {
+  const noteOnly = flags & F.ADDNOTES && !(flags & (F.CONTENTS & ~F.NOTE));
   for (const tab of marks)
     for (const range of ranges) {
       const [left, top, , right, bottom] = range.GetVars();
-      if (!doc.IsBlockEmpty(left, top, right, bottom, tab)) return true;
+      const empty = noteOnly
+        ? doc.IsNotesBlockEmpty(left, top, right, bottom, tab)
+        : doc.IsBlockEmpty(left, top, right, bottom, tab);
+      if (!empty) return true;
     }
   return false;
 }

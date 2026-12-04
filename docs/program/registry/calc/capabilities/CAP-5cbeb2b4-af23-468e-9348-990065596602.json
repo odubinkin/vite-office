@@ -1,0 +1,376 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+    "capabilityId": "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+    "suite": "calc",
+    "subsystem": "subtotals",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Subtotals configures grouped worksheet regions and native subtotal history",
+    "assertions": [
+      "Binds the original three Group pages and Options to the typed subtotal item and live database range.",
+      "Inserts and removes native group labels, formulas, outlines and original summary formatting.",
+      "Regenerates subtotal rows from the original Sort commands and retains native Undo and Redo behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original pages and typed output use native browser controls and the existing sheet modal lifecycle."
+    },
+    "gaps": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled.",
+      "This capability covers the standard subtotal function choices on active worksheet data regions."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/dociter.cxx",
+          "marker": "ScValueIterator::GetCurNumFmtInfo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "ScSortParam::ScSortParam( const ScSubTotalParam&"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/subtotalparam.hxx",
+          "marker": "operator==(const ScSubTotalParam&)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/subtotalparam.cxx",
+          "marker": "ScSubTotalParam::SubtotalGroup::operator=="
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/table.hxx",
+          "marker": "GetTotalsRowBelow() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "mbTotalsRowBelow(true)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DBShowRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::DoSubTotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::RemoveSubTotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "SubTotalRowFinder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::AnonDBs::getByRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::IterateParameters"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "aValIter.GetCurNumFmtInfo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "class FuncSum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "mnNumFmt = mpCol->GetNumberFormat(mrContext, nRow2)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSubTotalItem::ScSubTotalItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/scitems.hxx",
+          "marker": "TypedWhichId<ScSubTotalItem>(1104)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/subtdlg.cxx",
+          "marker": "ScSubTotalDlg::ScSubTotalDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalGroup::DoReset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalGroup::DoFillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsubt.cxx",
+          "marker": "ScTpSubTotalOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
+          "marker": "ScDBDocFunc::SortTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "SortOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::DoSubTotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteSubtotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::GetAnonymousDBData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataSubTotals SID_SUBTOTALS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/subtotaldialog.ui",
+          "marker": "id=\"SubTotalDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+          "marker": "ScDBFunc::UISort"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf114720"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf88792"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf55734"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf88735"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf56958"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf107267_subtotal_calculation.py",
+          "marker": "def test_tdf107267"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf118638_subtotal_options.py",
+          "marker": "def test_tdf118638_subtotal_format"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/subtotaldialog.ui",
+          "marker": "id=\"SubTotalDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/subtotaloptionspage.ui",
+          "marker": "id=\"summarybelow\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/dociter.ts",
+          "marker": "GetCurNumFmtInfo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetTotalsRowBelow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "FromSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/subtotalparam.ts",
+          "marker": "ScSubTotalParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "GetTotalsRowBelow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "DBShowRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.subtotal.ts",
+          "marker": "DoSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "getByRange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "IterateParameters"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr6.ts",
+          "marker": "getNumberFormat"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.subtotals.ts",
+          "marker": "ScSubTotalItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/subtdlg.ts",
+          "marker": "ScSubTotalDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/tpsubt.ts",
+          "marker": "ScTpSubTotalGroup"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/dbdocfun.ts",
+          "marker": "SortTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
+          "marker": "SortOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+          "marker": "SubTotalsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
+          "marker": "ScUndoSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.subtotals.ts",
+          "marker": "GetSubTotalData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScSubTotalDlg.tsx",
+          "marker": "ScSubTotalDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
+          "marker": "CalcQuickSortWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+          "marker": "CalcSubTotalsWorkflow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports three original calculation groups"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports the original tdf88792"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf114720"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf55734"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf88735"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf56958"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "regenerates existing subtotals"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "sorts groups, restores worksheet references"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.subtotal.test.ts",
+          "marker": "generates original group and grand result rows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.subtotal.test.ts",
+          "marker": "places the grand and subgroup totals above values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.subtotal.test.ts",
+          "marker": "sets group page breaks"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040617-QHBVCR/README.md",
+          "marker": "Connect Calc Subtotals dialog and native grouped worksheet results"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1046"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-subtotals",
+    "scopeLimitations": [
+      "Current subtotal dialog, typed worksheet operations and supported subtotal formulas."
+    ]
+  }
+}

@@ -21,6 +21,7 @@ import {
   type FormulaToken,
 } from "../../../../formula/inc/token";
 import { SharedString, type SharedStringConstReference } from "../../../../svl/inc/sharedstring";
+import { UpdateGrow } from "./formulacell.grow";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
@@ -47,6 +48,7 @@ import { RefQueryFormulaGroup } from "../../../inc/listenerquery";
 import { GetMatrixEdge, type MatrixEdgeCache } from "./formulacell.matrix";
 import type { MatrixEdge } from "../../../inc/types";
 import { TransposeReference } from "./formulacell.transpose";
+import { HasRelNameReference, UpdatePosOnShift, UpdateReferenceOnShift } from "./formulacell.shift";
 import { AdjustCopiedNames } from "./document10.copy-names";
 import { ReadjustAbsolute3DReferences, ReinternStrings } from "../tool/token.clone-reference";
 export { CompareState } from "./formulacellgroup";
@@ -62,6 +64,12 @@ export enum ScMatrixMode {
 export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Rotates references in a copy held by the native transposed clipboard. */
   TransposeReference = TransposeReference;
+  /** Updates only the formula position when a structural range includes it. */
+  UpdatePosOnShift = UpdatePosOnShift;
+  /** Updates a formula before its underlying storage moves. */
+  UpdateReferenceOnShift = UpdateReferenceOnShift;
+  /** Classifies compiled references originating in relative names. */
+  HasRelNameReference = HasRelNameReference;
   static readonly NotEqual = CompareState.NotEqual;
   static readonly EqualInvariant = CompareState.EqualInvariant;
   static readonly EqualRelativeRef = CompareState.EqualRelativeRef;
@@ -77,6 +85,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private readonly eTempGrammar: Grammar;
   private cMatrixFlag: ScMatrixMode = ScMatrixMode.NONE;
   private bDirty = true;
+  private mbPostponedDirty = false;
   private bSpilled = false;
   private bCompile = false;
   private bChanged = false;
@@ -86,6 +95,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private mbAllowNumberFormatChange = false;
   private nFormatType: SvNumFormatType = SvNumFormatType.NUMBER;
   readonly aPos: ScAddress;
+  UpdateGrow = UpdateGrow;
   /** Original explicit format request also enables later result-format changes. @param value - Requested state. @returns Nothing. */
   SetNeedNumberFormat(value: boolean): void {
     this.mbAllowNumberFormatChange = value;
@@ -132,7 +142,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
 
   /** Clears the represented native dirty state after importing a trusted formula result. @returns Nothing. */
   ResetDirty(): void {
-    this.bDirty = false;
+    this.mbPostponedDirty = this.bDirty = false;
   }
   /** Original cached hybrid-string assignment without changing dirty/listening state. @param value - Actual shared string. @returns Nothing. */
   SetHybridString(value: SharedStringConstReference): void {
@@ -308,16 +318,14 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   ): boolean {
     if (this.rDocument.IsClipOrUndo()) return false;
     if (this.mxGroup && this.mxGroup.mpTopCell !== this) {
-      if (context.meMode === UpdateRefMode.URM_INSDEL)
-        throw new Error("Native shared formula shift is not implemented");
-      return false;
+      return context.meMode === UpdateRefMode.URM_INSDEL && this.UpdatePosOnShift(context);
     }
     if (context.meMode === UpdateRefMode.URM_COPY)
       return this.UpdateReferenceOnCopy(context, undo, undoPosition);
     if (context.meMode === UpdateRefMode.URM_MOVE)
       return this.UpdateReferenceOnMove(context, undo, undoPosition);
     if (context.meMode === UpdateRefMode.URM_INSDEL)
-      throw new Error("Native shift reference updates are not implemented");
+      return this.UpdateReferenceOnShift(context, undo, undoPosition);
     return false;
   }
   /** Original empty formula owner; no source compilation or dirty flag. @param rDocument - Actual document. @param position - Cell position. @returns Cell. */
@@ -859,10 +867,19 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   /** Marks native scalar dirty state without group services. @returns Nothing. */
   SetDirtyVar(): void {
     this.bDirty = true;
+    this.mbPostponedDirty = false;
+  }
+  /** Native marker for invalidation once structural changes and listener setup are complete. @param needed - Requested state. @returns Nothing. */
+  SetNeedsDirty(needed: boolean): void {
+    this.mbPostponedDirty = needed;
+  }
+  /** Reads pending structural invalidation without changing dirty state. @returns Pending state. */
+  IsPostponedDirty(): boolean {
+    return this.mbPostponedDirty;
   }
   /** Marks and tracks a normal source formula write. Import/undo modes remain unsupported. @param dirty - Native flag. @returns Nothing. */
   SetDirty(dirty = true): void {
-    if (!this.bDirty || !this.rDocument.IsInFormulaTree(this)) {
+    if (!this.bDirty || this.mbPostponedDirty || !this.rDocument.IsInFormulaTree(this)) {
       if (dirty) this.SetDirtyVar();
       this.rDocument.AppendToFormulaTrack(this);
       this.rDocument.TrackFormulas();

@@ -21,11 +21,11 @@ import { type ScPersonData } from "../../../inc/postit";
 import { ScRangePairList } from "../../../inc/rangelst";
 import { ScDBCollection, type ScDBData } from "../../../inc/dbdata";
 import * as documentGeometry from "./document.geometry";
+import { RoundValueAsShown } from "./documen4.rounding";
 import { ScCalcConfig } from "../../../inc/calcconfig";
 import { ScInterpreter } from "../inc/interpre";
 import { HardRecalcState, ScDocumentMode } from "./document.modes";
-import { ScSetStringParam } from "../../../inc/stringutil";
-import { SetString as setDocumentString } from "./document.cell-input";
+import { GetString, GetValue, SetString, SetValue } from "./document.cell-input";
 import * as documentNames from "./document.sheet-names";
 import * as documentVisibility from "./document.sheet-visibility";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
@@ -40,14 +40,12 @@ import type { SharedStringPool } from "../../../../svl/inc/sharedstringpool";
 import type { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
 import type { SfxBroadcaster } from "../../../../svl/source/notify/SfxBroadcaster";
 import { MAXCOL, MAXROW, ScAddress, ScRange, ValidCol, ValidRow } from "../../../inc/address";
-
 import type { ScChartListenerCollection } from "../../../inc/chartlis";
 import { ScClipParam } from "../../../inc/clipparam";
 import type { ScColumn } from "../../../inc/column";
 import { ScDocOptions, type ScDocOptionsConstReference } from "../../../inc/docoptio";
 import type { Theme } from "../../../../docmodel/inc/theme/Theme";
 import type { ScFormulaCell } from "../../../inc/formulacell";
-
 import { ScInterpreterContext } from "../../../inc/interpretercontext";
 import type { ScMarkData } from "../../../inc/markdata";
 import {
@@ -56,7 +54,6 @@ import {
   ScPatternAttr,
   type ScPatternStyleReference,
 } from "../../../inc/patattr";
-
 import { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
 import type { ScTable } from "../../../inc/table";
@@ -69,6 +66,9 @@ import type { ScPoolHelper } from "../inc/poolhelp";
 import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
+import { CanFitBlock, FitBlock } from "./document.fit-block";
+import { InsertCol, DeleteCol } from "./document.columns";
+import { InsertRow, DeleteRow } from "./document.rows";
 import { TransferTab } from "./documen2.transfer-tab";
 import * as documentFrame from "./document.frame";
 import * as documen8 from "./documen8";
@@ -83,6 +83,8 @@ import * as document10 from "./document10";
 import { ScPrintRangeSaver } from "../tool/prnsave";
 import { ScRangeName } from "../tool/rangenam";
 import * as documentNotes from "./document.notes";
+import { FillTab, FillTabMarked } from "./document.fill-tab";
+import { Reorder, Sort } from "./table3.sort";
 /** Explicit initial document subset;all supported cells live in its actual sheet/column chain. */
 export class ScDocument {
   readonly matrixSpills = new ScMatrixSpillState();
@@ -217,6 +219,7 @@ export class ScDocument {
   GetRangeName(tab = -1) {
     return tab === -1 ? this.pRangeName : this.FetchTable(tab)?.GetRangeName();
   }
+  private pAnonymousDBData: ScDBData | null = null;
   private readonly pDBCollection = new ScDBCollection(this);
   private pConsolidateDlgData: ScConsolidateParam | undefined;
   /** Borrows the document's saved consolidation parameters. @returns Owned source description. */
@@ -231,13 +234,27 @@ export class ScDocument {
   GetDBCollection(): ScDBCollection {
     return this.pDBCollection;
   }
-  /** Borrows the anonymous range owned by a sheet. @param tab - Sheet index. @returns Range or null. */
-  GetAnonymousDBData(tab: number): ScDBData | null {
+  /** Reads the native sheet-level summary direction, defaulting to below. @param tab - Sheet number. @returns Whether summaries follow data. */
+  GetTotalsRowBelow(tab: number): boolean {
+    return this.FetchTable(tab)?.GetTotalsRowBelow() ?? true;
+  }
+  /** Stores native summary direction on an existing sheet. @param tab - Sheet number. @param value - Whether summaries follow data. @returns Whether a sheet was found. */
+  SetTotalsRowBelow(tab: number, value: boolean): boolean {
+    const sheet = this.FetchTable(tab);
+    sheet?.SetTotalsRowBelow(value);
+    return !!sheet;
+  }
+  /** Borrows a sheet-local or document-temporary anonymous range. @param tab - Optional sheet index. @returns Range or null. */
+  GetAnonymousDBData(tab?: number): ScDBData | null {
+    if (tab === undefined) return this.pAnonymousDBData;
     return this.FetchTable(tab)?.GetAnonymousDBData() ?? null;
   }
-  /** Transfers the anonymous range to its native sheet owner. @param tab - Sheet index. @param data - Database range. @returns Nothing. */
-  SetAnonymousDBData(tab: number, data: ScDBData | null): void {
-    this.FetchTable(tab)?.SetAnonymousDBData(data);
+  /** Transfers the anonymous range to the document or sheet. @param tab - Optional sheet index. @param data - Database range. @returns Nothing. */
+  SetAnonymousDBData(tab: number | undefined, data: ScDBData | null): void {
+    if (tab === undefined) {
+      if (this.pAnonymousDBData !== data) this.pAnonymousDBData?.Dispose();
+      this.pAnonymousDBData = data;
+    } else this.FetchTable(tab)?.SetAnonymousDBData(data);
   }
   /** Original exact block lookup with local scope precedence. */
   GetRangeAtBlock = documen3.GetRangeAtBlock;
@@ -331,6 +348,12 @@ export class ScDocument {
   SkipOverlapped = documen3.SkipOverlapped;
   ExtendOverlapped = document10.ExtendOverlapped;
   ExtendMergeRange = document10.ExtendMergeRange;
+  CanFitBlock = CanFitBlock;
+  FitBlock = FitBlock;
+  InsertRow = InsertRow;
+  DeleteRow = DeleteRow;
+  InsertCol = InsertCol;
+  DeleteCol = DeleteCol;
   HasMultipleDataCells = document10.HasMultipleDataCells;
   ApplySelectionStyle = documen3.ApplySelectionStyle;
   GetSelectionStyle = documen3.GetSelectionStyle;
@@ -365,7 +388,6 @@ export class ScDocument {
   GetValidationEntry(index: number): ScValidationData | undefined {
     return this.pValidationList?.GetData(index);
   }
-
   /** Reuses equal rules and otherwise clones into the original monotonic key space. @param rule - Candidate validation rule. @returns Native key or zero for the default. */
   AddValidationEntry(rule: ScValidationData): number {
     if (rule.IsEmpty()) return 0;
@@ -438,6 +460,8 @@ export class ScDocument {
     this.pViewOptions.copy_assign(options);
   }
   GetDataArea = documen7.GetDataArea;
+  Reorder = Reorder;
+  Sort = Sort;
   GetPrintArea = documen2.GetPrintArea;
   FindAreaPos = documen2.FindAreaPos;
   GetNextPos = documen2.GetNextPos;
@@ -609,12 +633,10 @@ export class ScDocument {
   private readonly maTabs: (ScTable | null)[] = [];
   protected nVisibleTab = 0;
   private readonly mpDocLinkMgr = new DocumentLinkManager();
-
   /** Borrows the document's native link owner. @returns Document link manager. */
   GetDocLinkManager(): DocumentLinkManager {
     return this.mpDocLinkMgr;
   }
-
   /** Borrows or creates the actual Sfx2 link manager. @returns Registered link owner. */
   GetLinkManager(): LinkManager {
     return this.GetDocLinkManager().getLinkManager();
@@ -690,6 +712,7 @@ export class ScDocument {
   }
   GetColDefault = documentGeometry.GetColDefault;
   GetNumberFormat = documentGeometry.GetNumberFormat;
+  RoundValueAsShown = RoundValueAsShown;
   IsMerged = document10.IsMerged;
   /** Native document.cxx single-cell number-format dispatch. @param position - Cell. @param key - Formatter key. @returns Nothing. */
   SetNumberFormat(position: ScAddress, key: number): void {
@@ -717,12 +740,10 @@ export class ScDocument {
   }
 
   private maSubTotalCells = new Set<ScFormulaCell>();
-
   /** Registers a formula that consumes the native subtotal data selection. @param cell - Formula owner. @returns Nothing. */
   AddSubTotalCell(cell: ScFormulaCell): void {
     this.maSubTotalCells.add(cell);
   }
-
   /** Releases a subtotal registration when the formula owner is destroyed. @param cell - Formula owner. @returns Nothing. */
   RemoveSubTotalCell(cell: ScFormulaCell): void {
     this.maSubTotalCells.delete(cell);
@@ -754,6 +775,8 @@ export class ScDocument {
   ApplyPatternAreaTab = document10.ApplyPatternAreaTab;
   ApplySelectionPattern = documen7.ApplySelectionPattern;
   CopyToDocument = documen7.CopyToDocument;
+  FillTab = FillTab;
+  FillTabMarked = FillTabMarked;
   DisposeAttributes = documen2.DisposeAttributes;
   /** Releases consumed native document observer lifetime,starting with area destruction before formula-cell destruction as in documen2. GC owns physical stores. @returns Nothing. */
   Dispose(): void {
@@ -762,6 +785,7 @@ export class ScDocument {
     this.documentProperties.Dispose();
     this.mpDocLinkMgr.Dispose();
     this.pValidationList?.Dispose();
+    this.SetAnonymousDBData(undefined, null);
     return documen2.Dispose.call(this);
   }
   /** Borrows document-independent native sheet limits. @returns Limits. */
@@ -866,6 +890,8 @@ export class ScDocument {
     this.FetchTable(position.Tab())?.SetFormula(position.Col(), position.Row(), source, grammar);
   }
   SetFormulaCell = document10.SetFormulaCell;
+  SetFormulaCells = document10.SetFormulaCells;
+  GetDataAreaSubrange = document10.GetDataAreaSubrange;
   InsertMatrixFormula = documen4.InsertMatrixFormula;
   IsMatrixSpillBlocked = documen4.IsMatrixSpillBlocked;
   GetMatrixFormulaRange = GetMatrixFormulaRange;
@@ -921,6 +947,7 @@ export class ScDocument {
   }
   GetAllNoteEntries = documentNotes.GetAllNoteEntries;
   GetNotesInRange = documentNotes.GetNotesInRange;
+  IsNotesBlockEmpty = documentNotes.IsNotesBlockEmpty;
   /** Checks native column/row bounds. @param col - Column. @param row - Row. @returns Validity. */
   ValidColRow(col: number, row: number): boolean {
     return ValidCol(col, MAXCOL) && this.ValidRow(row);
@@ -948,14 +975,9 @@ export class ScDocument {
   InsertTabs = document10.InsertTabs;
   RenameTab = document10.RenameTab;
   DeleteTab = document10.DeleteTab;
-  /** Writes a number through the actual sheet/column chain. @param position - Cell address. @param value - Number. @returns Nothing. */
-  SetValue(position: ScAddress, value: number): void {
-    this.FetchTable(position.Tab())?.SetValue(position.Col(), position.Row(), value);
-  }
-  /** Reads numeric cells with native zero fallback. @param position - Cell address. @returns Value. */
-  GetValue(position: ScAddress): number {
-    return this.FetchTable(position.Tab())?.GetValue(position.Col(), position.Row()) ?? 0;
-  }
+  SetValue = SetValue;
+  GetValue = GetValue;
+  GetString = GetString;
   GetCellType = documen7.GetCellType;
   GetSharedString = documen7.GetSharedString;
   SetTextCell = documen7.SetTextCell;
@@ -966,30 +988,7 @@ export class ScDocument {
     value?.dispose();
     return false;
   }
-  /** Original address overload forwards to scalar coordinates. @param position - Cell. @param value - Input. @param parameter - Optional policy. @returns Format overwrite flag. */
-  SetString(
-    position: ScAddress,
-    value: OUStringConstReference,
-    parameter?: ScSetStringParam | null,
-  ): boolean;
-  /** Original scalar overload tears down intersected formula-group listeners before parsing/adoption. @param col - Column. @param row - Row. @param tab - Sheet. @param value - Input. @param parameter - Optional policy. @returns Format overwrite flag. */
-  SetString(
-    col: number,
-    row: number,
-    tab: number,
-    value: OUStringConstReference,
-    parameter?: ScSetStringParam | null,
-  ): boolean;
-  /** Original overload selection uses scalar coordinates versus a declared ScAddress. @param first - Address or column. @param second - Text or row. @param third - Policy or sheet. @param fourth - Scalar text. @param fifth - Scalar policy. @returns Original format overwrite flag. */
-  SetString(
-    first: ScAddress | number,
-    second: OUStringConstReference | number,
-    third: ScSetStringParam | number | null = null,
-    fourth?: OUStringConstReference,
-    fifth: ScSetStringParam | null = null,
-  ): boolean {
-    return setDocumentString.call(this, first, second, third, fourth, fifth);
-  }
+  SetString = SetString;
   EndListeningIntersectedGroup = document10.EndListeningIntersectedGroup;
   /** Clears an existing scalar cell without allocating a missing column or sheet. @param position - Cell address. @returns Nothing. */
   SetEmptyCell(position: ScAddress): void {

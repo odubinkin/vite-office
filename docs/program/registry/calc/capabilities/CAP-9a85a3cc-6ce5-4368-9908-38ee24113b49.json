@@ -1,0 +1,312 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+    "capabilityId": "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+    "suite": "calc",
+    "subsystem": "fill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Fill Series opens the native option groups and generates selected-sheet series with shared history",
+    "assertions": [
+      "Admits the original slot, validates native formatted inputs and retains the LibreOffice defaults.",
+      "Supports source linear, growth, date and AutoFill paths on the actual selected-sheet cells.",
+      "Uses native marks, worksheets, formats and Autofill history for original Undo, Redo and Repeat."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original Fill Series radio groups, input validation and warning use native browser controls and Sfx slot ownership."
+    },
+    "gaps": [
+      "Desktop drawing, sparkline and merge-pattern editing are not complete in the current browser workbook.",
+      "Calendar-list, numeric, date, string and formula paths use the existing locale, workbook and history owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetEmptyLinesInBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAuto"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAnalyse"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::IncDate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "lcl_DecompValueString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::IsDataFiltered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeriesSimple"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::SetValues"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Fill("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx",
+          "marker": "FillSeriesOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::GetSelectionFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::UpdateSelectionFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "ScFunctionData::update"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum FillCmd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "enum FillDateCmd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case FID_FILL_SERIES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_FILL_SERIES:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/filldlg.cxx",
+          "marker": "ScFillSeriesDlg::CheckValues"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Repeat"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/tdf127113_filling_series_using_two_any_num_fields.py",
+          "marker": "test_tdf127113"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/tdf46138_undo_filling_series_number.py",
+          "marker": "test_tdf46138"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/filldlg.ui",
+          "marker": "FillSeriesDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem FillSeries FID_FILL_SERIES"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.fill.ts",
+          "marker": "GetEmptyLinesInBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-date.ts",
+          "marker": "IncDate"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-series.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.ts",
+          "marker": "HasHiddenFillCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "SetValues"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "Fill"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.selection.ts",
+          "marker": "GetSelectionFunction"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/subtotal.ts",
+          "marker": "ScFunctionData"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "FillCmd"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "OperationType"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillSeriesOperation.ts",
+          "marker": "FillSeriesOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.fill-series.ts",
+          "marker": "CanFillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.fill-series.ts",
+          "marker": "GetFillSeriesDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/filldlg.ts",
+          "marker": "CheckFillSeriesValues"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.autofill.ts",
+          "marker": "ScUndoAutoFill"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-selection-script.ts",
+          "marker": "getCalcSelectionScriptType"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-fill-series-workflow.ts",
+          "marker": "createCalcFillSeriesSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScFillSeriesDlg.tsx",
+          "marker": "ScFillSeriesDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf46138"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "infers a missing start"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "fills dates with the original month-day anchor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "extends native locale lists"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "executes the original typed Fill Series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "returns focus to the invalid increment"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "keeps the original filtered selection admission"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "reuses the source date series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "fills each marked worksheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040356-SQ8CJS/README.md",
+          "marker": "Connect Calc Fill Series dialog and native sequence operations"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1028"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1029"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-fill-series",
+    "scopeLimitations": [
+      "Original Fill Series behavior in the existing browser workbook, selected-cell and Sfx history owners."
+    ]
+  }
+}

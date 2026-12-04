@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/ScDuplicateRecordsDlg.tsx",
+    "status": "local-only",
+    "rationale": "Renders the original comparison and action radios, header checkbox, field checklist and tri-state All using HTML inputs.",
+    "responsibilities": [
+      "Renders the original comparison and action radios, header checkbox, field checklist and tri-state All using HTML inputs."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Renders the original comparison and action radios, header checkbox, field checklist and tri-state All using HTML inputs."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDuplicateRecordsDlg.tsx",
+          "marker": "ScDuplicateRecordsDialogHost"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

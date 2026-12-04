@@ -19,7 +19,8 @@
       "CAP-ef411d57-b025-407e-a0b7-fce8342cdeda",
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
-      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
+      "CAP-1fa5409a-ad52-4024-b34c-274f104efedd"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,14 +30,18 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/column.attributes.ts#ScColumnData",
         "vendor/libreoffice-reference/sc/source/core/data/column.cxx#ScColumnData::GetNumberFormat",
-        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+        "apps/office/src/sc/source/core/data/column.structural.test.ts",
+        "vendor/libreoffice-reference/sc/inc/column.hxx"
       ],
-      "justification": "Keeps the original Calc column attribute owner and its default-column responsibilities together with its pattern-run queries and mutations. Finds all used rows for the affected style and resets style assignments when the definition is deleted.",
+      "justification": "Keeps the original Calc column attribute owner and its default-column responsibilities together with its pattern-run queries and mutations. Finds all used rows for the affected style and resets style assignments when the definition is deleted.\nTSPRKW: Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
       "knownViolations": [],
       "localSymbols": [
         "ScColumnData",
         "GetNumberFormat",
-        "SetAttrEntries"
+        "SetAttrEntries",
+        "InsertRow",
+        "DeleteRow"
       ],
       "upstreamSymbols": [
         "ScColumnData::GetNumberFormat",

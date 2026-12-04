@@ -10,6 +10,7 @@ import {
 import { decodeBase64, encodeBase64 } from "../../../../comphelper/source/misc/base64";
 import type { ScDocument } from "../../../inc/document";
 import type { ScRange } from "../../../inc/address";
+import type { RefUpdateContext } from "../../../inc/refupdatecontext";
 import { ScRangeList } from "../../../inc/rangelst";
 
 /** Checks whether all protected sheets can supply a requested digest family. @param document - Workbook. @param primary - First digest. @param secondary - Optional second digest. @returns Whether retyping is required. */
@@ -291,6 +292,17 @@ export class ScTableProtection extends ScTableProtectionImpl {
         passwordHash: { ...record.passwordHash },
       }),
     );
+  }
+
+  /** Updates the native editable exceptions stored in sheet protection. @param context - Workbook reference update. @returns Whether an exception moved. */
+  updateReference(context: RefUpdateContext): boolean {
+    const { meMode, mrDoc, maRange, mnColDelta, mnRowDelta, mnTabDelta } = context;
+    let changed = false;
+    for (const entry of this.enhancedProtection)
+      changed =
+        entry.ranges.UpdateReference(meMode, mrDoc, maRange, mnColDelta, mnRowDelta, mnTabDelta) ||
+        changed;
+    return changed;
   }
 
   /** Tests the enhanced exception ranges for one block of otherwise protected cells. @param range - Native block. @returns Whether the full block is unlocked by an exception. */

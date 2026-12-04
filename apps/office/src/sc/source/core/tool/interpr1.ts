@@ -23,6 +23,7 @@ import { CellType } from "../../../inc/global";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScValueIterator } from "../../../inc/dociter";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
+import { InterpretReferenceAxis } from "./interpr1.reference-axis";
 import type { ScInterpreter } from "./interpr4";
 import { QuoteTabName } from "./address.ooo";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -238,10 +239,9 @@ export function CalculateMatrixLookup(
 /** Dispatches the scalar reference operators owned by the native interpreter. @param this - Active Calc interpreter. @param token - Opcode and parameter count. @returns Whether the opcode belongs to this group. */
 export function InterpretReferenceOpcode(this: ScInterpreter, token: FormulaToken): boolean {
   const op = token.GetOpCode();
-  if (op === OpCode.ocRow || op === OpCode.ocColumn) {
-    ScRowColumn.call(this, (token as FormulaByteToken).GetByte(), op === OpCode.ocRow);
-  } else if (op === OpCode.ocAddress)
-    ScAddressFunc.call(this, (token as FormulaByteToken).GetByte());
+  if (token instanceof FormulaByteToken && InterpretReferenceAxis.call(this, op, token.GetByte()))
+    return true;
+  if (op === OpCode.ocAddress) ScAddressFunc.call(this, (token as FormulaByteToken).GetByte());
   else if (op === OpCode.ocIndirect) ScIndirect.call(this, (token as FormulaByteToken).GetByte());
   else if (op === OpCode.ocMatch) ScMatch.call(this, (token as FormulaByteToken).GetByte());
   else if (op === OpCode.ocIsFormula) ScIsFormula.call(this);
@@ -296,21 +296,6 @@ function ScIsFormula(this: ScInterpreter): void {
 
   this["nGlobalError"] = FormulaError.NONE;
   this["PushDouble"](Number(result));
-}
-
-/** Gets an axis of the current cell or of the supplied reference. @param this - Active Calc interpreter. @param count - Native parameter count. @param rows - Select the row axis. @returns Nothing. */
-function ScRowColumn(this: ScInterpreter, count: number, rows: boolean): void {
-  let address = this.aPos;
-  if (count === 1) {
-    const reference = this["pStack"].at(-1);
-    if (reference instanceof ScSingleRefToken) address = this["PopSingleRef"]();
-    else if (reference instanceof ScDoubleRefToken) address = this["PopDoubleRef"]().aStart;
-    else {
-      this["PopError"]();
-      this.SetError(FormulaError.IllegalParameter);
-    }
-  } else if (count !== 0) this.SetError(FormulaError.IllegalParameter);
-  this["PushDouble"]((rows ? address.Row() : address.Col()) + 1);
 }
 
 const convention = FormulaGrammar.AddressConvention;

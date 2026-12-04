@@ -13,10 +13,12 @@
     ],
     "upstreamSymbols": [
       "ScSubTotalParam::SubtotalGroup::SetSubtotals",
-      "ScSubTotalParam::SetSubTotals"
+      "ScSubTotalParam::SetSubTotals",
+      "ScSubTotalParam::SubtotalGroup::operator=="
     ],
     "preservedResponsibilities": [
-      "Owns the original subtotal grouping fields, summary placement and independent aggregate columns."
+      "Owns the original subtotal grouping fields, summary placement and independent aggregate columns.",
+      "Compares and copies both original subtotal settings and each group's owned fields."
     ],
     "omittedResponsibilities": [
       "Interactive subtotal group creation, custom group functions and generated labels are outside this ODS slice."
@@ -30,6 +32,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
@@ -48,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/qa/unit/subsequent_export_test4.cxx",
           "marker": "testTdf162262_summarybelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/subtotalparam.hxx",
+          "marker": "operator==(const ScSubTotalParam&)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/subtotalparam.cxx",
+          "marker": "ScSubTotalParam::SubtotalGroup::operator=="
         }
       ]
     }

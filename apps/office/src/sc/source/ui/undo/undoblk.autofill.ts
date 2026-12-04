@@ -2,16 +2,21 @@
 import { SfxHintId } from "../../../../svl/inc/hint";
 import { ScRange } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
-import { type FillDir, InsertDeleteFlags } from "../../../inc/global";
+import {
+  FillCmd,
+  type FillDir,
+  type FillSeriesOptions,
+  InsertDeleteFlags,
+} from "../../../inc/global";
 import type { ScMarkData } from "../../../inc/markdata";
-import { Fill } from "../../core/data/documen3";
+import { Fill, SetFillStart } from "../../core/data/documen3";
 import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabViewShell } from "../view/tabvwsh4";
 import { ScSimpleUndo, ShowBlockRanges } from "./undobase";
 
 /** Retains the native affected block and its original source strip. */
 export class ScUndoAutoFill extends ScSimpleUndo {
-  /** Stores the argument values and owns the snapshot. @param area - Whole filled block. @param source - Original source edge. @param marks - Captured worksheet selection. @param count - Extent outside source. @param direction - Native fill direction. @param undo - Owned undo document. @returns History action. */
+  /** Stores the argument values and owns the snapshot. @param area - Whole filled block. @param source - Original source edge. @param marks - Captured worksheet selection. @param count - Extent outside source. @param direction - Native fill direction. @param undo - Owned undo document. @param series - Additional sequence options if set. @returns History action. */
   constructor(
     private readonly area: ScRange,
     private readonly source: ScRange,
@@ -19,6 +24,7 @@ export class ScUndoAutoFill extends ScSimpleUndo {
     private readonly count: number,
     private readonly direction: FillDir,
     private readonly undo: ScDocument,
+    private readonly series?: FillSeriesOptions,
   ) {
     super();
   }
@@ -56,7 +62,11 @@ export class ScUndoAutoFill extends ScSimpleUndo {
 
   /** Replays the source directional fill with the captured marks. @param shell - Workbook owner. @returns Nothing. */
   protected override RedoAction(shell: ScDocShell): void {
-    Fill.call(shell.GetDocument(), this.source, this.marks, this.count, this.direction);
+    const doc = shell.GetDocument();
+    if (this.series) SetFillStart(doc, this.source, this.series);
+    const lists =
+      this.series?.command === FillCmd.FILL_AUTO ? shell.GetAppOptions().GetUserList() : undefined;
+    Fill.call(doc, this.source, this.marks, this.count, this.direction, this.series, lists);
     shell.GetDocFunc().AdjustRowHeight(this.area, true, true);
   }
 
@@ -67,7 +77,9 @@ export class ScUndoAutoFill extends ScSimpleUndo {
 
   /** Fills the current block in the recorded direction. @param view - Active worksheet view. @returns Whether filled. */
   Repeat(view: ScTabViewShell): boolean {
-    return view.FillSimple(this.direction);
+    return this.series && this.series.command !== FillCmd.FILL_SIMPLE
+      ? view.FillSeries(this.series)
+      : view.FillSimple(this.direction);
   }
 
   /** Original simple/series fill history caption. @returns Undo text. */

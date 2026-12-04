@@ -20,7 +20,7 @@
       "rationale": "The browser dialog uses native radio controls and forwards its enum through the existing owned clipboard command."
     },
     "gaps": [
-      "Cell-shift modes have separate native services outside this operation."
+      "Arithmetic operations share the original Paste Special move mode and content history. Desktop drawing and live Change Tracking use their separate native owners."
     ],
     "upstream": {
       "implementation": [

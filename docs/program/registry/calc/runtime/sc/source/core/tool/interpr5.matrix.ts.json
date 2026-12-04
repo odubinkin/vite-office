@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "matrix-comparison",
+    "capabilityIds": [
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr5.matrix.ts",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx"
+      ],
+      "justification": "Materializes original local and external matrices, retaining pair geometry, text, blanks, encoded errors and optional number-format precision.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateMatrixFromDoubleRef",
+        "GetMatrix"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr5.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::CreateMatrixFromDoubleRef",
+        "ScInterpreter::GetMatrix()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

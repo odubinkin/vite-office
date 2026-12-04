@@ -1,0 +1,240 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
+    "capabilityId": "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
+    "suite": "calc",
+    "subsystem": "random-fill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Fill Random Numbers applies typed values from the original modeless generator",
+    "assertions": [
+      "Displays original distribution, range, seed and rounding elements with Apply, OK and Close.",
+      "Generates native column value blocks using the active distribution and one seeded draw stream in worksheet, column, row order.",
+      "Restores original cell contents with one history action and retains generated values on Redo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native HTML form controls and the shared Calc canvas picker edit the original parameter model. Portable JavaScript numeric transforms use the original unsigned seeded engine and the same distribution parameters."
+    },
+    "gaps": [
+      "The standard MT19937 engine words and unsigned conversion are verified. JavaScript distribution transformations are portable and a repeated seed reproduces the same local sequence. Different C++ standard library implementations can generate different distribution sequences.",
+      "The current common browser Help control is disabled. No full native UI or library sequence parity is claimed."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog::SelectGeneratorAndGenerateNumbers"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog::GenerateNumbers"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog, DistributionChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "std::mt19937 seed(seedValue)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "std::uniform_int_distribution"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "std::cauchy_distribution"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "std::poisson_distribution"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetValueCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::SetValues"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"RandomNumberGeneratorDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"distribution-combo\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"enable-rounding-check\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_RANDOM_NUMBER_GENERATOR_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "RandomNumberGeneratorDialog SID_RANDOM_NUMBER_GENERATOR_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/fillRandomNumber.py",
+          "marker": "def test_fill_random_number"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/tdf80693_filling_cells_random_min_equal_max.py",
+          "marker": "def test_tdf80693_random_numbers_min_max"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"cell-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"decimal-places-adjustment\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/randomnumbergenerator.ui",
+          "marker": "id=\"seed-spin\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.ts",
+          "marker": "ScRandomNumberGeneratorDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.ts",
+          "marker": "CreateRandomSampler"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetValueCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell2.ts",
+          "marker": "UndoSetCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScRandomNumberGeneratorDialog.tsx",
+          "marker": "ScRandomNumberGeneratorDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-random-fill-workflow.ts",
+          "marker": "CalcRandomFillWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports tdf80693"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "keeps Apply modeless"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "retains the original distribution-dependent fields"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "writes each sheet, column and row"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.test.ts",
+          "marker": "matches the standard MT19937 engine words"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.test.ts",
+          "marker": "keeps integer results"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/random-distributions.test.ts",
+          "marker": "retains the original unused Cauchy Sigma"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040702-9H2Q0P/README.md",
+          "marker": "Connect Calc Fill Random Numbers with native bulk cell history"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1050"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1051"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1052"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-random-fill",
+    "scopeLimitations": [
+      "Original worksheet random fill UI and active typed cell storage contracts with portable numeric distributions."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column.horizontal.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SwapCol",
+      "MoveTo",
+      "TestInsertCol"
+    ],
+    "upstreamPath": "sc/source/core/data/column.cxx",
+    "upstreamSymbols": [
+      "ScColumn::SwapCol",
+      "ScColumn::MoveTo",
+      "ScColumn::TestInsertCol"
+    ],
+    "preservedResponsibilities": [
+      "Moves complete or sparse column stores retaining block callbacks, merged flags, notes and formula identities."
+    ],
+    "omittedResponsibilities": [
+      "The original Calc drawing captions, LOK notifications and Sparkline storage require their owning services.",
+      "The user-facing Insert/Delete columns commands, partial-shift dialogs and linked-area FitBlock execution are separate operation entry points."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.horizontal.ts",
+          "marker": "SwapCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::SwapCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::MoveTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::TestInsertCol"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column.horizontal.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates horizontal operations while retaining original source owners and the repository file-size boundary."
+    }
+  }
+}

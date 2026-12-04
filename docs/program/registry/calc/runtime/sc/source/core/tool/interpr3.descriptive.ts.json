@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr3.descriptive.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "descriptive-statistics",
+    "capabilityIds": [
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr3.descriptive.ts",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+      ],
+      "justification": "Evaluates MODE, MEDIAN, QUARTILE, KURT and SKEW with original quantile interpolation, sample corrections and error rules.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretDescriptiveStatistic",
+        "GetMedian",
+        "GetPercentile",
+        "CalculateSkewOrKurt"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr3.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScModalValue",
+        "ScInterpreter::ScMedian",
+        "ScInterpreter::ScQuartile",
+        "ScInterpreter::ScKurt",
+        "ScInterpreter::ScSkew"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

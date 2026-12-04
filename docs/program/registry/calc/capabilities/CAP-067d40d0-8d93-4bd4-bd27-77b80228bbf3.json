@@ -1,0 +1,340 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3",
+    "capabilityId": "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3",
+    "suite": "calc",
+    "subsystem": "chi-square-test",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates the original Chi-Square test-of-independence worksheet report",
+    "assertions": [
+      "The original modeless command exposes both worksheet references, native grouping choices and compound history.",
+      "A normal worksheet formula computes the original expected-count contingency matrix using the source coordinate and matrix operators.",
+      "The original chi-square right-tail, inverse and test functions evaluate live with the source selection and editable significance."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original reference controls are hosted by the shared browser modeless form and range selection."
+    },
+    "gaps": [
+      "The original independence dialog uses the shared browser modeless form and worksheet picker. Help uses the existing disabled presentation.",
+      "Compiled parameter array propagation covers the represented Calc RPN functions and arithmetic. The native function inventory outside this slice remains unchanged."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"ROWS\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COLUMNS\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"MMULT\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"TRANSPOSE\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.CHITEST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.CHIINV\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"LEGACY.CHIDIST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "\"COM.MICROSOFT.CHISQ.TEST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::ForceArrayOperator("
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::CheckSetForceArrayParameter("
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+          "marker": "ScCompiler::GetForceArrayParameter("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/parclass.cxx",
+          "marker": "ScParameterClassification::GetParameterType("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocColumns"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScColumn()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScRow()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScColumns()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScRows()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiTest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatMult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatTrans"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ConvertMatrixParameters()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScIfJump()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::Interpret()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScChiTest()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScChiDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScChiInv()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::GetChiDist("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScMatMult()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScMatTrans()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::MatTrans("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrix::MatTrans("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.cxx",
+          "marker": "ScChiSquareTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_CHI_SQUARE_TEST_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_CHI_SQUARE_TEST_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ChiSquareTestDialog SID_CHI_SQUARE_TEST_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/chiSquare.py",
+          "marker": "def test_chiSquare"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/functions_statistical.cxx",
+          "marker": "StatisticalFunctionsTest::testStatisticalFormulasFODS"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/chisquaretestdialog.ui",
+          "marker": "id=\"ChiSquareTestDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/chisquaretestdialog.ui",
+          "marker": "id=\"groupedby-rows-radio\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "ForceArrayOperator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/compiler.ts",
+          "marker": "GetForceArrayParameter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.ts",
+          "marker": "InterpretReferenceOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.reference-axis.ts",
+          "marker": "InterpretReferenceAxis"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+          "marker": "IsMatrixParameter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "IsInArrayContext"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.chi-distribution.ts",
+          "marker": "InterpretChiSquare"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+          "marker": "InterpretMatrixProduct"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/scmatrix.ts",
+          "marker": "MatTrans"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.ts",
+          "marker": "ScChiSquareTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-chi-square-workflow.ts",
+          "marker": "createCalcChiSquareSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "CloseStatisticalDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "uses sheet-qualified contingency data"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.contingency-matrix.test.ts",
+          "marker": "propagates native force-array parameter classes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.contingency-matrix.test.ts",
+          "marker": "transposes typed matrices"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.contingency-matrix.test.ts",
+          "marker": "preserves source chi-square validation"
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"chidist\","
+        },
+        {
+          "path": "apps/office/src/sc/source/filter/xml/ods-descriptive-statistics.test.ts",
+          "marker": "[\"transpose\","
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040908-0X86QW/README.md",
+          "marker": "Connect Calc Chi-Square Test of Independence with native contingency formulas"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1064"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-chi-square-test",
+    "scopeLimitations": [
+      "Original modeless independence report and its native right-tail and contingency matrix operations in the represented Calc formula slice."
+    ]
+  }
+}

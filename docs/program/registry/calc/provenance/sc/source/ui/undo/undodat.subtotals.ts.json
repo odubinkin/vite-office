@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoSubTotals"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undodat.cxx",
+    "upstreamSymbols": [
+      "ScUndoSubTotals::Undo",
+      "ScUndoSubTotals::Redo"
+    ],
+    "preservedResponsibilities": [
+      "Restores the original worksheet data and references, and reapplies the saved subtotal descriptor on Redo.",
+      "Uses the shared sparse worksheet reference snapshot for the original subtotal history."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
+          "marker": "ScUndoSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Redo"
+        }
+      ]
+    }
+  }
+}

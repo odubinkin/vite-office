@@ -16,6 +16,9 @@ import { PreprocessAllRangeNamesUpdate } from "../../core/data/document10.rangen
 import { CloneRangeNameMap, type ScRangeName, type ScRangeNameMap } from "../../core/tool/rangenam";
 import { ScUndoAllRangeNames } from "../undo/undorangename";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
+import { SetValues } from "../../core/data/column4";
+import { UndoSetCells } from "../undo/undocell2";
+import { MoveBlockOperation } from "../operation/MoveBlockOperation";
 import { TransliterateTextOperation } from "../operation/TransliterateTextOperation";
 import { InsertNameListOperation } from "../operation/InsertNameListOperation";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
@@ -41,6 +44,9 @@ import { SetNormalStringOperation } from "../operation/SetNormalStringOperation"
 import { SetValueOperation } from "../operation/SetValueOperation";
 import type { Grammar } from "../../../../formula/inc/grammar";
 import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
+import type { EditTextObjectConstReference } from "../../../../editeng/inc/editobj";
+import { OperationType } from "../operation/Operation";
+import { SetTextCellOperation } from "../operation/SetTextCellOperation";
 import { SetFormulaOperation } from "../operation/SetFormulaOperation";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
@@ -62,21 +68,59 @@ import {
 } from "../undo/undotab";
 import type { ScDocShell } from "./docsh";
 import type { ScMarkData } from "../../../inc/markdata";
-import { type FillDir, HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
+import {
+  type FillDir,
+  type FillSeriesOptions,
+  HasAttrFlags,
+  InsertDeleteFlags,
+} from "../../../inc/global";
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillSeriesOperation } from "../operation/FillSeriesOperation";
 import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
 import { ScMF } from "../../../inc/attrib";
 import { ATTR_MERGE } from "../../../inc/scitems";
 import { ScPatternAttr } from "../../../inc/patattr";
+import { RunShiftCellsOperation } from "../operation/ShiftCellsOperation";
+import { RunWholeCellsOperation } from "../operation/WholeCellsOperation";
+import type { ShiftCellCommand, WholeCellCommand } from "../operation/StructuralEdit";
+
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
   /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
   FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
+  }
+
+  /** Dispatches the native Series operation. @param range - Selected block. @param marks - Selected sheets. @param options - Native sequence parameters. @param api - Quiet API mode. @returns Whether filled. */
+  FillSeries(
+    range: ScRange,
+    marks: ScMarkData | null,
+    options: FillSeriesOptions,
+    api: boolean,
+  ): boolean {
+    return new FillSeriesOperation(this, this.shell, range, marks, options, api).run();
+  }
+
+  /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @param extra - Native additional insertion count. @returns First affected position, or absence if rejected. */
+  EditWholeCells(
+    ranges: readonly ScRange[],
+    marks: ScMarkData,
+    command: WholeCellCommand,
+    multi = false,
+    record = true,
+    extra = 0,
+  ): number | undefined {
+    if (!ranges.length) return;
+    return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record, extra);
+  }
+
+  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @returns Whether the document changed. */
+  ShiftCells(range: ScRange, marks: ScMarkData, command: ShiftCellCommand, record = true): boolean {
+    return RunShiftCellsOperation(this.shell, range, marks, command, record);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
@@ -264,6 +308,85 @@ export class ScDocFunc {
 
   /** Borrows the actual shell. @param shell - Document owner. @returns Function owner. */
   constructor(private readonly shell: ScDocShell) {}
+
+  /** Writes native numeric values in one worksheet column and records their previous cells. @param position - First written cell. @param values - Numeric replacements. @returns Whether the column was written. */
+  SetValueCells(position: ScAddress, values: readonly number[]): boolean {
+    const doc = this.shell.GetDocument();
+    const [col, first, tab] = position.GetVars();
+    const table = doc.FetchTable(tab);
+    if (
+      !table ||
+      !values.length ||
+      !doc.ValidColRow(col, first) ||
+      !doc.ValidRow(first + values.length - 1)
+    )
+      return false;
+    const undo = new UndoSetCells(doc, position, values.length);
+    undo.SetNewValues(values);
+    try {
+      SetValues(table.CreateColumnIfNotExists(col), first, values);
+    } catch (error) {
+      undo.UndoWithContext(this.shell);
+      undo.Dispose();
+      throw error;
+    }
+    this.shell.GetUndoManager().AddUndoAction(undo);
+    table.SetStreamValid(false);
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Writes prepared formulas in one native block and records the typed previous values. @param position - First cell. @param formulas - Prepared owners. @param interaction - User interaction. @returns Whether inserted. */
+  SetFormulaCells(
+    position: ScAddress,
+    formulas: readonly ScFormulaCell[],
+    interaction: boolean,
+  ): boolean {
+    const doc = this.shell.GetDocument();
+    const [col, row, tab] = position.GetVars();
+    const table = doc.FetchTable(tab);
+    if (
+      !table ||
+      !formulas.length ||
+      !doc.ValidColRow(col, row) ||
+      !doc.ValidRow(row + formulas.length - 1)
+    )
+      return false;
+    let undo: UndoSetCells | undefined;
+    try {
+      undo = new UndoSetCells(doc, position, formulas.length);
+      if (!doc.SetFormulaCells(position, formulas)) {
+        undo.Dispose();
+        return false;
+      }
+      if (interaction && !doc.GetAutoCalc()) {
+        for (const formula of formulas) {
+          formula.Interpret();
+          formula.SetDirtyVar();
+          doc.PutInFormulaTree(formula);
+        }
+      }
+      undo.SetNewFormulas(formulas);
+    } catch (error) {
+      for (const formula of formulas) {
+        if (doc.GetFormulaCell(formula.aPos) !== formula) formula.Dispose();
+      }
+      undo?.UndoWithContext(this.shell);
+      undo?.Dispose();
+      throw error;
+    }
+    this.shell.GetUndoManager().AddUndoAction(undo);
+    table.SetStreamValid(false);
+    this.shell.ResolveSpilledOutputs();
+    this.shell.SetDocumentModified();
+    return true;
+  }
+
+  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @param record - Whether to record copy history. @returns Whether copying completed. */
+  MoveBlock(source: ScRange, target: ScAddress, cut: false, record = true): boolean {
+    void cut;
+    return new MoveBlockOperation(this.shell, source, target, record).Run();
+  }
 
   /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */
   EnterMatrix(
@@ -668,6 +791,30 @@ export class ScDocFunc {
   /** Dispatches the original numeric value operation. @param position - Cell position. @param value - Numeric cell value. @param interaction - User interaction. @returns Success. */
   SetValueCell(position: ScAddress, value: number, interaction: boolean): boolean {
     return new SetValueOperation(this, this.shell, position, value, !interaction).run();
+  }
+  /** Writes a literal string through the source document operation. @param position - Cell position. @param value - Source text. @param interaction - User interaction. @returns Success. */
+  SetStringCell(position: ScAddress, value: OUStringConstReference, interaction: boolean): boolean {
+    return new SetTextCellOperation(
+      this,
+      this.shell,
+      position,
+      { kind: OperationType.SetString, value },
+      !interaction,
+    ).run();
+  }
+  /** Copies native rich text through the source document operation. @param position - Cell position. @param value - Borrowed edit object. @param interaction - User interaction. @returns Success. */
+  SetEditCell(
+    position: ScAddress,
+    value: EditTextObjectConstReference,
+    interaction: boolean,
+  ): boolean {
+    return new SetTextCellOperation(
+      this,
+      this.shell,
+      position,
+      { kind: OperationType.SetTextEdit, value },
+      !interaction,
+    ).run();
   }
   /** Original formula dispatch consumes the prepared cell through its concrete operation. @param position - Cell position. @param cell - Transferred formula. @param interaction - User interaction. @returns Success. */
   SetFormulaCell(position: ScAddress, cell: ScFormulaCell, interaction: boolean): boolean {

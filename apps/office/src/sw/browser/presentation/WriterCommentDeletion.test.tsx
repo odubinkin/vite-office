@@ -230,18 +230,13 @@ it("deletes comments by author and then all comments in grouped Writer history",
 });
 
 it("uses the shared query for author and all-comment popup actions", /** Tests the native preference, author label, No and Yes responses, and disabling the query. @returns Completion. */ async () => {
-  let query = true;
-  const { view } = createWriterDocumentSession({
-    ...createWriterBrowserSessionServices(),
-    commentDeleteConfiguration: {
-      /** Returns the original preference override. @returns Whether to ask. */
-      GetQueryDeleteAllComments: () => query,
-      /** Stores the checkbox decision. @param value - Whether to ask. @returns Nothing. */
-      SetQueryDeleteAllComments(value) {
-        query = value;
-      },
-    },
-  });
+  const legacyQuery = "org.openoffice.Office.Common/Misc/QueryDeleteAllComments";
+  localStorage.setItem(legacyQuery, "true");
+  localStorage.setItem(
+    "settings",
+    JSON.stringify({ "org.openoffice.Office.Common": { Misc: { QueryShowFieldName: false } } }),
+  );
+  const { view } = createWriterDocumentSession();
   const shell = view.GetWrtShell();
   const doc = shell.GetDoc();
   shell.Insert("Body");
@@ -275,10 +270,19 @@ it("uses the shared query for author and all-comment popup actions", /** Tests t
         expect(notes(doc)).toEqual([]);
       },
     );
-    expect(query).toBe(false);
+    expect(JSON.parse(localStorage.getItem("settings") ?? "null")).toEqual({
+      "org.openoffice.Office.Common": {
+        Misc: { QueryShowFieldName: false, QueryDeleteAllComments: false },
+      },
+    });
+    expect(
+      createWriterBrowserSessionServices().commentDeleteConfiguration?.GetQueryDeleteAllComments(),
+    ).toBe(false);
     expect(screen.queryByRole("dialog", { name: "Confirm delete" })).toBeNull();
   } finally {
     workbench.unmount();
     view.Close();
+    localStorage.removeItem(legacyQuery);
+    localStorage.removeItem("settings");
   }
 });

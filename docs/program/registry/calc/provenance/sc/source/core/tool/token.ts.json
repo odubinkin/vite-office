@@ -34,7 +34,12 @@
       "ScExternalNameToken",
       "ScMatrixRangeToken",
       "extendRangeReference",
-      "ScTokenArray"
+      "ScTokenArray",
+      "CheckRelativeReferenceBounds",
+      "CheckExpandReferenceBounds",
+      "AdjustReferenceInName",
+      "AdjustReferenceOnMovedOriginIfOtherSheet",
+      "AddOpCode"
     ],
     "upstreamSymbols": [
       "ScEmptyCellToken::operator==",
@@ -57,7 +62,11 @@
       "ScTokenArray::ScTokenArray",
       "ScTokenArray::AddOpCode",
       "ScTokenArray::AdjustReferenceOnMove",
-      "ScTokenArray"
+      "ScTokenArray",
+      "ScTokenArray::CheckRelativeReferenceBounds",
+      "ScTokenArray::CheckExpandReferenceBounds",
+      "ScTokenArray::AdjustReferenceInName",
+      "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
     ],
     "preservedResponsibilities": [
       "Original Calc header/core tool responsibility and genuine empty/hybrid result token classes.",
@@ -83,7 +92,14 @@
       "Identifies a sole internal reference token and resolves both endpoints without imposing the separate valid-reference predicate.",
       "Admits native DCOUNT and DCOUNTA function tokens.",
       "Invokes reference movement on the actual compiled token pointers.",
-      "Admits the original aggregate opcodes through the Calc token array."
+      "Admits the original aggregate opcodes through the Calc token array.",
+      "Traverses actual native token and RPN positions once for structural edits.",
+      "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Uses native token ownership traversal during no-reference-update sorting.",
+      "Constructs the native formula byte tokens for descriptive functions.",
+      "Constructs native byte tokens for paired statistical functions.",
+      "Consumes the original byte-token admission list through its split Calc owner."
     ],
     "omittedResponsibilities": [
       "Task82 user-authorized GC adaptation removes inherited FormulaToken ownership counters/policies/delete hooks and Boost runtime. Semantic fields/value cleanup remain unchanged; native tests explicitly omit only removed base count/policy columns. Direct JS token references retain identity and no FAP cascading deletion or GC finalizer is introduced. Original C++ memory bookkeeping is intentionally outside parity claims; existing shared string owners remain a separate unchanged boundary.",
@@ -209,7 +225,7 @@
           "marker": "IsReference"
         },
         {
-          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
           "marker": "OpCode.ocDBCount"
         },
         {
@@ -227,6 +243,46 @@
         {
           "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
           "marker": "ports native MIN range and inline array behavior"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AdjustReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "CheckRelativeReferenceBounds"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AdjustReferenceInName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AdjustReferenceOnMovedOriginIfOtherSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "AddOpCode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -297,6 +353,30 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckRelativeReferenceBounds"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckExpandReferenceBounds"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceInName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustReferenceOnMovedOriginIfOtherSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
         }
       ]
     }

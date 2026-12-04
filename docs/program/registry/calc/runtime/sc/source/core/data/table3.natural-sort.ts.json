@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "capabilityIds": [
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table3.natural-sort.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx"
+      ],
+      "justification": "Reads source unsigned embedded number tokens as decimal or integer and compares sequential prefix and suffix groups.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CompareNatural",
+        "SplitString"
+      ],
+      "upstreamFile": "sc/source/core/data/table3.cxx",
+      "upstreamSymbols": [
+        "static bool SplitString",
+        "static short Compare"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

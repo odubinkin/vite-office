@@ -1,0 +1,232 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc",
+    "capabilityId": "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc",
+    "suite": "calc",
+    "subsystem": "duplicate-records",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Duplicate Records compares original worksheet data and highlights or removes duplicate records",
+    "assertions": [
+      "Uses the original Data menu, action and orientation radios, header checkbox, field checklist and profile values.",
+      "Reads a selected or typed range and compares original typed worksheet results for selected fields.",
+      "Marks repeated records or removes original cell strips as one reversible native history group."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native HTML controls expose the original Calc dialog while the native worksheet operations own range mutations and history."
+    },
+    "gaps": [
+      "The represented range-data slice projects the original double, string and void values to native JavaScript primitives rather than generic UNO sequence ownership.",
+      "The browser presentation uses the shared disabled Help control."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "oor:name=\"HandleDuplicateRecords\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg::ImplDestroy"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/cellvalue.cxx",
+          "marker": "ScRefCellValue::getString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeseq.cxx",
+          "marker": "ScRangeToSequence::FillMixedArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/dbdata.hxx",
+          "marker": "HasHeader() const"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg::SetDialogData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg, RecordsChkHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg, OkHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+          "marker": "ScDuplicateRecordsDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_HANDLEDUPLICATERECORDS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define FID_HANDLEDUPLICATERECORDS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::GetRangeWithSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::ExtendSingleSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::HandleDuplicateRecordsHighlight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::HandleDuplicateRecordsRemove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "HandleDuplicateRecords FID_HANDLEDUPLICATERECORDS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/unoobj/cellsuno.cxx",
+          "marker": "ScCellRangeObj::getDataArray"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/tdf85976_remove_duplicate_records.py",
+          "marker": "def test_tdf85976"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/duplicaterecordsdlg.ui",
+          "marker": "id=\"DuplicateRecordsDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/duplicaterecordsdlg.ui",
+          "marker": "id=\"allcheckbtn\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetDuplicateRecordsOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "ScAppCfg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcAppConfig"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/cellvalue.ts",
+          "marker": "ScRefCellValue"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeseq.ts",
+          "marker": "FillMixedArray"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "HasHeader"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/duplicaterecordsdlg.ts",
+          "marker": "ScDuplicateRecordsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+          "marker": "ReadDuplicateRecordsRequest"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.duplicates.ts",
+          "marker": "GetRangeWithSheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-duplicate-records-workflow.ts",
+          "marker": "CalcDuplicateRecordsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDuplicateRecordsDlg.tsx",
+          "marker": "ScDuplicateRecordsDialogHost"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "compares original mixed values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "removes duplicate columns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "uses the database header flag"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "shows the original warning"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "retains the original All indicator"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "reads duplicate values from the active sheet"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040516-3Y742J/README.md",
+          "marker": "Connect Calc Duplicate Records dialog and native range actions"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1040"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1041"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1042"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-duplicate-records",
+    "scopeLimitations": [
+      "Native worksheet Duplicate Records command and projected comparison data."
+    ]
+  }
+}

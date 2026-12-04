@@ -39,6 +39,46 @@ export class ScSubTotalParam {
   public bHasHeader = true;
   public readonly aGroups = [new ScSubtotalGroup(), new ScSubtotalGroup(), new ScSubtotalGroup()];
 
+  /** Compares typed subtotal values and independently owned group fields. @param other - Original subtotal descriptor. @returns Equality. */
+  equals(other: ScSubTotalParam): boolean {
+    const fields = [
+      "nCol1",
+      "nRow1",
+      "nCol2",
+      "nRow2",
+      "nUserIndex",
+      "bRemoveOnly",
+      "bReplace",
+      "bPagebreak",
+      "bCaseSens",
+      "bDoSort",
+      "bSummaryBelow",
+      "bAscending",
+      "bUserDef",
+      "bIncludePattern",
+      "bGroupedBy",
+      "bHasHeader",
+    ] as const;
+    for (const field of fields) if (this[field] !== other[field]) return false;
+    return this.aGroups.every(
+      /** Compares group identity and per-field function choices in native order. @param group - First group. @param index - Level. @returns Whether the other group matches. */
+      (group, index) => {
+        const peer = other.aGroups[index];
+        return (
+          peer &&
+          group.bActive === peer.bActive &&
+          group.nField === peer.nField &&
+          group.pSubTotals.length === peer.pSubTotals.length &&
+          group.pSubTotals.every(
+            /** Compares an assigned column and its native aggregate. @param entry - Field and function. @param field - Choice index. @returns Equality. */
+            ([col, fn], field) =>
+              peer.pSubTotals[field]?.[0] === col && peer.pSubTotals[field]?.[1] === fn,
+          )
+        );
+      },
+    );
+  }
+
   /** Copies a subtotal descriptor without sharing group arrays. @param source - Original parameter. @returns This value. */
   public assign(source: ScSubTotalParam): this {
     const { aGroups, ...scalar } = source;

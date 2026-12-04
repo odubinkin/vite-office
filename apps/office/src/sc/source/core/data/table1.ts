@@ -2,6 +2,7 @@
 import { GetFirstVisibleAttr } from "./attarray.visible";
 import type { NoteEntry } from "../../../inc/postit";
 import type { ScPrintSaverTab } from "../tool/prnsave";
+import { ScRefUpdate, ScRefUpdateRes } from "../inc/refupdat";
 import { RangeDataType } from "../tool/rangenam";
 import { ScOutlineTable } from "./olinetab";
 import { Color } from "../../../../tools/inc/color";
@@ -297,17 +298,66 @@ export function UpdateReference(
 ): void {
   void includeDraw;
   void updateNoteCaptionPos;
-  const move = context.meMode === UpdateRefMode.URM_MOVE;
-  if (!move && context.meMode !== UpdateRefMode.URM_COPY)
+  const {
+    meMode: mode,
+    maRange: shifted,
+    mnColDelta: dx,
+    mnRowDelta: dy,
+    mnTabDelta: dz,
+  } = context;
+  const copy = mode === UpdateRefMode.URM_COPY;
+  if (!copy && mode !== UpdateRefMode.URM_MOVE && mode !== UpdateRefMode.URM_INSDEL)
     throw new Error("Unsupported table reference update mode");
-  const first = move ? 0 : Math.max(0, context.maRange.aStart.Col());
+  const doc = this.GetDoc(),
+    tab = this["nTab"];
+  this.GetRangeName().UpdateReference(context, tab);
+  const first = copy ? Math.max(0, shifted.aStart.Col()) : 0;
   const last = Math.min(
-    move ? this.GetDoc().MaxCol() : context.maRange.aEnd.Col(),
+    copy ? shifted.aEnd.Col() : doc.MaxCol(),
     this.GetAllocatedColumnsCount() - 1,
   );
+  let updated = false;
   for (let col = first; col <= last; ++col)
-    (this["aCol"][col] as ScColumn).UpdateReference(context, undo);
+    updated = (this["aCol"][col] as ScColumn).UpdateReference(context, undo) || updated;
+  if (!copy && dy < 0) this.GetDefaultColumnData().DeleteRow(shifted.aStart.Row() + dy, -dy);
+
+  if (shifted.aStart.Tab() <= tab && tab <= shifted.aEnd.Tab() && dz === 0) {
+    let printChanged = false;
+    for (const range of [
+      ...this["aPrintRanges"],
+      this["moRepeatColRange"],
+      this["moRepeatRowRange"],
+    ]) {
+      if (!range) continue;
+      const [result, left, top, , right, bottom] = ScRefUpdate.Update(
+        doc,
+        mode,
+        shifted.aStart.Col(),
+        shifted.aStart.Row(),
+        tab,
+        shifted.aEnd.Col(),
+        shifted.aEnd.Row(),
+        tab,
+        dx,
+        dy,
+        0,
+        range.aStart.Col(),
+        range.aStart.Row(),
+        tab,
+        range.aEnd.Col(),
+        range.aEnd.Row(),
+        tab,
+      );
+      if (result === ScRefUpdateRes.UR_NOTHING) continue;
+      range.aStart.Set(left, top, 0);
+      range.aEnd.Set(right, bottom, 0);
+      printChanged = true;
+    }
+    if (printChanged && this.GetPrintRangeCount() <= 1) this.InvalidatePageBreaks();
+  }
+  if (updated) this.SetStreamValid(false);
   this["mpCondFormatList"]?.UpdateReference(context);
+  this["pTabProtection"]?.updateReference(context);
 }
 
 /** Original stream validity short circuit and lock/default ordering. @param this - Actual sheet. @param value - New state. @param ignoreLock - Resolved native argument. @returns Nothing. */
@@ -492,4 +542,28 @@ export function HasDataStart(table: ScTable): boolean {
   const notes: NoteEntry[] = [];
   table.GetAllNoteEntries(notes);
   return notes.length > 0;
+}
+
+/** Restricts the original sheet area to actual stored cell contents. @param this - Native table. @param range - Mutable area bounded by the caller. @returns Whether data remains after trimming. */
+export function GetDataAreaSubrange(this: ScTable, range: ScRange): boolean {
+  const first = range.aStart;
+  const last = range.aEnd;
+  const limit = Math.min(last.Col(), this.GetAllocatedColumnsCount() - 1);
+  let firstCol = -1,
+    lastCol = -1,
+    firstRow = last.Row(),
+    lastRow = first.Row();
+  for (let col = first.Col(); col <= limit; col++) {
+    const start: [number] = [first.Row()],
+      end: [number] = [last.Row()];
+    if (!this.FetchColumn(col)?.TrimEmptyBlocks(start, end)) continue;
+    if (firstCol < 0) firstCol = col;
+    lastCol = col;
+    firstRow = Math.min(firstRow, start[0]);
+    lastRow = Math.max(lastRow, end[0]);
+  }
+  if (firstCol < 0) return false;
+  first.Set(firstCol, firstRow, first.Tab());
+  last.Set(lastCol, lastRow, last.Tab());
+  return true;
 }

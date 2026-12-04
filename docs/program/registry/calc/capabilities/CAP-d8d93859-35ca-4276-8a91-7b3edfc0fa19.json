@@ -166,7 +166,7 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/view/viewfun3.target.ts",
-          "marker": "filtered && asLink"
+          "marker": "filtered && (asLink || move !== InsCellCmd.INS_NONE)"
         },
         {
           "path": "apps/office/src/sc/source/ui/view/viewfun3.multisource.ts",

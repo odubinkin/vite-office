@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "statistical-series",
+    "capabilityIds": [
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.ts",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx"
+      ],
+      "justification": "Writes the original bold Alpha and group headings, the numeric coefficient, original seed and live recursive formula sequence.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScExponentialSmoothingDialog"
+      ],
+      "upstreamFile": "sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx",
+      "upstreamSymbols": [
+        "ScExponentialSmoothingDialog::ApplyOutput"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

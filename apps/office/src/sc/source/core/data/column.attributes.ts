@@ -18,6 +18,14 @@ import type {
 
 /** Attribute portion of native ScColumnData, also used for the real default column. */
 export class ScColumnData {
+  /** Moves the default or actual column's attribute runs down. @param first - First inserted row. @param count - Inserted row count. @returns Nothing. */
+  InsertRow(first: number, count: number): void {
+    this.pAttrArray.InsertRow(first, count);
+  }
+  /** Moves the default or actual column's attribute runs up. @param first - First deleted row. @param count - Deleted row count. @returns Nothing. */
+  DeleteRow(first: number, count: number): void {
+    this.pAttrArray.DeleteRow(first, count);
+  }
   /** Original existing-line mutation traverses only actual multi marks. @param marks - Marks. @param line - Style or absence. @param colorOnly - Color mode. @returns Nothing. */
   ApplySelectionLineStyle(
     marks: ScMarkData,

@@ -31,7 +31,22 @@
       "Hosts the original Calc modeless formula child in the worksheet's shared reference dialog surface.",
       "Mounts the original link list as a modal bound to the current workbook.",
       "Mounts the requested worksheet External Data dialog.",
-      "Routes the native file-link actions from the mounted workbook."
+      "Routes the native file-link actions from the mounted workbook.",
+      "Mounts the current original cell-shift request alongside native sheet dialogs.",
+      "Passes native shift sensitivity and options to the current Paste Special request.",
+      "Passes Fill Mode through the shared Insert Contents dialog request.",
+      "Mounts the Fill Series modal through the existing sheet host.",
+      "Presents the original consolidation child dialog within the native Calc browser sheet workflow host.",
+      "Mounts the native Data Form worksheet request inside the existing shared Calc dialog surface.",
+      "Mounts the original Duplicate Records modal and its no-data warning in the shared Calc dialog host.",
+      "Mounts the Sort Range warning with the existing Calc dialog host.",
+      "Hosts both original sort dialogs through existing native modal lifecycle.",
+      "Hosts native subtotals in the common sheet dialog lifecycle.",
+      "Hosts the source modeless child with the existing Calc worksheet picker.",
+      "Hosts both modeless statistical reference requests through the existing worksheet lifecycle.",
+      "Mounts the Descriptive Statistics reference dialog in the existing worksheet host.",
+      "Mounts both source comparison windows in the original modeless worksheet host.",
+      "Delegates the original statistics child set to its own browser host within the source size limit."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -182,6 +197,66 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [

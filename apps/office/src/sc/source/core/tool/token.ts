@@ -1,11 +1,15 @@
 /** @fileoverview Original Calc empty, hybrid, matrix result and reference tokens over genuine shared token, string and matrix owners; references use JS GC. */
+import { operators } from "./token.opcodes";
 import { FormulaTokenArray } from "../../../../formula/inc/tokenarray";
 import { OpCode } from "../../../../formula/inc/opcode";
 import { ScDirection } from "../../../inc/global";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScSheetLimits } from "../../../inc/sheetlimits";
 import type { ScSingleRefData } from "../../../inc/refdata";
-import { AdjustReferenceOnMove, type ScMoveRefUpdateResult } from "./token.move";
+import { CheckRelativeReferenceBounds, CheckExpandReferenceBounds } from "./token.group-bounds";
+import { AdjustReferenceInName } from "./token.name-shift";
+import { AdjustReferenceOnShift, type ScShiftRefUpdateResult } from "./token.shift";
+import { AdjustReferenceOnMove, AdjustReferenceOnMovedOriginIfOtherSheet } from "./token.move";
 import type { RefUpdateContext } from "../data/refupdatecontext";
 import { MergeArray } from "./token.matrix";
 import {
@@ -477,79 +481,6 @@ export {
 
 export { extendRangeReference } from "./token.ranges";
 
-const operators = new Set<OpCode>([
-  OpCode.ocAdd,
-  OpCode.ocSub,
-  OpCode.ocMul,
-  OpCode.ocDiv,
-  OpCode.ocPow,
-  OpCode.ocNegSub,
-  OpCode.ocPercentSign,
-  OpCode.ocStop,
-  OpCode.ocSum,
-  OpCode.ocSubTotal,
-  OpCode.ocEqual,
-  OpCode.ocNotEqual,
-  OpCode.ocLess,
-  OpCode.ocGreater,
-  OpCode.ocLessEqual,
-  OpCode.ocGreaterEqual,
-  OpCode.ocNotAvail,
-  OpCode.ocSqrt,
-  OpCode.ocIsError,
-  OpCode.ocIsErr,
-  OpCode.ocIsNA,
-  OpCode.ocIsString,
-  OpCode.ocFrequency,
-  OpCode.ocAnd,
-  OpCode.ocOffset,
-  OpCode.ocCountIf,
-  OpCode.ocDBCount,
-  OpCode.ocDBCount2,
-  OpCode.ocNot,
-  OpCode.ocIsEmpty,
-  OpCode.ocIsFormula,
-  OpCode.ocGetMonth,
-  OpCode.ocGetActDate,
-  OpCode.ocGetActTime,
-  OpCode.ocRandom,
-  OpCode.ocRandomNV,
-  OpCode.ocMatch,
-  OpCode.ocRow,
-  OpCode.ocColumn,
-  OpCode.ocAddress,
-  OpCode.ocIndirect,
-  OpCode.ocPi,
-  OpCode.ocTrue,
-  OpCode.ocFalse,
-  OpCode.ocSumSQ,
-  OpCode.ocProduct,
-  OpCode.ocAverage,
-  OpCode.ocMin,
-  OpCode.ocMax,
-  OpCode.ocCount,
-  OpCode.ocCount2,
-  OpCode.ocStDev,
-  OpCode.ocStDevP,
-  OpCode.ocVar,
-  OpCode.ocVarP,
-  OpCode.ocAverageIf,
-  OpCode.ocMinIfs_MS,
-  OpCode.ocMaxIfs_MS,
-  OpCode.ocFind,
-  OpCode.ocSearch,
-  OpCode.ocLen,
-  OpCode.ocExact,
-  OpCode.ocLeft,
-  OpCode.ocRight,
-  OpCode.ocMid,
-  OpCode.ocReplace,
-  OpCode.ocConcat,
-  OpCode.ocVLookup,
-  OpCode.ocHLookup,
-  OpCode.ocAmpersand,
-  OpCode.ocRange,
-]);
 /** Calc array retains document-independent sheet limits with ordinary JS references. */
 export class ScTokenArray extends FormulaTokenArray {
   /** Resolves a sole internal reference token, including references with deleted coordinates. @param range - Destination range. @param position - Formula origin. @returns Whether the array contains one reference. */
@@ -783,21 +714,51 @@ export class ScTokenArray extends FormulaTokenArray {
         }
       }
   }
-  /** Moves original references in code and RPN exactly once through the native token-pointer owner. @param context - Move operation. @param oldPosition - Original formula cell. @param newPosition - Current formula cell. @returns Whether references or referenced values changed. */
-  AdjustReferenceOnMove(
-    context: RefUpdateContext,
-    oldPosition: ScAddress,
-    newPosition: ScAddress,
-  ): ScMoveRefUpdateResult {
-    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, false);
-    const tokens = new Set<FormulaToken>();
+  /** Visits original code and RPN-only operands for structural updates. @param skipRelName - Whether to skip relative name references. @returns Iterator of handled tokens and owning tokens. */
+  private *shiftTokens(skipRelName = true): IterableIterator<[FormulaToken, FormulaToken]> {
+    const pointers = new TokenPointers(this.pCode, this.nLen, this.pRPN, this.nRPN, skipRelName);
     for (const range of [0, 1] as const)
       for (let index = 0; index < pointers.maPointerRange[range].length; index++) {
         const token = pointers.getHandledToken(range, index);
-        if (token) tokens.add(token);
+        const owner = pointers.maPointerRange[range].tokens[index];
+        if (token && owner) yield [token, owner];
       }
-    return AdjustReferenceOnMove(tokens, this.mxSheetLimits, context, oldPosition, newPosition);
   }
+  /** Shifts absolute operands of an original named expression. */
+  AdjustReferenceInName = AdjustReferenceInName;
+  /** Checks group boundaries crossed by relative references. @param context - Native update. @param position - Group top. @param length - Group length. @param bounds - Split rows. @returns Nothing. */
+  CheckRelativeReferenceBounds(
+    context: RefUpdateContext,
+    position: ScAddress,
+    length: number,
+    bounds: number[],
+  ): void {
+    CheckRelativeReferenceBounds(this.shiftTokens(), context, position, length, bounds);
+  }
+  /** Checks insertion expansion at relative edges. @param context - Native update. @param position - Group top. @param length - Group length. @param bounds - Split rows. @returns Nothing. */
+  CheckExpandReferenceBounds(
+    context: RefUpdateContext,
+    position: ScAddress,
+    length: number,
+    bounds: number[],
+  ): void {
+    CheckExpandReferenceBounds(
+      this.shiftTokens(),
+      this.mxSheetLimits,
+      context,
+      position,
+      length,
+      bounds,
+    );
+  }
+  /** Updates distinct code and RPN operands for a structural change. @param context - Native shift operation. @param position - Original formula anchor. @returns Native change flags. */
+  AdjustReferenceOnShift(context: RefUpdateContext, position: ScAddress): ScShiftRefUpdateResult {
+    return AdjustReferenceOnShift(this.shiftTokens(), this.mxSheetLimits, context, position);
+  }
+  /** Moves original references in code and RPN. */
+  AdjustReferenceOnMove = AdjustReferenceOnMove;
+  /** Adjusts other-sheet references while moving a formula in a sorted range. */
+  AdjustReferenceOnMovedOriginIfOtherSheet = AdjustReferenceOnMovedOriginIfOtherSheet;
   /** Original adjacent outer-function parameter inspection over genuine RPN references;axis adjacency intentionally ignores the other axis and sheet as upstream. @param extend - Native output extent,untouched on an early boundary. @param position - Formula position. @param direction - Original scan direction. @returns Adjacent reference found. */
   GetAdjacentExtendOfOuterFuncRefs(
     extend: [number],

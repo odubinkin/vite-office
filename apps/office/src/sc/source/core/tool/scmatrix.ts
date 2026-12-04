@@ -30,26 +30,40 @@ import {
   string_value_type,
 } from "../../../inc/mtvelements";
 
-/** Original erased matrix_traits; value members reuse the existing Calc SharedString block. */
-const matrix_traits: MatrixTraits<SharedString> = {
-  string_element_block: string_block,
-  integer_element_block: uint16_block,
-  string_callbacks: string_element_callbacks,
-  string_value_type,
-  /** Original uint16_t cast. @param value - Integer input. @returns UInt16. */
-  integer_type(value: number): number {
-    return value & 65535;
-  },
-};
-/** Original matrix_flag_traits differ only in the integer block and native cast. */
-const matrix_flag_traits: MatrixTraits<SharedString> = {
-  ...matrix_traits,
-  integer_element_block: uint8_element_block,
-  /** Original uint8_t cast. @param value - Integer input. @returns UInt8. */
-  integer_type(value: number): number {
-    return value & 255;
-  },
-};
+/** Original matrix traits and specialized flag traits, initialized once the shared Calc blocks are available. @returns Native value and flag traits. */
+function CreateMatrixTraits(): readonly [MatrixTraits<SharedString>, MatrixTraits<SharedString>] {
+  const values: MatrixTraits<SharedString> = {
+    string_element_block: string_block,
+    integer_element_block: uint16_block,
+    string_callbacks: string_element_callbacks,
+    string_value_type,
+    /** Applies the original uint16_t cast. @param value - Integer input. @returns UInt16. */
+    integer_type(value: number): number {
+      return value & 65535;
+    },
+  };
+  return [
+    values,
+    {
+      ...values,
+      integer_element_block: uint8_element_block,
+      /** Applies the original uint8_t cast. @param value - Integer input. @returns UInt8. */
+      integer_type(value: number): number {
+        return value & 255;
+      },
+    },
+  ];
+}
+
+let matrix_traits: MatrixTraits<SharedString> | undefined;
+let matrix_flag_traits: MatrixTraits<SharedString> | undefined;
+
+/** Borrows the native matrix traits after initializing their shared block owners. @returns Original value and flag traits. */
+function GetMatrixTraits(): readonly [MatrixTraits<SharedString>, MatrixTraits<SharedString>] {
+  if (!matrix_traits || !matrix_flag_traits)
+    [matrix_traits, matrix_flag_traits] = CreateMatrixTraits();
+  return [matrix_traits, matrix_flag_traits];
+}
 /** Original UInt8 empty-result and empty-path flags. */
 const SC_MATFLAG_EMPTYRESULT = 1;
 const SC_MATFLAG_EMPTYPATH = 2;
@@ -141,13 +155,14 @@ export class ScMatrixImpl {
   private readonly maMatFlag: multi_type_matrix<SharedString>;
   /** Original three constructors, with vector iterators borrowed through the existing mdds iterator bridge. @param nC - Columns. @param nR - Rows. @param initial - Numeric scalar or original double vector. @returns Internal storage. */
   constructor(nC: number, nR: number, initial?: number | number[]) {
-    if (initial === undefined) this.maMat = new multi_type_matrix(matrix_traits, nR, nC);
+    const [values, flags] = GetMatrixTraits();
+    if (initial === undefined) this.maMat = new multi_type_matrix(values, nR, nC);
     else if (typeof initial === "number")
-      this.maMat = new multi_type_matrix(matrix_traits, nR, nC, double_element_callbacks, initial);
+      this.maMat = new multi_type_matrix(values, nR, nC, double_element_callbacks, initial);
     else {
       const storage = { values: initial, size: initial.length };
       this.maMat = new multi_type_matrix(
-        matrix_traits,
+        values,
         nR,
         nC,
         double_element_callbacks,
@@ -155,7 +170,11 @@ export class ScMatrixImpl {
         new delayed_delete_vector_iterator(storage, initial.length),
       );
     }
-    this.maMatFlag = new multi_type_matrix(matrix_flag_traits, nR, nC);
+    this.maMatFlag = new multi_type_matrix(flags, nR, nC);
+  }
+  /** Copies and transposes the original value storage without the source flag matrix. @param result - Allocated transposed result. @returns Nothing. */
+  MatTrans(result: ScMatrixImpl): void {
+    result.maMat.assign(this.maMat).transpose();
   }
   /** Original explicit content reset, separate from JS object lifetime. @returns Nothing. */
   Clear(): void {
@@ -591,6 +610,10 @@ export class ScMatrix {
   static IsEmptyPathType(nType: ScMatValType): boolean {
     return (nType & ScMatValType.NonvalueMask) === ScMatValType.EmptyPath;
   }
+  /** Transposes the original typed value storage. @param result - Allocated transposed target. @returns Nothing. */
+  MatTrans(result: ScMatrix): void {
+    this.pImpl.MatTrans(result.pImpl);
+  }
   /** Original resize delegates to its actual implementation. @param nC - Columns. @param nR - Rows. @param fVal - Optional fill. @returns Nothing. */
   Resize(nC: number, nR: number, fVal?: number): void {
     this.pImpl.Resize(nC, nR, fVal);
@@ -674,6 +697,54 @@ export class ScMatrix {
   Get(nC: number, nR: number): ScMatrixValue {
     return this.pImpl.Get(nC, nR);
   }
+  /** Copies matrix values in native column order with the original text marker. @param emptyAsZero - Original empty element policy. @returns Typed values including native NaN error payloads. */
+  GetDoubleArray(emptyAsZero = true): Float64Array {
+    const dimensions = { column: 0, row: 0 };
+    this.GetDimensions(dimensions);
+    const values = new Float64Array(dimensions.column * dimensions.row);
+    const marker = CreateDoubleError(FormulaError.ElementNaN);
+    let index = 0;
+    for (let col = 0; col < dimensions.column; col++)
+      for (let row = 0; row < dimensions.row; row++, index++) {
+        const value = this.Get(col, row);
+        try {
+          values[index] =
+            value.nType === ScMatValType.String ||
+            (!emptyAsZero && ScMatrix.IsNonValueType(value.nType))
+              ? marker
+              : ScMatrix.IsNonValueType(value.nType)
+                ? 0
+                : value.fVal;
+        } finally {
+          value.dispose();
+        }
+      }
+    return values;
+  }
+
+  /** Multiplies the original typed matrix vector while preserving text exclusion and numeric error payloads. @param values - Running products with matched dimensions. @returns Nothing. */
+  MergeDoubleArrayMultiply(values: Float64Array): void {
+    const dimensions = { column: 0, row: 0 };
+    this.GetDimensions(dimensions);
+    const marker = CreateDoubleError(FormulaError.ElementNaN);
+    let index = 0;
+    for (let col = 0; col < dimensions.column; col++)
+      for (let row = 0; row < dimensions.row; row++, index++) {
+        const previous = values[index] as number;
+        if (GetDoubleErrorValue(previous) === FormulaError.ElementNaN) continue;
+        const value = this.Get(col, row);
+        try {
+          if (value.nType === ScMatValType.String) values[index] = marker;
+          else if (Number.isFinite(previous)) {
+            const operand = ScMatrix.IsNonValueType(value.nType) ? 0 : value.fVal;
+            values[index] = Number.isFinite(operand) ? previous * operand : operand;
+          }
+        } finally {
+          value.dispose();
+        }
+      }
+  }
+
   /** Original coordinate IsStringOrEmpty delegate. @param nC - Column. @param nR - Row. @returns Original query. */
   IsStringOrEmpty(nC: number, nR: number): boolean {
     return this.pImpl.IsStringOrEmpty(nC, nR);

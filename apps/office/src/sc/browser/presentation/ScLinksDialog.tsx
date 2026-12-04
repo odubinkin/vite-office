@@ -4,10 +4,7 @@ import { DialogHeader } from "../../../framework/browser/presentation/DialogHead
 import type { SvBaseLinksDlg } from "../../../cui/source/dialogs/linkdlg";
 import { LinkManager } from "../../../sfx2/source/appl/linkmgr2";
 import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
-import {
-  CanLoadTableLinkSources,
-  type TableLinkFileAction,
-} from "../workflows/calc-table-link-source";
+import { CanLoadCalcLinkSources, type CalcLinkFileAction } from "../workflows/calc-link-source";
 import { calcSourceFileAccept } from "../workflows/calc-source-file";
 import { ScSheetQuestionDlg } from "./ScSheetQuestionDlg";
 
@@ -23,7 +20,7 @@ export function ScLinksDialog({
   readonly onRefresh: (
     links: readonly SvBaseLink[],
     files: readonly File[],
-    operation: TableLinkFileAction,
+    operation: CalcLinkFileAction,
   ) => Promise<readonly string[]>;
   readonly onClose: () => void;
 }): React.JSX.Element {
@@ -36,7 +33,7 @@ export function ScLinksDialog({
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const picker = useRef<HTMLInputElement>(null);
-  const pendingFiles = useRef<{ operation: TableLinkFileAction; links: readonly SvBaseLink[] }>(
+  const pendingFiles = useRef<{ operation: CalcLinkFileAction; links: readonly SvBaseLink[] }>(
     null,
   );
   const [anchor, setAnchor] = useState(0);
@@ -49,15 +46,15 @@ export function ScLinksDialog({
   );
   const details = selected[0];
 
-  const canRefresh = CanLoadTableLinkSources(
+  const canRefresh = CanLoadCalcLinkSources(
     selected.map(
       /** Reads the selected native client identity. @param row - Selected item. @returns Native link. */
       (row) => row.link,
     ),
   );
 
-  /** Opens a local file or directory picker for the selected native sheet clients. @param operation - Requested link action. @returns Nothing. */
-  function choose(operation: TableLinkFileAction): void {
+  /** Opens a local file or directory picker for the selected native Calc clients. @param operation - Requested link action. @returns Nothing. */
+  function choose(operation: CalcLinkFileAction): void {
     const input = picker.current;
     if (!input || !canRefresh || refreshing) return;
     const links = selected.map(
@@ -87,7 +84,7 @@ export function ScLinksDialog({
       );
       if (first) setSelection([first.link]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update the linked sheets.");
+      setError(err instanceof Error ? err.message : "Unable to update the linked data.");
     } finally {
       setRefreshing(false);
     }
@@ -294,7 +291,7 @@ export function ScLinksDialog({
           type="file"
           hidden
           accept={calcSourceFileAccept}
-          aria-label="Linked sheet source file"
+          aria-label="Linked source file"
           onChange={refresh}
         />
         <div className="office-dialog-actions">

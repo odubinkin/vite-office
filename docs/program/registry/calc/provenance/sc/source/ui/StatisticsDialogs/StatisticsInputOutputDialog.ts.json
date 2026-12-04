@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScStatisticsInputOutputDialog",
+      "CalculateInputAndWriteToOutput",
+      "InputRangesValid"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+    "upstreamSymbols": [
+      "ScStatisticsInputOutputDialog::CalculateInputAndWriteToOutput",
+      "ScStatisticsInputOutputDialog::InputRangesValid",
+      "ScStatisticsInputOutputDialog::SetReference"
+    ],
+    "preservedResponsibilities": [
+      "Retains the modeless statistical input and output draft, named ranges, orientation and the compound native undo scope."
+    ],
+    "omittedResponsibilities": [
+      "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.ts",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+          "marker": "ScStatisticsInputOutputDialog::CalculateInputAndWriteToOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+          "marker": "ScStatisticsInputOutputDialog::InputRangesValid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+          "marker": "ScStatisticsInputOutputDialog::SetReference"
+        }
+      ]
+    }
+  }
+}

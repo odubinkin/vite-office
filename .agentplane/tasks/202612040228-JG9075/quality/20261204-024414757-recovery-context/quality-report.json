@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040228-JG9075",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T02:44:14.757Z",
+  "verdict": "pass",
+  "summary": "Original Calc Insert Cells and Delete Cells dispatch, controls, bounded document movement and history verified.",
+  "evaluated_sha": "be013596e429e90c6631eecfdc392aa85a3bbf7e",
+  "blueprint_digest": "fba8e744e75b33be2c3a40baf23a9891f166754eaccc42c12f05de8ba2fa108a",
+  "findings": [
+    "The new source UI ports exercise both dialogs, count and radio state, direct and typed dispatch, merge boundaries, exact selected strips and undo/redo. Targeted checks covered adjacent clipboard import, focus and structural operations."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040228-JG9075/README.md",
+    "output/calc-next/cellshift-final-calc.log",
+    "output/calc-next/cellshift-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

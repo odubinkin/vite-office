@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+    "status": "local-only",
+    "rationale": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.",
+    "responsibilities": [
+      "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs.",
+      "Admits the shared output operation of the original two-variable and paired range children."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Shares independent native modeless requests, reference admission, completion and sheet refresh across the statistical dialogs."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-statistics-input-output-workflow.ts",
+          "marker": "CalcStatisticsInputOutputWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

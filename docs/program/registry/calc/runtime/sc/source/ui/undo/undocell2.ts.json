@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undocell2.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "random-fill",
+    "capabilityIds": [
+      "CAP-e2a0bf54-e4c5-4982-9a1f-1758f10b4f53",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undocell2.ts",
+        "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx"
+      ],
+      "justification": "Restores the original typed cell slice, reapplies the generated values and broadcasts the original inclusive history extent.\nGDWQC6: Stores the original typed before and prepared formula after-images and preserves the native one-extra-row notification.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UndoSetCells",
+        "SetNewFormulas"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undocell2.cxx",
+      "upstreamSymbols": [
+        "UndoSetCells::DoChange",
+        "UndoSetCells::Undo",
+        "UndoSetCells::Redo"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

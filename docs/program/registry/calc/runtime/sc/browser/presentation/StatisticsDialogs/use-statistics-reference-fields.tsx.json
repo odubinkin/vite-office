@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-fields.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "descriptive-statistics",
+    "capabilityIds": [
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-fields.tsx",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsTwoVariableDialog.cxx"
+      ],
+      "justification": "Shares the modeless paired references and native grid gesture between the statistical children.\nM6DYYV: Preserves original active-edit worksheet picking, selection, and focus restoration for three fields.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useStatisticsReferenceFields"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/descriptivestatisticsdialog.ui",
+      "upstreamSymbols": [
+        "id=\"input-range-edit\"",
+        "id=\"output-range-edit\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

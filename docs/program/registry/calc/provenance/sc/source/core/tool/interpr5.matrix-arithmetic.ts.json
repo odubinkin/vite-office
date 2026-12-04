@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalculateMatrixArithmetic",
+      "GetMinExtent"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr5.cxx",
+    "upstreamSymbols": [
+      "lcl_GetMinExtent",
+      "lcl_MatrixCalculation"
+    ],
+    "preservedResponsibilities": [
+      "Uses the original binary arithmetic intersection shape with broadcast vectors and the typed matrix operand masks and errors."
+    ],
+    "omittedResponsibilities": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-arithmetic.ts",
+          "marker": "CalculateMatrixArithmetic"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "lcl_GetMinExtent("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "lcl_MatrixCalculation("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/scmatrix.cxx",
+          "marker": "ScMatrixImpl::ExecuteBinaryOp("
+        }
+      ]
+    }
+  }
+}

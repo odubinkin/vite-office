@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScDescriptiveStatisticsDialog",
+      "ApplyOutput"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx",
+    "upstreamSymbols": [
+      "ScDescriptiveStatisticsDialog::ApplyOutput",
+      "lclCalcDefinitions"
+    ],
+    "preservedResponsibilities": [
+      "Writes the original bold column or row headers, all fifteen English labels and live worksheet formulas in original order."
+    ],
+    "omittedResponsibilities": [
+      "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.ts",
+          "marker": "ScDescriptiveStatisticsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx",
+          "marker": "ScDescriptiveStatisticsDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/DescriptiveStatisticsDialog.cxx",
+          "marker": "lclCalcDefinitions"
+        }
+      ]
+    }
+  }
+}

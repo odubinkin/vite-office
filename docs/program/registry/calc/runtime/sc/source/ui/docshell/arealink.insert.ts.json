@@ -8,7 +8,9 @@
     "suite": "calc",
     "subsystem": "external-area-links",
     "capabilityIds": [
-      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-f59dfd5b-d45b-42ea-b15b-07c17ff0d01e",
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/source/ui/docshell/arealink.insert.ts",
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx"
       ],
-      "justification": "Registers and initially populates a native area link with independent content and registration history.",
+      "justification": "Registers and initially populates a native area link with independent content and registration history. Applies initial native fit admission before pasting cells while retaining the empty registration when admission fails.\nGFGC6A: Uses the original non-structural first refresh while retaining separate registration and data history.",
       "knownViolations": [],
       "localSymbols": [
         "InsertAreaLink"

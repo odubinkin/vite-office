@@ -1,6 +1,7 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
 import { ImportTables } from "./viewfun2.import-tables";
 import { FillSimple } from "./viewfun2";
+import { FillSeries, type FillSeriesOptions } from "./viewfun2.fill-series";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { ScCellValue } from "../../../inc/cellvalue";
 import { ScUndoEnterData } from "../inc/undocell";
@@ -160,6 +161,10 @@ export class ScViewFunc extends ScTabView {
     return FillSimple(this.data, this.shell, direction);
   }
 
+  /** Applies the original Series operation on the current selection. @param options - Sequence options. @returns Whether filled. */
+  FillSeries(options: FillSeriesOptions): boolean {
+    return FillSeries(this.data, this.shell, options);
+  }
   /** Borrows actual source view/document owners. @param data - View. @param shell - Document shell. @param module - Actual active input reference receiver. @returns View functions. */
   constructor(
     private readonly data: ScViewData,

@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScAnalysisOfVarianceDialog.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "ScAnalysisOfVarianceDialog"
+    ],
+    "upstreamPath": "sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+    "upstreamSymbols": [
+      "id=\"AnalysisOfVarianceDialog\"",
+      "id=\"alpha-adjustment\"",
+      "id=\"radio-two-factor\""
+    ],
+    "preservedResponsibilities": [
+      "Projects the original type selection, reference body and bounded Alpha and replication widgets."
+    ],
+    "omittedResponsibilities": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScAnalysisOfVarianceDialog.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original ANOVA responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScAnalysisOfVarianceDialog.tsx",
+          "marker": "ScAnalysisOfVarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"AnalysisOfVarianceDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"alpha-adjustment\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"radio-two-factor\""
+        }
+      ]
+    }
+  }
+}

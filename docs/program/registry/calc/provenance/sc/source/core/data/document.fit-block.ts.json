@@ -1,0 +1,99 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CanFitBlock",
+      "CanInsertRow",
+      "CanInsertCol",
+      "FitBlock",
+      "UpdateGrow"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CanFitBlock",
+      "ScDocument::CanInsertRow",
+      "ScDocument::CanInsertCol",
+      "ScDocument::FitBlock"
+    ],
+    "preservedResponsibilities": [
+      "Computes native FitBlock rectangles and rejects edge loss and split merges.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "Shares the source table admission check between direct structural edits and FitBlock fit checks.",
+      "Applies the original insert-column, insert-row, delete-row and delete-column order to the block and expands its references."
+    ],
+    "omittedResponsibilities": [
+      "Desktop window, device and wiring services are covered by the current browser adapter when available."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanFitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanInsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "FitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanFitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanInsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::UpdateGrow"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the source responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

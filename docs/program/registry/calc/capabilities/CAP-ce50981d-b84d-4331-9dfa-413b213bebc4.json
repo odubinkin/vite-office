@@ -161,8 +161,8 @@
           "marker": "ScFunctionWizardButton"
         },
         {
-          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
-          "marker": "sheetWorkflows.functionWizard.dialogs"
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "workflows.functionWizard.dialogs"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/cell-input-selection.ts",

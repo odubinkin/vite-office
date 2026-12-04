@@ -1,6 +1,5 @@
 /** @fileoverview ScTable scalar/local-reference,cell-attribute and standard row-height operations over lazy contiguous columns. Device layout and full sheet services remain unported. */
 import { FindAreaPos, GetPrintArea } from "./table1.cursor";
-import { ScRangeList } from "../../../inc/rangelst";
 import { ScDrawPage } from "./drwlayer";
 import { ScLinkMode, ScScenarioFlags } from "../../../inc/global";
 import type { NoteEntry, ScPostIt } from "../../../inc/postit";
@@ -9,7 +8,6 @@ import type { ScOutlineTable } from "./olinetab";
 import { Color, COL_AUTO, COL_LIGHTGRAY } from "../../../../tools/inc/color";
 import type { ScTableProtection } from "./tabprotection";
 import { ScRangeName } from "../tool/rangenam";
-import { SetAllFormulasDirty as dirtyFormulas } from "./table.formula-admission";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
 import type { Grammar } from "../../../../formula/inc/grammar";
@@ -43,7 +41,6 @@ import {
 } from "../../../inc/global";
 import type { EndListeningContext, StartListeningContext } from "../../../inc/listenercontext";
 import type { ScMarkData } from "../../../inc/markdata";
-
 import { ScMultiSelIter } from "../../../inc/markmulti";
 import type { ColumnBlockPosition } from "../../../inc/mtvelements";
 import type {
@@ -52,16 +49,19 @@ import type {
   ScPatternStyleReference,
 } from "../../../inc/patattr";
 import type { ScItemPoolCache } from "../../../inc/poolcach";
-import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
 import { ScFlatUInt16RowSegments } from "../../../inc/segmenttree";
 import {
+  SetAllFormulasDirty as dirtyFormulas,
   SetFormulaCell as adoptFormulaCell,
+  SetFormulaCells as adoptFormulaCells,
   GetFormulaCell as GetFormulaCellFragment,
   GetErrCode as getFormulaError,
   SetFormula as SetFormulaFragment,
 } from "./table.formula-admission";
 import * as table1 from "./table1";
 import * as table2 from "./table2";
+import { InsertCol, DeleteCol } from "./table2.columns";
+import { InsertRow, DeleteRow } from "./table2.rows";
 import { DoAutoOutline } from "./table2.outline";
 import * as table5 from "./table5";
 import * as table7 from "./table7";
@@ -79,29 +79,24 @@ export class ScTable {
   IsScenario(): boolean {
     return this.bScenario;
   }
-
   /** Assigns original sheet scenario state. @param scenario - Whether this is a scenario sheet. @returns Nothing. */
   SetScenario(scenario: boolean): void {
     this.bScenario = scenario;
   }
-
   /** Reports original scenario activation. @returns Whether active. */
   IsActiveScenario(): boolean {
     return this.bActiveScenario;
   }
-
   /** Stores the scenario activation written by ODF. @param active - Whether active. @returns Nothing. */
   SetActiveScenario(active: boolean): void {
     this.bActiveScenario = active;
   }
-
   /** Assigns native scenario attributes. @param comment - Description. @param color - Frame color. @param flags - Original option bits. @returns Nothing. */
   SetScenarioData(comment: string, color: Color, flags: ScScenarioFlags): void {
     this.aScenarioComment = comment;
     this.aScenarioColor = new Color(color.toUInt32());
     this.nScenarioFlags = flags;
   }
-
   /** Reads original scenario attributes. @returns Borrowed scenario values. */
   GetScenarioData(): { comment: string; color: Color; flags: ScScenarioFlags } {
     return {
@@ -177,6 +172,15 @@ export class ScTable {
   GetRangeName(): ScRangeName {
     return this.pRangeName;
   }
+  private mbTotalsRowBelow = true;
+  /** Reads the source worksheet summary direction. @returns Whether summaries follow the data. */
+  GetTotalsRowBelow(): boolean {
+    return this.mbTotalsRowBelow;
+  }
+  /** Sets the source worksheet summary direction. @param value - Whether summaries follow the data. @returns Nothing. */
+  SetTotalsRowBelow(value: boolean): void {
+    this.mbTotalsRowBelow = value;
+  }
   private mpDBDataNoName: ScDBData | null = null;
   /** Borrows the anonymous range owned by this sheet. @returns Range or null. */
   GetAnonymousDBData(): ScDBData | null {
@@ -240,6 +244,10 @@ export class ScTable {
   InvalidatePageBreaks(): void {
     this.mbPageBreaksValid = false;
   }
+  InsertRow = InsertRow;
+  DeleteRow = DeleteRow;
+  InsertCol = InsertCol;
+  DeleteCol = DeleteCol;
   UndoToTable = table2.UndoToTable;
   RemoveManualBreaks = table5.RemoveManualBreaks;
   HasManualBreaks = table5.HasManualBreaks;
@@ -493,18 +501,7 @@ export class ScTable {
   HasBlockMatrixFragment(...args: Parameters<typeof table2.HasBlockMatrixFragment>): boolean {
     return table2.HasBlockMatrixFragment.apply(this, args);
   }
-  /** Original DeleteSelection traverses allocated columns only and forwards the native broadcast policy. @param flags - Native deletion flags. @param marks - Actual native marks. @param broadcast - Original defaulttrue. @returns Nothing. */
-  DeleteSelection(flags: InsertDeleteFlags, marks: ScMarkData, broadcast = true): void {
-    for (const column of this.aCol) column.DeleteSelection(flags, marks, broadcast);
-    if (flags & InsertDeleteFlags.ATTRIB) {
-      const ranges = new ScRangeList();
-      marks.FillRangeListWithMarks(ranges, false);
-      for (const { aStart, aEnd } of ranges)
-        if (aStart.Tab() === this.nTab)
-          this.mpCondFormatList?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
-    }
-    this.SetStreamValid(false);
-  }
+  DeleteSelection = table2.DeleteSelection;
   /** Original multi-column spans clamp to allocated columns and retain sparse storage. @param state - Selection accumulator. @param marks - Actual marks. @param deep - Include inherited items. @returns Nothing. */
   MergeSelectionPattern(state: ScMergePatternState, marks: ScMarkData, deep: boolean): void {
     for (const span of marks.GetMarkedColSpans()) {
@@ -527,6 +524,7 @@ export class ScTable {
       (this.aCol[col] as ScColumn).MergePatternArea(state, firstRow, lastRow, deep);
     if (last !== lastCol) this.aDefaultColData.MergePatternArea(state, firstRow, lastRow, deep);
   }
+  GetDataAreaSubrange = table1.GetDataAreaSubrange;
   /** Original table1.cxx connected-area expansion and shrinking. Uses the real uncached HasDataAt overload;native iterator hints only optimize lookup. @param firstCol - Start column reference. @param firstRow - Start row reference. @param lastCol - End column reference. @param lastRow - End row reference. @param includeOld - Retain original bounds. @param onlyDown - Change only final row. @returns Nothing. */
   GetDataArea(
     firstCol: [number],
@@ -901,14 +899,12 @@ export class ScTable {
   EndListening(...args: Parameters<typeof table5.EndListening>): void {
     table5.EndListening.apply(this, args);
   }
-  /** Marks native default-context formula state without per-cell calculation. @param context - Default dirty context. @returns Nothing. */
-  SetAllFormulasDirty(context: SetFormulaDirtyContext): void {
-    return dirtyFormulas.call(this, context);
-  }
+  SetAllFormulasDirty = dirtyFormulas;
   /** Writes a formula at valid coordinates through the actual column. @param col - Column. @param row - Row. @param source - Formula. @param grammar - ODFF grammar. @returns Nothing. */
   SetFormula(col: number, row: number, source: OUStringConstReference, grammar: Grammar): void {
     return SetFormulaFragment.call(this, col, row, source, grammar);
   }
+  SetFormulaCells = adoptFormulaCells;
   /** Adopts compiled formula content through the actual column. @param col - Column. @param row - Row. @param cell - Matching compiled owner. @returns Adopted cell or null. */
   SetFormulaCell(col: number, row: number, cell: ScFormulaCell): ScFormulaCell | null {
     return adoptFormulaCell.call(this, col, row, cell);
@@ -961,6 +957,7 @@ export class ScTable {
       ? (this.aCol[col] as ScColumn).GetValue(row)
       : 0;
   }
+  IsNotesBlockEmpty = table2.IsNotesBlockEmpty;
   /** Looks up a note in an allocated column. @param col - Column. @param row - Row. @returns Borrowed note or null. */
   GetNote(col: number, row: number): ScPostIt | null {
     return this.aCol[col]?.GetCellNote(row) ?? null;

@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "capabilityIds": [
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr3.t-distribution.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+      ],
+      "justification": "Preserves original beta-based right- and two-tailed Student probabilities, integer parameter policy and the shared inverse bracketing algorithm.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretStudentT",
+        "GetTDist",
+        "GetTInv"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr3.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::GetTDist",
+        "ScInterpreter::ScTDist()",
+        "ScInterpreter::ScTDist_T",
+        "ScInterpreter::GetTInv"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

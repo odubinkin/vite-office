@@ -64,7 +64,25 @@
       "SetChangeViewSettings",
       "GetPrintArea",
       "FindAreaPos",
-      "GetNextPos"
+      "GetNextPos",
+      "InsertRow",
+      "DeleteRow",
+      "InsertCol",
+      "DeleteCol",
+      "FitBlock",
+      "IsNotesBlockEmpty",
+      "FillTab",
+      "FillTabMarked",
+      "GetString",
+      "SetString",
+      "Reorder",
+      "Sort",
+      "GetAnonymousDBData",
+      "GetTotalsRowBelow",
+      "SetTotalsRowBelow",
+      "RoundValueAsShown",
+      "SetFormulaCells",
+      "GetDataAreaSubrange"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -94,7 +112,20 @@
       "ScDocument::SetAnonymousDBData",
       "ScDocument::InsertTabs",
       "ScDocument::FindAreaPos",
-      "ScDocument::GetNextPos"
+      "ScDocument::GetNextPos",
+      "ScDocument::InsertRow",
+      "ScDocument::DeleteRow",
+      "ScDocument::InsertCol",
+      "ScDocument::DeleteCol",
+      "ScDocument::FitBlock",
+      "ScDocument::IsNotesBlockEmpty",
+      "ScDocument::FillTab",
+      "ScDocument::FillTabMarked",
+      "ScDocument::GetString",
+      "ScDocument::GetAnonymousDBData()",
+      "ScDocument::GetTotalsRowBelow",
+      "ScDocument::SetTotalsRowBelow",
+      "ScDocument::GetDataAreaSubrange"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -158,7 +189,18 @@
       "Exposes the native multi-source clipboard operation on its original workbook owner.",
       "Makes selection data available through the original workbook owner and whole-column state query.",
       "Exposes original formula completion entries through the workbook owner.",
-      "Binds the native transfer operation to the actual Calc document."
+      "Binds the native transfer operation to the actual Calc document.",
+      "Exposes the original admission test on the workbook.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair.",
+      "Binds the original column operation overloads on the actual workbook document.",
+      "Exposes FitBlock on the native document owner.",
+      "Exposes the original note-specific query on the workbook.",
+      "Binds the original separate fill routes to the workbook.",
+      "Exposes the native worksheet scalar string contracts on the document instance.",
+      "Keeps the native document sort contract and the document-temporary database range owner.",
+      "Reads and writes the original sheet summary direction through document methods.",
+      "Binds original Calc format-based rounding to the document owner.",
+      "Exposes native bounded input trimming and prepared formulas in the worksheet document."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -528,6 +570,90 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "CanFitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertCol"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
+          "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "FitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "FillTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetString"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "Reorder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetTotalsRowBelow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "RoundValueAsShown"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -870,6 +996,78 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
           "marker": "ScDocument::TransferTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanFitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteCol"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::IsNotesBlockEmpty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTabMarked"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetAnonymousDBData()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Sort("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::Reorder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetTotalsRowBelow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::RoundValueAsShown("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetDataAreaSubrange"
         }
       ]
     }

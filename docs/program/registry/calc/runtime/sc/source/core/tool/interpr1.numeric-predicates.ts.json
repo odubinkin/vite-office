@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr1.numeric-predicates.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "paired-t-test",
+    "capabilityIds": [
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr1.numeric-predicates.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx"
+      ],
+      "justification": "Preserves the native distinction between numeric, text, empty and error cells and the absolute truncated parity predicate on scalar and array operands.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretNumericPredicate",
+        "IsOdd"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr1.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScIsValue()",
+        "ScInterpreter::IsEven()",
+        "ScInterpreter::ScIsOdd()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

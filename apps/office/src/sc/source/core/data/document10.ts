@@ -188,7 +188,7 @@ export function StartAllListeners(this: ScDocument, range: ScRange): void {
   }
 }
 
-/** Original document10 single-row fast path through native context preparation,real table/column copying and original reference completion. Notes/sparklines have no represented stores in this CONTENTS slice and no fake getters are installed. @param this - Actual destination. @param context - Actual paste context. @param col1 - First destination column. @param row1 - First destination row. @param col2 - Last destination column. @param row2 - Last destination row. @returns Whether this native fast path handled the source. */
+/** Original document10 single-row fast path through native context preparation,real table/column copying and original reference completion. Source notes are borrowed from their own clipboard store. @param this - Actual destination. @param context - Actual paste context. @param col1 - First destination column. @param row1 - First destination row. @param col2 - Last destination column. @param row2 - Last destination row. @returns Whether this native fast path handled the source. */
 export function CopyOneCellFromClip(
   this: ScDocument,
   context: CopyFromClipContext,
@@ -198,10 +198,14 @@ export function CopyOneCellFromClip(
   row2: number,
 ): boolean {
   const clip = context.getClipDoc();
+  const flags = context.getInsertFlag();
+  const selectedNotes =
+    context.isCloneNotes() && flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB);
   if (
     clip.GetClipParam().mbCutMode ||
-    (context.getInsertFlag() !== InsertDeleteFlags.CONTENTS &&
-      !(context.isAsLink() && context.getInsertFlag() & InsertDeleteFlags.CONTENTS))
+    (flags !== InsertDeleteFlags.CONTENTS &&
+      !selectedNotes &&
+      !(context.isAsLink() && flags & InsertDeleteFlags.CONTENTS))
   )
     return false;
   const range = clip.GetClipParam().getWholeRange();
@@ -220,9 +224,14 @@ export function CopyOneCellFromClip(
   context.setSingleCellColumnSize(width);
   for (let offset = 0; offset < width; ++offset, source.IncCol()) {
     context.setSingleCellPattern(offset, clip.GetPattern(source));
+    if (context.isCloneNotes()) context.setSingleCellNote(offset, clip.GetNote(source));
     const column = table.FetchColumn(source.Col());
     if (!column) throw Error("Clipboard source column assertion");
-    if (!context.isAsLink() && column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT)
+    if (
+      !selectedNotes &&
+      !context.isAsLink() &&
+      column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT
+    )
       return false;
     UpdateScriptTypes.call(column, source.Row(), source.Row());
     context.setSingleCell(source, column);
@@ -864,6 +873,23 @@ export function SetFormulaCell(
   if (table) return table.SetFormulaCell(position.Col(), position.Row(), cell);
   cell.Dispose();
   return null;
+}
+
+/** Preserves the original multi-sheet bypass while trimming a single-sheet source area. @param this - Workbook. @param range - Mutable bounded area. @returns Whether a data range is available. */
+export function GetDataAreaSubrange(this: ScDocument, range: ScRange): boolean {
+  const tab = range.aStart.Tab();
+  return tab !== range.aEnd.Tab() || (this.FetchTable(tab)?.GetDataAreaSubrange(range) ?? true);
+}
+
+/** Adopts a prepared formula column through the original sheet owner. @param this - Workbook. @param position - First cell. @param cells - Prepared formula column. @returns Whether inserted. */
+export function SetFormulaCells(
+  this: ScDocument,
+  position: ScAddress,
+  cells: readonly ScFormulaCell[],
+): boolean {
+  return (
+    this.FetchTable(position.Tab())?.SetFormulaCells(position.Col(), position.Row(), cells) ?? false
+  );
 }
 
 /** Original ScDocument::RenameTab name checks and stream invalidation over represented sheets. Chart and solver services are outside this core slice. @param tab - Existing sheet. @param name - New name. @param externalDocument - Composed external name flag. @returns Renamed.  @param this - Original document owner. */

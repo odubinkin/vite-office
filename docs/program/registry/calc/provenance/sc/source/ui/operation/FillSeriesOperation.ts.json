@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/FillSeriesOperation.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillSeriesOperation",
+      "runImplementation"
+    ],
+    "upstreamPath": "sc/source/ui/operation/FillSeriesOperation.cxx",
+    "upstreamSymbols": [
+      "FillSeriesOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Owns editability, source geometry, original start value, range snapshots and mutation.",
+      "Uses the active application sort lists for original Series AutoFill."
+    ],
+    "omittedResponsibilities": [
+      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillSeriesOperation.ts",
+          "marker": "FillSeriesOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillSeriesOperation.cxx",
+          "marker": "FillSeriesOperation::runImplementation"
+        }
+      ]
+    }
+  }
+}

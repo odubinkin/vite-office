@@ -14,7 +14,9 @@
       "MakeScenario",
       "ModifyScenario",
       "Undo",
-      "Redo"
+      "Redo",
+      "GetAppOptions",
+      "DoConsolidate"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -54,7 +56,10 @@
       "Supplies the workbook reference device for measuring display text.",
       "Exposes matrix-output reconciliation on the live shell.",
       "Updates a tracked comment as document content without creating a separate Undo action.",
-      "Rebuilds the live link clients from adopted workbook metadata."
+      "Rebuilds the live link clients from adopted workbook metadata.",
+      "Uses the canonical CSV filter identifier also used by area-link refresh.",
+      "Lends active Calc application options to the represented document operation owner.",
+      "Makes the original consolidation transaction available on its document shell owner."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -192,6 +197,26 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "GetAppOptions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "DoConsolidate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
         }
       ],
       "upstream": [
@@ -274,6 +299,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
           "marker": "ScDocShell::UpdateLinks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "SC_TEXT_CSV_FILTER_NAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::DoConsolidate"
         }
       ]
     }

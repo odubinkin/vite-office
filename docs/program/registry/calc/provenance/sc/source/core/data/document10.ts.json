@@ -39,7 +39,9 @@
       "HasClipFilteredRows",
       "ApplyPatternAreaTab",
       "EndListeningIntersectedGroup",
-      "InsertTab"
+      "InsertTab",
+      "SetFormulaCells",
+      "GetDataAreaSubrange"
     ],
     "upstreamSymbols": [
       "ScDocument::RegroupFormulaCells",
@@ -78,10 +80,12 @@
       "Disposes the removed sheet and its native resources as one owned table.",
       "Retains the source facade binding for the scalar insert operation while delegating to its dedicated owner.",
       "Shares the native listener and broadcaster completion across ordinary and disjoint-source clipboard copies.",
-      "Uses native link construction in the admitted single-row content path."
+      "Uses native link construction in the admitted single-row content path.",
+      "Borrows notes on the original single-row fast path without copying unselected scalar content.",
+      "Delegates bulk formula adoption and preserves the original no-trim multi-sheet case."
     ],
     "omittedResponsibilities": [
-      "PasteFromClip/EnterBlock and task74 UI acceptance remain pending. Public default-content CopyFromClip,document UndoToDocument and content-only paste history are implemented in the admitted slice;general sparse-sheet copy,foreign formatter merge,rich text,notes,sparklines,drawings,3D/matrix,nondefault paste,complete formatter/layout services remain unported."
+      "PasteFromClip/EnterBlock and task74 UI acceptance remain pending. Public default-content CopyFromClip,document UndoToDocument and content-only paste history are implemented in the admitted slice;general sparse-sheet copy,foreign formatter merge,rich text,sparklines,drawings,3D/matrix,nondefault paste,complete formatter/layout services remain unported."
     ],
     "evidence": {
       "local": [
@@ -200,6 +204,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "CopyOneCellFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -322,6 +342,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
           "marker": "ScDocument::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetDataAreaSubrange"
         }
       ]
     }

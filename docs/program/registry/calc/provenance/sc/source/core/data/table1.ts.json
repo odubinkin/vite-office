@@ -12,7 +12,8 @@
       "GetDataArea",
       "AddCondFormat",
       "UpdateReference",
-      "HasDataStart"
+      "HasDataStart",
+      "GetDataAreaSubrange"
     ],
     "upstreamSymbols": [
       "SetOptimalHeightsToRows",
@@ -20,7 +21,8 @@
       "ScTable::GetDataArea",
       "ScTable::AddCondFormat",
       "ScTable::UpdateReference",
-      "ScTable::GetDataStart"
+      "ScTable::GetDataStart",
+      "ScTable::GetDataAreaSubrange"
     ],
     "preservedResponsibilities": [
       "TaskGKVVR7 connects source standard automatic row-height arithmetic and genuine compressed geometry/flags to current FontHeight UI and attribute Undo/Redo. Original contiguous pool defaults extend through ATTR_MARGIN143. Standard uniform-script unwrapped/unrotated rows use native 256-twip startup minimum,23-twip correction,margin/emphasis and pixel-change conditions. Selected sheets retain one original shared context. React uses actual row segments and bounded physical scrolling; ODS row styles apply to real sheet storage. Device-based initialization/script scanning,rich/wrapped/rotated/merged layout,drawing/hidden rows and standalone height dialogs remain unported. Nonstandard represented attribute profiles decline adjustment;unrepresented foreign layout properties,mixed-script text and device layout remain unverified. Writer primary saving/no-recovery/visible-content policy is retained; broad parity remains unverified.",
@@ -32,7 +34,9 @@
       "Allocates a conditional format key from the native list maximum and transfers ownership.",
       "Visits allocated formula columns across the sheet during reference movement.",
       "Admits the original sheet data start for nonempty cells, visible attributes and notes.",
-      "Combines sparse measured cell heights with compressed font attribute maxima before updating row geometry."
+      "Combines sparse measured cell heights with compressed font attribute maxima before updating row geometry.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Trims a bounded area by aggregating the native allocated column data spans."
     ],
     "omittedResponsibilities": [
       "Only the consumed responsibilities are represented; full original constructors, UNO/property-map graph, VCL/device/layout and native dialogs remain unverified."
@@ -82,6 +86,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-optimal-size.test.tsx",
           "marker": "ports testcommand_SetOptimalColumnWidth"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "GetDataAreaSubrange"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -116,6 +132,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
           "marker": "ScTable::SetOptimalHeight"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetDataAreaSubrange"
         }
       ]
     }

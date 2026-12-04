@@ -223,7 +223,7 @@ it("retains absolute and local references when dependent sheets and the original
       expect(
         entry.GetExpression(entry.GetValidSrcPos(), 0, FormulaGrammar.Grammar.GRAM_ODFF),
       ).toContain("#REF!");
-      expect(entry.GetExpression(entry.GetValidSrcPos(), 0, grammar)).toContain("A2");
+      expect(entry.GetExpression(entry.GetValidSrcPos(), 0, grammar)).toBe("A1+#REF!");
     } finally {
       entry.Dispose();
     }

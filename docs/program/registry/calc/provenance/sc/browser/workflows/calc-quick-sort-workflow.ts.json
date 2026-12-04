@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
+    "status": "local-only",
+    "rationale": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
+    "responsibilities": [
+      "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation.",
+      "Routes the original Sort and quick commands through shared range confirmation and native dispatch.",
+      "Regenerates existing subtotal rows when the original sort command targets an active group descriptor.",
+      "Uses the shared native sort range confirmation for Shuffle and routes directly to the original sort operation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds the original Sfx slots and asynchronous browser warning to the worksheet sort operation."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
+          "marker": "CalcQuickSortWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

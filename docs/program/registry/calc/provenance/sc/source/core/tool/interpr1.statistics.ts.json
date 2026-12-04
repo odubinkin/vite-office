@@ -21,6 +21,34 @@
         {
           "path": "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
           "marker": "dispatches all native filtered and hidden-row SUBTOTAL selectors"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
+          "marker": "InterpretStatisticOpcode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
         }
       ],
       "upstream": [
@@ -39,6 +67,50 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
           "marker": "ScInterpreter::ScMax"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScMedian("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::CalculatePearsonCovar("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "ScInterpreter::ScDevSq()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocStdNormDist"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocSNormInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTDist"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocTInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiTest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocChiInv"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatMult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "case ocMatTrans"
         }
       ]
     },
@@ -53,10 +125,17 @@
     "localSymbols": [
       "ScSubTotal",
       "InterpretStatistics",
-      "GetStVarParams"
+      "GetStVarParams",
+      "InterpretStatisticOpcode"
     ],
     "preservedResponsibilities": [
-      "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance."
+      "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
+      "Dispatches the added native descriptive operations by their formula byte.",
+      "Dispatches the original paired statistical family using source opcodes.",
+      "Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.",
+      "Dispatches source standard normal functions alongside the other implemented statistical operations.",
+      "Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners.",
+      "Dispatches the source report's native contingency, inverse and matrix operations."
     ],
     "omittedResponsibilities": [
       "Text-as-zero variants, unrelated statistics, reference-list array results and formatter metadata remain outside this slice."

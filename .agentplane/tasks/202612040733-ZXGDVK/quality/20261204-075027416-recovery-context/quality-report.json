@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040733-ZXGDVK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T07:50:27.416Z",
+  "verdict": "pass",
+  "summary": "Native Descriptive Statistics output, live formulas and grouped history are verified within the approved Calc scope.",
+  "evaluated_sha": "7dc360ef40cbdc0cb2a5424955edfe9e537abf2f",
+  "blueprint_digest": "df625f7a531bc699e831958162fe56af590c7f1352f0525a33cb0001ac1df1d9",
+  "findings": [
+    "The pinned complete dialog case and 90 direct statistical fixture results pass. Array IF and DATE inside a literal still require separate formula services."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040733-ZXGDVK/README.md",
+    "output/calc-next/descriptive-target-final.log",
+    "output/calc-next/descriptive-resource-retest.log",
+    "output/calc-next/descriptive-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

@@ -1,4 +1,8 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import {
+  CalcStatisticsDialogs,
+  type CalcStatisticsDialogRequests,
+} from "./StatisticsDialogs/CalcStatisticsDialogs";
 import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 import { SpecialCharacterDialog } from "../../../svx/browser/dialog/SpecialCharacterDialog";
@@ -18,6 +22,12 @@ import type { ScRange } from "../../inc/address";
 import { ScPrintAreasDlg, type ScPrintReferenceInput } from "./ScPrintAreasDlg";
 import { ScNameManagerDlg, ScNamePasteDlg } from "./namedlg/ScNameDialogs";
 import { ScNameCreateDlg } from "./namedlg/ScNameCreateDlg";
+import { ScSubTotalDialogHost } from "./dbgui/ScSubTotalDlg";
+import { ScSortDialogHost } from "./dbgui/ScSortDlg";
+import { ScSortWarningDlg } from "./dbgui/ScSortWarningDlg";
+import { ScDuplicateRecordsDialogHost } from "./miscdlgs/ScDuplicateRecordsDlg";
+import { ScDataFormDlg } from "./miscdlgs/ScDataFormDlg";
+import { ScConsolidateDlg } from "./dbgui/ScConsolidateDlg";
 import { ScColRowNameRangesDlg } from "./namedlg/ScColRowNameRangesDlg";
 import { ScCalcOptionsDialog } from "./optdlg/ScCalcOptionsDialog";
 import { ScNameDefDlg } from "./namedlg/ScNameDefDlg";
@@ -25,6 +35,8 @@ import { ScCondFormatDlg } from "./condformat/ScCondFormatDlg";
 import { ScCondFormatOverlapDlg } from "./condformat/ScCondFormatOverlapDlg";
 import { ScCondFormatManagerDlg } from "./condformat/ScCondFormatManagerDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
+import { ScFillSeriesDialogHost } from "./ScFillSeriesDlg";
+import { ScCellShiftDialogHost } from "./ScCellShiftDlg";
 import { ScMetricInputDlg } from "./ScMetricInputDlg";
 import { ScSheetTabDialog } from "./ScSheetTabDialog";
 import { ScHFEditDlg } from "./pagedlg/ScHFEditDlg";
@@ -75,6 +87,8 @@ interface CalcSheetDialogsProps {
   readonly databaseDialog: ReturnType<
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
+  readonly statisticsDialogs: CalcStatisticsDialogRequests;
+  readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
     CalcSheetWorkflows["functionWizard"]["dialogs"]["GetSnapshot"]
@@ -107,6 +121,8 @@ export function CalcSheetDialogs({
   namePaste,
   createNames,
   labelRanges,
+  consolidation,
+  statisticsDialogs,
   databaseDialog,
   validity,
   optionsDialog,
@@ -127,12 +143,19 @@ export function CalcSheetDialogs({
   const hyperlink = useCalcDialog(hyperlinkDialogs);
   const characterDialogs = sheetWorkflows.cellFormat.characterDialog.dialogs;
   const character = useCalcDialog(characterDialogs);
+  const dataForm = useCalcDialog(sheetWorkflows.dataForm.dialogs);
   const links = sheetWorkflows.controller.links;
   const externalLinks = useCalcDialog(links.dialogs);
   const externalData = useCalcDialog(links.externalData.dialogs);
   return (
     <>
+      <ScCellShiftDialogHost workflow={sheetWorkflows.cellShift} />
+      <ScFillSeriesDialogHost dialogs={sheetWorkflows.fillSeriesDialogs} />
       <ScAutoFilterHeaderDlg workflow={sheetWorkflows.autoFilter} />
+      <ScSortWarningDlg workflow={sheetWorkflows.quickSort} />
+      <ScSortDialogHost workflow={sheetWorkflows.quickSort} />
+      <ScSubTotalDialogHost workflow={sheetWorkflows.subtotals} />
+      <ScDuplicateRecordsDialogHost workflow={sheetWorkflows.duplicateRecords} />
       {externalData && (
         <ScLinkedAreaDialog
           key={externalData.id}
@@ -335,6 +358,8 @@ export function CalcSheetDialogs({
         <ScInsertContentsDlg
           key={pasteText.id}
           initial={pasteText.request.initial}
+          shift={pasteText.request.shift}
+          fill={pasteText.request.fill}
           onRespond={
             /** Completes the text-paste dialog with its accepted result. @param value - Accepted dialog result. @returns Request completion result. */ (
               value,
@@ -414,6 +439,48 @@ export function CalcSheetDialogs({
             /** Selects the chosen database name in the worksheet. @param name - Native name. @returns Dialog completion. */ (
               name,
             ) => sheetWorkflows.databaseRanges.dialogs.Complete(databaseDialog.id, name)
+          }
+        />
+      )}
+      {dataForm && (
+        <ScDataFormDlg
+          key={dataForm.id}
+          model={dataForm.request}
+          onClose={
+            /** Closes the native worksheet form. @returns Nothing. */ () =>
+              sheetWorkflows.dataForm.Close()
+          }
+          onApply={
+            /** Applies the original record operation. @param command - Native operation. @returns Whether worksheet data changed. */ (
+              command,
+            ) => sheetWorkflows.dataForm.Apply(dataForm.request, command)
+          }
+        />
+      )}
+      <CalcStatisticsDialogs
+        statisticsDialogs={statisticsDialogs}
+        sheetWorkflows={sheetWorkflows}
+        onReference={onReference}
+        referenceInput={referenceInput}
+      />
+      {consolidation && (
+        <ScConsolidateDlg
+          key={consolidation.id}
+          model={consolidation.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Highlights the active source or destination. @param range - Picked reference. @returns Nothing. */ (
+              range,
+            ) => onReference(consolidation, range)
+          }
+          onCancel={
+            /** Cancels the original modeless child window. @returns Nothing. */ () =>
+              sheetWorkflows.consolidation.dialogs.Cancel(consolidation.id)
+          }
+          onAccept={
+            /** Returns the original typed consolidation item. @param item - Confirmed item. @returns Nothing. */ (
+              item,
+            ) => sheetWorkflows.consolidation.dialogs.Complete(consolidation.id, item)
           }
         />
       )}

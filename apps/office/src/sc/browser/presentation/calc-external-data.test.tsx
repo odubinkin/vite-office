@@ -253,3 +253,24 @@ it("inserts an XLSX global range into a matching marked block and round-trips it
     detached.Dispose();
   }
 });
+
+it("keeps the empty registration when a merge prevents the initial imported block from fitting", /** Exercises native fit admission before applying any external cells. @returns Completion. */ async () => {
+  const { controller, frame } = fixture();
+  const doc = controller.shell.GetDocument();
+  doc.DoMerge(1, 1, 2, 1, 0);
+  doc.SetValue(new ScAddress(), 17);
+  const dialog = await open();
+  browse(dialog, new File(["1,2\n3,4\n"], "blocked.csv"));
+  await dialog.findByRole("option", { name: "CSV_all" });
+  fireEvent.click(dialog.getByRole("button", { name: "OK" }));
+  expect(screen.queryByRole("dialog", { name: "External Data" })).toBeNull();
+  expect(GetLinkNames(doc)[0]?.GetDestArea().equals(new ScRange())).toBe(true);
+  expect(doc.GetValue(new ScAddress())).toBe(17);
+  expect(doc.IsMerged(new ScAddress(1, 1, 0))).toBe(true);
+  expect(controller.shell.GetUndoManager().GetUndoActionCount()).toBe(1);
+  act(
+    /** Undoes the native empty registration. @returns Nothing. */
+    () => frame.GetDispatcher().Execute(".uno:Undo"),
+  );
+  expect(GetLinkNames(doc)).toHaveLength(0);
+});

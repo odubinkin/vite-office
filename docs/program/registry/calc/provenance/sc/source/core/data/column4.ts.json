@@ -15,7 +15,9 @@
       "UpdateScriptTypes",
       "EndListeningIntersectedGroups",
       "EndListeningIntersectedGroup",
-      "GetUnprotectedCells"
+      "GetUnprotectedCells",
+      "CopyOneCellFromClip",
+      "SetValues"
     ],
     "upstreamSymbols": [
       "StartListeningFormulaCellsHandler",
@@ -24,7 +26,9 @@
       "ScColumn::UpdateScriptTypes",
       "ScColumn::EndListeningIntersectedGroups",
       "ScColumn::EndListeningIntersectedGroup",
-      "ScColumn::GetUnprotectedCells"
+      "ScColumn::GetUnprotectedCells",
+      "ScColumn::CopyOneCellFromClip",
+      "ScColumn::SetValues"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -34,7 +38,9 @@
       "Original EndListeningIntersectedGroups checks actual first/last positions,ends real boundary groups and records native top/bottom addresses before deletion splits ownership. Optional result vectors retain native branches.",
       "Restored original document/table/column SetString parse-and-release chain and single-cell shared-group listener teardown using the actual formatter, policies, cell values, stores and listeners. Single-line SetTextCell uses the supplied ScSetStringParam or original setTextInput defaults. Cell-value string commit/release uses SetString instead of promoting newline-bearing string variants through SetTextCell. Edit release transfers the exact object without Clone/destruction; nullable edit arguments and rejected-destination destruction follow source unique_ptr semantics. Column release forwards listening modes and content-only DeleteContent preserves text attributes. Existing unrepresented formula-group compute/stream-cache services are not replaced with fake callbacks; full native module/allocator/thread/cache QA and original multiline EditEngine generation remain unverified/incomplete. No UI save/autosave/recovery policy changes.",
       "ScColumn collects unlocked native attribute runs into the original joined range list.",
-      "Replays cell formatting along with the native single-row link cells when requested."
+      "Replays cell formatting along with the native single-row link cells when requested.",
+      "Applies the original single-row note duplication and removes old notes through the native clipboard deletion mask.",
+      "Writes contiguous numeric series with the original cell and text-attribute stores and native notifications."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -92,6 +98,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "CopyOneCellFromClip"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column4.ts",
+          "marker": "SetValues"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
@@ -114,6 +136,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
           "marker": "ScColumn::CopyOneCellFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::SetValues"
         }
       ]
     }

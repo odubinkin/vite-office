@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetUpRegIGamma",
+      "GetGammaContFraction",
+      "GetGammaSeries"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr6.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::GetUpRegIGamma",
+      "ScInterpreter::GetGammaContFraction",
+      "ScInterpreter::GetGammaSeries"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the original normalized upper incomplete gamma and split continued fraction and series behavior used to resolve the standard normal tail."
+    ],
+    "omittedResponsibilities": [
+      "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr6.gamma-distribution.ts",
+          "marker": "GetUpRegIGamma"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetUpRegIGamma("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetGammaContFraction("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr6.cxx",
+          "marker": "ScInterpreter::GetGammaSeries("
+        }
+      ]
+    }
+  }
+}

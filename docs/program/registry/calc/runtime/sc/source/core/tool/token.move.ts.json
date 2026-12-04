@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "clipboard",
     "capabilityIds": [
-      "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1"
+      "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/tool/token.move.ts",
-        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/token.cxx"
       ],
-      "justification": "Rebases relative and absolute references for moved formulas and preserves range endpoint flags and containment.",
+      "justification": "Rebases relative and absolute references for moved formulas and preserves range endpoint flags and containment.\n6SE87B: Preserves external targets and other-sheet relative operands while moving the formula position.",
       "knownViolations": [],
       "localSymbols": [
-        "AdjustReferenceOnMove"
+        "AdjustReferenceOnMove",
+        "AdjustReferenceOnMovedOriginIfOtherSheet"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/token.cxx",

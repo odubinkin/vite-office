@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+          "marker": "PasteWithCellShift"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+          "marker": "ports tdf65856 and tdf69750"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::Repeat"
+        }
+      ]
+    },
+    "localSymbols": [
+      "PasteWithCellShift"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun3.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::PasteFromClip"
+    ],
+    "preservedResponsibilities": [
+      "Executes the real bounded insertion before applying clipboard cells and retains both original effects under one history entry."
+    ],
+    "omittedResponsibilities": [
+      "Browser source acquisition is limited to the current owned cell clipboard for structural repeat and typed native cell paste.",
+      "Desktop drawings, DDE connections and live Change Tracking remain their own services."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun3.shift.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original Paste Special move sensitivity and staged paste responsibilities into one focused TypeScript file for each native owner."
+    }
+  }
+}

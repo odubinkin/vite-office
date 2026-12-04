@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/token.shift.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-f59dfd5b-d45b-42ea-b15b-07c17ff0d01e"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/token.shift.ts",
+        "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/token.cxx"
+      ],
+      "justification": "Ports insert and deletion geometry, name and reference adjustment, sticky boundaries and error marking.",
+      "knownViolations": [],
+      "localSymbols": [
+        "AdjustReferenceOnShift"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/tool/token.cxx",
+      "upstreamSymbols": [
+        "ScTokenArray::AdjustReferenceOnShift"
+      ]
+    }
+  }
+}

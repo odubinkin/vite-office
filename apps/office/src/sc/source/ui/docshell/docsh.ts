@@ -1,4 +1,5 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { DoConsolidate } from "./docsh5.consolidate";
 import { UpdateTableLinks } from "./tablink";
 import { ResolveSpilledOutputs } from "./docsh5.spill";
 import { ERRCODE_NONE, ErrCodeMsg } from "../../../../comphelper/inc/errcode";
@@ -49,7 +50,7 @@ import {
   SCWARN_IMPORT_ROW_OVERFLOW,
 } from "../../../inc/scerrors";
 import { ScDocument } from "../../../inc/document";
-import { CellType, ScGlobal } from "../../../inc/global";
+import { CellType, ScGlobal, SC_TEXT_CSV_FILTER_NAME } from "../../../inc/global";
 import { ATTR_HOR_JUSTIFY } from "../../../inc/scitems";
 import { DocumentModelAccessor } from "./DocumentModelAccessor";
 import { SetDocumentShell } from "../../core/data/documen2";
@@ -159,7 +160,7 @@ export class ScDocShell extends SfxObjectShell {
     return this.docFunc;
   }
   static readonly ODS_MEDIA_TYPE = ODS_MIMETYPE;
-  static readonly CSV_FILTER_NAME = "Text - txt - csv (StarCalc)";
+  static readonly CSV_FILTER_NAME = SC_TEXT_CSV_FILTER_NAME;
   static readonly CSV_MEDIA_TYPE = "text/csv";
   static readonly XLSX_FILTER_NAME = "Calc MS Excel 2007 XML";
   static readonly XLSX_MEDIA_TYPE =
@@ -215,6 +216,10 @@ export class ScDocShell extends SfxObjectShell {
   SetAppOptions(options: ScAppOptions): void {
     this.appOptions = options;
   }
+  /** Borrows the original application options for document operations that consume preferences. @returns Current options owner. */
+  GetAppOptions(): ScAppOptions {
+    return this.appOptions;
+  }
   /** Marks drawing-only changes without triggering formula refresh. @returns Nothing. */
   SetDrawModified(): void {
     this.SetModified(true, true);
@@ -230,6 +235,7 @@ export class ScDocShell extends SfxObjectShell {
   private Changed(): void {
     this.Broadcast(new SfxHint(SfxHintId.DocChanged));
   }
+  DoConsolidate = DoConsolidate;
   /** Reconciles blocked and materialized matrix outputs after a worksheet edit. @returns Nothing. */
   ResolveSpilledOutputs(): void {
     ResolveSpilledOutputs(this.document);

@@ -1,7 +1,9 @@
 /** @fileoverview Original Calc paste of sparse aligned clipboard source blocks. */
+import type { PasteCellShift } from "../miscdlgs/inscodlg";
+import { PasteWithCellShift } from "./viewfun3.shift";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
+import { InsCellCmd, InsertDeleteFlags as F, ScPasteFunc } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
 import { ScMarkData } from "../../../inc/markdata";
 import { ScRangeList } from "../../../inc/rangelst";
@@ -64,7 +66,7 @@ export function GetMultiSourcePasteTarget(
   return { position, range, marks };
 }
 
-/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @param operation - Native arithmetic command. @param asLink - Native reference mode. @param transposeFlags - Original flags before unsupported copy bits are removed. @returns Whether the clipboard was applied. */
+/** Applies the original packed paste and its single native history action. @param this - Worksheet. @param flags - Actual insertion mask. @param clip - Aligned source clipboard. @param skipEmpty - Keeps destination cells opposite empty source cells. @param transpose - Original transpose option. @param undoFlags - Normalized snapshot mask. @param operation - Native arithmetic command. @param asLink - Native reference mode. @param transposeFlags - Original flags before unsupported copy bits are removed. @param move - Original structural mode. @returns Whether the clipboard was applied. */
 export function PasteMultiRangesFromClip(
   this: ScViewFunc,
   flags: F,
@@ -75,9 +77,48 @@ export function PasteMultiRangesFromClip(
   operation = ScPasteFunc.NONE,
   asLink = false,
   transposeFlags = flags,
+  move: PasteCellShift = InsCellCmd.INS_NONE,
 ): boolean {
   const target = GetMultiSourcePasteTarget(this, clip, transpose);
   if (!target) return false;
+  return PasteWithCellShift(
+    this,
+    clip,
+    target.range,
+    target.marks,
+    move,
+    /** Applies the packed source after inserting the fitted rectangle. @returns Whether pasted. */
+    () =>
+      PastePackedClip.call(
+        this,
+        target,
+        flags,
+        clip,
+        skipEmpty,
+        transpose,
+        undoFlags,
+        operation,
+        asLink,
+        transposeFlags,
+        move,
+      ),
+  );
+}
+
+/** Runs the native packed clipboard transfer and records its history action. @param this - Active worksheet. @param target - Packed destination. @param flags - Copy flags. @param clip - Source clipboard. @param skipEmpty - Whether to retain existing cells. @param transpose - Whether to rotate. @param undoFlags - Undo copy mask. @param operation - Arithmetic. @param asLink - Reference mode. @param transposeFlags - Original transpose mask. @param move - Shift for repeat. @returns Whether pasted. */
+function PastePackedClip(
+  this: ScViewFunc,
+  target: MultiSourcePasteTarget,
+  flags: F,
+  clip: ScDocument,
+  skipEmpty: boolean,
+  transpose: boolean,
+  undoFlags: F,
+  operation: ScPasteFunc,
+  asLink: boolean,
+  transposeFlags: F,
+  move: PasteCellShift,
+): boolean {
   const { position, range, marks } = target;
   const shell = this["shell"];
   const doc = shell.GetDocument();
@@ -119,6 +160,7 @@ export function PasteMultiRangesFromClip(
     options.bSkipEmptyCells = skipEmpty;
     options.bTranspose = transpose;
     options.bAsLink = asLink;
+    options.eMoveMode = move;
     manager.EnterListAction("Copy");
     try {
       manager.AddUndoAction(

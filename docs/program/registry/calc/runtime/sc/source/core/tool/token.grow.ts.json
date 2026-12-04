@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/token.grow.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "capabilityIds": [
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/token.grow.ts",
+        "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+        "vendor/libreoffice-reference/sc/inc/token.hxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/refupdat.cxx"
+      ],
+      "justification": "Retains original token type and relative endpoint flags when applying original reference geometry.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GrowReference"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/inc/token.hxx",
+      "upstreamSymbols": [
+        "SingleDoubleRefModifier"
+      ]
+    }
+  }
+}

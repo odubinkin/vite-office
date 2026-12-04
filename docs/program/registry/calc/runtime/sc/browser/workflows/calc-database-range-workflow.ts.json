@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "database-ranges",
     "capabilityIds": [
-      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56"
+      "CAP-5912e34e-3c31-4e59-97ac-8be9d7cf0d56",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,13 +18,16 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx"
       ],
-      "justification": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.",
+      "justification": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.\n5XVWAN: Dispatches the native Refresh slot from the browser worksheet and awaits the original subtotal removal confirmation.",
       "knownViolations": [],
       "localSymbols": [
         "CalcDatabaseRangeWorkflow",
-        "createCalcDatabaseRangeSlots"
+        "createCalcDatabaseRangeSlots",
+        "SID_REFRESH_DBAREA"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/consoli.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "consolidation",
+    "capabilityIds": [
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b",
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/consoli.ts",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx"
+      ],
+      "justification": "Accumulates the original matched labels and values, aligned source references, and collapsed detail outlines.\nW3P18H: Shares the native worksheet string owner for header labels instead of formatting in the consolidation accumulator.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScConsData",
+        "AddFields",
+        "AddData",
+        "AddName",
+        "GetInsertCount",
+        "OutputToDocument"
+      ],
+      "upstreamFile": "sc/source/core/tool/consoli.cxx",
+      "upstreamSymbols": [
+        "ScConsData::AddFields",
+        "ScConsData::AddData",
+        "ScConsData::AddName",
+        "ScConsData::GetInsertCount",
+        "ScConsData::OutputToDocument"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

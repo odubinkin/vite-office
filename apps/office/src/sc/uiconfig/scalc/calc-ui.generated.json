@@ -16,6 +16,14 @@
       "sha256": "644283bbaecdd426c9dc42c44ed817099b9d167f8e3f9a835667bc71984d0956"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/rowheader.xml",
+      "sha256": "05ecb923e1f4246462b0bb3ac9af448c75fe41cc8cc9e7f3986aa2deadc7ddac"
+    },
+    {
+      "path": "sc/uiconfig/scalc/popupmenu/colheader.xml",
+      "sha256": "4c2b4db22bbfb0ce0b0b9beadfc4a559381dd16154bc81373b10ad568077c97b"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/sheettab.xml",
       "sha256": "a7ab4f18a4123a266b434f740028b4654b1d4ec26ff7a8ee48f567e9d21e0eb5"
     },
@@ -34,6 +42,10 @@
     {
       "path": "sc/uiconfig/scalc/toolbar/textobjectbar.xml",
       "sha256": "810c86528767c4e390fd6650f1cb663f395ad76c0f920c175607db94b7bfd079"
+    },
+    {
+      "path": "sc/uiconfig/scalc/popupmenu/statisticsmenu.xml",
+      "sha256": "afe34c3266b936434d17fc61fef563910c1e15b05ad87537b097efe856999415"
     },
     {
       "path": "sc/uiconfig/scalc/popupmenu/printranges.xml",
@@ -161,6 +173,12 @@
     ".uno:AlignVCenter": {
       "label": "Center Vertically",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:AnalysisOfVarianceDialog": {
+      "label": "Analysis of Variance (ANOVA)",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -441,6 +459,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:ChiSquareTestDialog": {
+      "label": "Chi-square Test",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:ChineseConversion": {
       "label": "Chinese Conversion",
       "showsDialog": true,
@@ -686,6 +710,18 @@
     ".uno:CopyHyperlinkLocation": {
       "label": "Copy Hyperlink Location",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:CorrelationDialog": {
+      "label": "Correlation",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:CovarianceDialog": {
+      "label": "Covariance",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -937,6 +973,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:DescriptiveStatisticsDialog": {
+      "label": "Descriptive Statistics",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:Deselect": {
       "label": "Undo Selection",
       "showsDialog": false,
@@ -1042,6 +1084,12 @@
       "shortcuts": [],
       "semantics": "radio"
     },
+    ".uno:ExponentialSmoothingDialog": {
+      "label": "Exponential Smoothing",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:ExportAsGraphic": {
       "label": "Export as Image",
       "showsDialog": false,
@@ -1081,6 +1129,12 @@
     ".uno:ExternalEdit": {
       "label": "Edit with External Tool",
       "showsDialog": false,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:FTestDialog": {
+      "label": "F-test",
+      "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
     },
@@ -1248,6 +1302,12 @@
       "showsDialog": false,
       "shortcuts": [],
       "semantics": "check"
+    },
+    ".uno:FourierAnalysisDialog": {
+      "label": "Fourier Analysis",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
     },
     ".uno:FrameLineColor": {
       "label": "Border Color",
@@ -1850,6 +1910,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:MovingAverageDialog": {
+      "label": "Moving Average",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:NavigationBar": {
       "label": "Navigation Bar",
       "showsDialog": false,
@@ -2268,6 +2334,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:RegressionDialog": {
+      "label": "Regression",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:Remove": {
       "label": "Delete Sheet",
       "showsDialog": true,
@@ -2326,6 +2398,12 @@
     },
     ".uno:SafeMode": {
       "label": "Restart in Troubleshoot Mode",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
+    ".uno:SamplingDialog": {
+      "label": "Sampling",
       "showsDialog": true,
       "shortcuts": [],
       "semantics": "action"
@@ -2791,6 +2869,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:TTestDialog": {
+      "label": "Paired t-test",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:TabDialog": {
       "label": "Activation Order",
       "showsDialog": true,
@@ -3038,6 +3122,12 @@
       "shortcuts": [],
       "semantics": "action"
     },
+    ".uno:ZTestDialog": {
+      "label": "Z-test",
+      "showsDialog": true,
+      "shortcuts": [],
+      "semantics": "action"
+    },
     ".uno:Zoom": { "label": "Zoom", "showsDialog": true, "shortcuts": [], "semantics": "action" },
     ".uno:Zoom100Percent": {
       "label": "100%",
@@ -3208,6 +3298,50 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:ClearArrows", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FillModeEnd", "kind": "command", "visible": true }
+    ],
+    "rowheader": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertRowsBefore", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertRowsAfter", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteRows", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:RowHeight", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SetOptimalRowHeight", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:HideRow", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ShowRow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
+    ],
+    "colheader": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:PasteSpecial", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertColumnsBefore", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertColumnsAfter", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:DeleteColumns", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Delete", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:ColumnWidth", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SetOptimalColumnWidth", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:HideColumn", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:ShowColumn", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FreezePanes", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SplitWindow", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:FormatCellDialog", "kind": "command", "visible": true }
     ],
     "sheettab": [
       { "commandUrl": ".uno:Insert", "kind": "command", "visible": true },
@@ -4109,6 +4243,34 @@
             ],
             "kind": "menu",
             "label": "Group and Outline"
+          },
+          {
+            "id": ".uno:StatisticsMenu",
+            "items": [
+              { "commandUrl": ".uno:SamplingDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:DescriptiveStatisticsDialog",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:AnalysisOfVarianceDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:CorrelationDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:CovarianceDialog", "kind": "command", "visible": true },
+              {
+                "commandUrl": ".uno:ExponentialSmoothingDialog",
+                "kind": "command",
+                "visible": true
+              },
+              { "commandUrl": ".uno:MovingAverageDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:RegressionDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:TTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:FTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ZTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ChiSquareTestDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:FourierAnalysisDialog", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Statistics"
           }
         ],
         "kind": "menu",
@@ -4566,14 +4728,6 @@
       "context": [".uno:DataMenu"],
       "entryKind": "menu",
       "sourceUrl": ".uno:DataTableMenu",
-      "sourcePath": "sc/uiconfig/scalc/menubar/menubar.xml",
-      "reason": "empty-policy-filtered-menu"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:DataMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:StatisticsMenu",
       "sourcePath": "sc/uiconfig/scalc/menubar/menubar.xml",
       "reason": "empty-policy-filtered-menu"
     },

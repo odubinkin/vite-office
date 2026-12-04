@@ -1,0 +1,312 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1",
+    "capabilityId": "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1",
+    "suite": "calc",
+    "subsystem": "database-repeat",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Shuffle and Refresh Range operate on native worksheet database ranges",
+    "assertions": [
+      "Shuffle uses the original range warning, header handling, random row permutation and captured Undo and Redo.",
+      "Refresh Range repeats existing worksheet sort, filter and subtotal settings in the original order with one source history action.",
+      "Fixed query copy and worksheet geometry follow the original source snapshot boundaries on Undo."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser uses the existing native range confirmation and event handlers with JavaScript random draws and an asynchronous original deletion confirmation."
+    },
+    "gaps": [
+      "Refresh Range currently operates on worksheet-backed database ranges and the represented fixed copy query destinations. The external import and pivot refresh branches and move-on-size destination support are outside this local worksheet slice.",
+      "The browser uses native Math.random for source permutation draws and retains the actual resulting row order for history."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+          "marker": "meSortOrderType(r.meSortOrderType)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sortparam.hxx",
+          "marker": "mbShuffle"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::RepeatDB"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::Query"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "void lclShuffleArray"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::DecoladeRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "SortOrderType::Ordered"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table3.cxx",
+          "marker": "ScTable::DoSubTotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasSortParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasQueryParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBData::HasSubTotalParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::MoveBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::GetDBData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "tdf#168478"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "MoveBlockOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
+          "marker": "ScDBDocFunc::Query"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "SortOrderType::Random"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/SortOperation.cxx",
+          "marker": "pDBData->SetSortParam(mrSortParam)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoSubTotals::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoRepeatDB::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoQuery::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoRepeatDB::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undosort.cxx",
+          "marker": "STR_UNDO_SHUFFLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_SHUFFLE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "Shuffle SID_SHUFFLE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_REFRESH_DBAREA:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataAreaRefresh SID_REFRESH_DBAREA"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/tdf53482.py",
+          "marker": "def test_tdf53482_Range_contains_column_headings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/sort/subtotals.py",
+          "marker": "def test_tdf56958"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": "menu:id=\".uno:Shuffle\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": "menu:id=\".uno:DataAreaRefresh\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/sortparam.ts",
+          "marker": "SortOrderType"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.query.ts",
+          "marker": "ApplyStoredQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.sort.ts",
+          "marker": "ShuffleIndices"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table3.subtotal.ts",
+          "marker": "DoSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "HasSortParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "MoveBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.dbdata.ts",
+          "marker": "FindDBData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.ts",
+          "marker": "MoveBlockOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/QueryOperation.ts",
+          "marker": "QueryOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/SortOperation.ts",
+          "marker": "SortOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.db-range.ts",
+          "marker": "ScDBRangeUndoState"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.filter.ts",
+          "marker": "ScUndoQuery"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.repeat-db.ts",
+          "marker": "ScUndoRepeatDB"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.subtotals.ts",
+          "marker": "ScUndoSubTotals"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undosort.ts",
+          "marker": "UndoSort"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+          "marker": "GetShuffleParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc3.repeat-db.ts",
+          "marker": "RepeatDB"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "SetDatabaseHistory"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-database-range-workflow.ts",
+          "marker": "CalcDatabaseRangeWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-quick-sort-workflow.ts",
+          "marker": "CalcQuickSortWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+          "marker": "ConfirmRemoval"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "cancels Shuffle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "refreshes saved sort and filter criteria"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "refreshes advanced criteria"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "removes existing subtotal rows before the repeated sort"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "retains the original source row restoration"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "refreshes a stored sort copy"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040642-5XVWAN/README.md",
+          "marker": "Connect Calc Shuffle and Refresh Range for worksheet database operations"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1047"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1048"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1049"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-database-repeat",
+    "scopeLimitations": [
+      "Original worksheet-native shuffle and stored database operations using the current Calc data owners."
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630",
+    "capabilityId": "CAP-f4132272-9f47-49fe-a6bd-b2cfe784f630",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc workbook inserts and deletes vertical cell strips with native references and row metadata",
+    "assertions": [
+      "Insertion validates affected sheets before mutations and updates broadcast areas before reference owners.",
+      "Row deletion admits the virtual terminal strip and restarts group listening after physical movement.",
+      "Whole-row shifts relocate visibility, height, outline and page breaks while partial shifts retain row-level geometry.",
+      "Conditional ranges inherit predecessor row coverage after storage moves."
+    ],
+    "stackDivergence": {
+      "kind": "none",
+      "rationale": "The size-bounded TypeScript partitions use the original Calc document, table, column, outline and condition owners."
+    },
+    "gaps": [
+      "Horizontal structural changes, view and undo commands, FitBlock execution and linked-area sizing remain at their original follow-on owners.",
+      "Native drawing, LOK comment notifications and chart refresh are outside this represented row mutation path."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CanInsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TestInsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::BroadcastRecalcOnRefMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::EndListeningGroup"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/olinetab.cxx",
+          "marker": "ScOutlineArray::InsertSpace"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/olinetab.cxx",
+          "marker": "ScOutlineArray::DeleteSpace"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormat::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/conditio.cxx",
+          "marker": "ScConditionalFormatList::InsertRow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_condformat.cxx",
+          "marker": "testCondFormatInsertRow"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::InsertRow"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "CanInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.rows.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.ts",
+          "marker": "EndListeningGroup"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/conditio.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/olinetab.ts",
+          "marker": "InsertSpace"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "ports testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "in testCondFormatInsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "keeps marked-sheet chunks independent"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.rows.test.ts",
+          "marker": "restarts a formula group"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040109-0YX5RV/README.md",
+          "marker": "Wire Calc document and sheet vertical structural edits"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1005"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "model-operation",
+    "atomicOperation": "calc-document-vertical-row-edit",
+    "scopeLimitations": [
+      "Structural workbook and table row phase. Interactive commands, FitBlock and area links follow separately."
+    ]
+  }
+}

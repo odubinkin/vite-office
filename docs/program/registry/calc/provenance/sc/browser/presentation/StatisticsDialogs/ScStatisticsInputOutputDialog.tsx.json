@@ -1,0 +1,93 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "ScStatisticsInputOutputDialog"
+    ],
+    "upstreamPath": "sc/uiconfig/scalc/ui/correlationdialog.ui",
+    "upstreamSymbols": [
+      "id=\"CorrelationDialog\"",
+      "id=\"groupedby-columns-radio\""
+    ],
+    "preservedResponsibilities": [
+      "Shares source Data and Grouped by controls and native worksheet range edits for structurally identical dialogs.",
+      "Keeps native Data, Grouped by and optional Parameters structure in the shared window.",
+      "Provides the source Type grouping and disabled orientation controls within the shared statistics layout.",
+      "Projects the original data frame with both references and the source grouping choices through a shared native form."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original matrix comparison responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"CorrelationDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/covariancedialog.ui",
+          "marker": "id=\"CovarianceDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/correlationdialog.ui",
+          "marker": "id=\"groupedby-columns-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+          "marker": "id=\"trimrange-check\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
+          "marker": "id=\"smoothing-factor-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"radio-single-factor\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui",
+          "marker": "id=\"groupedby-rows-radio\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ttestdialog.ui",
+          "marker": "id=\"variable1-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/ztestdialog.ui",
+          "marker": "id=\"variable2-range-edit\""
+        }
+      ]
+    }
+  }
+}

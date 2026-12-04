@@ -41,6 +41,27 @@ export class ScConsolidateParam {
     );
   }
 
+  /** Compares the original consolidation destination, options and ordered source areas. @param other - Compared parameters. @returns Equality. */
+  equals(other: Readonly<ScConsolidateParam>): boolean {
+    return (
+      this.nCol === other.nCol &&
+      this.nRow === other.nRow &&
+      this.nTab === other.nTab &&
+      this.eFunction === other.eFunction &&
+      this.bByCol === other.bByCol &&
+      this.bByRow === other.bByRow &&
+      this.bReferenceData === other.bReferenceData &&
+      this.nDataAreaCount === other.nDataAreaCount &&
+      this.pDataAreas.every(
+        /** Compares one of the original source areas. @param area - Current source area. @param index - List position. @returns Whether the area matches. */
+        (area, index) => {
+          const value = other.pDataAreas[index];
+          return value !== undefined && area.equals(value);
+        },
+      )
+    );
+  }
+
   /** Native area count follows the owned allocation. @returns Source area count. */
   get nDataAreaCount(): number {
     return this.pDataAreas.length;

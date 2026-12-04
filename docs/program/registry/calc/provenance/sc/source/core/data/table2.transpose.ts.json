@@ -12,16 +12,18 @@
     ],
     "upstreamSymbols": [
       "ScTable::TransposeClip",
-      "ScTable::TransposeColPatterns"
+      "ScTable::TransposeColPatterns",
+      "ScTable::TransposeColNotes"
     ],
     "preservedResponsibilities": [
       "Transposes actual clipboard cell blocks and nondefault pattern runs and rotates each border with its original distance.",
       "Transposes copied values, relative formulas and cell attributes on the original filtered row offsets.",
       "Swaps merge dimensions with native source clamping and strips old overlap flags for the later refresh.",
-      "Uses source row order and the native All-mode start address for consecutive empty runs."
+      "Uses source row order and the native All-mode start address for consecutive empty runs.",
+      "Transposes sparse notes independently of scalar cells using the original origin, row mapping and note clones."
     ],
     "omittedResponsibilities": [
-      "Merge, conditional-format range replication, partial filters, notes, drawings and links remain outside this source slice."
+      "Merge, conditional-format range replication, partial filters, drawings and links remain outside this source slice."
     ],
     "evidence": {
       "local": [
@@ -56,6 +58,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
@@ -74,6 +80,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "void setLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::TransposeColNotes"
         }
       ]
     },

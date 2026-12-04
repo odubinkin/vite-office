@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/StatisticsDialogs/FTestDialog.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "two-variable-statistics",
+    "capabilityIds": [
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/StatisticsDialogs/FTestDialog.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx",
+        "vendor/libreoffice-reference/sc/inc/sc.hrc"
+      ],
+      "justification": "Writes the original F-Test labels, significance, variance comparison and right-, left- and two-tail formulas with qualified sheet references.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScFTestDialog",
+        "SID_FTEST_DIALOG"
+      ],
+      "upstreamFile": "sc/source/ui/StatisticsDialogs/FTestDialog.cxx",
+      "upstreamSymbols": [
+        "ScFTestDialog::ApplyOutput"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

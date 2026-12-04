@@ -1,6 +1,8 @@
 /** @fileoverview Native sheet query evaluation and compressed AutoFilter row runs. */
 import { SearchParam } from "../../../../unotools/source/i18n/textsearch";
 import { ScAddress, ScRange } from "../../../inc/address";
+import type { ScDBData } from "../tool/dbdata";
+import type { ScTable } from "./table";
 import type { ScDocument } from "../../../inc/document";
 import { isQueryColorItem, type ScQueryParam } from "../tool/queryparam";
 
@@ -31,6 +33,24 @@ export function CanQuery(query: ScQueryParam): boolean {
   );
 }
 
+/** Writes the original hidden and filtered row flags for database operations. @param table - Native sheet. @param tab - Sheet number. @param first - First row. @param last - Last row. @param visible - Whether the database row is shown. @returns Nothing. */
+export function DBShowRows(
+  table: ScTable,
+  tab: number,
+  first: number,
+  last: number,
+  visible: boolean,
+): void {
+  if (first > last) return;
+  const doc = table.GetDoc();
+  const changed = table.SetRowHidden(first, last, !visible);
+  table.getFilterData().setRowFiltered(first, last, !visible);
+  if (changed)
+    doc
+      .GetChartListenerCollection()
+      ?.SetRangeDirty(new ScRange(0, first, tab, doc.MaxCol(), last, tab));
+}
+
 /** Applies native query visibility in contiguous runs, leaving the header outside the query. @param doc - Workbook. @param query - Accepted descriptor. @returns Whether the sheet could be filtered. */
 export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   if (!query.bInplace || !CanQuery(query)) return false;
@@ -39,18 +59,7 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
   const first = query.nRow1 + Number(query.bHasHeader);
   const last = query.nRow2;
 
-  /** Writes the same filtered and hidden flags as DBShowRows. @param start - First row. @param end - Last row. @param visible - Query result. @returns Nothing. */
-  function flush(start: number, end: number, visible: boolean): void {
-    if (start > end) return;
-    const changed = table?.SetRowHidden(start, end, !visible);
-    table?.getFilterData().setRowFiltered(start, end, !visible);
-    if (changed)
-      doc
-        .GetChartListenerCollection()
-        ?.SetRangeDirty(new ScRange(0, start, query.nTab, doc.MaxCol(), end, query.nTab));
-  }
-
-  if (!query.entries.length && query.bDuplicate) flush(first, last, true);
+  if (!query.entries.length && query.bDuplicate) DBShowRows(table, query.nTab, first, last, true);
   else {
     let start = first;
     let visible = true;
@@ -58,14 +67,29 @@ export function Query(doc: ScDocument, query: ScQueryParam): boolean {
     for (let row = first; row <= last; row++) {
       const result = matches(row);
       if (result === visible) continue;
-      flush(start, row - 1, visible);
+      DBShowRows(table, query.nTab, start, row - 1, visible);
       start = row;
       visible = result;
     }
-    flush(start, last, visible);
+    DBShowRows(table, query.nTab, start, last, visible);
   }
   table.SetStreamValid(false);
   table.InvalidatePageBreaks();
+  return true;
+}
+
+/** Updates the original queried region and its database settings. @param doc - Workbook. @param database - Native range. @param query - Stored filter descriptor. @param advanced - Original criteria range. @returns Whether the filter ran. */
+export function ApplyStoredQuery(
+  doc: ScDocument,
+  database: ScDBData,
+  query: ScQueryParam,
+  advanced: ScRange | null,
+): boolean {
+  if (!Query(doc, query)) return false;
+  database.SetHeader(query.bHasHeader);
+  database.SetQueryParam(query);
+  database.SetAdvancedQuerySource(advanced);
+  doc.SetSubTotalCellsDirty(database.GetArea());
   return true;
 }
 

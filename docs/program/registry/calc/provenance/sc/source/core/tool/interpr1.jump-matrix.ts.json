@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScIfJump",
+      "GetDoubleFromMatrix",
+      "StoreJumpResult",
+      "IsMatrixParameter"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr1.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScIfJump()",
+      "ScInterpreter::JumpMatrix",
+      "lcl_AdjustJumpMatrix"
+    ],
+    "preservedResponsibilities": [
+      "Evaluates only the selected matrix branch at each original coordinate and preserves typed branch output, source enlargement and independent element errors.",
+      "Admits array parameters in a compiled force-array expression without replacing the normal worksheet result with a fixed array entry."
+    ],
+    "omittedResponsibilities": [
+      "The modeless source reference controls share the native browser form and worksheet picker. Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original statistical responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+          "marker": "ScIfJump"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr1.jump-matrix.ts",
+          "marker": "IsMatrixParameter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::ScIfJump()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "ScInterpreter::JumpMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+          "marker": "lcl_AdjustJumpMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetDoubleFromMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ConvertMatrixParameters()"
+        }
+      ]
+    }
+  }
+}

@@ -1,8 +1,12 @@
 /** @fileoverview Original column3.cxx GroupFormulaCells functor and whole-column regrouping over actual typed storage. */
+import { EndListeningIntersectedGroups } from "./column4";
+import { CopyAsLink } from "./column.link-copy";
 import { CopyCellNotesToDocument } from "./column2";
+import { SV_COUNTRY_LANGUAGE_OFFSET } from "../../../../svl/inc/zforlist";
+import { delayed_delete_vector_iterator } from "../../../../external/mdds/include/mdds/multi_type_vector/delayed_delete_vector";
 import { SvNumberFormatter } from "../../../../svl/source/numbers/zforlist";
 import type { SetFormulaDirtyContext } from "../../../inc/refupdatecontext";
-import type { ScRange } from "../../../inc/address";
+import { ScRange } from "../../../inc/address";
 import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
 import type { ScProtectionAttr } from "../../../inc/attrib";
 import { ATTR_PROTECTION } from "../../../inc/scitems";
@@ -18,6 +22,7 @@ import {
   numeric_block,
   string_block,
   celltextattr_element_callbacks,
+  celltextattr_block,
   type CellStoreType,
   type CellTextAttrStoreType,
 } from "../../../inc/mtvelements";
@@ -28,7 +33,7 @@ import { ScHint } from "../../../inc/brdcst";
 import { SfxHintId } from "../../../../svl/inc/hint";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
 import type { ColumnSpanSet } from "../../../inc/columnspanset";
-import type { StartListeningContext } from "../../../inc/listenercontext";
+import { StartListeningContext } from "../../../inc/listenercontext";
 import { ScAddress } from "../../../inc/address";
 import type { ScColumn } from "../../../inc/column";
 import {
@@ -536,12 +541,12 @@ export function CopyToColumn(
       InsertDeleteFlags.STRING |
       InsertDeleteFlags.FORMULA);
   if (
-    asLink ||
     cloneFlags !== ScCloneFlags.Default ||
     flags &
       ~(
         InsertDeleteFlags.CONTENTS |
         InsertDeleteFlags.ATTRIB |
+        InsertDeleteFlags.OBJECTS |
         InsertDeleteFlags.EDITATTR |
         InsertDeleteFlags.NOCAPTIONS
       )
@@ -566,6 +571,10 @@ export function CopyToColumn(
   }
   if (flags & InsertDeleteFlags.NOTE) CopyCellNotesToDocument.call(this, first, last, target);
   if (!content) return;
+  if (asLink) {
+    CopyAsLink(this, target, context, first, last, flags);
+    return;
+  }
   const pool =
       this.GetDoc().GetPool() === target.GetDoc().GetPool()
         ? null
@@ -667,14 +676,16 @@ export function DeleteArea(
   broadcast = true,
   spans: ColumnSpanSet | null = null,
 ): void {
+  // The structural ALL flag deletes every represented payload owned by this column.
   if (
+    flags !== InsertDeleteFlags.ALL &&
     flags &
-    ~(
-      InsertDeleteFlags.CONTENTS |
-      InsertDeleteFlags.ATTRIB |
-      InsertDeleteFlags.EDITATTR |
-      InsertDeleteFlags.NOCAPTIONS
-    )
+      ~(
+        InsertDeleteFlags.CONTENTS |
+        InsertDeleteFlags.ATTRIB |
+        InsertDeleteFlags.EDITATTR |
+        InsertDeleteFlags.NOCAPTIONS
+      )
   )
     throw Error("Only native content and hard-attribute deletion are implemented");
   if (flags & InsertDeleteFlags.STYLES && !(flags & InsertDeleteFlags.HARDATTR))
@@ -871,4 +882,79 @@ export function RemoveProtected(this: ScColumn, first: number, last: number): vo
   } finally {
     for (const { value } of replacements) if (value instanceof SharedString) value.dispose();
   }
+}
+
+/** Moves native compiled formulas into one typed block and reattaches affected listeners. @param this - Native column. @param first - First row. @param formulas - Prepared formula owners. @returns Whether the block was inserted. */
+export function SetFormulaCells(
+  this: ScColumn,
+  first: number,
+  formulas: readonly ScFormulaCell[],
+): boolean {
+  const doc = this.GetDoc();
+  const last = first + formulas.length - 1;
+  if (!formulas.length || !doc.ValidRow(first) || !doc.ValidRow(last)) return false;
+  const end = new EndListeningContext(doc);
+  const sharedRows: ScAddress[] = [];
+  if (!this.IsEmptyData(first, last)) {
+    EndListeningIntersectedGroups.call(this, end, first, last, sharedRows);
+    const position = new ColumnBlockPosition();
+    this.InitBlockPosition(position);
+    DeleteCells.call(
+      this,
+      position,
+      first,
+      last,
+      InsertDeleteFlags.VALUE |
+        InsertDeleteFlags.DATETIME |
+        InsertDeleteFlags.STRING |
+        InsertDeleteFlags.FORMULA,
+    );
+    end.purgeEmptyBroadcasters();
+  }
+  if (!doc.IsClipOrUndo()) {
+    for (const formula of formulas) {
+      const format = this.GetNumberFormat(doc.GetNonThreadedContext(), formula.aPos.Row());
+      if (format % SV_COUNTRY_LANGUAGE_OFFSET === 0) formula.SetNeedNumberFormat(true);
+    }
+  }
+  const textAttributes = celltextattr_block.create_block(formulas.length);
+  const storage = { values: Array.from(formulas), size: formulas.length };
+  const cells = this.GetCellStore();
+  try {
+    this.GetCellAttrStore().set(
+      first,
+      celltextattr_block.begin(textAttributes),
+      celltextattr_block.end(textAttributes),
+      celltextattr_element_callbacks,
+    );
+    cells.set(
+      first,
+      new delayed_delete_vector_iterator(storage, 0),
+      new delayed_delete_vector_iterator(storage, formulas.length),
+      formula_element_callbacks,
+    );
+  } finally {
+    celltextattr_block.delete_block(textAttributes);
+  }
+  this.JoinNewFormulaCell(cells.position(first), formulas[0] as ScFormulaCell);
+  this.JoinNewFormulaCell(cells.position(last), formulas[formulas.length - 1] as ScFormulaCell);
+  if (doc.IsClipOrUndo() || doc.IsInsertingFromOtherDoc()) return true;
+  for (const formula of formulas) doc.matrixSpills.Track(formula);
+  const start = new StartListeningContext(doc);
+  const affected = sharedRows.map(
+    /** Includes surviving formula group boundaries. @param address - Prior group bound. @returns Worksheet row. */
+    (address) => address.Row(),
+  );
+  this.StartListeningFormulaCells(
+    start,
+    end,
+    Math.min(first, ...affected),
+    Math.max(last, ...affected),
+  );
+  for (const formula of formulas) formula.SetDirty();
+  doc.BroadcastCells(
+    new ScRange(this.GetCol(), first, this.GetTab(), this.GetCol(), last, this.GetTab()),
+    SfxHintId.ScDataChanged,
+  );
+  return true;
 }

@@ -1,0 +1,161 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e4739b4f-99dc-4384-8e08-7496b46bcca3",
+    "capabilityId": "CAP-e4739b4f-99dc-4384-8e08-7496b46bcca3",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc updates singleton and shared formula references before a structural shift",
+    "assertions": [
+      "Formula positions and tokens change according to native structural reference contexts.",
+      "Relative reference and insertion expansion boundaries split shared groups before token changes.",
+      "Reference undo stores original positions and owned formula code.",
+      "Listener and dirty handling are deferred as in LibreOffice, including the tracked deletion-undo distinction."
+    ],
+    "stackDivergence": {
+      "kind": "none",
+      "rationale": "The size-bounded TypeScript partitions use the original Calc formula cell, token, group and column owners."
+    },
+    "gaps": [
+      "The document caller owns broadcast-area update ordering, sheet and workbook structural updates, listener reconstruction and final recalculation.",
+      "The shared snapshot path represents the native undo-document batch branch. Insert and delete command, FitBlock and linked-range refresh integration follow at their existing owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "updateRefOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::SetDirtyIfPostponed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdateReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdatePosOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckRelativeReferenceBounds"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckExpandReferenceBounds"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/sharedformula.cxx",
+          "marker": "SharedFormulaUtil::splitFormulaCellGroups"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/chgtrack.hxx",
+          "marker": "IsInDeleteUndo()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/chgtrack.cxx",
+          "marker": "bInDeleteUndo = false"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "testFormulaRefUpdateDeleteAndShiftUp"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "updateRefOnShift"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "UpdateReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.ts",
+          "marker": "UpdateReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "UpdateReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+          "marker": "UpdateReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/chgtrack.ts",
+          "marker": "IsInDeleteUndo"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/sharedformula.ts",
+          "marker": "splitFormulaCellGroups"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "CheckRelativeReferenceBounds"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.group-bounds.ts",
+          "marker": "CheckRelativeReferenceBounds"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "of testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "of testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "isolates the insertion-edge expansion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "listener teardown for a stationary group"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "stores an independent undo group"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040042-P77K51/README.md",
+          "marker": "Port Calc structural formula and group updates"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1001"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "model-operation",
+    "atomicOperation": "calc-structural-formula-group-shift",
+    "scopeLimitations": [
+      "Formula cell, group and column execution phase before document storage and listener orchestration."
+    ]
+  }
+}

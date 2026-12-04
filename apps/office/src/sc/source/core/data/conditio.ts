@@ -416,6 +416,16 @@ export class ScConditionalFormat {
     }
     this.ResetCache();
   }
+  /** Extends conditional ranges into a newly inserted horizontal strip. @param tab - Sheet. @param top - First row. @param bottom - Last row. @param start - First column. @param count - Inserted columns. @returns Nothing. */
+  InsertCol(tab: number, top: number, bottom: number, start: number, count: number): void {
+    this.maRanges.InsertCol(tab, top, bottom, start, count);
+  }
+
+  /** Inherits the previous row's conditional coverage after row storage shifts. @param tab - Sheet. @param left - First column. @param right - Last column. @param first - First inserted row. @param count - Number inserted. @returns Nothing. */
+  InsertRow(tab: number, left: number, right: number, first: number, count: number): void {
+    this.maRanges.InsertRow(tab, left, right, first, count);
+    this.ResetCache();
+  }
   /** Original sheet-local deletion derives the tab from the first range. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @returns Nothing. */
   DeleteArea(col1: number, row1: number, col2: number, row2: number): void {
     if (this.maRanges.empty()) return;
@@ -522,6 +532,15 @@ export class ScConditionalFormatList implements Iterable<ScConditionalFormat> {
   UpdateReference(context: RefUpdateContext): void {
     for (const format of this) format.UpdateReference(context);
     if (context.meMode === UpdateRefMode.URM_INSDEL) this.CheckAllEntries();
+  }
+  /** Applies the native horizontal insertion to each conditional range owner. @param tab - Sheet. @param top - First row. @param bottom - Last row. @param start - First column. @param count - Inserted columns. @returns Nothing. */
+  InsertCol(tab: number, top: number, bottom: number, start: number, count: number): void {
+    for (const format of this) format.InsertCol(tab, top, bottom, start, count);
+  }
+
+  /** Applies row insertion inheritance to the actual conditional format owners. @param tab - Sheet. @param left - First column. @param right - Last column. @param first - First inserted row. @param count - Number inserted. @returns Nothing. */
+  InsertRow(tab: number, left: number, right: number, first: number, count: number): void {
+    for (const format of this) format.InsertRow(tab, left, right, first, count);
   }
   /** Original deletion delegates each real owner then removes empty range entries. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @returns Nothing. */
   DeleteArea(col1: number, row1: number, col2: number, row2: number): void {

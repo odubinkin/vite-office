@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,11 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/subtotalparam.ts",
         "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/subtotalparam.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/subtotalparam.cxx",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "vendor/libreoffice-reference/sc/inc/subtotalparam.hxx"
       ],
-      "justification": "Owns the original subtotal grouping fields, summary placement and independent aggregate columns. Interactive subtotal group creation, custom group functions and generated labels are outside this ODS slice.",
+      "justification": "Owns the original subtotal grouping fields, summary placement and independent aggregate columns. Interactive subtotal group creation, custom group functions and generated labels are outside this ODS slice.\nQHBVCR: Compares and copies both original subtotal settings and each group's owned fields.",
       "knownViolations": [],
       "localSymbols": [
         "ScSubTotalParam",

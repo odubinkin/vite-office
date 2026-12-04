@@ -479,14 +479,18 @@ export class ScConditionEntry extends ScFormatEntry {
   override UpdateReference(context: RefUpdateContext): void {
     const range = this.parent?.GetRange();
     if (range && !range.empty()) this.source.assign(range.GetTopLeftCorner());
-    if (context.meMode === UpdateRefMode.URM_INSDEL && context.maRange.Contains(this.source))
-      this.source.Move(
-        context.mnColDelta,
-        context.mnRowDelta,
-        context.mnTabDelta,
-        new ScAddress(),
-        this.mrDoc,
-      );
+    if (context.meMode === UpdateRefMode.URM_INSDEL) {
+      const previous = new ScAddress(this.source);
+      if (context.maRange.Contains(this.source))
+        this.source.Move(
+          context.mnColDelta,
+          context.mnRowDelta,
+          context.mnTabDelta,
+          new ScAddress(),
+          this.mrDoc,
+        );
+      for (const code of this.arrays) code.AdjustReferenceOnShift(context, previous);
+    }
     this.compiled.clear();
   }
 

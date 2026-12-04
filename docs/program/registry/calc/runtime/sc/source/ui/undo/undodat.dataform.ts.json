@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "data-form",
+    "capabilityIds": [
+      "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+        "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx"
+      ],
+      "justification": "Applies the source value-only undo snapshot in both history directions and exposes the original target navigation.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoDataForm"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undodat.cxx",
+      "upstreamSymbols": [
+        "ScUndoDataForm::Undo",
+        "ScUndoDataForm::Redo",
+        "ScUndoDataForm::DoChange",
+        "ScUndoDataForm::CanRepeat"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

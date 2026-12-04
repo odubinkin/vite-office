@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/optdlg/tpusrlst.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-lists",
+    "capabilityIds": [
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/optdlg/tpusrlst.ts",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/optdlg/tpusrlst.cxx"
+      ],
+      "justification": "Keeps native list editing transitions, draft acceptance, absolute source copy and ignored-cell notices.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScTpUserLists",
+        "CopyListFromArea",
+        "FillItemSet"
+      ],
+      "upstreamFile": "sc/source/ui/optdlg/tpusrlst.cxx",
+      "upstreamSymbols": [
+        "ScTpUserLists::CopyListFromArea",
+        "ScTpUserLists::FillItemSet",
+        "ScTpUserLists::MakeListStr"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

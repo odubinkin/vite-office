@@ -23,13 +23,9 @@ function describe(link: ScAreaLink): AreaLinkDescriptor {
   ];
 }
 
-/** Asks the live manager for the exact recorded area link. @param doc - Actual workbook. @param descriptor - Original file and area metadata. @param position - Expected live destination. @returns Matching link or absence. */
-function find(
-  doc: ScDocument,
-  descriptor: AreaLinkDescriptor,
-  position = descriptor[4],
-): ScAreaLink | undefined {
-  const [file, filter, options, source] = descriptor;
+/** Asks the live manager for the exact recorded area link. @param doc - Actual workbook. @param descriptor - Original file and area metadata. @returns Matching link or absence. */
+function find(doc: ScDocument, descriptor: AreaLinkDescriptor): ScAreaLink | undefined {
+  const [file, filter, options, source, position] = descriptor;
   return doc
     .GetLinkManager()
     .GetLinks()
@@ -37,11 +33,7 @@ function find(
       /** Matches the original external data area fields. @param candidate - Registered client. @returns Whether this is the recorded link. */
       (candidate): candidate is ScAreaLink =>
         candidate instanceof ScAreaLink &&
-        candidate.GetFile() === file &&
-        candidate.GetFilter() === filter &&
-        candidate.GetOptions() === options &&
-        candidate.GetSource() === source &&
-        candidate.GetDestArea().equals(position),
+        candidate.IsEqual(file, filter, options, source, position),
     );
 }
 
@@ -115,41 +107,74 @@ export class ScUndoRemoveAreaLink extends ScUndoAreaLinkRegistration {
   }
 }
 
-/** Restores the data and destination of a non-inserting area-link update separately from registration. */
+/** Metadata from the freshly loaded source file. */
+interface AreaLinkUpdateSource {
+  readonly file: string;
+  readonly filter: string;
+  readonly options: string;
+}
+
+/** Restores native data, source and destination separately from link registration. */
 export class ScUndoUpdateAreaLink extends ScSimpleUndo {
   private readonly source: AreaLinkDescriptor;
+  private readonly target: AreaLinkDescriptor;
 
-  /** Captures link identity and owns the before and after content snapshots. @param link - Original registered source. @param area - Combined before and after rectangle. @param next - Destination after update. @param undo - Before snapshot. @param redo - After snapshot. @returns History action. */
+  /** Owns before and after snapshots for the original structural or overwrite update. @param link - Original registered source. @param before - Extent before adjacent references move. @param next - Destination after update. @param undo - Before snapshot. @param redo - After snapshot. @param updated - New source metadata, if changed. @param withInsert - Whether FitBlock adjusted adjacent cells. @returns History action. */
   constructor(
     link: ScAreaLink,
-    private readonly area: ScRange,
-    private readonly next: ScRange,
+    before: ScRange,
+    next: ScRange,
     private readonly undo: ScDocument,
     private readonly redo: ScDocument,
+    updated?: AreaLinkUpdateSource,
+    private readonly withInsert = false,
   ) {
     super();
     this.source = describe(link);
+    this.source[4].assign(before);
+    this.target = [
+      updated?.file ?? this.source[0],
+      updated?.filter ?? this.source[1],
+      updated?.options ?? this.source[2],
+      this.source[3],
+      new ScRange(next),
+      this.source[5],
+    ];
   }
 
-  /** Restores data and puts the registered descriptor back at the old extent. @param shell - Workbook shell. @returns Nothing. */
+  /** Restores the original data, source metadata and destination. @param shell - Workbook shell. @returns Nothing. */
   protected override UndoAction(shell: ScDocShell): void {
-    this.DoChange(shell, this.undo, this.next, this.source[4]);
+    this.DoChange(shell, true);
   }
 
-  /** Restores populated cells and the updated extent. @param shell - Workbook shell. @returns Nothing. */
+  /** Replays the previously refreshed area and source. @param shell - Workbook shell. @returns Nothing. */
   protected override RedoAction(shell: ScDocShell): void {
-    this.DoChange(shell, this.redo, this.source[4], this.next);
+    this.DoChange(shell, false);
   }
 
-  /** Reconciles the registered link and replaces the bounded data snapshot. @param shell - Workbook shell. @param snapshot - Selected history state. @param before - Current area. @param after - Restored area. @returns Nothing. */
-  private DoChange(shell: ScDocShell, snapshot: ScDocument, before: ScRange, after: ScRange): void {
+  /** Runs inverse FitBlock or clears the combined overwrite rectangle before restoring cells. @param shell - Workbook shell. @param undoing - Direction in native history. @returns Nothing. */
+  private DoChange(shell: ScDocShell, undoing: boolean): void {
     const doc = shell.GetDocument();
-    find(doc, this.source, before)?.SetDestArea(after);
-    RestoreAreaLinkContent(doc, this.area, snapshot);
-    const [col, row, tab, endCol, endRow] = this.area.GetVars();
+    const before = undoing ? this.target : this.source;
+    const [file, filter, options, source, destination] = undoing ? this.source : this.target;
+    const link = find(doc, before);
+    link?.SetSource(file, filter, options, source);
+    link?.SetDestArea(destination);
+    const prior = before[4];
+    const area = new ScRange(destination);
+    area.aEnd.SetCol(Math.max(destination.aEnd.Col(), prior.aEnd.Col()));
+    area.aEnd.SetRow(Math.max(destination.aEnd.Row(), prior.aEnd.Row()));
+    if (this.withInsert) doc.FitBlock(prior, destination);
+    RestoreAreaLinkContent(
+      doc,
+      this.withInsert ? destination : area,
+      undoing ? this.undo : this.redo,
+      this.withInsert && undoing,
+    );
+    const [col, row, tab, endCol, endRow] = area.GetVars();
     doc.ExtendMerge(col, row, [endCol], [endRow], tab, true);
-    doc.BroadcastCells(this.area, SfxHintId.ScDataChanged);
-    shell.GetDocFunc().AdjustRowHeight(this.area, true, true);
+    doc.BroadcastCells(area, SfxHintId.ScDataChanged);
+    shell.GetDocFunc().AdjustRowHeight(area, true, true);
   }
 
   /** Returns the original update history caption. @returns Caption. */

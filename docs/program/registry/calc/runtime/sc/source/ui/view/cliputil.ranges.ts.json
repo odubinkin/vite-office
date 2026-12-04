@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "clipboard-destination",
     "capabilityIds": [
-      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47"
+      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
+      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,12 +19,15 @@
       "evidence": [
         "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
         "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
+        "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx"
       ],
-      "justification": "Checks source tiling and filtered destination rows on every selected sheet.",
+      "justification": "Checks source tiling and filtered destination rows on every selected sheet.\nZ0ZGPM: Uses note occupancy for Add Notes-only pastes and cell occupancy for other original masks.",
       "knownViolations": [],
       "localSymbols": [
-        "CheckDestRanges"
+        "CheckDestRanges",
+        "HasOccupiedDestination"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/view/cliputil.cxx",

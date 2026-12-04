@@ -1,6 +1,7 @@
 /** @fileoverview Original private SoA block_slot_type, blocks_type and blocks_to_transfer owners; no replacement multi_type_vector engine. */
 // SPDX-FileCopyrightText: 2021 - 2025 Kohei Yoshida
 // SPDX-License-Identifier: MIT
+import { transfer } from "./main_def.transfer.ts";
 import { set as set_range_body, insert_empty_impl } from "./main_def.range.ts";
 import {
   set as set_body,
@@ -383,6 +384,8 @@ export class multi_type_vector<E extends ContainerEvent = empty_event_func> {
       fourth,
     );
   }
+  /** Original ownership transfer of an inclusive range to another container. */
+  public transfer = transfer;
   /** Original event value, logical-size and array swap order. @param other - Owner. @returns Nothing. */
   public swap(other: multi_type_vector<E>): void {
     this.Events.swap(this.m_hdl_event, other.m_hdl_event);

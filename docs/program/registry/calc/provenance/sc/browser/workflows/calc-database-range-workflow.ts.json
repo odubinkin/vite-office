@@ -17,13 +17,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "selects the original range in another sheet from the modal or named DbName request"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.",
     "responsibilities": [
-      "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion."
+      "Registers native DefineDBName and SelectDB slot identities, typed DbName dispatch and guarded browser child-window completion.",
+      "Dispatches the native Refresh slot from the browser worksheet and awaits the original subtotal removal confirmation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -1,0 +1,224 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f",
+    "capabilityId": "CAP-7dfd6f5d-2db5-4de7-a34c-098bda9d247f",
+    "suite": "calc",
+    "subsystem": "data-form",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Data Form connects native worksheet record fields, navigation, writes and deletes",
+    "assertions": [
+      "Validates an original selection or infers its data bounds and visible fields from the worksheet.",
+      "Exposes native record movement, slider, draft edits, New, Restore and Delete by the original form structure.",
+      "Uses native scalar content, row shifts and Data Form history with the pinned value-only snapshots and Delete behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native browser controls host the original Calc record editor model in the shared modal surface."
+    },
+    "gaps": [
+      "The scroll adjustment is rendered as a native browser range input.",
+      "The original browser modal host follows Calc desktop help policy for represented worksheet dialogs."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::GetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::DoMergeContents"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddFields"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::ScDataFormDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::FillCtrls"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/datafdlg.cxx",
+          "marker": "ScDataFormDlg::SetButtonState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+          "marker": "case SID_DATA_FORM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_DATA_FORM "
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::DataFormPutData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoDataForm::CanRepeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataForm SID_DATA_FORM"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/dataform.py",
+          "marker": "test_dataform"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/dataform.ui",
+          "marker": "id=\"DataFormDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/dataformfragment.ui",
+          "marker": "id=\"entry\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.cell-input.ts",
+          "marker": "GetString"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "GetString"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "DoMergeContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/consoli.ts",
+          "marker": "ScConsData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/datafdlg.ts",
+          "marker": "ScDataFormDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh2.dataform.ts",
+          "marker": "CreateDataForm"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.dataform.ts",
+          "marker": "DataFormPutData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.dataform.ts",
+          "marker": "ScUndoDataForm"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-data-form-workflow.ts",
+          "marker": "CalcDataFormWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcSecondaryDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScDataFormDlg.tsx",
+          "marker": "ScDataFormDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "discovers the header from the cursor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "deletes through the original row shift"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "preserves the native Data Form numeric-only Undo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "rejects a marked rectangle wider"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "uses the native independent left and right searches"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040505-W3P18H/README.md",
+          "marker": "Connect Calc Data Form worksheet record editing"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1036"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1037"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1038"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1039"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-data-form",
+    "scopeLimitations": [
+      "Native worksheet Data Form command and history in the represented Calc view."
+    ]
+  }
+}

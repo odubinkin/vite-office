@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/CovarianceDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScCovarianceDialog"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/CovarianceDialog.cxx",
+    "upstreamSymbols": [
+      "ScCovarianceDialog::getTemplate()"
+    ],
+    "preservedResponsibilities": [
+      "Binds the Covariances heading, original COVAR template and undo caption."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/CovarianceDialog.ts",
+          "marker": "ScCovarianceDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/CovarianceDialog.cxx",
+          "marker": "ScCovarianceDialog::getTemplate()"
+        }
+      ]
+    }
+  }
+}

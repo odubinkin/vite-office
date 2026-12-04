@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040532-6SE87B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T05:50:34.205Z",
+  "verdict": "pass",
+  "summary": "Quick-sort command and worksheet permutation meet the approved in-place row sort scope.",
+  "evaluated_sha": "08e5a7a3dcb02b86e112f305e11fd2be6d09f04c",
+  "blueprint_digest": "b39035d06be81ef749a89b4b5a48a57504de5b62c0a011b9d181557d9110f1c8",
+  "findings": [
+    "Both original stableSorting sequences pass. The final 44-case run includes recovered inline-matrix initialization and protected, merged and matrix range admission."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040532-6SE87B/README.md",
+    "output/calc-next/quick-sort-final-tests.log",
+    "output/calc-next/quick-sort-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

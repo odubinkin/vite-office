@@ -26,7 +26,8 @@
       "InsertTables",
       "AppendTable",
       "ToggleSheetRTL",
-      "DeleteContents"
+      "DeleteContents",
+      "FillSeries"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -66,7 +67,8 @@
       "Allows single-cell matrix input at an unmarked worksheet cursor while preserving selection restrictions.",
       "Forwards native protect and unprotect view operations to the document function.",
       "Applies the original cursor or mark through the worksheet view.",
-      "Attaches the native import to the actual worksheet view."
+      "Attaches the native import to the actual worksheet view.",
+      "Exposes the original Fill Series method through the active Calc view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -260,6 +262,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
         }
       ],
       "upstream": [
@@ -354,6 +364,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::ImportTables"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillSeries"
         }
       ]
     }

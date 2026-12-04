@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-consolidation-workflow.ts",
+    "status": "local-only",
+    "rationale": "Connects the original pair of Calc slots to the active browser frame and the shared reference-dialog controller.",
+    "responsibilities": [
+      "Connects the original pair of Calc slots to the active browser frame and the shared reference-dialog controller."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Connects the original pair of Calc slots to the active browser frame and the shared reference-dialog controller."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-consolidation-workflow.ts",
+          "marker": "CalcConsolidationWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

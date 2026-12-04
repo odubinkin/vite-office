@@ -1,4 +1,5 @@
 /** @fileoverview Native named and anonymous Calc database range data and ownership. */
+import { STR_DB_GLOBAL_NONAME } from "../../../inc/globalnames";
 import { STR_DB_LOCAL_NONAME } from "../../../inc/globalnames";
 import { ScRange, type ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
@@ -6,6 +7,8 @@ import { GetCollator } from "./queryentry";
 import { ScQueryParam } from "./queryparam";
 import { ScSortParam } from "../data/sortparam";
 import { ScSubTotalParam } from "../data/subtotalparam";
+import type { RefUpdateContext } from "../../../inc/refupdatecontext";
+import { ScRefUpdate, ScRefUpdateRes } from "../inc/refupdat";
 
 /** Native scope discriminator for the three distinct database range containers. */
 export enum ScDBRangeType {
@@ -34,6 +37,7 @@ export class ScDBData {
   private bDoSize = false;
   private bStripData = false;
   private bDBSelection = false;
+  private bModified = false;
 
   /** Creates the original range with its orientation and header flags. @param name - Database name. @param range - Area. @param byRow - Row-oriented data. @param hasHeader - Header flag. @param hasTotals - Totals flag. @returns The initialized ScDBData instance. */
   constructor(
@@ -58,6 +62,16 @@ export class ScDBData {
     return this.aUpper;
   }
 
+  /** Indicates whether the native database range reference changed. @returns Modification state. */
+  IsModified(): boolean {
+    return this.bModified;
+  }
+
+  /** Tracks the effect of a reference update on the original database range. @param modified - Native reference-update result. @returns Nothing. */
+  SetModified(modified: boolean): void {
+    this.bModified = modified;
+  }
+
   /** Writes the owned area into the requested range. @param output - Optional destination. @returns The copied range. */
   GetArea(output = new ScRange()): ScRange {
     return output.assign(this.area);
@@ -76,14 +90,16 @@ export class ScDBData {
     result.bDoSize = this.bDoSize;
     result.bStripData = this.bStripData;
     result.bDBSelection = this.bDBSelection;
+    result.bModified = this.bModified;
     return result;
   }
 
-  /** Moves the area and shifts the absolute descriptor fields that still fit the new area. @param range - Replacement area. @returns Nothing. */
-  MoveTo(range: ScRange): void {
+  /** Moves the area and shifts the absolute descriptor fields that still fit the new area. @param range - Replacement area. @param updateCol - Native filter field edit boundary. @returns Nothing. */
+  MoveTo(range: ScRange, updateCol = -1): void {
     const columns = range.aStart.Col() - this.area.aStart.Col();
     const rows = range.aStart.Row() - this.area.aStart.Row();
     const lastColumn = range.aEnd.Col();
+    const endDelta = lastColumn - this.area.aEnd.Col();
     const sortLast = this.byRow ? lastColumn : range.aEnd.Row();
     for (const key of this.sort.maKeyState) {
       key.nField += this.byRow ? columns : rows;
@@ -96,7 +112,12 @@ export class ScDBData {
       /** Shifts the active filter criteria. @param entry - Filter criterion. @returns Criteria that stay in bounds. */ (
         entry,
       ) => {
-        const nField = entry.nField + columns;
+        let nField = entry.nField + columns;
+        if (updateCol !== -1) {
+          updateCol += columns;
+          if (nField >= updateCol) nField += endDelta;
+          else if (nField >= updateCol + endDelta) return [];
+        }
         return nField <= lastColumn ? [{ ...entry, nField }] : [];
       },
     );
@@ -109,6 +130,54 @@ export class ScDBData {
       }
     }
     this.SetArea(range);
+  }
+
+  /** Updates owned database bounds and advanced criteria before formulas resolve this range. @param context - Structural edit. @returns Whether the database range was invalidated. */
+  UpdateReference(context: RefUpdateContext): boolean {
+    const {
+      mrDoc: doc,
+      meMode: mode,
+      maRange: shifted,
+      mnColDelta: dx,
+      mnRowDelta: dy,
+      mnTabDelta: dz,
+    } = context;
+    const coordinates = shifted.GetVars();
+    const [result, left, top, tab, right, bottom, lastTab] = ScRefUpdate.Update(
+      doc,
+      mode,
+      ...coordinates,
+      dx,
+      dy,
+      dz,
+      ...this.area.GetVars(),
+    );
+    let changed = result !== ScRefUpdateRes.UR_NOTHING;
+    if (changed && result !== ScRefUpdateRes.UR_INVALID) {
+      const differentEdges = left - this.area.aStart.Col() !== right - this.area.aEnd.Col();
+      this.MoveTo(
+        new ScRange(left, top, tab, right, bottom, lastTab),
+        this.HasAutoFilter() && differentEdges ? shifted.aStart.Col() : -1,
+      );
+    }
+    if (this.advancedSource) {
+      const [status, x1, y1, t1, x2, y2, t2] = ScRefUpdate.Update(
+        doc,
+        mode,
+        ...coordinates,
+        dx,
+        dy,
+        dz,
+        ...this.advancedSource.GetVars(),
+      );
+      if (status !== ScRefUpdateRes.UR_NOTHING) {
+        this.advancedSource.aStart.Set(x1, y1, t1);
+        this.advancedSource.aEnd.Set(x2, y2, t2);
+        changed = true;
+      }
+    }
+    this.SetModified(changed);
+    return result === ScRefUpdateRes.UR_INVALID;
   }
 
   /** Replaces database bounds without moving the stored query fields. @param range - New worksheet rectangle. @returns Nothing. */
@@ -142,6 +211,10 @@ export class ScDBData {
   /** Sets the original database orientation. @param flag - Row-oriented data. @returns Nothing. */
   SetByRow(flag: boolean): void {
     this.byRow = flag;
+  }
+  /** Reads the original column header flag. @returns Whether the range has a header. */
+  HasHeader(): boolean {
+    return this.hasHeader;
   }
   /** Updates the source column label flag. @param flag - Whether labels are present. @returns Nothing. */
   SetHeader(flag: boolean): void {
@@ -189,6 +262,21 @@ export class ScDBData {
   SetQueryParam(query: ScQueryParam): void {
     this.query = query.Clone();
     this.advancedSource = null;
+  }
+
+  /** Checks whether the range retains active native filter entries. @returns Whether query criteria exist. */
+  HasQueryParam(): boolean {
+    return this.query.entries.length !== 0;
+  }
+
+  /** Checks the first native key used by Refresh Range. @returns Whether an ordered criterion is active. */
+  HasSortParam(): boolean {
+    return this.sort.maKeyState[0]?.bDoSort ?? false;
+  }
+
+  /** Checks the first native subtotal group used by Refresh Range. @returns Whether the group is active. */
+  HasSubTotalParam(): boolean {
+    return this.subtotal.aGroups[0]?.bActive ?? false;
   }
 
   /** Copies native sort data and rebinds it to the parent range. @param output - Optional destination. @returns Independent sort parameter. */
@@ -359,6 +447,14 @@ class NamedDBs {
 class AnonDBs {
   private readonly ranges: ScDBData[] = [];
 
+  /** Gets or creates the native document-wide anonymous database for an exact range. @param area - Original data rectangle. @returns Database range. */
+  getByRange(area: ScRange): ScDBData {
+    for (const entry of this.ranges) if (entry.GetArea().equals(area)) return entry;
+    const entry = new ScDBData(STR_DB_GLOBAL_NONAME, area);
+    this.insert(entry);
+    return entry;
+  }
+
   /** Adopts an anonymous definition. @param range - Range data. @returns Nothing. */
   insert(range: ScDBData): void {
     this.ranges.push(range);
@@ -392,6 +488,17 @@ export class ScDBCollection {
   /** Attaches the collection to its original workbook. @param document - Native document. @returns Collection. */
   public constructor(private readonly document: ScDocument) {}
 
+  /** Updates the native single-tab anonymous range and both document collections. @param context - Structural edit. @returns Nothing. */
+  UpdateReference(context: RefUpdateContext): void {
+    const { maRange: shifted, mnTabDelta: dz } = context;
+    const tab = shifted.aStart.Tab();
+    const anonymous = this.document.GetAnonymousDBData(tab);
+    if (anonymous && tab === shifted.aEnd.Tab() && dz === 0 && anonymous.UpdateReference(context))
+      this.document.SetAnonymousDBData(tab, null);
+    for (const ranges of [this.maNamedDBs, this.maAnonDBs])
+      for (const entry of [...ranges]) if (entry.UpdateReference(context)) ranges.erase(entry);
+  }
+
   /** Resolves the exact original area in named, sheet-anonymous and global-anonymous order. @param tab - Sheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @returns Borrowed range. */
   public GetDBAtArea(
     tab: number,
@@ -405,7 +512,8 @@ export class ScDBCollection {
     const local = this.document.GetAnonymousDBData(tab);
     if (local?.GetArea().equals(area)) return local;
     for (const entry of this.maAnonDBs) if (entry.GetArea().equals(area)) return entry;
-    return null;
+    const temporary = this.document.GetAnonymousDBData();
+    return temporary?.GetArea().equals(area) ? temporary : null;
   }
 
   /** Looks up the original database range in native owner order. @param cursor - Document address. @param portion - Whether to require the top-left cell. @returns Borrowed range or null. */

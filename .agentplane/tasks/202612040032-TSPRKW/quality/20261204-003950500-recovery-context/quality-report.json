@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040032-TSPRKW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T00:39:50.500Z",
+  "verdict": "pass",
+  "summary": "Pinned vertical column storage responsibilities are implemented and verified at the admitted storage boundary.",
+  "evaluated_sha": "b07fd5e4bfff1d3b1e173f34ddc688c095aa895c",
+  "blueprint_digest": "32fa827512fc1630239cfcef70580b79550da57fc92b7571a9938e14a4129d33",
+  "findings": [
+    "Native predecessor and tail formatting, store ownership and row capacity, and deletion group rejoining are covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040032-TSPRKW/README.md",
+    "output/calc-next/shift-verified-tests.log",
+    "output/calc-next/shift-provenance.log",
+    "b07fd5e4b"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Document reference sequencing, full table operations, horizontal transfer and area link resizing remain separate layers."
+  ]
+}

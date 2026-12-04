@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sort-dialog",
+    "capabilityIds": [
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/app/uiitems.sort.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx"
+      ],
+      "justification": "Copies the original typed sort item and borrows the source view identity.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSortItem"
+      ],
+      "upstreamFile": "sc/source/ui/app/uiitems.cxx",
+      "upstreamSymbols": [
+        "ScSortItem::ScSortItem",
+        "ScSortItem::Clone"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

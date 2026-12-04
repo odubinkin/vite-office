@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "chi-square-test",
+    "capabilityIds": [
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr5.matrix-multiplication.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx"
+      ],
+      "justification": "Performs typed transposition and original matrix shape and numeric checks with a compensated dot product.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretMatrixProduct",
+        "Product"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr5.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScMatMult()",
+        "ScInterpreter::ScMatTrans()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-link-source.ts",
+    "classification": "browser-adaptation",
+    "state": "foundation",
+    "suite": "calc",
+    "subsystem": "external-sheet-links",
+    "capabilityIds": [
+      "CAP-047b9611-b364-4ab0-aa17-10405c292e7c",
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-link-source.ts",
+        "apps/office/src/sc/browser/presentation/calc-links.test.tsx"
+      ],
+      "justification": "Obtains selected files and updates the registered clients in original order.\nGFGC6A: Acquires browser-approved sources for native area and sheet clients in original manager order.",
+      "knownViolations": [],
+      "localSymbols": [
+        "LoadCalcLinkSources"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -1,4 +1,5 @@
 /** @fileoverview Original Calc clipboard cell and attribute transposition in table2.cxx. */
+import type { NoteEntry } from "../../../inc/postit";
 import { SvxBoxItem, SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import { SfxItemState } from "../../../../svl/inc/itemset";
 import { CreateClipboardLink } from "./clipboard.link";
@@ -235,6 +236,19 @@ export function TransposeTableClip(
           break;
         }
       }
+    }
+  }
+  if (flags & InsertDeleteFlags.NOTE) {
+    const notes: NoteEntry[] = [];
+    source.GetNotesInRange(range, notes);
+    for (const { maPos, mpNote } of notes) {
+      const col = TransposedColumnOffset(source, tab, aStart.Row(), maPos.Row(), includeFiltered);
+      if (col !== undefined)
+        target.SetNote(
+          aStart.Col() + offset + col,
+          startRow + maPos.Col() - aStart.Col(),
+          mpNote.Clone(),
+        );
     }
   }
   if (flags & InsertDeleteFlags.ATTRIB) {

@@ -1,0 +1,204 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5",
+    "capabilityId": "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc whole-column insertion before and after and deletion from original sheet and column-header commands",
+    "assertions": [
+      "Uses the original Sheet submenu and column-header popup with the native Sfx slot identities.",
+      "Routes selected columns into the actual workbook, moving contents and reference owners and resizing merged spans.",
+      "Restores deleted cells and structural metadata on undo and repeats the original column command on the current view."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser presents source menu resources through the original Sfx command routing and platform menu adapters."
+    },
+    "gaps": [
+      "Live Change Tracking, desktop drawing anchors and tiled-rendering sheet-view synchronization require their owning services.",
+      "Linked-area FitBlock has a separate native entry point."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::DeleteMulti"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/hdrcont.cxx",
+          "marker": "ScHeaderControl::IsSelectionAllowed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoInsertCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDeleteMulti::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FID_INS_COLUMNS_BEFORE"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf124815"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf156286"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf126926"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc2.cxx",
+          "marker": "testTdf118983"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:InsertColumnsMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/colheader.xml",
+          "marker": ".uno:InsertColumnsBefore"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/WholeCellsOperation.ts",
+          "marker": "RunWholeCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
+          "marker": "GetCellMergeChanges"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/StructuralEdit.ts",
+          "marker": "ShiftWholeCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.structural.ts",
+          "marker": "ExecuteWholeCellCommand"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.structural.ts",
+          "marker": "ScUndoStructuralCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "EditWholeCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-structural-edit-workflow.ts",
+          "marker": "createCalcStructuralEditSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "CalcCellContextMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/menubar/menubar.ts",
+          "marker": "calcColumnHeaderPopupItems"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf156286"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf126926"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf118983"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "keeps a column selection on the native popup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "restores deleted column cells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "moves columns on a contiguous group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "CALC-1010"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040211-G5XJGB/README.md",
+          "marker": "Connect Calc whole-column commands and undo to native menus"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1010"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-whole-column-edit",
+    "scopeLimitations": [
+      "Browser worksheet command slots and whole-column edit history."
+    ]
+  }
+}

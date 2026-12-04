@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+    "status": "local-only",
+    "rationale": "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
+    "responsibilities": [
+      "Hosts reference ownership and responses for the existing tools and both original series dialogs.",
+      "Mounts the original modeless ANOVA request through the shared worksheet reference host.",
+      "Mounts the original F-Test and Z-Test modeless children in the active Calc worksheet host.",
+      "Mounts the original paired t-test child in the worksheet statistics form host.",
+      "Mounts the original input/output independence dialog with original native grouping controls."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Hosts reference ownership and responses for the existing tools and both original series dialogs."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned paired t-test"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

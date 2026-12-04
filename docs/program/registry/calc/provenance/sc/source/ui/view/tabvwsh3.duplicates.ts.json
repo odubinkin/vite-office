@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ReadDuplicateRecordsRequest",
+      "FID_HANDLEDUPLICATERECORDS"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabvwsh3.cxx",
+    "upstreamSymbols": [
+      "case FID_HANDLEDUPLICATERECORDS:"
+    ],
+    "preservedResponsibilities": [
+      "Reads original argument names, pool identities and native default options for a direct request."
+    ],
+    "omittedResponsibilities": [
+      "The represented range-data slice projects the original double, string and void values to native JavaScript primitives rather than generic UNO sequence ownership."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Duplicate Records responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh3.duplicates.ts",
+          "marker": "ReadDuplicateRecordsRequest"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+          "marker": "ports tdf85976"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_HANDLEDUPLICATERECORDS:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define FID_HANDLEDUPLICATERECORDS"
+        }
+      ]
+    }
+  }
+}

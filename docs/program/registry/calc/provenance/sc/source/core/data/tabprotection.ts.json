@@ -8,19 +8,22 @@
     "upstreamPath": "sc/source/core/data/tabprotection.cxx",
     "localSymbols": [
       "ScTableProtection",
-      "ScDocProtection"
+      "ScDocProtection",
+      "updateReference"
     ],
     "upstreamSymbols": [
       "ScTableProtection::ScTableProtection",
       "ScTableProtection::setPasswordHash",
-      "ScDocProtection::ScDocProtection"
+      "ScDocProtection::ScDocProtection",
+      "ScTableProtectionImpl::updateReference"
     ],
     "preservedResponsibilities": [
       "Preserves the original sheet flag, owned copy, permissions and the two imported Excel verifier representations.",
       "Stores the native legacy and ODF verifier in the same primary/secondary format and checks native sheet-workbook hash compatibility.",
       "Retains enhanced protection records and evaluates the original direct and union predicates for uncredentialed ranges.",
       "Requires each enhanced protection range in the marked selection to pass the native block rule.",
-      "Owns workbook structure protection and its original ODF verifier through the shared protection implementation."
+      "Owns workbook structure protection and its original ODF verifier through the shared protection implementation.",
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
     ],
     "omittedResponsibilities": [
       "Enhanced protection range updates remain pending."
@@ -46,6 +49,10 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-workbook-protection.test.ts",
           "marker": "testProtectionKeyODS_UTF16LErtlSHA1"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/tabprotection.ts",
+          "marker": "updateReference"
         }
       ],
       "upstream": [
@@ -60,6 +67,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx",
           "marker": "ScDocProtection::ScDocProtection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx",
+          "marker": "ScTableProtectionImpl::updateReference"
         }
       ]
     }

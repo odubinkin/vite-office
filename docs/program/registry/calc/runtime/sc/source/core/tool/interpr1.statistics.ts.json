@@ -8,7 +8,13 @@
     "suite": "calc",
     "subsystem": "formula-bar-autosum",
     "capabilityIds": [
-      "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2"
+      "CAP-6eb98f98-a0f4-4bfb-ad45-0a03e24addc2",
+      "CAP-5acd43d1-b64b-4a85-9cea-cbe7db3d7634",
+      "CAP-310c91b8-3a59-4f79-bb89-4dba13e37456",
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605",
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866",
+      "CAP-371970c6-fca8-40ee-8c67-d5819cadf2a8",
+      "CAP-067d40d0-8d93-4bd4-bd27-77b80228bbf3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,14 +23,22 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/tool/interpr1.statistics.ts",
-        "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts"
+        "apps/office/src/sc/source/core/tool/statistical-aggregate-formula.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+        "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr1.cxx",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx"
       ],
-      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.",
+      "justification": "Interprets native SUBTOTAL selectors and statistical aggregates across scalar, range and matrix inputs, keeping the original two-pass variance.\nZXGDVK: Dispatches the added native descriptive operations by their formula byte.\nSKQEM9: Dispatches the original paired statistical family using source opcodes.\nP3P3C8: Uses original centered variance accumulation for DEVSQ and dispatches the source report formula opcodes.\nM6DYYV: Dispatches source standard normal functions alongside the other implemented statistical operations.\nSNVJHN: Dispatches original Student function opcodes while retaining the existing aggregate and inverse owners.\n0X86QW: Dispatches the source report's native contingency, inverse and matrix operations.",
       "knownViolations": [],
       "localSymbols": [
         "ScSubTotal",
         "InterpretStatistics",
-        "GetStVarParams"
+        "GetStVarParams",
+        "InterpretStatisticOpcode"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/interpr1.cxx",

@@ -1,0 +1,75 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/column.structural.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertRow",
+      "DeleteRow",
+      "EndListeningGroup",
+      "BroadcastRecalcOnRefMove"
+    ],
+    "upstreamPath": "sc/source/core/data/column.cxx",
+    "upstreamSymbols": [
+      "ScColumn::InsertRow",
+      "ScColumn::BroadcastRecalcOnRefMove"
+    ],
+    "preservedResponsibilities": [
+      "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
+      "Runs original Calc row insertion and deletion through workbook references, sheet geometry and column storage with native listener repair."
+    ],
+    "omittedResponsibilities": [
+      "The document owns structural reference dispatch and listener sequencing. The table owns row geometry and sheet-wide services.",
+      "Sparkline storage, LOK comment removal, drawing captions and native formula-group compute caches are outside the represented column slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.ts",
+          "marker": "InsertRow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "extends predecessor runs on insert"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "moves cell, text, note and broadcaster stores"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.test.ts",
+          "marker": "reports the joined deletion boundary"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.structural.ts",
+          "marker": "EndListeningGroup"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::InsertRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::DeleteRow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::BroadcastRecalcOnRefMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column4.cxx",
+          "marker": "ScColumn::EndListeningGroup"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/column.structural.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original vertical operations in the owning Calc package within authored size limits."
+    }
+  }
+}

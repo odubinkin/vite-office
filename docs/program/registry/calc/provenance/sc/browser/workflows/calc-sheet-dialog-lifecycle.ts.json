@@ -1,0 +1,69 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+    "status": "local-only",
+    "rationale": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
+    "responsibilities": [
+      "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child.",
+      "Checks Sampling child ownership together with the existing original dialog requests.",
+      "Includes the active Descriptive Statistics dialog in the modeless lifecycle.",
+      "Includes both comparison windows in the shared sheet child admission.",
+      "Shares existing modeless admission with the source series child windows.",
+      "Coordinates admission and teardown of the original modeless ANOVA window.",
+      "Coordinates two-variable child-window ownership and teardown.",
+      "Coordinates the original Chi-Square report child-window admission and teardown."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Centralizes existing worksheet dialog ownership checks while admitting the new native generator child."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "CloseStatisticalDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned Chi-Square Test of Independence report"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

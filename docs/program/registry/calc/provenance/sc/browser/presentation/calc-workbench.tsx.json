@@ -66,7 +66,12 @@
       "Wires original completion and keyboard candidate travel into the browser workbench.",
       "Attaches native formula completion and quick help to the two spreadsheet editing surfaces.",
       "Connects the native formula child to the active worksheet reference selection and modeless overlay.",
-      "Projects top editor focus requests and the current native view height using the existing controlled workbench."
+      "Projects top editor focus requests and the current native view height using the existing controlled workbench.",
+      "Uses the existing worksheet reference selection and highlights for the represented modeless consolidation dialog.",
+      "Subscribes the active worksheet to the temporary sort preview.",
+      "Limits pale blue grid highlighting to the pending sort-range warning.",
+      "Exposes the source modeless reference request to the actual worksheet canvas.",
+      "Lets the existing sheet canvas pick references for the active statistical child."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -268,7 +273,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
-          "marker": "sheetWorkflows.functionWizard.dialogs"
+          "marker": "useCalcReferenceDialogs"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
@@ -281,6 +286,26 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
           "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
         }
       ],
       "upstream": [

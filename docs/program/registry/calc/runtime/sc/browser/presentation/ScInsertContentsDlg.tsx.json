@@ -11,7 +11,10 @@
       "CAP-1c4b358a-d58f-4cb3-bd8a-a4aac3aa3bf5",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
       "CAP-1f94f963-3789-4cc7-b49b-3047a2b78802",
-      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19"
+      "CAP-d8d93859-35ca-4276-8a91-7b3edfc0fa19",
+      "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
+      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c",
+      "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,9 +25,12 @@
         "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx#ScInsertContentsDlg",
         "apps/office/src/sc/browser/presentation/calc-cell-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx"
       ],
-      "justification": "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc. Connects the native Operations radio group to the dialog selection. Enables the existing native As Link checkbox for owned worksheet clipboard transfers.",
+      "justification": "Projects the source Paste Special groups and quick presets through native HTML form controls in Calc. Connects the native Operations radio group to the dialog selection. Enables the existing native As Link checkbox for owned worksheet clipboard transfers.\nKNZAG7: Presents the original Don't shift, Down and Right radio controls with source sensitivity.\nZ0ZGPM: Presents the original Comments checkbox and includes it in the retained browser dialog selection.\nBZQ6YH: Uses the same Paste Special fields with the original Fill Sheets title and disabled controls.",
       "knownViolations": [],
       "localSymbols": [
         "ScInsertContentsDlg"

@@ -11,7 +11,8 @@
       "GetErrCode",
       "GetFormulaCell",
       "SetFormula",
-      "SetAllFormulasDirty"
+      "SetAllFormulasDirty",
+      "SetFormulaCells"
     ],
     "upstreamSymbols": [
       "ScTable::SetValue",
@@ -26,10 +27,12 @@
       "ScTable::UndoToTable",
       "ScTable::ApplyFlags",
       "ScTable::RemoveFlags",
-      "ScTable::ApplyPatternIfNumberformatIncompatible"
+      "ScTable::ApplyPatternIfNumberformatIncompatible",
+      "ScTable::SetFormulaCells"
     ],
     "preservedResponsibilities": [
-      "Source decomposition of sc/source/core/data/table.ts: SetFormulaCell. Existing native algorithms operate on the original class instance and retain original state, method ordering and observable behavior. No independent scanner or parser state is introduced."
+      "Source decomposition of sc/source/core/data/table.ts: SetFormulaCell. Existing native algorithms operate on the original class instance and retain original state, method ordering and observable behavior. No independent scanner or parser state is introduced.",
+      "Validates sheet coordinates and delegates the source formula column to native storage."
     ],
     "omittedResponsibilities": [
       "This fragment does not certify full upstream parity or compiled differential behavior."
@@ -55,6 +58,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/table.formula-admission.ts",
           "marker": "SetAllFormulasDirty"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.formula-admission.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
         }
       ],
       "upstream": [
@@ -193,6 +204,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::ApplyPatternIfNumberformatIncompatible"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::SetFormulaCells"
         }
       ]
     },

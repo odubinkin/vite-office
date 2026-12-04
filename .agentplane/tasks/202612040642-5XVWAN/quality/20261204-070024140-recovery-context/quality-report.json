@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040642-5XVWAN",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T07:00:24.140Z",
+  "verdict": "pass",
+  "summary": "Verified native Calc Shuffle and local Refresh Range through worksheet dispatch, stored data and history.",
+  "evaluated_sha": "9df8e10af399384cb4ea41b4d950f57885516cf0",
+  "blueprint_digest": "60a3f675d2f5849cfd44192430369371859909702aa652faf4ef32220b9d1978",
+  "findings": [
+    "Source order, copied results and original history agree with the checked paths, including CALC-1047 through CALC-1049. Both temporarily unavailable pinned sort scenarios passed on retry."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040642-5XVWAN/README.md",
+    "114 distinct tests in 13 affected suites",
+    "65 resolved source markers and 23 runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "External data and pivot sources and move-on-size query targets are outside the current worksheet slice."
+  ]
+}

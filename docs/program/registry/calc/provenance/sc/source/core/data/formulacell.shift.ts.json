@@ -1,0 +1,68 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UpdateReferenceOnShift",
+      "UpdatePosOnShift"
+    ],
+    "upstreamPath": "sc/source/core/data/formulacell.cxx",
+    "upstreamSymbols": [
+      "ScFormulaCell::UpdateReferenceOnShift",
+      "ScFormulaCell::UpdatePosOnShift"
+    ],
+    "preservedResponsibilities": [
+      "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state."
+    ],
+    "omittedResponsibilities": [
+      "The document caller owns broadcast-area update ordering, sheet and workbook structural updates, listener reconstruction and final recalculation.",
+      "The shared snapshot path represents the native undo-document batch branch. Insert and delete command, FitBlock and linked-range refresh integration follow at their existing owners."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+          "marker": "UpdateReferenceOnShift"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "of testFormulaRefUpdateInsertRows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "of testFormulaRefUpdateDeleteAndShiftUp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "isolates the insertion-edge expansion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "listener teardown for a stationary group"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.shift.test.ts",
+          "marker": "stores an independent undo group"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdateReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdatePosOnShift"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps original structural formula responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

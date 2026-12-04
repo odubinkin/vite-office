@@ -25,12 +25,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-advanced-filter.test.tsx",
           "marker": "picks the Advanced Filter criteria sheet, validates fields, and copies matches to a fixed result range"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/QueryOperation.cxx",
           "marker": "QueryOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::RepeatDB"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
+          "marker": "ScDBDocFunc::Query"
         }
       ]
     },
@@ -46,7 +58,8 @@
     ],
     "preservedResponsibilities": [
       "Orchestrates an existing workbook query and its editable fixed destination, including descriptor persistence and inherited target patterns.",
-      "Persists the Advanced Filter source alongside its query for a fixed copied destination when requested."
+      "Persists the Advanced Filter source alongside its query for a fixed copied destination when requested.",
+      "Uses the original fixed copy query path without registering a second undo action inside Refresh Range."
     ],
     "omittedResponsibilities": [
       "The represented query copying excludes automatic structural destination resizing and original drawing-layer snapshots."

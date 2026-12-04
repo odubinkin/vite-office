@@ -1,0 +1,252 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db",
+    "capabilityId": "CAP-13ac0fb8-4009-49f7-bd6a-da2e362ab9db",
+    "suite": "calc",
+    "subsystem": "fill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Fill Sheets copies the original marked content to the selected worksheet group",
+    "assertions": [
+      "Admits the native Fill Table command when at least two sheet tabs are selected.",
+      "Reuses the Insert Contents fields and applies the original Fill Mode sensitivity and flag semantics.",
+      "Fills the marked source coordinates onto selected targets and records the native Undo, Redo and Repeat routes."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The source dialog and Sfx modal completion use the existing browser controls."
+    },
+    "gaps": [
+      "Live change-track action recording and native desktop drawing, sparkline and caption services are outside the represented workbook slice.",
+      "The original dialog state is represented within the browser Calc session."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "CopyAsLinkHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTabMarked"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::SelectionEditable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoFillTable::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoFillTable::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FillTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::DeleteSelection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::CopyToColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FlagsFromString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "FlagsToString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_FILL_TAB:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh.cxx",
+          "marker": "case FID_FILL_TAB:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/inscodlg.cxx",
+          "marker": "ScInsertContentsDlg::SetFillMode"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testNoteCopyPaste"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(TestCopyPaste, testMixData)"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:FillTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem FillTable FID_FILL_TAB"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column.link-copy.ts",
+          "marker": "CopyAsLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fill-tab.ts",
+          "marker": "FillTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.fill-tab.ts",
+          "marker": "FillViewTabs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.fill-tab.ts",
+          "marker": "ScUndoFillTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-fill-sheets-workflow.ts",
+          "marker": "createCalcFillSheetsSlot"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "FillTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.cell-input.ts",
+          "marker": "GetValue"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "DeleteSelection"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "DeleteSelection"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "CopyToColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.paste-special.ts",
+          "marker": "FlagsFromString"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInsertContentsDlg.tsx",
+          "marker": "ScInsertContentsDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "RequestInsertContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "links two selected destinations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "uses the original destination snapshot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "copies only disjoint scalar marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "checks selected destination protection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "uses the native plain Comments flag"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040337-BZQ6YH/README.md",
+          "marker": "Connect Calc Fill Sheets to native selected-sheet copy and dialog"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1022"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1023"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1024"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1025"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1026"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1027"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-fill-sheets",
+    "scopeLimitations": [
+      "Original FillTable behavior in the existing browser workbook and history owners."
+    ]
+  }
+}

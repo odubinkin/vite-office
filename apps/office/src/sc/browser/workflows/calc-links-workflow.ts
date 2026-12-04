@@ -8,10 +8,10 @@ import { ScTableLink } from "../../source/ui/docshell/tablink";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScAreaLink } from "../../source/ui/docshell/arealink";
 import {
-  CanLoadTableLinkSources,
-  LoadTableLinkSources,
-  type TableLinkFileAction,
-} from "./calc-table-link-source";
+  CanLoadCalcLinkSources,
+  LoadCalcLinkSources,
+  type CalcLinkFileAction,
+} from "./calc-link-source";
 import { CalcExternalDataWorkflow } from "./calc-external-data";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
@@ -79,22 +79,22 @@ export class CalcLinksWorkflow {
     return true;
   }
 
-  /** Reopens the user-selected local sources for the native sheet links. @param id - Active modal request. @param selected - Selected manager clients. @param files - Browser-selected source files. @param operation - Native dialog operation. @returns Updated source identifiers. */
+  /** Reopens the user-selected local sources for the native Calc links. @param id - Active modal request. @param selected - Selected manager clients. @param files - Browser-selected source files. @param operation - Native dialog operation. @returns Updated source identifiers. */
   async RefreshLinks(
     id: number,
     selected: readonly SvBaseLink[],
     files: readonly File[],
-    operation: TableLinkFileAction,
+    operation: CalcLinkFileAction,
   ): Promise<readonly string[]> {
     const active = this.dialogs.GetSnapshot();
     const shell = this.controller.shell;
     if (
       active?.id !== id ||
       active.request.document !== shell.GetDocument() ||
-      !CanLoadTableLinkSources(selected)
+      !CanLoadCalcLinkSources(selected)
     )
       return [];
-    return LoadTableLinkSources(
+    return LoadCalcLinkSources(
       shell,
       selected,
       files,

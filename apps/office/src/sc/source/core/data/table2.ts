@@ -1,9 +1,10 @@
 /** @fileoverview Original table2.cxx default-content clipboard dispatch over real contiguous columns. */
+import { ScBulkBroadcast } from "./bcaslot";
 import { MixData as MixColumnData } from "./column3.mix";
 import { ScOutlineTable } from "./olinetab";
 import { CopyCaptionsToTable } from "./table2.copydata";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
-import type { SfxHintId } from "../../../../svl/inc/hint";
+import { SfxHintId } from "../../../../svl/inc/hint";
 import type { SharedStringConstReference } from "../../../../svl/inc/sharedstring";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScRange } from "../../../inc/address";
@@ -336,6 +337,22 @@ export function GetRowHeight(
     row = end[0] + 1;
   }
   return height;
+}
+
+/** Asks the original allocated column note stores whether a rectangle is empty. @param this - Worksheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @returns Whether no note intersects the range. */
+export function IsNotesBlockEmpty(
+  this: ScTable,
+  col1: number,
+  row1: number,
+  col2: number,
+  row2: number,
+): boolean {
+  const doc = this.GetDoc();
+  if (!doc.ValidCol(col1) || !doc.ValidCol(col2)) return false;
+  const last = this.ClampToAllocatedColumns(col2);
+  for (let col = col1; col <= last; ++col)
+    if (!this["aCol"][col]?.IsNotesEmptyBlock(row1, row2)) return false;
+  return true;
 }
 
 /** Original table2 full copy dispatch for represented native cells,attributes and geometry. Names, database ranges and sparklines are handled separately. @param this - Actual source. @param context - Destination context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param flags - Native mask. @param marked - Restrict actual multi marks. @param target - Actual target. @param marks - Optional original marks. @param asLink - Link policy. @param colRowFlags - Geometry policy. @param cloneFlags - Clone policy. @param copyCaptions - Whether to restore notes after the cell copy. @returns Nothing. */
@@ -917,6 +934,29 @@ export function SetRowHeightRange(
     row = run.mnRow2 + 1;
   }
   return false;
+}
+
+/** Deletes native marks within each allocated column in one bulk broadcast. @param this - Sheet. @param flags - Deletion mask. @param marks - Native marks. @param broadcast - Whether to publish changed cells. @returns Nothing. */
+export function DeleteSelection(
+  this: ScTable,
+  flags: InsertDeleteFlags,
+  marks: ScMarkData,
+  broadcast = true,
+): void {
+  const bulk = new ScBulkBroadcast(this.GetDoc().GetBASM(), SfxHintId.ScDataChanged);
+  try {
+    for (const column of this["aCol"]) column.DeleteSelection(flags, marks, broadcast);
+  } finally {
+    bulk.Dispose();
+  }
+  if (flags & InsertDeleteFlags.ATTRIB) {
+    const ranges = new ScRangeList();
+    marks.FillRangeListWithMarks(ranges, false);
+    for (const { aStart, aEnd } of ranges)
+      if (aStart.Tab() === this["nTab"])
+        this["mpCondFormatList"]?.DeleteArea(aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row());
+  }
+  this.SetStreamValid(false);
 }
 
 /** Original table-level mix dispatch only visits columns allocated by the original snapshot. @param this - Destination sheet. @param left - First column. @param top - First row. @param right - Last column. @param bottom - Last row. @param operation - Native arithmetic operation. @param skipEmpty - Native mix flag. @param snapshot - Original sheet contents. @returns Nothing. */

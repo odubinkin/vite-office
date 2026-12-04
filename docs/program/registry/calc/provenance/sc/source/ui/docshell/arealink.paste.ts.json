@@ -6,14 +6,17 @@
     "localPath": "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
     "status": "mapped",
     "localSymbols": [
-      "PasteAreaLink"
+      "PasteAreaLink",
+      "SnapshotAreaLinkContent",
+      "RestoreAreaLinkContent"
     ],
     "upstreamPath": "sc/source/ui/docshell/arealink.cxx",
     "upstreamSymbols": [
       "ScAreaLink::Refresh"
     ],
     "preservedResponsibilities": [
-      "Applies the native non-inserting clipboard transfer and captures cell history."
+      "Applies the native non-inserting clipboard transfer and captures cell history.",
+      "Snapshots original formula and linked-area stores and restores them through native UndoToDocument and regular copy."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +30,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
+          "marker": "SnapshotAreaLinkContent"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
           "marker": "ScAreaLink::Refresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::DoChange"
         }
       ]
     },

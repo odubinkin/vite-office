@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/dbgui/ScConsolidateDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "consolidation",
+    "capabilityIds": [
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/dbgui/ScConsolidateDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx"
+      ],
+      "justification": "Presents the original function selector, range list, reference inputs and options expander through native HTML controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScConsolidateDlg"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

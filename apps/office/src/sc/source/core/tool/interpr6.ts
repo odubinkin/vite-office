@@ -85,12 +85,13 @@ export class NumericCellAccumulator implements BlockFunction {
     return this.maSum;
   }
 }
-/** Original default SUM column action using native block positions and ParseBlock. Formatter metadata remains outside this numeric slice. */
+/** Original default SUM column action using native block positions and ParseBlock. */
 export class FuncSum implements ColumnAction {
   private mpCol: ScColumn | null = null;
   private readonly maPos: ColumnBlockConstPosition = {};
   private readonly mfSum = new KahanSum(0);
   private mnError = FormulaError.NONE;
+  private mnNumFmt = 0;
   /** Retains the actual native interpreter context binding. @param mrContext - Context. @returns Action. */
   constructor(readonly mrContext: ScInterpreterContext) {}
   /** Initializes original column-block cursors. @param column - Actual allocated column. @returns Nothing. */
@@ -113,10 +114,15 @@ export class FuncSum implements ColumnAction {
     this.mnError = action.getError();
     if (this.mnError !== FormulaError.NONE) return;
     this.mfSum.add(action.getResult());
+    this.mnNumFmt = (this.mpCol as ScColumn).GetNumberFormat(this.mrContext, last);
   }
   /** Reads the original range error. @returns Error. */
   getError(): FormulaError {
     return this.mnError;
+  }
+  /** Returns the number format of the last visited span. @returns Format index. */
+  getNumberFormat(): number {
+    return this.mnNumFmt;
   }
   /** Borrows the original compensated range result. @returns Sum. */
   getSum(): KahanSum {

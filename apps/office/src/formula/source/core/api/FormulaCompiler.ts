@@ -58,7 +58,10 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocNotAvail,
   OpCode.ocMatRef,
   OpCode.ocSqrt,
+  OpCode.ocAbs,
   OpCode.ocIsError,
+  OpCode.ocIsValue,
+  OpCode.ocIsOdd,
   OpCode.ocIsErr,
   OpCode.ocIsNA,
   OpCode.ocIsString,
@@ -101,6 +104,41 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocStDevP,
   OpCode.ocVar,
   OpCode.ocVarP,
+  OpCode.ocModalValue,
+  OpCode.ocMedian,
+  OpCode.ocQuartile,
+  OpCode.ocKurt,
+  OpCode.ocSkew,
+  OpCode.ocCorrel,
+  OpCode.ocCovar,
+  OpCode.ocCovarianceP,
+  OpCode.ocCovarianceS,
+  OpCode.ocPearson,
+  OpCode.ocSumProduct,
+  OpCode.ocDevSq,
+  OpCode.ocStdNormDist,
+  OpCode.ocStdNormDist_MS,
+  OpCode.ocSNormInv,
+  OpCode.ocSNormInv_MS,
+  OpCode.ocTDist,
+  OpCode.ocTDist_RT,
+  OpCode.ocTDist_2T,
+  OpCode.ocTInv,
+  OpCode.ocTInv_2T,
+  OpCode.ocRows,
+  OpCode.ocColumns,
+  OpCode.ocMatMult,
+  OpCode.ocMatTrans,
+  OpCode.ocChiDist,
+  OpCode.ocChiDist_MS,
+  OpCode.ocChiInv,
+  OpCode.ocChiInv_MS,
+  OpCode.ocChiTest,
+  OpCode.ocChiTest_MS,
+  OpCode.ocFDist,
+  OpCode.ocFDist_RT,
+  OpCode.ocFInv,
+  OpCode.ocFInv_RT,
   OpCode.ocAverageIf,
   OpCode.ocMinIfs_MS,
   OpCode.ocMaxIfs_MS,
@@ -274,6 +312,56 @@ export class FormulaCompiler {
     this.mbJumpCommandReorder = enabled;
   }
 
+  /** Gets the derived compiler's source parameter or return class for an opcode. @param token - Function. @param parameter - Parameter index or the native return sentinel. @returns Source parameter class. */
+  protected GetForceArrayParameter(token: FormulaToken, parameter: number): ParamClass {
+    void token;
+    void parameter;
+    return ParamClass.Unknown;
+  }
+
+  /** Compiles one argument in its inherited source array class. @param parent - Calling function. @param index - Native parameter index. @returns Next terminal opcode. */
+  private ParameterExpression(parent: FormulaToken, index: number): OpCode {
+    const inherited = this.forceArrayParameter;
+    const parameter = this.GetForceArrayParameter(parent, index);
+    if (inherited === ParamClass.ForceArray || inherited === ParamClass.ReferenceOrRefArray)
+      this.forceArrayParameter =
+        parameter === ParamClass.ReferenceOrRefArray ? parameter : ParamClass.ForceArray;
+    else if (
+      inherited === ParamClass.Unknown &&
+      (parameter === ParamClass.ForceArray || parameter === ParamClass.ReferenceOrForceArray)
+    )
+      this.forceArrayParameter = parameter;
+    try {
+      return this.Expression();
+    } finally {
+      this.forceArrayParameter = inherited;
+    }
+  }
+
+  /** Annotates compiled operation tokens without changing their shared infix representation. @param token - Original formula token. @returns RPN opcode and original array class. */
+  private ForceArrayOperator(token: FormulaToken): FormulaToken {
+    if (
+      this.forceArrayParameter === ParamClass.Unknown ||
+      token.GetInForceArray() !== ParamClass.Unknown ||
+      (!(token instanceof FormulaByteToken) && !(token instanceof FormulaJumpToken)) ||
+      token.GetOpCode() === OpCode.ocSep ||
+      token.GetOpCode() === OpCode.ocClose
+    )
+      return token;
+    const operand = token.Clone();
+    const suppress =
+      this.forceArrayParameter === ParamClass.ReferenceOrForceArray &&
+      this.GetForceArrayParameter(token, 65535) === ParamClass.Reference;
+    operand.SetInForceArray(
+      suppress ? ParamClass.SuppressedReferenceOrForceArray : this.forceArrayParameter,
+    );
+    return operand;
+  }
+
+  /** Checks native implicit-intersection admission for the current expression. @returns Whether scalar optimizations apply. */
+  private get computeScalarIntersection(): boolean {
+    return this.mbComputeII && this.forceArrayParameter === ParamClass.Unknown;
+  }
   /** Preserves the original empty virtual base operation; Calc supplies its reference convention. @param token - Reference token. @returns Empty base fragment. */
   protected CreateStringFromSingleRef(token: FormulaToken): string {
     void token;
@@ -295,6 +383,7 @@ export class FormulaCompiler {
   private meLastOp: OpCode = OpCode.ocPush;
   private mnRecursion = 0;
   private index = 0;
+  private forceArrayParameter = ParamClass.Unknown;
   protected mpCode: FormulaToken[] = [];
   private readonly nameFrames: { tokens: FormulaToken[]; index: number }[] = [];
   protected readonly mbComputeII: boolean;
@@ -456,7 +545,7 @@ export class FormulaCompiler {
             if (!token) return false;
           }
           this.mpToken = token;
-          if (token.GetOpCode() === OpCode.ocPush && this.mbComputeII)
+          if (token.GetOpCode() === OpCode.ocPush && this.computeScalarIntersection)
             this.HandleIIOpCode(token, null, 0);
           return true;
         }
@@ -527,13 +616,15 @@ export class FormulaCompiler {
   }
   /** Writes the original token identity; error output is suppressed by default jump-reorder mode. Supported code cannot exceed the existing 8192-token owner limit. @param token - Borrowed token. @returns Nothing. */
   private PutCode(token: FormulaToken): void {
-    if (this.mpArr.GetCodeError() === FormulaError.NONE) this.mpCode.push(token);
+    if (this.mpArr.GetCodeError() === FormulaError.NONE)
+      this.mpCode.push(this.ForceArrayOperator(token));
   }
   /** Emits scalar operands,missing arguments,nested expressions and the consumed native variable-argument function branch. Reference operators remain unsupported. @returns Nothing. */
   private Factor(): void {
     if (this.mpArr.GetCodeError() !== FormulaError.NONE) return;
     const op = this.mpToken.GetOpCode();
     if (FormulaCompiler.IsOpCodeVolatile(op)) this.mpArr.SetExclusiveRecalcModeAlways();
+    else if (op === OpCode.ocColumn || op === OpCode.ocRow) this.mpArr.SetRecalcModeOnRefMove();
     const logical = op === OpCode.ocTrue || op === OpCode.ocFalse;
     const logicalResult =
       logical ||
@@ -581,7 +672,10 @@ export class FormulaCompiler {
     } else if (
       (!this.mbJumpCommandReorder && isOpCodeJumpCommand(op)) ||
       op === OpCode.ocSqrt ||
+      op === OpCode.ocAbs ||
       op === OpCode.ocIsError ||
+      op === OpCode.ocIsValue ||
+      op === OpCode.ocIsOdd ||
       op === OpCode.ocIsErr ||
       op === OpCode.ocIsNA ||
       op === OpCode.ocIsString ||
@@ -614,6 +708,41 @@ export class FormulaCompiler {
       op === OpCode.ocStDevP ||
       op === OpCode.ocVar ||
       op === OpCode.ocVarP ||
+      op === OpCode.ocModalValue ||
+      op === OpCode.ocMedian ||
+      op === OpCode.ocQuartile ||
+      op === OpCode.ocKurt ||
+      op === OpCode.ocSkew ||
+      op === OpCode.ocCorrel ||
+      op === OpCode.ocCovar ||
+      op === OpCode.ocCovarianceP ||
+      op === OpCode.ocCovarianceS ||
+      op === OpCode.ocPearson ||
+      op === OpCode.ocSumProduct ||
+      op === OpCode.ocDevSq ||
+      op === OpCode.ocStdNormDist ||
+      op === OpCode.ocStdNormDist_MS ||
+      op === OpCode.ocSNormInv ||
+      op === OpCode.ocSNormInv_MS ||
+      op === OpCode.ocTDist ||
+      op === OpCode.ocTDist_RT ||
+      op === OpCode.ocTDist_2T ||
+      op === OpCode.ocTInv ||
+      op === OpCode.ocTInv_2T ||
+      op === OpCode.ocRows ||
+      op === OpCode.ocColumns ||
+      op === OpCode.ocMatMult ||
+      op === OpCode.ocMatTrans ||
+      op === OpCode.ocChiDist ||
+      op === OpCode.ocChiDist_MS ||
+      op === OpCode.ocChiInv ||
+      op === OpCode.ocChiInv_MS ||
+      op === OpCode.ocChiTest ||
+      op === OpCode.ocChiTest_MS ||
+      op === OpCode.ocFDist ||
+      op === OpCode.ocFDist_RT ||
+      op === OpCode.ocFInv ||
+      op === OpCode.ocFInv_RT ||
       op === OpCode.ocAverageIf ||
       op === OpCode.ocMinIfs_MS ||
       op === OpCode.ocMaxIfs_MS ||
@@ -635,22 +764,22 @@ export class FormulaCompiler {
       if (terminal === OpCode.ocOpen) {
         terminal = this.NextToken();
         if (terminal === OpCode.ocClose) noParameters = true;
-        else terminal = this.Expression();
+        else terminal = this.ParameterExpression(functionToken, 0);
       } else this.SetError(FormulaError.PairExpected);
       let parameterCount = 0;
       const locations: (readonly [FormulaToken[], number])[] = [];
       if (!noParameters) {
         parameterCount++;
-        if (this.mbComputeII) locations.push([this.mpCode, this.mpCode.length - 1]);
+        if (this.computeScalarIntersection) locations.push([this.mpCode, this.mpCode.length - 1]);
         while (terminal === OpCode.ocSep && this.mpArr.GetCodeError() === FormulaError.NONE) {
           this.NextToken();
           parameterCount++;
           if (parameterCount > 255) this.SetError(FormulaError.CodeOverflow);
-          terminal = this.Expression();
-          if (this.mbComputeII && parameterCount <= 8)
+          terminal = this.ParameterExpression(functionToken, parameterCount - 1);
+          if (this.computeScalarIntersection && parameterCount <= 8)
             locations.push([this.mpCode, this.mpCode.length - 1]);
         }
-        if (this.mbComputeII)
+        if (this.computeScalarIntersection)
           this.HandleIIOpCode(functionToken, locations, Math.min(parameterCount, 8));
       }
       if (terminal !== OpCode.ocClose) this.SetError(FormulaError.PairExpected);
@@ -677,8 +806,8 @@ export class FormulaCompiler {
       return;
     }
     this.NextToken();
-    let terminal = this.Expression();
-    const branch = token.Clone() as FormulaJumpToken;
+    let terminal = this.ParameterExpression(token, 0);
+    const branch = this.ForceArrayOperator(token.Clone()) as FormulaJumpToken;
     const jumps = branch.GetJump();
     this.PutCode(branch);
     let count = 1;
@@ -686,7 +815,7 @@ export class FormulaCompiler {
     while (terminal === OpCode.ocSep && count < limit) {
       jumps[count++] = this.mpCode.length - 1;
       this.NextToken();
-      terminal = this.Expression();
+      terminal = this.ParameterExpression(token, count - 1);
       this.PutCode(this.mpToken);
     }
     if (terminal !== OpCode.ocClose) {
@@ -705,7 +834,8 @@ export class FormulaCompiler {
       const token = this.mpToken;
       this.NextToken();
       this.UnaryLine();
-      if (this.mbComputeII) this.HandleIIOpCode(token, [[this.mpCode, this.mpCode.length - 1]], 1);
+      if (this.computeScalarIntersection)
+        this.HandleIIOpCode(token, [[this.mpCode, this.mpCode.length - 1]], 1);
       this.PutCode(token);
     } else this.IntersectionLine();
   }
@@ -747,7 +877,7 @@ export class FormulaCompiler {
   private PostOpLine(): void {
     this.UnaryLine();
     while (this.mpToken.GetOpCode() === OpCode.ocPercentSign) {
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(this.mpToken, [[this.mpCode, this.mpCode.length - 1]], 1);
       this.PutCode(this.mpToken);
       this.NextToken();
@@ -761,7 +891,7 @@ export class FormulaCompiler {
         first: readonly [FormulaToken[], number] = [this.mpCode, this.mpCode.length - 1];
       this.NextToken();
       this.PostOpLine();
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(token, [first, [this.mpCode, this.mpCode.length - 1]], 2);
       this.PutCode(token);
     }
@@ -774,7 +904,7 @@ export class FormulaCompiler {
         first: readonly [FormulaToken[], number] = [this.mpCode, this.mpCode.length - 1];
       this.NextToken();
       this.PowLine();
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(token, [first, [this.mpCode, this.mpCode.length - 1]], 2);
       this.PutCode(token);
     }
@@ -787,7 +917,7 @@ export class FormulaCompiler {
         first: readonly [FormulaToken[], number] = [this.mpCode, this.mpCode.length - 1];
       this.NextToken();
       this.MulDivLine();
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(token, [first, [this.mpCode, this.mpCode.length - 1]], 2);
       this.PutCode(token);
     }
@@ -800,7 +930,7 @@ export class FormulaCompiler {
         first: readonly [FormulaToken[], number] = [this.mpCode, this.mpCode.length - 1];
       this.NextToken();
       this.AddSubLine();
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(token, [first, [this.mpCode, this.mpCode.length - 1]], 2);
       this.PutCode(token);
     }
@@ -813,7 +943,7 @@ export class FormulaCompiler {
       const first = this.mpCode.length - 1;
       this.NextToken();
       this.ConcatLine();
-      if (this.mbComputeII)
+      if (this.computeScalarIntersection)
         this.HandleIIOpCode(
           token,
           [

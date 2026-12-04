@@ -6,14 +6,20 @@
     "localPath": "apps/office/src/sc/source/ui/undo/undoblk.autofill.ts",
     "status": "mapped",
     "localSymbols": [
-      "ScUndoAutoFill"
+      "ScUndoAutoFill",
+      "Repeat",
+      "RedoAction"
     ],
     "upstreamPath": "sc/source/ui/undo/undoblk3.cxx",
     "upstreamSymbols": [
-      "ScUndoAutoFill::Undo"
+      "ScUndoAutoFill::Undo",
+      "ScUndoAutoFill::Redo",
+      "ScUndoAutoFill::Repeat"
     ],
     "preservedResponsibilities": [
-      "Undoes the grouped block snapshot and replays or repeats the original directional fill."
+      "Undoes the grouped block snapshot and replays or repeats the original directional fill.",
+      "Reuses original Autofill history for source snapshots and the native current-selection Repeat.",
+      "Reapplies native Autofill using the current application list preferences on Redo."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +33,28 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
+          "marker": "ports tdf79983"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
           "marker": "ScUndoAutoFill::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Repeat"
         }
       ]
     },

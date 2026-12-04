@@ -8,14 +8,17 @@
     "upstreamPath": "sc/source/core/tool/interpr5.cxx",
     "localSymbols": [
       "ScMatRef",
-      "ScFrequency"
+      "ScFrequency",
+      "ScSumProduct"
     ],
     "upstreamSymbols": [
       "ScInterpreter::ScMatRef",
-      "ScInterpreter::ScFrequency"
+      "ScInterpreter::ScFrequency",
+      "ScInterpreter::ScSumProduct()"
     ],
     "preservedResponsibilities": [
-      "Executes matrix-member reference projection and the represented FREQUENCY sorted cutoff scan using native matrix storage."
+      "Executes matrix-member reference projection and the represented FREQUENCY sorted cutoff scan using native matrix storage.",
+      "Retains same-shape matrix multiplication, native text masking and original compensated sum of products."
     ],
     "omittedResponsibilities": [
       "The other original interpreter functions and full dynamic array evaluation remain unverified."
@@ -33,6 +36,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-matrix-formulas.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr5.ts",
+          "marker": "ScSumProduct"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
         }
       ],
       "upstream": [
@@ -43,6 +54,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
           "marker": "ScInterpreter::ScFrequency"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+          "marker": "ScInterpreter::ScSumProduct()"
         }
       ]
     }

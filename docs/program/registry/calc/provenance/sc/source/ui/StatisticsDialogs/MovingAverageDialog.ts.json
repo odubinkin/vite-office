@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/MovingAverageDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScMovingAverageDialog",
+      "MakeFormulas"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx",
+    "upstreamSymbols": [
+      "ScMovingAverageDialog::ApplyOutput"
+    ],
+    "preservedResponsibilities": [
+      "Retains default trimming, original centered intervals and error edges, heading order and one native bulk formula operation per vector."
+    ],
+    "omittedResponsibilities": [
+      "Native spin inputs and reference picking use existing browser controls. Browser Help remains disabled."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/MovingAverageDialog.ts",
+          "marker": "ScMovingAverageDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx",
+          "marker": "ScMovingAverageDialog::ApplyOutput"
+        }
+      ]
+    }
+  }
+}

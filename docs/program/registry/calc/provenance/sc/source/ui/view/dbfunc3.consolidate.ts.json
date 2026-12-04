@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/dbfunc3.consolidate.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "Consolidate"
+    ],
+    "upstreamPath": "sc/source/ui/view/dbfunc3.cxx",
+    "upstreamSymbols": [
+      "ScDBFunc::Consolidate"
+    ],
+    "preservedResponsibilities": [
+      "Executes the source ScDBFunc document command and switches the view to the destination sheet."
+    ],
+    "omittedResponsibilities": [
+      "Window management and reference selection use the existing Calc browser grid and request host."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/dbfunc3.consolidate.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Consolidation responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc3.consolidate.ts",
+          "marker": "Consolidate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::Consolidate"
+        }
+      ]
+    }
+  }
+}

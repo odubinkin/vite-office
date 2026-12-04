@@ -79,11 +79,12 @@ export function normalizeSeparators(nodes: readonly ResourceNode[]): readonly Re
   return normalized;
 }
 
-/** Builds a supported, ordered resource graph and structured X records from one upstream XML file. @param xml - Resource XML. @param sourceToCommand - Supported source URL mapping. @param labelFor - Localized label resolver. @returns Generated graph and exclusions. */
+/** Builds a supported, ordered resource graph and structured X records from one upstream XML file. @param xml - Resource XML. @param sourceToCommand - Supported source URL mapping. @param labelFor - Localized label resolver. @param popupMenus - Native dynamic menus keyed by source URL. @returns Generated graph and exclusions. */
 export function buildResourceGraph(
   xml: string,
   sourceToCommand: ReadonlyMap<string, string>,
   labelFor: (sourceUrl: string) => string,
+  popupMenus: ReadonlyMap<string, readonly ResourceNode[]> = new Map(),
 ): Readonly<{ exclusions: readonly FilteredResourceEntry[]; nodes: readonly ResourceNode[] }> {
   const exclusions: FilteredResourceEntry[] = [];
   const root = parseResourceXml(xml);
@@ -128,8 +129,9 @@ export function buildResourceGraph(
           },
         ),
       );
-      if (items.length > 0)
-        return { id: sourceUrl, items, kind: "menu", label: labelFor(sourceUrl) };
+      const menuItems = items.length ? items : popupMenus.get(sourceUrl);
+      if (menuItems?.length)
+        return { id: sourceUrl, items: menuItems, kind: "menu", label: labelFor(sourceUrl) };
       exclusions.push({ classification: "X", context, entryKind: "menu", sourceUrl });
       return undefined;
     }

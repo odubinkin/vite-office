@@ -1,0 +1,228 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ae462c9d-5143-4800-8af9-404405678f96",
+    "capabilityId": "CAP-ae462c9d-5143-4800-8af9-404405678f96",
+    "suite": "calc",
+    "subsystem": "sampling",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Sampling presents the original references and writes native periodic and random results",
+    "assertions": [
+      "Uses the source input and output references, default Periodic mode, and coupled random sample controls.",
+      "Implements periodic and all three random methods independently for each original worksheet column.",
+      "Writes live numeric results through the original worksheet setter and retains one compound native history action."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Shared native browser input and worksheet picker project the original modeless references. JavaScript random draws feed the original row selection rules."
+    },
+    "gaps": [
+      "Native HTML range and numeric controls use the shared worksheet selection implementation. Browser redraw reflects actual worksheet edits while retaining the original Sampling result extent.",
+      "Uses Math.random for the original random comparisons. The browser Help control remains disabled."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformPeriodicSampling"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformRandomSampling("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformRandomSamplingKeepOrder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::PerformSampling"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/SamplingDialog.cxx",
+          "marker": "ScSamplingDialog::LimitSampleSizeAndPeriod"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetValueCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog, InputRangeModified"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/anyrefdg.cxx",
+          "marker": "ScFormulaReferenceHelper::ParseWithNames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"SamplingDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"with-replacement\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"keep-order\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"period-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.cxx",
+          "marker": "ScRandomNumberGeneratorDialog::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"sample-size-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_SAMPLING_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SamplingDialog SID_SAMPLING_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/sampling.py",
+          "marker": "def test_statistic_sampling"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/sampling.py",
+          "marker": "def test_tdf142986"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"input-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"output-range-edit\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+          "marker": "id=\"periodic-method-radio\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/SamplingDialog.ts",
+          "marker": "ScSamplingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/RandomNumberGeneratorDialog.ts",
+          "marker": "ScRandomNumberGeneratorDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/anyrefdg.ts",
+          "marker": "ParseWithNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSamplingDialog.tsx",
+          "marker": "ScSamplingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScRandomNumberGeneratorDialog.tsx",
+          "marker": "ScRandomNumberGeneratorDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsSpinButton.tsx",
+          "marker": "NumberSpin"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/use-statistics-reference-input.ts",
+          "marker": "useStatisticsReferenceInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sampling-workflow.ts",
+          "marker": "CalcSamplingWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "ports tdf142986 sampling all 200"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "crops the output area"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "uses fresh per-column draws"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+          "marker": "reads overlapping input live"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "keeps Apply modeless"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040720-F72MTV/README.md",
+          "marker": "Connect Calc Sampling dialog and native worksheet sampling methods"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1053"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1054"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1055"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-sampling",
+    "scopeLimitations": [
+      "Original worksheet Sampling modal behavior and numeric range methods."
+    ]
+  }
+}

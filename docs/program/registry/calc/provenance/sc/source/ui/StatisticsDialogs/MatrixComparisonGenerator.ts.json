@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScMatrixComparisonGenerator"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx",
+    "upstreamSymbols": [
+      "ScMatrixComparisonGenerator::ApplyOutput",
+      "lclWriteCorrelationFormulas"
+    ],
+    "preservedResponsibilities": [
+      "Writes the original labeled lower triangle with implicit sheet references and native document history."
+    ],
+    "omittedResponsibilities": [
+      "HTML-based modeless controls share the original worksheet picker. The existing Help control remains disabled."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.ts",
+          "marker": "ScMatrixComparisonGenerator"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-matrix-comparison.test.tsx",
+          "marker": "ports the pinned ${title}"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx",
+          "marker": "ScMatrixComparisonGenerator::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MatrixComparisonGenerator.cxx",
+          "marker": "lclWriteCorrelationFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/StatisticsInputOutputDialog.cxx",
+          "marker": "ScStatisticsInputOutputDialog::MakeColumnRangeList"
+        }
+      ]
+    }
+  }
+}

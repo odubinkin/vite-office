@@ -1,5 +1,7 @@
 /** @fileoverview Native matrix references and order-statistic functions. */
-import { FormulaError } from "../../../../formula/inc/errorcodes";
+import { KahanSum } from "../../../inc/kahan";
+import { GetMatrix } from "./interpr5.matrix";
+import { FormulaError, GetDoubleErrorValue } from "../../../../formula/inc/errorcodes";
 import { text } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { ScEmptyCellToken, ScMatrixToken, type ScSingleRefToken } from "../../../inc/token";
@@ -72,4 +74,47 @@ export function ScFrequency(this: ScInterpreter, count: number): void {
   }
   matrix.PutDouble(values.length - index, 0, bins.length);
   this["PushWithoutError"](new ScMatrixToken(matrix));
+}
+
+/** Multiplies source matrices at matching coordinates and sums the original column-major products. @param this - Active interpreter. @param count - Native operand count. @returns Nothing. */
+export function ScSumProduct(this: ScInterpreter, count: number): void {
+  if (count < 1) {
+    this.SetError(FormulaError.ParameterExpected);
+    this["PushDouble"](0);
+    return;
+  }
+  const first = GetMatrix.call(this);
+  if (!first) {
+    this.SetError(FormulaError.IllegalParameter);
+    this["PushDouble"](0);
+    return;
+  }
+  const target = { column: 0, row: 0 };
+  const size = { column: 0, row: 0 };
+  first.GetDimensions(target);
+  const products = first.GetDoubleArray();
+  for (let remaining = count - 1; remaining > 0; remaining--) {
+    const matrix = GetMatrix.call(this);
+    if (!matrix) {
+      this.SetError(FormulaError.IllegalParameter);
+      break;
+    }
+    matrix.GetDimensions(size);
+    if (size.column !== target.column || size.row !== target.row) {
+      this.SetError(FormulaError.NoValue);
+      break;
+    }
+    matrix.MergeDoubleArrayMultiply(products);
+  }
+  const sum = new KahanSum();
+  for (const value of products) {
+    const error = GetDoubleErrorValue(value);
+    if (error === FormulaError.ElementNaN) continue;
+    if (error !== FormulaError.NONE) {
+      this.SetError(error);
+      break;
+    }
+    sum.add(value);
+  }
+  this["PushDouble"](sum.get());
 }

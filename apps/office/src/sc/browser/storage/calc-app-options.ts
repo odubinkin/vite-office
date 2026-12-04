@@ -5,16 +5,70 @@ import { ScDisplayCfg } from "../../source/core/tool/viewopti.display";
 import type { ScWorksheetDisplayProfiles } from "../../source/ui/app/scmod";
 import { EditableColorConfig } from "../../../svtools/source/config/colorcfg";
 import { ScInputCfg } from "../../source/core/tool/inputopt";
+import {
+  readOfficeBoolean,
+  writeOfficeBoolean,
+} from "../../../framework/browser/storage/office-settings";
 
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
 const lastFunctions = "org.openoffice.Office.Calc/Input/LastFunctions";
 const favouriteFunctions = "org.openoffice.Office.Calc/Input/FavouriteFunctions";
 const autoInput = "org.openoffice.Office.Calc/Input/AutoInput";
+const sortList = "org.openoffice.Office.Calc/SortList/List";
 const detectiveAuto = "org.openoffice.Office.Calc/Input/DetectiveAuto";
+
+const duplicateRecords = "org.openoffice.Office.Calc/Misc/HandleDuplicateRecords/";
+const duplicateRecordKeys = {
+  bIncludesHeaders: "DataIncludesHeaders",
+  bDuplicateRows: "RemoveDuplicateRows",
+  bRemove: "RemoveRecords",
+} as const;
 
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the three original Duplicate Records properties independently. @returns Explicitly stored flags. */
+    getDuplicateRecords() {
+      return Object.fromEntries(
+        Object.entries(duplicateRecordKeys).flatMap(
+          /** Reads a source profile field. @param entry - Model and profile keys. @returns Retained flag, if present. */
+          ([key, property]) => {
+            const value = getPreference(duplicateRecords + property);
+            return value === "true" || value === "false" ? [[key, value === "true"]] : [];
+          },
+        ),
+      );
+    },
+    /** Persists the dialog configuration outside the workbook. @param options - Original application flags. @returns Nothing. */
+    putDuplicateRecords(options) {
+      for (const key of Object.keys(duplicateRecordKeys) as (keyof typeof duplicateRecordKeys)[])
+        setPreference(duplicateRecords + duplicateRecordKeys[key], options[key]);
+    },
+    /** Reads the native ordered SortList/List value from the application profile. @returns Stored lists or absence. */
+    getSortLists() {
+      const stored = getPreference(sortList);
+      if (stored === null) return undefined;
+      try {
+        const lists: unknown = JSON.parse(stored);
+        return Array.isArray(lists) &&
+          lists.every(
+            /** Verifies the native string sequence. @param list - Configuration member. @returns Whether a list string. */
+            (list) => typeof list === "string",
+          )
+          ? lists
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    /** Commits the original full list sequence. @param lists - Configured strings. @returns Nothing. */
+    putSortLists(lists) {
+      try {
+        globalThis.localStorage?.setItem(sortList, JSON.stringify(lists));
+      } catch {
+        // The active configuration still owns the accepted values.
+      }
+    },
     /** Reads the original LastFunctions list from the browser application profile. @returns Valid IDs or absence. */
     getLastFunctions() {
       return getFunctionIds(lastFunctions);
@@ -111,6 +165,7 @@ export function createCalcInputConfig(): ScInputCfg {
   return new ScInputCfg({
     /** Reads one native configuration property from the platform profile. @param name - Property name. @returns Stored primitive or no override. */
     GetProperty(name) {
+      if (name === "ReplaceCellsWarning") return readOfficeBoolean(prefix + name);
       try {
         const value = globalThis.localStorage?.getItem(prefix + name);
         if (name === "MoveSelectionDirection")
@@ -122,6 +177,10 @@ export function createCalcInputConfig(): ScInputCfg {
     },
     /** Persists a typed property in the active profile. @param name - Native property name. @param value - Source value. @returns Nothing. */
     PutProperty(name, value) {
+      if (name === "ReplaceCellsWarning" && typeof value === "boolean") {
+        writeOfficeBoolean(prefix + name, value);
+        return;
+      }
       try {
         globalThis.localStorage?.setItem(prefix + name, String(value));
       } catch {

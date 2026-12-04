@@ -4,7 +4,12 @@ import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import * as Output from "./zformat.output";
 import { GetDateOutput, GetDateTimeOutput } from "./zformat.date";
 import { GetTimeOutput } from "./zformat.time";
-import { GetDenominatorString, GetFractionOutput, GetNumeratorString } from "./zformat.fraction";
+import {
+  GetDenominatorString,
+  GetFractionOutput,
+  GetNumeratorString,
+  ImpGetFractionElements,
+} from "./zformat.fraction";
 import { GetNumberOutput, GetScientificOutput, ImpGetOutputStandard } from "./zformat.number";
 import { Construct } from "./zformat.construct";
 import type { ImpSvNumberInputScan } from "./zforfind";
@@ -30,7 +35,7 @@ import { INPUTSTRING_PRECISION, UNLIMITED_PRECISION } from "./zforlist.defaults"
 import { LANGUAGE_SYSTEM } from "../../../i18nlangtag/inc/lang";
 import { LocaleType, Substitute } from "./zformat.locale";
 import { SvNumberNatNum, type SvNumberNatNumConstReference } from "./zformat.natnum";
-import type { ImpSvNumberformatScan } from "./zforscan";
+import { FLAG_STANDARD_IN_FORMAT, type ImpSvNumberformatScan } from "./zforscan";
 
 /** Original zero output creates a real owned string. @returns Native zero string. */
 function zero(): OUString {
@@ -476,9 +481,31 @@ export class SvNumberformat {
     return Picture.GetFormatSpecialInfo(this, this.NumFor[section] as ImpSvNumFor);
   }
 
-  /** Reads the positive section's integer digits. @returns Compiled integer digit count. */
-  GetFormatIntegerDigits(): number {
-    return (this.NumFor[0] as ImpSvNumFor).Info().nCntPre;
+  /** Reads the compiled section's integer digits. @param index - Selected format section. @returns Compiled integer digit count. */
+  GetFormatIntegerDigits(index = 0): number {
+    return (this.NumFor[index] as ImpSvNumFor).Info().nCntPre;
+  }
+
+  /** Reads the original display rounding for an ordinary or fixed-denominator fraction. @param value - Numeric input. @returns Rounded signed fraction. */
+  GetRoundFractionValue(value: number): number {
+    const whole: [number] = [0],
+      numerator: [bigint] = [0n],
+      denominator: [bigint] = [1n];
+    const section = this.NumFor[this.GetSubformatIndex(value)] as ImpSvNumFor;
+    ImpGetFractionElements([value], section, whole, numerator, denominator);
+    const fraction = denominator[0] > 0n ? Number(numerator[0]) / Number(denominator[0]) : 0;
+    return (value < 0 ? -1 : 1) * (whole[0] + fraction);
+  }
+
+  /** Reads the omitted integer digits or the sentinel for an explicit General keyword. @param index - Selected format section. @returns Display scaling precision. */
+  GetThousandDivisorPrecision(index: number): number {
+    const info = this.NumFor[index]?.Info();
+    if (
+      info?.eScannedType !== SvNumFormatType.NUMBER &&
+      info?.eScannedType !== SvNumFormatType.CURRENCY
+    )
+      return 0;
+    return info.nThousand === FLAG_STANDARD_IN_FORMAT ? UNLIMITED_PRECISION : info.nThousand * 3;
   }
 
   /** Rebuilds the native seconds tokens with the requested precision. @param precision - Digits. @param separator - Locale fractional time separator. @returns Time picture. */
@@ -952,6 +979,8 @@ export type SvNumberformatConstReference = Pick<
   | "GetColor"
   | "GetFormatSpecialInfo"
   | "GetFormatIntegerDigits"
+  | "GetRoundFractionValue"
+  | "GetThousandDivisorPrecision"
   | "GetFormatStringForTimePrecision"
   | "GetPercentString"
   | "GetIntegerFractionDelimiterString"

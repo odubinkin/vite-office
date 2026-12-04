@@ -8,7 +8,11 @@
     "suite": "calc",
     "subsystem": "editable-workspace",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-b22724d7-e43c-4e43-ad37-626c991ac19a",
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,15 +22,25 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/sortparam.ts",
         "apps/office/src/sc/source/filter/xml/ods-database-descriptors.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/sortparam.cxx",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/inc/sortparam.hxx",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx"
       ],
-      "justification": "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags. Active sorting, non-content color sort and draw-object relocation are outside this ODS slice.",
+      "justification": "Owns native sort keys, original defaults and copied locale, destination, numeric behavior and data area flags. Active sorting, non-content color sort and draw-object relocation are outside this ODS slice.\n6SE87B: Retains the effective row permutation and reverses it for Undo.\nFDEW9M: Retains native value comparison and moves copied sort keys and bounds to their new origin.\nQHBVCR: Prefixes the sort criteria with active group fields and appends distinct fields from the previous sort.\n5XVWAN: Retains random sort type in the native database parameters and the original Shuffle history flag in the permutation.",
       "knownViolations": [],
       "localSymbols": [
         "ScSortParam",
         "ScSortKeyState",
         "ScDataAreaExtras",
-        "ScSortNumberBehavior"
+        "ScSortNumberBehavior",
+        "ReorderParam",
+        "reverse",
+        "MoveToDest",
+        "equals",
+        "FromSubTotals",
+        "SortOrderType"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/data/sortparam.cxx",

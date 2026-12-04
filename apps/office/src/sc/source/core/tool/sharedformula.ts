@@ -7,12 +7,38 @@ import { StartListeningContext, type EndListeningContext } from "../../../inc/li
 import { ScRange, BCA_LISTEN_ALWAYS } from "../../../inc/address";
 import { StackVar } from "../../../../formula/inc/token";
 import { ScSingleRefToken, ScDoubleRefToken } from "../../../inc/token";
+import type { ScDocument } from "../../../inc/document";
 import type { ScTokenArray } from "../../../inc/tokenarray";
 /** Original mutable CellStoreType::position_type specialization. */
 type CellPosition = ReturnType<CellStoreType["position"]>;
 /** Original static consumers borrow actual formula blocks rather than a copied cell index. */
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Preserve the original static SharedFormulaUtil boundary.
 export class SharedFormulaUtil {
+  /** Splits the represented formula blocks at the original ordered unique row boundaries. @param doc - Actual document. @param cells - Column cell store. @param bounds - Native in/out split rows. @returns Whether any group split. */
+  static splitFormulaCellGroups(doc: ScDocument, cells: CellStoreType, bounds: number[]): boolean {
+    if (!bounds.length) return false;
+    const rows = [...new Set(bounds)].sort(
+      /** Orders original row coordinates. @param a - Left row. @param b - Right row. @returns Order. */ (
+        a,
+        b,
+      ) => a - b,
+    );
+    bounds.length = 0;
+    for (const row of rows) bounds.push(row);
+    const first = rows[0] as number;
+    if (!doc.ValidRow(first)) return false;
+    let position = cells.position(first);
+    if (position.first.equals(cells.end())) return false;
+    let split = this.splitFormulaCellGroup(position);
+    for (let index = 1; index < rows.length; ++index) {
+      const row = rows[index] as number;
+      if (!doc.ValidRow(row)) continue;
+      position = cells.position(position.first, row);
+      if (position.first.equals(cells.end())) break;
+      split = this.splitFormulaCellGroup(position) || split;
+    }
+    return split;
+  }
   /** Original one-boundary join only accepts a formula with a formula immediately above in the same block. @param position - Actual store position. @returns Joined flag. */
   static joinFormulaCellAbove(position: CellPosition): boolean {
     const node = position.first.get();

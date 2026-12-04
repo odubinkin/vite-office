@@ -13,25 +13,45 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-range.test.tsx",
           "marker": "edits and removes the database draft transactionally and rebinds formula listeners"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/dbdocfun.ts",
+          "marker": "SortTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
           "marker": "ScDBDocFunc::ModifyAllDBData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/dbdocfun.cxx",
+          "marker": "ScDBDocFunc::SortTab"
         }
       ]
     },
     "status": "mapped",
     "upstreamPath": "sc/source/ui/docshell/dbdocfun.cxx",
     "upstreamSymbols": [
-      "ScDBDocFunc::ModifyAllDBData"
+      "ScDBDocFunc::ModifyAllDBData",
+      "ScDBDocFunc::SortTab"
     ],
     "localSymbols": [
-      "ScDBDocFunc"
+      "ScDBDocFunc",
+      "SortTab"
     ],
     "preservedResponsibilities": [
-      "Commits the private named database draft, removes deleted header button flags, and records one original database history action."
+      "Commits the private named database draft, removes deleted header button flags, and records one original database history action.",
+      "Runs the same document operation owner from the database view command.",
+      "Forwards the original sort recording flag for operations with their own Undo action."
     ],
     "omittedResponsibilities": [
       "Limited to represented named database definitions and their associated workbook descriptors."

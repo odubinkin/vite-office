@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen8.arealink.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UpdateRefAreaLinks"
+    ],
+    "upstreamPath": "sc/source/core/data/documen8.cxx",
+    "upstreamSymbols": [
+      "ScDocument::UpdateRefAreaLinks"
+    ],
+    "preservedResponsibilities": [
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
+    ],
+    "omittedResponsibilities": [
+      "Physical table row and column mutation, broadcast staging and the UI FitBlock path follow at their original owners.",
+      "Native drawing, pivot and chart services remain outside the represented structural document reference pass."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen8.arealink.ts",
+          "marker": "UpdateRefAreaLinks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "from testFormulaRefUpdateName"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "presents virtual last-row deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "keeps the later registered area link"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "updates validation operands"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+          "marker": "retargets existing editable exceptions"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen8.cxx",
+          "marker": "ScDocument::UpdateRefAreaLinks"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen8.arealink.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps original structural formula responsibilities in the owning Calc package within authored size limits."
+    }
+  }
+}

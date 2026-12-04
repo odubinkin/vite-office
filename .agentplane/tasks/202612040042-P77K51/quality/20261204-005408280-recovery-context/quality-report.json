@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040042-P77K51",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T00:54:08.280Z",
+  "verdict": "pass",
+  "summary": "The native formula and group structural reference phase is implemented and independently verified.",
+  "evaluated_sha": "8f5c766eba7d569b1b7fb736d90ffa6a059c35d0",
+  "blueprint_digest": "a0f0b773f23bfc8dd145ec7fc35996c478670a1792a741b440726cd37de30035",
+  "findings": [
+    "Actual stored formulas and groups retain the native order for token mutation, position movement, undo snapshots, listener teardown and deferred dirtying."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040042-P77K51/README.md",
+    "output/calc-next/group-verified-tests.log",
+    "output/calc-next/group-provenance.log",
+    "8f5c766eba7d"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Document/table reference orchestration and linked-area resize remain open. CALC-1001 records the preserved stationary-group listener offset."
+  ]
+}

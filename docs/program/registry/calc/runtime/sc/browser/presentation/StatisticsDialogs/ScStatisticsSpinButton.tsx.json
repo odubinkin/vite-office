@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsSpinButton.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sampling",
+    "capabilityIds": [
+      "CAP-ae462c9d-5143-4800-8af9-404405678f96",
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsSpinButton.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/samplingdialog.ui",
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+        "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/analysisofvariancedialog.ui"
+      ],
+      "justification": "Shares source numerical field entry and bounds with pointer and keyboard spin actions.\nP3P3C8: Supports the original active Alpha and disabled replication spin fields.",
+      "knownViolations": [],
+      "localSymbols": [
+        "NumberSpin"
+      ],
+      "upstreamFile": "sc/uiconfig/scalc/ui/samplingdialog.ui",
+      "upstreamSymbols": [
+        "id=\"sample-size-spin\"",
+        "id=\"period-spin\""
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

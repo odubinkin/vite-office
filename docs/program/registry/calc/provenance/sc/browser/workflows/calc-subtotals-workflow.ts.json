@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcSubTotalsWorkflow",
+      "createCalcSubTotalSlot",
+      "ConfirmRemoval"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "ScCellShell::ExecuteSubtotals"
+    ],
+    "preservedResponsibilities": [
+      "Connects the typed worksheet action, dialog answers and original removal confirmation.",
+      "Routes the original outside-range confirmation through the live worksheet owner."
+    ],
+    "omittedResponsibilities": [
+      "The browser presents the dialog using native controls and shared styling. The common Help action is disabled."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Subtotals responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+          "marker": "CalcSubTotalsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-subtotals-workflow.ts",
+          "marker": "ConfirmRemoval"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "ScCellShell::ExecuteSubtotals"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::DoSubTotals"
+        }
+      ]
+    }
+  }
+}

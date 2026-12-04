@@ -6,7 +6,10 @@ import { DocumentArchive } from "../../../package/source/zippackage/document-arc
 import { createDocument } from "../../../sfx2/source/doc/objsh";
 import { text, unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import { FormulaError } from "../../../formula/inc/errorcodes";
+import { ScAreaLink } from "../../source/ui/docshell/arealink";
+import { RegisterAreaLink } from "../../source/ui/undo/undoblk.arealink";
 import { ScDocShell } from "../../source/ui/docshell/docsh";
+import { ScPostIt } from "../../inc/postit";
 import { ScLinkMode } from "../../inc/global";
 import { ScAddress, ScRange } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
@@ -213,7 +216,7 @@ async function loadLinkedSheets() {
 /** Grants the browser picker a local file for one native link action. @param dialog - Current Links dialog. @param name - Original dialog action. @param file - Selected local file. @returns Nothing. */
 function chooseFile(dialog: HTMLElement, name: string, file: File): void {
   fireEvent.click(within(dialog).getByRole("button", { name }));
-  fireEvent.change(within(dialog).getByLabelText("Linked sheet source file"), {
+  fireEvent.change(within(dialog).getByLabelText("Linked source file"), {
     target: { files: [file] },
   });
 }
@@ -368,4 +371,102 @@ it("writes #N/A only at referenced locations when a value link loses its source 
   );
   expect(doc.GetFormulaCell(new ScAddress(2, 1, 0))?.GetErrCode()).toBe(FormulaError.NotAvailable);
   expect(cellPresentation(doc, new ScAddress()).text).toBe("");
+});
+
+it("updates an existing external area, moves the two neighboring strips and restores formulas on undo", /** Exercises the original area link resize from Edit Links Update with the browser source picker. @returns Completion. */ async () => {
+  active = createCalcSession();
+  const { controller, frame } = active;
+  const doc = controller.shell.GetDocument();
+  const oldArea = new ScRange(1, 1, 0, 2, 2, 0);
+  const data = new ScAreaLink("data.csv", ScDocShell.CSV_FILTER_NAME, "", "CSV_all", oldArea, 15);
+  RegisterAreaLink(doc, data);
+  doc.InsertTab(1, unicode("Other"));
+  const formula = new ScAddress(0, 0, 1);
+  const anchor = new ScAddress(1, 1, 0);
+  const right = new ScAddress(3, 1, 0);
+  const below = new ScAddress(2, 3, 0);
+  doc.SetValue(anchor, 16);
+  doc.SetNote(anchor, new ScPostIt(false, "Local linked-cell note"));
+  doc.SetNote(right, new ScPostIt(false, "Adjacent note"));
+  doc.SetValue(right, 21);
+  doc.SetValue(below, 22);
+  doc.SetFormula(formula, unicode("=SUM(Sheet1.B2:C3)"), doc.GetGrammar());
+  render(<CalcWorkbench {...active} />);
+  const dialog = await openLinks();
+  chooseFile(dialog, "Update", new File(["1,2,3\n4,5,6\n7,8,9"], "data.csv"));
+  await waitFor(
+    /** Waits for the native source data to reach the original anchor. @returns Nothing. */
+    () => expect(doc.GetValue(anchor)).toBe(1),
+  );
+  expect(data.GetDestArea().GetVars()).toEqual([1, 1, 0, 3, 3, 0]);
+  expect(doc.GetValue(new ScAddress(4, 1, 0))).toBe(21);
+  expect(doc.GetValue(new ScAddress(2, 4, 0))).toBe(22);
+  expect(doc.GetValue(formula)).toBe(45);
+  expect(data.GetRefreshDelaySeconds()).toBe(15);
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  act(
+    /** Restores the native linked area, cells, and formula extent without reopening the source. @returns Nothing. */
+    () => {
+      frame.GetDispatcher().Execute(".uno:Undo");
+      expect(data.GetDestArea().equals(oldArea)).toBe(true);
+      expect(doc.GetValue(anchor)).toBe(16);
+      expect(doc.GetValue(right)).toBe(21);
+      expect(doc.GetNote(right)).toBeTruthy();
+      // CALC-1016: The native FitBlock clears notes inside the link and history omits them.
+      expect(doc.GetNote(anchor)).toBeNull();
+      expect(doc.GetValue(below)).toBe(22);
+      expect(doc.GetValue(formula)).toBe(16);
+      frame.GetDispatcher().Execute(".uno:Redo");
+    },
+  );
+  expect(doc.GetValue(formula)).toBe(45);
+  // The native history sets the link bounds before shifting cells again.
+  expect(data.GetDestArea().GetVars()).toEqual([1, 1, 0, 3, 4, 0]);
+});
+
+it("changes an external area source from Edit Links and restores its prior source (CALC-1014)", /** Exercises a smaller source and the native file-name undo/redo. @returns Completion. */ async () => {
+  active = createCalcSession();
+  const { controller, frame } = active;
+  const doc = controller.shell.GetDocument();
+  const oldArea = new ScRange(0, 0, 0, 1, 1, 0);
+  const data = new ScAreaLink("old.csv", ScDocShell.CSV_FILTER_NAME, "", "CSV_all", oldArea, 0);
+  RegisterAreaLink(doc, data);
+  const beside = new ScAddress(2, 0, 0);
+  const below = new ScAddress(0, 2, 0);
+  doc.SetValue(beside, 55);
+  doc.SetValue(below, 54);
+  render(<CalcWorkbench {...active} />);
+  const dialog = await openLinks();
+  chooseFile(dialog, "Modify…", new File(["42"], "new.csv"));
+  await waitFor(
+    /** Waits for the native list to report the replacement source. @returns Nothing. */
+    () => expect(within(dialog).getByRole("row", { name: /new\.csv/u })).toBeVisible(),
+  );
+  expect(data.GetDestArea().GetVars()).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(doc.GetValue(new ScAddress(0, 0, 0))).toBe(42);
+  expect(doc.GetValue(new ScAddress(1, 0, 0))).toBe(55);
+  expect(doc.GetValue(new ScAddress(0, 1, 0))).toBe(54);
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  act(
+    /** Replays original update metadata and shrink geometry through the history manager. @returns Nothing. */
+    () => {
+      frame.GetDispatcher().Execute(".uno:Undo");
+      expect(data.GetFile()).toBe("old.csv");
+      expect(data.GetDestArea().GetVars()).toEqual([0, 0, 0, 1, 2, 0]);
+      expect(doc.GetValue(beside)).toBe(55);
+      expect(doc.GetValue(below)).toBe(54);
+      frame.GetDispatcher().Execute(".uno:Redo");
+      expect(data.GetFile()).toBe("new.csv");
+    },
+  );
+  const reopened = await readOdsDocument(await writeOdsDocument(doc));
+  try {
+    const restored = GetLinkNames(reopened)[0];
+    assert(restored);
+    expect(restored.GetFile()).toContain("new.csv");
+    expect(restored.GetDestArea().GetVars()).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(reopened.GetValue(new ScAddress(0, 0, 0))).toBe(42);
+  } finally {
+    reopened.Dispose();
+  }
 });

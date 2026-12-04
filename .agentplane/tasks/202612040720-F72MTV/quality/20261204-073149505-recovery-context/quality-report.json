@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040720-F72MTV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T07:31:49.505Z",
+  "verdict": "pass",
+  "summary": "Verified the original modeless Sampling workflow, native selection methods and grouped worksheet history.",
+  "evaluated_sha": "46d950def9eaa1869d7a9c19f6ce59a0a3349f17",
+  "blueprint_digest": "0f8ab59b08ead8142a0209867d0dd5eef5cd87d0e1924d812ec0e54c01af6b7d",
+  "findings": [
+    "Both pinned Sampling cases and new control, draw, overlap and history scenarios pass. CALC-1053 through CALC-1055 retain original operation behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040720-F72MTV/README.md",
+    "101 tests in 9 affected Calc suites",
+    "44 evidence markers in 13 scoped runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser redraw uses the worksheet state while preserving the original reported repaint endpoint."
+  ]
+}

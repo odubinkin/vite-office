@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "two-variable-statistics",
+    "capabilityIds": [
+      "CAP-af656cec-4f1b-40f9-b4ec-acf78f006866"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr3.normal-distribution.ts",
+        "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx"
+      ],
+      "justification": "Uses the original inverse coefficients and worksheet domain rules. The erfc probability uses the equivalent half-shape normalized gamma integral in the JavaScript runtime.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InterpretStandardNormal",
+        "gaussinv",
+        "integralPhi"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr3.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScStdNormDist()",
+        "ScInterpreter::ScStdNormDist_MS()",
+        "ScInterpreter::ScSNormInv()",
+        "ScInterpreter::gaussinv",
+        "ScInterpreter::integralPhi"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

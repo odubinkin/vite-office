@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040617-QHBVCR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T06:40:55.821Z",
+  "verdict": "pass",
+  "summary": "Original grouped Subtotals command, tab dialog, range operations and history are verified in the native Calc worksheet.",
+  "evaluated_sha": "f1e591be6afa2cea6527343c06fd11307f0892ab",
+  "blueprint_digest": "8c464faae8c20a9ee3cca6f2d42c81fcf8c8e2709c23e98b55262048d730acce",
+  "findings": [
+    "All seven pinned cases and critical subtotal regeneration, filtering, format propagation, page break and history regressions pass. CALC-1046 preserves the source redo asymmetry."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040617-QHBVCR/README.md",
+    "137 tests in 14 affected suites",
+    "81 provenance markers and 25 runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser Help uses the shared disabled control."
+  ]
+}

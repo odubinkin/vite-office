@@ -14,16 +14,19 @@
       "AddPerson",
       "GetPersonById",
       "GetAllNoteEntries",
-      "GetNotesInRange"
+      "GetNotesInRange",
+      "IsNotesBlockEmpty"
     ],
     "upstreamSymbols": [
       "ScDocument::GetNote",
       "ScDocument::AddPerson",
-      "ScDocument::GetNotesInRange"
+      "ScDocument::GetNotesInRange",
+      "ScDocument::IsNotesBlockEmpty"
     ],
     "preservedResponsibilities": [
       "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column.",
-      "Collects notes by range and sheet using bounded native note blocks."
+      "Collects notes by range and sheet using bounded native note blocks.",
+      "Uses the original sheet-local notes occupancy for a paste warning."
     ],
     "omittedResponsibilities": [
       "Workbook lifecycle, sheet allocation and independent document settings remain in ScDocument."
@@ -70,6 +73,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
           "marker": "preserves the first-range-sheet protection lookup"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.notes.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
@@ -84,6 +95,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetNotesInRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::IsNotesBlockEmpty"
         }
       ]
     }

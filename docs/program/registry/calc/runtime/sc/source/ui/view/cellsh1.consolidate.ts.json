@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "consolidation",
+    "capabilityIds": [
+      "CAP-4ea953d0-4714-444e-862a-668537e5483b"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+        "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/inc/sc.hrc"
+      ],
+      "justification": "Executes the original typed Sfx request and retains the accepted dialog settings in the document.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecuteConsolidation",
+        "SID_OPENDLG_CONSOLIDATE",
+        "SID_CONSOLIDATE"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "case SID_CONSOLIDATE:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

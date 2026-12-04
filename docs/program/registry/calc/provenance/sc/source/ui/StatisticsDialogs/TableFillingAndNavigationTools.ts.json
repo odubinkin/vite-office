@@ -1,0 +1,119 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "AddressWalkerWriter",
+      "IterateDataRange",
+      "FormatTemplateRange",
+      "WriteFormulas",
+      "FormatTemplateAddress",
+      "IterateDataCells",
+      "WriteMatrixFormula"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+    "upstreamSymbols": [
+      "AddressWalkerWriter::writeBoldString",
+      "AddressWalkerWriter::writeFormula",
+      "DataRangeByColumnIterator::get",
+      "DataRangeByRowIterator::get",
+      "FormulaTemplate::applyRange",
+      "AddressWalkerWriter::writeFormulas",
+      "AddressWalkerWriter::writeValue",
+      "FormulaTemplate::applyAddress",
+      "DataCellIterator::getRelative",
+      "FormulaTemplate::getTemplate",
+      "AddressWalkerWriter::writeMatrixFormula"
+    ],
+    "preservedResponsibilities": [
+      "Traverses group vectors in original order, substitutes native references and transfers original cell contents to ScDocFunc.",
+      "Supports original cell vectors, absolute point references, numerical output and bounded prepared formula column writes.",
+      "Formats source-qualified and unqualified workbook addresses for the original formula substitutions.",
+      "Enters fixed array formulas through the original document-function operation and undo owner."
+    ],
+    "omittedResponsibilities": [
+      "Browser reference input uses native HTML and the existing worksheet selection owner. The Help button uses the existing disabled browser presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "AddressWalkerWriter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
+          "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "FormatTemplateAddress"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "WriteMatrixFormula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeBoldString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataRangeByColumnIterator::get"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataRangeByRowIterator::get"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::applyRange("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::applyAddress"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataCellIterator::getRelative"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::getTemplate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeMatrixFormula"
+        }
+      ]
+    }
+  }
+}

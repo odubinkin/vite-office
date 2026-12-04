@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/duplicaterecordsdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "duplicate-records",
+    "capabilityIds": [
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/duplicaterecordsdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx"
+      ],
+      "justification": "Uses the original application and database defaults, checklist columns or rows, and native response fields.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScDuplicateRecordsDlg",
+        "SetDialogData",
+        "DuplicatesResponse"
+      ],
+      "upstreamFile": "sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
+      "upstreamSymbols": [
+        "ScDuplicateRecordsDlg::SetDialogData",
+        "ScDuplicateRecordsDlg, RecordsChkHdl",
+        "ScDuplicateRecordsDlg, OkHdl",
+        "ScDuplicateRecordsDlg::Init"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

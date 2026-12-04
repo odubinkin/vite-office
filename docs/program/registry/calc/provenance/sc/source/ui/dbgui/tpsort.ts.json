@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/dbgui/tpsort.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTabPageSortFields",
+      "ScTabPageSortOptions"
+    ],
+    "upstreamPath": "sc/source/ui/dbgui/tpsort.cxx",
+    "upstreamSymbols": [
+      "ScTabPageSortFields::Reset",
+      "ScTabPageSortFields::FillFieldLists",
+      "ScTabPageSortOptions::FillItemSet",
+      "ScTabPageSortOptions::DeactivatePage"
+    ],
+    "preservedResponsibilities": [
+      "Retains source field and option defaults, growing sort keys, named ranges and native destination validation."
+    ],
+    "omittedResponsibilities": [
+      "Represented clipboard copies use the native single-sheet cell, note and pattern stores. Drawing objects, active subtotal regeneration and sheet-view variants remain outside this sort execution slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/tpsort.ts",
+          "marker": "ScTabPageSortFields"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports the pinned naturalSort.py"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortFields::Reset"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortFields::FillFieldLists"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortOptions::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/tpsort.cxx",
+          "marker": "ScTabPageSortOptions::DeactivatePage"
+        }
+      ]
+    }
+  }
+}

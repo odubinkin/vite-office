@@ -19,7 +19,8 @@
       "CAP-b0983657-1a03-4cca-8982-119820de587b",
       "CAP-ef411d57-b025-407e-a0b7-fce8342cdeda",
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
-      "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3"
+      "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
+      "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -34,15 +35,18 @@
         "apps/office/src/sc/source/filter/oox/excelfilter.enhanced-protection.test.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-protection.test.tsx",
         "apps/office/src/sc/source/filter/xml/ods-workbook-protection.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx#ScDocProtection::ScDocProtection"
+        "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx#ScDocProtection::ScDocProtection",
+        "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/data/tabprotection.cxx"
       ],
-      "justification": "Preserves the original sheet flag, owned copy, permissions and the two imported Excel verifier representations. Enhanced range reference updates remain pending. Stores the native legacy and ODF verifier in the same primary/secondary format and checks native sheet-workbook hash compatibility. Retains enhanced protection records and evaluates the original direct and union predicates for uncredentialed ranges. Requires each enhanced protection range in the marked selection to pass the native block rule. Task 2Z7YAP verifies stored native SHA and legacy Excel verifiers, including the original ODF UTF-8 fallback and SHA-based OOXML spin hashes, using host digest primitives. The workbook owner retains structure and verifier state through native body import and export using the shared protection implementation.",
+      "justification": "Preserves the original sheet flag, owned copy, permissions and the two imported Excel verifier representations. Enhanced range reference updates remain pending. Stores the native legacy and ODF verifier in the same primary/secondary format and checks native sheet-workbook hash compatibility. Retains enhanced protection records and evaluates the original direct and union predicates for uncredentialed ranges. Requires each enhanced protection range in the marked selection to pass the native block rule. Task 2Z7YAP verifies stored native SHA and legacy Excel verifiers, including the original ODF UTF-8 fallback and SHA-based OOXML spin hashes, using host digest primitives. The workbook owner retains structure and verifier state through native body import and export using the shared protection implementation.\nBSHF8T: Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
       "knownViolations": [],
       "localSymbols": [
         "ScTableProtection",
         "verifyPassword",
         "setPassword",
-        "ScDocProtection"
+        "ScDocProtection",
+        "updateReference"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/tabprotection.cxx",
@@ -51,7 +55,8 @@
         "ScTableProtection::setPasswordHash",
         "ScTableProtection::verifyPassword",
         "ScTableProtection::setPassword",
-        "ScDocProtection::ScDocProtection"
+        "ScDocProtection::ScDocProtection",
+        "ScTableProtectionImpl::updateReference"
       ]
     }
   }

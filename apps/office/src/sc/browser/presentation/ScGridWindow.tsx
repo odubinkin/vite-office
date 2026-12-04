@@ -60,7 +60,7 @@ import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScGridOverlays } from "./ScGridOverlays";
-import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
+import { ScGridRangeHighlight, type ScWorksheetVisualAids } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
 import type { CalcCellPresentation } from "../editor/cell-input";
@@ -85,6 +85,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly showNoteAuthor?: boolean;
   readonly highlightHeaders?: boolean;
   readonly noteEditor?: ScNoteEditor;
+  readonly sortHighlight?: ScRange | undefined;
   readonly referenceRange?: ScRange | null;
   readonly copySource?: Iterable<ScRange> | undefined;
   readonly visualAids?: ScWorksheetVisualAids;
@@ -825,31 +826,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           note={showNoteMarks && !!note && firstCol === col && firstRow === r}
                           formula={Boolean(formulaHint && !document.ColHidden(firstCol, tab))}
                         />
-                        {props.referenceRange?.Contains(position) && (
-                          <div
-                            aria-hidden="true"
-                            data-calc-reference="true"
-                            className="pointer-events-none absolute inset-0 z-[3] bg-[#ef0fff]/10"
-                            style={{
-                              borderTop:
-                                firstRow === props.referenceRange.aStart.Row()
-                                  ? "2px solid #ef0fff"
-                                  : undefined,
-                              borderBottom:
-                                lastRow === props.referenceRange.aEnd.Row()
-                                  ? "2px solid #ef0fff"
-                                  : undefined,
-                              [sheetRtl ? "borderRight" : "borderLeft"]:
-                                firstCol === props.referenceRange.aStart.Col()
-                                  ? "2px solid #ef0fff"
-                                  : undefined,
-                              [sheetRtl ? "borderLeft" : "borderRight"]:
-                                lastCol === props.referenceRange.aEnd.Col()
-                                  ? "2px solid #ef0fff"
-                                  : undefined,
-                            }}
-                          />
-                        )}
+                        <ScGridRangeHighlight
+                          sort={props.sortHighlight}
+                          reference={props.referenceRange}
+                          {...{ position, firstCol, firstRow, lastCol, lastRow, sheetRtl }}
+                        />
                         {editing && active ? null : hideValue ? (
                           <span id={`${cellId}-text`} className="sr-only">
                             {cell.text}

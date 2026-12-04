@@ -1,0 +1,285 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
+    "capabilityId": "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed",
+    "suite": "calc",
+    "subsystem": "statistical-series",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc generates original live Moving Average and Exponential Smoothing series",
+    "assertions": [
+      "Both original commands use the modeless input and output reference controls, grouping and native parameter defaults.",
+      "Moving Average applies actual-data trimming and original centered formula intervals over both axes.",
+      "Exponential Smoothing writes the original editable Alpha and recursive formula sequence.",
+      "Worksheet updates retain native bulk and compound history, original formula dependencies and typed prior contents."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original statistics windows use the native browser spin, checkbox and worksheet reference controls."
+    },
+    "gaps": [
+      "Native spin inputs and reference picking use existing browser controls. Browser Help remains disabled.",
+      "The original cross-sheet local formula addresses and Moving Average reported repaint bounds are preserved. Browser invalidation uses the actual worksheet."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::TrimEmptyBlocks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column3.cxx",
+          "marker": "ScColumn::AttachNewFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetDataAreaSubrange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetDataAreaSubrange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::SetFormulaCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::SetNewValues"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell2.cxx",
+          "marker": "UndoSetCells::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/MovingAverageDialog.cxx",
+          "marker": "ScMovingAverageDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.cxx",
+          "marker": "ScExponentialSmoothingDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "AddressWalkerWriter::writeValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "FormulaTemplate::applyAddress"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.cxx",
+          "marker": "DataCellIterator::getRelative"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+          "marker": "id=\"trimrange-check\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
+          "marker": "id=\"smoothing-factor-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+          "marker": "id=\"interval-spin\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_MOVING_AVERAGE_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_EXPONENTIAL_SMOOTHING_DIALOG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "MovingAverageDialog SID_MOVING_AVERAGE_DIALOG"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ExponentialSmoothingDialog SID_EXPONENTIAL_SMOOTHING_DIALOG"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/movingAverage.py",
+          "marker": "def test_moving_average_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/movingAverage.py",
+          "marker": "def test_moving_average_row"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/exponentialSmoothing.py",
+          "marker": "def test_exponential_smoothing_column"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/statistics/exponentialSmoothing.py",
+          "marker": "def test_exponential_smoothing_row"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/movingaveragedialog.ui",
+          "marker": "id=\"interval-adjustment\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/exponentialsmoothingdialog.ui",
+          "marker": "id=\"smoothing-factor-adjustment\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/column2.ts",
+          "marker": "TrimEmptyBlocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "TrimEmptyBlocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.ts",
+          "marker": "GetDataAreaSubrange"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.formula-admission.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "SetFormulaCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell2.ts",
+          "marker": "UndoSetCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/MovingAverageDialog.ts",
+          "marker": "ScMovingAverageDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/ExponentialSmoothingDialog.ts",
+          "marker": "ScExponentialSmoothingDialog"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/TableFillingAndNavigationTools.ts",
+          "marker": "AddressWalkerWriter"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScStatisticsInputOutputDialog.tsx",
+          "marker": "ScStatisticsInputOutputDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/ScSeriesStatisticsDialog.tsx",
+          "marker": "ScSeriesStatisticsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/StatisticsDialogs/CalcStatisticsDialogs.tsx",
+          "marker": "CalcStatisticsDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+          "marker": "CalcSeriesStatisticsWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "ports the pinned Exponential Smoothing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "trims actual data blocks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "clips original bulk formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+          "marker": "keeps the original Exponential Smoothing references"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040805-GDWQC6/README.md",
+          "marker": "Connect Calc Moving Average and Exponential Smoothing with native formula series"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1059"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1060"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-statistical-series",
+    "scopeLimitations": [
+      "Original Moving Average and Exponential Smoothing UI plus necessary actual-data and bulk formula services."
+    ]
+  }
+}

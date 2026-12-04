@@ -406,6 +406,7 @@ export class ScChangeTrack {
   private protection = new Uint8Array();
   private actionMax = 0;
   private lastSavedAction = 0;
+  private bInDeleteUndo = false;
 
   /** Binds the track to its actual workbook. @param document - Canonical owner. @returns The initialized ScChangeTrack instance. */
   public constructor(private readonly document: ScDocument) {}
@@ -413,6 +414,16 @@ export class ScChangeTrack {
   /** Reads the track's owner. @returns Workbook. */
   public GetDocument(): ScDocument {
     return this.document;
+  }
+
+  /** Reads the native tracked deletion-undo scope. @returns Whether a deleted change is being restored. */
+  IsInDeleteUndo(): boolean {
+    return this.bInDeleteUndo;
+  }
+
+  /** Sets the original scope used while rejecting a deletion. @param value - Scope state. @returns Nothing. */
+  SetInDeleteUndo(value: boolean): void {
+    this.bInDeleteUndo = value;
   }
 
   /** Appends a loaded action once, preserving stream order and ownership. @param action - Owned candidate. @returns Whether appended. */

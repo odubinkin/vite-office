@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "IterateInverse"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr3.cxx",
+    "upstreamSymbols": [
+      "lcl_IterateInverse",
+      "lcl_HasChangeOfSign"
+    ],
+    "preservedResponsibilities": [
+      "Uses original inverse quadratic interpolation and compensated bracketing with native convergence thresholds."
+    ],
+    "omittedResponsibilities": [
+      "The source two-factor replication control remains disabled, and native HTML supplies the original input controls. Browser Help uses the existing disabled presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original ANOVA responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr3.inverse-distribution.ts",
+          "marker": "IterateInverse"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-anova.test.tsx",
+          "marker": "ports the pinned test_statistic_anova"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_IterateInverse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx",
+          "marker": "lcl_HasChangeOfSign("
+        }
+      ]
+    }
+  }
+}

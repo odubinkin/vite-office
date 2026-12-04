@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "statistical-series",
+    "capabilityIds": [
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-series-statistics-workflows.ts",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+      ],
+      "justification": "Registers both original modeless statistical commands with their native slot identities.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcSeriesStatisticsWorkflows",
+        "createCalcSeriesStatisticsSlots"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "case SID_MOVING_AVERAGE_DIALOG:",
+        "case SID_EXPONENTIAL_SMOOTHING_DIALOG:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

@@ -25,7 +25,16 @@
       "Refreshes the current worksheet view and Navigator after unlink history.",
       "Refreshes the Calc view after the original independent link registration and cell history.",
       "Refreshes the active browser sheet view after native sheet-link history.",
-      "Updates the visible sheet after linked-source history."
+      "Updates the visible sheet after linked-source history.",
+      "Restores or repeats native whole-row history against the actual browser worksheet.",
+      "Reconciles the browser view and repeats with its actual native column selection.",
+      "Repeats cell shifts from the active worksheet and range.",
+      "Uses the Fill Sheets action's tab group and repeats its options with current view marks.",
+      "Restores the destination view after Data Form or Consolidate history and preserves the original native no-op Data Form Repeat.",
+      "Restores the active source sheet and range after browser invocation of native sort history.",
+      "Restores the marked area and sheet through the browser history dispatcher.",
+      "Applies the original native refreshed range selection in the shared browser history lifecycle.",
+      "Preserves the original active worksheet selection during compound numeric history."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -144,6 +153,42 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+          "marker": "tdf83901"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
+          "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
+          "marker": "opens both original dialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
+          "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-data-form.test.tsx",
+          "marker": "ports the original A1:A10 blank worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+          "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+          "marker": "ports tdf118638 with the original subtotal values"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+          "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
+          "marker": "ports fillRandomNumber.py"
         }
       ],
       "upstream": [

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "quick-sort",
+    "capabilityIds": [
+      "CAP-152157ab-c50c-41d9-8d5f-4565fe44c0f3",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh2.sort.ts",
+        "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+      ],
+      "justification": "Keeps the original cursor fallback, header inference, range warning predicate and one active quick-sort key.\n5XVWAN: Resolves original header detection and retained sort options for Shuffle.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetQuickSortRange",
+        "GetQuickSortParam",
+        "CanQuickSort",
+        "GetShuffleParam",
+        "SID_SHUFFLE"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh2.cxx",
+      "upstreamSymbols": [
+        "lcl_GetSortParam",
+        "case SID_SORT_ASCENDING:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

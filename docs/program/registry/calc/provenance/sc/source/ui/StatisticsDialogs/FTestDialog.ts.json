@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/StatisticsDialogs/FTestDialog.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScFTestDialog",
+      "SID_FTEST_DIALOG"
+    ],
+    "upstreamPath": "sc/source/ui/StatisticsDialogs/FTestDialog.cxx",
+    "upstreamSymbols": [
+      "ScFTestDialog::ApplyOutput"
+    ],
+    "preservedResponsibilities": [
+      "Writes the original F-Test labels, significance, variance comparison and right-, left- and two-tail formulas with qualified sheet references."
+    ],
+    "omittedResponsibilities": [
+      "The source modeless reference widgets use the shared browser picker and native form controls. Help uses the existing disabled presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/StatisticsDialogs/FTestDialog.ts",
+          "marker": "ScFTestDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
+          "marker": "ports the pinned F-Test column report"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/FTestDialog.cxx",
+          "marker": "ScFTestDialog::ApplyOutput"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_FTEST_DIALOG"
+        }
+      ]
+    }
+  }
+}

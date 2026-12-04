@@ -12,7 +12,9 @@
       "CAP-79413b8c-a128-4ff8-a202-6f934f24c3d7",
       "CAP-60c91580-a035-474f-817a-9d1970b8f2de",
       "CAP-28c658e1-040a-4446-9fa7-95f542324040",
-      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602",
+      "CAP-90762952-b7fb-4b0e-a7c9-40c59af657f1"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,14 +24,21 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/table3.query.ts",
         "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+        "vendor/libreoffice-reference/sc/source/core/data/table3.cxx"
       ],
-      "justification": "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.",
+      "justification": "Evaluates in-place query conditions against worksheet rows and updates row visibility and filtered state in consecutive spans.\nQHBVCR: Reuses the live filtered-row visibility path for inserted summary rows.\n5XVWAN: Applies native filter state and descriptors without staging another worksheet history entry.",
       "knownViolations": [],
       "localSymbols": [
         "Query",
         "CanQuery",
-        "CreateQueryPredicate"
+        "CreateQueryPredicate",
+        "DBShowRows",
+        "ApplyStoredQuery"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table3.cxx",

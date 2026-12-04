@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "range-formula-execution",
     "capabilityIds": [
-      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d"
+      "CAP-df5573ca-0907-47d8-a385-6cd7af847f1d",
+      "CAP-7b879d83-b153-4f9f-b700-63f81722a605"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,13 +19,15 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/interpr5.ts",
         "apps/office/src/sc/source/filter/xml/ods-matrix-formulas.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx"
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr5.cxx",
+        "apps/office/src/sc/browser/presentation/calc-anova.test.tsx"
       ],
-      "justification": "Executes matrix-member reference projection and the represented FREQUENCY sorted cutoff scan using native matrix storage.",
+      "justification": "Executes matrix-member reference projection and the represented FREQUENCY sorted cutoff scan using native matrix storage.\nP3P3C8: Retains same-shape matrix multiplication, native text masking and original compensated sum of products.",
       "knownViolations": [],
       "localSymbols": [
         "ScMatRef",
-        "ScFrequency"
+        "ScFrequency",
+        "ScSumProduct"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/interpr5.cxx",

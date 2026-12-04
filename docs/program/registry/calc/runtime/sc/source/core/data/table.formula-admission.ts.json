@@ -19,7 +19,8 @@
       "CAP-b0983657-1a03-4cca-8982-119820de587b",
       "CAP-ef411d57-b025-407e-a0b7-fce8342cdeda",
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
-      "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3"
+      "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
+      "CAP-e64b4bc2-4fab-43a9-855f-b7b33bf29aed"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -28,16 +29,19 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/table.formula-admission.ts",
-        "apps/office/src/sc/source/core/data/table.ts"
+        "apps/office/src/sc/source/core/data/table.ts",
+        "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table2.cxx"
       ],
-      "justification": "Source decomposition of sc/source/core/data/table.ts: SetFormulaCell. Existing native algorithms operate on the original class instance and retain original state, method ordering and observable behavior. No independent scanner or parser state is introduced. Full upstream and compiled differential parity remain unverified.",
+      "justification": "Source decomposition of sc/source/core/data/table.ts: SetFormulaCell. Existing native algorithms operate on the original class instance and retain original state, method ordering and observable behavior. No independent scanner or parser state is introduced. Full upstream and compiled differential parity remain unverified.\nGDWQC6: Validates sheet coordinates and delegates the source formula column to native storage.",
       "knownViolations": [],
       "localSymbols": [
         "SetFormulaCell",
         "GetErrCode",
         "GetFormulaCell",
         "SetFormula",
-        "SetAllFormulasDirty"
+        "SetAllFormulasDirty",
+        "SetFormulaCells"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table2.cxx",

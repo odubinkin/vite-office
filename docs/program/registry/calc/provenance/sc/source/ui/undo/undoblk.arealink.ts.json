@@ -6,15 +6,19 @@
     "localPath": "apps/office/src/sc/source/ui/undo/undoblk.arealink.ts",
     "status": "mapped",
     "localSymbols": [
-      "ScUndoRemoveAreaLink"
+      "ScUndoRemoveAreaLink",
+      "ScUndoUpdateAreaLink"
     ],
     "upstreamPath": "sc/source/ui/undo/undoblk3.cxx",
     "upstreamSymbols": [
-      "ScUndoRemoveAreaLink::Undo"
+      "ScUndoRemoveAreaLink::Undo",
+      "ScUndoUpdateAreaLink::DoChange",
+      "ScUndoUpdateAreaLink::Redo"
     ],
     "preservedResponsibilities": [
       "Restores and replays the original link registration descriptor without changing destination cells.",
-      "Adds native area registration and fixed-geometry cell update history."
+      "Adds native area registration and fixed-geometry cell update history.",
+      "Restores native link descriptors, replays structural fit and copies content and workbook formula snapshots."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -36,6 +40,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "loads ODS named ranges in native order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ],
       "upstream": [
@@ -46,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
           "marker": "ScUndoUpdateAreaLink::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::Redo"
         }
       ]
     },

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table1.fill.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetEmptyLinesInBlock"
+    ],
+    "upstreamPath": "sc/source/core/data/table1.cxx",
+    "upstreamSymbols": [
+      "ScTable::GetEmptyLinesInBlock"
+    ],
+    "preservedResponsibilities": [
+      "Scans the original sparse directional source edge by stored empty blocks."
+    ],
+    "omittedResponsibilities": [
+      "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table1.fill.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original Fill Series responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.fill.ts",
+          "marker": "GetEmptyLinesInBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
+          "marker": "ports tdf127113"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetEmptyLinesInBlock"
+        }
+      ]
+    }
+  }
+}

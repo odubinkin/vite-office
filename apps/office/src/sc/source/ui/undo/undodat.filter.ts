@@ -3,7 +3,7 @@ import { ScRange } from "../../../inc/address";
 import { ScMF } from "../../../inc/attrib";
 import type { ScDocument } from "../../../inc/document";
 import { STR_DB_LOCAL_NONAME } from "../../../inc/globalnames";
-import { Query } from "../../core/data/table3.query";
+import { ApplyStoredQuery } from "../../core/data/table3.query";
 import type { ScDBData } from "../../core/tool/dbdata";
 import type { ScQueryParam } from "../../core/tool/queryparam";
 import type { ScDocShell } from "../docshell/docsh";
@@ -125,11 +125,7 @@ export class ScUndoQuery extends ScSimpleUndo {
   protected override RedoAction(shell: ScDocShell): void {
     const doc = shell.GetDocument();
     const database = GetDatabase(doc, this.area, this.name);
-    if (!database || !Query(doc, this.after)) return;
-    database.SetHeader(this.after.bHasHeader);
-    database.SetQueryParam(this.after);
-    database.SetAdvancedQuerySource(this.advancedSource);
-    doc.SetSubTotalCellsDirty(this.area);
+    if (database) ApplyStoredQuery(doc, database, this.after, this.advancedSource);
   }
 
   /** Uses the source Filter history caption. @returns Action label. */

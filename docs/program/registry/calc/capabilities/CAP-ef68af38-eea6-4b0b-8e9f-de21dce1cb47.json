@@ -61,7 +61,7 @@
     "local": {
       "implementation": [
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
           "marker": "GetMultiRangePasteTargets"
         },
         {

@@ -12,7 +12,8 @@
       "CAP-6edf8b17-739a-4a36-8429-4560dc10f34c",
       "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
       "CAP-463b5faa-fd4b-4363-928a-a38258a080be",
-      "CAP-97570cbe-54cb-46f0-8de7-07422800593f"
+      "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
+      "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -23,9 +24,10 @@
         "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx"
       ],
-      "justification": "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.",
+      "justification": "Projects the Calc category tree and source Calculate and Formula widgets into native HTML with staged page and detail responses.\n4FN58D: Hosts the Sort Lists page beside other Calc preferences and displays the source secondary modal over the inert Options tree.",
       "knownViolations": [],
       "localSymbols": [
         "ScCalcOptionsDialog",

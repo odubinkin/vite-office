@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-8f4e053f-0c52-47a6-af00-2c041ecc41f1",
       "CAP-b4367895-682f-400e-aecf-effb29aec332",
-      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,13 +22,16 @@
         "apps/office/src/sc/source/ui/undo/refundo.ts",
         "apps/office/src/sc/browser/presentation/calc-cut.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/refundo.cxx"
       ],
-      "justification": "Retains original and moved formula references and Detective operation positions for both directions of history.",
+      "justification": "Retains original and moved formula references and Detective operation positions for both directions of history.\nGM1T3K: Captures the native names, databases, labels and validation owners used by row edit history.",
       "knownViolations": [],
       "localSymbols": [
         "ScRefUndoData",
-        "CaptureDeleteReferences"
+        "CaptureDeleteReferences",
+        "CaptureReferenceOwners"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/refundo.cxx",

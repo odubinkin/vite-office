@@ -7,10 +7,20 @@ import { ScDbNameDlg } from "../../source/ui/dbgui/dbnamdlg";
 import { ScDBDocFunc } from "../../source/ui/docshell/dbdocfun";
 import { ReadCellStringArgument } from "../../source/ui/view/cellsh1";
 import { GotoDBArea } from "../../source/ui/view/dbfunc";
+import {
+  CanRefreshDBRange,
+  GetDBRangeForRefresh,
+  GetRefreshCursor,
+  RepeatDB,
+} from "../../source/ui/view/dbfunc3.repeat-db";
+import { ScRange } from "../../inc/address";
+import { GetDBData } from "../../source/ui/docshell/docsh5.dbdata";
+import type { CalcSubTotalsWorkflow } from "./calc-subtotals-workflow";
 import type { CalcViewController } from "../controller/calc-view-controller";
 
 const SID_DEFINE_DBNAME = 26328;
 const SID_SELECT_DB = 26329;
+const SID_REFRESH_DBAREA = 26644;
 
 /** The modeless Define window and modal Select list share the existing sheet admission. */
 export type CalcDatabaseRangeRequest =
@@ -21,11 +31,14 @@ export type CalcDatabaseRangeRequest =
 export class CalcDatabaseRangeWorkflow {
   readonly dialogs = new SfxDialogController<CalcDatabaseRangeRequest, string | boolean>();
 
-  /** Binds the source workbook and shared sheet-dialog admission. @param controller - Active view. @param canOpen - Shared sheet dialog guard. @returns Workflow. */
+  /** Binds the source workbook and shared sheet-dialog admission. @param controller - Active view. @param canOpen - Shared sheet dialog guard. @param subtotals - Native removal confirmation owner. @returns Workflow. */
   constructor(
     private readonly controller: CalcViewController,
     private readonly canOpen: () => boolean,
-  ) {}
+    private readonly subtotals: CalcSubTotalsWorkflow,
+  ) {
+    controller.SetDatabaseHistory(this);
+  }
 
   /** Runs the source Define toggle or tests whether a window can open. @param define - Whether this is Define. @returns Command state. */
   GetState(define: boolean): { enabled: boolean } {
@@ -84,6 +97,52 @@ export class CalcDatabaseRangeWorkflow {
     return true;
   }
 
+  /** Checks the native local Refresh Range command state. @returns Whether range operations can be repeated. */
+  CanRefresh(): boolean {
+    return this.canOpen() && CanRefreshDBRange(this.controller.viewData);
+  }
+
+  /** Admits the native Repeat action on the current worksheet. @returns Whether a sheet dialog is available. */
+  CanRepeatRefresh(): boolean {
+    return this.canOpen();
+  }
+
+  /** Runs the original saved worksheet operations and any subtotal removal confirmations. @param request - Source command, omitted by Repeat. @returns Completion. */
+  async Refresh(request?: SfxRequest): Promise<boolean> {
+    const { controller } = this;
+    if (!(request ? this.CanRefresh() : this.CanRepeatRefresh()) || !controller.Commit())
+      return false;
+    const view = controller.GetViewShell();
+    const data = view.GetViewData();
+    const doc = data.GetDocument();
+    const selection = new ScRange();
+    data.GetSimpleArea(selection);
+    const source = request ? undefined : GetDBData(doc, selection);
+    const database = source?.database ?? GetDBRangeForRefresh(data);
+    source?.previous?.Dispose();
+    if (!database) return false;
+    const cursor = GetRefreshCursor(data);
+    const original = database.GetArea();
+    view.MarkRange(original, false);
+    const repeat = RepeatDB(controller.shell, database, cursor);
+    try {
+      let next = repeat.next();
+      while (!next.done) {
+        controller.SyncSheetView();
+        const accepted = await this.subtotals.ConfirmRemoval(view);
+        if (doc !== controller.shell.GetDocument() || view !== controller.GetViewShell())
+          return false;
+        next = repeat.next(accepted);
+      }
+      view.MarkRange(next.value.selected, false);
+      controller.SyncSheetView();
+      request?.Done();
+      return true;
+    } finally {
+      repeat.return({ area: original, selected: original });
+    }
+  }
+
   /** Cancels the active dialog during close or an explicit toggle. @returns Whether a window closed. */
   Close(): boolean {
     const current = this.dialogs.GetSnapshot();
@@ -94,7 +153,7 @@ export class CalcDatabaseRangeWorkflow {
 /** Active database workflow on a sheet shell. */
 type Target = { readonly databaseRanges: CalcDatabaseRangeWorkflow };
 
-/** Supplies the two native database range command definitions. @returns Slot definitions. */
+/** Supplies the native database range command definitions. @returns Slot definitions. */
 export function createCalcDatabaseRangeSlots(): SfxSlotDefinition<Target>[] {
   return [
     {
@@ -123,6 +182,15 @@ export function createCalcDatabaseRangeSlots(): SfxSlotDefinition<Target>[] {
           target,
           request,
         ) => target.databaseRanges.Select(request),
+    },
+    {
+      commandUrl: ".uno:DataAreaRefresh",
+      slotId: SID_REFRESH_DBAREA,
+      label: "Refresh Range",
+      /** Reads the existing database command state. @param target - Active shell. @returns Slot state. */
+      getState: (target) => ({ enabled: target.databaseRanges.CanRefresh() }),
+      /** Repeats the stored data operations. @param target - Active shell. @param request - Slot request. @returns Completion. */
+      execute: (target, request) => target.databaseRanges.Refresh(request),
     },
   ];
 }

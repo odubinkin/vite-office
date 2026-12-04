@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "subtotals",
+    "capabilityIds": [
+      "CAP-5cbeb2b4-af23-468e-9348-990065596602"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/operation/SubTotalsOperation.ts",
+        "apps/office/src/sc/browser/presentation/calc-subtotals.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx"
+      ],
+      "justification": "Coordinates group admission, cleanup, native sort, generation and database extent updates.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SubTotalsOperation"
+      ],
+      "upstreamFile": "sc/source/ui/view/dbfunc3.cxx",
+      "upstreamSymbols": [
+        "ScDBFunc::DoSubTotals"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

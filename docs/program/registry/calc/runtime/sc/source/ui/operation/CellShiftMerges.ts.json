@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-53d0aad0-713d-4d64-a8a6-6c3d2a8d8a95",
+      "CAP-372756b1-780a-4c38-b2d9-6d398acf96e5"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/operation/CellShiftMerges.ts",
+        "apps/office/src/sc/browser/presentation/calc-row-edit.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx"
+      ],
+      "justification": "Resolves crossed merge anchors and resizes surviving merged areas around row movement.\nG5XJGB: Resolves and resizes horizontal merge spans using actual attributes and original merge owners.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetCellMergeChanges",
+        "FindCrossingMerges"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/ui/operation/InsertCellsOperation.cxx",
+      "upstreamSymbols": [
+        "InsertCellsOperation::runImplementation"
+      ]
+    }
+  }
+}

@@ -11,6 +11,12 @@ import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
+import { ScUndoRepeatDB } from "../../source/ui/undo/undodat.repeat-db";
+import { ScUndoSubTotals } from "../../source/ui/undo/undodat.subtotals";
+import { UndoSetCells } from "../../source/ui/undo/undocell2";
+import { UndoSort } from "../../source/ui/undo/undosort";
+import { ScUndoDataForm } from "../../source/ui/undo/undodat.dataform";
+import { ScUndoConsolidate } from "../../source/ui/undo/undodat.consolidate";
 import { ScUndoCopyQuery } from "../../source/ui/undo/undodat.copyquery";
 import { ScUndoAutoFilter, ScUndoQuery } from "../../source/ui/undo/undodat.filter";
 import {
@@ -19,6 +25,13 @@ import {
   ScUndoUpdateAreaLink,
 } from "../../source/ui/undo/undoblk.arealink";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
+import {
+  CanExecuteStructuralCellCommand,
+  ExecuteStructuralCellCommand,
+} from "../../source/ui/view/viewfunc.structural";
+import { ScUndoStructuralCells } from "../../source/ui/undo/undoblk.structural";
+import { ScUndoFillTable } from "../../source/ui/undo/undoblk.fill-tab";
+import { FillViewTabs } from "../../source/ui/view/viewfun2.fill-tab";
 import { ScUndoCut } from "../../source/ui/undo/undoblk.cut";
 import { ScUndoEnterMatrix } from "../../source/ui/undo/undoblk.matrix";
 import { ScUndoAutoOutline, ScUndoDBData, ScUndoOutline } from "../../source/ui/undo/undodat";
@@ -67,6 +80,22 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (!(redo ? this.shell.Redo(restoreView) : this.shell.Undo(restoreView))) return false;
   this.inputHandler.SetMode(ScInputMode.SC_INPUT_NONE);
   this.inputHandler.ResetInputState();
+  if (cursorAction instanceof ScUndoDataForm || cursorAction instanceof ScUndoConsolidate) {
+    if (cursorAction instanceof ScUndoDataForm) cursorAction.RestoreView(this.GetViewShell(), redo);
+    else cursorAction.RestoreView(this.GetViewShell());
+    this.SyncSheetView();
+    return true;
+  }
+  if (cursorAction instanceof ScUndoSubTotals || cursorAction instanceof ScUndoRepeatDB) {
+    cursorAction.RestoreView(this.GetViewShell(), redo);
+    this.SyncSheetView();
+    return true;
+  }
+  if (cursorAction instanceof ScUndoStructuralCells) {
+    cursorAction.RestoreView(this.GetViewShell(), redo);
+    this.SyncSheetView();
+    return true;
+  }
   if (cursorAction instanceof ScUndoLayoutRTL) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoUseScenario) cursorAction.RestoreView(this.GetViewShell());
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
@@ -74,8 +103,10 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
   if (
+    cursorAction instanceof UndoSort ||
     cursorAction instanceof ScUndoAutoFill ||
     cursorAction instanceof ScUndoCut ||
+    cursorAction instanceof ScUndoFillTable ||
     cursorAction instanceof ScUndoPaste
   ) {
     cursorAction.RestoreView(this.GetViewShell());
@@ -94,6 +125,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     return true;
   }
   if (
+    cursorAction instanceof UndoSetCells ||
     cursorAction instanceof ScUndoWidthOrHeight ||
     cursorAction instanceof ScUndoShowHideTab ||
     cursorAction instanceof ScUndoRenameTab ||
@@ -169,15 +201,31 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
           (_entry, index) => action.GetUndoAction(index),
         )
       : [action];
+  const view = controller.GetViewShell();
   if (
     !entries.length ||
     !entries.every(
       /** Admits native repeatable actions on this view. @param entry - Stored action. @returns Whether repeatable. */ (
         entry,
-      ) => entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill,
+      ) =>
+        entry instanceof ScUndoLayoutRTL ||
+        entry instanceof ScUndoAutoFill ||
+        entry instanceof ScUndoFillTable ||
+        entry instanceof ScUndoDataForm ||
+        (entry instanceof ScUndoStructuralCells &&
+          CanExecuteStructuralCellCommand(view, entry.command)),
     )
   )
     return false;
-  if (execute) for (const entry of entries) entry.Repeat(controller.GetViewShell());
+  if (execute)
+    for (const entry of entries) {
+      if (entry instanceof ScUndoStructuralCells) {
+        if (ExecuteStructuralCellCommand(view, controller.shell, entry.command))
+          controller.SyncSheetView();
+      } else if (entry instanceof ScUndoFillTable) {
+        if (FillViewTabs(view, controller.shell, entry.options)) controller.SyncSheetView();
+      } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
+        entry.Repeat(view);
+    }
   return true;
 }

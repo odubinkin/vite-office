@@ -1,0 +1,293 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4ea953d0-4714-444e-862a-668537e5483b",
+    "capabilityId": "CAP-4ea953d0-4714-444e-862a-668537e5483b",
+    "suite": "calc",
+    "subsystem": "consolidation",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc Data Consolidate uses the native modeless reference dialog, cell aggregation and linked detail rows",
+    "assertions": [
+      "Shows the original function, named and typed reference controls, source list and label options.",
+      "Aggregates position- or label-matched data using the original ScConsData and ScFunctionData owners.",
+      "Creates live detail references and subtotal functions with collapsed native row groups and supports Undo and Redo.",
+      "Seeds and retains native document consolidation parameters through the original typed Sfx request."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original modeless dialogs use native browser controls and the shared Calc reference-selection and document shell surfaces."
+    },
+    "gaps": [
+      "Window management and reference selection use the existing Calc browser grid and request host.",
+      "The existing ODS reader retains the upstream consolidation range token counting and parsing behavior."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScConsolidateParam::operator=="
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddFields"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::AddName"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::GetInsertCount"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/consoli.cxx",
+          "marker": "ScConsData::OutputToDocument"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScAreaNameIterator::Next"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::MakeArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::CutPosString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangeutl.cxx",
+          "marker": "ScRangeUtil::IsAbsTabArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "ScFunctionData::update"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "ScFunctionData::getResult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/subtotal.cxx",
+          "marker": "WelfordRunner::update"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScConsolidateItem::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/scitems.hxx",
+          "marker": "SCITEM_CONSOLIDATEDATA"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::VerifyEdit"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/dbgui/consdlg.cxx",
+          "marker": "ScConsolidateDlg::LbPosToFunc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::DoConsolidate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoConsolidate::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undodat.cxx",
+          "marker": "ScUndoConsolidate::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_CONSOLIDATE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_OPENDLG_CONSOLIDATE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_CONSOLIDATE "
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/dbfunc3.cxx",
+          "marker": "ScDBFunc::Consolidate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DataConsolidate SID_OPENDLG_CONSOLIDATE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ConsolidateExec SID_CONSOLIDATE"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests2/consolidate.py",
+          "marker": "def test_consolidate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests3/tdf77509_consolidate.py",
+          "marker": "def test_tdf77509_consolidate"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/consolidatedialog.ui",
+          "marker": "id=\"consareas\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/consolidatedialog.ui",
+          "marker": "id=\"refs\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/global2.ts",
+          "marker": "ScConsolidateParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/consoli.ts",
+          "marker": "ScConsData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangeutl.ts",
+          "marker": "ScAreaNameIterator"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/subtotal.ts",
+          "marker": "ScFunctionData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.consolidate.ts",
+          "marker": "ScConsolidateItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/dbgui/consdlg.ts",
+          "marker": "ScConsolidateDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "DoConsolidate"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh5.consolidate.ts",
+          "marker": "DoConsolidate"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undodat.consolidate.ts",
+          "marker": "ScUndoConsolidate"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.consolidate.ts",
+          "marker": "ExecuteConsolidation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/dbfunc3.consolidate.ts",
+          "marker": "Consolidate"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-consolidation-workflow.ts",
+          "marker": "CalcConsolidationWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/dbgui/ScConsolidateDlg.tsx",
+          "marker": "ScConsolidateDlg"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "ports tdf77509 exact XLS cell inputs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "keeps linked source detail formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "validates an invalid reference"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "takes independent source and destination references"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
+          "marker": "preserves the original sample variance"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040442-1RWK1F/README.md",
+          "marker": "Connect Calc consolidation dialog and native range operation"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1032"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1033"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1034"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1035"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-data-consolidate",
+    "scopeLimitations": [
+      "Modeless reference selection and original workbook range consolidation with native document history."
+    ]
+  }
+}
