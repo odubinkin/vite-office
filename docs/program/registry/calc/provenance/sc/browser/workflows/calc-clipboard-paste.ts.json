@@ -14,13 +14,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": []
     },
     "rationale": "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.",
     "responsibilities": [
-      "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode."
+      "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.",
+      "Passes the original flags to the native warning for normal, packed and multi-destination paste."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

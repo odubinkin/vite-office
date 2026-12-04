@@ -20,10 +20,11 @@
       "Retains cell notes when moving ordinary cells through the clipboard document.",
       "Removes copied source conditional keys so the destination rule owners can assign sheet-local keys.",
       "Copies complete matrix masters and relative member cells through the original formula adoption path.",
-      "Links content admitted by the original clipboard scalar masks and visits blank cells for the core All path."
+      "Links content admitted by the original clipboard scalar masks and visits blank cells for the core All path.",
+      "Copies notes during the native cell-store traversal and preserves Skip Empty behavior and original content flags."
     ],
     "omittedResponsibilities": [
-      "Notes, sparklines, copy-as-link, filtered masks and nondefault clone families remain outside the active copy slice."
+      "Sparklines, copy-as-link, filtered masks and nondefault clone families remain outside the active copy slice."
     ],
     "evidence": {
       "local": [
@@ -70,6 +71,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-link.test.tsx",
           "marker": "ports tdf90101"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [

@@ -46,7 +46,7 @@ export async function PasteOwned(
     if (
       operation === ScPasteFunc.NONE &&
       flags & InsertDeleteFlags.CONTENTS &&
-      HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
+      HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range), flags) &&
       (!(await confirm("replace")) || !current())
     )
       return false;
@@ -59,7 +59,7 @@ export async function PasteOwned(
     if (
       operation === ScPasteFunc.NONE &&
       flags & InsertDeleteFlags.CONTENTS &&
-      HasOccupiedDestination(doc, targets.marks, targets.ranges) &&
+      HasOccupiedDestination(doc, targets.marks, targets.ranges, flags) &&
       (!(await confirm("replace")) || !current())
     )
       return false;
@@ -77,7 +77,7 @@ export async function PasteOwned(
     move === InsCellCmd.INS_NONE &&
     operation === ScPasteFunc.NONE &&
     flags & InsertDeleteFlags.CONTENTS &&
-    HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range)) &&
+    HasOccupiedDestination(doc, target.marks, new ScRangeList(target.range), flags) &&
     (!(await confirm("replace")) || !current())
   )
     return false;

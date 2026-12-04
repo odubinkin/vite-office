@@ -9921,3 +9921,38 @@ preserves the original preview and operation checks.
 - [Native dialog capacity check](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L1607)
 - [Native transpose and paste preparation](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L1107)
 - [Calc transpose sensitivity regression](../../apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx)
+
+## CALC-1019: Comments-only paste can clear destination formulas
+
+The original column preparation adds the formula deletion flag for any
+clipboard content mask, including a comment. It later removes the note
+deletion flag for comments-only paste with Add Notes, leaving the formula
+deletion flag in place. The copy step then transfers the comments. Existing
+formulas in the paste rectangle can disappear while basic values survive. Calc
+preserves the deletion masks and includes the original contents in undo.
+
+- [Native paste deletion mask](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3012)
+- [Native destination column deletion](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L106)
+- [Calc formula and comment regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1020: Comments-only paste from packed disjoint ranges can clear destination values
+
+The packed clipboard path clears all destination contents with Skip empty
+cells disabled. This happens before the copy context receives the chosen
+insert flags. A comments-only paste from disjoint source ranges can therefore
+clear destination numbers and text. Calc preserves the original clearing
+order and undo snapshot.
+
+- [Native packed clipboard deletion](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3200)
+- [Calc disjoint comment regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)
+
+## CALC-1021: Skip empty cells can treat the same source note differently depending on clipboard height
+
+The general clipboard handler copies notes from empty cell blocks only when
+Skip empty cells is off. The single-row optimization prepares each source note
+separately and duplicates it over the target even if the source cell has no
+value and Skip empty cells is on. Calc preserves the distinction.
+
+- [Native general clipboard note handling](../../vendor/libreoffice-reference/sc/source/core/data/column3.cxx#L1273)
+- [Native optimized note duplication](../../vendor/libreoffice-reference/sc/source/core/data/column4.cxx#L341)
+- [Calc Skip empty cells regression](../../apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx)

@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-ada35193-4059-45b3-8aec-6abc47f42cf9",
       "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
-      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47"
+      "CAP-ef68af38-eea6-4b0b-8e9f-de21dce1cb47",
+      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
-        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx"
       ],
-      "justification": "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.",
+      "justification": "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.\nZ0ZGPM: Passes the original flags to the native warning for normal, packed and multi-destination paste.",
       "knownViolations": [],
       "localSymbols": [
         "PasteOwned"

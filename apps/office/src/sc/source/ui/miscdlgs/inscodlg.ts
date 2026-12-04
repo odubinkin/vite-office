@@ -59,5 +59,6 @@ export const pasteSpecialPresets: readonly { label: string; selection: ScInsertC
 
 /** Gets the native insertion mask from the active All or individual content checks. @param state - Current dialog options. @returns Insertion flags. */
 export function GetInsContentsCmdBits(state: ScInsertContentsState): F {
-  return state.all ? (state.asLink ? F.ALL : F.CONTENTS | F.ATTRIB) : state.flags;
+  if (state.all) return state.asLink ? F.ALL : F.CONTENTS | F.ATTRIB;
+  return state.flags & F.NOTE ? state.flags | F.ADDNOTES : state.flags;
 }

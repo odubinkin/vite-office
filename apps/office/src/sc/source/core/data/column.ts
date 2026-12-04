@@ -527,6 +527,7 @@ export class ScColumn extends ScColumnData {
   GetCellStore(): CellStoreType {
     return this.maCells;
   }
+  IsNotesEmptyBlock = column2.IsNotesEmptyBlock;
   /** Reads the final occupied native cell-note row. @returns Row or a negative value when empty. */
   GetCellNotesMaxRow(): number {
     if (!this.mnBlkCountCellNotes) return -1;

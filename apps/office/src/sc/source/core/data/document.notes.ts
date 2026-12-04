@@ -1,7 +1,7 @@
 /** @fileoverview Calc workbook cell note access and comment-person ownership. */
+import type { ScAddress } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
 import type { ScRangeList } from "../../../inc/rangelst";
-import type { ScAddress } from "../../../inc/address";
 import { ScPostIt, type NoteEntry, type ScPersonData } from "../../../inc/postit";
 
 /** Gets the independent cell note. @param this - Actual workbook. @param position - Cell address. @returns Borrowed note. */
@@ -57,4 +57,16 @@ export function GetNotesInRange(this: ScDocument, ranges: ScRangeList, notes: No
   for (const range of ranges)
     for (let tab = range.aStart.Tab(); tab <= range.aEnd.Tab(); tab++)
       this.FetchTable(tab)?.GetNotesInRange(range, notes);
+}
+
+/** Checks only the independent note store for the native overwrite question. @param this - Workbook. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param tab - Sheet. @returns Whether the range has no comments. */
+export function IsNotesBlockEmpty(
+  this: ScDocument,
+  col1: number,
+  row1: number,
+  col2: number,
+  row2: number,
+  tab: number,
+): boolean {
+  return this.FetchTable(tab)?.IsNotesBlockEmpty(col1, row1, col2, row2) ?? false;
 }

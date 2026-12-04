@@ -338,6 +338,22 @@ export function GetRowHeight(
   return height;
 }
 
+/** Asks the original allocated column note stores whether a rectangle is empty. @param this - Worksheet. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @returns Whether no note intersects the range. */
+export function IsNotesBlockEmpty(
+  this: ScTable,
+  col1: number,
+  row1: number,
+  col2: number,
+  row2: number,
+): boolean {
+  const doc = this.GetDoc();
+  if (!doc.ValidCol(col1) || !doc.ValidCol(col2)) return false;
+  const last = this.ClampToAllocatedColumns(col2);
+  for (let col = col1; col <= last; ++col)
+    if (!this["aCol"][col]?.IsNotesEmptyBlock(row1, row2)) return false;
+  return true;
+}
+
 /** Original table2 full copy dispatch for represented native cells,attributes and geometry. Names, database ranges and sparklines are handled separately. @param this - Actual source. @param context - Destination context. @param col1 - First column. @param row1 - First row. @param col2 - Last column. @param row2 - Last row. @param flags - Native mask. @param marked - Restrict actual multi marks. @param target - Actual target. @param marks - Optional original marks. @param asLink - Link policy. @param colRowFlags - Geometry policy. @param cloneFlags - Clone policy. @param copyCaptions - Whether to restore notes after the cell copy. @returns Nothing. */
 export function CopyToTable(
   this: ScTable,

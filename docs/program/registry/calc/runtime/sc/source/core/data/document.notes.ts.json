@@ -21,7 +21,8 @@
       "CAP-17e6ea35-6788-440f-af21-d5647d785cd0",
       "CAP-7563ff44-544f-463b-9ac0-f12ec35866d4",
       "CAP-4dc9be05-d644-4470-af83-b28d4da3de3b",
-      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3"
+      "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
+      "CAP-51184712-8fb3-49ea-92fb-d22573cc1f4c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -31,9 +32,11 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/document.notes.ts#GetNote",
         "vendor/libreoffice-reference/sc/source/core/data/document.cxx#ScDocument::GetNote",
-        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts"
+        "apps/office/src/sc/source/ui/view/comment-visibility.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document.cxx"
       ],
-      "justification": "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column.",
+      "justification": "Keeps the original workbook note access and comment-person lookup together while each note remains owned by its native sheet and column.\nZ0ZGPM: Uses the original sheet-local notes occupancy for a paste warning.",
       "knownViolations": [],
       "localSymbols": [
         "GetNote",
@@ -43,7 +46,8 @@
         "AddPerson",
         "GetPersonById",
         "GetAllNoteEntries",
-        "GetNotesInRange"
+        "GetNotesInRange",
+        "IsNotesBlockEmpty"
       ],
       "upstreamSymbols": [
         "ScDocument::GetNote",

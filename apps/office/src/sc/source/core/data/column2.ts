@@ -8,6 +8,7 @@ import {
   type BroadcasterStoreType,
   type ColumnBlockPosition,
 } from "../../../inc/mtvelements";
+import { element_type_empty } from "../../../../external/mdds/include/mdds/multi_type_vector/types";
 import type { base_element_block } from "../../../../external/mdds/include/mdds/multi_type_vector/types.ts";
 import type { SfxHint } from "../../../../svl/inc/hint";
 import { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
@@ -158,6 +159,14 @@ export function EndListening(
       this["mbEmptyBroadcastersPending"] = true;
     else this["maBroadcasters"].set_empty(row, row);
   }
+}
+
+/** Checks the original independent note block for the first nonempty boundary. @param this - Allocated column. @param first - First row. @param last - Last row. @returns Whether no note intersects the range. */
+export function IsNotesEmptyBlock(this: ScColumn, first: number, last: number): boolean {
+  if (!this.GetDoc().ValidRow(first)) return false;
+  const { first: position, second: offset } = this["maCellNotes"].cposition(first);
+  const block = position.get();
+  return block.type === element_type_empty && last < first + block.size - offset;
 }
 
 /** Copies owned note clones from the independent sparse column store. @param this - Source column. @param first - First row. @param last - Last row. @param target - Destination column. @param offset - Destination row offset. @returns Nothing. */

@@ -133,7 +133,7 @@ export function ScInsertContentsDlg({ initial, shift, onRespond }: Props): React
                   <input
                     type="checkbox"
                     checked={Boolean(state.flags & flag)}
-                    disabled={state.all || flag === F.NOTE || flag === F.OBJECTS}
+                    disabled={state.all || flag === F.OBJECTS}
                     onChange={
                       /** Updates the state. @param event - Control change event. @returns Nothing. */ (
                         event,

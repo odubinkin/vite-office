@@ -6,14 +6,16 @@
     "localPath": "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
     "status": "mapped",
     "localSymbols": [
-      "CheckDestRanges"
+      "CheckDestRanges",
+      "HasOccupiedDestination"
     ],
     "upstreamPath": "sc/source/ui/view/cliputil.cxx",
     "upstreamSymbols": [
       "ScClipUtil::CheckDestRanges"
     ],
     "preservedResponsibilities": [
-      "Checks source tiling and filtered destination rows on every selected sheet."
+      "Checks source tiling and filtered destination rows on every selected sheet.",
+      "Uses note occupancy for Add Notes-only pastes and cell occupancy for other original masks."
     ],
     "omittedResponsibilities": [
       "Broader desktop or alternate view services are outside the represented default Calc browser and shared editing scope."
@@ -27,12 +29,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-paste.test.tsx",
           "marker": "tiles one clipboard rectangle over disjoint blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cliputil.ranges.ts",
+          "marker": "HasOccupiedDestination"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cliputil.cxx",
           "marker": "ScClipUtil::CheckDestRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "checkDestRangeForOverwrite"
         }
       ]
     },

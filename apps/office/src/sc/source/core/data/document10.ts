@@ -188,7 +188,7 @@ export function StartAllListeners(this: ScDocument, range: ScRange): void {
   }
 }
 
-/** Original document10 single-row fast path through native context preparation,real table/column copying and original reference completion. Notes/sparklines have no represented stores in this CONTENTS slice and no fake getters are installed. @param this - Actual destination. @param context - Actual paste context. @param col1 - First destination column. @param row1 - First destination row. @param col2 - Last destination column. @param row2 - Last destination row. @returns Whether this native fast path handled the source. */
+/** Original document10 single-row fast path through native context preparation,real table/column copying and original reference completion. Source notes are borrowed from their own clipboard store. @param this - Actual destination. @param context - Actual paste context. @param col1 - First destination column. @param row1 - First destination row. @param col2 - Last destination column. @param row2 - Last destination row. @returns Whether this native fast path handled the source. */
 export function CopyOneCellFromClip(
   this: ScDocument,
   context: CopyFromClipContext,
@@ -198,10 +198,14 @@ export function CopyOneCellFromClip(
   row2: number,
 ): boolean {
   const clip = context.getClipDoc();
+  const flags = context.getInsertFlag();
+  const selectedNotes =
+    context.isCloneNotes() && flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB);
   if (
     clip.GetClipParam().mbCutMode ||
-    (context.getInsertFlag() !== InsertDeleteFlags.CONTENTS &&
-      !(context.isAsLink() && context.getInsertFlag() & InsertDeleteFlags.CONTENTS))
+    (flags !== InsertDeleteFlags.CONTENTS &&
+      !selectedNotes &&
+      !(context.isAsLink() && flags & InsertDeleteFlags.CONTENTS))
   )
     return false;
   const range = clip.GetClipParam().getWholeRange();
@@ -220,9 +224,14 @@ export function CopyOneCellFromClip(
   context.setSingleCellColumnSize(width);
   for (let offset = 0; offset < width; ++offset, source.IncCol()) {
     context.setSingleCellPattern(offset, clip.GetPattern(source));
+    if (context.isCloneNotes()) context.setSingleCellNote(offset, clip.GetNote(source));
     const column = table.FetchColumn(source.Col());
     if (!column) throw Error("Clipboard source column assertion");
-    if (!context.isAsLink() && column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT)
+    if (
+      !selectedNotes &&
+      !context.isAsLink() &&
+      column.GetCellType(source.Row()) === CellType.CELLTYPE_EDIT
+    )
       return false;
     UpdateScriptTypes.call(column, source.Row(), source.Row());
     context.setSingleCell(source, column);

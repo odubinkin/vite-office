@@ -31,7 +31,8 @@
       "Uses the native Calc undo base for attaching automatic draw undo.",
       "Restores changed references outside the paste range when the paste belongs to a Cut.",
       "Restores the original paste selection after move and paste history.",
-      "Publishes retained original paste options for a repeat using the current owned clipboard."
+      "Publishes retained original paste options for a repeat using the current owned clipboard.",
+      "Retains Add Notes as an insertion option and copies the native complete content and note undo snapshot."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -85,6 +86,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [

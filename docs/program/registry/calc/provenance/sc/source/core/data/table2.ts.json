@@ -27,7 +27,8 @@
       "SetString",
       "SetAttrEntries",
       "SetMergedCells",
-      "duplicateScAttrEntries"
+      "duplicateScAttrEntries",
+      "IsNotesBlockEmpty"
     ],
     "upstreamSymbols": [
       "ScTable::CopyFromClip",
@@ -48,7 +49,8 @@
       "ScTable::SetMergedCells",
       "duplicateScAttrEntries",
       "ScTable::CopyCaptionsToTable",
-      "ScTable::CopyToTable"
+      "ScTable::CopyToTable",
+      "ScTable::IsNotesBlockEmpty"
     ],
     "preservedResponsibilities": [
       "Task76 general-copy progress ports original CopyCellsFromClipHandler and CopyTextAttrsFromClipHandler with real typed source blocks,two content/metadata passes,independent native cursor values,context writeback and foreign string re-interning. ScColumn scalar/hinted SetValue/SetRawString/SetFormulaCell overloads retain native defaults,return contracts,broadcast controls and actual group/listener owners. Table2 CopyFromClip validates/clamps the destination and dispatches actual source columns;CONTENTS preserves destination patterns and geometry. ParseBlock now represents its actual container-event template and borrowed node fields;bounded ProcessFormula dispatches real formula pointers and separate non-formula spans. Original column/table/document SetDirtyFromClip,rectangular individual/area BroadcastCells and deferred BroadcastAction use existing bulk owners and actual subscriptions;cached formula results are dirtied only in completion. Matrix,foreign-pool formulas,number-format inheritance,full formatter/notes/edit/drawing services,group-compute cache invalidation and shell/UNO stream notifications remain unrepresented. Native general document/reference orchestration,paste undo/redo and EnterBlock/UI acceptance remain pending;this is not full task76 acceptance or full parity.",
@@ -73,7 +75,8 @@
       "Transfers the original outline metadata with row and column flags during native table copying.",
       "Checks actual marked matrix selections after worksheet protection.",
       "Projects the original history copy mask onto the cell parameters without routing drawing objects into the column store.",
-      "Dispatches arithmetic only across snapshot-allocated columns."
+      "Dispatches arithmetic only across snapshot-allocated columns.",
+      "Restricts note occupancy scans to the requested allocated columns."
     ],
     "omittedResponsibilities": [
       "Range-dependent conditional-format visual entry families and their deduplication predicate,foreign style-pool copying,names/database/outline/sparkline/caption owners and complete table services remain unported. Full document paste/history/EnterBlock and AutoSum acceptance remain pending."
@@ -183,6 +186,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-arithmetic-paste.test.tsx",
           "marker": "ports testMixData"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table2.ts",
+          "marker": "IsNotesBlockEmpty"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
@@ -253,6 +264,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
           "marker": "ScTable::MixData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::IsNotesBlockEmpty"
         }
       ]
     }

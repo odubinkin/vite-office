@@ -232,11 +232,12 @@ export class ScUndoPaste extends ScSimpleUndo {
     options: ScUndoPasteOptions | null = null,
   ) {
     super();
+    const undoFlags = flags & ~InsertDeleteFlags.ADDNOTES;
     if (
-      flags !== InsertDeleteFlags.CONTENTS &&
-      flags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
-      flags !== (InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
-      flags !==
+      undoFlags !== InsertDeleteFlags.CONTENTS &&
+      undoFlags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
+      undoFlags !== (InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
+      undoFlags !==
         (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS)
     ) {
       // Original unique_ptr parameters/members are destroyed when construction cannot complete.

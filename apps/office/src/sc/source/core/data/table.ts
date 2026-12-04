@@ -961,6 +961,7 @@ export class ScTable {
       ? (this.aCol[col] as ScColumn).GetValue(row)
       : 0;
   }
+  IsNotesBlockEmpty = table2.IsNotesBlockEmpty;
   /** Looks up a note in an allocated column. @param col - Column. @param row - Row. @returns Borrowed note or null. */
   GetNote(col: number, row: number): ScPostIt | null {
     return this.aCol[col]?.GetCellNote(row) ?? null;

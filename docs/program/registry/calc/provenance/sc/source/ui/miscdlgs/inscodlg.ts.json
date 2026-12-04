@@ -20,7 +20,8 @@
       "Models the original Paste Special content selection, registry defaults and four clipboard quick presets.",
       "Retains the native None default and numeric operation identity.",
       "Stores the current Paste Special link option and its default.",
-      "Retains the source move defaults, option values and preset resets in the original dialog model."
+      "Retains the source move defaults, option values and preset resets in the original dialog model.",
+      "Produces the original NOTE and ADDNOTES mask when the Comments option is selected."
     ],
     "omittedResponsibilities": [
       "Installation registry persistence and the nonrepresented drawing, link, arithmetic and shift modes remain outside this slice."
@@ -58,6 +59,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx",
           "marker": "ports tdf65856 and tdf69750"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [

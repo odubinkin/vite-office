@@ -40,7 +40,8 @@
       "SwapCol",
       "MoveTo",
       "TestInsertCol",
-      "UpdateGrow"
+      "UpdateGrow",
+      "IsNotesEmptyBlock"
     ],
     "upstreamSymbols": [
       "ScColumn::SetValue",
@@ -87,7 +88,8 @@
       "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
       "Connects the horizontal operations to the actual column's cell, note, attribute and broadcaster owners.",
-      "Dispatches area growth through native column formula storage."
+      "Dispatches area growth through native column formula storage.",
+      "Binds sparse note occupancy to the existing column storage."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -305,6 +307,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
           "marker": "grows both axes"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "IsNotesEmptyBlock"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
+          "marker": "ports tdf139858 and tdf160765"
         }
       ],
       "upstream": [
@@ -483,6 +493,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
           "marker": "ScColumn::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column2.cxx",
+          "marker": "ScColumn::IsNotesEmptyBlock"
         }
       ]
     },

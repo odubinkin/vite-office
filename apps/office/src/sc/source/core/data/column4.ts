@@ -248,7 +248,11 @@ export function CopyOneCellFromClip(
     attr = context.getSingleCellAttr(offset),
     length = row2 - row1 + 1;
   const pattern = context.getSingleCellPattern(offset);
-  if (context.getInsertFlag() & InsertDeleteFlags.ATTRIB && pattern) {
+  if (
+    context.getInsertFlag() & InsertDeleteFlags.ATTRIB &&
+    pattern &&
+    (!context.isSkipEmptyCells() || source.getType() !== CellType.CELLTYPE_NONE)
+  ) {
     const holder = new CellAttributeHolder(pattern);
     try {
       this["pAttrArray"].SetPatternArea(row1, row2, holder);
@@ -256,6 +260,9 @@ export function CopyOneCellFromClip(
       holder.Dispose();
     }
   }
+  const note = context.getSingleCellNote(offset);
+  if (note && context.isCloneNotes())
+    for (let row = row1; row <= row2; ++row) this.SetCellNote(row, note.Clone());
   if (source.getType() === CellType.CELLTYPE_FORMULA) {
     this.CloneFormulaCell(block, source.getFormula() as ScFormulaCell, attr, [
       new RowSpan(row1, row2),
@@ -263,7 +270,12 @@ export function CopyOneCellFromClip(
     return;
   }
   if (source.getType() === CellType.CELLTYPE_NONE) return;
-  if (source.getType() === CellType.CELLTYPE_VALUE) {
+  if (source.getType() === CellType.CELLTYPE_EDIT) {
+    const value = source.getEditText();
+    if (!value) return;
+    for (let row = row1; row <= row2; ++row) this.SetEditText(row, value.Clone());
+    this.InitBlockPosition(block);
+  } else if (source.getType() === CellType.CELLTYPE_VALUE) {
     const storage = { values: Array<number>(length).fill(source.getDouble()), size: length };
     block.miCellPos = this["maCells"].set(
       block.miCellPos as ReturnType<CellStoreType["begin"]>,
@@ -314,7 +326,7 @@ export function CopyOneCellFromClip(
   );
 }
 
-/** Original default-content pre-paste deletion records broadcasts and surviving formula extents;unrepresented note/sparkline/edit stores contain no entries. @param this - Actual column. @param context - Native paste context. @param clipColumn - Actual source column. @param broadcasts - Deferred changed spans. @returns Nothing. */
+/** Native pre-paste deletion clears selected note and cell data and records broadcasts and surviving formula extents. @param this - Actual column. @param context - Native paste context. @param clipColumn - Actual source column. @param broadcasts - Deferred changed spans. @returns Nothing. */
 export function DeleteBeforeCopyFromClip(
   this: ScColumn,
   context: CopyFromClipContext,
@@ -340,6 +352,10 @@ export function DeleteBeforeCopyFromClip(
       broadcasts.set(doc, this.GetTab(), this.GetCol(), result.aDeletedRows, true);
       for (const [start, end] of result.aFormulaRanges)
         context.setListeningFormulaSpans(this.GetTab(), this.GetCol(), start, this.GetCol(), end);
+      if (flags & InsertDeleteFlags.NOTE) {
+        position.miCellNotePos = this["maCellNotes"].begin();
+        this.DeleteCellNotes(position, first, last);
+      }
     };
   if (!context.isSkipEmptyCells()) {
     remove(range.mnRow1, range.mnRow2);
