@@ -19,7 +19,8 @@
       "Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
       "Adds the original run and paragraph-mark revision metadata attributes from CT_RunTrackChange and CT_ParaTrackChange.",
       "Admits the original CT_RPrChange author/date metadata.",
-      "Admits generated paragraph-format redline metadata attributes."
+      "Admits generated paragraph-format redline metadata attributes.",
+      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker."
     ],
     "omittedResponsibilities": [
       "Table import and full export styles, numbered paragraphs, links, bookmarks, and page fidelity remain open."
@@ -49,6 +50,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -59,6 +64,10 @@
         {
           "path": "sw/source/writerfilter/ooxml/model.xml",
           "marker": "CT_ParaTrackChange"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     },

@@ -23,7 +23,8 @@
       "S3HW1E HTML73: Actual native export contexts supply page and model defaults, with the current host application data locale binding for Environment. Out_SwTextNode resolves Environment and the represented RTL numbering offsets using the original physical direction query.",
       "Resolves the original table keep and split flags and first-paragraph position for Word keepNext emulation.",
       "Includes represented redline positions in Word run segmentation over the canonical paragraph.",
-      "Uses the native paragraph-level lookup by starting node and keeps those ranges out of the run-level wrappers."
+      "Uses the native paragraph-level lookup by starting node and keeps those ranges out of the run-level wrappers.",
+      "Includes a run-level format revision when its native range covers the separator of an empty paragraph."
     ],
     "omittedResponsibilities": [
       "Full MSWord attribute/script/bidi iteration, capitalization with ICU/break iterators and other wrtw8nds.cxx responsibilities remain unported and are not certified."
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf146171"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -71,6 +76,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/ww8/wrtw8nds.cxx",
           "marker": "MSWordExportBase::GetDefaultFrameDirection"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     }

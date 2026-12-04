@@ -2,6 +2,25 @@
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 /** MSWord attribute iterator text extraction; script/bidi iteration remains on its separate producer frontier. */
 export class SwWW8AttrIter {
+  /** Finds the format revision of the separator of an empty paragraph. @param node - Original paragraph. @returns Native format metadata when covered. */
+  public GetEmptyRunRedline(node: SwTextNode) {
+    if (node.Len() !== 0) return undefined;
+    const index = node.GetIndex();
+    return node
+      .GetDoc()
+      .GetIDocumentRedlineAccess()
+      .GetRedlineTable()
+      .entries()
+      .find(
+        /** Selects the run formatting that covers the end-of-paragraph character. @param range - Actual change. @returns Whether it crosses the separator. */ (
+          range,
+        ) =>
+          range.GetRedlineData().GetType() === RedlineType.Format &&
+          range.Start().GetNodeIndex() <= index &&
+          index < range.End().GetNodeIndex(),
+      )
+      ?.GetRedlineData();
+  }
   /** Locates the first paragraph-format change starting at this node. @param node - Original paragraph. @returns Native prior-format metadata. */
   public GetParagraphLevelRedline(node: SwTextNode) {
     return node

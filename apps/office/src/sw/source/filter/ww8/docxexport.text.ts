@@ -44,6 +44,8 @@ import type { DocxAttributeOutput } from "./docxattributeoutput";
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { EndURL, StartURL, type DocxBookmarks } from "./docxattributeoutput.hyperlink";
 import { SwWW8AttrIter } from "./wrtw8nds";
+import { GetParagraphMarkerProperties } from "./wrtw8nds.paragraph-marker";
+import { WriteRunPropertyItems } from "./docxattributeoutput.paragraph";
 import type { SvxKerningItem } from "../../../../editeng/inc/kernitem";
 import {
   ImplCellMargins,
@@ -230,6 +232,19 @@ function Out_SwTextNode(
   if (openLink) EndURL(output, linkField);
   bookmarks.WriteAt(output, node, text.length);
   drawings.WriteAt(serializer, node, text.length);
+  const emptyRunRedline = snippets.GetEmptyRunRedline(node);
+  if (emptyRunRedline) {
+    const properties = GetParagraphMarkerProperties(node);
+    try {
+      output.StartRun(emptyRunRedline, 0, true);
+      output.StartRunProperties();
+      WriteRunPropertyItems(output, properties);
+      output.EndRunProperties();
+      output.EndRun(node, 0, 0, true);
+    } finally {
+      properties.Dispose();
+    }
+  }
   serializer.endElementNS(w, paragraph);
 }
 

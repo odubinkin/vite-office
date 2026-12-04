@@ -122,6 +122,10 @@
         {
           "path": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.settings.ts",
           "marker": "SettingsResourceIds"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -168,6 +172,10 @@
         {
           "path": "sw/source/writerfilter/ooxml/model.xml",
           "marker": "CT_TrackChangesView_formatting"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     },
@@ -216,7 +224,8 @@
       "Exposes the same generated settings and three revision viewing IDs already in the native Word parser tables.",
       "Admits the fixed token, trackchange, endtrackchange and paratrackchange resource IDs.",
       "Retains the original run-format revision resource IDs.",
-      "Adds the original native previous-paragraph-properties resource ID."
+      "Adds the original native previous-paragraph-properties resource ID.",
+      "Includes the original CT_ParaRPr_rPrChange resource identity used to dispatch paragraph-marker formatting revisions."
     ],
     "omittedResponsibilities": [
       "DOCX document-model mapping, export and shell/UI integration are still being implemented in the same cohesive task.",

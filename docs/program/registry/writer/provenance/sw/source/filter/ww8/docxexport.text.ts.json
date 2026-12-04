@@ -22,7 +22,8 @@
       "Delegates row and cell formatting to the table output owner and selects the current page descriptor before content emission.",
       "Ports the original cell background output position between cell merges and cell margins.",
       "Splits actual Writer text runs at tracked range boundaries as well as the original attribute and bookmark boundaries.",
-      "Emits native run properties for a character-format revision even when the current formatting has no represented direct items."
+      "Emits native run properties for a character-format revision even when the current formatting has no represented direct items.",
+      "Emits the format revision and current character properties of a tracked empty paragraph through the normal DOCX run writer."
     ],
     "omittedResponsibilities": [
       "Nested and floating tables, links, bookmarks and page fidelity remain open."
@@ -52,6 +53,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf146171"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -66,6 +71,10 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlexport25.cxx",
           "marker": "testTdf138020_undefined_firstCol"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     },

@@ -7512,3 +7512,18 @@ graph paths keep the distinct paragraph-format type.
 - [Original UNO type names](../../vendor/libreoffice-reference/sw/inc/IDocumentRedlineAccess.hxx#L70)
 - [Original ODF type mapping](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L460)
 - [Original format autostyle lookup](../../vendor/libreoffice-reference/sw/source/core/unocore/unoredline.cxx#L229)
+
+### WRITER-863 — Empty paragraph marker changes can lose their previous character properties
+
+The OOXML grammar gives the old properties nested in a paragraph-marker
+revision the token `CT_ParaRPrChange_rPr`. The native mapper dispatches
+the corresponding regular-run token `CT_RPrChange_rPr`, but has no
+property handler for the marker-specific token. It remembers the
+marker revision and can use it at the separator of an empty paragraph
+with no previous-format payload. Writer keeps the same scope and
+payload behavior. The prior-properties omission is supported by source
+inspection and the portable empty-paragraph test.
+
+- [Original marker resource](../../vendor/libreoffice-reference/sw/source/writerfilter/ooxml/model.xml#L17716)
+- [Original formatting revision dispatch](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3230)
+- [Original empty-paragraph behavior](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L3026)

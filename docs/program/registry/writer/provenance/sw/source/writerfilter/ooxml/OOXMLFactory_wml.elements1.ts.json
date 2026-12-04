@@ -17,7 +17,8 @@
       "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.",
       "Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions.",
       "Admits the original CT_RPrChange and CT_RPrOriginal child definitions.",
-      "Admits the generated CT_PPrChange previous-properties context."
+      "Admits the generated CT_PPrChange previous-properties context.",
+      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker."
     ],
     "omittedResponsibilities": [
       "Only the representation of generated element lookup data is covered."
@@ -36,6 +37,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -46,6 +51,10 @@
         {
           "path": "sw/source/writerfilter/ooxml/model.xml",
           "marker": "CT_ParaTrackChange"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     }

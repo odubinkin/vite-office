@@ -8,6 +8,7 @@ export const NS_ooxml = Object.freeze({
   LN_endtrackchange: 92166,
   LN_paratrackchange: 92610,
   LN_EG_RPrContent_rPrChange: 92604,
+  LN_CT_ParaRPr_rPrChange: 92609,
   LN_CT_RPrChange_rPr: 92163,
   LN_CT_PPrChange_pPr: 92162,
   LN_CT_SdtPr_alias: 92648,

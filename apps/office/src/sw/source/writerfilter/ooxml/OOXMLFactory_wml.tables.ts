@@ -139,6 +139,8 @@ export const defines = {
   "1769951": "CT_RPrChange",
   "1769953": "CT_RPrOriginal",
   "1769855": "CT_PPrChange",
+  "1769866": "CT_ParaRPrChange",
+  "1769867": "CT_ParaRPrOriginal",
   "1769626": "CT_DocRsids",
   "1769786": "CT_LongHexNumber",
   "1769761": "CT_Language",

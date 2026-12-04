@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 387
+revision: 388
 origin:
   system: "manual"
 depends_on:
@@ -262,6 +262,21 @@ comments:
 
       Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
       Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: review of DOCX formatting revisions on empty paragraph markers. Imports the marker revision through the pinned OOXML factory and per-stream mapper, uses the native separator range and Manage Changes operations, and emits the marked empty Word run through the normal attribute writer. Keeps the preceding/following paragraph revision scopes separate and retains pinned omission of the marker-specific prior properties (WRITER-863).
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-format-redlines native-review-stored-redlines docx-paragraph-marker docxattributeoutput.paragraph docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: pass. Evidence: 84 tests in 8 files. Scope: pinned tdf124491, DOCX review and export/reimport, rejection and undo with an unchanged following run, mapper and paragraph marker regressions.
+      - Command: touched-file Prettier and ESLint; `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: static contracts and touched source.
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned source reproduction, registered provenance and Writer parity audits.
+
+      The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
 
 events:
   -
@@ -548,9 +563,26 @@ events:
 
       Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
       Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T02:11:56.565Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: review of DOCX formatting revisions on empty paragraph markers. Imports the marker revision through the pinned OOXML factory and per-stream mapper, uses the native separator range and Manage Changes operations, and emits the marked empty Word run through the normal attribute writer. Keeps the preceding/following paragraph revision scopes separate and retains pinned omission of the marker-specific prior properties (WRITER-863).
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-format-redlines native-review-stored-redlines docx-paragraph-marker docxattributeoutput.paragraph docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: pass. Evidence: 84 tests in 8 files. Scope: pinned tdf124491, DOCX review and export/reimport, rejection and undo with an unchanged following run, mapper and paragraph marker regressions.
+      - Command: touched-file Prettier and ESLint; `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: static contracts and touched source.
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned source reproduction, registered provenance and Writer parity audits.
+
+      The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T01:59:11.630Z"
+doc_updated_at: "2026-12-04T02:11:56.565Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

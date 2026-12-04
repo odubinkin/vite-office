@@ -34,6 +34,7 @@ export class DomainMapperRedlines {
   private m_currentRedline: RedlineParams | undefined;
   private m_runFormatRedline: RedlineParams | undefined;
   private m_paragraphFormatRedline: RedlineParams | undefined;
+  private m_previousRedline: RedlineParams | undefined;
   private paragraphHasText = false;
 
   /** Dispatches original tracked-content and run-format modifiers. @param mapper - Native mapper and context owner. @param modifier - Source SPRM. @returns Whether the modifier belongs to this owner. */
@@ -75,16 +76,18 @@ export class DomainMapperRedlines {
       return true;
     }
     const formatting = id === N.LN_EG_RPrContent_rPrChange;
+    const markerFormatting = id === N.LN_CT_ParaRPr_rPrChange;
     const paragraphFormatting = id === N.LN_CT_PPr_pPrChange;
     if (
       !formatting &&
+      !markerFormatting &&
       !paragraphFormatting &&
       id !== N.LN_trackchange &&
       id !== N.LN_paratrackchange
     )
       return false;
     const current = new RedlineParams();
-    if (formatting) current.m_nToken = formatToken;
+    if (formatting || markerFormatting) current.m_nToken = formatToken;
     if (paragraphFormatting) current.m_nToken = paragraphFormatToken;
     this.m_currentRedline = current;
     try {
@@ -96,6 +99,7 @@ export class DomainMapperRedlines {
       });
       if (
         !formatting &&
+        !markerFormatting &&
         !paragraphFormatting &&
         current.m_nToken !== insertToken &&
         current.m_nToken !== deleteToken
@@ -110,7 +114,12 @@ export class DomainMapperRedlines {
     if (formatting) {
       this.EndCharacterGroup();
       this.m_runFormatRedline = current;
+    } else if (markerFormatting) {
+      this.m_previousRedline?.dispose();
+      this.m_previousRedline = current;
     } else if (paragraphFormatting) {
+      this.m_previousRedline?.dispose();
+      this.m_previousRedline = undefined;
       this.m_paragraphFormatRedline?.dispose();
       this.m_paragraphFormatRedline = current;
     } else if (id === N.LN_paratrackchange) {
@@ -120,9 +129,15 @@ export class DomainMapperRedlines {
     return true;
   }
 
-  /** Drops run-scoped formatting when leaving its original character group. @returns Nothing. */
+  /** Ends the original character group and retains the last formatting change for an empty paragraph. @returns Nothing. */
   EndCharacterGroup(): void {
-    this.m_runFormatRedline?.dispose();
+    const change = this.m_runFormatRedline;
+    if (!change) return;
+    if (this.paragraphHasText) change.dispose();
+    else {
+      this.m_previousRedline?.dispose();
+      this.m_previousRedline = change;
+    }
     this.m_runFormatRedline = undefined;
   }
 
@@ -159,13 +174,18 @@ export class DomainMapperRedlines {
 
   /** Applies the pending paragraph-mark change to the separator just appended by Writer. @param paragraph - Completed paragraph range. @param text - Active text owner. @returns Nothing. */
   CheckParaMarkerRedline(paragraph: SwXTextRange, text: SwXText): void {
+    this.EndCharacterGroup();
     const paragraphFormat = this.m_paragraphFormatRedline;
+    const previous = this.m_previousRedline;
     const emptyParagraph = !this.paragraphHasText;
+    const emptyFormat = emptyParagraph ? (previous ?? paragraphFormat) : undefined;
     this.paragraphHasText = false;
     this.m_paragraphFormatRedline = undefined;
+    this.m_previousRedline = undefined;
     const data = this.m_pParaMarkerRedline;
     this.m_pParaMarkerRedline = undefined;
-    if (!data && (!paragraphFormat || !emptyParagraph)) {
+    if (!data && !emptyFormat) {
+      previous?.dispose();
       paragraphFormat?.dispose();
       return;
     }
@@ -174,7 +194,7 @@ export class DomainMapperRedlines {
     const range = new SwXTextRange(cursor, text, false);
     try {
       if (cursor.Start().compare(cursor.End()) !== 0) {
-        if (emptyParagraph && paragraphFormat) this.CreateRedline(range, paragraphFormat);
+        if (emptyFormat) this.CreateRedline(range, emptyFormat);
         if (data) this.CreateRedline(range, data);
       }
     } finally {
@@ -182,6 +202,7 @@ export class DomainMapperRedlines {
       cursor.Dispose();
       end.dispose();
       data?.dispose();
+      previous?.dispose();
       paragraphFormat?.dispose();
     }
   }
@@ -232,6 +253,8 @@ export class DomainMapperRedlines {
   /** Discards unclosed source changes. @returns Nothing. */
   dispose(): void {
     this.EndCharacterGroup();
+    this.m_previousRedline?.dispose();
+    this.m_previousRedline = undefined;
     this.m_paragraphFormatRedline?.dispose();
     this.m_paragraphFormatRedline = undefined;
     this.m_pParaMarkerRedline?.dispose();

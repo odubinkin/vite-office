@@ -50,6 +50,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
           "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
         }
       ],
       "upstream": [
@@ -100,6 +104,10 @@
         {
           "path": "sw/source/writerfilter/ooxml/model.xml",
           "marker": "CT_ParaTrackChange"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
         }
       ]
     },
@@ -136,7 +144,8 @@
       "The pinned factory definitions for view, revision display, line-break restrictions, color mapping, text scale and row table-property exceptions are present at their generated native IDs.",
       "Adds the native tokenproperty, start/end revision modifier and clearProps action order for CT_RunTrackChange and CT_ParaTrackChange, plus the deletion-text stream.",
       "Admits the original format-change and previous character-format definition names and IDs.",
-      "Admits the original generated CT_PPrChange definition and native ID."
+      "Admits the original generated CT_PPrChange definition and native ID.",
+      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker."
     ],
     "omittedResponsibilities": [
       "Unconsumed native interfaces, component services, C++ ABI and native memory/thread/performance contracts remain outside this consumed binding.",

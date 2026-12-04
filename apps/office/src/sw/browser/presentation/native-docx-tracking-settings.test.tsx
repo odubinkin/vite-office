@@ -618,3 +618,99 @@ it("ports pinned tdf126245 and exports the numbering retained by a paragraph-for
     source.Dispose();
   }
 });
+
+it("ports pinned tdf124491 for tracked formatting of empty paragraphs", /** Checks the original Word fixture and the native placement of the empty format revision. @returns Completion. */ async () => {
+  const source = await importOOXML(
+    new Uint8Array(
+      readFileSync(
+        "../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/data/tdf124491.docx",
+      ),
+    ),
+    {},
+  );
+  try {
+    const archive = await DocumentArchive.open(await DocxExport.WriteDocument(source));
+    const word = new DOMParser().parseFromString(
+      await archive.readTextEntry("word/document.xml"),
+      "application/xml",
+    );
+    const paragraphs = word.getElementsByTagName("w:p");
+    const change = paragraphs[1]?.getElementsByTagName("w:rPrChange")[0];
+    expect(change?.parentElement?.parentElement?.tagName).toBe("w:r");
+    expect(paragraphs[3]?.getElementsByTagName("w:rPrChange")).toHaveLength(0);
+  } finally {
+    source.Dispose();
+  }
+});
+
+it("round-trips and rejects a DOCX format revision on an empty paragraph marker", /** Exercises the native redline range, review dialog and unchanged following text. @returns Completion. */ async () => {
+  const carrier = createWriterDocument();
+  const session = createWriterDocumentSession();
+  const workbench = render(<WriterWorkbench view={session.view} isActive />);
+  try {
+    const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+      <w:p><w:pPr><w:rPr><w:b/><w:rPrChange w:id="1" w:author="Ada"><w:rPr><w:i/></w:rPr></w:rPrChange></w:rPr></w:pPr></w:p>
+      <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Neighbor</w:t></w:r></w:p>
+      </w:body></w:document>`;
+    const bytes = await withPart(await DocxExport.WriteDocument(carrier), xml, "word/document.xml");
+    const intermediate = await importOOXML(bytes, {});
+    let output: Uint8Array;
+    try {
+      const change = intermediate.GetIDocumentRedlineAccess().GetRedlineTable().entries()[0];
+      assert(change);
+      expect(change.GetExtraData()).toBeUndefined();
+      output = await DocxExport.WriteDocument(intermediate);
+    } finally {
+      intermediate.Dispose();
+    }
+    await act(
+      /** Reopens the generated Word file through the Writer shell. @returns Completion. */ async () => {
+        await session.docShell.OpenDocx(output, session.docShell.GetDocumentState(), {
+          kind: "input",
+          name: "paragraph-marker.docx",
+          filterId: "Office Open XML Text",
+          source: { kind: "external", reference: output },
+        });
+      },
+    );
+    const document = session.docShell.GetDoc();
+    const [first, second] = document.paragraphs;
+    assert(first && second);
+    const table = document.GetIDocumentRedlineAccess().GetRedlineTable();
+    expect(table.entries()).toHaveLength(1);
+    const revision = table.entries()[0];
+    expect(revision?.GetRedlineData().GetType()).toBe(RedlineType.Format);
+    expect(revision?.Start().GetNode()).toBe(first);
+    expect(revision?.End().GetNode()).toBe(second);
+    expect(revision?.End().GetContentIndex()).toBe(0);
+    const markerWeight =
+      /** Reads the weight of the original, empty paragraph. @returns Native weight. */ () =>
+        (first.GetAttr(RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight();
+    expect(markerWeight()).toBe(FontWeight.WEIGHT_BOLD);
+    act(
+      /** Opens the review dialog from the original Writer command. @returns Nothing. */ () => {
+        session.view.Execute(Commands.acceptTrackedChanges);
+      },
+    );
+    const review = within(screen.getByRole("dialog", { name: "Manage Changes" }));
+    fireEvent.click(review.getByRole("button", { name: "Formatted" }));
+    fireEvent.click(review.getByRole("button", { name: "Reject" }));
+    expect(table.entries()).toHaveLength(0);
+    expect(markerWeight()).toBe(FontWeight.WEIGHT_NORMAL);
+    expect(second.GetText()).toBe("Neighbor");
+    expect((effectiveItem(second, 0, RES_CHRATR_WEIGHT) as SvxWeightItem).GetWeight()).toBe(
+      FontWeight.WEIGHT_BOLD,
+    );
+    act(
+      /** Restores the actual format revision and formatting snapshot. @returns Nothing. */ () => {
+        expect(session.view.GetWrtShell().Undo()).toBe(true);
+      },
+    );
+    expect(table.entries()).toHaveLength(1);
+    expect(markerWeight()).toBe(FontWeight.WEIGHT_BOLD);
+  } finally {
+    workbench.unmount();
+    session.Close();
+    carrier.Dispose();
+  }
+});
