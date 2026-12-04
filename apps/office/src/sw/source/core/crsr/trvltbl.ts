@@ -46,12 +46,13 @@ export function IsProtectedContent(node: SwNode): boolean {
     if (visited.has(owner)) return true;
     visited.add(owner);
     const fly = owner.GetFlyFormat();
-    if (
-      isInProtectedTable(owner) ||
-      isContentProtected(fly) ||
-      owner.FindSectionNode()?.GetSection().IsProtect()
+    if (isInProtectedTable(owner) || isContentProtected(fly)) return true;
+    for (
+      let section = owner.FindSectionNode();
+      section;
+      section = section.StartOfSectionNode().FindSectionNode()
     )
-      return true;
+      if (section.GetSection().IsProtect()) return true;
     owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
   }
   return false;

@@ -228,7 +228,7 @@ export function CanInsertRefMark(shell: SwWrtShell, name: string): boolean {
     name !== "" &&
     !shell.GetDoc().GetRefMark(name) &&
     !cursor.IsMultiSelection() &&
-    !shell.HasReadonlyTableSelection() &&
+    !shell.HasReadonlySel() &&
     start === cursor.End().GetNode() &&
     start.GetTextNode() !== undefined
   );

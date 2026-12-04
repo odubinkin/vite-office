@@ -24,6 +24,10 @@ interface NavigatorMenuOptions {
   readonly allExpanded: boolean | undefined;
   readonly canCollapseCategories: boolean;
   readonly hasContents: boolean;
+  readonly invisible: boolean;
+  readonly canDeleteReferences: boolean;
+  readonly regionActions: ReturnType<SwContentTree["GetRegionActions"]>;
+  readonly toggleRegionFlag: (flag: "hidden" | "protected") => void;
   readonly label: (key: string, fallback: string) => string;
   readonly toggleOutlineBranch: () => void;
   readonly goTo: () => void;
@@ -76,6 +80,10 @@ export function getWriterNavigatorMenuItems(
     allExpanded,
     canCollapseCategories,
     hasContents,
+    invisible,
+    canDeleteReferences,
+    regionActions,
+    toggleRegionFlag,
     label,
     toggleOutlineBranch,
     goTo,
@@ -117,9 +125,10 @@ export function getWriterNavigatorMenuItems(
       id: "900",
       label: label("go-to", "Go to"),
       semantics: "action",
+      disabled: invisible,
       activate: goTo,
     });
-    if ((type === "table" || type === "section") && !readOnly)
+    if ((type === "table" || type === "section") && !readOnly && !invisible)
       items.push({
         kind: "local",
         id: "805",
@@ -210,6 +219,16 @@ export function getWriterNavigatorMenuItems(
       semantics: "action",
       activate: deleteContent,
     });
+  if (type === "reference" && canDeleteReferences)
+    items.push({
+      kind: "local",
+      id: group ? "deleteallreferences" : "deletereference",
+      label: group
+        ? label("delete-all-references", "Delete All References")
+        : label("delete-reference", "Delete Reference"),
+      semantics: "action",
+      activate: deleteContent,
+    });
   if (type === "comment" && hasContents)
     items.push({
       kind: "local",
@@ -228,6 +247,28 @@ export function getWriterNavigatorMenuItems(
       semantics: "action",
       activate: renameContent,
     });
+  if (regionActions && !readOnly)
+    items.push(
+      {
+        kind: "local",
+        id: "protectsection",
+        label: label("protect-section", "Protect Section"),
+        semantics: "check",
+        checked: regionActions.protected,
+        disabled: !regionActions.canProtect,
+        activate: /** Applies the admitted content protection flag. @returns Nothing. */ () =>
+          toggleRegionFlag("protected"),
+      },
+      {
+        kind: "local",
+        id: "hidesection",
+        label: label("hide-section", "Hide Section"),
+        semantics: "check",
+        checked: regionActions.hidden,
+        activate: /** Applies the original section visibility flag. @returns Nothing. */ () =>
+          toggleRegionFlag("hidden"),
+      },
+    );
   if (!group || ((type === "bookmark" || type === "comment") && hasContents))
     items.push({ kind: "separator" });
   if (type === "outline") {

@@ -1,4 +1,5 @@
 /** @fileoverview Owns the supported SwTextShell execute/state handlers from textsh1.cxx. */
+import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { paragraphFormattingItemEquals } from "../../core/attr/paragraph-fill";
 import * as ParaItems from "../../../../editeng/source/items/paraitem.controls";
 import { SwBaseShell } from "./basesh";
@@ -176,7 +177,7 @@ export class SwTextShell extends SwBaseShell {
 
   /** Observes document editability for the Character dialog. @returns Whether the dialog is available. */
   public CanFormatCharacters(): boolean {
-    return !this.target.GetViewOptions().IsReadonly();
+    return !this.target.GetViewOptions().IsReadonly() && !IsProtectedRange(this.target.GetCursor());
   }
 
   /** Returns the dispatcher-facing shell. @returns Registered Sfx shell. */

@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
           "marker": "tracks reference marks and selects or traverses visible named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "deletes a range reference from the Navigator and refreshes its field through undo and redo"
         }
       ],
       "upstream": [
@@ -31,7 +35,8 @@
       "SwDoc::ForEachRefMark"
     ],
     "preservedResponsibilities": [
-      "Enumerates marks in native node and hint order from the attached Writer document."
+      "Enumerates marks in native node and hint order from the attached Writer document.",
+      "Deletes attached point or range references while preserving the actual text covered by a range."
     ],
     "omittedResponsibilities": [
       "Reference lookup by pool surrogate and the native mutable UNO callback variants are outside this generator."

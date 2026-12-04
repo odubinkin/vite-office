@@ -36,7 +36,7 @@ import { SwUndoSplitNode } from "../../core/undo/unspnd";
 import { RecordDeletionAtCursor } from "./delete-redline";
 import { getWriterTypingCharacterClass } from "./delete";
 import type { SwWrtShell } from "./wrtsh1";
-import { GetTableCursorStart } from "../../core/crsr/trvltbl";
+import { GetTableCursorStart, IsProtectedContent } from "../../core/crsr/trvltbl";
 import { SwUndoDeleteTable } from "../../core/undo/undel-table";
 import { SvxFirstLineIndentItem } from "../../../../editeng/inc/lrspitem";
 import {
@@ -218,7 +218,7 @@ function applyTextAndDirection(
 
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
@@ -420,7 +420,7 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
 
 /** Inserts an ordinary field, replacing any current text selection as one command. @param shell - Current Writer shell. @param field - Detached field hint at offset zero. @returns Whether inserted. */
 export function InsertField(shell: SwWrtShell, field: SwTextOrdinaryField): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const doc = shell.GetDoc();
   const cursor = shell.GetCursor();
   const selection =
@@ -476,6 +476,7 @@ export function ReplaceRange(
     range.end > paragraph.Len()
   )
     throw new Error("Writer text range is outside the paragraph.");
+  if (IsProtectedContent(paragraph)) return false;
   const removedFragment = paragraph.CaptureTextFragment(range.start, range.end);
   try {
     if (
@@ -525,7 +526,7 @@ export function ReplaceRange(
 
 /** Applies clipboard content to the native current selection. @param shell - Active Writer shell. @param paste - Parsed clipboard content. @returns Whether content changed. */
 export function PasteAtCursor(shell: SwWrtShell, paste: WriterPasteDocument): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const first = paste.paragraphs[0];
   if (
     shell.HasBoxSelection() &&

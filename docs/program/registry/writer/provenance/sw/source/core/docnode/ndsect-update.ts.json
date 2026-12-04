@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+    "upstreamPath": "sw/source/core/docnode/ndsect.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "FindVisibleOutsideSection",
+      "ApplySectionFlags"
+    ],
+    "upstreamSymbols": [
+      "lcl_CheckEmptyLayFrame",
+      "SwDoc::UpdateSection"
+    ],
+    "preservedResponsibilities": [
+      "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it."
+    ],
+    "omittedResponsibilities": [
+      "Unrepresented section link refresh, renamed section updates, and desktop section frame reconstruction are outside this section flag update."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+          "marker": "FindVisibleOutsideSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "lcl_CheckEmptyLayFrame"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "A focused TypeScript module holds mutations of the represented native section flags while the original SwSectionNode owns the connected section and frame format."
+    }
+  }
+}

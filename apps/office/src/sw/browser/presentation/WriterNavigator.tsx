@@ -330,6 +330,11 @@ export function WriterNavigator({
     } else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id)) {
       view.Execute(WRITER_COMMAND_IDS.removeHyperlink);
       reveal();
+    } else if (row.type === "reference") {
+      if (tree.DeleteReferences(row.group ? undefined : row.id)) {
+        setSelected("reference");
+        reveal();
+      }
     } else if (row.type === "comment") {
       if (row.group) void tree.DeleteComments();
       else if (tree.DeleteComment(row.id)) reveal();
@@ -475,7 +480,12 @@ export function WriterNavigator({
         activate(selectedRow);
         break;
       case "Delete":
-        if (selectedRow.group || (selectedRow.type !== "frame" && selectedRow.type !== "graphic"))
+        if (selectedRow.type === "reference") {
+          if (!tree.CanDeleteReferences(selectedRow.group ? undefined : selectedRow.id)) return;
+        } else if (
+          selectedRow.group ||
+          (selectedRow.type !== "frame" && selectedRow.type !== "graphic")
+        )
           return;
         deleteContent(selectedRow);
         break;
@@ -491,7 +501,7 @@ export function WriterNavigator({
 
   /** Opens the original content-type popup against a selected tree row. @param row - Row receiving the popup request. @param position - Browser device point. @returns Nothing. */
   function openContextMenu(row: NavigatorRow, position: CommandPopupMenuProps["position"]): void {
-    if (row.invisible) return;
+    if (row.invisible && (row.type !== "section" || row.group)) return;
     const alreadySelected = selectedIds.has(row.id);
     if (!alreadySelected) select(row, false, false);
     rowRefs.current.get(row.id)?.focus({ preventScroll: true });
@@ -550,6 +560,16 @@ export function WriterNavigator({
       allExpanded,
       canCollapseCategories: root === undefined && categories.length > 0,
       hasContents: !row.group || row.children === true,
+      invisible: row.invisible === true,
+      canDeleteReferences:
+        row.type === "reference" && tree.CanDeleteReferences(row.group ? undefined : row.id),
+      regionActions:
+        row.type === "section" && !row.group ? tree.GetRegionActions(row.id) : undefined,
+      toggleRegionFlag:
+        /** Toggles the section state and reveals the resulting cursor. @param flag - Original menu property. @returns Nothing. */
+        (flag) => {
+          if (tree.ToggleRegionFlag(row.id, flag)) reveal();
+        },
       readOnly: view.GetWrtShell().GetViewOptions().IsReadonly(),
       canDeleteFly:
         (row.type === "frame" || row.type === "graphic") &&

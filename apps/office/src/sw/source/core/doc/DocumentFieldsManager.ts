@@ -317,6 +317,11 @@ export class DocumentFieldsManager {
     this.getRef.UpdateGetReferences();
   }
 
+  /** Evaluates the original hide condition at its section boundary. @param index - Section node position. @param formula - Writer condition. @returns Whether the section condition hides it. */
+  public CalculateSectionCondition(index: number, formula: string): boolean {
+    return this.FieldsToCalc(index).CalculateCondition(formula) ?? false;
+  }
+
   /** Builds the native expression environment before a table formula's section. @param index - Table section index. @returns Writer numeric calculator. */
   private FieldsToCalc(index: number): SwCalc {
     const calculator = new SwCalc();

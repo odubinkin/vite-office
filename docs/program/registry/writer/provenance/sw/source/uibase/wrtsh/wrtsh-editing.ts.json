@@ -67,7 +67,7 @@
         },
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-editing.ts",
-          "marker": "HasReadonlyTableSelection"
+          "marker": "HasReadonlySel"
         },
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
@@ -80,6 +80,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [
@@ -148,7 +152,8 @@
       "Leaf4586BY removes the fragment-shaped SwUndoReplace dependency. Explicit rich-fragment replacement now composes actual SwUndoDelete/SwUndoInsert into one list command, or uses SwUndoAttr for equal-text formatting changes. Preserve original before/after cursor state and no-op guards without routing imported fragment styling into native string ReplaceText.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
       "Uses native cell read-only state before inserting at the cursor.",
-      "Deletes the selected native fly using the original layout payload."
+      "Deletes the selected native fly using the original layout payload.",
+      "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",
@@ -162,7 +167,5 @@
       "rationale": "Split structural Writer editing functions receive the actual SwWrtShell owner through a type-only import erased from the runtime graph. This retains native shell identity and the enforced1000-line source budget without a callback port or secondary editing object.",
       "stackNecessity": "responsibility-split"
     }
-  },
-  "legacyOrder": 269,
-  "filenameOrder": 5
+  }
 }

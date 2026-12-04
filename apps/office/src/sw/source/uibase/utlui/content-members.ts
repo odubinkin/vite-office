@@ -5,6 +5,7 @@ import type { SwNode } from "../../core/docnode/node";
 import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import type { SwTable } from "../../core/table/swtable";
 import type { SwFormatField } from "../../../inc/fmtfld";
+import type { SwFormatRefMark } from "../../core/txtnode/atrref";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwTextINetFormat } from "../../core/txtnode/txtatr2";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
@@ -23,6 +24,7 @@ export interface SwNavigatorTarget extends SwNavigatorContent {
   readonly comment?: SwFormatField;
   readonly fly?: SwFlyFrameFormat;
   readonly region?: SwSectionNode;
+  readonly reference?: SwFormatRefMark;
   readonly indexMark?: SwTOXIndexTarget["indexMark"];
   readonly index?: SwTOXIndexTarget["index"];
 }

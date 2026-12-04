@@ -12,6 +12,7 @@ import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { GetCurTOX, GotoNextSameTOXMark } from "../../core/doc/doctxm";
 import { FindRegion, GetRegionBoundary } from "../../core/crsr/trvlreg";
 import { GetContentTargets, GetTableStart, type SwNavigatorTarget } from "./content-members";
+import { DeleteReferences, ToggleSectionFlag, type SectionFlag } from "./content-named-actions";
 import { GetReferenceAt, IsRegion } from "./content-named";
 import { FindDirectionalTOXMark } from "../../core/crsr/crstrvl";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
@@ -532,6 +533,58 @@ export class SwContentTree {
       if (heading) selected.add(this.GetIdentity(heading));
     }
     return selected;
+  }
+
+  /** Resolves the selected named section and the properties represented in its popup. @param id - Native row identity. @returns Section properties and protection admission. */
+  public GetRegionActions(
+    id: string,
+  ): { hidden: boolean; protected: boolean; canProtect: boolean } | undefined {
+    const region = this.GetTargets().find(
+      /** Resolves the current named section. @param row - Live content row. @returns Whether it is the selected row. */
+      (row) => row.id === id,
+    )?.region;
+    if (!region) return undefined;
+    const section = region.GetSection();
+    const data = section.GetSectionData();
+    const protectedFlag = section.IsProtect();
+    return {
+      hidden: data.hidden && data.condHidden,
+      protected: protectedFlag,
+      canProtect: !protectedFlag || data.password.length === 0,
+    };
+  }
+
+  /** Toggles the selected section flag through the native update action. @param id - Named section row identity. @param flag - Original check item. @returns Whether the section changed. */
+  public ToggleRegionFlag(id: string, flag: SectionFlag): boolean {
+    const region = this.GetTargets().find(
+      /** Retains the live section across popup state changes. @param row - Current row. @returns Whether it matches. */
+      (row) => row.id === id,
+    )?.region;
+    return region ? ToggleSectionFlag(this.shell, region, flag) : false;
+  }
+
+  /** Admits native deletion of a visible reference row or category. @param id - Selected identifier, or absent for the category. @returns Whether deletion is available. */
+  public CanDeleteReferences(id?: string): boolean {
+    return (
+      !this.shell.GetViewOptions().IsReadonly() &&
+      this.GetTargets().some(
+        /** Selects live visible reference content. @param row - Current target. @returns Whether it admits deletion. */
+        (row) => !!row.reference && !row.invisible && (id === undefined || row.id === id),
+      )
+    );
+  }
+
+  /** Deletes the selected reference or the complete native category. @param id - Content identifier, or absent for the category. @returns Whether a mark was deleted. */
+  public DeleteReferences(id?: string): boolean {
+    if (!this.CanDeleteReferences(id)) return false;
+    const targets = this.GetTargets().filter(
+      /** Retains each selected native reference owner. @param row - Current target. @returns Whether it belongs to this deletion. */
+      (row) => !!row.reference && (id === undefined || row.id === id),
+    );
+    return (
+      (id === undefined || this.GotoContent(id)) &&
+      DeleteReferences(this.shell, targets, id === undefined)
+    );
   }
 
   /** Selects the visible range of an ordinary named section. @param id - Content row identity. @returns Whether the selection was applied. */

@@ -30,7 +30,8 @@
       "Exposes actual frame and image formats as stable Navigator entries.",
       "Routes frame and image actions through named native format and object deletion owners.",
       "Connects index and index-mark tree rows to caret tracking and native index navigation.",
-      "Tracks named sections and attached reference marks in native priority order and resolves section selections to real text positions."
+      "Tracks named sections and attached reference marks in native priority order and resolves section selections to real text positions.",
+      "Admits section flag operations and reference deletion by live Navigator row identity."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -120,6 +121,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
           "marker": "tracks reference marks and selects or traverses visible named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [

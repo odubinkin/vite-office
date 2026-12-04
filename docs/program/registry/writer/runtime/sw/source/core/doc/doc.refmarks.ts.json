@@ -19,9 +19,10 @@
       "evidence": [
         "apps/office/src/sw/source/core/doc/doc.refmarks.ts#ForEachRefMark",
         "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx#tracks reference marks and selects or traverses visible named sections",
-        "vendor/libreoffice-reference/sw/source/core/doc/doc.cxx#SwDoc::ForEachRefMark"
+        "vendor/libreoffice-reference/sw/source/core/doc/doc.cxx#SwDoc::ForEachRefMark",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#deletes a range reference from the Navigator and refreshes its field through undo and redo"
       ],
-      "justification": "Enumerates marks in native node and hint order from the attached Writer document.",
+      "justification": "Enumerates marks in native node and hint order from the attached Writer document. Deletes attached point or range references while preserving the actual text covered by a range.",
       "knownViolations": [],
       "localSymbols": [
         "ForEachRefMark"

@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/unsect.ts",
+    "upstreamPath": "sw/source/core/undo/unsect.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "SwUndoUpdateSection"
+    ],
+    "upstreamSymbols": [
+      "SwUndoUpdateSection::UndoImpl",
+      "SwUndoUpdateSection::RedoImpl"
+    ],
+    "preservedResponsibilities": [
+      "Records reversible section visibility and protection flag transitions against the original connected section index."
+    ],
+    "omittedResponsibilities": [
+      "Full section frame item snapshots, link changes and format deletion history are outside this flag action."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unsect.ts",
+          "marker": "SwUndoUpdateSection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx",
+          "marker": "SwUndoUpdateSection::UndoImpl"
+        }
+      ]
+    }
+  }
+}

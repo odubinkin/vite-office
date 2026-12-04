@@ -33,7 +33,7 @@ import {
   WRITER_CHARACTER_WHICH_RANGES,
 } from "../../../inc/hintids";
 import { getTextFormatCollNodes } from "../doc/docfmt";
-import { DestroyTextNodeAttribute } from "../txtnode/thints-insert";
+import { DeleteFormatRefMark } from "../doc/doc.refmarks";
 import { SwFormatRefMark, SwTextRefMark } from "../txtnode/atrref";
 import { SwpHints } from "../txtnode/ndhints";
 import { setCharacterItems } from "../txtnode/ndhints-font";
@@ -78,13 +78,8 @@ export class SwUndoAttrRefMark extends SwUndo {
   /** Removes only the named range attribute. @param context - Writer history context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
     const document = context.GetDoc();
-    const hint = document.GetRefMark(this.name)?.GetTextRefMark();
-    const node = hint?.GetTextNode();
-    const hints = node?.GetpSwpHints();
-    if (!node || !hint || !hints) return;
-    hints.DeleteAtPos(hints.GetIndexOf(hint));
-    DestroyTextNodeAttribute(hint);
-    document.NotifyModelChange({ kind: "attribute-set-changed", nodeIndex: node.GetIndex() });
+    const reference = document.GetRefMark(this.name);
+    if (!reference || !DeleteFormatRefMark(reference)) return;
     document.getIDocumentFieldsAccess().GetReferenceFieldType().UpdateGetReferences();
   }
 

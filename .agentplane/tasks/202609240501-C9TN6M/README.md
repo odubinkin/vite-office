@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 393
+revision: 394
 origin:
   system: "manual"
 depends_on:
@@ -361,6 +361,16 @@ comments:
       - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
       - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
       - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — section flags and reference removal
+
+      - Connects Protect Section and Hide Section to native section updates and undo history. Editing admission uses the actual section hierarchy. The update checks that the story and cell retain visible text, evaluates authored conditions and relocates a caret or selection inside the hidden section on replay.
+      - Connects single and whole-category reference deletion to the named mark and native reset-attribute history. The covered text is retained, owned point markers are removed, and dependent fields refresh after deletion, undo and redo.
+      - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
+      - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
 
 events:
   -
@@ -758,9 +768,21 @@ events:
       - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
       - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
       - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
+  -
+    type: "comment"
+    at: "2026-12-04T04:04:09.411Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — section flags and reference removal
+
+      - Connects Protect Section and Hide Section to native section updates and undo history. Editing admission uses the actual section hierarchy. The update checks that the story and cell retain visible text, evaluates authored conditions and relocates a caret or selection inside the hidden section on replay.
+      - Connects single and whole-category reference deletion to the named mark and native reset-attribute history. The covered text is retained, owned point markers are removed, and dependent fields refresh after deletion, undo and redo.
+      - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
+      - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T03:48:39.533Z"
+doc_updated_at: "2026-12-04T04:04:09.411Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

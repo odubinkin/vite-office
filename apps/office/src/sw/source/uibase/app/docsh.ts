@@ -272,7 +272,7 @@ export class SwDocShell extends SfxObjectShell {
       if (
         !shell.GetSelectedFlyFrame() &&
         !shell.GetViewOptions().IsReadonly() &&
-        !shell.HasReadonlyTableSelection()
+        !shell.HasReadonlySel()
       ) {
         const item = new SwFormatCharFormat(style);
         const mode =
@@ -300,15 +300,14 @@ export class SwDocShell extends SfxObjectShell {
     }
     if (family === 8) {
       if (FindPageDescByName(this.document, name) === undefined) return 0;
-      if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection())
-        shell.SetPageStyle(name);
+      if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlySel()) shell.SetPageStyle(name);
       return family;
     }
     if (family === 16) {
       if (!hasListStyle(this.document, name)) return 0;
       if (
         shell.GetViewOptions().IsReadonly() ||
-        shell.HasReadonlyTableSelection() ||
+        shell.HasReadonlySel() ||
         shell.GetSelectedFlyFrame()
       )
         return family;
@@ -322,7 +321,7 @@ export class SwDocShell extends SfxObjectShell {
     if (family !== 2) return 0;
     const style = findParagraphStyle(this.document, name);
     if (style === undefined) return 0;
-    if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlyTableSelection())
+    if (!shell.GetViewOptions().IsReadonly() && !shell.HasReadonlySel())
       shell.SetParagraphStyle(style, (modifier & KEY_MOD1) !== 0);
     return family;
   }

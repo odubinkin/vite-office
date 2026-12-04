@@ -87,6 +87,7 @@ export function GetNamedTargets(
       title: owner.GetRefName(),
       node,
       offset: hint.GetStart(),
+      reference: owner,
       invisible: node.IsInHiddenSection(),
     });
   }

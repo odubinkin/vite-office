@@ -13,7 +13,8 @@
       "SwFieldMgr::InsertField"
     ],
     "preservedResponsibilities": [
-      "Resolves system field types and converts original field page parameters into the represented text attributes."
+      "Resolves system field types and converts original field page parameters into the represented text attributes.",
+      "Uses section-aware editability when admitting an original reference insertion."
     ],
     "omittedResponsibilities": [
       "Other field types and field type management."
@@ -23,6 +24,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/fldui/fldmgr.ts",
           "marker": "InsertFieldFromData"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "deletes a range reference from the Navigator and refreshes its field through undo and redo"
         }
       ],
       "upstream": [

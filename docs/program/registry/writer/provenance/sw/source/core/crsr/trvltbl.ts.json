@@ -32,7 +32,8 @@
       "S3HW1E HTML53: actual DocumentLayoutManager current-view/current-layout queries and SwViewShell view-ring ownership connect SwDoc.GetEditShell and global PaMCorrAbs to persistent editing shells. Source traversal captures original start/end/target values before mutation, visits every actual view stack, ordinary cursor ring and displayed table cursor, then the native weak-owned UNO branch. Source teardown chooses the first other view before unlinking; existing browser persistent-shell New/Open rebinds the same shell to its replacement document. Ring algorithms remain on one actual identity through an erased native template/primary-base constructor type; no surrogate view, copied view list or flat position registry is introduced. Existing portable SwModify event ownership remains on that same cursor-shell identity as the native view-ring facet. Native window/output/paint/print/layouter, ENABLE_YRS peer cursors and whole module/ABI behavior remain unverified or unrepresented; browser save/open/recovery deviations remain unchanged. Native DeleteSection composition, table grammar/materialization/layout, RTF direction export and final format/UI audit remain required.",
       "Finds the native outline at or before the cursor, including its outline-level limit and document extras boundary.",
       "Uses the section and cell owners to find an eligible table cursor entry.",
-      "Checks effective protection on selected cells or ordinary Writer cursor ranges."
+      "Checks effective protection on selected cells or ordinary Writer cursor ranges.",
+      "Applies protection of enclosing section owners when resolving editability."
     ],
     "omittedResponsibilities": [
       "Full native cursor-shell and table contracts remain unverified."
@@ -98,6 +99,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "projects native table protection and unprotects the named table with undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [
@@ -183,6 +188,5 @@
         }
       ]
     }
-  },
-  "legacyOrder": 155
+  }
 }

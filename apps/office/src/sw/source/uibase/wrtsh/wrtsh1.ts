@@ -121,6 +121,8 @@ export class SwWrtShell extends SwFEShell {
     this.undoContext = {
       GetDoc: /** Returns the shell's current SwDoc. @returns Active document. */ () =>
         this.docShell.GetDoc(),
+      GetCursor: /** Borrows the displayed shell selection. @returns Current cursor. */ () =>
+        this.getShellCursor(),
       RestoreCursor:
         /** Restores one action cursor boundary. @param state - Stored state. @returns Nothing. */ (
           state,
@@ -531,7 +533,7 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Reads plain clipboard text at native selected-cell points. @param text - Plain clipboard text. @returns Whether imported. */
   public PastePlainTextAtCursor(text: string): boolean {
-    return !this.HasReadonlyTableSelection() && PastePlainText(this, text);
+    return !this.HasReadonlySel() && PastePlainText(this, text);
   }
   /** Inserts text at the persistent Writer cursor, matching the bounded SwWrtShell insertion boundary. @param text - Text to insert or replace the selection with. @returns Whether the document changed. */
   public Insert(text: string): boolean {
@@ -550,7 +552,7 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Inserts a paragraph break at the persistent Writer cursor. @returns Whether a break was inserted. */
   public SplitNode(): boolean {
-    return !this.HasReadonlyTableSelection() && SplitAtCursor(this);
+    return !this.HasReadonlySel() && SplitAtCursor(this);
   }
   /** Changes numbering at an unselected paragraph start. @param numOn - Count the current item when true. @returns Whether numbering changed. */
   public NumOrNoNum(numOn = true): boolean {
@@ -598,17 +600,17 @@ export class SwWrtShell extends SwFEShell {
   public DelLeft(): boolean {
     return this.GetSelectedFlyFrame()
       ? DeleteSelectedFly(this)
-      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "backspace");
+      : !this.HasReadonlySel() && DeleteAtCursor(this, "backspace");
   }
   /** Deletes the following grapheme or the current selection. @returns Whether content changed. */
   public DelRight(): boolean {
     return this.GetSelectedFlyFrame()
       ? DeleteSelectedFly(this)
-      : !this.HasReadonlyTableSelection() && DeleteAtCursor(this, "delete");
+      : !this.HasReadonlySel() && DeleteAtCursor(this, "delete");
   }
   /** Begins browser extended text input while retaining the exact Writer selection it may replace. @returns Nothing. */
   public StartComposition(): void {
-    if (this.composition !== undefined || this.HasReadonlyTableSelection()) return;
+    if (this.composition !== undefined || this.HasReadonlySel()) return;
     this.docShell.GetUndoManager().BreakUndoGrouping();
     this.composition = { cursor: this.CaptureCursorState(), text: "" };
   }

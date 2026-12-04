@@ -18,9 +18,10 @@
       "evidence": [
         "apps/office/src/sw/source/uibase/fldui/fldmgr.ts#InsertFieldFromData",
         "apps/office/src/sw/browser/presentation/WriterFieldDialog.test.tsx",
-        "vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#SwFieldMgr::InsertField"
+        "vendor/libreoffice-reference/sw/source/uibase/fldui/fldmgr.cxx#SwFieldMgr::InsertField",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#deletes a range reference from the Navigator and refreshes its field through undo and redo"
       ],
-      "justification": "Resolves system field types and converts original field page parameters into the represented text attributes.",
+      "justification": "Resolves system field types and converts original field page parameters into the represented text attributes. Uses section-aware editability when admitting an original reference insertion.",
       "knownViolations": [],
       "localSymbols": [
         "InsertFieldFromData"

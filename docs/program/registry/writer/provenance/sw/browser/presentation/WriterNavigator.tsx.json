@@ -22,7 +22,8 @@
       "Projects the original frame and image Navigator categories.",
       "Connects row rename, deletion and category deletion to the Navigator content tree.",
       "Displays enabled index sections and their nested marks from the existing Writer model.",
-      "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration."
+      "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration.",
+      "Connects visibility and protection check items and reference-mark deletion to native Navigator actions."
     ],
     "evidence": {
       "local": [
@@ -105,6 +106,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
           "marker": "orders nested sections by document and fly anchor in the pinned tdf40427 document"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [

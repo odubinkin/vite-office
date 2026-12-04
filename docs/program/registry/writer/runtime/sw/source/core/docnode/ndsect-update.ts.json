@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/docnode/ndsect-update.ts#FindVisibleOutsideSection",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#lcl_CheckEmptyLayFrame"
+      ],
+      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FindVisibleOutsideSection",
+        "ApplySectionFlags"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/docnode/ndsect.cxx",
+      "upstreamSymbols": [
+        "lcl_CheckEmptyLayFrame",
+        "SwDoc::UpdateSection"
+      ]
+    }
+  }
+}
