@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040947-MAR1MW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T12:27:57.914Z",
+  "verdict": "pass",
+  "summary": "The complete functional and browser test inventories were exercised and initial failures were repaired and successfully replayed. The verified application commit is published on all three branches.",
+  "evaluated_sha": "9202aeb62d283d084d1221ae88ab8d7e5acd3877",
+  "blueprint_digest": "17ec493ea8c739f93d76cc98b14730d01ac14d215947088e9e7946cd4958f30c",
+  "findings": [
+    "Formatting, lint, typing, static build, resource, provenance and inventory checks passed. Global Office application coverage remains the sole user-authorized verification exception."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040947-MAR1MW/README.md",
+    ".agentplane/tmp/MAR1MW/office-functional.log",
+    ".agentplane/tmp/MAR1MW/functional-final-replay.log",
+    ".agentplane/tmp/MAR1MW/e2e.log",
+    ".agentplane/tmp/MAR1MW/e2e-final-regression.log",
+    ".agentplane/tmp/MAR1MW/coverage-pointer.log",
+    ".agentplane/tmp/MAR1MW/application-publication.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
