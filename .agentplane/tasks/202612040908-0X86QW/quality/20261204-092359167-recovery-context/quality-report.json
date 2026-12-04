@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040908-0X86QW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T09:23:59.167Z",
+  "verdict": "pass",
+  "summary": "The original Chi-Square report and affected Calc and shared compiler checks passed.",
+  "evaluated_sha": "6a467779b5f9ec8f369c4094fc0dc8a98905301e",
+  "blueprint_digest": "89165286d586f1c1fb8c3c0d385d8a2f4b80d67359c93b6c6a313537966db9c5",
+  "findings": [
+    "The pinned UI report and 333 source workbook results passed. CALC-1064 records the original single-vector report dimension behavior."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040908-0X86QW/README.md",
+    "output/calc-next/chi-findings.md"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
