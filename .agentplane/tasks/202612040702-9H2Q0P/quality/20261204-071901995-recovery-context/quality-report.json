@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040702-9H2Q0P",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T07:19:01.995Z",
+  "verdict": "pass",
+  "summary": "Verified the original modeless Calc random generator and grouped numeric worksheet history.",
+  "evaluated_sha": "71ab31a720455b830ba3f2a44d4b8fd29875879b",
+  "blueprint_digest": "747746fcab525f220c306ac653362a5632974d58c364a2d89ec542dc9070f008",
+  "findings": [
+    "Both pinned scenarios and the final native control, seeded distribution, multi-sheet reference and typed history cases passed. The port preserves CALC-1050 through CALC-1052."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040702-9H2Q0P/README.md",
+    "62 distinct tests in 8 affected suites",
+    "47 source evidence markers across 12 runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Distribution streams can differ across host standard libraries. Seeded repeats within this port use the verified MT19937 engine."
+  ]
+}
