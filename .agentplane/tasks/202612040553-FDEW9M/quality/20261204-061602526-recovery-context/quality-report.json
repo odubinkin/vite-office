@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040553-FDEW9M",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T06:16:02.526Z",
+  "verdict": "pass",
+  "summary": "Original Sort dialog, typed request and represented worksheet output match the approved task.",
+  "evaluated_sha": "340dac96249e621b570a932a642b9c4d8437f9a9",
+  "blueprint_digest": "127328c980a7c42f54f85235f8adff67f83d7fdcf3444d990e35365403b8238a",
+  "findings": [
+    "All 100 final scenarios passed, including native natural sort, destination history, collation and repaired baseline clipboard matrix and note paths."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040553-FDEW9M/README.md",
+    "output/calc-next/sort-dialog-final-tests.log",
+    "output/calc-next/sort-dialog-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
