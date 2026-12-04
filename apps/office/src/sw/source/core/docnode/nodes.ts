@@ -609,7 +609,6 @@ export class SwNodes {
     this.nodeArray.splice(index, count);
     this.document.NotifyModelChange({ index, kind: "node-removed" });
   }
-
   /** Destroys owned detached nodes after the retaining undo action is discarded. @param removed - Detached complete section. @returns Nothing. */
   public DestroyDetachedSection(removed: readonly SwNode[]): void {
     this.DestroyNodes(removed);
@@ -643,7 +642,6 @@ export class SwNodes {
       throw new Error("Writer fly history requires a fly section.");
     return this.DetachSection(section, target, offset);
   }
-
   /** Moves a complete table section into Writer undo storage while correcting live text positions. @param section - Connected table node. @param target - Legal caret outside the table. @returns Detached native nodes. */
   public DetachTableSection(section: SwTableNode, target: SwTextNode): readonly SwNode[] {
     const start = this.indexOf(section);
@@ -653,12 +651,23 @@ export class SwNodes {
       throw new Error("Writer table history needs a surviving content position.");
     return this.DetachSection(section, target);
   }
-
   /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @param offset - Correction offset in the surviving node. @returns Detached native nodes. */
   public DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
-    const start = section.GetIndex();
-    const end = section.EndOfSectionNode().GetIndex();
-    const detached = this.nodeArray.slice(start, end + 1);
+    return this.DetachNodeRange(
+      section.GetIndex(),
+      section.EndOfSectionIndex() + 1,
+      target,
+      offset,
+    );
+  }
+  /** Detaches balanced native nodes without destroying their retained formats. @param start - First index. @param limit - Exclusive end. @param target - Surviving text position owner. @param offset - Correction offset. @returns Original detached nodes. */
+  public DetachNodeRange(
+    start: number,
+    limit: number,
+    target?: SwTextNode,
+    offset = 0,
+  ): readonly SwNode[] {
+    const detached = this.nodeArray.slice(start, limit);
     for (const node of detached) {
       if (node instanceof SwTableNode) destroyTableFrames(node.GetTable());
       if (node instanceof SwTextNode) {
@@ -670,19 +679,16 @@ export class SwNodes {
     this.RemoveNode(start, detached.length, false);
     return detached;
   }
-
   /** Restores the original fly section at its saved position. @param index - Saved position. @param section - Owned detached nodes. @returns Nothing. */
   public RestoreFlySection(index: number, section: readonly SwNode[]): void {
     this.RestoreSection(index, section);
   }
-
   /** Restores the original table section at its native node position. @param index - Saved position. @param section - Owned detached table nodes. @returns Nothing. */
   public RestoreTableSection(index: number, section: readonly SwNode[]): void {
     if (!(section[0] instanceof SwTableNode))
       throw new Error("Writer table history requires a table section.");
     this.RestoreSection(index, section);
   }
-
   /** Restores a complete section and re-registers its list and outline owners. @param index - Saved position. @param section - Actual detached nodes. @returns Nothing. */
   public RestoreSection(index: number, section: readonly SwNode[]): void {
     for (const [offset, node] of section.entries()) this.InsertNode(node, index + offset);

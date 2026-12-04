@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/undel-section-edge.ts#SwUndoDeleteSectionEdge",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects one selection across adjacent tracked sections and restores their nodes",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects the complete suffix at its sentinel when enough paragraphs survive",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DelFullPara",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteRangeImplImpl",
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete"
+      ],
+      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoDeleteSectionEdge"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/undo/undel.cxx",
+      "upstreamSymbols": [
+        "SwUndoDelete::SwUndoDelete"
+      ]
+    }
+  }
+}

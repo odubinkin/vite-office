@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+    "upstreamPath": "sw/source/core/undo/undel.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "SwUndoDeleteSectionEdge"
+    ],
+    "upstreamSymbols": [
+      "SwUndoDelete::SwUndoDelete"
+    ],
+    "preservedResponsibilities": [
+      "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review."
+    ],
+    "omittedResponsibilities": [
+      "Desktop Fieldmark guards, page-break transfer to an immediately following table, and generic cross-section DeleteAndJoin are outside this edge implementation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+          "marker": "SwUndoDeleteSectionEdge"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DelFullPara"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native complete-node undo and content-index responsibilities separate from the existing Writer paragraph-join history and redline review owner."
+    }
+  }
+}

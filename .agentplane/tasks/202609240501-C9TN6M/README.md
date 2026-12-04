@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 400
+revision: 401
 origin:
   system: "manual"
 depends_on:
@@ -430,6 +430,16 @@ comments:
       Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
 
       Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
+  -
+    author: "CODER"
+    body: |-
+      Verified native rejection at tracked Writer section edges against lcl_RejectRedline, DeleteRange, DelFullPara and SwUndoDelete. A leading selection from a section start removes complete preceding nodes and only the selected prefix of the surviving text paragraph. A trailing selection to the section end or to the following structural start follows the original full-paragraph path and respects the section-size guard. Named section boundaries and retained paragraph, list, outline and bookmark owners survive Undo/Redo. The overlap history partitions surviving redlines at their actual section boundaries. The effect of DelFullPara on an untracked prefix is documented in WRITER-872.
+
+      The mounted adjacent-section test dispatches one rejection covering a tail and the following section's prefix. It checks the surviving node identities, a restored bookmark, two repeated history cycles, and the two valid section-local ODT redline remainders. A second case rejects a complete tail starting inside the last paragraph and checks original paragraph identity and redline position on undo.
+
+      859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
+
+      Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
 
 events:
   -
@@ -910,9 +920,21 @@ events:
       Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
 
       Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
+  -
+    type: "comment"
+    at: "2026-12-04T05:40:57.093Z"
+    author: "CODER"
+    body: |-
+      Verified native rejection at tracked Writer section edges against lcl_RejectRedline, DeleteRange, DelFullPara and SwUndoDelete. A leading selection from a section start removes complete preceding nodes and only the selected prefix of the surviving text paragraph. A trailing selection to the section end or to the following structural start follows the original full-paragraph path and respects the section-size guard. Named section boundaries and retained paragraph, list, outline and bookmark owners survive Undo/Redo. The overlap history partitions surviving redlines at their actual section boundaries. The effect of DelFullPara on an untracked prefix is documented in WRITER-872.
+
+      The mounted adjacent-section test dispatches one rejection covering a tail and the following section's prefix. It checks the surviving node identities, a restored bookmark, two repeated history cycles, and the two valid section-local ODT redline remainders. A second case rejects a complete tail starting inside the last paragraph and checks original paragraph identity and redline position on undo.
+
+      859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
+
+      Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T05:30:38.923Z"
+doc_updated_at: "2026-12-04T05:40:57.093Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

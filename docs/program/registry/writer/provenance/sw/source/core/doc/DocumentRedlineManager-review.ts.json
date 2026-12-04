@@ -22,7 +22,8 @@
       "Uses the native move identifier threshold to resolve an indexed move and its matching registered layers.",
       "Recognizes the complete structural Insert Section range in the existing review resolver.",
       "Resolves the selected portion of a tracked section, preserves text when accepting a structural edge, and expands a complete text selection to adjacent imported structural endpoints. A rejection contained inside one section text range uses physical overlap history.",
-      "Preserves the native full-paragraph deletion guard for a tracked suffix ending at its own section sentinel, and retains whole structural bounds across exposure of saved changes."
+      "Preserves the native full-paragraph deletion guard for a tracked suffix ending at its own section sentinel, and retains whole structural bounds across exposure of saved changes.",
+      "Resolves native insertion rejection at a leading section start or a trailing section sentinel, with the full-paragraph deletion guard and text protection."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
@@ -72,6 +73,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "restores an overlapping change after partial section rejection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
         }
       ],
       "upstream": [
@@ -102,6 +111,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::DelFullPara"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
         }
       ]
     },

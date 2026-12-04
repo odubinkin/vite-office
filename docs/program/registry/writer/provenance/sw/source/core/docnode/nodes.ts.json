@@ -252,6 +252,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
         }
       ],
       "upstream": [
@@ -438,6 +446,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
         }
       ]
     },
@@ -495,7 +507,8 @@
       "Inserts a selected text section around existing nodes and uses the original section boundary repair without re-creating paragraphs.",
       "Re-inserts text-bearing redline ranges at new section boundaries after native ownership repair, retaining explicit standalone paragraph marker positions.",
       "Restores section boundary pairs around the original text and precisely rebinds nested section formats.",
-      "Reuses complete structural section detachment and restoration for rejection of a tracked named section."
+      "Reuses complete structural section detachment and restoration for rejection of a tracked named section.",
+      "Detaches balanced native node intervals without losing their node identity, layout invalidation or list and outline lifecycle."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",

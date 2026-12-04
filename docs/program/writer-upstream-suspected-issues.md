@@ -7616,3 +7616,15 @@ that guard for the represented terminal suffix.
 
 - [Rejection path](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
 - [Full-paragraph deletion guard](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)
+
+### WRITER-872 — Rejecting a tracked section tail can remove an untracked paragraph prefix
+
+When an insertion rejection starts in a paragraph and clips to a structural
+end, LibreOffice clears both content offsets before calling `DelFullPara`.
+If that operation is admitted by its section-size guard, it removes the
+entire starting paragraph even when the tracked range began inside its text.
+Writer preserves the full-paragraph behavior for the represented section
+tail and restores the original paragraph through Undo.
+
+- [Structural rejection branch](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
+- [Full-paragraph deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)

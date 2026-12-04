@@ -8,7 +8,11 @@ import { CollectTableRedlines } from "./DocumentRedlineManager-table-review";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwUndoCursorPosition } from "../undo/undobj";
 import type { DocumentRedlineManager } from "./DocumentRedlineManager";
-import { GetAllValidSectionRedlineRanges, GetInsertedRedlineSection } from "./docredln.section";
+import {
+  GetAllValidSectionRedlineRanges,
+  GetInsertedRedlineSection,
+  GetSectionRedlineEnd,
+} from "./docredln.section";
 import type { SwSectionNode } from "../docnode/ndsect";
 import type { SwRangeRedline } from "./docredln";
 
@@ -24,6 +28,8 @@ export interface SwRedlineReviewRange {
   readonly structural: boolean;
   readonly section?: SwSectionNode;
   readonly wholeRange?: boolean;
+  /** Structural boundary used by the native deletion before any paragraph join. */
+  readonly sectionEdge?: "prefix" | "suffix";
   readonly stored?: boolean;
   readonly rejectFormatting?: boolean;
   readonly formatLayer?: "outer" | "inner";
@@ -112,10 +118,8 @@ export function CollectRedlineReview(
           last.GetNodeIndex() === change.End().GetNodeIndex() - 1 &&
           change.End().GetNode().IsEndNode());
       // The source expands an endpoint only to a directly adjacent structural redline boundary.
-      if (atStart && atEnd) {
-        first = change.Start();
-        last = change.End();
-      }
+      if (atStart) first = change.Start();
+      if (atEnd) last = change.End();
     }
     const review = ResolveRedlineReviewRange(
       change,
@@ -253,34 +257,12 @@ export function ResolveRedlineReviewRange(
     return { change, first: leading, last: trailing, removeText: false, structural: false, mode };
   }
   if (
-    !inserted &&
     change.GetRedlineData().GetType() === RedlineType.Insert &&
-    !change.GetContentIdx() &&
     change.HasMark() &&
-    first.compare(change.Start()) === 0 &&
-    last.compare(change.End()) === 0
+    !change.GetContentIdx()
   ) {
-    const text = first.GetNode().GetTextNode();
-    const section = text?.StartOfSectionNode().GetSectionNode();
-    if (text && section && last.GetNode() === section.EndOfSectionNode()) {
-      if (IsProtectedContent(text)) return undefined;
-      // DelFullPara refuses deletion when the range would consume the section's content.
-      const refusesFullParagraphDeletion =
-        section.EndOfSectionIndex() - section.GetIndex() - 2 <=
-        last.GetNodeIndex() - first.GetNodeIndex();
-      if (accept || refusesFullParagraphDeletion) {
-        const caret = { node: text, offset: first.GetContentIndex() };
-        return {
-          change,
-          first: caret,
-          last: caret,
-          removeText: false,
-          structural: false,
-          wholeRange: true,
-          mode,
-        };
-      }
-    }
+    const edge = ResolveSectionEdgeReview(change, inserted, accept, first, last, mode);
+    if (edge) return edge;
   }
   const data = change.GetRedlineData(),
     type = data.GetType(),
@@ -370,6 +352,98 @@ export function ResolveRedlineReviewRange(
   };
 }
 
+/** Resolves the two structural deletion branches for a tracked section. @param change - Native insertion redline. @param inserted - Original section when the redline covers it. @param accept - Whether the selected insertion is accepted. @param first - Clipped leading bound. @param last - Clipped trailing bound. @param mode - Native review mode. @returns Edge decision, if represented. */
+function ResolveSectionEdgeReview(
+  change: SwRangeRedline,
+  inserted: SwSectionNode | undefined,
+  accept: boolean,
+  first: SwPosition,
+  last: SwPosition,
+  mode: SwRedlineReviewMode,
+): SwRedlineReviewRange | undefined {
+  const firstText = first.GetNode().GetTextNode();
+  const lastText = last.GetNode().GetTextNode();
+
+  if (
+    !accept &&
+    inserted &&
+    first.GetNode() === inserted &&
+    lastText &&
+    lastText.StartOfSectionNode() === inserted &&
+    (last.GetContentIndex() > 0 || lastText.GetIndex() > inserted.GetIndex() + 1) &&
+    IsWritableSectionEdge(first, last)
+  ) {
+    const cursor = { node: lastText, offset: last.GetContentIndex() };
+    return {
+      change,
+      first: { node: lastText, offset: 0 },
+      last: cursor,
+      removeText: true,
+      structural: false,
+      sectionEdge: "prefix",
+      reconcileOverlaps: true,
+      mode,
+    };
+  }
+
+  const section = firstText?.StartOfSectionNode().GetSectionNode();
+  if (
+    !firstText ||
+    !section ||
+    !(
+      last.GetNode() === section.EndOfSectionNode() ||
+      (last.GetNode().IsStartNode() && last.GetNode() === GetSectionRedlineEnd(section))
+    ) ||
+    !IsWritableSectionEdge(first, last)
+  )
+    return undefined;
+
+  const wholeRange = first.compare(change.Start()) === 0 && last.compare(change.End()) === 0;
+  const cursor = { node: firstText, offset: first.GetContentIndex() };
+  const sectionEnd = section.EndOfSectionIndex();
+  // DelFullPara receives the end sentinel after RejectRedline steps back from a following start.
+  const refusesFullParagraphDeletion =
+    sectionEnd - section.GetIndex() - 2 <= sectionEnd - first.GetNodeIndex();
+  if (accept || refusesFullParagraphDeletion) {
+    if (wholeRange)
+      return {
+        change,
+        first: cursor,
+        last: cursor,
+        removeText: false,
+        structural: false,
+        wholeRange,
+        mode,
+      };
+    return undefined;
+  }
+  return {
+    change,
+    first: cursor,
+    last: cursor,
+    removeText: true,
+    structural: false,
+    wholeRange,
+    sectionEdge: "suffix",
+    reconcileOverlaps: true,
+    mode,
+  };
+}
+
+/** Checks writable content without including the trailing structural delimiter in the review. @param first - Leading review position. @param last - Trailing review position. @returns Whether the range is writable. */
+function IsWritableSectionEdge(first: SwPosition, last: SwPosition): boolean {
+  const inclusive = last.GetNode().IsTextNode() ? 1 : 0;
+  const nodes = first
+    .GetNode()
+    .GetNodes()
+    .entries()
+    .slice(first.GetNodeIndex(), last.GetNodeIndex() + inclusive);
+  return nodes.every(
+    /** Applies native content protection to the complete edge. @param node - Actual document node. @returns Whether that node can be reviewed. */
+    (node) => !IsProtectedContent(node),
+  );
+}
+
 /** Shows stored review records and resolves their real body intervals without changing a prior partial selection. @param manager - Document redline owner. @param ranges - Preflight decisions. @param accept - Review direction. @returns Live review ranges for the undo group. */
 export function ShowRedlinesForReview(
   manager: DocumentRedlineManager,
@@ -386,12 +460,14 @@ export function ShowRedlinesForReview(
       if (range.section || range.wholeRange) return { first: undefined, last: undefined };
       return {
         first:
-          first.node === change.Start().GetNode() &&
-          first.offset === change.Start().GetContentIndex()
+          range.sectionEdge === "prefix" ||
+          (first.node === change.Start().GetNode() &&
+            first.offset === change.Start().GetContentIndex())
             ? undefined
             : new SwPosition(first.node, first.offset, "redline", "before"),
         last:
-          last.node === change.End().GetNode() && last.offset === change.End().GetContentIndex()
+          range.sectionEdge === "suffix" ||
+          (last.node === change.End().GetNode() && last.offset === change.End().GetContentIndex())
             ? undefined
             : new SwPosition(last.node, last.offset, "redline", "after"),
       };

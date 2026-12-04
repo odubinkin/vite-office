@@ -22,7 +22,8 @@
       "Groups formatting reset and prior-attribute application with native review, preserving the original and remaining stacked identities.",
       "Reviews indexed move groups in the native reverse table order, including matching resumed layers, and retains each original identity for undo.",
       "Delegates a complete tracked section range to structural review while retaining the current review group.",
-      "Partitions invalid clipped structural remainders before insertion in the tracked table and rebinds the current source redline positions for each replay. Partial physical rejection keeps the source ranges in the native overlap history."
+      "Partitions invalid clipped structural remainders before insertion in the tracked table and rebinds the current source redline positions for each replay. Partial physical rejection keeps the source ranges in the native overlap history.",
+      "Applies structural edge rejection through node-history deletion, retains the selected prefix's surviving text paragraph and restores the exact original redline on undo."
     ],
     "omittedResponsibilities": [
       "Review of unsupported layers and structural and stored-section overlap resolution remain open."
@@ -68,6 +69,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
           "marker": "restores an overlapping change after partial section rejection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
         }
       ],
       "upstream": [
@@ -90,6 +99,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
           "marker": "InsertWithValidRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
         }
       ]
     },

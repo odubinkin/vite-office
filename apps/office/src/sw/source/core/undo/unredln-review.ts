@@ -19,6 +19,7 @@ import { SwUndoReviewOverlaps } from "./unredln-overlap";
 import { SwUndoReviewSection } from "./unredln-section-review";
 import { SwUndoTableReview } from "./unredln-table";
 import { SwUndoDelete } from "./undel";
+import { SwUndoDeleteSectionEdge } from "./undel-section-edge";
 import {
   createWriterCollapsedCursorState,
   SwRedlineSaveData,
@@ -32,6 +33,7 @@ class SwUndoRedline extends SwUndo {
   private original: SwRedlineSaveData | undefined;
   private readonly formatting: SwUndoRejectRedlineFormat | undefined;
   private readonly deletion: SwUndoDelete | undefined;
+  private readonly edgeDeletion: SwUndoDeleteSectionEdge | undefined;
   private readonly textCaret: SwUndoCursorState["point"];
   private caret: SwUndoCursorState["point"];
   private readonly tableReview: SwUndoTableReview | undefined;
@@ -50,8 +52,13 @@ class SwUndoRedline extends SwUndo {
     this.textCaret = first;
     this.pending = before.pendingCharacterItems.Clone();
     if (span.rejectFormatting) this.formatting = new SwUndoRejectRedlineFormat(change);
-    if (span.removeText) {
-      if (span.reconcileOverlaps) this.overlaps = new SwUndoReviewOverlaps();
+    if (span.removeText && span.reconcileOverlaps) this.overlaps = new SwUndoReviewOverlaps();
+    if (span.sectionEdge) this.edgeDeletion = new SwUndoDeleteSectionEdge(span);
+    if (
+      span.removeText &&
+      span.sectionEdge !== "suffix" &&
+      (first.node !== last.node || first.offset < last.offset)
+    ) {
       const start = new SwPosition(first.node, first.offset),
         end = new SwPosition(last.node, last.offset),
         range = new SwPaM(end, start);
@@ -106,6 +113,7 @@ class SwUndoRedline extends SwUndo {
     this.tableReview?.Undo(context);
     this.overlaps?.RemoveSurvivingRanges();
     this.deletion?.UndoWithContext(context);
+    this.edgeDeletion?.UndoWithContext(context);
     this.overlaps?.Restore();
     this.formatting?.Undo();
     this.original?.Restore();
@@ -116,8 +124,14 @@ class SwUndoRedline extends SwUndo {
     const manager = context.GetDoc().GetIDocumentRedlineAccess(),
       table = manager.GetRedlineTable(),
       { change, first, last } = this.span,
-      start = new SwPosition(first.node, first.offset),
-      end = new SwPosition(last.node, last.offset);
+      start =
+        this.span.sectionEdge === "prefix"
+          ? change.Start().clone()
+          : new SwPosition(first.node, first.offset),
+      end =
+        this.span.sectionEdge === "suffix"
+          ? change.End().clone()
+          : new SwPosition(last.node, last.offset);
     try {
       this.original = new SwRedlineSaveData(change, table);
       this.original.Remove();
@@ -149,17 +163,29 @@ class SwUndoRedline extends SwUndo {
       try {
         manager.SetRedlineFlags(flags & ~(RedlineFlags.On | RedlineFlags.Ignore));
         this.formatting?.Redo();
-        if (this.overlaps && this.deletion) {
-          const deletion = this.deletion;
-          this.overlaps.Delete(
-            table,
-            change,
-            start,
-            end,
-            /** Applies the native physical deletion. @returns Nothing. */ () =>
-              deletion.RedoWithContext(context),
-          );
-        } else this.deletion?.RedoWithContext(context);
+        const deleteContent =
+          /** Removes the represented native whole nodes, then the remaining text portion. @returns Nothing. */
+          () => {
+            this.edgeDeletion?.RedoWithContext(context);
+            this.deletion?.RedoWithContext(context);
+          };
+        if (this.overlaps && (this.deletion || this.edgeDeletion)) {
+          const physicalStart =
+            this.span.sectionEdge === "suffix" ? new SwPosition(first.node, 0) : start;
+          try {
+            this.overlaps.Delete(
+              table,
+              change,
+              physicalStart,
+              end,
+              deleteContent,
+              this.edgeDeletion !== undefined,
+            );
+          } finally {
+            if (physicalStart !== start) physicalStart.Dispose();
+          }
+        } else deleteContent();
+        if (this.edgeDeletion) this.caret = this.edgeDeletion.GetCaret();
         if (this.tableReview) {
           const cursor = createWriterCollapsedCursorState(
             this.textCaret.node,
@@ -225,6 +251,7 @@ class SwUndoRedline extends SwUndo {
     this.pending.Dispose();
     this.tableReview?.Dispose();
     this.deletion?.Dispose();
+    this.edgeDeletion?.Dispose();
     this.formatting?.Dispose();
     this.original?.Dispose();
     super.Dispose();
