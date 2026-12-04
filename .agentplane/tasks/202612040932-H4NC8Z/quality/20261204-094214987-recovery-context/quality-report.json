@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040932-H4NC8Z",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T09:42:14.987Z",
+  "verdict": "pass",
+  "summary": "Calc paste uses a native modal and Calc/Writer warning preferences survive reload in the shared LibreOffice-shaped settings profile.",
+  "evaluated_sha": "994116a6d8703c27e33632231218d78223b4da0b",
+  "blueprint_digest": "a3a53bacdd93f15d070fe02504c50029821c9d34feb6f46d3faa09e20ffdec57",
+  "findings": [
+    "Chrome confirmed a real modal with a shaded backdrop, default focus, cancellation without overwriting, and overwrite without re-prompting after reload.",
+    "Writer tests and Chrome confirm profile compatibility and that adding a Writer preference preserves the Calc setting."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040932-H4NC8Z/README.md",
+    "3468e8370976",
+    "Calc 62 tests; Writer 39 tests; Chrome production-preview retry passed",
+    "typecheck; module boundaries; scoped ESLint and Prettier; build; git diff --check; AgentPlane doctor; policy routing"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
