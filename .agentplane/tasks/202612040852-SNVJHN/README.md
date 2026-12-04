@@ -1,10 +1,11 @@
 ---
 id: "202612040852-SNVJHN"
 title: "Connect Calc Paired t-test with native matrix formulas and Student probabilities"
-status: "DOING"
+result_summary: "Calc runs the original paired t-test with live matrix pair selection, Student probabilities and compound worksheet history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/ttest-findings.md"
   findings:
     - "The pinned UI report, matrix conditional regressions and 196 Student and predicate worksheet fixture results passed. CALC-1063 records the source probability label mismatch."
-commit: null
+commit:
+  hash: "809830d7e1874c938c0c64fb203d8b281b7337c8"
+  message: "✨ SNVJHN calc: connect native paired t-test and matrix evaluation"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 100 affected Calc tests and scoped static checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "100 targeted tests passed in 17 Calc suites, including the pinned paired t report and 196 Student and predicate source results. Static checks and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-12-04T09:08:32.069Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 100 affected Calc tests and scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T09:07:10.264Z"
+doc_updated_at: "2026-12-04T09:08:32.070Z"
 doc_updated_by: "CODER"
 description: "Connect the original paired two-variable statistics report, live explicit matrix masks and conditional arithmetic, Student distributions, worksheet range selection and compound history."
 sections:
