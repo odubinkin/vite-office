@@ -1,10 +1,11 @@
 ---
 id: "202612040751-SKQEM9"
 title: "Connect Calc Correlation and Covariance comparison dialogs and live paired statistics"
-status: "DOING"
+result_summary: "Connected native Correlation and Covariance, shared modeless reports with live paired formulas and display precision."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/matrix-compare-findings.md"
   findings:
     - "All four pinned dialog cases, 31 pinned FODS results and two preserved source edge behaviors are covered."
-commit: null
+commit:
+  hash: "edf70f45d4ea8eaabfccfae249b52d13c11da069"
+  message: "✨ SKQEM9 calc: connect Correlation and Covariance reports and paired formulas"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 49 targeted Calc tests, 34 shared format tests, 31 pinned FODS results and 65 provenance markers passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "49 targeted Calc tests and 34 shared format tests passed, including 31 pinned FODS results. Static scope and 65 provenance markers verified."
+  -
+    type: "status"
+    at: "2026-12-04T08:05:16.395Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 49 targeted Calc tests, 34 shared format tests, 31 pinned FODS results and 65 provenance markers passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T08:04:01.964Z"
+doc_updated_at: "2026-12-04T08:05:16.396Z"
 doc_updated_by: "CODER"
 description: "Port the original matrix comparison generator, its two modeless dialogs, and paired worksheet calculations with live dependencies, grouped history and pinned regression cases."
 sections:
