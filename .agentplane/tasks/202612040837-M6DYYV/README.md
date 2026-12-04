@@ -1,10 +1,11 @@
 ---
 id: "202612040837-M6DYYV"
 title: "Connect Calc F-Test and Z-Test with live two-variable analysis reports"
-status: "DOING"
+result_summary: "The native F-Test and Z-Test dialogs write live two-variable reports with worksheet references and compound undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "output/calc-next/ftzt-findings.md"
   findings:
     - "Both original report scenarios, matrix cell history and shared reference focus pass. CALC-1062 records the original F-Test label mismatch."
-commit: null
+commit:
+  hash: "be4fd41a1d4c47809974169ca56b3e2ceeb2d53e"
+  message: "✨ M6DYYV calc: connect native F-Test and Z-Test reports"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 60 affected Calc tests and scoped static checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "60 targeted tests passed across 12 Calc suites after fixing selection focus restoration, with all four pinned normal distribution fixture projections and static checks passing."
+  -
+    type: "status"
+    at: "2026-12-04T08:51:47.112Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 60 affected Calc tests and scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-04T08:50:29.775Z"
+doc_updated_at: "2026-12-04T08:51:47.113Z"
 doc_updated_by: "CODER"
 description: "Connect the pinned modeless two-variable statistical commands, worksheet range selection, original report geometry and formulas with grouped undo, and the standard normal distribution and inverse required for Z-Test."
 sections:
