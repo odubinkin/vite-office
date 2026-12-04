@@ -1,0 +1,53 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/shells/tabsh-autosum.ts",
+    "upstreamPath": "sw/source/uibase/shells/tabsh.cxx",
+    "localSymbols": [
+      "tableAutoSumSlot"
+    ],
+    "upstreamSymbols": [
+      "case FN_TABLE_AUTOSUM:"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches native InsertFormula synchronously and seeds the open child with an AutoSum draft."
+    ],
+    "omittedResponsibilities": [
+      "The native desktop window factory is supplied by the existing browser formula child."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/tabsh-autosum.ts",
+          "marker": "tableAutoSumSlot"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "case FN_TABLE_AUTOSUM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+          "marker": ".uno:AutoSum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx",
+          "marker": "SwInputWindow::SetFormula"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/shells/tabsh-autosum.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original AutoSum responsibility separate from neighboring Writer operations under the authored source file size limit."
+    }
+  }
+}

@@ -29,15 +29,22 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/filter/xml/xmlexp-text.ts#projectBlock",
-        "vendor/libreoffice-reference/sw/source/filter/xml/xmlexp.cxx#SwXMLExport::CreateTextParagraphExport"
+        "vendor/libreoffice-reference/sw/source/filter/xml/xmlexp.cxx#SwXMLExport::CreateTextParagraphExport",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips",
+        "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#XMLFmtBreakBeforePropHdl::exportXML",
+        "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#XMLFmtBreakAfterPropHdl::exportXML",
+        "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#PROP_BreakType",
+        "apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts#fo:break-before=\"column\""
       ],
-      "justification": "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams.",
+      "justification": "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams. Exports the represented section redline end through the existing structural marker projection. Serializes the native one-sided paragraph column break at its original ODF edge and omits the unsupported two-sided value.",
       "knownViolations": [],
       "localSymbols": [
         "exportWriterText",
         "projectBlock",
         "projectParagraph",
-        "projectNumberingRule"
+        "projectNumberingRule",
+        "exportParagraphBreak"
       ],
       "upstreamSymbols": [
         "SwXMLExport::CreateTextParagraphExport",

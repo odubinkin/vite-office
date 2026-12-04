@@ -17,7 +17,8 @@
       "SwSectionFormat::SwSectionFormat"
     ],
     "preservedResponsibilities": [
-      "Owns native section data, frame-format inheritance and the content protection item."
+      "Owns native section data, frame-format inheritance and the content protection item.",
+      "Copies authored section data for native undo and section copying."
     ],
     "omittedResponsibilities": [
       "Physical section frames, linked content refresh and unrepresented section format properties remain outside this slice."
@@ -31,6 +32,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-text-sections.test.ts",
           "marker": "testProtectionKey"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes all sections together and restores nested visibility and protection with one undo"
         }
       ],
       "upstream": [

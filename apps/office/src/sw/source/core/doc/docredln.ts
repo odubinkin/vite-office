@@ -9,16 +9,22 @@ import { Time } from "../../../../tools/source/datetime/ttime";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
 import type { SwTextNode } from "../txtnode/ndtxt";
-import type { SwStartNode } from "../docnode/node";
+import type { SwStartNode, SwTableNode } from "../docnode/node";
+import { SwNodeRange } from "../../../inc/ndindex";
+import { GetWholeTableRedline } from "./docredln.section";
+import { CopyTableToSection, CopyTextRangeToSection } from "../docnode/ndcopy";
+import { GetDeleteAndJoinNodes, GetDeleteFromTableNodes } from "./docedt";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { acquireStyleHandle, releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import {
   RES_CHRATR_BEGIN,
+  RES_CHRATR_END,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FLYCNT,
   RES_TXTATR_WITHEND_END,
   RES_UNKNOWNATR_BEGIN,
   RES_UNKNOWNATR_END,
+  WRITER_TEXT_NODE_WHICH_RANGES,
 } from "../../../inc/hintids";
 
 /** Native character and text-attribute bounds of the previous-format set. */
@@ -26,6 +32,16 @@ export const REDLINE_FORMAT_RANGES = [
   [RES_CHRATR_BEGIN, RES_TXTATR_WITHEND_END - 1],
   [RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END - 1],
 ] as const;
+
+/** Attribute ranges for previous paragraph formatting, including character-style references. */
+export const REDLINE_PARAGRAPH_FORMAT_RANGES = [
+  ...WRITER_TEXT_NODE_WHICH_RANGES,
+  [RES_CHRATR_END, RES_TXTATR_WITHEND_END - 1] as const,
+  [RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END - 1] as const,
+].sort(
+  /** Orders accepted Which ranges for the native item-set contract. @param first - First range. @param second - Second range. @returns Order. */
+  (first, second) => first[0] - second[0],
+);
 
 // The native SwModule table is process-wide. The core and module share this
 // registration without a reverse dependency on the UI module.
@@ -60,6 +76,16 @@ export class SwRedlineExtraData_FormatColl {
   /** Borrows the original previous-format payload. @returns Interned native items. */
   GetItemSet(): SfxItemSet {
     return this.pSet;
+  }
+
+  /** Reads the original previous paragraph style name. @returns Native UI name. */
+  GetFormatName(): string {
+    return this.formatName;
+  }
+
+  /** Reads the fallback pool format used when no programmatic style was provided. @returns Original pool identity. */
+  GetFormatPoolId(): SwPoolFormatId {
+    return this.poolId;
   }
 
   /** Copies the original extra data. @returns Another owner of the previous-format handle. */
@@ -243,6 +269,11 @@ export class SwRangeRedline extends SwPaM {
   private static nextId = 1;
   private readonly identifier = SwRangeRedline.nextId++;
   private m_pContentNode: SwNodeIndex | undefined;
+  private saveCopy?: {
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>;
+    table?: SwTableNode;
+    restore?: () => void;
+  };
 
   /** Binds native endpoints and optional saved deletion text. @param data - Native metadata. @param point - Active position. @param mark - Paired endpoint, if expanded. @param deleteLastPara - Original inverse merge-last-paragraph flag. @returns The initialized SwRangeRedline instance. */
   constructor(
@@ -305,7 +336,7 @@ export class SwRangeRedline extends SwPaM {
     this.m_pContentNode = new SwNodeIndex(start);
   }
 
-  /** Copies a represented inline deletion into the original redline node area. @param ranges - Ordered table used to identify overlapping changes. @returns Whether the deletion was copied. */
+  /** Copies a represented text deletion and its complete named sections into the redline node area. @param ranges - Ordered table used to identify overlapping changes. @returns Whether the deletion was copied. */
   CopyToSection(ranges: readonly SwRangeRedline[]): boolean {
     const type = this.data.GetType();
     if (
@@ -318,8 +349,23 @@ export class SwRangeRedline extends SwPaM {
       return false;
     const start = this.Start();
     const end = this.End();
-    const source = start.GetNode().GetTextNode();
-    if (!source || end.GetNode() !== source || start.compare(end) === 0) return false;
+    const table = GetWholeTableRedline(this);
+    const leading = start.GetNode();
+    const source = leading.GetTextNode() ?? leading.FindTableNode();
+    const lastNode = end.GetNode().GetTextNode();
+    const selected = table
+      ? undefined
+      : (GetDeleteAndJoinNodes(leading, end.GetNode()) ??
+        GetDeleteFromTableNodes(leading, end.GetNode()));
+    if (
+      !table &&
+      (!source ||
+        !lastNode ||
+        !selected ||
+        start.compare(end) === 0 ||
+        source.StartOfSectionNode() !== lastNode.StartOfSectionNode())
+    )
+      return false;
     if (
       ranges.some(
         /** Finds ranges that need native overlap adjustment. @param other - Existing redline. @returns Whether the intervals overlap. */
@@ -329,38 +375,49 @@ export class SwRangeRedline extends SwPaM {
     )
       return false;
 
+    if (table) return this.CopyTableForExport(table);
+    if (!source || !lastNode || !selected) return false;
+
     const first = start.GetContentIndex();
     const last = end.GetContentIndex();
-    const hints = source.GetpSwpHints();
-    if (hints)
-      for (let i = 0; i < hints.Count(); i++) {
-        const hint = hints.Get(i);
-        if (
-          first <= hint.GetStart() &&
-          hint.GetStart() < last &&
-          (hint.Which() === RES_TXTATR_FLYCNT || hint.Which() === RES_TXTATR_ANNOTATION)
-        )
+    for (const entry of selected) {
+      const node = entry.GetTextNode();
+      if (!node) continue;
+      const from = node === source ? first : 0;
+      const to = node === lastNode ? last : node.Len();
+      if (HasUncopiedRedlineHints(node, from, to)) return false;
+    }
+    if (source !== lastNode) {
+      for (const format of source.GetDoc().GetSpzFrameFormats()) {
+        const node = format.GetAnchor().GetAnchorNode();
+        if (node && source.GetIndex() <= node.GetIndex() && node.GetIndex() <= lastNode.GetIndex())
           return false;
       }
+    }
 
     const operations = source.GetDoc().GetDocumentContentOperationsManager();
     const nodes = source.GetNodes();
     const section = nodes.MakeTextSection(
       nodes.GetEndOfRedlines(),
       SwStartNodeType.SwNormalStartNode,
-      source.GetTextFormatColl(),
+      source.GetTextNode()?.GetTextFormatColl() ?? lastNode.GetTextFormatColl(),
     );
     try {
-      const target = nodes.at(section.GetIndex() + 1).GetTextNode();
-      if (!target) throw new Error("Writer redline section has no text node.");
-      const direct = source.GetpSwAttrSet();
-      if (direct) target.SetAttr(direct);
-      const destination = new SwPosition(target);
-      try {
-        operations.CopyRange(this, destination);
-      } finally {
-        destination.Dispose();
-      }
+      if (source === lastNode) {
+        const target = nodes.at(section.GetIndex() + 1).GetTextNode();
+        if (!target) throw new Error("Writer redline section has no text node.");
+        const direct = source.GetpSwAttrSet();
+        if (direct) target.SetAttr(direct);
+        const destination = new SwPosition(target);
+        try {
+          operations.CopyRange(this, destination);
+        } finally {
+          destination.Dispose();
+        }
+      } else
+        this.saveCopy = {
+          paragraphs: CopyTextRangeToSection(source, first, lastNode, last, section),
+        };
       this.SetContentIdx(section);
       return true;
     } finally {
@@ -368,8 +425,58 @@ export class SwRangeRedline extends SwPaM {
     }
   }
 
+  /** Copies a complete table into the native saved redline section. @param table - Original table. @returns Whether the table was copied. */
+  private CopyTableForExport(table: SwTableNode): boolean {
+    const doc = table.GetDoc();
+    const nodes = doc.GetNodes();
+    const start = table.GetIndex();
+    const end = table.EndOfSectionIndex();
+    for (const format of doc.GetSpzFrameFormats()) {
+      const node = format.GetAnchor().GetAnchorNode();
+      if (node && start <= node.GetIndex() && node.GetIndex() <= end) return false;
+    }
+    for (let index = start + 1; index < end; ++index) {
+      const text = nodes.at(index).GetTextNode();
+      if (text && HasUncopiedRedlineHints(text, 0, text.Len())) return false;
+    }
+    const section = nodes.MakeTextSection(
+      nodes.GetEndOfRedlines(),
+      SwStartNodeType.SwNormalStartNode,
+      doc.GetDfltTextFormatColl(),
+    );
+    try {
+      const paragraphs = CopyTableToSection(table, section);
+      this.saveCopy = { paragraphs, table };
+      this.SetContentIdx(section);
+      return true;
+    } finally {
+      if (!this.GetContentIdx()) doc.GetDocumentContentOperationsManager().DeleteSection(section);
+    }
+  }
+
+  /** Reports which save copies retain the original nodes for reverse restoration. @returns Whether original nodes are retained. */
+  HasStructuralSaveCopy(): boolean {
+    return this.saveCopy !== undefined;
+  }
+
+  /** Restores original nodes before their temporary copies change native history indices. @returns Nothing. */
+  RestoreStructuralSaveCopy(): void {
+    const copy = this.saveCopy;
+    if (!copy) return;
+    copy.restore?.();
+    delete copy.restore;
+  }
+
   /** Removes the original text after all deletions have been copied. @returns Nothing. */
   DelCopyOfSection(): void {
+    if (this.saveCopy) {
+      const operations = this.GetPoint().GetNode().GetDoc().GetDocumentContentOperationsManager();
+      const { paragraphs, table } = this.saveCopy;
+      this.saveCopy.restore = table
+        ? operations.DetachCopyOfTable(this, table, paragraphs)
+        : operations.DetachCopyOfTextRange(this, paragraphs);
+      return;
+    }
     const section = this.GetContentStart();
     const start = this.Start();
     const source = start.GetNode().GetTextNode();
@@ -390,6 +497,7 @@ export class SwRangeRedline extends SwPaM {
 
   /** Releases a prepared deletion if the save stops before removing its original text. @returns Nothing. */
   DiscardContentSection(): void {
+    delete this.saveCopy;
     const section = this.GetContentStart();
     if (!section) return;
     this.m_pContentNode?.Dispose();
@@ -399,10 +507,30 @@ export class SwRangeRedline extends SwPaM {
 
   /** Checks the saved section without changing its native owner. @param requireText - Whether review requires a nonempty document interval. @returns Whether the represented content can be shown. */
   CanMoveFromSection(requireText = false): boolean {
+    if (this.GetSectionTable()) return true;
     const content = this.GetSectionText();
     return (
-      !!content && (!requireText || content.source !== content.last || content.source.Len() !== 0)
+      !!content && (!requireText || content.source !== content.last || content.last.Len() !== 0)
     );
+  }
+
+  /** Resolves a saved section containing only one table and its actual outside position. @returns Table with its saved section when admitted. */
+  private GetSectionTable(): { section: SwStartNode; table: SwTableNode } | undefined {
+    const section = this.GetContentStart();
+    const point = this.GetPoint();
+    if (
+      !section ||
+      this.HasMark() ||
+      this.deleteLastPara ||
+      point.GetContentIndex() !== 0 ||
+      point.GetNode().StartOfSectionNode() === section
+    )
+      return undefined;
+    const node = section.GetNodes().at(section.GetIndex() + 1);
+    const table = node.FindTableNode();
+    if (!table || node !== table || table.EndOfSectionIndex() + 1 !== section.EndOfSectionIndex())
+      return undefined;
+    return { section, table };
   }
 
   /** Resolves the saved text endpoints and their insertion target. @returns Connected text nodes or absence. */
@@ -412,16 +540,17 @@ export class SwRangeRedline extends SwPaM {
     if (!section || !target || this.HasMark() || this.deleteLastPara) return undefined;
     const nodes = section.GetNodes();
     const content = nodes.entries().slice(section.GetIndex() + 1, section.EndOfSectionIndex());
-    const source = content[0]?.GetTextNode();
+    const first = content[0];
+    const source = first?.GetTextNode() ?? first?.FindTableNode();
     const last = content.at(-1)?.GetTextNode();
     if (
       !source ||
       !last ||
       target.StartOfSectionNode() === section ||
-      content.some(
-        /** Structural redline restoration requires the corresponding node moves. @param node - Saved section child. @returns Whether text-only movement cannot consume it. */
-        (node) => !node.IsTextNode() || node.StartOfSectionNode() !== section,
-      )
+      source.StartOfSectionNode() !== section ||
+      last.StartOfSectionNode() !== section ||
+      (!GetDeleteAndJoinNodes(source, last) &&
+        (this.GetPoint().GetContentIndex() !== 0 || !GetDeleteFromTableNodes(source, last)))
     )
       return undefined;
     return { section, target, source, last };
@@ -429,12 +558,11 @@ export class SwRangeRedline extends SwPaM {
 
   /** Restores saved redline text through the original range move. @param ranges - Ordered redline table. @param index - This redline's table position. @returns Whether saved text was restored. */
   MoveFromSection(ranges: readonly SwRangeRedline[], index: number): boolean {
-    const content = this.GetSectionText();
+    const content = this.GetSectionText() ?? this.GetSectionTable();
     if (!content) return false;
-    const { section, target, source, last } = content;
-    const nodes = section.GetNodes();
+    const { section } = content;
     const point = this.GetPoint();
-    const document = nodes.GetDoc();
+    const document = section.GetDoc();
     const before: SwPosition[] = [];
     const behind: SwPosition[] = [];
     for (const step of [-1, 1]) {
@@ -450,30 +578,50 @@ export class SwRangeRedline extends SwPaM {
         positions.push(...ends);
       }
     }
-    const offset = point.GetContentIndex();
-    const start = new SwPosition(target, offset, "redline", "before");
-    const sourceStart = new SwPosition(source);
-    const sourceEnd = new SwPosition(last, last.Len());
-    const move = new SwPaM(sourceEnd, sourceStart);
     const operations = document.GetDocumentContentOperationsManager();
-    try {
-      const end = operations.MoveRange(move, point, SwMoveFlags.ALLFLYS);
+    if ("table" in content) {
+      const { table } = content;
+      const anchor = point.GetNode();
+      const nodes = table.GetNodes();
+      const range = new SwNodeRange(table, nodes.at(table.EndOfSectionIndex() + 1));
       try {
-        end.nContent.SetAffinity("before");
-        this.Assign(end, start);
-        this.GetPoint().SetOwnerKind("redline");
-        this.GetMark().SetOwnerKind("redline");
-        for (const bound of before) bound.Assign(this.Start());
-        for (const bound of behind) bound.Assign(this.End());
+        if (!operations.MoveNodeRange(range, anchor)) return false;
       } finally {
-        end.Dispose();
+        range.Dispose();
       }
-    } finally {
-      move.Dispose();
-      sourceEnd.Dispose();
-      sourceStart.Dispose();
-      start.Dispose();
+      const start = new SwPosition(table);
+      try {
+        this.SetMark();
+        this.GetMark().Assign(start);
+      } finally {
+        start.Dispose();
+      }
+    } else {
+      const { target, source, last } = content;
+      const start = new SwPosition(target, point.GetContentIndex(), "redline", "before");
+      const sourceStart = new SwPosition(source);
+      const sourceEnd = new SwPosition(last, last.Len());
+      const move = new SwPaM(sourceEnd, sourceStart);
+      try {
+        const end = operations.MoveRange(move, point, SwMoveFlags.ALLFLYS);
+        try {
+          end.nContent.SetAffinity("before");
+          if (source === source.FindTableNode()) start.Assign(source);
+          this.Assign(end, start);
+        } finally {
+          end.Dispose();
+        }
+      } finally {
+        move.Dispose();
+        sourceEnd.Dispose();
+        sourceStart.Dispose();
+        start.Dispose();
+      }
     }
+    this.GetPoint().SetOwnerKind("redline");
+    this.GetMark().SetOwnerKind("redline");
+    for (const bound of before) bound.Assign(this.Start());
+    for (const bound of behind) bound.Assign(this.End());
     this.m_pContentNode?.Dispose();
     this.m_pContentNode = undefined;
     operations.DeleteSection(section);
@@ -487,6 +635,22 @@ export class SwRangeRedline extends SwPaM {
     this.data.Dispose();
     super.Dispose();
   }
+}
+
+/** Detects object and annotation hints that require the native anchor copy operation. @param text - Original text node. @param from - Inclusive offset. @param to - Exclusive offset. @returns Whether the selected text contains an object or annotation hint. */
+function HasUncopiedRedlineHints(text: SwTextNode, from: number, to: number): boolean {
+  const hints = text.GetpSwpHints();
+  if (!hints) return false;
+  for (let index = 0; index < hints.Count(); ++index) {
+    const hint = hints.Get(index);
+    if (
+      from <= hint.GetStart() &&
+      hint.GetStart() < to &&
+      (hint.Which() === RES_TXTATR_FLYCNT || hint.Which() === RES_TXTATR_ANNOTATION)
+    )
+      return true;
+  }
+  return false;
 }
 
 /** Owns tracked changes in native start/end position order. */

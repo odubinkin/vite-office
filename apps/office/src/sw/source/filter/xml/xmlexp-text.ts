@@ -25,7 +25,11 @@ import {
   sectionParagraphs,
   type XMLBoundWriterFrames,
 } from "./xmltextframe";
-import { projectParagraphMarkers, projectStructuralRedline } from "./xmlexp-markers";
+import {
+  projectParagraphMarkers,
+  projectSectionEndRedline,
+  projectStructuralRedline,
+} from "./xmlexp-markers";
 import type { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
 import {
   CollectFlyAtFlyFrames,
@@ -67,6 +71,7 @@ import { HoriOrientation } from "../../../../offapi/com/sun/star/text/HoriOrient
 import { SwFrameSize, type SwFormatFrameSize } from "../../../inc/fmtfsize";
 import { SvxAdjustItem } from "../../../../editeng/inc/adjustitem";
 import { SvxTabStopItem } from "../../../../editeng/inc/tstpitem";
+import { SvxBreak } from "../../../../editeng/inc/svxenum";
 import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
 import {
   SvxFirstLineIndentItem,
@@ -310,7 +315,10 @@ function projectBlock(block: SwSectionBlock, anchored: XMLBoundWriterFrames): XM
   if (!(block instanceof SwSectionNode) && !(block instanceof SwTableNode))
     return { kind: "paragraph", paragraph: projectParagraph(block, anchored) };
   const redlineStart = projectStructuralRedline(block);
-  const redlineEnd = projectStructuralRedline(block.EndOfSectionNode());
+  const redlineEnd =
+    block instanceof SwSectionNode
+      ? projectSectionEndRedline(block)
+      : projectStructuralRedline(block.EndOfSectionNode());
   const redlines = {
     ...(redlineStart ? { redlineStart } : {}),
     ...(redlineEnd ? { redlineEnd } : {}),
@@ -734,16 +742,7 @@ export function getParagraphProperties(
       ? { verticalAlign: verticalAlign.GetValue() }
       : {}),
     ...(paragraphBreak instanceof SfxInt16Item
-      ? {
-          breakBefore:
-            paragraphBreak.GetValue() === 4 || paragraphBreak.GetValue() === 6
-              ? ("page" as const)
-              : ("auto" as const),
-          breakAfter:
-            paragraphBreak.GetValue() === 5 || paragraphBreak.GetValue() === 6
-              ? ("page" as const)
-              : ("auto" as const),
-        }
+      ? exportParagraphBreak(paragraphBreak.GetValue())
       : {}),
     ...(pageDesc instanceof SwFormatPageDesc
       ? {
@@ -776,4 +775,21 @@ export function getDirectAlignment(item: unknown): OdfParagraphAlignment | undef
   if (!(item instanceof SvxAdjustItem))
     throw new Error("ODT paragraph adjustment item is invalid.");
   return exportParagraphAlignment(item.GetAdjust());
+}
+
+/** Projects the paragraph break to the corresponding ODF edge. @param type - Stored Writer break item. @returns ODF paragraph break properties. */
+function exportParagraphBreak(type: number): OdfParagraphProperties {
+  switch (type) {
+    case SvxBreak.ColumnBefore:
+      return { breakBefore: "column" };
+    case SvxBreak.ColumnAfter:
+      return { breakAfter: "column" };
+    case SvxBreak.ColumnBoth:
+      return {};
+    default:
+      return {
+        breakBefore: type === SvxBreak.PageBefore || type === SvxBreak.PageBoth ? "page" : "auto",
+        breakAfter: type === SvxBreak.PageAfter || type === SvxBreak.PageBoth ? "page" : "auto",
+      };
+  }
 }

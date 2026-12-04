@@ -8,7 +8,8 @@
     "upstreamPath": "sw/source/uibase/ribbar/inputwin.cxx",
     "localSymbols": [
       "SwInputWindow",
-      "UpdateFormulaRange"
+      "UpdateFormulaRange",
+      "SetFormula"
     ],
     "upstreamSymbols": [
       "SwInputWindow::ShowWin",
@@ -18,7 +19,8 @@
     ],
     "preservedResponsibilities": [
       "Opens and restores the original editing target, collects native box selections, updates the current angle-bracket reference and applies the typed Formula item.",
-      "Updates a view-owned cell preview and releases the dispatcher and both rulers before applying or cancelling the typed formula."
+      "Updates a view-owned cell preview and releases the dispatcher and both rulers before applying or cancelling the typed formula.",
+      "Seeds the active formula child with the original display prefix without editing the document and uses the model box name for ordinary range picking."
     ],
     "omittedResponsibilities": [
       "The browser renders the draft without temporarily deleting the native cell contents. Native ruler controller rebinding and asynchronous dispatcher request replay remain unrepresented."
@@ -32,6 +34,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/ribbar/inputwin.ts",
           "marker": "UpdateFormulaRange"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/ribbar/inputwin.ts",
+          "marker": "SetFormula"
         }
       ],
       "upstream": [
@@ -50,6 +60,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx",
           "marker": "InputEdit::UpdateRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx",
+          "marker": "SwInputWindow::SetFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "case FN_TABLE_AUTOSUM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
+          "marker": "SwUndoTableNumFormat::UndoImpl"
         }
       ]
     }

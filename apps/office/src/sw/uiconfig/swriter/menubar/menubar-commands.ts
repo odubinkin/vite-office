@@ -81,6 +81,7 @@ function adaptItems(
             kind: "command",
             ...(resource.showsDialog ? { showsDialog: true } : {}),
             ...((contextualLabels ||
+              commandUrl === WRITER_COMMAND_IDS.insertSection ||
               (stylesMenu && commandUrl === WRITER_COMMAND_IDS.manageStyles)) &&
             resource.popupLabel
               ? { label: resource.popupLabel }

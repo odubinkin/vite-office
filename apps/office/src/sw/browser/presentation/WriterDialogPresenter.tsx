@@ -1,6 +1,7 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { WriterCaptionDialog } from "./WriterCaptionDialog";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { NewStyleDialog } from "../../../sfx2/browser/presentation/NewStyleDialog";
@@ -17,6 +18,8 @@ import { WriterConvertTextTableDialog } from "./WriterConvertTextTableDialog";
 import { WriterSplitCellsDialog } from "./WriterSplitCellsDialog";
 import { WriterInsertRowColumnDialog } from "./WriterInsertRowColumnDialog";
 import { WriterFormatNumberDialog } from "./WriterFormatNumberDialog";
+import { WriterInsertSectionDialog } from "./WriterInsertSectionDialog";
+import { WriterEditSectionDialog } from "./WriterEditSectionDialog";
 import { WriterEditFieldDialog } from "./WriterEditFieldDialog";
 import { WriterManageChangesDialog } from "./WriterManageChangesDialog";
 import { WriterWordCountDialog } from "./WriterWordCount";
@@ -99,6 +102,52 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {request?.request.kind === "insert-section" && (
+        <WriterInsertSectionDialog
+          key={request.id}
+          name={request.request.name}
+          names={request.request.names}
+          unit={unit}
+          pageWidth={view.GetDocShell().GetDoc().GetPageDesc().GetValue().width}
+          onSubmit={
+            /** Commits the native section data and tab values. @param result - Accepted values. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Cancels the section insertion request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "edit-sections" && (
+        <WriterEditSectionDialog
+          key={request.id}
+          sections={request.request.sections}
+          unit={unit}
+          pageWidth={view.GetDocShell().GetDoc().GetPageDesc().GetValue().width}
+          selected={request.request.selected}
+          onSubmit={
+            /** Accepts the native edit section transaction. @param result - Accepted changes. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
+              focusDocument();
+            }
+          }
+          onCancel={
+            /** Discards section drafts and closes the original request. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind === "edit-field" && fieldDialog && (
         <WriterEditFieldDialog
           key={request.id}
@@ -171,6 +220,20 @@ export function WriterDialogPresenter({
                   columnPositions ? { ...result, columnPositions } : result,
                 );
               }
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "caption" && (
+        <WriterCaptionDialog
+          key={request.id}
+          input={request.request.input}
+          close={
+            /** Completes the original caption modal and restores editor focus. @param result - Accepted caption. @returns Nothing. */
+            (result) => {
+              if (result) controller.Complete(request.id, result);
+              else controller.Cancel(request.id);
               focusDocument();
             }
           }

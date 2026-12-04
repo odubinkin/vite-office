@@ -1,4 +1,5 @@
 /** @fileoverview Owns the supported SwTextShell execute/state handlers from textsh1.cxx. */
+import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { paragraphFormattingItemEquals } from "../../core/attr/paragraph-fill";
 import * as ParaItems from "../../../../editeng/source/items/paraitem.controls";
 import { SwBaseShell } from "./basesh";
@@ -78,7 +79,11 @@ import { getParagraphAttributeNodes } from "../../core/edit/edattr-paragraph";
 import { createWriterHyperlinkAction, getWriterHyperlinkAtCursor } from "../../core/edit/editsh";
 import { getWriterSelectedTextRanges } from "../../core/crsr/pam";
 import type { WriterSlotHandler } from "../../../sdi/swriter";
-import { applyBookmarkOperation, createWriterTextCommandRegistry } from "./textsh1-commands";
+import {
+  applyBookmarkOperation,
+  createWriterTextCommandRegistry,
+  InsertPageBreak,
+} from "./textsh1-commands";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwPaM } from "../../core/crsr/pam";
 import { isWriterParagraphListKind, type WriterParagraphListKind } from "../../core/doc/list";
@@ -145,6 +150,7 @@ export interface SwTextShellTarget extends Pick<
   readonly Redo: () => boolean;
   readonly SetPaM: (point: SwPosition, mark?: SwPosition) => boolean;
   readonly SplitNode: () => boolean;
+  readonly DeleteSelection: () => boolean;
   readonly SetPaintLineNumbers: (paint: boolean) => boolean;
   readonly SetPendingCharacterItems: (items: SfxItemSet) => void;
   readonly Undo: () => boolean;
@@ -176,7 +182,7 @@ export class SwTextShell extends SwBaseShell {
 
   /** Observes document editability for the Character dialog. @returns Whether the dialog is available. */
   public CanFormatCharacters(): boolean {
-    return !this.target.GetViewOptions().IsReadonly();
+    return !this.target.GetViewOptions().IsReadonly() && !IsProtectedRange(this.target.GetCursor());
   }
 
   /** Returns the dispatcher-facing shell. @returns Registered Sfx shell. */
@@ -316,9 +322,7 @@ export class SwTextShell extends SwBaseShell {
   }
   /** Inserts a hard page boundary through Writer paragraph structure. @returns Whether inserted. */
   public InsertHardPageBreak(): boolean {
-    const point = this.target.GetCursor().GetPoint();
-    if (point.GetContentIndex() > 0 && !this.target.SplitNode()) return false;
-    return this.SetParagraphItem(new SfxInt16Item(RES_BREAK, 4));
+    return InsertPageBreak(this.target, this);
   }
   /** Applies or removes a hyperlink through the text shell. @param hyperlink - Link metadata. @param text - Optional inserted text. @param range - Optional resolved range. @returns Whether changed. */
   public SetHyperlink(

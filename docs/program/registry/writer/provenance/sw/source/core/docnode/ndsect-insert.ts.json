@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/docnode/ndsect-insert.ts",
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localSymbols": [
+      "IsInsRegionAvailable"
+    ],
+    "upstreamPath": "sw/source/core/docnode/ndsect.cxx",
+    "upstreamSymbols": [
+      "SwDoc::IsInsRegionAvailable"
+    ],
+    "preservedResponsibilities": [
+      "Admits selections within one text story and complete section wrappers, and computes point insertion boundaries around adjacent section sentinels."
+    ],
+    "omittedResponsibilities": [
+      "Desktop cross-table defensive clamping and non-text range admission remain outside the represented shell insertion path."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/ndsect-insert.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the selection and boundary admission from ndsect.cxx independent of the existing connected section-node owner and its native indexing contracts."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndsect-insert.ts",
+          "marker": "IsInsRegionAvailable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::IsInsRegionAvailable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        }
+      ]
+    }
+  }
+}

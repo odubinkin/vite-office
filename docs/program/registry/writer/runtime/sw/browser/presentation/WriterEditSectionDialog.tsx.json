@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.tsx#WriterEditSectionDialog",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#opens the selected Section1 from the pinned tdf146605 ODT",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg::UpdateFromSelection",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, ChangeDismissHdl",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests8/tdf146605.py#test_tdf146605",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, OptionsHdl",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#uses the pinned multi-selection comparison order for section flags"
+      ],
+      "justification": "Presents nested section selection, editable names, protected and hidden checks, hide conditions and temporary removal drafts. The dialog displays stored file links and password state. Opens Options for an eligible single selection and stages accepted formatting in the outer draft. Matches the native first-to-last comparison for Hide and Protect and the cumulative comparison for the condition.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterEditSectionDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

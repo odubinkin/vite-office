@@ -178,6 +178,10 @@ export function WriterEditableParagraph({
       hidden={paragraph.hiddenByParaField}
       style={{
         backgroundColor: paragraph.computedStyle.backgroundColor,
+        ...(paragraph.computedStyle.sectionInsetsPt && {
+          marginLeft: `${paragraph.computedStyle.sectionInsetsPt[0]}pt`,
+          marginRight: `${paragraph.computedStyle.sectionInsetsPt[1]}pt`,
+        }),
         ...paragraph.borderStyle,
         ...(paragraph.borderStyle && isFollow ? { borderTop: "none", paddingTop: 0 } : {}),
         ...(paragraph.borderStyle && fragmentEnd < paragraph.text.length

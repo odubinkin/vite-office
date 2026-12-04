@@ -91,6 +91,8 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:ConvertTextToTable", showsDialog: true },
   { commandUrl: ".uno:ConvertTableToText", showsDialog: true },
   { commandUrl: ".uno:InsertFormula" },
+  { commandUrl: ".uno:AutoSum" },
+  { commandUrl: ".uno:InsertCaptionDialog", showsDialog: true },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
   { commandUrl: ".uno:InsertColumnDialog", showsDialog: true },
@@ -137,6 +139,10 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:StateWordCount", internalLabel: "Word Count" },
   { commandUrl: ".uno:WordCountDialog" },
   { commandUrl: ".uno:NavElement", internalLabel: "Navigate By" },
+  { commandUrl: ".uno:DeleteSections", internalLabel: "Delete Sections" },
+  { commandUrl: ".uno:EditRegion", showsDialog: true },
+  { commandUrl: ".uno:InsertSection", showsDialog: true, popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:EditCurrentRegion", showsDialog: true },
   { commandUrl: ".uno:ScrollToPrevious", internalLabel: "Previous" },
   { commandUrl: ".uno:ScrollToNext", internalLabel: "Next" },
   { commandUrl: ".uno:VRuler", semantics: "check" },
@@ -228,6 +234,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:SetRowHeight", showsDialog: true },
   { commandUrl: ".uno:SetColumnWidth", showsDialog: true },
   { commandUrl: ".uno:TableNumberFormatDialog", showsDialog: true },
+  { commandUrl: ".uno:TableCellBackgroundColor" },
   { commandUrl: ".uno:CellVertTop", semantics: "check" },
   { commandUrl: ".uno:CellVertCenter", semantics: "check" },
   { commandUrl: ".uno:CellVertBottom", semantics: "check" },
@@ -305,6 +312,8 @@ const commandAliases = {
   convertTextToTable: ".uno:ConvertTextToTable",
   convertTableToText: ".uno:ConvertTableToText",
   insertFormula: ".uno:InsertFormula",
+  autoSum: ".uno:AutoSum",
+  insertCaptionDialog: ".uno:InsertCaptionDialog",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
   insertColumnDialog: ".uno:InsertColumnDialog",
@@ -389,6 +398,7 @@ const commandAliases = {
   tableColumnWidth: ".uno:TableColumWidth",
   tableAlignment: ".uno:TableAlignment",
   tableNumberFormatDialog: ".uno:TableNumberFormatDialog",
+  tableCellBackgroundColor: ".uno:TableCellBackgroundColor",
   tableLeftSpace: ".uno:TableLeftSpace",
   tableRightSpace: ".uno:TableRightSpace",
   setRowHeight: ".uno:SetRowHeight",
@@ -411,6 +421,10 @@ const commandAliases = {
   stateWordCount: ".uno:StateWordCount",
   wordCountDialog: ".uno:WordCountDialog",
   navElement: ".uno:NavElement",
+  deleteSections: ".uno:DeleteSections",
+  editRegion: ".uno:EditRegion",
+  insertSection: ".uno:InsertSection",
+  editCurrentRegion: ".uno:EditCurrentRegion",
   scrollToPrevious: ".uno:ScrollToPrevious",
   scrollToNext: ".uno:ScrollToNext",
   toggleVerticalRuler: ".uno:VRuler",
@@ -469,6 +483,8 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:ConvertTextToTable": "CAP-0137",
   ".uno:ConvertTableToText": "CAP-0137",
   ".uno:InsertFormula": "CAP-0137",
+  ".uno:AutoSum": "CAP-0137",
+  ".uno:InsertCaptionDialog": "CAP-0137",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
   ".uno:InsertColumnDialog": "CAP-0137",
@@ -497,6 +513,10 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:BaselineGridVisible": "CAP-0104",
   ".uno:Navigator": "CAP-0104",
   ".uno:NavElement": "CAP-0104",
+  ".uno:DeleteSections": "CAP-0123",
+  ".uno:EditRegion": "CAP-0123",
+  ".uno:InsertSection": "CAP-0123",
+  ".uno:EditCurrentRegion": "CAP-0123",
   ".uno:ScrollToPrevious": "CAP-0104",
   ".uno:ScrollToNext": "CAP-0104",
   ".uno:GotoPage": "CAP-0104",
@@ -589,6 +609,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:TableColumWidth": "CAP-0137",
   ".uno:TableAlignment": "CAP-0137",
   ".uno:TableNumberFormatDialog": "CAP-0137",
+  ".uno:TableCellBackgroundColor": "CAP-0137",
   ".uno:TableLeftSpace": "CAP-0137",
   ".uno:TableRightSpace": "CAP-0137",
   ".uno:SetRowHeight": "CAP-0137",
@@ -970,11 +991,8 @@ for (const [index, text] of (
   )
 ).entries()) {
   if (/['"]\.uno:/.test(text))
-    throw new Error(
-      `Handwritten Writer command URL is forbidden in generated resource adapter: ${runtimeResourcePaths[index]}`,
-    );
+    throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
 }
-
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);

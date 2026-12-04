@@ -1,4 +1,5 @@
 /** @fileoverview Verifies source-backed and synthetic canonical Writer table round trips. */
+import { createWriterDocument } from "../../core/doc/doc";
 import { nativeRowFormatForTest } from "../../../../test/table-row-test-helpers";
 import { nativeBoxFormat, tableBoxFormatForTest } from "../../../../test/table-box-test-helpers";
 import { VertOrientation } from "./../../../../offapi/com/sun/star/text/VertOrientation";
@@ -19,7 +20,6 @@ import {
   encodeWriterDocument,
   decodeWriterDocument,
 } from "../../../browser/filter/xml/writer-document-codec";
-import { createWriterDocument } from "../../core/doc/doc";
 import { SwTableNode } from "../../core/docnode/node";
 import { readOdtDocument } from "./swxml";
 import { writeOdtDocument } from "./wrtxml";
@@ -506,9 +506,10 @@ describe("Writer canonical ODF tables", /** Verifies the bounded table scenario.
         open(style("table", "<style:table-properties/><style:table-properties/>")),
     ).toThrow("Duplicate ODF table style properties");
     expect(
-      /** Verifies the bounded table scenario.  @returns Callback result. */ () =>
-        open(`${tableProps('style:width="1cm"')}${tableProps('style:width="2cm"')}`),
-    ).toThrow("Duplicate ODF table style");
+      open(`${tableProps('style:width="1cm"')}${tableProps('style:width="2cm"')}`)
+        .document.GetTables()[0]
+        ?.GetFormat().width,
+    ).toBe(open(tableProps('style:width="1cm"')).document.GetTables()[0]?.GetFormat().width);
     expect(
       /** Verifies the bounded table scenario.  @returns Callback result. */ () =>
         open(style("table-row", '<style:table-row-properties fo:keep-together="bad"/>', "R")),

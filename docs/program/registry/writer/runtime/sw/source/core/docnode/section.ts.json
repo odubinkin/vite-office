@@ -19,9 +19,10 @@
         "apps/office/src/sw/source/core/docnode/section.ts",
         "apps/office/src/sw/source/filter/xml/odt-text-sections.test.ts",
         "vendor/libreoffice-reference/sw/source/core/docnode/section.cxx",
-        "vendor/libreoffice-reference/sw/qa/extras/odfexport/odfexport.cxx"
+        "vendor/libreoffice-reference/sw/qa/extras/odfexport/odfexport.cxx",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes all sections together and restores nested visibility and protection with one undo"
       ],
-      "justification": "Owns native section data, frame-format inheritance and the content protection item. Physical section frames, linked content refresh and unrepresented section format properties remain outside this slice.",
+      "justification": "Owns native section data, frame-format inheritance and the content protection item. Physical section frames, linked content refresh and unrepresented section format properties remain outside this slice. Copies authored section data for native undo and section copying.",
       "knownViolations": [],
       "localSymbols": [
         "SwSectionData",

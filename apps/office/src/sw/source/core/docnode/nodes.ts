@@ -27,6 +27,8 @@ import {
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SwSectionNode } from "./ndsect";
 import type { SwSectionData } from "./section";
+import { ReparentSectionFormats, SectionUpDown } from "./nodes.section";
+import { ReinsertSectionRedlines } from "../doc/docredln.section";
 import type { SwTOXBase } from "../tox/tox";
 import {
   SwTable,
@@ -226,20 +228,48 @@ export class SwNodes {
     );
   }
 
-  /** Inserts an ordinary named section at a native text boundary. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @returns Connected owner with an initial text node. */
-  public InsertTextSection(before: SwNode, data: SwSectionData, tox?: SwTOXBase): SwSectionNode {
+  /** Inserts a named section at a text boundary or around an existing complete content range. @param before - Existing insertion boundary. @param data - Section data. @param tox - Owned index descriptor for a TOX content section. @param last - Last selected direct block, if wrapping content. @param createParagraph - Whether to create a paragraph in an empty section. @returns Connected section. */
+  public InsertTextSection(
+    before: SwNode,
+    data: SwSectionData,
+    tox?: SwTOXBase,
+    last?: SwNode,
+    createParagraph = true,
+  ): SwSectionNode {
     if (before.GetNodes() !== this) throw new Error("Writer section belongs to another document.");
     const index = before.GetIndex();
     const parent = before.StartOfSectionNode();
+    if (
+      last &&
+      (last.GetNodes() !== this || last.StartOfSectionNode() !== parent || last.GetIndex() < index)
+    )
+      throw new Error("Writer section selection must remain in one text owner.");
+    const boundary = last
+      ? (last instanceof SwStartNode ? last.EndOfSectionIndex() : last.GetIndex()) + 1
+      : index;
     const format = parent.FindSectionNode()?.GetSection().GetFormat();
     const start = new SwSectionNode(this, parent, data, format, tox);
     const end = new SwEndNode(this, start);
     start.setEndOfSection(end);
-    this.nodeArray.splice(index, 0, start, end);
-    this.MakeTextNode(
-      end,
-      before.GetTextNode()?.GetTextFormatColl() ?? this.document.GetDfltTextFormatColl(),
-    );
+    this.InsertNode(end, boundary);
+    this.InsertNode(start, index);
+    if (last) {
+      const firstIndex = new SwNodeIndex(start);
+      const lastIndex = new SwNodeIndex(end);
+      try {
+        SectionUpDown(firstIndex, lastIndex);
+        ReparentSectionFormats(this, start.GetIndex() + 1, end.GetIndex());
+        ReinsertSectionRedlines(start);
+      } finally {
+        firstIndex.Dispose();
+        lastIndex.Dispose();
+      }
+    } else if (createParagraph) {
+      this.MakeTextNode(
+        end,
+        before.GetTextNode()?.GetTextFormatColl() ?? this.document.GetDfltTextFormatColl(),
+      );
+    }
     return start;
   }
 
@@ -579,7 +609,6 @@ export class SwNodes {
     this.nodeArray.splice(index, count);
     this.document.NotifyModelChange({ index, kind: "node-removed" });
   }
-
   /** Destroys owned detached nodes after the retaining undo action is discarded. @param removed - Detached complete section. @returns Nothing. */
   public DestroyDetachedSection(removed: readonly SwNode[]): void {
     this.DestroyNodes(removed);
@@ -613,22 +642,32 @@ export class SwNodes {
       throw new Error("Writer fly history requires a fly section.");
     return this.DetachSection(section, target, offset);
   }
-
   /** Moves a complete table section into Writer undo storage while correcting live text positions. @param section - Connected table node. @param target - Legal caret outside the table. @returns Detached native nodes. */
-  public DetachTableSection(section: SwTableNode, target: SwTextNode): readonly SwNode[] {
+  public DetachTableSection(section: SwTableNode, target: SwPosition): readonly SwNode[] {
     const start = this.indexOf(section);
-    const end = section.EndOfSectionIndex();
-    const destination = this.indexOf(target);
-    if (destination >= start && destination <= end)
+    const destination = target.GetNodeIndex();
+    const paragraph = target.GetNode().GetTextNode();
+    if (!paragraph || (destination >= start && destination <= section.EndOfSectionIndex()))
       throw new Error("Writer table history needs a surviving content position.");
-    return this.DetachSection(section, target);
+    return this.DetachSection(section, paragraph, target.GetContentIndex());
   }
-
   /** Removes the layout owners and detaches the complete logical section for undo. @param section - Connected section start. @param target - Optional corrected content position. @param offset - Correction offset in the surviving node. @returns Detached native nodes. */
-  private DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
-    const start = section.GetIndex();
-    const end = section.EndOfSectionNode().GetIndex();
-    const detached = this.nodeArray.slice(start, end + 1);
+  public DetachSection(section: SwStartNode, target?: SwTextNode, offset = 0): readonly SwNode[] {
+    return this.DetachNodeRange(
+      section.GetIndex(),
+      section.EndOfSectionIndex() + 1,
+      target,
+      offset,
+    );
+  }
+  /** Detaches balanced native nodes without destroying their retained formats. @param start - First index. @param limit - Exclusive end. @param target - Surviving text position owner. @param offset - Correction offset. @returns Original detached nodes. */
+  public DetachNodeRange(
+    start: number,
+    limit: number,
+    target?: SwTextNode,
+    offset = 0,
+  ): readonly SwNode[] {
+    const detached = this.nodeArray.slice(start, limit);
     for (const node of detached) {
       if (node instanceof SwTableNode) destroyTableFrames(node.GetTable());
       if (node instanceof SwTextNode) {
@@ -640,21 +679,18 @@ export class SwNodes {
     this.RemoveNode(start, detached.length, false);
     return detached;
   }
-
   /** Restores the original fly section at its saved position. @param index - Saved position. @param section - Owned detached nodes. @returns Nothing. */
   public RestoreFlySection(index: number, section: readonly SwNode[]): void {
     this.RestoreSection(index, section);
   }
-
   /** Restores the original table section at its native node position. @param index - Saved position. @param section - Owned detached table nodes. @returns Nothing. */
   public RestoreTableSection(index: number, section: readonly SwNode[]): void {
     if (!(section[0] instanceof SwTableNode))
       throw new Error("Writer table history requires a table section.");
     this.RestoreSection(index, section);
   }
-
   /** Restores a complete section and re-registers its list and outline owners. @param index - Saved position. @param section - Actual detached nodes. @returns Nothing. */
-  private RestoreSection(index: number, section: readonly SwNode[]): void {
+  public RestoreSection(index: number, section: readonly SwNode[]): void {
     for (const [offset, node] of section.entries()) this.InsertNode(node, index + offset);
     for (const node of section) {
       if (!(node instanceof SwTextNode)) continue;
@@ -709,41 +745,11 @@ export class SwNodes {
         start.setEndOfSection(end);
       }
       range.aEnd.Assign(range.aEnd, -1);
-      SwNodes.SectionUpDown(temporary, range.aEnd);
+      SectionUpDown(temporary, range.aEnd);
     } finally {
       temporary.Dispose();
     }
   }
-  /** Original shared forward stack walk repairs parents and matching ends until the stack empties at/beyond the supplied boundary, not merely until that index. @param start - Actual starting section index. @param end - Actual lower completion boundary. @returns Nothing. */
-  private static SectionUpDown(start: SwNodeIndex, end: SwNodeIndex): void {
-    const first = start.GetNode();
-    if (!(first instanceof SwStartNode)) throw new Error("assert(SectionUpDown section start)");
-    const stack: SwStartNode[] = [first],
-      current = new SwNodeIndex(start, 1);
-    try {
-      for (;;) {
-        const node = current.GetNode(),
-          parent = stack.at(-1);
-        if (!parent) throw new Error("assert(SectionUpDown nonempty start stack)");
-        node.SetStartOfSection(parent);
-        if (node instanceof SwStartNode) stack.push(node);
-        else if (node instanceof SwEndNode) {
-          parent.setEndOfSection(node);
-          stack.pop();
-          if (stack.length !== 0) {
-            current.Assign(current, 1);
-            continue;
-          } else if (current.GetIndex() < end.GetIndex())
-            stack.unshift(parent.StartOfSectionNode());
-          else break;
-        }
-        current.Assign(current, 1);
-      }
-    } finally {
-      current.Dispose();
-    }
-  }
-
   /** Original MakeTextSection inserts start/end first, then creates the initial text node immediately before that new end. Structural tags do not create unrelated frame/header/footnote objects. @param where - Actual insertion boundary. @param type - Original section tag. @param coll - Actual document collection. @returns Connected section start. */
   public MakeTextSection(
     where: SwNode,
@@ -796,7 +802,7 @@ export class SwNodes {
     return node;
   }
 
-  /** Moves the represented contiguous range of text and complete table sections to a connected destination, retaining actual node and content indices. @param range - Source half-open interval. @param destination - Existing node before which to insert. @returns Whether the range was moved. */
+  /** Moves text and complete named or table sections to a connected destination, retaining actual node and content indices. @param range - Source half-open interval. @param destination - Existing node before which to insert. @returns Whether the range was moved. */
   public MoveNodes(range: SwNodeRange, destination: SwNode): boolean {
     if (
       destination.GetNodes() !== this ||
@@ -809,13 +815,13 @@ export class SwNodes {
     const target = destination.GetIndex();
     if (first >= last || (first <= target && target <= last)) return false;
     const moved = this.nodeArray.slice(first, last);
-    const children: (SwTextNode | SwTableNode)[] = [];
+    const children: SwSectionBlock[] = [];
     const section = range.aStart.GetNode().StartOfSectionNode();
     const parent = destination.StartOfSectionNode();
     for (let index = first; index < last;) {
       const node = this.at(index);
       if (node.StartOfSectionNode() !== section) return false;
-      if (node instanceof SwTableNode) {
+      if (node instanceof SwTableNode || node instanceof SwSectionNode) {
         const end = node.EndOfSectionNode().GetIndex();
         if (end >= last) return false;
         index = end + 1;
@@ -833,6 +839,7 @@ export class SwNodes {
     else this.nodeArray.copyWithin(target + moved.length, target, first);
     for (const [offset, node] of moved.entries()) this.nodeArray[insertion + offset] = node;
     for (const node of children) node.SetStartOfSection(parent);
+    ReparentSectionFormats(this, insertion, insertion + moved.length);
     for (const node of moved)
       if (node instanceof SwTextNode) {
         node.AddToList();

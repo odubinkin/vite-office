@@ -67,7 +67,7 @@
         },
         {
           "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-editing.ts",
-          "marker": "HasReadonlyTableSelection"
+          "marker": "HasReadonlySel"
         },
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
@@ -80,6 +80,62 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "partitions extended tracked deletion when the leading table and the last text have different owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -114,6 +170,34 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
           "marker": "DelSelectedObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::DelTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/crsrsh.cxx",
+          "marker": "SwCursorShell::ExtendedSelectedAll"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -148,7 +232,13 @@
       "Leaf4586BY removes the fragment-shaped SwUndoReplace dependency. Explicit rich-fragment replacement now composes actual SwUndoDelete/SwUndoInsert into one list command, or uses SwUndoAttr for equal-text formatting changes. Preserve original before/after cursor state and no-op guards without routing imported fragment styling into native string ReplaceText.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
       "Uses native cell read-only state before inserting at the cursor.",
-      "Deletes the selected native fly using the original layout payload."
+      "Deletes the selected native fly using the original layout payload.",
+      "Applies the native section-aware editability guard to text, field, paste and targeted replacement entry points.",
+      "Routes ordinary marked Delete and Backspace selections across named sections through the native DeleteSel and existing physical join history.",
+      "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints.",
+      "Routes extended Select All to structural-start deletion and groups separately deleted trailing tables with the corrected remaining selection.",
+      "Passes the same structural leading table boundary to both ordinary and recorded extended selection deletion.",
+      "Routes the browser Delete key through the original leading section sentinel returned by extended Select All."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",
@@ -162,7 +252,5 @@
       "rationale": "Split structural Writer editing functions receive the actual SwWrtShell owner through a type-only import erased from the runtime graph. This retains native shell identity and the enforced1000-line source budget without a callback port or secondary editing object.",
       "stackNecessity": "responsibility-split"
     }
-  },
-  "legacyOrder": 269,
-  "filenameOrder": 5
+  }
 }

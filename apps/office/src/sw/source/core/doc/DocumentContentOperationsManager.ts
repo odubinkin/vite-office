@@ -4,7 +4,11 @@
  */
 
 import { SwUndoDelete } from "../undo/undel";
+import { SwUndoDeleteTable } from "../undo/undel-table";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { SwUndoReviewOverlaps } from "../undo/unredln-overlap";
 import type { SwUndoCursorState } from "../undo/undobj";
+import type { SwRangeRedline } from "./docredln";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../fields/chpfld";
 import { SwPageNumberField } from "../fields/docufld.pagenumber";
@@ -15,6 +19,11 @@ import { SetAttrMode } from "../../../inc/swtypes";
 import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
+import {
+  GetBalancedDeletionRanges,
+  GetSectionDeletionRanges,
+  type SwDeletedNodeRange,
+} from "../docnode/nodes.section";
 import { DelBookmarks } from "./docbm";
 import { SwNodeIndex } from "../crsr/pam";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
@@ -23,14 +32,20 @@ import { SwTextField, isOrdinaryTextField, type SwTextFieldValue } from "../../.
 import { SwTextAnnotationField } from "../../../inc/txtannotationfld";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
 import type { SwPostItField } from "../fields/docufld";
-import type { SwNode } from "../docnode/node";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { SwPaM, SwPosition } from "../crsr/pam";
-import { SwContentNode } from "../docnode/node";
+import { SwContentNode, type SwNode, type SwTableNode } from "../docnode/node";
 import { SwTextNode, type SwTextFragment } from "../txtnode/ndtxt";
 import type { SwDoc } from "./doc";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { PrepareJoinNext, sw_GetJoinFlags, sw_JoinText } from "./docedt";
+import {
+  GetDeleteAndJoinNodes,
+  GetDeleteFromTableNodes,
+  GetStructuralDeleteNodes,
+  PrepareJoinNext,
+  sw_GetJoinFlags,
+  sw_JoinText,
+} from "./docedt";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import { SwPoolFormatId } from "../../../inc/poolfmt";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -89,7 +104,7 @@ export class DocumentContentOperationsManager {
     return format;
   }
 
-  /** Moves a represented native interval with its complete nested table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */
+  /** Moves a represented native interval with its complete named and table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */
   public MoveNodeRange(range: SwNodeRange, destination: SwNode): boolean {
     return this.document.GetNodes().MoveNodes(range, destination);
   }
@@ -461,8 +476,11 @@ export class DocumentContentOperationsManager {
     return true;
   }
 
-  /** Deletes a registered body-text selection and joins its boundaries in native order. Nontext sections/redlines/marks and native Undo construction remain outside this kernel. @param range - Actual selected range. @returns Whether deleted. */
-  public DeleteAndJoin(range: SwPaM): boolean {
+  /** Deletes a registered body-text selection and joins its boundaries in native order. Moves the consumed paragraph across any surviving section boundaries. @param range - Actual selected range. @param retain - Undo storage for original node intervals when enabled. @returns Whether deleted. */
+  public DeleteAndJoin(
+    range: SwPaM,
+    retain?: (ranges: readonly SwDeletedNodeRange[]) => void,
+  ): boolean {
     if (!range.HasMark()) return false;
     const { joinText, joinPrev } = sw_GetJoinFlags(range);
     if (!joinText) return this.DeleteRange(range);
@@ -472,24 +490,152 @@ export class DocumentContentOperationsManager {
       last = this.GetTextNode(end, "deletion");
     const startOffset = start.GetContentIndex(),
       endOffset = end.GetContentIndex();
-    const selected = this.document.nodes.entries().slice(first.GetIndex(), last.GetIndex() + 1);
-    if (
-      selected.some(
-        /** Rejects unimplemented structural selection before mutation. @param node - Selected node. @returns Unsupported node or section. */
-        (node) => !(node instanceof SwTextNode),
-      )
-    )
-      throw new Error("Writer DeleteAndJoin requires text nodes in one section.");
-    first.EraseText(startOffset);
-    last.EraseText(0, endOffset);
-    for (const node of selected.slice(1, -1))
-      this.document.nodes.removeTextNode(node as SwTextNode);
-    range.GetPoint().Assign(first, startOffset);
-    sw_JoinText(range, joinPrev);
+    const selected = GetDeleteAndJoinNodes(first, last);
+    if (!selected)
+      throw new Error(
+        "Writer DeleteAndJoin requires text nodes in one section or across named sections in a common story.",
+      );
+    const nodes = this.document.GetNodes();
     const survivor = joinPrev ? last : first;
-    range.GetPoint().Assign(survivor, startOffset);
-    range.GetMark().Assign(survivor, startOffset);
-    return true;
+    const removedNode = joinPrev ? first : last;
+    const oldParent = removedNode.StartOfSectionNode();
+    const hasSectionBoundaries = selected.some(
+      /** Detects a splice that must retain or release complete structural nodes. @param node - Original node. @returns Whether structure is present. */
+      (node) => !node.IsTextNode(),
+    );
+    const apply =
+      /** Deletes the selected contents and joins the surviving paragraph. @returns Whether deleted. */
+      () => {
+        let removed: readonly SwDeletedNodeRange[] | undefined;
+        if (hasSectionBoundaries) removed = this.DeleteSectionNodes(range, first, last, joinPrev);
+        first.EraseText(startOffset);
+        last.EraseText(0, endOffset);
+        if (!hasSectionBoundaries)
+          for (const node of selected.slice(1, -1)) nodes.removeTextNode(node as SwTextNode);
+        range.GetPoint().Assign(first, startOffset);
+        sw_JoinText(range, joinPrev);
+        if (removed) {
+          removedNode.SetStartOfSection(oldParent);
+          if (retain) retain(removed);
+          else for (const entry of removed) nodes.DestroyDetachedSection(entry.nodes);
+        }
+        range.GetPoint().Assign(survivor, startOffset);
+        range.GetMark().Assign(survivor, startOffset);
+        return true;
+      };
+    if (!hasSectionBoundaries || retain) return apply();
+    this.document.GetIDocumentMarkAccess().DeleteMarks(first, last, startOffset, endOffset);
+    const manager = this.document.GetIDocumentRedlineAccess();
+    const table = manager.GetRedlineTable();
+    if (manager.GetRedlineFlags() & RedlineFlags.Ignore || !table.entries().length) return apply();
+    const changes = new SwUndoReviewOverlaps();
+    const crosses = oldParent !== survivor.StartOfSectionNode();
+    try {
+      return changes.Delete(
+        table,
+        undefined,
+        start,
+        end,
+        apply,
+        crosses,
+        crosses ? removedNode : undefined,
+      );
+    } finally {
+      changes.Dispose();
+    }
+  }
+
+  /** Deletes from a leading structural node to a trailing text position without joining. @param range - Native structural selection. @param sectionEnd - Last enclosing section boundary consumed by forward deletion. @param retain - Optional original node retention for undo. @returns Removed trailing paragraph fragment, or absence for an invalid range. */
+  public DeleteStructuralRange(
+    range: SwPaM,
+    sectionEnd: SwNode | undefined,
+    retain?: (ranges: readonly SwDeletedNodeRange[]) => void,
+  ): SwTextFragment | undefined {
+    const start = range.Start();
+    const end = range.End();
+    const first = start.GetNode();
+    const last = this.GetTextNode(end, "deletion");
+    if (!GetStructuralDeleteNodes(first, last)) return undefined;
+    const nodes = this.document.GetNodes();
+    const count = end.GetContentIndex();
+    if (sectionEnd) this.MoveDeleteBoundary(last, nodes.at(sectionEnd.GetIndex() + 1));
+    const target = new SwPosition(last);
+    try {
+      const removedText = last.CutTextFragment(0, count, true);
+      PaMCorrAbs(range, target);
+      const removals = GetBalancedDeletionRanges(nodes, first.GetIndex(), last.GetIndex());
+      for (const entry of removals.slice().reverse()) {
+        const removed = nodes.DetachNodeRange(entry.index, entry.index + entry.nodes.length, last);
+        if (!retain) nodes.DestroyDetachedSection(removed);
+      }
+      retain?.(removals);
+      range.GetPoint().Assign(target);
+      range.DeleteMark();
+      return removedText;
+    } finally {
+      target.Dispose();
+    }
+  }
+
+  /** Moves the surviving text boundary across section sentinels for deletion and its inverse. @param paragraph - Surviving native text node. @param destination - Node following its new position. @returns Nothing. */
+  public MoveDeleteBoundary(paragraph: SwTextNode, destination: SwNode): void {
+    const move = new SwNodeRange(paragraph, 0, paragraph, 1);
+    try {
+      if (!this.document.GetNodes().MoveNodes(move, destination))
+        throw new Error("Writer could not move the deletion boundary.");
+    } finally {
+      move.Dispose();
+    }
+  }
+
+  /** Moves complete selected structural nodes and places the losing paragraph next to its survivor. @param range - Live selected text. @param first - Leading paragraph. @param last - Trailing paragraph. @param joinPrev - Whether the trailing paragraph survives. @returns Detached original ranges, including the paragraph still waiting to be joined. */
+  private DeleteSectionNodes(
+    range: SwPaM,
+    first: SwTextNode,
+    last: SwTextNode,
+    joinPrev: boolean,
+  ): SwDeletedNodeRange[] {
+    const nodes = this.document.GetNodes();
+    const removals = GetSectionDeletionRanges(first, last, joinPrev);
+    const removed = joinPrev ? first : last;
+    const survivor = joinPrev ? last : first;
+    const target = joinPrev ? range.End() : range.Start();
+    if (removed.StartOfSectionNode() !== survivor.StartOfSectionNode()) {
+      const move = new SwNodeRange(removed, 0, removed, 1);
+      try {
+        const destination = joinPrev ? survivor : nodes.at(survivor.GetIndex() + 1);
+        if (!nodes.MoveNodes(move, destination))
+          throw new Error("Writer could not move the joined paragraph into its surviving section.");
+      } finally {
+        move.Dispose();
+      }
+    }
+    for (const entry of removals) {
+      const selected = entry.nodes.filter(
+        /** Leaves the losing paragraph connected until the native join consumes it. @param node - Removed graph node. @returns Whether this node can be detached immediately. */
+        (node) => node !== removed,
+      );
+      const firstRemoved = selected[0];
+      const lastRemoved = selected.at(-1);
+      if (!firstRemoved || !lastRemoved) continue;
+      const lower = new SwPosition(firstRemoved);
+      const upper = new SwPosition(lastRemoved, lastRemoved.GetTextNode()?.Len() ?? 0);
+      const selection = new SwPaM(upper, lower);
+      try {
+        PaMCorrAbs(selection, target);
+        nodes.DetachNodeRange(
+          lower.GetNodeIndex(),
+          upper.GetNodeIndex() + 1,
+          survivor,
+          target.GetContentIndex(),
+        );
+      } finally {
+        selection.Dispose();
+        upper.Dispose();
+        lower.Dispose();
+      }
+    }
+    return removals;
   }
 
   /** Splits a text node at one canonical position and inserts the trailing node. @param position - Split position. @returns Inserted trailing text node. */
@@ -559,6 +705,23 @@ export class DocumentContentOperationsManager {
     return fragment.text.length;
   }
 
+  /** Collapses the live change with its native deletion history for export. @param change - Live range. @param paragraphs - Original and saved nodes. @returns Callback restoring the live document after export. */
+  public DetachCopyOfTextRange(
+    change: SwRangeRedline,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    return SwUndoDelete.DetachCopyOfTextRange(change, paragraphs);
+  }
+
+  /** Collapses a whole table's structural redline for ODT export. @param change - Native deletion range. @param table - Table being removed. @param paragraphs - Original and copied cells. @returns Callback reattaching the original graph. */
+  public DetachCopyOfTable(
+    change: SwRangeRedline,
+    table: SwTableNode,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    return SwUndoDeleteTable.DetachCopyForExport(change, table, paragraphs);
+  }
+
   /** Moves native text while retaining owned attributes. ALLFLYS also moves complete saved redline paragraphs and their paragraph anchors. @param source - Source range. @param target - Destination before removal. @param flags - Native movement flags. @returns Destination after the move. */
   public MoveRange(source: SwPaM, target: SwPosition, flags = SwMoveFlags.DEFAULT): SwPosition {
     if (flags & SwMoveFlags.ALLFLYS) return this.MoveWholeTextRange(source, target);
@@ -584,25 +747,35 @@ export class DocumentContentOperationsManager {
   private MoveWholeTextRange(range: SwPaM, position: SwPosition): SwPosition {
     const start = range.Start(),
       end = range.End();
-    const first = this.GetTextNode(start, "move"),
-      last = this.GetTextNode(end, "move");
+    const leading = start.GetNode();
+    const last = this.GetTextNode(end, "move");
+    const first = leading.GetTextNode();
     const target = this.GetTextNode(position, "move destination");
-    const nodes = first.GetNodes();
     if (
       start.GetContentIndex() !== 0 ||
       end.GetContentIndex() !== last.Len() ||
-      first.StartOfSectionNode() !== last.StartOfSectionNode() ||
-      (first.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
-      nodes
-        .entries()
-        .slice(first.GetIndex(), last.GetIndex() + 1)
-        .some(
-          /** Validates connected text before taking apart the destination. @param node - Original interval node. @returns Whether structural movement is required. */
-          (node) => !node.IsTextNode() || node.StartOfSectionNode() !== first.StartOfSectionNode(),
-        )
+      leading.StartOfSectionNode() !== last.StartOfSectionNode() ||
+      (leading.GetIndex() <= target.GetIndex() && target.GetIndex() <= last.GetIndex()) ||
+      (!GetDeleteAndJoinNodes(leading, last) &&
+        (position.GetContentIndex() !== 0 || !GetDeleteFromTableNodes(leading, last)))
     )
-      throw new Error("Writer ALLFLYS move requires complete text nodes within one section.");
+      throw new Error(
+        "Writer ALLFLYS move requires complete text and structural nodes within one owner.",
+      );
     const offset = position.GetContentIndex();
+    if (!first) {
+      const prefix = new SwNodeRange(leading, last);
+      try {
+        if (!this.MoveNodeRange(prefix, target))
+          throw new Error("Writer could not relocate the saved leading table and paragraphs.");
+      } finally {
+        prefix.Dispose();
+      }
+      const lastStyle = last.Len() ? last.GetTextFormatColl() : undefined;
+      const inserted = this.MoveTextBoundary(last, target, offset);
+      if (lastStyle) target.ChgFormatColl(lastStyle, false);
+      return inserted;
+    }
     const copyFirstStyle = target.Len() === 0 || (first !== last && offset === 0);
     const firstStyle = copyFirstStyle ? first.GetTextFormatColl() : undefined;
     if (first === last) {

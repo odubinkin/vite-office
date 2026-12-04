@@ -1,6 +1,7 @@
 /** @fileoverview Visible Writer paragraph extents from native redlnitr.cxx and txtfrm.cxx. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
 import type { SwDoc } from "../doc/doc";
+import { GetNamedSectionBoundary } from "../docnode/nodes.section";
 import { SwTableNode, type SwNode } from "../docnode/node";
 import { IsTableHiddenByRedlines } from "../table/swtable-redline";
 import type { SwTextNode } from "../txtnode/ndtxt";
@@ -139,7 +140,7 @@ export function GetRedlineMerge(node: SwTextNode): MergedPara | undefined {
   return merge && GetMergedTextNodes(merge)?.includes(node) ? merge : undefined;
 }
 
-/** Reads the text members and skips complete tables deleted within the merged range. @param merge - Merged paragraph. @returns Members or absence when visible structural frames intervene. */
+/** Reads merged text across named sections and skips tables completely deleted within the range. @param merge - Merged paragraph. @returns Members or absence when visible structural frames intervene. */
 function GetMergedTextNodes(merge: MergedPara): readonly SwTextNode[] | undefined {
   const members: SwTextNode[] = [];
   const entries = merge.first.GetNodes().entries();
@@ -147,7 +148,7 @@ function GetMergedTextNodes(merge: MergedPara): readonly SwTextNode[] | undefine
     const entry = entries[index];
     const member = entry?.GetTextNode();
     if (member) members.push(member);
-    else {
+    else if (!entry || !GetNamedSectionBoundary(entry)) {
       if (
         !(entry instanceof SwTableNode) ||
         entry.EndOfSectionIndex() >= merge.last.GetIndex() ||

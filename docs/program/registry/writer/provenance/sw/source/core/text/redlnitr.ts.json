@@ -22,6 +22,18 @@
         {
           "path": "apps/office/src/sw/source/core/crsr/findtxt.test.ts",
           "marker": "searches merged layout text"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "records selected deletion through named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "skips the incompatible native candidate"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "cancels the current author's selected section insertion"
         }
       ],
       "upstream": [
@@ -32,11 +44,16 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/text/txtfrm.cxx",
           "marker": "MapViewToModel(MergedPara"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
         }
       ]
     },
     "preservedResponsibilities": [
-      "Visible text extents and bidirectional UTF-16 mapping for hidden deletion ranges."
+      "Visible text extents and bidirectional UTF-16 mapping for hidden deletion ranges.",
+      "Includes the text members enclosed by named section sentinels when one valid deletion covers the entire section within its merged paragraph."
     ],
     "omittedResponsibilities": [
       "Merged frame reformatting, fieldmark display options and structural deletion endpoints."

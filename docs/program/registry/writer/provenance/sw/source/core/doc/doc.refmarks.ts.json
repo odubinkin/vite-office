@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/doc/doc.refmarks.ts",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "ForEachRefMark"
+    ],
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/doc.refmarks.ts",
+          "marker": "ForEachRefMark"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "deletes a range reference from the Navigator and refreshes its field through undo and redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doc.cxx",
+          "marker": "SwDoc::ForEachRefMark"
+        }
+      ]
+    },
+    "upstreamPath": "sw/source/core/doc/doc.cxx",
+    "upstreamSymbols": [
+      "SwDoc::ForEachRefMark"
+    ],
+    "preservedResponsibilities": [
+      "Enumerates marks in native node and hint order from the attached Writer document.",
+      "Deletes attached point or range references while preserving the actual text covered by a range."
+    ],
+    "omittedResponsibilities": [
+      "Reference lookup by pool surrogate and the native mutable UNO callback variants are outside this generator."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/doc.refmarks.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "A focused TypeScript module shares the reference traversal between SwDoc lookup and the Navigator while keeping native paragraph ownership and hint ordering."
+    }
+  }
+}

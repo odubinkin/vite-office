@@ -20,13 +20,21 @@ import {
 } from "../../core/undo/undel";
 import { createWriterInsertTextAction } from "../../core/edit/editsh";
 import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
-import { createWriterDeleteSelectionOperation } from "../../core/edit/eddel";
+import {
+  createWriterDeleteFromStructuralStart,
+  createWriterDeleteSelectionOperation,
+} from "../../core/edit/eddel";
+import type { SwTableNode } from "../../core/docnode/node";
 import {
   createWriterReadFragmentAction,
   createWriterReadTextOperation,
 } from "../../filter/basflt/shellio";
 import { SwUndoInsert } from "../../core/undo/unins";
-import { sw_GetJoinFlags } from "../../core/doc/docedt";
+import {
+  GetDeleteAndJoinNodes,
+  GetStructuralDeleteNodes,
+  sw_GetJoinFlags,
+} from "../../core/doc/docedt";
 import { GetAutoParagraphDirectionItem } from "../../core/doc/DocumentContentOperationsManager.attr";
 import { SwUndoAttr, SwUndoParagraphItem } from "../../core/undo/unattr";
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
@@ -36,7 +44,7 @@ import { SwUndoSplitNode } from "../../core/undo/unspnd";
 import { RecordDeletionAtCursor } from "./delete-redline";
 import { getWriterTypingCharacterClass } from "./delete";
 import type { SwWrtShell } from "./wrtsh1";
-import { GetTableCursorStart } from "../../core/crsr/trvltbl";
+import { GetTableCursorStart, IsProtectedContent } from "../../core/crsr/trvltbl";
 import { SwUndoDeleteTable } from "../../core/undo/undel-table";
 import { SvxFirstLineIndentItem } from "../../../../editeng/inc/lrspitem";
 import {
@@ -218,7 +226,7 @@ function applyTextAndDirection(
 
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
@@ -285,20 +293,74 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
   );
 }
 
+/** Removes the trailing tables before deleting the corrected selection, as in native DeleteSel. @param shell - Active Writer shell. @param tables - Trailing tables in reverse document order. @param direction - Original key direction. @returns Whether the document changed. */
+function DeleteTrailingTables(
+  shell: SwWrtShell,
+  tables: readonly SwTableNode[],
+  direction: SwUndoDeleteDirection,
+): boolean {
+  return shell.RunNotificationTransaction(
+    /** Keeps the separately removed native tables in the same undo unit as the remaining selection. @returns Whether anything was deleted. */
+    () => {
+      const undo = shell.GetDoc().GetUndoManager();
+      const cursor = shell.GetCursor();
+      const range = new SwPaM(cursor.GetPoint(), cursor.GetMark());
+      undo.StartUndo("Delete");
+      try {
+        for (const table of tables) {
+          const before = shell.CaptureCursorState();
+          try {
+            shell.ApplyAction(new SwUndoDeleteTable(table, before));
+          } finally {
+            before.pendingCharacterItems.Dispose();
+          }
+        }
+        if (range.GetPoint().compare(range.GetMark()) !== 0) {
+          shell.SetPaM(range.GetPoint(), range.GetMark());
+          DeleteAtCursor(shell, direction);
+        }
+        return true;
+      } finally {
+        undo.EndUndo();
+        range.Dispose();
+      }
+    },
+  );
+}
+
 /** Deletes the active selection or one adjacent grapheme. @param direction - Logical direction. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirection): boolean {
+  const cursor = shell.GetCursor();
+  const extended =
+    cursor.HasMark() && !cursor.IsMultiSelection() && shell.StartsWith_() !== "none"
+      ? shell.ExtendedSelectedAll()
+      : undefined;
+  if (extended?.[1].length) return DeleteTrailingTables(shell, extended[1], direction);
+  const first = extended?.[0];
+  const table = first?.FindTableNode();
+  const leadingTable = table === first ? (table ?? undefined) : undefined;
   if (shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn())
     return RecordDeletionAtCursor(
       shell,
       direction,
       direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
+      leadingTable,
     );
   const before = shell.CaptureCursorState();
-  const cursor = shell.GetCursor();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
   const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
   if (mark !== undefined || cursor.IsMultiSelection()) {
+    if (leadingTable || first?.GetSectionNode()) {
+      try {
+        if (!first || !GetStructuralDeleteNodes(first, cursor.End().GetNode())) return false;
+        return shell.ApplyAction(
+          createWriterDeleteFromStructuralStart(cursor, first, direction, before),
+        );
+      } finally {
+        before.pendingCharacterItems.Dispose();
+      }
+    }
     const target =
       before.tableSelection === true
         ? (before.point.node
@@ -318,7 +380,7 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
         mark !== undefined &&
         !cursor.IsMultiSelection() &&
         !before.tableSelection &&
-        first.StartOfSectionNode() === last.StartOfSectionNode()
+        GetDeleteAndJoinNodes(first, last) !== undefined
       ) {
         const selection = new SwPaM(point, mark);
         try {
@@ -420,7 +482,7 @@ export function SplitAtCursor(shell: SwWrtShell): boolean {
 
 /** Inserts an ordinary field, replacing any current text selection as one command. @param shell - Current Writer shell. @param field - Detached field hint at offset zero. @returns Whether inserted. */
 export function InsertField(shell: SwWrtShell, field: SwTextOrdinaryField): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const doc = shell.GetDoc();
   const cursor = shell.GetCursor();
   const selection =
@@ -476,6 +538,7 @@ export function ReplaceRange(
     range.end > paragraph.Len()
   )
     throw new Error("Writer text range is outside the paragraph.");
+  if (IsProtectedContent(paragraph)) return false;
   const removedFragment = paragraph.CaptureTextFragment(range.start, range.end);
   try {
     if (
@@ -525,7 +588,7 @@ export function ReplaceRange(
 
 /** Applies clipboard content to the native current selection. @param shell - Active Writer shell. @param paste - Parsed clipboard content. @returns Whether content changed. */
 export function PasteAtCursor(shell: SwWrtShell, paste: WriterPasteDocument): boolean {
-  if (shell.HasReadonlyTableSelection()) return false;
+  if (shell.HasReadonlySel()) return false;
   const first = paste.paragraphs[0];
   if (
     shell.HasBoxSelection() &&

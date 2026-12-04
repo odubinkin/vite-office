@@ -386,12 +386,16 @@ export class SwView {
         return this.GetWrtShell().GotoObj("graphic", forward);
       case SwNavigationElement.Heading:
         return this.navigator.MoveContent("outline", forward);
+      case SwNavigationElement.Section:
+        return this.navigator.MoveContent("section", forward);
       case SwNavigationElement.Bookmark:
         return this.navigator.MoveContent("bookmark", forward);
       case SwNavigationElement.Comment:
         return this.navigator.MoveContent("comment", forward);
       case SwNavigationElement.RepeatSearch:
         return this.search.RepeatSearch(!forward);
+      case SwNavigationElement.IndexEntry:
+        return this.navigator.GotoNxtPrvTOXMark(forward);
     }
   }
 

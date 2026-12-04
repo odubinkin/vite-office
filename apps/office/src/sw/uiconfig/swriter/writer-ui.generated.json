@@ -86,6 +86,8 @@
     "convertTextToTable": ".uno:ConvertTextToTable",
     "convertTableToText": ".uno:ConvertTableToText",
     "insertFormula": ".uno:InsertFormula",
+    "autoSum": ".uno:AutoSum",
+    "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -170,6 +172,7 @@
     "tableColumnWidth": ".uno:TableColumWidth",
     "tableAlignment": ".uno:TableAlignment",
     "tableNumberFormatDialog": ".uno:TableNumberFormatDialog",
+    "tableCellBackgroundColor": ".uno:TableCellBackgroundColor",
     "tableLeftSpace": ".uno:TableLeftSpace",
     "tableRightSpace": ".uno:TableRightSpace",
     "setRowHeight": ".uno:SetRowHeight",
@@ -192,6 +195,10 @@
     "stateWordCount": ".uno:StateWordCount",
     "wordCountDialog": ".uno:WordCountDialog",
     "navElement": ".uno:NavElement",
+    "deleteSections": ".uno:DeleteSections",
+    "editRegion": ".uno:EditRegion",
+    "insertSection": ".uno:InsertSection",
+    "editCurrentRegion": ".uno:EditCurrentRegion",
     "scrollToPrevious": ".uno:ScrollToPrevious",
     "scrollToNext": ".uno:ScrollToNext",
     "toggleVerticalRuler": ".uno:VRuler",
@@ -1321,6 +1328,39 @@
       "shortcuts": ["F2"],
       "slotId": 20128
     },
+    ".uno:AutoSum": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Sum",
+      "label": "Sum",
+      "iconName": "lc_autosum.svg",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 20595
+    },
+    ".uno:InsertCaptionDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Caption",
+      "label": "Caption",
+      "popupLabel": "Insert Caption",
+      "iconName": "lc_insertcaptiondialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20310
+    },
     ".uno:InsertTable": {
       "browserOwned": false,
       "argumentSchema": [
@@ -2010,6 +2050,66 @@
       "showsDialog": false,
       "shortcuts": [],
       "slotId": 20255
+    },
+    ".uno:DeleteSections": {
+      "browserOwned": false,
+      "argumentSchema": ["SectionNamePrefix:SfxStringItem"],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Delete Sections",
+      "label": "Delete Sections",
+      "placements": ["sw/sdi/swriter.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 21441
+    },
+    ".uno:EditRegion": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Sections",
+      "label": "Sections",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20165
+    },
+    ".uno:InsertSection": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "Columns:SfxUInt16Item",
+        "RegionName:SfxStringItem",
+        "RegionCondition:SfxStringItem",
+        "RegionHidden:SfxBoolItem",
+        "RegionProtect:SfxBoolItem",
+        "LinkName:SfxStringItem",
+        "FilterName:SfxStringItem",
+        "SubRegion:SfxStringItem",
+        "Content:SfxStringItem"
+      ],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Columns",
+      "label": "Columns",
+      "popupLabel": "Section",
+      "iconName": "lc_insertsection.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 21419
+    },
+    ".uno:EditCurrentRegion": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0123",
+      "controlLabel": "Edit Section",
+      "label": "Edit Section",
+      "placements": ["sw/uiconfig/swriter/popupmenu/text.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 20167
     },
     ".uno:ScrollToPrevious": {
       "browserOwned": false,
@@ -3320,6 +3420,18 @@
       "shortcuts": [],
       "slotId": 20445
     },
+    ".uno:TableCellBackgroundColor": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0137",
+      "controlLabel": "Table Cell Background Color",
+      "label": "Table Cell Background Color",
+      "placements": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11189
+    },
     ".uno:CellVertTop": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -3989,6 +4101,22 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:AutoSum",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertCaptionDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/table.xml",
+        "sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:InsertTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -4302,6 +4430,26 @@
       "classification": "supported-upstream",
       "commandUrl": ".uno:NavElement",
       "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:DeleteSections",
+      "sources": ["sw/sdi/swriter.sdi"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditRegion",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertSection",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:EditCurrentRegion",
+      "sources": ["sw/uiconfig/swriter/popupmenu/text.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -4905,6 +5053,11 @@
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:TableCellBackgroundColor",
+      "sources": ["sw/uiconfig/swriter/toolbar/tableobjectbar.xml"]
     },
     {
       "classification": "supported-upstream",
@@ -6100,14 +6253,6 @@
       "classification": "X",
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertSection",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertDoc",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -6125,14 +6270,6 @@
       "context": [".uno:InsertMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:FontworkGalleryFloater",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -6741,14 +6878,6 @@
       "context": [".uno:FormatMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:Watermark",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:EditRegion",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9020,14 +9149,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:EditCurrentRegion",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/text.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:NoBreak",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
@@ -9444,14 +9565,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/table.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:SplitTable",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
@@ -9461,14 +9574,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:OptimizeTable",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:TableCellBackgroundColor",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -9508,23 +9613,7 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:TableSort",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:AutoSum",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/tableobjectbar.xml"
     },
@@ -9573,14 +9662,6 @@
       "context": [],
       "entryKind": "menu",
       "sourceUrl": ".uno:ArrangeFrameMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
     },
@@ -9757,14 +9838,6 @@
       "context": [],
       "entryKind": "menu",
       "sourceUrl": ".uno:RotateFlipMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertCaptionDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     },
@@ -10002,6 +10075,8 @@
             "label": "More Breaks"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:InsertSection", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
           {
             "id": ".uno:InsertFrameMenu",
@@ -10012,6 +10087,7 @@
             "kind": "menu",
             "label": "Frame"
           },
+          { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:HyperlinkDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:InsertBookmark", "kind": "command", "visible": true },
@@ -10097,6 +10173,7 @@
           { "kind": "separator" },
           { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:FormatAllNotes", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:EditRegion", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
             "id": ".uno:FormatFrameMenu",
@@ -10333,6 +10410,8 @@
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:EditCurrentRegion", "kind": "command", "visible": true },
+      { "kind": "separator" },
       { "commandUrl": ".uno:PageDialog", "kind": "command", "visible": true }
     ],
     "popupTable": [
@@ -10431,6 +10510,7 @@
       { "commandUrl": ".uno:EditHyperlink", "kind": "command", "visible": true },
       { "commandUrl": ".uno:RemoveHyperlink", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
     ],
     "popupFrame": [
@@ -10486,6 +10566,7 @@
         "label": "Align Objects"
       },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnfloatFrame", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }
     ],
@@ -10540,7 +10621,9 @@
         ],
         "kind": "menu",
         "label": "Align Objects"
-      }
+      },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true }
     ],
     "standardbar": [
       { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true },
@@ -10648,6 +10731,8 @@
       { "commandUrl": ".uno:CellVertCenter", "kind": "command", "visible": true },
       { "commandUrl": ".uno:CellVertBottom", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:TableCellBackgroundColor", "kind": "command", "visible": true },
+      { "kind": "separator" },
       { "commandUrl": ".uno:NumberFormatStandard", "kind": "command", "visible": false },
       { "commandUrl": ".uno:NumberFormatCurrency", "kind": "command", "visible": true },
       { "commandUrl": ".uno:NumberFormatPercent", "kind": "command", "visible": true },
@@ -10655,9 +10740,12 @@
       { "commandUrl": ".uno:NumberFormatDate", "kind": "command", "visible": false },
       { "commandUrl": ".uno:TableNumberFormatDialog", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
+      { "kind": "separator" },
       { "commandUrl": ".uno:Protect", "kind": "command", "visible": true },
       { "commandUrl": ".uno:UnsetCellsReadOnly", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:AutoSum", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertFormula", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:TableDialog", "kind": "command", "visible": true }
@@ -11473,12 +11561,6 @@
         "classification": "X",
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertSection"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:InsertDoc"
       },
       {
@@ -11492,12 +11574,6 @@
         "context": [".uno:InsertMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:FontworkGalleryFloater"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
         "classification": "X",
@@ -11954,12 +12030,6 @@
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Watermark"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:EditRegion"
       },
       {
         "classification": "X",
@@ -13611,12 +13681,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:CurrentFootnoteDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:EditCurrentRegion"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/table.xml": [
@@ -13926,12 +13990,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:BreakAboveTable"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       }
     ],
     "sw/uiconfig/swriter/toolbar/tableobjectbar.xml": [
@@ -13946,12 +14004,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:OptimizeTable"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:TableCellBackgroundColor"
       },
       {
         "classification": "X",
@@ -13981,15 +14033,8 @@
         "classification": "X",
         "context": [],
         "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
         "sourceUrl": ".uno:TableSort"
-      },
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:AutoSum" }
+      }
     ],
     "sw/uiconfig/swriter/popupmenu/frame.xml": [
       {
@@ -14027,12 +14072,6 @@
         "context": [],
         "entryKind": "menu",
         "sourceUrl": ".uno:ArrangeFrameMenu"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/graphic.xml": [
@@ -14162,12 +14201,6 @@
         "context": [],
         "entryKind": "menu",
         "sourceUrl": ".uno:RotateFlipMenu"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertCaptionDialog"
       },
       {
         "classification": "X",

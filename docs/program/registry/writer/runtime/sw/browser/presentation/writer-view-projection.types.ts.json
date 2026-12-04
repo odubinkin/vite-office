@@ -16,9 +16,11 @@
       "defaultStatus": "unverified",
       "divergenceClass": "A",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/writer-view-projection.types.ts#WriterParagraphComputedStyle"
+        "apps/office/src/sw/browser/presentation/writer-view-projection.types.ts#WriterParagraphComputedStyle",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx#SwSectionFrame::Init"
       ],
-      "justification": "Declares immutable browser values projected from effective Writer paragraph formatting items.",
+      "justification": "Declares immutable browser values projected from effective Writer paragraph formatting items. Carries the enclosing section print margins to the browser paragraph wrapper.",
       "knownViolations": [],
       "localSymbols": [
         "WriterParagraphComputedStyle"

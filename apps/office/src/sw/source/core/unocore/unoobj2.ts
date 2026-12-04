@@ -16,6 +16,7 @@ import {
   illegal,
   invalid,
   spans,
+  makeRedline,
 } from "./unocrsrhelper";
 /** Native parent text responsibility; this is a borrowed interface, not another document model. */
 export interface SwXTextOwner {
@@ -25,6 +26,10 @@ export interface SwXTextOwner {
 }
 /** A live UNO range whose endpoints follow native content-index corrections. */
 export class SwXTextRange {
+  /** Applies the represented XRedline operation to this actual range. @param type - Original redline type name. @param properties - Native redline values. @returns Nothing. */
+  makeRedline(type: string, properties: readonly PropertyValue[]): void {
+    makeRedline(this.GetPaM(), type, properties);
+  }
   protected readonly pam: SwPaM;
   private disposed = false;
   private readonly mark: UnoMark | undefined;

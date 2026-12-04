@@ -10,14 +10,17 @@
       "exportWriterText",
       "projectBlock",
       "projectParagraph",
-      "projectNumberingRule"
+      "projectNumberingRule",
+      "exportParagraphBreak"
     ],
     "upstreamSymbols": [
       "SwXMLExport::CreateTextParagraphExport",
       "SwXMLExport::ExportContent_"
     ],
     "preservedResponsibilities": [
-      "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams."
+      "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams.",
+      "Exports the represented section redline end through the existing structural marker projection.",
+      "Serializes the native one-sided paragraph column break at its original ODF edge and omits the unsupported two-sided value."
     ],
     "omittedResponsibilities": [
       "Package assembly and styles.xml, content.xml and meta.xml entry points remain in the existing export module."
@@ -44,6 +47,18 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/xmlexp-text.ts",
           "marker": "projectNumberingRule"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "retains a terminal inserted section through Worker and ODT roundtrips"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts",
+          "marker": "fo:break-before=\"column\""
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/xmlexp-text.ts",
+          "marker": "exportParagraphBreak"
         }
       ],
       "upstream": [
@@ -54,6 +69,22 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/xml/xmlexp.cxx",
           "marker": "SwXMLExport::ExportContent_"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakBeforePropHdl::exportXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx",
+          "marker": "XMLFmtBreakAfterPropHdl::exportXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_BreakType"
         }
       ]
     }

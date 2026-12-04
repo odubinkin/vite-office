@@ -2,13 +2,20 @@
  * @fileoverview Prepares a bounded Writer transfer document from SwPaM, mirroring
  * LibreOffice `sw/source/uibase/dochdl/swdtflvr.cxx` ownership.
  */
+import { RTL_TEXTENCODING_UTF8 } from "../../../../sal/inc/rtl/textenc";
+import { SvParserState } from "../../../../svtools/inc/svparser";
+import { SvStream } from "../../../../tools/source/stream/stream";
+import { SwStartNodeType } from "../../../inc/ndtyp";
+import { SwUndoCpyDoc } from "../../core/undo/untblk";
+import { SwHTMLParser } from "../../filter/html/swhtml";
 import { getWriterNumFormatBullet } from "../../core/doc/number";
 
 import { SwASCWriter } from "../../filter/ascii/wrtasc";
 import { serializeWriterClipboardHtml } from "../../filter/html/htmlnumwriter";
 import type { WriterTransferParagraph } from "../../filter/basflt/writer-transfer";
-import { SwPosition, type WriterTextRange } from "../../core/crsr/pam";
-import type { SwNode } from "../../core/docnode/node";
+import { SwPaM, SwPosition, type WriterTextRange } from "../../core/crsr/pam";
+import { SwTableNode, type SwNode, type SwStartNode } from "../../core/docnode/node";
+import { WriteHTMLTable } from "../../filter/html/htmltabw";
 import type {
   SwTextFragment,
   SwTextNode,
@@ -34,6 +41,7 @@ export interface WriterClipboardSelection {
 /** Writer-owned text and list transfer awaiting insertion in a target document pool. */
 export interface WriterTransferDocument {
   readonly source?: "html" | "plain-text";
+  readonly structuralHtml?: string;
   readonly isBlock: boolean;
   readonly paragraphs: readonly Readonly<{
     listKind: "bullet" | "none" | "numbered";
@@ -57,15 +65,6 @@ export class WriterTransferError extends Error {
 export class SwTransferable {
   /** Creates transfer serialization over the canonical editing shell. @param shell - Writer shell owning the persistent PaM and target. @returns Nothing. */
   public constructor(private readonly shell: SwWrtShell) {}
-
-  /** Chooses the supported rich or plain insertion format after the browser filter has inspected HTML. @param richAvailable - Whether HTML imported as safe visible Writer content. @param plainAvailable - Whether plain text exists. @returns Preferred supported format. */
-  public static SelectPasteFormat(
-    richAvailable: boolean,
-    plainAvailable: boolean,
-  ): "html" | "plain-text" | undefined {
-    if (richAvailable) return "html";
-    return plainAvailable ? "plain-text" : undefined;
-  }
 
   /** Writes the current selection through a caller-owned transfer port. @param write - Platform write operation. @returns Completion after the write. */
   public Copy(
@@ -103,6 +102,8 @@ export class SwTransferable {
 
   /** Inserts an imported transfer into the current Writer target pool and PaM. @param paste - Sanitized transfer record. @returns Whether the document changed. */
   public Paste(paste: WriterTransferDocument): boolean {
+    if (paste.structuralHtml !== undefined)
+      return pasteWriterStructuralHtml(this.shell, paste.structuralHtml);
     if (paste.source === "plain-text" && this.shell.HasBoxSelection())
       return this.shell.PastePlainTextAtCursor(
         paste.paragraphs
@@ -157,59 +158,205 @@ export class SwTransferable {
     if (pam.GetPoint().GetNode().GetNodes() !== document.GetNodes()) return undefined;
     const first = pam.Start(),
       last = pam.End();
-    if (first.compare(last) === 0) return undefined;
-    const paragraphs = document
-      .GetNodes()
-      .entries()
-      .slice(first.GetNodeIndex(), last.GetNodeIndex() + 1)
-      .filter(
-        /** Retains text owners from the actual native range, including cells and empty paragraphs. @param node - Connected native node. @returns Whether the node owns text. */
-        (node): node is SwTextNode => node.IsTextNode(),
-      )
-      .map(
-        /** Prepares one selected model paragraph. @param paragraph - Selected text node. @returns Format-writer paragraph input. */ (
-          paragraph,
-        ): WriterTransferParagraph => {
-          const start = paragraph === first.GetNode() ? first.GetContentIndex() : 0;
-          const end = paragraph === last.GetNode() ? last.GetContentIndex() : paragraph.Len();
-          const runs = getSelectedRuns(paragraph, start, end);
-          const complete = start === 0 && end === paragraph.Len();
-          const rule = paragraph.GetNumRule();
-          // The native HTML writer excludes the document outline from list groups.
-          const outlineRule = rule === document.GetOutlineNumRule();
-          const listKind = complete && !outlineRule ? paragraph.GetListKind() : "none";
-          const outlineLabel =
-            outlineRule && paragraph.IsOutline() && start === 0 ? paragraph.GetNumString() : "";
-          const number = listKind === "numbered" ? paragraph.GetListItemNumber() : undefined;
-          const marker =
-            listKind === "bullet"
-              ? getWriterNumFormatBullet(rule?.Get(paragraph.GetAttrListLevel()))
-              : number === undefined
-                ? undefined
-                : `${number}.`;
-          return {
-            html: escapeWriterClipboardHtml(outlineLabel) + serializeRuns(runs),
-            listKind,
-            listLevel: complete ? paragraph.GetAttrListLevel() : 0,
-            marker,
-            style: getModelParagraphStyle(paragraph),
-            text: runs
-              .map(
-                /** Reads one selected run's text. @param run - Selected run. @returns Visible text. */ (
-                  run,
-                ) => run.text,
-              )
-              .join(""),
-          };
-        },
-      );
-    const asciiWriter = new SwASCWriter();
-    asciiWriter.m_bWriteClipboardDoc = true;
-    return {
-      html: serializeWriterClipboardHtml(paragraphs),
-      plainText: asciiWriter.Write(pam),
-    };
+    const table = this.shell.HasWholeTabSelection() ? this.shell.IsCursorInTable() : undefined;
+    if (first.compare(last) === 0 && !table) return undefined;
+    const expanded = this.shell.ExtendedSelectedAll();
+    const range = new SwPaM(pam.GetPoint(), pam.GetMark());
+    try {
+      if (expanded) {
+        const root = expanded[0];
+        range.Start().Assign(root);
+        const section = root.GetSectionNode();
+        if (section && range.End().GetNodeIndex() < section.EndOfSectionIndex())
+          range.End().Assign(document.GetNodes().at(section.EndOfSectionIndex() + 1));
+      }
+      const asciiWriter = new SwASCWriter();
+      asciiWriter.m_bWriteClipboardDoc = true;
+      return {
+        html: table
+          ? WriteHTMLTable(table.GetTable(), WriteNodeHtml)
+          : WriteSelectionHtml(range.Start(), range.End()),
+        plainText: asciiWriter.Write(pam),
+      };
+    } finally {
+      range.Dispose();
+    }
   }
+}
+
+/** Inserts an admitted structural clipboard document inside one paste history group. @param shell - Actual editing shell. @param html - Sanitized structural fragment. @returns Whether a fragment was pasted. */
+function pasteWriterStructuralHtml(shell: SwWrtShell, html: string): boolean {
+  if (shell.HasReadonlySel()) return false;
+  return shell.RunNotificationTransaction(
+    /** Batches shell and document observers around parsing and insertion. @returns Whether pasted. */
+    () =>
+      shell.GetDoc().RunModelTransaction(
+        /** Stages native parse output before replacing the selection. @returns Whether pasted. */
+        () => InsertStructuralFragment(shell, html),
+      ),
+  );
+}
+
+/** Stages the native clipboard document without notifying observers of its intermediate paragraphs. @param shell - Actual editing shell. @param html - Sanitized structural fragment. @returns Whether the fragment was inserted. */
+function InsertStructuralFragment(shell: SwWrtShell, html: string): boolean {
+  const doc = shell.GetDoc();
+  const nodes = doc.GetNodes();
+  const undo = doc.GetUndoManager();
+  const stage = nodes.MakeTextSection(
+    nodes.GetEndOfExtras(),
+    SwStartNodeType.SwNormalStartNode,
+    doc.GetDfltTextFormatColl(),
+  );
+  let imported: readonly SwNode[];
+  try {
+    imported = ReadStructuralFragment(shell, stage, html);
+  } finally {
+    doc.GetDocumentContentOperationsManager().DeleteSection(stage);
+  }
+  if (imported.length === 0) return false;
+
+  let adopted = false;
+  undo.StartUndo("Paste");
+  try {
+    if (shell.GetCursor().HasMark() && !shell.DelRight()) return false;
+    const point = shell.getShellCursor().GetPoint();
+    const target = point.GetContentIndex()
+      ? shell.SplitParagraph(point)
+      : (point.GetNode() as SwTextNode);
+    for (const node of imported)
+      if (node.StartOfSectionNode() === stage) node.SetStartOfSection(target.StartOfSectionNode());
+    const before = shell.CaptureCursorState();
+    try {
+      const action = new SwUndoCpyDoc(target, imported, before);
+      adopted = true;
+      return shell.ApplyAction(action);
+    } finally {
+      before.pendingCharacterItems.Dispose();
+    }
+  } finally {
+    undo.EndUndo();
+    if (!adopted) nodes.DestroyDetachedSection(imported);
+  }
+}
+
+/** Reads HTML into an isolated text section and retains its complete structural range. @param shell - Owning document. @param stage - Temporary transfer section. @param html - Sanitized rich source. @returns Original detached parsed nodes. */
+function ReadStructuralFragment(
+  shell: SwWrtShell,
+  stage: SwStartNode,
+  html: string,
+): readonly SwNode[] {
+  const doc = shell.GetDoc();
+  const nodes = doc.GetNodes();
+  const point = new SwPosition(nodes.at(stage.GetIndex() + 1));
+  const cursor = new SwPaM(point);
+  point.Dispose();
+  const parser = new SwHTMLParser(
+    doc,
+    cursor,
+    new SvStream(new TextEncoder().encode(html), RTL_TEXTENCODING_UTF8),
+    "",
+    "",
+    true,
+  );
+  try {
+    if (parser.CallParser() !== SvParserState.Accepted) return [];
+    const blocks = nodes.GetSectionBlocks(stage);
+    if (
+      !blocks.some(
+        /** Ensures the HTML reader admitted a structural table or section. @param block - Parsed direct node. @returns Whether it is a table or section. */
+        (block) => block.FindTableNode() === block || Boolean(block.GetSectionNode()),
+      )
+    )
+      return [];
+    const last = blocks.at(-1)?.GetTextNode();
+    const limit = last?.Len() === 0 ? last.GetIndex() : stage.EndOfSectionIndex();
+    return nodes.DetachNodeRange(stage.GetIndex() + 1, limit);
+  } finally {
+    parser.SourceDispose();
+    cursor.Dispose();
+  }
+}
+
+/** Writes complete native structural blocks and clipped boundary paragraphs through their HTML owners. @param first - Actual selection start. @param last - Actual selection end. @returns Rich Writer fragment. */
+function WriteSelectionHtml(first: SwPosition, last: SwPosition): string {
+  const nodes = first.GetNode().GetNodes();
+  return WriteNodeHtml(
+    nodes
+      .entries()
+      .slice(
+        first.GetNodeIndex(),
+        last.GetNodeIndex() + (!last.GetContentIndex() && !last.GetNode().IsTextNode() ? 0 : 1),
+      ),
+    first,
+    last,
+  );
+}
+
+/** Groups consecutive paragraphs and delegates complete table nodes to the table writer. @param nodes - Selected native interval. @param first - Optional leading content boundary. @param last - Optional trailing content boundary. @returns Rich HTML blocks. */
+function WriteNodeHtml(nodes: readonly SwNode[], first?: SwPosition, last?: SwPosition): string {
+  let html = "";
+  const paragraphs: WriterTransferParagraph[] = [];
+  const flush =
+    /** Writes the next contiguous paragraph and list group. @returns Nothing. */ () => {
+      html += serializeWriterClipboardHtml(paragraphs.splice(0));
+    };
+  for (let index = 0; index < nodes.length; ++index) {
+    const node = nodes[index];
+    if (!node) continue;
+    const paragraph = node.GetTextNode();
+    if (paragraph) {
+      paragraphs.push(
+        prepareTransferParagraph(
+          paragraph,
+          paragraph === first?.GetNode() ? first.GetContentIndex() : 0,
+          paragraph === last?.GetNode() ? last.GetContentIndex() : paragraph.Len(),
+        ),
+      );
+      continue;
+    }
+    const section = node.GetSectionNode();
+    if (!section && !(node instanceof SwTableNode)) continue;
+    const end = index + node.EndOfSectionIndex() - node.GetIndex();
+    if (end >= nodes.length) continue;
+    flush();
+    if (section) {
+      const name = escapeWriterClipboardHtml(section.GetSection().GetSectionData().name);
+      html += `<div id="${name}">${WriteNodeHtml(nodes.slice(index + 1, end), first, last)}</div>`;
+    } else if (node instanceof SwTableNode) html += WriteHTMLTable(node.GetTable(), WriteNodeHtml);
+    index = end;
+  }
+  flush();
+  return html;
+}
+
+/** Projects a native paragraph slice for the clipboard HTML writer. @param paragraph - Selected native text. @param start - Inclusive content offset. @param end - Exclusive content offset. @returns HTML paragraph input. */
+function prepareTransferParagraph(
+  paragraph: SwTextNode,
+  start: number,
+  end: number,
+): WriterTransferParagraph {
+  const runs = getSelectedRuns(paragraph, start, end);
+  const complete = start === 0 && end === paragraph.Len();
+  const rule = paragraph.GetNumRule();
+  const outline = rule === paragraph.GetDoc().GetOutlineNumRule();
+  const listKind = complete && !outline ? paragraph.GetListKind() : "none";
+  const outlineLabel =
+    outline && paragraph.IsOutline() && start === 0 ? paragraph.GetNumString() : "";
+  const number = listKind === "numbered" ? paragraph.GetListItemNumber() : undefined;
+  const marker =
+    listKind === "bullet"
+      ? getWriterNumFormatBullet(rule?.Get(paragraph.GetAttrListLevel()))
+      : number === undefined
+        ? undefined
+        : `${number}.`;
+  return {
+    html: escapeWriterClipboardHtml(outlineLabel) + serializeRuns(runs),
+    listKind,
+    listLevel: complete ? paragraph.GetAttrListLevel() : 0,
+    marker,
+    style: getModelParagraphStyle(paragraph),
+    text: getWriterTextFromRuns(runs),
+  };
 }
 
 /** Copies a normalized run slice without mutating the source node. @param paragraph - Source text node. @param start - Inclusive UTF-16 offset. @param end - Exclusive UTF-16 offset. @returns Selected normalized runs. */
@@ -244,7 +391,9 @@ function serializeRuns(runs: readonly WriterTextRun[]): string {
             ? ""
             : `font-family: ${escapeWriterClipboardHtml(run.attributes.fontFamily)}`,
         ].filter(Boolean);
-        return styles.length === 0 ? html : `<span style="${styles.join("; ")}">${html}</span>`;
+        return styles.length === 0
+          ? html
+          : `<span style="${escapeWriterClipboardHtml(styles.join("; "))}">${html}</span>`;
       },
     )
     .join("");

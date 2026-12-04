@@ -20,9 +20,13 @@
         "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/trackedChanges/trackedChanges.py",
-        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx"
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter4.cxx",
+        "vendor/libreoffice-reference/sw/source/core/edit/eddel.cxx#SwEditShell::DeleteSel",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#records, saves and reviews extended Select All from a leading table",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#partitions extended tracked deletion when the leading table and the last text have different owners"
       ],
-      "justification": "Resolves the native recorded Delete and Backspace ranges from current selection, grapheme or paragraph boundaries, or the hidden-change view. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths.",
+      "justification": "Resolves the native recorded Delete and Backspace ranges from current selection, grapheme or paragraph boundaries, or the hidden-change view. Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths. Routes extended Select All through recording after assigning the actual leading table boundary, preserving the ordinary content cursor on command completion.",
       "knownViolations": [],
       "localSymbols": [
         "RecordDeletionAtCursor",

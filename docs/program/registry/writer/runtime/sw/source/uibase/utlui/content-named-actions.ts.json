@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/utlui/content-named-actions.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "navigator",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/utlui/content-named-actions.ts#ToggleSectionFlag",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentTree::EditEntry",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#hides and shows the section page from the tdf140863 edit flow"
+      ],
+      "justification": "Dispatches section visibility and ordinary protection changes and reference deletion through native section or reference history. Uses the shared native section data update for Navigator hide and protection commands.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ToggleSectionFlag",
+        "DeleteReferences"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/utlui/content.cxx",
+      "upstreamSymbols": [
+        "SwContentTree::EditEntry",
+        "SwContentTree::DeleteAllContentOfEntryContentType"
+      ]
+    }
+  }
+}

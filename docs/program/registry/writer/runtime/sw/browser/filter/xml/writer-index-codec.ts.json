@@ -17,9 +17,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/filter/xml/writer-index-codec.ts",
-        "apps/office/src/sw/source/filter/xml/odt-table-of-content.test.ts"
+        "apps/office/src/sw/source/filter/xml/odt-table-of-content.test.ts",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
       ],
-      "justification": "Retains the native contents-index source and tokenized form in the detached Worker graph. The existing section codec carries the generated content.",
+      "justification": "Retains the native contents-index source and tokenized form in the detached Worker graph. The existing section codec carries the generated content.\nWord contents field checkpoint: Carries the original TOC source flags and optional scope bookmark across Worker ownership.",
       "knownViolations": [],
       "localSymbols": [
         "encodeIndex",

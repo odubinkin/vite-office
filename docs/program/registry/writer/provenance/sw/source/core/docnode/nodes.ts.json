@@ -236,6 +236,50 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "deletes and restores the native table section with its cell bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
         }
       ],
       "upstream": [
@@ -410,6 +454,34 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
           "marker": "SwFEShell::DeleteTable"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf150166"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::DelTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx",
+          "marker": "GoInNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     },
@@ -463,7 +535,14 @@
       "Visits direct section text and table nodes by native node index and parent ownership.",
       "Moves complete native table node sections with actual registered descendant nodes and outline identities intact.",
       "The native node-array TextToTable boundary accepts existing table start nodes along with cell paragraphs.",
-      "Retains and restores complete table node sections during table deletion history."
+      "Retains and restores complete table node sections during table deletion history.",
+      "Inserts a selected text section around existing nodes and uses the original section boundary repair without re-creating paragraphs.",
+      "Re-inserts text-bearing redline ranges at new section boundaries after native ownership repair, retaining explicit standalone paragraph marker positions.",
+      "Restores section boundary pairs around the original text and precisely rebinds nested section formats.",
+      "Reuses complete structural section detachment and restoration for rejection of a tracked named section.",
+      "Detaches balanced native node intervals without losing their node identity, layout invalidation or list and outline lifecycle.",
+      "Moves complete named sections and rebinds their format ancestry alongside the existing text and table ownership policies.",
+      "Preserves the native backward content-end correction when detaching a trailing table node range."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/nodes.cxx",
@@ -479,6 +558,5 @@
       "RemoveNode",
       "SwNodes::MoveNodes"
     ]
-  },
-  "legacyOrder": 180
+  }
 }

@@ -4,6 +4,9 @@ import { RedlineType } from "../../../../svx/inc/ctredlin";
 import { DateTime } from "../../../../tools/source/datetime/datetime";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { SwAutoStyleFamily } from "../../../inc/istyleaccess";
+import { RES_PARATR_NUMRULE } from "../../../inc/hintids";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
+import type { SwNumRuleItem } from "../../../source/core/para/paratr";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { releaseStyleHandle } from "../../../../svl/source/items/stylepool";
 import type { SfxPoolItemSnapshot } from "../../../../svl/source/items/poolitem";
@@ -18,9 +21,15 @@ import {
   SwRedlineData,
   SwRedlineExtraData_FormatColl,
   REDLINE_FORMAT_RANGES,
+  REDLINE_PARAGRAPH_FORMAT_RANGES,
   GetRedlineAuthor,
   InsertRedlineAuthor,
 } from "../../../source/core/doc/docredln";
+import {
+  GetInsertedRedlineSection,
+  GetSectionRedlineEnd,
+} from "../../../source/core/doc/docredln.section";
+import type { SwSectionNode } from "../../../source/core/docnode/ndsect";
 import { SwTableNode, type SwStartNode } from "../../../source/core/docnode/node";
 import type { SwTextNode } from "../../../source/core/txtnode/ndtxt";
 import {
@@ -33,7 +42,7 @@ import {
 type Endpoint = Readonly<{
   nodeIndex: number;
   offset: number;
-  boundary?: "start" | "end";
+  boundary?: "start" | "end" | "after";
   sectionDepth?: number;
 }>;
 /** Scalar components of the native local timestamp. */
@@ -56,6 +65,8 @@ interface Change {
   readonly movedId: number;
   readonly previousFormat?: readonly SfxPoolItemSnapshot[];
   readonly styleName?: string;
+  readonly paragraphStyle?: string;
+  readonly paragraphPoolId?: SwPoolFormatId;
 }
 
 /** Tracked range and optional detached content. */
@@ -96,16 +107,17 @@ export function encodeRedlines(
   const access = document.GetIDocumentRedlineAccess();
   const flags = access.GetRedlineFlags();
   const ranges: Range[] = [];
-  /** Maps a registered endpoint to the public graph's node ordering. @param position - Native position. @returns Primitive endpoint. */
-  function endpoint(position: SwPosition): Endpoint {
+  /** Maps a registered endpoint to the public graph's node ordering. @param position - Native position. @param inserted - Complete tracked section if applicable. @returns Primitive endpoint. */
+  function endpoint(position: SwPosition, inserted?: SwSectionNode): Endpoint {
     const node = position.GetNode();
-    const text = node.GetTextNode();
+    const after = inserted && node === GetSectionRedlineEnd(inserted);
+    const text = after ? null : node.GetTextNode();
     if (text) {
       const nodeIndex = owners.indexOf(text);
       if (nodeIndex < 0) throw new Error("Writer redline is missing its graph text owner.");
       return { nodeIndex, offset: position.GetContentIndex() };
     }
-    const section = node.IsEndNode() ? node.StartOfSectionNode() : node;
+    const section = after ? inserted : node.IsEndNode() ? node.StartOfSectionNode() : node;
     if (!section.IsStartNode() || !(section instanceof SwTableNode || section.GetSectionNode()))
       throw new Error("Writer redline is missing its graph structural owner.");
     const from = section.GetIndex();
@@ -123,7 +135,12 @@ export function encodeRedlines(
       current = current.StartOfSectionNode()
     )
       sectionDepth++;
-    return { nodeIndex, offset: 0, boundary: node.IsEndNode() ? "end" : "start", sectionDepth };
+    return {
+      nodeIndex,
+      offset: 0,
+      boundary: after ? "after" : node.IsEndNode() ? "end" : "start",
+      sectionDepth,
+    };
   }
   for (const range of access.GetRedlineTable().entries()) {
     const changes: Change[] = [];
@@ -133,7 +150,8 @@ export function encodeRedlines(
       data = data.GetNext()
     ) {
       const stamp = data.GetTimeStamp();
-      const items = data.GetExtraData()?.GetItemSet();
+      const extra = data.GetExtraData();
+      const items = extra?.GetItemSet();
       changes.push({
         type: data.GetType(),
         author: GetRedlineAuthor(data.GetAuthor()),
@@ -149,12 +167,16 @@ export function encodeRedlines(
         comment: data.GetComment(),
         movedId: data.GetMovedID(),
         ...(items ? { previousFormat: encodeSfxItemSet(items) } : {}),
+        ...(extra && data.GetType() === RedlineType.ParagraphFormat
+          ? { paragraphStyle: extra.GetFormatName(), paragraphPoolId: extra.GetFormatPoolId() }
+          : {}),
       });
     }
     const content = sections.get(range);
+    const inserted = GetInsertedRedlineSection(range);
     ranges.push({
-      point: endpoint(range.GetPoint()),
-      ...(range.HasMark() ? { mark: endpoint(range.GetMark()) } : {}),
+      point: endpoint(range.GetPoint(), inserted),
+      ...(range.HasMark() ? { mark: endpoint(range.GetMark(), inserted) } : {}),
       deleteLastPara: range.IsDeleteLastPara(),
       changes,
       ...(content === undefined ? {} : { content }),
@@ -224,7 +246,9 @@ export function restoreRedlines(
     if (endpoint.boundary !== undefined) {
       const depth = endpoint.sectionDepth;
       if (
-        (endpoint.boundary !== "start" && endpoint.boundary !== "end") ||
+        (endpoint.boundary !== "start" &&
+          endpoint.boundary !== "end" &&
+          endpoint.boundary !== "after") ||
         depth === undefined ||
         !Number.isInteger(depth) ||
         depth < 0 ||
@@ -240,6 +264,11 @@ export function restoreRedlines(
       }
       if (!(section instanceof SwTableNode || section.GetSectionNode()))
         throw new Error("Stored Writer redline boundary has no structural owner.");
+      if (endpoint.boundary === "after") {
+        const inserted = section.GetSectionNode();
+        if (!inserted) throw new Error("Stored Writer redline has no inserted section.");
+        return new SwPosition(GetSectionRedlineEnd(inserted));
+      }
       return new SwPosition(endpoint.boundary === "start" ? section : section.EndOfSectionNode());
     }
     return new SwPosition(node, endpoint.offset, "redline", "before");
@@ -255,9 +284,16 @@ export function restoreRedlines(
           typeof change.author !== "string" ||
           typeof change.comment !== "string" ||
           (change.styleName !== undefined && typeof change.styleName !== "string") ||
+          (change.paragraphStyle !== undefined && typeof change.paragraphStyle !== "string") ||
+          (change.paragraphPoolId !== undefined && !Number.isInteger(change.paragraphPoolId)) ||
           (change.previousFormat !== undefined && !Array.isArray(change.previousFormat)) ||
           !Number.isInteger(change.movedId) ||
-          ![RedlineType.Insert, RedlineType.Delete, RedlineType.Format].includes(change.type) ||
+          ![
+            RedlineType.Insert,
+            RedlineType.Delete,
+            RedlineType.Format,
+            RedlineType.ParagraphFormat,
+          ].includes(change.type) ||
           !Array.isArray(change.timestamp) ||
           change.timestamp.length !== 7 ||
           !change.timestamp.every(Number.isInteger)
@@ -272,7 +308,11 @@ export function restoreRedlines(
           change.comment,
           data,
         );
-        if (change.previousFormat !== undefined || change.styleName)
+        if (
+          change.previousFormat !== undefined ||
+          change.styleName ||
+          change.type === RedlineType.ParagraphFormat
+        )
           restorePreviousFormat(document, data, change);
       }
       if (!data) throw new Error("Stored Writer change metadata is missing.");
@@ -295,19 +335,30 @@ export function restoreRedlines(
 
 /** Restores pool items and the named-character style reference from the graph. @param document - Destination. @param data - Native change. @param change - Encoded formatting. @returns Nothing. */
 function restorePreviousFormat(document: SwDoc, data: SwRedlineData, change: Change): void {
-  const items = new SfxItemSet(document.GetAttrPool(), REDLINE_FORMAT_RANGES);
+  const paragraph = change.type === RedlineType.ParagraphFormat;
+  const items = new SfxItemSet(
+    document.GetAttrPool(),
+    paragraph ? REDLINE_PARAGRAPH_FORMAT_RANGES : REDLINE_FORMAT_RANGES,
+  );
   try {
     if (change.previousFormat !== undefined) decodeSfxItemSet(items, change.previousFormat);
     else if (change.styleName) {
       const style = findCharacterStyle(document, change.styleName);
       if (style) items.Put(new SwFormatCharFormat(style));
     }
-    if (!items.Count()) return;
+    if (!items.Count() && !paragraph) return;
+    const numbering = items.GetItemIfSet(RES_PARATR_NUMRULE, false) as SwNumRuleItem | undefined;
+    if (numbering) document.FindNumRulePtr(numbering.GetValue())?.SetUsedByRedline(true);
     const handle = document
       .GetIStyleAccess()
       .getAutomaticStyle(items, SwAutoStyleFamily.AUTO_STYLE_CHAR);
     try {
-      const extra = new SwRedlineExtraData_FormatColl(handle);
+      const pool =
+        change.paragraphPoolId ??
+        (paragraph && !change.paragraphStyle
+          ? SwPoolFormatId.COLL_STANDARD
+          : SwPoolFormatId.UNKNOWN);
+      const extra = new SwRedlineExtraData_FormatColl(handle, change.paragraphStyle, pool);
       try {
         data.SetExtraData(extra);
       } finally {

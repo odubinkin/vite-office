@@ -18,9 +18,11 @@
       "evidence": [
         "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.stream.ts",
         "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
-        "sw/source/writerfilter/dmapper/DomainMapper_Impl.hxx"
+        "sw/source/writerfilter/dmapper/DomainMapper_Impl.hxx",
+        "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts"
       ],
-      "justification": "Isolates the currently imported section's appended text, paragraph range and open field and bookmark positions. The broader native substream state for shapes, annotations and note stories is outside the supported page-story path.",
+      "justification": "Isolates the currently imported section's appended text, paragraph range and open field and bookmark positions. The broader native substream state for shapes, annotations and note stories is outside the supported page-story path.\nDOCX text revisions checkpoint: Owns the active redline stack and pending paragraph mark in the same text substream used by the existing append operations.\nDOCX tracked move checkpoint: Owns the original pending move bookmark prefix with the current open bookmark state.\nWord contents field checkpoint: Owns pending completed index selections under their text stream.",
       "knownViolations": [],
       "localSymbols": [
         "StreamState"

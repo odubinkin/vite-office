@@ -1,11 +1,11 @@
 /** @fileoverview Verifies body table insertion through actual native shell, nodes and grouped history without upstream access. */
+import { SwDoc } from "../doc/doc";
 import { nativeBoxFormat } from "../../../../test/table-box-test-helpers";
 import { VertOrientation } from "./../../../../offapi/com/sun/star/text/VertOrientation";
 import { SwFormatVertOrient } from "./../../../inc/fmtornt";
 
 import { expect, it } from "vitest";
 import { SwFormatFrameSize } from "../../../inc/fmtfsize";
-import { SwDoc } from "../doc/doc";
 import { SwTextNode } from "../txtnode/ndtxt";
 import { SwPosition, SwNodeIndex } from "../crsr/pam";
 import { SwInsertTableFlags } from "../../../inc/itabenum";

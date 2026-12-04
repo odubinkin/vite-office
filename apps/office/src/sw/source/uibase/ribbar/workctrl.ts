@@ -6,10 +6,12 @@ export enum SwNavigationElement {
   Frame = 20001,
   Graphic = 20007,
   Page = 20002,
+  Section = 20005,
   Bookmark = 20006,
   Heading = 20009,
   Comment = 20013,
   RepeatSearch = 20014,
+  IndexEntry = 20015,
 }
 
 /** Native toolbox entries in workctrl.cxx insertion order. */
@@ -19,6 +21,7 @@ export const navigationElements = [
   [SwNavigationElement.Graphic, "Images", "Previous graphic", "Next graphic"],
   [SwNavigationElement.Page, "Page", "Previous page", "Next page"],
   [SwNavigationElement.Heading, "Heading", "Previous heading", "Next heading"],
+  [SwNavigationElement.Section, "Sections", "Previous section", "Next section"],
   [SwNavigationElement.Bookmark, "Bookmark", "Previous bookmark", "Next bookmark"],
   [SwNavigationElement.Comment, "Comment", "Previous Comment", "Next Comment"],
   [
@@ -27,6 +30,7 @@ export const navigationElements = [
     "Continue search backwards",
     "Continue search forward",
   ],
+  [SwNavigationElement.IndexEntry, "Indexes", "Previous index entry", "Next index entry"],
 ] as const;
 
 /** Admits only supported values of the native NavElement slot. @param value - Sent unsigned native ID. @returns Whether the element is represented. */

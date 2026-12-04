@@ -21,7 +21,12 @@ import { cppu_detail_getUnoType_LineSpacing as lineSpacingType } from "../../../
 import { cppu_detail_getUnoType_TabStop as tabStopType } from "../../../../offapi/com/sun/star/style/TabStop";
 import { cppu_detail_getUnoType_ShadowFormat as shadowFormatType } from "../../../../offapi/com/sun/star/table/ShadowFormat";
 import * as H from "../../../inc/hintids";
-import { WID_DOC_DEFAULT_PAGE_MODE, WID_DOC_INTEROP_GRAB_BAG } from "../../../inc/unomap";
+import {
+  WID_DOC_CHANGES_RECORD,
+  WID_DOC_CHANGES_SHOW,
+  WID_DOC_DEFAULT_PAGE_MODE,
+  WID_DOC_INTEROP_GRAB_BAG,
+} from "../../../inc/unomap";
 import {
   adjustmentMembers,
   adjustmentNames,
@@ -69,6 +74,8 @@ export const SwUnoTextDocumentPropertyMap: ReadonlyMap<
   string,
   SwUnoPropertyEntry & { readonly type: UnoTypeArgument }
 > = new Map([
+  ["RecordChanges", { which: WID_DOC_CHANGES_RECORD, member: 0, kind: "bool", type: "bool" }],
+  ["ShowChanges", { which: WID_DOC_CHANGES_SHOW, member: 0, kind: "bool", type: "bool" }],
   ["DefaultPageMode", { which: WID_DOC_DEFAULT_PAGE_MODE, member: 0, kind: "bool", type: "bool" }],
   [
     "InteropGrabBag",

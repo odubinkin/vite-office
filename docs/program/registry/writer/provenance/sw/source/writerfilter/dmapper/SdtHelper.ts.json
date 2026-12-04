@@ -15,7 +15,8 @@
       "SdtHelper::getInteropGrabBagAndClear"
     ],
     "preservedResponsibilities": [
-      "Collects the original building-block properties and emits their native paragraph interoperability entries at paragraph boundaries."
+      "Collects the original building-block properties and emits their native paragraph interoperability entries at paragraph boundaries.",
+      "Retains the SDT entry text position for index titles in the current stream."
     ],
     "omittedResponsibilities": [
       "Live content controls and additional SdtPr metadata remain outside the supported block slice."
@@ -29,12 +30,20 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.page-stories.test.ts",
           "marker": "round-trips building blocks"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/SdtHelper.cxx",
           "marker": "SdtHelper::getInteropGrabBagAndClear"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     }

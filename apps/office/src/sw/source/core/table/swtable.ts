@@ -5,7 +5,7 @@ import type { SwHTMLTableLayout } from "../doc/htmltbl";
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
 
 import { SwTableBox, SwTableLine } from "./swtable-boxline";
-export { SwTableBox, SwTableLine } from "./swtable-boxline";
+export { SwTableBox, SwTableLine, sw_GetTableBoxColStr } from "./swtable-boxline";
 
 import type { SwTableBoxStartNode, SwTableNode } from "../docnode/node";
 import type { SwDoc } from "../doc/doc";
@@ -64,6 +64,11 @@ export class SwTable extends SwClient {
   public static FindTable(format?: SwFrameFormat): SwTable | undefined {
     if (format) for (const table of new SwIterator(SwTable, format)) return table;
     return undefined;
+  }
+
+  /** Resolves a named formula table through the original document frame format. @param name - External table name. @returns Connected native table. */
+  public FindNamedTable(name: string): SwTable | undefined {
+    return SwTable.FindTable(this.GetFrameFormat().GetDoc().FindTableFormatByName(name));
   }
 
   private m_xHTMLLayout: SwHTMLTableLayout | null = null;
@@ -960,17 +965,5 @@ export class SwTable extends SwClient {
   /** Returns the table-owned soft pagination hint. @returns Whether present. */
   public GetSoftPageBreakRows(): readonly number[] {
     return this.softPageBreakRows;
-  }
-}
-
-/** Converts a native 0-based table column to its mixed-case base-52 name. @param column - Native grid index. @returns Writer column name. */
-export function sw_GetTableBoxColStr(column: number): string {
-  let name = "";
-  let index = column & 0xffff;
-  for (;;) {
-    const digit = index % 52;
-    name = String.fromCharCode(digit < 26 ? 65 + digit : 97 + digit - 26) + name;
-    if (index === digit) return name;
-    index = (index - digit) / 52 - 1;
   }
 }

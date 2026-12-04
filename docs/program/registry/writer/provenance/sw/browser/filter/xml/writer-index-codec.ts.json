@@ -22,9 +22,21 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-table-of-content.test.ts",
           "marker": "SimpleTOC.odt"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
-      "upstream": []
-    }
+      "upstream": [
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        }
+      ]
+    },
+    "preservedResponsibilities": [
+      "Carries the original TOC source flags and optional scope bookmark across Worker ownership."
+    ]
   }
 }

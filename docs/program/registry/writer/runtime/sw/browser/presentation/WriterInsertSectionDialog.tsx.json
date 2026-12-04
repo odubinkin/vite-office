@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.tsx#WriterInsertSectionDialog",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#wraps exactly the selected text",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwInsertSectionTabDialog::SwInsertSectionTabDialog",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertsectiondialog.ui#insertsectiondialog|InsertSectionDialog",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#inserts an empty Section1 and hides it through Edit Sections as in tdf130199",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#reflows the section page break when hiding and showing it as in tdf140863",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests7/tdf130199.py#test_tdf130199",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests8/tdf140863.py#test_tdf140863"
+      ],
+      "justification": "Presents name, visibility and write-protection controls with the shared Indents and Background notebook pages.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterInsertSectionDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

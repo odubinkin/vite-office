@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/utlui/content-index.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "navigator",
+    "capabilityIds": [
+      "CAP-0103",
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/utlui/content-index.ts#GetIndexTargets",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx#shows the three enabled indexes in the pinned tdf144672 document",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#SwContentType::FillMemberList",
+        "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py#test_Tdf144672"
+      ],
+      "justification": "Builds the index and mark hierarchy from connected TOX types in document order, with the native title fallback and anchored-frame mark ordering.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetIndexTargets",
+        "GetTOXMarkAt"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/utlui/content.cxx",
+      "upstreamSymbols": [
+        "SwContentType::FillMemberList",
+        "SwContentTree::UpdateTracking"
+      ]
+    }
+  }
+}

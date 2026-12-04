@@ -136,7 +136,7 @@ export class DomainMapper implements Properties, Stream {
   /** Delivers native byte controls emitted by OOXMLBreakHandler. @param data - Original bytes. @param length - Counted span. @returns Nothing. */
   text(data: Uint8Array, length: number): void {
     const code = length === 1 ? data[0] : 0;
-    if (this.impl.HandleFieldControl(code)) return;
+    if (this.impl.HandleFieldControl(code, this.sdt.GetSdtEntryStart())) return;
     if (code === 0x0c || code === 0x0e) {
       this.deferredBreak = code === 0x0c ? BreakType.PAGE_BEFORE : BreakType.COLUMN_BEFORE;
     } else if (code !== 0x0a || !this.lastParagraphInSection) {
@@ -169,6 +169,7 @@ export class DomainMapper implements Properties, Stream {
     this.impl.PushProperties(C.CONTEXT_CHARACTER);
   }
   /** Original run context pop. @returns Nothing. */ endCharacterGroup(): void {
+    this.impl.GetStreamState().redlines.EndCharacterGroup();
     this.impl.PopProperties(C.CONTEXT_CHARACTER);
   }
   /** Original numbering resource-table callback retains native import flags and manager ownership. Other table producers remain with their existing owners. @param id - Table identity. @param table - Native reference. @returns Nothing. */
@@ -298,7 +299,11 @@ export class DomainMapper implements Properties, Stream {
   }
   /** Native consumed attribute handlers retain source ordering and positive legacy twip ceiling. @param id - Original resource ID. @param value - Attribute. @returns Nothing. */
   attribute(id: Id, value: Value): void {
-    if (this.sdt.attribute(id) || this.impl.HandleBookmarkAttribute(id, value)) return;
+    if (
+      this.sdt.attribute(id, this.impl.body) ||
+      this.impl.bookmarks.HandleBookmarkAttribute(this.impl.GetStreamState(), id, value)
+    )
+      return;
     const context = this.impl.GetTopContext();
     if (!context) return;
     const n = value.getInt();
@@ -532,6 +537,7 @@ export class DomainMapper implements Properties, Stream {
   }
   /** Native consumed modifier handlers preserve script families and typed UNO values. @param modifier - Modifier. @returns Nothing. */
   sprm(modifier: Sprm): void {
+    if (this.impl.GetStreamState().redlines.HandleRedline(this, modifier)) return;
     if (this.sdt.sprm(modifier) || this.tableRanges.sprm(modifier)) return;
     const context = this.impl.GetTopContext();
     if (!context || resolveTextEffect(modifier, context)) return;

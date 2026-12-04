@@ -12,6 +12,8 @@ import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
 import { SwGetExpField, SwSetExpField } from "../../core/fields/expfld";
 import { SwGetRefField } from "../../core/fields/reffld";
 import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
+import { createEditRegionSlots, createInsertRegionSlot } from "../dialog/regionsw";
+import { DeleteSections } from "../wrtsh/wrtsh-section";
 import { UpdateOneField } from "../../core/edit/edfld";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { createWriterHistorySlots } from "./basesh";
@@ -23,7 +25,7 @@ import { putParagraphStyleChanges } from "./txtattr-paragraph";
 import { createWriterParagraphDialogInput } from "./textsh1-tabs";
 import { createWriterEscapementCommands } from "./txtattr";
 
-import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import { SfxInt16Item, SfxUInt16Item } from "../../../../svl/source/items/intitem";
 import { SfxStringItem } from "../../../../svl/source/items/stritem";
 import { FN_NUMBER_NEWSTART, FN_NUMBER_NEWSTART_AT, FN_PARAM_1 } from "../../../inc/cmdid";
 import { SwPaM } from "../../core/crsr/pam";
@@ -41,6 +43,7 @@ import {
 import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
 import { SvxCrossedOutItem } from "../../../../editeng/inc/crossedoutitem";
 import {
+  RES_BREAK,
   RES_CHRATR_CROSSEDOUT,
   RES_PARATR_NUMRULE,
   WRITER_CHARACTER_WHICH_RANGES,
@@ -72,6 +75,38 @@ import {
   SID_ATTR_PARA_LINESPACE,
   SID_ATTR_PARA_LRSPACE,
 } from "../../../../editeng/inc/editids";
+
+/** Inserts a native page break and its preceding split as one history group. @param target - Active Writer editing shell. @param shell - Text shell attribute owner. @returns Whether a page break was inserted. */
+export function InsertPageBreak(
+  target: SwTextShellTarget,
+  shell: Pick<SwTextShell, "CanFormatCharacters" | "SetParagraphItem">,
+): boolean {
+  if (!shell.CanFormatCharacters() || target.GetSelectedFlyFrame()) return false;
+  const doc = target.GetDoc();
+  return doc.RunModelTransaction(
+    /** Groups the native split and PageBefore item in one action. @returns Whether a break was inserted. */
+    () => {
+      const cursor = target.GetCursor();
+      const undo = doc.GetUndoManager();
+      undo.StartUndo("Insert Page Break");
+      try {
+        const split = cursor.GetPoint().GetNode().FindTableNode() === null;
+        if (split) {
+          if (
+            cursor.HasMark() &&
+            cursor.Start().compare(cursor.End()) !== 0 &&
+            !target.DeleteSelection()
+          )
+            return false;
+          if (!target.SplitNode()) return false;
+        }
+        return shell.SetParagraphItem(new SfxInt16Item(RES_BREAK, 4)) || split;
+      } finally {
+        undo.EndUndo();
+      }
+    },
+  );
+}
 
 /** Applies a bookmark operation using the native mark and history owners. @param target - Active Writer text shell primitives. @param result - Selected bookmark operation. @returns Whether the operation changed Writer. */
 export function applyBookmarkOperation(
@@ -367,6 +402,23 @@ export function createWriterTextCommandRegistry(
     return state;
   }
   return createWriterInterface([
+    ...createEditRegionSlots(editShell, dialogController),
+    createInsertRegionSlot(editShell, dialogController),
+    {
+      id: WRITER_COMMAND_IDS.deleteSections,
+      capabilityId: "CAP-0123",
+      /** Applies the native prefix argument to section-format deletion. @param _context - Active text shell. @param args - Original request arguments. @returns Whether any section was removed. */
+      execute: (_context, args) => {
+        const item = args.find(
+          /** Finds the native SectionNamePrefix argument. @param candidate - Request pool item. @returns Whether it holds the prefix. */
+          (candidate): candidate is SfxStringItem =>
+            candidate instanceof SfxStringItem && candidate.Which() === FN_PARAM_1,
+        );
+        return DeleteSections(editShell, item?.GetValue() ?? "");
+      },
+      /** Checks the document editability for section-format changes. @returns Whether the command can be dispatched. */
+      isEnabled: () => !editShell.GetViewOptions().IsReadonly(),
+    },
     {
       id: WRITER_COMMAND_IDS.insertFormula,
       capabilityId: "CAP-0137",

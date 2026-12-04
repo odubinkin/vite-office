@@ -4,8 +4,9 @@ import { GetRedlineAuthor, type SwRangeRedline, type SwRedlineData } from "../..
 import { CollectTableRedlines } from "../../core/doc/DocumentRedlineManager-table-review";
 import {
   HasIndependentRedlineOverlaps,
-  ResolveRedlineReviewRange,
+  ResolveRedlineReviewGroup,
   ShowRedlinesForReview,
+  type SwRedlineReviewRange,
 } from "../../core/doc/DocumentRedlineManager-review";
 import { GetStructuralRowRedline } from "../../core/table/swtable-redline";
 import { SwUndoReviewRedlines } from "../../core/undo/unredln-review";
@@ -269,14 +270,7 @@ export class SwRedlineAcceptChild {
             entry,
           ) =>
             changes.includes(entry) &&
-            !!ResolveRedlineReviewRange(
-              entry,
-              accept,
-              entry.Start(),
-              entry.End(),
-              true,
-              direct ? "direct" : "list",
-            ),
+            ResolveRedlineReviewGroup(entry, accept, direct ? "direct" : "list", true).length > 0,
         ),
     );
   }
@@ -286,26 +280,24 @@ export class SwRedlineAcceptChild {
     if (!this.CanReview(rows, accept, direct)) return false;
     const manager = this.shell.GetDoc().GetIDocumentRedlineAccess();
     const reconcile = HasIndependentRedlineOverlaps(manager.GetRedlineTable().entries());
-    const ranges = rows.flatMap(
-      /** Expands the listed rows in their current order. @param row - Original change row. @returns Review ranges in tree order. */ (
-        row,
-      ) =>
-        row.group.flatMap(
-          /** Resolves the complete live interval for review. @param entry - Current native entry. @returns An admitted interval or an empty list. */ (
-            entry,
-          ) => {
-            const range = ResolveRedlineReviewRange(
-              entry,
-              accept,
-              entry.Start(),
-              entry.End(),
-              reconcile,
-              direct ? "direct" : "list",
-            );
-            return range ? [range] : [];
-          },
-        ),
-    );
+    const ranges: SwRedlineReviewRange[] = [];
+    const seen = new Set<SwRangeRedline>();
+    for (const row of rows) {
+      for (const entry of row.group) {
+        if (seen.has(entry)) continue;
+        const group = ResolveRedlineReviewGroup(
+          entry,
+          accept,
+          direct ? "direct" : "list",
+          reconcile,
+        );
+        for (const range of [...group].reverse()) {
+          if (seen.has(range.change)) continue;
+          seen.add(range.change);
+          ranges.push(range);
+        }
+      }
+    }
     return this.shell.RunNotificationTransaction(
       /** Shows the listed saved records before making a single original undo entry. @returns Whether reviewed. */ () => {
         const live = ShowRedlinesForReview(manager, ranges, accept);

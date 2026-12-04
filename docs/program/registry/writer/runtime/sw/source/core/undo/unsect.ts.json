@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unsect.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-undo",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unsect.ts#SwUndoUpdateSection",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoUpdateSection::UndoImpl",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx#removes all sections together and restores nested visibility and protection with one undo",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoDelSection::UndoImpl",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#wraps exactly the selected text",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoInsSection::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx#testRedlineInHiddenSection",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#reviews one tracked section insertion independently of its paragraph splits",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#keeps the tracked paragraphs hidden inside a hidden section in both display modes",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#replays a split existing redline with recording switched off"
+      ],
+      "justification": "Records reversible section visibility and protection flag transitions against the original connected section index. Retains native section formatting and type data while deleting only boundaries, and restores the section around its original connected content on undo. CHGSECTION restores touched direct format items and clears restored inheritance before publishing the section update. Records INSSECTION boundary creation, native paragraph splits and reversible empty section content. Suspends redline recording during internal splits and retains the structural insertion and the adjusted original changes in INSSECTION history.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoUpdateSection",
+        "SwUndoDelSection",
+        "SwUndoInsSection"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/undo/unsect.cxx",
+      "upstreamSymbols": [
+        "SwUndoUpdateSection::UndoImpl",
+        "SwUndoUpdateSection::RedoImpl",
+        "SwUndoDelSection::UndoImpl",
+        "SwUndoDelSection::RedoImpl"
+      ]
+    }
+  }
+}

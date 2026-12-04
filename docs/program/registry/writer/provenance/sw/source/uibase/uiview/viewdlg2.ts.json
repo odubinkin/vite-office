@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts",
+    "upstreamPath": "sw/source/uibase/uiview/viewdlg2.cxx",
+    "localSymbols": [
+      "createCaptionSlot",
+      "InsertCaption"
+    ],
+    "upstreamSymbols": [
+      "SwView::InsertCaption",
+      "case FN_INSERT_CAPTION:"
+    ],
+    "preservedResponsibilities": [
+      "Admits the native caption slot over active tables and text frames and delegates native label insertion."
+    ],
+    "omittedResponsibilities": [
+      "OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts",
+          "marker": "createCaptionSlot"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts",
+          "marker": "InsertCaption"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "keeps Text captions and changes to the separator"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
+          "marker": "SwView::InsertCaption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
+          "marker": "case FN_INSERT_CAPTION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewstat.cxx",
+          "marker": "case FN_INSERT_CAPTION:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
+          "marker": "test_insert_caption"
+        }
+      ]
+    }
+  }
+}

@@ -80,6 +80,98 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DeleteAndJoin"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "MoveWholeTextRange"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DetachCopyOfTable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "DeleteStructuralRange"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "MoveDeleteBoundary"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -122,6 +214,46 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::AppendTextNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::MoveNodes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::MoveRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx",
+          "marker": "SwTextNode::CutImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -132,7 +264,12 @@
       "GetCorrPosition",
       "DeleteSection",
       "MoveNodeRange",
-      "AppendTextNode"
+      "AppendTextNode",
+      "DeleteAndJoin",
+      "MoveWholeTextRange",
+      "DetachCopyOfTable",
+      "DeleteStructuralRange",
+      "MoveDeleteBoundary"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -160,7 +297,15 @@
       "The represented contiguous caption text range delegates to actual SwNodes movement with stable node and text positions.",
       "Creates a Standard paragraph at the original successor when the merge's append position is a table structural end.",
       "V4DQJW as-character graphic checkpoint. Raster insertion uses the native NoText fly section with both floating and as-character anchors.",
-      "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text."
+      "Applies CutImpl hard character or paragraph attributes and the original leading and trailing collection rules when materializing saved redline text.",
+      "Deletes complete named sections between same-owner paragraph endpoints before joining, including the DeleteRange path without undo.",
+      "Moves the consumed paragraph across named sections into the surviving owner's section before joining, captures the original intervals for undo, and corrects surviving marks and redlines when undo is disabled.",
+      "Admits complete named section nodes within ALLFLYS movement of saved deletion content and transfers original attributes at both joined text boundaries.",
+      "Dispatches complete-table save removal through the original table node and reversible structural splice.",
+      "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks.",
+      "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range.",
+      "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix.",
+      "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

@@ -14,7 +14,8 @@
       "DocumentFieldsManager::UpdateRefFields"
     ],
     "preservedResponsibilities": [
-      "Owns the represented native system field types for each document and updates its reference fields."
+      "Owns the represented native system field types for each document and updates its reference fields.",
+      "Evaluates the original section condition in the field expression environment at that section."
     ],
     "omittedResponsibilities": [
       "Other system fields, full update ordering and layout notifications."
@@ -28,6 +29,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-reference-fields.test.ts",
           "marker": "testTdf157287"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [

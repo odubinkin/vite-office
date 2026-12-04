@@ -9,7 +9,7 @@
       "OutputParagraphProperties",
       "ParaAdjust",
       "OutputStyleParagraphProperties",
-      "WriteParagraphMarkerProperties"
+      "WriteRunPropertyItems"
     ],
     "upstreamPath": "sw/source/filter/ww8/docxattributeoutput.cxx",
     "upstreamSymbols": [
@@ -24,7 +24,10 @@
       "Named paragraph definitions share the native paragraph property serialization. Body paragraphs reference the style slot and emit direct attributes; list overrides remain evaluated on the actual paragraph.",
       "Writes the selected native paragraph mark items inside rPr immediately before section properties. Shares western and East Asian size, weight and posture, keeps complex-script fields independent, and resolves terminal style hints. Redline marker markup remains outside the represented path.",
       "Writes paragraph and named-style tab deltas in the original paragraph property position with the effective inherited item and the source relative-indent offset.",
-      "Overlays keepNext for the first paragraph of table rows selected by the original keep and split emulation, without changing the paragraph item set."
+      "Overlays keepNext for the first paragraph of table rows selected by the original keep and split emulation, without changing the paragraph item set.",
+      "Emits deletion and insertion revision metadata for tracked paragraph marks through the actual paragraph run properties.",
+      "Shares native character item writing between the paragraph marker and the prior-format item set.",
+      "Writes the native pPrChange element with previous direct properties and named style. Uses the represented Word style-ID fallback for an unresolved style."
     ],
     "omittedResponsibilities": [
       "Relative indentation units and full section output remain open."
@@ -46,6 +49,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.tabs.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf146171"
         }
       ],
       "upstream": [
@@ -64,6 +71,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx",
           "marker": "DocxAttributeOutput::EndParagraphProperties"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport18.cxx",
+          "marker": "testExportingUnknownStyleInRedline"
         }
       ]
     },

@@ -5,7 +5,8 @@
     "classification": "upstream-mechanism",
     "localPath": "apps/office/src/sw/source/filter/xml/XMLRedlineImportHelper.ts",
     "localSymbols": [
-      "XMLRedlineImportHelper"
+      "XMLRedlineImportHelper",
+      "RedlineFinishText"
     ],
     "status": "mapped",
     "evidence": {
@@ -33,6 +34,18 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "testTdf132911"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/XMLRedlineImportHelper.ts",
+          "marker": "RedlineFinishText"
         }
       ],
       "upstream": [
@@ -59,6 +72,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
           "marker": "testTdf132911"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLChangedRegionImportContext.cxx",
+          "marker": "DeleteParagraph"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
         }
       ]
     },
@@ -71,7 +92,8 @@
     "preservedResponsibilities": [
       "Attaches imported metadata and saved deletion sections to registered Writer ranges.",
       "Imports the leading change’s native previous character style and direct formatting.",
-      "Registers previous-node anchors around table and section boundaries and adjusts them after node creation."
+      "Registers previous-node anchors around table and section boundaries and adjusts them after node creation.",
+      "Removes the importer-only trailing paragraph when a complete table is the saved deleted content."
     ],
     "omittedResponsibilities": [
       "Editing-only modes and complex deletion visibility transitions."

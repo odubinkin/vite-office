@@ -98,6 +98,18 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.default-tabs.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
         }
       ],
       "upstream": [
@@ -120,6 +132,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
           "marker": "DomainMapper_Impl::handlePreviousParagraphBorderInBetween"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
         }
       ]
     },
@@ -159,7 +179,8 @@
       "DomainMapper_Impl::ValidateListLevel",
       "DomainMapper_Impl::finishParagraph",
       "DomainMapper_Impl::getNumberingProperty",
-      "DomainMapper_Impl::getCurrentNumberingProperty"
+      "DomainMapper_Impl::getCurrentNumberingProperty",
+      "DomainMapper_Impl::CheckRedline"
     ],
     "preservedResponsibilities": [
       "Original property context ownership, imported-style inheritance and DocDefaults precedence, body current/default style names, actual SwXText append/finish and generated trailing-paragraph disposal. Direct self-parent guard is preserved; multi-entry cycles are not repaired. Shapes/headers/footnotes/tables/lists/sections and other native responsibilities remain pending.",
@@ -178,7 +199,10 @@
       "Uses the original line number defaults and first-section behavior through the existing UNO property owner.",
       "Uses the previous paragraph in the current text stream for between-border bottom-edge removal.",
       "SettingsTable consumed scalar/nested/format state now preserves original tab/zoom/view/hyphenation widths/defaults,19 boolean source fields, sticky compatibility assignments (WRITER449), first-value optional linked-style precedence and actual owned decimal/list strings. DomainMapper_Impl.GetSettingsTable now follows native lazy construction, so real RTF/OOXML source-format queries occur after mapper initialization; teardown destroys settings-owned strings. Native resolveSprmProps retains optional original resource references and returned-pointer ownership; original SvxZoomType identities/zoom conversion are used. Byte-exact fdo106029 and tdf146171 settings pass actual ZIP/OOXMLDocument/SAX/DomainMapper into source settings state. Full native QA export/layout, complete protection/grab bags, ApplyProperties/ApplySettingsTable/model/view/default owners and DOCX/XLSX UI drivers remain incomplete. No broad semantic/default/parity promotion.",
-      "Applies the settings-table tab distance through the document text defaults using the original UNO units."
+      "Applies the settings-table tab distance through the document text defaults using the original UNO units.",
+      "Applies scoped revisions at text append and paragraph completion over the existing XTextAppend owners.",
+      "Applies moves on text append and paragraph completion using the scoped mapper bookmark owner.",
+      "Uses the field separator and completion callbacks to attach the printed contents and title as native index sections."
     ],
     "omittedResponsibilities": [
       "Whole native module interfaces/ABI and unconsumed responsibilities are not claimed.",

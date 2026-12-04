@@ -199,10 +199,10 @@ export function parseParagraphPropertiesKey(key: string): OdfParagraphProperties
     ...(orphans === undefined ? {} : { orphans }),
     ...(breakBefore === undefined || breakBefore === ""
       ? {}
-      : { breakBefore: breakBefore as "auto" | "page" }),
+      : { breakBefore: breakBefore as "auto" | "column" | "page" }),
     ...(breakAfter === undefined || breakAfter === ""
       ? {}
-      : { breakAfter: breakAfter as "auto" | "page" }),
+      : { breakAfter: breakAfter as "auto" | "column" | "page" }),
     ...(fields[26]
       ? {
           hyphenation: JSON.parse(decodeURIComponent(fields[26])) as NonNullable<

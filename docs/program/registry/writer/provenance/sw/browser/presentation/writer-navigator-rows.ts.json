@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/writer-navigator-rows.ts",
+    "classification": "browser-adaptation",
+    "localSymbols": [
+      "getRows",
+      "expandAncestors"
+    ],
+    "status": "local-only",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/writer-navigator-rows.ts",
+          "marker": "getRows"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "orders nested sections by document and fly anchor in the pinned tdf40427 document"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "SwContentTree::Display"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf40427.py",
+          "marker": "test_tdf40427"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py",
+          "marker": "test_Tdf144672"
+        }
+      ]
+    },
+    "rationale": "The browser projects tree nesting, indentation and expansion into HTML and ARIA while the native Writer model owns the content member sequence and identities.",
+    "responsibilities": [
+      "Projects native hierarchy, collapsed ancestors, section indentation and sensitivity into browser tree rows."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects tree nesting, indentation and expansion into HTML and ARIA while the native Writer model owns the content member sequence and identities."
+    }
+  }
+}

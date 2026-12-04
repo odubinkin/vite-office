@@ -64,6 +64,8 @@ import { compareHintsByEnd } from "../../core/txtnode/ndhints-range";
 import type { SwTextTOXMark } from "../../core/txtnode/atrtox";
 import type { SwTextRefMark } from "../../core/txtnode/atrref";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
+import { GetInsertedRedlineSection, GetSectionRedlineEnd } from "../../core/doc/docredln.section";
+import type { SwSectionNode } from "../../core/docnode/ndsect";
 import type { SwNode } from "../../core/docnode/node";
 import type { XMLRedlineExportMarker } from "../../../../xmloff/source/text/XMLRedlineExport";
 import {
@@ -87,6 +89,27 @@ export function projectStructuralRedline(node: SwNode): XMLRedlineExportMarker |
     return { kind, id: `ct${range.GetId()}`, offset: 0 };
   }
   return undefined;
+}
+
+/** Projects a section's end marker when its following story sentinel has no XML text owner. @param section - Original named section. @returns Native change end or undefined. */
+export function projectSectionEndRedline(
+  section: SwSectionNode,
+): XMLRedlineExportMarker | undefined {
+  const last = section.EndOfSectionNode();
+  const direct = projectStructuralRedline(last);
+  if (direct) return direct;
+  const next = GetSectionRedlineEnd(section);
+  if (
+    next !== section.StartOfSectionNode().EndOfSectionNode() ||
+    next.StartOfSectionNode().GetSectionNode()
+  )
+    return undefined;
+  const entries = section.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries();
+  const change = entries.find(
+    /** Selects the complete insertion ending at the otherwise unexported story sentinel. @param entry - Native change. @returns Whether this is the section insertion. */
+    (entry) => GetInsertedRedlineSection(entry) === section,
+  );
+  return change ? { kind: "change-end", id: `ct${change.GetId()}`, offset: 0 } : undefined;
 }
 
 /** Projects all native paragraph markers in export order. @param node - Source node. @param anchored - Anchored frame projection. @param projectBlock - Frame body export callback. @returns ODF markers. */

@@ -1,5 +1,6 @@
 /** @fileoverview Typed Writer dialog requests completed by an external presentation adapter. */
 
+import type { EditSectionResult, EditSectionRow, InsertSectionResult } from "./regionsw";
 import type { SwConvertTableResult } from "../../ui/table/convert";
 import type { DateTime } from "../../../../offapi/com/sun/star/util/DateTime";
 import type { RedlineType } from "../../../../svx/inc/ctredlin";
@@ -15,6 +16,7 @@ import type { SwDocInfoFieldEditData } from "../fldui/flddinf";
 import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { SwNumFormatDialogInput } from "../utlui/numfmtlb";
+import type { SwCaptionDialogInput, SwCaptionOptions } from "../../ui/frmdlg/cption";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
 /** Hyperlink child-window request initialized entirely by the Writer shell. */
@@ -253,6 +255,13 @@ export type WriterDialogRequest =
     }>
   | WriterHyperlinkDialogRequest
   | WriterBookmarkDialogRequest
+  | Readonly<{
+      kind: "edit-sections";
+      commandUrl: string;
+      sections: readonly EditSectionRow[];
+      selected: number;
+    }>
+  | Readonly<{ kind: "insert-section"; commandUrl: string; name: string; names: readonly string[] }>
   | WriterBreakDialogRequest
   | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
@@ -266,6 +275,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "split-cells"; commandUrl: string; input: WriterSplitCellsInput }>
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
   | Readonly<{ kind: "convert-text-to-table" | "convert-table-to-text"; commandUrl: string }>
+  | Readonly<{ kind: "caption"; commandUrl: string; input: SwCaptionDialogInput }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -321,9 +331,12 @@ export interface WriterSplitCellsResult {
 
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
+  | SwCaptionOptions
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
+  | EditSectionResult
+  | InsertSectionResult
   | WriterBreakDialogResult
   | WriterInsertRowColumnResult
   | WriterSplitCellsResult
@@ -650,6 +663,18 @@ export class WriterDialogController {
     });
   }
 
+  /** Requests the original Insert Caption modal. @param input - Active target and remembered state. @returns Accepted caption or absence. */
+  public async RequestCaption(input: SwCaptionDialogInput): Promise<SwCaptionOptions | undefined> {
+    const completion = await this.controller.Request({
+      kind: "caption",
+      commandUrl: WRITER_COMMAND_IDS.insertCaptionDialog,
+      input,
+    });
+    return completion.kind === "accepted" && "caption" in completion.result
+      ? completion.result
+      : undefined;
+  }
+
   /** Opens the table shell's native number format dialog. @param input - Actual cell format and preview value. @returns Accepted format key, if changed. */
   public async RequestTableNumberFormat(
     input: SwNumFormatDialogInput,
@@ -661,6 +686,40 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted" && "format" in completion.result
       ? completion.result.format
+      : undefined;
+  }
+
+  /** Requests the native Edit Sections dialog. @param commandUrl - Original command. @param sections - Snapshot of the live section tree. @param selected - Initially selected section. @returns Accepted edits or cancellation. */
+  public async RequestEditSections(
+    commandUrl: string,
+    sections: readonly EditSectionRow[],
+    selected: number,
+  ): Promise<EditSectionResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "edit-sections",
+      commandUrl,
+      sections,
+      selected,
+    });
+    return completion.kind === "accepted" && "changes" in completion.result
+      ? (completion.result as EditSectionResult)
+      : undefined;
+  }
+
+  /** Presents the native Insert Section notebook. @param commandUrl - Native slot URL. @param name - Proposed unique section name. @param names - Existing section names. @returns Accepted data and format tabs, if any. */
+  public async RequestInsertSection(
+    commandUrl: string,
+    name: string,
+    names: readonly string[],
+  ): Promise<InsertSectionResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "insert-section",
+      commandUrl,
+      name,
+      names,
+    });
+    return completion.kind === "accepted" && "layout" in completion.result
+      ? completion.result
       : undefined;
   }
 

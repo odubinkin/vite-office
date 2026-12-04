@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/unattr.refmark.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-undo",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/unattr.refmark.ts#SwUndoResetRefMark",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#deletes a range reference from the Navigator and refreshes its field through undo and redo",
+        "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#SwUndoResetAttr::UndoImpl"
+      ],
+      "justification": "Records point or range reference history, restores the original attribute and refreshes dependent fields after undo and redo.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoResetRefMark"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/undo/unattr.cxx",
+      "upstreamSymbols": [
+        "SwUndoResetAttr::UndoImpl",
+        "SwUndoResetAttr::RedoImpl"
+      ]
+    }
+  }
+}

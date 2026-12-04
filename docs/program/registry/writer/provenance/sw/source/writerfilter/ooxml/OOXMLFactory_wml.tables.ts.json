@@ -46,6 +46,22 @@
         {
           "path": "apps/office/src/sw/source/writerfilter/filter/WriterFilter.test.ts",
           "marker": "opens editable text after view settings, text effects and table row exceptions"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
         }
       ],
       "upstream": [
@@ -92,6 +108,22 @@
         {
           "path": "sw/source/writerfilter/ooxml/model.xml",
           "marker": "CT_TblPrEx"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_ParaTrackChange"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_delInstrText"
         }
       ]
     },
@@ -125,7 +157,13 @@
       "Includes the original writing style, link identity and short hexadecimal definitions used by the NumberedList settings.",
       "Includes native definitions and resource rows for signed half-point, paragraph properties, table style overrides and conditional table formatting encountered in the original NumberedList document.",
       "Admits the original CT_HdrFtr and CT_HdrFtrRef definitions and end-of-reference substream action from the pinned native generators.",
-      "The pinned factory definitions for view, revision display, line-break restrictions, color mapping, text scale and row table-property exceptions are present at their generated native IDs."
+      "The pinned factory definitions for view, revision display, line-break restrictions, color mapping, text scale and row table-property exceptions are present at their generated native IDs.",
+      "Adds the native tokenproperty, start/end revision modifier and clearProps action order for CT_RunTrackChange and CT_ParaTrackChange, plus the deletion-text stream.",
+      "Admits the original format-change and previous character-format definition names and IDs.",
+      "Admits the original generated CT_PPrChange definition and native ID.",
+      "Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker.",
+      "Uses the original CT_MoveBookmark definition and its move-range start callbacks.",
+      "Dispatches the original CT_delInstrText stream so a deleted contents field instruction remains resolvable after Word round trip."
     ],
     "omittedResponsibilities": [
       "Unconsumed native interfaces, component services, C++ ABI and native memory/thread/performance contracts remain outside this consumed binding.",

@@ -8,9 +8,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/writer-view-projection.types.ts",
           "marker": "WriterParagraphComputedStyle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
         }
       ],
-      "upstream": []
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx",
+          "marker": "SwSectionFrame::Init"
+        }
+      ]
     },
     "localPath": "apps/office/src/sw/browser/presentation/writer-view-projection.types.ts",
     "rationale": "Declares immutable browser presentation values for the Writer paragraph editor. The schema describes values passed from the browser projection into the React renderer and has no single native LibreOffice source unit.",
@@ -46,7 +55,8 @@
     },
     "status": "local-only",
     "preservedResponsibilities": [
-      "Declares immutable browser values projected from effective Writer paragraph formatting items."
+      "Declares immutable browser values projected from effective Writer paragraph formatting items.",
+      "Carries the enclosing section print margins to the browser paragraph wrapper."
     ],
     "localSymbols": [
       "WriterParagraphComputedStyle"

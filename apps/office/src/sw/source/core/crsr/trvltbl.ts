@@ -46,12 +46,13 @@ export function IsProtectedContent(node: SwNode): boolean {
     if (visited.has(owner)) return true;
     visited.add(owner);
     const fly = owner.GetFlyFormat();
-    if (
-      isInProtectedTable(owner) ||
-      isContentProtected(fly) ||
-      owner.FindSectionNode()?.GetSection().IsProtect()
+    if (isInProtectedTable(owner) || isContentProtected(fly)) return true;
+    for (
+      let section = owner.FindSectionNode();
+      section;
+      section = section.StartOfSectionNode().FindSectionNode()
     )
-      return true;
+      if (section.GetSection().IsProtect()) return true;
     owner = fly?.GetAnchor().GetAnchorNode() ?? undefined;
   }
   return false;
@@ -89,6 +90,43 @@ export function GetTableCursorStart(
 
 /** Native extended range retains the first structural node and trailing table owners. */
 export type ExtendedSelection = readonly [SwNode, readonly SwTableNode[]];
+
+/** Kind of structural content at the first or last edge of a Writer text. */
+type StartsWith = "none" | "table" | "hidden-section" | "hidden-paragraph";
+
+/** Resolves the XText owner, treating tables and named sections as transparent. @param node - Actual native endpoint. @returns Its text owner. */
+function FindTextStart(node: SwNode): SwStartNode {
+  let owner = node.StartOfSectionNode();
+  while (owner instanceof SwTableNode || owner.GetSectionNode()) owner = owner.StartOfSectionNode();
+  return owner;
+}
+
+/** Looks past visible named sections at either edge of the original story. @param owner - Native XText owner. @param forward - Whether to examine the start. @returns Native edge kind. */
+function GetTextEdge(owner: SwStartNode, forward: boolean): StartsWith {
+  const nodes = owner.GetNodes();
+  const start = owner.GetIndex();
+  const end = owner.EndOfSectionIndex();
+  const step = forward ? 1 : -1;
+  for (let index = forward ? start + 1 : end - 1; start < index && index < end; index += step) {
+    const node = nodes.at(index);
+    const boundary = !forward && node.IsEndNode() ? node.StartOfSectionNode() : node;
+    if (boundary instanceof SwTableNode) return "table";
+    const section = boundary.GetSectionNode()?.GetSection().GetSectionData();
+    if (section) {
+      if (section.hidden && section.condHidden) return "hidden-section";
+      continue;
+    }
+    if (!forward && node.IsEndNode()) continue;
+    const paragraph = node.GetTextNode();
+    if (
+      paragraph?.IsHiddenByParaField() ||
+      paragraph?.FindSectionNode()?.GetSection().GetSectionData().hidden
+    )
+      return "hidden-paragraph";
+    return "none";
+  }
+  return "none";
+}
 
 /** Native cursor stack deletion modes from crsrsh.hxx. */
 export enum PopMode {
@@ -350,11 +388,12 @@ export abstract class SwCursorShell extends SwViewShell {
   /** Finds the common represented XText owner, retaining cells and skipping table sections. @returns Containing text section. */
   private FindParentText(): SwStartNode {
     const cursor = this.getShellCursor();
-    let parent = cursor.Start().GetNode().StartOfSectionNode();
-    while (parent.EndOfSectionNode().GetIndex() < cursor.End().GetNodeIndex())
-      parent = parent.StartOfSectionNode();
-    while (parent instanceof SwTableNode) parent = parent.StartOfSectionNode();
-    return parent;
+    let parent = FindTextStart(cursor.Start().GetNode());
+    const end = FindTextStart(cursor.End().GetNode()).EndOfSectionIndex();
+    while (parent.EndOfSectionIndex() < end) parent = parent.StartOfSectionNode();
+    return parent instanceof SwTableNode || parent.GetSectionNode()
+      ? FindTextStart(parent)
+      : parent;
   }
   /** Moves to current text start, leaving leading tables for the first outer paragraph. @returns Whether the actual point changed. */
   protected MoveStartText(): boolean {
@@ -378,20 +417,15 @@ export abstract class SwCursorShell extends SwViewShell {
     this.UpdateTableCursor();
     return oldNode !== point.GetNode() || oldOffset !== point.GetContentIndex();
   }
-  /** Reports a table at either edge of the current text, excluding ranges spanning extras. @returns Represented native boundary kind. */
-  public StartsWith_(): "none" | "table" {
+  /** Reports the first special edge of the current text, excluding ranges spanning extras. @returns Native boundary kind. */
+  public StartsWith_(): StartsWith {
     const cursor = this.getShellCursor(),
       extras = this.GetDoc().nodes.GetEndOfExtras().GetIndex();
     if (cursor.Start().GetNodeIndex() <= extras && extras < cursor.End().GetNodeIndex())
       return "none";
-    const parent = this.FindParentText(),
-      nodes = parent.GetNodes(),
-      first = nodes.at(parent.GetIndex() + 1),
-      last = nodes.at(parent.EndOfSectionNode().GetIndex() - 1);
-    return first instanceof SwTableNode ||
-      (last.IsEndNode() && last.StartOfSectionNode() instanceof SwTableNode)
-      ? "table"
-      : "none";
+    const parent = this.FindParentText();
+    const leading = GetTextEdge(parent, true);
+    return leading === "none" ? GetTextEdge(parent, false) : leading;
   }
   /** Selects real content boundaries of the current text, optionally including native extra sections. @param footnotes - Include extras by native default. @returns Nothing. */
   public ExtendedSelectAll(footnotes = true): void {
@@ -438,26 +472,46 @@ export abstract class SwCursorShell extends SwViewShell {
     )
       return undefined;
     const tables: SwTableNode[] = [];
-    let node = nodes.at(parent.EndOfSectionNode().GetIndex() - 1);
-    while (node.IsEndNode() && node.StartOfSectionNode() instanceof SwTableNode) {
-      const table = node.StartOfSectionNode() as SwTableNode;
-      tables.push(table);
-      node = nodes.at(table.GetIndex() - 1);
+    if (GetTextEdge(parent, false) === "table") {
+      let node = nodes.at(parent.EndOfSectionIndex() - 1);
+      while (node.IsEndNode() && parent.GetIndex() < node.GetIndex()) {
+        const start = node.StartOfSectionNode();
+        if (start instanceof SwTableNode) {
+          tables.push(start);
+          node = nodes.at(start.GetIndex() - 1);
+        } else if (start.GetSectionNode()) node = nodes.at(node.GetIndex() - 1);
+        else break;
+      }
     }
-    return [nodes.at(parent.GetIndex() + 1), tables];
+    let owner = parent;
+    while (owner.GetSectionNode()) {
+      const outer = owner.StartOfSectionNode();
+      if (
+        owner.GetIndex() !== outer.GetIndex() + 1 ||
+        owner.EndOfSectionIndex() + 1 !== outer.EndOfSectionIndex()
+      )
+        break;
+      owner = outer;
+    }
+    return [nodes.at(owner.GetIndex() + 1), tables];
   }
   /** Leaves a flat table toward previous outer text, then tries following text, preserving failed selection. @returns Whether outer text exists. */
   public MoveOutOfTable(): boolean {
-    const table = this.IsCursorInTable();
-    if (table === undefined) return false;
-    const parent = table.StartOfSectionNode(),
-      nodes = parent.GetNodes();
+    const cursor = this.getShellCursor();
     for (const direction of [-1, 1]) {
+      const bound = direction < 0 ? cursor.Start() : cursor.End();
+      const table = bound.GetNode().FindTableNode();
+      if (!table) continue;
+      const parent = FindTextStart(table);
+      const nodes = parent.GetNodes();
       let index = direction < 0 ? table.GetIndex() - 1 : table.EndOfSectionNode().GetIndex() + 1;
       while (parent.GetIndex() < index && index < parent.EndOfSectionNode().GetIndex()) {
         const node = nodes.at(index);
-        if (node instanceof SwTextNode && node.StartOfSectionNode() === parent) {
-          const cursor = this.getShellCursor();
+        if (
+          node instanceof SwTextNode &&
+          FindTextStart(node) === parent &&
+          !node.IsInHiddenSection()
+        ) {
           cursor.DeleteMark();
           cursor.GetPoint().Assign(node, direction < 0 ? node.Len() : 0);
           return true;
@@ -467,7 +521,6 @@ export abstract class SwCursorShell extends SwViewShell {
     }
     return false;
   }
-
   /** Resolves a field at a collapsed caret or a selection covering its single marker. @returns Current field hint or absence. */
   public GetTextFieldAtCursor(): SwTextField<SwTextFieldValue> | undefined {
     const cursor = this.GetCursor();

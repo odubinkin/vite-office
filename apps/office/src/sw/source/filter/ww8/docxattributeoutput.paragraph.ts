@@ -44,7 +44,8 @@ import {
   RES_UL_SPACE,
 } from "../../../inc/hintids";
 import { SwPosition } from "../../core/crsr/pam";
-import type { SwAttrSet } from "../../core/attr/swatrset";
+import { SwAttrSet } from "../../core/attr/swatrset";
+import { REDLINE_PARAGRAPH_FORMAT_RANGES } from "../../core/doc/docredln";
 import type { SwTextFormatColl } from "../../core/doc/fmtcol";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { SwNumRuleItem } from "../../core/para/paratr";
@@ -52,7 +53,9 @@ import { SectionProperties, type WW8SepInfo } from "./docxattributeoutput.sectio
 import type { DocxAttributeOutput } from "./docxattributeoutput";
 import { GetPseudoCharRuns } from "./writerwordglue";
 import { ParaLineSpacing } from "./ww8atr";
-import { KeepTableRowWithNext } from "./wrtw8nds";
+import { KeepTableRowWithNext, SwWW8AttrIter } from "./wrtw8nds";
+import { MSWordStyles } from "./wrtw8sty";
+import { unicode } from "../../core/unocore/unocrsrhelper";
 import { GetParagraphMarkerProperties } from "./wrtw8nds.paragraph-marker";
 import { OutputItem } from "./docxexport.text";
 import { SwFormatCharFormat } from "../../core/txtnode/fmtatr2";
@@ -256,15 +259,49 @@ function WriteParagraphProperties(
   if (verticalAlign instanceof SvxParaVertAlignItem) output.ParaVerticalAlign(verticalAlign);
   if (marker) {
     output.StartRunProperties();
-    WriteParagraphMarkerProperties(output, marker);
+    WriteRunPropertyItems(output, marker);
+    if (node) output.Redlines.ParagraphMarkerRedline(serializer, node);
     output.EndRunProperties();
   }
   if (section) SectionProperties(output, section);
+  if (node) WriteParagraphFormatChange(output, node);
   serializer.endElementNS(w, properties);
 }
 
-/** Emits the native marker set, visiting terminal automatic formatting separately. @param output - DOCX attributes. @param items - Selected marker set. @returns Nothing. */
-function WriteParagraphMarkerProperties(output: DocxAttributeOutput, items: SfxItemSet): void {
+/** Writes the prior paragraph items and style through the same Word property sink. @param output - Native Word attribute writer. @param node - Original paragraph. @returns Nothing. */
+function WriteParagraphFormatChange(output: DocxAttributeOutput, node: SwTextNode): void {
+  const data = new SwWW8AttrIter().GetParagraphLevelRedline(node);
+  if (!data) return;
+  const serializer = output.GetSerializer();
+  const change = token("pPrChange");
+  output.Redlines.StartFormatRedline(serializer, change, data);
+  const previous = data.GetExtraData();
+  const document = node.GetDoc();
+  const set = new SwAttrSet(document.GetAttrPool(), REDLINE_PARAGRAPH_FORMAT_RANGES);
+  try {
+    if (previous) set.PutSet(previous.GetItemSet());
+    const name = previous?.GetFormatName() ?? "";
+    const style = name ? document.FindTextFormatCollByName(name) : undefined;
+    const styles = output.GetExport().m_pStyles;
+    const slot = style && styles ? styles.GetSlot(style) : 0x0fff;
+    let styleId = styles && slot !== 0x0fff ? styles.GetStyleId(slot) : undefined;
+    if (!styleId && name) {
+      const source = unicode(name);
+      try {
+        styleId = MSWordStyles.CreateStyleId(source.getStr().subarray(0, source.getLength()));
+      } finally {
+        source.dispose();
+      }
+    }
+    WriteParagraphProperties(output, set, undefined, style, styleId);
+  } finally {
+    set.Dispose();
+  }
+  serializer.endElementNS(w, change);
+}
+
+/** Emits a native character property set, visiting automatic formatting separately. @param output - DOCX attributes. @param items - Selected character items. @returns Nothing. */
+export function WriteRunPropertyItems(output: DocxAttributeOutput, items: SfxItemSet): void {
   const owner = output.GetExport(),
     previous = owner.m_pISet;
   owner.m_pISet = items;
@@ -312,7 +349,7 @@ function WriteParagraphMarkerProperties(output: DocxAttributeOutput, items: SfxI
           break;
         case H.RES_TXTATR_AUTOFMT: {
           const style = (item as SwFormatAutoFormat<number>).GetStyleHandle();
-          if (style) WriteParagraphMarkerProperties(output, style);
+          if (style) WriteRunPropertyItems(output, style);
           break;
         }
         case H.RES_TXTATR_CHARFMT: {

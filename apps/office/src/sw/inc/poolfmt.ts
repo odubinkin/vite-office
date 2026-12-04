@@ -507,6 +507,12 @@ export function getWriterMaterializedParagraphStyleDefinition(
     getWriterAvailableParagraphStyleDefinition(id) ??
     (id === "table-contents" ||
     id === "table-heading" ||
+    id === "caption" ||
+    id === "table" ||
+    id === "text" ||
+    id === "figure" ||
+    id === "illustration" ||
+    id === "drawing" ||
     id === "frame-contents" ||
     id === "sender" ||
     id === "list-contents" ||

@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/tabsh-background.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/tabsh-background.ts#tableBackgroundItems",
+        "apps/office/src/sw/source/uibase/shells/tabsh-background.ts#GetTableBackgroundItems",
+        "apps/office/src/sw/source/uibase/shells/tabsh-background.ts#SetTableBackgroundItems",
+        "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx#shows tdf128593's yellow cell brush",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx#lcl_TableParamToItemSet",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx#void ItemSetToTableParam",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx#SwDoc::GetRowBackground",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl1.cxx#SwDoc::SetRowBackground"
+      ],
+      "justification": "Reads original scoped table brushes at dialog opening and applies changed native brushes to the original selection in the table properties transaction.",
+      "knownViolations": [],
+      "localSymbols": [
+        "tableBackgroundItems",
+        "GetTableBackgroundItems",
+        "SetTableBackgroundItems"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/tabsh.cxx",
+      "upstreamSymbols": [
+        "lcl_TableParamToItemSet",
+        "void ItemSetToTableParam"
+      ]
+    }
+  }
+}

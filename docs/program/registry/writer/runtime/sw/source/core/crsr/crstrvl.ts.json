@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/crsr/crstrvl.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-cursor",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/crsr/crstrvl.ts#FindDirectionalTOXMark",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx#tracks marks within their index and cycles through attached entries by native commands",
+        "vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#SwCursorShell::GotoNxtPrvTOXMark"
+      ],
+      "justification": "Finds the nearest reachable mark in the requested direction using model and anchor order, with the source wrap at the traversal boundary.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FindDirectionalTOXMark"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/crsr/crstrvl.cxx",
+      "upstreamSymbols": [
+        "SwCursorShell::GotoNxtPrvTOXMark"
+      ]
+    }
+  }
+}

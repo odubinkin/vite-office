@@ -1,4 +1,5 @@
 /** @fileoverview Verifies native table cursor traversal and actual retained row history without upstream execution. */
+import { SwDoc } from "../../core/doc/doc";
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
 import { nativeRowFormatForTest } from "../../../../test/table-row-test-helpers";
 import { nativeBoxFormat } from "../../../../test/table-box-test-helpers";
@@ -7,7 +8,6 @@ import { SwFormatVertOrient } from "./../../../inc/fmtornt";
 
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { describe, expect, it, vi } from "vitest";
-import { SwDoc } from "../../core/doc/doc";
 import { SwPosition } from "../../core/crsr/pam";
 import { SwCursor } from "../../core/crsr/swcrsr";
 import { SwDocShell } from "../app/docsh";

@@ -1,0 +1,80 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+    "upstreamPath": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+    "localSymbols": [
+      "DomainMapperRedlines"
+    ],
+    "upstreamSymbols": [
+      "DomainMapper_Impl::CreateRedline",
+      "DomainMapper_Impl::CheckRedline",
+      "DomainMapper_Impl::CheckParaMarkerRedline",
+      "DomainMapper_Impl::RemoveTopRedline"
+    ],
+    "preservedResponsibilities": [
+      "Creates represented run and paragraph-marker insertion/deletion redlines over actual XTextRange values, with native author, date and Epoch fallback.",
+      "Captures previous character properties in a separate native mapper context and records the run-format layer after text revisions. Paragraph-property and marker-format revisions are outside this checkpoint.",
+      "Captures previous paragraph properties in their native mapper context. Applies paragraph-format revisions in the original run order and keeps their lifetime scoped to a paragraph.",
+      "Keeps empty-paragraph marker changes in the paragraph lifetime, restores the separator range on DOCX reimport, and retains the native omission of the marker-specific prior character properties.",
+      "Maps Word move directions to native Delete and Insert with RedlineMoved, including the original terminating-run paragraph marker behavior."
+    ],
+    "omittedResponsibilities": [
+      "Moves, prior formatting and broader native layering and overlap normalization remain outside the represented text range operations."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+          "marker": "DomainMapperRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf124491"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+          "marker": "void DomainMapper_Impl::CreateRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport20.cxx",
+          "marker": "tdf89991_revisionView"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf143911"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport18.cxx",
+          "marker": "testExportingUnknownStyleInRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf124491"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.redline.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original mapper redline responsibilities grouped within the local source size limit."
+    }
+  }
+}

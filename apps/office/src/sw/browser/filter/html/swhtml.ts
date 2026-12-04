@@ -10,7 +10,6 @@ import {
   type WriterTextRun,
 } from "../../../source/filter/basflt/writer-transfer";
 import type { WriterCharacterAttributes } from "../../../source/core/txtnode/txatbase";
-import { SwTransferable } from "../../../source/uibase/dochdl/swdtflvr";
 import type { WriterHyperlink } from "../../../source/core/txtnode/fmtatr2";
 
 /** One safe paragraph imported from a transfer document. */
@@ -25,6 +24,7 @@ export interface WriterClipboardPaste {
   readonly isBlock: boolean;
   readonly paragraphs: readonly WriterClipboardPasteParagraph[];
   readonly source: "html" | "plain-text";
+  readonly structuralHtml?: string;
 }
 
 const defaultPasteCharacterAttributes: WriterCharacterAttributes = {
@@ -45,6 +45,10 @@ export function parseWriterClipboardPaste(
   if (html.trim().length > 0) {
     const container = document.createElement("div");
     container.innerHTML = html;
+    if (container.querySelector("table, div[id]")) {
+      const structuralHtml = sanitizeStructuralHtml(container);
+      if (structuralHtml) return { isBlock: true, paragraphs: [], source: "html", structuralHtml };
+    }
     const parsed = parseWriterClipboardHtmlDocument(container);
     if (
       parsed.paragraphs.some(
@@ -56,9 +60,8 @@ export function parseWriterClipboardPaste(
     )
       rich = parsed;
   }
-  const format = SwTransferable.SelectPasteFormat(rich !== undefined, plainText.length > 0);
-  if (format === "html") return { ...rich, source: "html" } as WriterClipboardPaste;
-  if (format === undefined) return undefined;
+  if (rich) return { ...rich, source: "html" };
+  if (!plainText) return undefined;
   const lines = plainText.split(/\r\n?|\n/u);
   return {
     isBlock: lines.length > 1,
@@ -73,6 +76,79 @@ export function parseWriterClipboardPaste(
     ),
     source: "plain-text",
   };
+}
+
+const structuralTransferElements = new Set([
+  "TABLE",
+  "COLGROUP",
+  "COL",
+  "THEAD",
+  "TBODY",
+  "TFOOT",
+  "TR",
+  "TD",
+  "TH",
+  "CAPTION",
+  "DIV",
+  "P",
+  "OL",
+  "UL",
+  "LI",
+  "BR",
+  "SPAN",
+  "B",
+  "I",
+  "U",
+  "STRONG",
+  "EM",
+  "A",
+]);
+
+/** Passes only local formatting and document structure to the native Writer HTML importer. @param source - Detached external clipboard root. @returns Sanitized markup containing structural blocks. */
+function sanitizeStructuralHtml(source: HTMLElement): string | undefined {
+  const document = source.ownerDocument;
+  const target = document.createElement("div");
+  /** Copies safe elements and literal text using the browser's own HTML serializer. @param parent - Original DOM subtree. @param destination - Sanitized subtree. @returns Nothing. */
+  function append(parent: HTMLElement, destination: HTMLElement): void {
+    for (const node of parent.childNodes) {
+      if (node.nodeType === 3) {
+        destination.append(document.createTextNode(node.textContent ?? ""));
+        continue;
+      }
+      if (!(node instanceof HTMLElement)) continue;
+      const tag = node.tagName;
+      if (!structuralTransferElements.has(tag)) {
+        if (tag === "ARTICLE" || tag === "MAIN" || tag === "SECTION") append(node, destination);
+        continue;
+      }
+      const safe = document.createElement(tag.toLowerCase());
+      for (const name of ["rowspan", "colspan", "start", "width", "border"] as const) {
+        const value = node.getAttribute(name);
+        if (value && /^\d{1,5}%?$/u.test(value)) safe.setAttribute(name, value);
+      }
+      for (const name of [
+        "color",
+        "backgroundColor",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "fontStyle",
+        "textDecoration",
+        "textAlign",
+        "verticalAlign",
+      ] as const)
+        safe.style[name] = node.style[name];
+      if (tag === "DIV" && node.id) safe.id = node.id;
+      if (tag === "A") {
+        const link = getWriterClipboardHyperlink(node);
+        if (link) safe.setAttribute("href", link.url);
+      }
+      append(node, safe);
+      destination.append(safe);
+    }
+  }
+  append(source, target);
+  return target.querySelector("table, div[id]") ? target.innerHTML : undefined;
 }
 
 /** Imports safe block and list structure from one detached HTML document. @param container - Detached parsed HTML root. @returns Imported block structure. */

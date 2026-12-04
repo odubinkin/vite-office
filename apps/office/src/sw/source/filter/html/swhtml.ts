@@ -5,6 +5,7 @@ import {
   GetULSpaceFromContext,
 } from "./htmlcss1.attr";
 import { CanRemoveNode, StripTrailingPara, SetAnchorAndAdjustment } from "./htmlgrin";
+import { EndSection, NewDivision } from "./htmlsect";
 import { aHTMLPAlignTable } from "./swhtml.options";
 import { HTMLParser } from "../../../../svtools/source/svhtml/parhtml";
 import { HtmlTokenId as T, HtmlOptionId as O } from "../../../../svtools/inc/htmltokn";
@@ -338,6 +339,7 @@ export class SwHTMLParser extends HTMLParser {
         if (inner) this.EndContext(inner);
       }
     this.EndContextAttrs(context);
+    if (context.GetSpansSection()) EndSection(this);
     if (context.GetAppendMode() !== A.AM_NONE && this.m_pPam.GetPoint().GetContentIndex())
       this.AppendTextNode(context.GetAppendMode());
     if (context.IsFinishPREListingXMP()) this.FinishPREListingXMP();
@@ -720,7 +722,7 @@ export class SwHTMLParser extends HTMLParser {
     this.SetTextCollAttrs();
   }
   /** Native ALIGN option values and reverse duplicate-option iteration. @param context - New block context. @param initial - Native default. @returns Nothing. */
-  private InsertAlignment(context: HTMLAttrContext, initial = SvxAdjust.End): void {
+  InsertAlignment(context: HTMLAttrContext, initial = SvxAdjust.End): void {
     let alignment = initial;
     for (const option of [...this.GetOptions()].reverse()) {
       if (option.GetToken() === O.ALIGN) {
@@ -798,15 +800,10 @@ export class SwHTMLParser extends HTMLParser {
         this.EndPara(true);
         break;
       case T.DIVISION_ON:
-      case T.CENTER_ON: {
+      case T.CENTER_ON:
         if (this.m_nOpenParaToken !== T.NONE) this.EndPara();
-        if (this.m_pPam.GetPoint().GetContentIndex()) this.AppendTextNode(A.AM_NOSPACE);
-        const context = new HTMLAttrContext(token);
-        context.SetAppendMode(A.AM_NOSPACE);
-        this.InsertAlignment(context, token === T.CENTER_ON ? SvxAdjust.Center : SvxAdjust.End);
-        this.PushContext(context);
+        NewDivision(this, token);
         break;
-      }
       case T.DIVISION_OFF:
       case T.CENTER_OFF:
         if (this.m_nOpenParaToken !== T.NONE) this.EndPara();

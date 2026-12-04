@@ -1,9 +1,13 @@
 /** @fileoverview Renders the native Writer Navigator toolbar and content tree as a retained modeless window. */
+import { SfxStringItem } from "../../../svl/source/items/stritem";
+import { getWriterSlotId } from "../../sdi/swriter";
 import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  EyeOff,
+  LockKeyhole,
   IndentDecrease,
   IndentIncrease,
   ListTree,
@@ -28,40 +32,16 @@ import {
 import type { BrowserCommandSurfaceProps } from "../../../framework/browser/presentation/command-surface";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
-import type {
-  SwNavigatorContentGroup,
-  SwNavigatorContentType,
-  SwNavigatorHeadingCommand,
-} from "../../source/uibase/utlui/content";
+import type { SwNavigatorHeadingCommand } from "../../source/uibase/utlui/content";
 import { OutlineTrackingMode } from "../../source/uibase/utlui/navicfg";
 import { selectWriterPopupCommandResource } from "./writer-command-presentation";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { SwNavigationElement } from "../../source/uibase/ribbar/workctrl";
 import { WriterNavigatorNavigation } from "./WriterNavigatorNavigation";
+import { getRows, expandAncestors, type NavigatorRow } from "./writer-navigator-rows";
 import { WriterNavigatorRename } from "./WriterNavigatorRename";
 import { queueWriterCursorReveal } from "./writer-cursor-reveal";
 import { getWriterNavigatorMenuItems, navigatorOutlineLevels } from "./writer-navigator-menu";
-
-/** One visible original content tree row and its keyboard ancestry. */
-interface NavigatorRow {
-  readonly id: string;
-  readonly title: string;
-  readonly type: SwNavigatorContentType;
-  readonly level: number;
-  readonly group: boolean;
-  readonly parent?: string;
-  readonly children?: boolean;
-}
-
-const contentTitles = {
-  outline: "Headings",
-  table: "Tables",
-  frame: "Frames",
-  graphic: "Images",
-  bookmark: "Bookmarks",
-  hyperlink: "Hyperlinks",
-  comment: "Comments",
-} as const;
 
 const headingTools = [
   ["promote", "Promote Outline Level", IndentDecrease],
@@ -69,77 +49,6 @@ const headingTools = [
   ["chapterup", "Move Heading Up", ArrowUp],
   ["chapterdown", "Move Heading Down", ArrowDown],
 ] as const satisfies readonly (readonly [SwNavigatorHeadingCommand, string, typeof ArrowUp])[];
-
-/** Projects the native content hierarchy and retains the requested outline depth. @param groups - Native content roots. @param collapsed - Retained closed entries. @param root - Optional content-navigation root. @param label - Original localized text. @returns Visible rows. */
-function getRows(
-  groups: readonly SwNavigatorContentGroup[],
-  collapsed: ReadonlySet<string>,
-  root: SwNavigatorContentType | undefined,
-  label: (key: string, fallback: string) => string,
-): NavigatorRow[] {
-  const rows: NavigatorRow[] = [];
-  for (const { type, contents: entries, alphabetical } of groups) {
-    if (root && root !== type) continue;
-    const group: NavigatorRow = {
-      type,
-      group: true,
-      id: type,
-      title: label(type, contentTitles[type]),
-      level: 1,
-      children: entries.length > 0,
-    };
-    rows.push(group);
-    if (collapsed.has(group.id)) continue;
-    const ancestors: { row: NavigatorRow; sourceLevel: number; hidden: boolean }[] = [
-      { row: group, sourceLevel: 0, hidden: false },
-    ];
-    entries.forEach(
-      /** Keeps each existing outline under its closest original heading. @param entry - Current content entry. @param index - Position in the filtered root. @returns Nothing. */
-      (entry, index) => {
-        const sourceLevel = alphabetical ? 1 : (entry.level ?? 1);
-        while (ancestors.length > 1 && (ancestors.at(-1)?.sourceLevel ?? 0) >= sourceLevel)
-          ancestors.pop();
-        const parent = ancestors.at(-1) ?? { row: group, sourceLevel: 0, hidden: false };
-        const row: NavigatorRow = {
-          type,
-          group: false,
-          id: entry.id,
-          title: entry.title || (type === "outline" ? label("empty-heading", "Empty heading") : ""),
-          parent: parent.row.id,
-          level: parent.row.level + 1,
-          children: !alphabetical && (entries[index + 1]?.level ?? 0) > sourceLevel,
-        };
-        const hidden = parent.hidden || collapsed.has(parent.row.id);
-        if (!hidden) rows.push(row);
-        if (row.children) ancestors.push({ row, sourceLevel, hidden });
-      },
-    );
-  }
-  return rows;
-}
-
-/** Expands the native path to each retained or tracked row. @param entries - Complete tree within the root and outline depth. @param ids - Rows to reveal. @param collapsed - Current closed entries. @returns Updated closed entries. */
-function expandAncestors(
-  entries: readonly NavigatorRow[],
-  ids: readonly string[],
-  collapsed: ReadonlySet<string>,
-): ReadonlySet<string> {
-  const byId = new Map(
-    entries.map(
-      /** Indexes the current tree parents. @param row - Native content entry. @returns Identity and entry. */
-      (row) => [row.id, row],
-    ),
-  );
-  const next = new Set(collapsed);
-  for (const id of ids) {
-    let parent = byId.get(id)?.parent;
-    while (parent) {
-      next.delete(parent);
-      parent = byId.get(parent)?.parent;
-    }
-  }
-  return next.size === collapsed.size ? collapsed : next;
-}
 
 /** Presents the original page toolbar and navigable content hierarchy for the active Writer view. @param props - Native tree owner and document focus callbacks. @returns Retained Navigator child window. */
 export function WriterNavigator({
@@ -402,6 +311,17 @@ export function WriterNavigator({
 
   /** Routes an editable entry through the original dialog or annotation editor. @param row - Target content entry. @returns Nothing. */
   function editContent(row: NavigatorRow): void {
+    if (row.type === "section") {
+      tree.GotoContent(row.id);
+      const command = WRITER_COMMAND_IDS.editRegion;
+      const name = new SfxStringItem(getWriterSlotId(command), row.title);
+      try {
+        view.Execute(command, [name]);
+      } finally {
+        name.Dispose();
+      }
+      return;
+    }
     if (row.type === "table" && tree.GotoContent(row.id))
       view.Execute(WRITER_COMMAND_IDS.tableDialog);
     else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id))
@@ -423,6 +343,16 @@ export function WriterNavigator({
     } else if (row.type === "hyperlink" && tree.SelectHyperlink(row.id)) {
       view.Execute(WRITER_COMMAND_IDS.removeHyperlink);
       reveal();
+    } else if (row.type === "section") {
+      if (tree.DeleteRegions(row.group ? undefined : row.id)) {
+        setSelected("section");
+        reveal();
+      }
+    } else if (row.type === "reference") {
+      if (tree.DeleteReferences(row.group ? undefined : row.id)) {
+        setSelected("reference");
+        reveal();
+      }
     } else if (row.type === "comment") {
       if (row.group) void tree.DeleteComments();
       else if (tree.DeleteComment(row.id)) reveal();
@@ -568,7 +498,14 @@ export function WriterNavigator({
         activate(selectedRow);
         break;
       case "Delete":
-        if (selectedRow.group || (selectedRow.type !== "frame" && selectedRow.type !== "graphic"))
+        if (selectedRow.type === "reference") {
+          if (!tree.CanDeleteReferences(selectedRow.group ? undefined : selectedRow.id)) return;
+        } else if (selectedRow.type === "section") {
+          if (!tree.CanDeleteRegions(selectedRow.group ? undefined : selectedRow.id)) return;
+        } else if (
+          selectedRow.group ||
+          (selectedRow.type !== "frame" && selectedRow.type !== "graphic")
+        )
           return;
         deleteContent(selectedRow);
         break;
@@ -584,6 +521,7 @@ export function WriterNavigator({
 
   /** Opens the original content-type popup against a selected tree row. @param row - Row receiving the popup request. @param position - Browser device point. @returns Nothing. */
   function openContextMenu(row: NavigatorRow, position: CommandPopupMenuProps["position"]): void {
+    if (row.invisible && (row.type !== "section" || row.group)) return;
     const alreadySelected = selectedIds.has(row.id);
     if (!alreadySelected) select(row, false, false);
     rowRefs.current.get(row.id)?.focus({ preventScroll: true });
@@ -642,6 +580,18 @@ export function WriterNavigator({
       allExpanded,
       canCollapseCategories: root === undefined && categories.length > 0,
       hasContents: !row.group || row.children === true,
+      invisible: row.invisible === true,
+      canDeleteRegions:
+        row.type === "section" && tree.CanDeleteRegions(row.group ? undefined : row.id),
+      canDeleteReferences:
+        row.type === "reference" && tree.CanDeleteReferences(row.group ? undefined : row.id),
+      regionActions:
+        row.type === "section" && !row.group ? tree.GetRegionActions(row.id) : undefined,
+      toggleRegionFlag:
+        /** Toggles the section state and reveals the resulting cursor. @param flag - Original menu property. @returns Nothing. */
+        (flag) => {
+          if (tree.ToggleRegionFlag(row.id, flag)) reveal();
+        },
       readOnly: view.GetWrtShell().GetViewOptions().IsReadonly(),
       canDeleteFly:
         (row.type === "frame" || row.type === "graphic") &&
@@ -665,11 +615,14 @@ export function WriterNavigator({
         },
       goTo: /** Moves the Writer cursor to the content entry. @returns Nothing. */ () =>
         activate(row),
-      selectContent:
-        /** Selects the table through the native table slot. @returns Nothing. */ () => {
-          if (!tree.GotoContent(row.id)) return;
-          if (view.Execute(WRITER_COMMAND_IDS.selectTable).status === "executed") reveal();
-        },
+      selectContent: /** Selects the native table or section content. @returns Nothing. */ () => {
+        if (row.type === "section") {
+          if (tree.SelectRegion(row.id)) reveal();
+          return;
+        }
+        if (!tree.GotoContent(row.id)) return;
+        if (view.Execute(WRITER_COMMAND_IDS.selectTable).status === "executed") reveal();
+      },
       runHeadingCommand:
         /** Applies a native context action with sublevels. @param command - Original heading operation. @returns Nothing. */ (
           command,
@@ -741,7 +694,9 @@ export function WriterNavigator({
                 [SwNavigationElement.Graphic]: "graphic",
                 [SwNavigationElement.Heading]: "outline",
                 [SwNavigationElement.Bookmark]: "bookmark",
+                [SwNavigationElement.Section]: "section",
                 [SwNavigationElement.Comment]: "comment",
+                [SwNavigationElement.IndexEntry]: "index",
               } as const;
               if (!(type in category)) return;
               const row = rows.find(
@@ -879,10 +834,11 @@ export function WriterNavigator({
               role="treeitem"
               aria-level={row.level}
               aria-selected={selectedIds.has(row.id)}
+              aria-disabled={row.invisible || undefined}
               aria-expanded={row.children ? !collapsed.has(row.id) : undefined}
               tabIndex={selectedRow?.id === row.id ? 0 : -1}
-              className="flex min-h-7 cursor-default select-none items-center gap-1 truncate rounded pe-1 hover:bg-slate-50 aria-selected:bg-indigo-50"
-              style={{ paddingInlineStart: (row.level - 1) * 14 }}
+              className="flex min-h-7 cursor-default select-none items-center gap-1 truncate rounded pe-1 hover:bg-slate-50 aria-selected:bg-indigo-50 aria-disabled:opacity-50"
+              style={{ paddingInlineStart: (row.level - 1 + (row.indent ?? 0)) * 14 }}
               ref={
                 /** Registers the live row for native keyboard focus. @param item - Mounted item. @returns Nothing. */
                 (item) => {
@@ -932,6 +888,8 @@ export function WriterNavigator({
               ) : (
                 <span aria-hidden="true" className="w-4 shrink-0" />
               )}
+              {row.hidden && <EyeOff aria-hidden="true" size={13} />}
+              {row.protected && <LockKeyhole aria-hidden="true" size={13} />}
               {renaming === row.id ? (
                 <WriterNavigatorRename
                   title={row.title}

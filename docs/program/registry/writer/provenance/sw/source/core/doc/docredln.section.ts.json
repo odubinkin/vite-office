@@ -1,0 +1,160 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+    "upstreamPath": "sw/source/core/doc/docredln.cxx",
+    "localSymbols": [
+      "ReinsertSectionRedlines",
+      "GetInsertedRedlineSection",
+      "GetSectionRedlineEnd",
+      "GetAllValidSectionRedlineRanges",
+      "GetAllValidRedlineRanges",
+      "GetWholeTableRedline"
+    ],
+    "upstreamSymbols": [
+      "GetAllValidRanges",
+      "SwRedlineTable::InsertWithValidRanges"
+    ],
+    "preservedResponsibilities": [
+      "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata.",
+      "Resolves complete inserted section ranges by the original section start and following-node positions.",
+      "Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting.",
+      "Walks the native section end and clips invalid incoming deletion redlines. The pinned rejected-candidate advancement is retained when an outer section ends in a nested section.",
+      "Recognizes full table changes bounded by the table sentinel or the following original node at offset zero.",
+      "Retains the i60396 fallback before a section's final table and its original reversed bounds when the preceding paragraph is also the start paragraph."
+    ],
+    "omittedResponsibilities": [
+      "Stored deletions, whole-paragraph deletions and ranges crossing table owners retain their existing ownership. The broader native SplitRedline and section undo paths remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "ReinsertSectionRedlines"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/native-section-redline-ranges.test.ts",
+          "marker": "keeps actual text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
+          "marker": "whose source was partitioned"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "pinned tdf150166"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "retains a terminal inserted section through Worker and ODT roundtrips"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetInsertedRedlineSection"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetSectionRedlineEnd"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "review decision partitions the residual section insertion into valid text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetAllValidSectionRedlineRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "records selected deletion through named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "skips the incompatible native candidate"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "cancels the current author's selected section insertion"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetAllValidRedlineRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+          "marker": "GetWholeTableRedline"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf150166"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx",
+          "marker": "GoEndSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::CopyToSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the represented section range partition and redline re-insertion together under the original redline owner within the local source size limit."
+    }
+  }
+}

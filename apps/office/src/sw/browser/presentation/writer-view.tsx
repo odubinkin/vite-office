@@ -3,9 +3,6 @@ import { WriterNumObjectBar } from "./WriterNumObjectBar";
 import { SelectionType } from "../../source/uibase/inc/wrtsh";
 import type { BrowserDocumentSummary } from "../../../framework/browser/storage/document-store";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
-import { SwFormatVertOrient } from "../../inc/fmtornt";
-import { importBoxProperties } from "../../source/filter/xml/xmlimpit";
-import { RES_BOX } from "../../inc/hintids";
 import { SwInsertTableFlags } from "../../inc/itabenum";
 /* eslint-disable react-refresh/only-export-components -- Pure presentation helpers are exported for focused behavior verification. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -17,7 +14,11 @@ import { WriterFormulaToolbar } from "./WriterFormulaToolbar";
 import { WriterDialogPresenter } from "./WriterDialogPresenter";
 import { WriterOptionsDialog } from "./WriterOptionsDialog";
 import { ApplyWriterMetricItemSet } from "../../source/uibase/app/appopt";
-import { WriterTableDialog, type WriterTableDialogValue } from "./WriterTableDialog";
+import {
+  ApplyWriterTableDialog,
+  WriterTableDialog,
+  type WriterTableDialogValue,
+} from "./WriterTableDialog";
 import { WriterColumnWidthDialog } from "./WriterColumnWidthDialog";
 import { SwTableWidthDlg } from "../../source/ui/table/colwd";
 import { WriterRowHeightDialog } from "./WriterRowHeightDialog";
@@ -72,7 +73,7 @@ import type { SwView } from "../../source/uibase/uiview/view";
 import { WriterViewStore } from "./writer-view-projection";
 import { installWriterEmbeddedFonts } from "../../../vcl/browser/embedded-font-loader";
 import type { SwDoc } from "../../source/core/doc/doc";
-import { ItemSetToTableParam, TableParamToItemSet } from "../../source/uibase/shells/tabsh";
+import { TableParamToItemSet } from "../../source/uibase/shells/tabsh";
 import { SwTabCols } from "../../source/core/bastyp/tabcol";
 import { SwLineNumberInfo } from "../../inc/lineinfo";
 import { createSfxShell } from "../../../sfx2/source/control/shell";
@@ -259,7 +260,12 @@ export function WriterWorkbench({
             capabilityId: "CAP-0137",
             execute:
               /** Opens selected table properties with native input items. @returns Nothing. */ () => {
-                setTableBorderItems(TableParamToItemSet(view.GetWrtShell()));
+                setTableBorderItems(
+                  TableParamToItemSet(
+                    view.GetWrtShell(),
+                    view.GetModule().GetUsrPref(false).GetTableDest(),
+                  ),
+                );
                 const columns = new SwTabCols();
                 view.GetWrtShell().GetTabCols(columns);
                 setTableColumns(columns);
@@ -310,34 +316,11 @@ export function WriterWorkbench({
       .GetWrtShell()
       .InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 1 }, rows, columns);
   }
-  const submitTable =
-    /** Handles the browser table interaction. @param argument1 - Callback input. @returns Callback result. */ (
-      value: WriterTableDialogValue,
-    ): void => {
-      if (tableDialog === "insert") {
-        view.GetWrtShell().InsertTable(
-          {
-            mnInsMode:
-              (value.headerRows > 0 ? SwInsertTableFlags.Headline : 0) |
-              (value.dontSplit ? 0 : SwInsertTableFlags.SplitLayout),
-            mnRowsToRepeat: value.repeatHeaderRows ? value.headerRows : 0,
-          },
-          value.rows,
-          value.columns,
-          value.name,
-          {
-            box: importBoxProperties({ padding: value.padding, border: value.border }, RES_BOX),
-            vertOrient: new SwFormatVertOrient(0, value.verticalAlign),
-          },
-        );
-      } else if (currentTable !== undefined) {
-        ItemSetToTableParam(
-          view.GetWrtShell(),
-          value.items as NonNullable<WriterTableDialogValue["items"]>,
-        );
-      }
-      setTableDialog(undefined);
-    };
+  /** Commits the accepted native table dialog and closes it. @param value - Published dialog input. @returns Nothing. */
+  function submitTable(value: WriterTableDialogValue): void {
+    ApplyWriterTableDialog(view, tableDialog === "insert", value);
+    setTableDialog(undefined);
+  }
   const [fontAvailability, setFontAvailability] = useState<{
     document: SwDoc;
     values: Readonly<Record<string, boolean>>;
@@ -598,6 +581,7 @@ export function WriterWorkbench({
         tableToolbar={
           currentTable === undefined ? undefined : (
             <WriterTableObjectBar
+              objectShell={view.GetDocShell()}
               commandSource={commandSource}
               resolveArguments={resolveWriterCommandArguments}
             />

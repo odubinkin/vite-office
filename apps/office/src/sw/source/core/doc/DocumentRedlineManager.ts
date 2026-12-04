@@ -4,7 +4,7 @@ import type { SwNode } from "../docnode/node";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import { FindAtPosition, SelectRedline } from "./DocumentRedlineManager-navigation";
 import type { SwPaM, SwPosition } from "../crsr/pam";
-import { InsertRedlineAuthor, SwRedlineTable, type SwRangeRedline } from "./docredln";
+import { InsertRedlineAuthor, SwRedlineTable, SwRangeRedline } from "./docredln";
 import type { SwDoc } from "./doc";
 
 /** Document-owned redline table and tracking flags. */
@@ -28,6 +28,30 @@ export class DocumentRedlineManager {
   /** Borrows the established document-local redline table. @returns Current table. */
   GetRedlineTable(): SwRedlineTable {
     return this.redlines;
+  }
+
+  /** Splits native changes that enclose a range inserted with recording off. @param first - Leading insertion bound. @param last - Trailing insertion bound. @returns Entries detached for undo. */
+  SplitRedline(first: SwPosition, last: SwPosition): readonly SwRangeRedline[] {
+    const detached: SwRangeRedline[] = [];
+    for (const range of [...this.redlines.entries()]) {
+      if (
+        !range.HasMark() ||
+        range.GetContentIdx() ||
+        range.Start().compare(first) > 0 ||
+        last.compare(range.End()) > 0
+      )
+        continue;
+      const keepStart = range.Start().compare(first) < 0;
+      const keepEnd = last.compare(range.End()) < 0;
+      this.redlines.Remove(range);
+      if (keepStart && keepEnd)
+        this.redlines.Insert(new SwRangeRedline(range.GetRedlineData().Clone(), range.End(), last));
+      if (keepStart) range.End().Assign(first);
+      else if (keepEnd) range.Start().Assign(last);
+      if (keepStart || keepEnd) this.redlines.Insert(range);
+      else detached.push(range);
+    }
+    return detached;
   }
 
   /** Finds the first ordered change of the requested type intersecting the node. @param node - Original document node. @param type - Redline family or Any. @returns Table index when found. */
@@ -144,20 +168,27 @@ export class DocumentRedlineManager {
     const undo = document.GetUndoManager();
     const recording = undo.DoesUndo();
     const copied: number[] = [];
+    const structural: number[] = [];
     return document.GetDocumentStateManager().RunModelTransaction(
       /** Applies the save visibility flags and restores the live model. @returns Export result. */
       () => {
         this.SetRedlineFlags(exportFlags | RedlineFlags.Ignore);
         undo.DoUndo(false);
         try {
-          for (const [index, range] of ranges.entries())
-            if (range.CopyToSection(ranges)) copied.push(index);
-          for (const index of copied) ranges[index]?.DelCopyOfSection();
+          for (const [index, range] of ranges.entries()) {
+            if (!range.CopyToSection(ranges)) continue;
+            if (range.HasStructuralSaveCopy()) structural.push(index);
+            else copied.push(index);
+          }
+          for (const index of [...copied, ...structural]) ranges[index]?.DelCopyOfSection();
           this.SetRedlineFlags(exportFlags);
           return write();
         } finally {
           try {
             this.SetRedlineFlags(this.GetRedlineFlags() | RedlineFlags.Ignore);
+            // Keep every copied section connected until all native undo indices have been used.
+            for (const index of structural.reverse()) ranges[index]?.RestoreStructuralSaveCopy();
+            for (const index of structural) ranges[index]?.DiscardContentSection();
             for (const index of copied) {
               const range = ranges[index];
               if (range?.HasMark()) range.DiscardContentSection();

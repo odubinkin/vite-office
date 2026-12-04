@@ -5,6 +5,7 @@ import { SvxWeightItem } from "../../../editeng/source/items/textitem";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { FontWeight } from "../../../tools/inc/fontenum";
 import { DateTime } from "../../../tools/source/datetime/datetime";
+import { DocumentArchive } from "../../../package/source/zippackage/document-archive";
 import { RES_CHRATR_WEIGHT } from "../../inc/hintids";
 import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
 import { SwStartNodeType } from "../../inc/ndtyp";
@@ -77,6 +78,38 @@ function select(f: ReturnType<typeof fixture>, offset: number): void {
     point.Dispose();
   }
 }
+
+it("downloads a saved deletion as a Word revision without changing the active document", /** Checks the native saved section, cursor and view state across the package export. @returns Completion. */ async () => {
+  const f = fixture("before after");
+  try {
+    const { change, section } = store(f, 7, ["first", "second"]);
+    f.access.SetHideRedlines(true);
+    select(f, 2);
+    const generation = f.session.docShell.GetContentGeneration();
+    const archive = await DocumentArchive.open(await f.session.docShell.SerializeDocx());
+    const body = await archive.readTextEntry("word/document.xml");
+    expect(body).toContain("<w:delText>first</w:delText>");
+    expect(body).toContain("<w:delText>second</w:delText>");
+    const markup = new DOMParser().parseFromString(body, "application/xml");
+    const marker = Array.from(markup.getElementsByTagName("w:del")).find(
+      /** Locates the original tracked paragraph marker. @param revision - Word revision XML. @returns Whether it marks the paragraph break. */ (
+        revision,
+      ) =>
+        revision.parentElement?.tagName === "w:rPr" &&
+        revision.parentElement.parentElement?.tagName === "w:pPr",
+    );
+    expect(marker?.getAttribute("w:author")).toBe("Saved editor");
+    expect(await archive.readTextEntry("word/settings.xml")).toContain("<w:revisionView");
+    expect(f.table.entries()).toEqual([change]);
+    expect(change.GetContentStart()).toBe(section);
+    expect(f.node.GetText()).toBe("before after");
+    expect(f.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(2);
+    expect(f.access.IsHideRedlines()).toBe(true);
+    expect(f.session.docShell.GetContentGeneration()).toBe(generation);
+  } finally {
+    f.session.Close();
+  }
+});
 
 /** Queries effective native weight within restored text. @param node - Restored text owner. @param offset - Query position. @returns Actual font weight. */
 function weight(node: SwTextNode, offset: number): FontWeight {

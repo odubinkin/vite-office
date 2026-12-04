@@ -22,7 +22,8 @@ import {
 import type { SvxBorderLine } from "../../../../editeng/source/items/borderline";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import type { SfxItemSet } from "../../../../svl/source/items/itemset";
-import { RES_BOX } from "../../../inc/hintids";
+import { SvxBrushItem } from "../../../../editeng/source/items/frmitems.brush";
+import { RES_BACKGROUND, RES_BOX } from "../../../inc/hintids";
 import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
 
 /** Resolves original owners and coordinates for native border read/write point/mark unions. @param doc - Owning document. @param cursor - Actual endpoint cursor. @returns Admitted flat union or absent. */
@@ -395,6 +396,43 @@ export function GetSwRowSplit(
   boxes?: readonly SwTableBox[],
 ): SwFormatRowSplit | undefined {
   return GetRowSplit(CollectLines(table, boxes));
+}
+
+/** Reads the first native box brush and tests agreement across the selected boxes. @param cursor - Original cursor. @returns The brush and its common-state flag. */
+export function GetSwBoxBackground(cursor: SwCursor): { item: SvxBrushItem; common: boolean } {
+  return GetBackground(GetBoxSelection(cursor));
+}
+
+/** Reads the native brush for the current row or selected rows. @param cursor - Original cursor. @returns Common brush or absence for mixed/empty rows. */
+export function GetSwRowBackground(cursor: SwCursor): SvxBrushItem | undefined {
+  const { item, common } = GetBackground(CollectSwRowSplitLines(cursor));
+  if (common) return item;
+  item.Dispose();
+  return undefined;
+}
+
+/** Uses the original row attribute path for background brushes. @param doc - Owning document. @param cursor - Actual table cursor. @param value - Native row brush. @param state - Displayed selection for undo. @returns Whether changed. */
+export function SetSwRowBackground(
+  doc: SwDoc,
+  cursor: SwCursor,
+  value: SvxBrushItem,
+  state: SwUndoCursorState,
+): boolean {
+  return SetRowAttr(doc, cursor, value, state);
+}
+
+/** Reads native frame brushes, keeping the first even when the selection is mixed. @param owners - Selected row or box formats. @returns Brush and common-state flag. */
+function GetBackground(owners: readonly (SwTableBox | SwTableLine)[]): {
+  item: SvxBrushItem;
+  common: boolean;
+} {
+  const first = owners[0];
+  if (!first) return { item: new SvxBrushItem(RES_BACKGROUND), common: false };
+  const item = (first.GetFrameFormat().GetAttrSet().Get(RES_BACKGROUND) as SvxBrushItem).Clone();
+  for (const owner of owners.slice(1))
+    if (!item.equals(owner.GetFrameFormat().GetAttrSet().Get(RES_BACKGROUND)))
+      return { item, common: false };
+  return { item, common: true };
 }
 
 /** Applies native row items and document-owned table attribute history. @param doc - Owning document. @param cursor - Actual current or selected cursor. @param split - New row split item. @param cursorState - Optional shell history attributes. @returns Whether admitted. */

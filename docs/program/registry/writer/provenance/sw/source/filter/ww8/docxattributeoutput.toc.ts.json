@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.toc.ts",
+    "upstreamPath": "sw/source/filter/ww8/ww8atr.cxx",
+    "localSymbols": [
+      "ContentsIndex",
+      "TOCFieldCommand"
+    ],
+    "upstreamSymbols": [
+      "AttributeOutputBase::StartTOX"
+    ],
+    "preservedResponsibilities": [
+      "Derives Word TOC switches from the current index source flags, style bindings and entry form."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.toc.ts",
+          "marker": "ContentsIndex"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/filter/ww8/ww8atr.cxx",
+          "marker": "AttributeOutputBase::StartTOX"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.toc.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps this original source responsibility grouped within the local source size limit."
+    },
+    "omittedResponsibilities": [
+      "Non-contents index commands and exact redline partitioning of title separators remain pending."
+    ]
+  }
+}

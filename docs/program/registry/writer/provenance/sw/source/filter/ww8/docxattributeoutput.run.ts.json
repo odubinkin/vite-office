@@ -9,12 +9,14 @@
     "localSymbols": [
       "impl_WriteRunText",
       "runOrder",
-      "TransHighlightColor"
+      "TransHighlightColor",
+      "WriteRunText"
     ],
     "upstreamSymbols": [
       "impl_WriteRunText",
       "DocxAttributeOutput::InitCollectedRunProperties",
-      "DocxAttributeOutput::TransHighlightColor"
+      "DocxAttributeOutput::TransHighlightColor",
+      "DocxAttributeOutput::RunText"
     ],
     "evidence": {
       "local": [
@@ -29,6 +31,10 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.typography.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf146171"
         }
       ],
       "upstream": [
@@ -54,7 +60,8 @@
       "Original literal run-property order, UTF16 segment/symbol handling and highlight palette mapping move unchanged from the actual DocxAttributeOutput source. Existing public impl_WriteRunText reexport preserves consumers. Immutable literal strings bind original byte constants; no replacement emitter or font/provider DTO. This same-source responsibility split keeps the main owner under1000lines while actual missing native character callbacks are ported. Full native ABI/fields/paragraph/drawing/filter/model/UI closure remains unported or unqualified.",
       "Serializes represented character interoperability effects in native Word 2010 run schema order.",
       "Outputs native theme references only while the resolved concrete font still matches the source.",
-      "Serializes the original ordered typographic children and typed attributes from the native Writer character interoperability bag."
+      "Serializes the original ordered typographic children and typed attributes from the native Writer character interoperability bag.",
+      "Uses the native selected text token while retaining control characters, character attributes and ordinary run behavior."
     ],
     "omittedResponsibilities": [
       "Full original module/native ABI and traversal/filter/model/mounted UI closure remain unported or unverified."

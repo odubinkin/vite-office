@@ -721,8 +721,8 @@ function importParagraphProperties(
   );
   const widows = importLineCount(attributes.get(XMLToken.FO_WIDOWS), "widows");
   const orphans = importLineCount(attributes.get(XMLToken.FO_ORPHANS), "orphans");
-  const breakBefore = importPageBreak(attributes.get(XMLToken.FO_BREAK_BEFORE), "break-before");
-  const breakAfter = importPageBreak(attributes.get(XMLToken.FO_BREAK_AFTER), "break-after");
+  const breakBefore = importBreak(attributes.get(XMLToken.FO_BREAK_BEFORE), "break-before");
+  const breakAfter = importBreak(attributes.get(XMLToken.FO_BREAK_AFTER), "break-after");
   const autoTextIndent = importOptionalBoolean(
     attributes.get(XMLToken.STYLE_AUTO_TEXT_INDENT),
     "automatic first-line indent",
@@ -805,10 +805,11 @@ function importLineCount(value: string | null, label: string): number | undefine
   return parsed;
 }
 
-/** Maps the currently projected Writer page break choices. @param value - XML break. @param label - Attribute name. @returns Page break mode. */
-function importPageBreak(value: string | null, label: string): "auto" | "page" | undefined {
+/** Maps native page and column break tokens. @param value - XML break. @param label - Attribute name. @returns Canonical break mode. */
+function importBreak(value: string | null, label: string): "auto" | "column" | "page" | undefined {
   if (value === null) return undefined;
-  if (value === "auto" || value === "page") return value;
+  if (value === "auto" || value === "column" || value === "page") return value;
+  if (value === "even-page" || value === "odd-page") return "page";
   throw new Error(`Unsupported ODF ${label}: ${value}`);
 }
 

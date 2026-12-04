@@ -21,12 +21,24 @@
         "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
         "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx",
-        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx"
+        "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::SplitRedline",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#replays a split existing redline with recording switched off",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::CopyToSection",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::DelCopyOfSection",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::MoveFromSection",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#saves multi-paragraph deletions and named sections in native ODT change payloads",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores original section deletion nodes if ODT export fails after hiding the changes",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#preserves adjacent inline and nested deletion boundaries when saving ODT",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order"
       ],
-      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Complete ordinary text recording, compatibility modes and complex visibility transitions remain outside this slice. Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity. Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo.",
+      "justification": "Owns the document table and recording flags. Applies the original two hide passes for represented deletions and restores the save visibility and Undo state. Complete ordinary text recording, compatibility modes and complex visibility transitions remain outside this slice. Exposes native recording admission and resolves the original Unknown Author default when the browser user profile has no identity. Runs the forced Show pass in redline table order, temporarily suspending edit recording and undo. Splits enclosing redlines at the section insertion boundaries while recording is off and retains the detached changes for undo. Restores all multi-paragraph save operations in reverse before freeing their temporary node sections and then shows the remaining inline saved ranges. Restores saved whole-table redlines in the reverse structural restoration pass before temporary redline sections are freed.",
       "knownViolations": [],
       "localSymbols": [
-        "DocumentRedlineManager"
+        "DocumentRedlineManager",
+        "SplitRedline",
+        "WithRedlinesHiddenForExport"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/doc/DocumentRedlineManager.cxx",

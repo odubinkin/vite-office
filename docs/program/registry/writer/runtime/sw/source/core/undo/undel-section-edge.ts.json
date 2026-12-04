@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/undo/undel-section-edge.ts#SwUndoDeleteSectionEdge",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects one selection across adjacent tracked sections and restores their nodes",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects the complete suffix at its sentinel when enough paragraphs survive",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DelFullPara",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteRangeImplImpl",
+        "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx#SwUndoDelete::SwUndoDelete",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects selected text around whole nested sections",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes complete section nodes between text endpoints with undo disabled",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#rejects across different named section owners",
+        "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx#deletes across a named section and keeps a tracked suffix reviewable",
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx#testTdf134436",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#deletes a leading table and restores the final section selection from tdf134436"
+      ],
+      "justification": "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review. Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections. Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels. Restores a temporarily moved final paragraph before applying the restored section content indices.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwUndoDeleteSectionEdge",
+        "SwDeleteNodeRangeHistory"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/undo/undel.cxx",
+      "upstreamSymbols": [
+        "SwUndoDelete::SwUndoDelete"
+      ]
+    }
+  }
+}

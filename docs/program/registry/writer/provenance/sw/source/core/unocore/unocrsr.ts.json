@@ -12,11 +12,23 @@
         {
           "path": "apps/office/src/sw/source/core/unocore/unocrsr.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "shows tdf128593's yellow cell brush"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/unocore/unocrsr.ts",
+          "marker": "withUnoCursor"
         }
       ],
       "upstream": [
         {
           "path": "sw/source/core/unocore/unocrsr.cxx",
+          "marker": "SwUnoCursor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/unocore/unocrsr.cxx",
           "marker": "SwUnoCursor"
         }
       ]
@@ -24,13 +36,15 @@
     "localPath": "apps/office/src/sw/source/core/unocore/unocrsr.ts",
     "localSymbols": [
       "SwUnoCursor",
-      "SwUnoTableCursor"
+      "SwUnoTableCursor",
+      "withUnoCursor"
     ],
     "omittedResponsibilities": [
       "Wider SwUnoCursor SavePos/IsSelOvr, physical-layout table selection production and whole standard-library/ABI behavior are not claimed. Global absolute correction and section deletion remain incomplete."
     ],
     "preservedResponsibilities": [
-      "S3HW1E HTML51: SwDoc creates actual ordinary/table UNO cursors, retains only weak control blocks and locks a real strong value across each destruction hint broadcast. UnoCursorPointer uses the existing native SfxListener/SfxBroadcaster identities and source subscription order; the native text cursor API owns this pointer and rejects access after invalidation. Original flags, readonly availability, separate table selection ring and whole-ring destruction are preserved. Concrete cursor-specific shared/weak value carriers reify deterministic C++ ownership; no alternate document/selection model or generic standard-library ABI is claimed. Global PaMCorrAbs edit-shell traversal, section deletion, table grammar/materialization/layout, RTF direction export and final filter/UI audit remain required. Whole-module contracts/defaults/behavior remain unverified."
+      "S3HW1E HTML51: SwDoc creates actual ordinary/table UNO cursors, retains only weak control blocks and locks a real strong value across each destruction hint broadcast. UnoCursorPointer uses the existing native SfxListener/SfxBroadcaster identities and source subscription order; the native text cursor API owns this pointer and rejects access after invalidation. Original flags, readonly availability, separate table selection ring and whole-ring destruction are preserved. Concrete cursor-specific shared/weak value carriers reify deterministic C++ ownership; no alternate document/selection model or generic standard-library ABI is claimed. Global PaMCorrAbs edit-shell traversal, section deletion, table grammar/materialization/layout, RTF direction export and final filter/UI audit remain required. Whole-module contracts/defaults/behavior remain unverified.",
+      "Retains the source UNO cursor role and re-exports concrete constructors initialized beside their bases to avoid the JavaScript initialization cycle."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/unocore/unocrsr.cxx",

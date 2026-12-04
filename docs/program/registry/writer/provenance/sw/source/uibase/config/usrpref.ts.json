@@ -7,13 +7,16 @@
     "localPath": "apps/office/src/sw/source/uibase/config/usrpref.ts",
     "upstreamPath": "sw/source/uibase/config/usrpref.cxx",
     "localSymbols": [
-      "SwMasterUsrPref"
+      "SwMasterUsrPref",
+      "GetTableDest",
+      "SetTableDest"
     ],
     "upstreamSymbols": [
       "SwMasterUsrPref::SwMasterUsrPref"
     ],
     "preservedResponsibilities": [
-      "TaskXBHM4Z: Consumed metric members,locale measurement default,independent axis fallback flags and three actual layout properties only;full SwMasterUsrPref inheritance and ConfigItem/UNO configuration services remain unported."
+      "TaskXBHM4Z: Consumed metric members,locale measurement default,independent axis fallback flags and three actual layout properties only;full SwMasterUsrPref inheritance and ConfigItem/UNO configuration services remain unported.",
+      "Retains the last accepted table background destination in the original preference owner, defaulting to Cell."
     ],
     "omittedResponsibilities": [
       "Only the explicitly consumed measurement responsibilities are represented;full native module and broad parity remain unverified."
@@ -23,12 +26,36 @@
         {
           "path": "apps/office/src/sw/source/uibase/config/usrpref.ts",
           "marker": "SwMasterUsrPref"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
+          "marker": "shows tdf128593's yellow cell brush"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/config/usrpref.ts",
+          "marker": "GetTableDest"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/config/usrpref.ts",
+          "marker": "SetTableDest"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/config/usrpref.cxx",
           "marker": "SwMasterUsrPref::SwMasterUsrPref"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/viewopt.hxx",
+          "marker": "GetTableDest"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/viewopt.cxx",
+          "marker": "m_nTableDestination(TBL_DEST_CELL)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx",
+          "marker": "void ItemSetToTableParam"
         }
       ]
     }

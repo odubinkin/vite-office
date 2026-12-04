@@ -129,8 +129,8 @@ export interface OdfParagraphProperties extends OdfBoxProperties, OdfFillPropert
   readonly snapToGrid?: boolean;
   readonly asianTypography?: OdfAsianTypography;
   readonly orphans?: number;
-  readonly breakBefore?: "auto" | "page";
-  readonly breakAfter?: "auto" | "page";
+  readonly breakBefore?: "auto" | "column" | "page";
+  readonly breakAfter?: "auto" | "column" | "page";
   readonly lowerSpacing?: number;
   readonly rightMargin?: number;
   readonly tabStopDetails?: readonly OdfTabStop[];

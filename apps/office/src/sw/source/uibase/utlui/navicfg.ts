@@ -13,7 +13,15 @@ export enum OutlineTrackingMode {
 
 /** Native content types with implemented tracking. */
 export type TrackedContentType =
-  "table" | "frame" | "graphic" | "bookmark" | "hyperlink" | "comment";
+  | "table"
+  | "frame"
+  | "graphic"
+  | "bookmark"
+  | "section"
+  | "hyperlink"
+  | "reference"
+  | "index"
+  | "comment";
 
 /** Represented content categories and their native ContentTypeId values. */
 export type NavigatorContentType = "outline" | TrackedContentType;
@@ -23,7 +31,10 @@ const contentTypeIds: Readonly<Record<NavigatorContentType, number>> = {
   frame: 2,
   graphic: 3,
   bookmark: 5,
+  section: 6,
   hyperlink: 7,
+  reference: 8,
+  index: 9,
   comment: 10,
 };
 
@@ -32,7 +43,10 @@ const trackingProperties = {
   frame: "FrameTracking",
   graphic: "ImageTracking",
   bookmark: "BookmarkTracking",
+  section: "SectionTracking",
   hyperlink: "HyperlinkTracking",
+  reference: "ReferenceTracking",
+  index: "IndexTracking",
   comment: "CommentTracking",
 } as const;
 
@@ -46,7 +60,10 @@ export interface NavigatorProperties {
   readonly FrameTracking: boolean;
   readonly ImageTracking: boolean;
   readonly BookmarkTracking: boolean;
+  readonly SectionTracking: boolean;
   readonly HyperlinkTracking: boolean;
+  readonly ReferenceTracking: boolean;
+  readonly IndexTracking: boolean;
   readonly CommentTracking: boolean;
 }
 
@@ -86,7 +103,10 @@ export class SwNavigationConfig {
       FrameTracking: values.FrameTracking !== false,
       ImageTracking: values.ImageTracking !== false,
       BookmarkTracking: values.BookmarkTracking !== false,
+      SectionTracking: values.SectionTracking !== false,
       HyperlinkTracking: values.HyperlinkTracking !== false,
+      ReferenceTracking: values.ReferenceTracking !== false,
+      IndexTracking: values.IndexTracking !== false,
       CommentTracking: values.CommentTracking !== false,
     };
   }
@@ -109,12 +129,15 @@ export class SwNavigationConfig {
 
   /** Reads the original sort bit for a single category. @param type - Content category. @returns Whether the category is displayed alphabetically. */
   public IsAlphabeticSort(type: NavigatorContentType): boolean {
-    return (this.properties.SortAlphabeticallyBlock & (1 << contentTypeIds[type])) !== 0;
+    return (
+      type !== "index" &&
+      (this.properties.SortAlphabeticallyBlock & (1 << contentTypeIds[type])) !== 0
+    );
   }
 
   /** Changes one native sort bit, retaining the other categories. @param type - Content category. @param enabled - Whether to display that category alphabetically. @returns Nothing. */
   public SetAlphabeticSort(type: NavigatorContentType, enabled: boolean): void {
-    if (this.IsAlphabeticSort(type) === enabled) return;
+    if (type === "index" || this.IsAlphabeticSort(type) === enabled) return;
     this.properties = {
       ...this.properties,
       SortAlphabeticallyBlock:

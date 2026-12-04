@@ -25,6 +25,13 @@ export class SwSectionData {
     public type: SectionType,
     public name: string,
   ) {}
+
+  /** Copies authored section properties independently of their connected format. @returns Detached section data. */
+  public Clone(): SwSectionData {
+    return Object.assign(new SwSectionData(this.type, this.name), this, {
+      password: this.password.slice(),
+    });
+  }
 }
 
 /** Writer frame format associated with a named text section. */

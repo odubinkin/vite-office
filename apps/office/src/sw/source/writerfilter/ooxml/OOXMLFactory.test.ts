@@ -253,7 +253,7 @@ it.skipIf(!existsSync("../../vendor/libreoffice-reference/sw/source/writerfilter
       { encoding: "utf8" },
     );
     expect(output).toContain(
-      "defines=196, attributes=324, elements=1091, resources=1306, lists=529, actions=123",
+      "defines=206, attributes=348, elements=1230, resources=1458, lists=529, actions=138",
     );
     expect(output).toContain(
       "defines=77, attributes=59, elements=98, resources=157, lists=202, actions=2",

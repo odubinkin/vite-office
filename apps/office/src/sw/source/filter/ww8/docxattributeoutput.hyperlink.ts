@@ -5,20 +5,64 @@ import type { ZipFragmentStream } from "../../../../oox/source/helper/zipstorage
 import { FSNS, FastSerializerHelper } from "../../../../sax/inc/fshelper";
 import type { SwDoc } from "../../core/doc/doc";
 import type { SwNode } from "../../core/docnode/node";
+import { GetRedlineAuthor, type SwRedlineData } from "../../core/doc/docredln";
 import type { SwPosition } from "../../core/crsr/pam";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
+import { DateTimeToOUString } from "../../../../tools/source/datetime/datetimeutils";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
 import { BookmarkToWriter } from "./wrtw8nds";
 
 const w = token("w");
+const moveFromPrefix = "__RefMoveFrom__";
+const moveToPrefix = "__RefMoveTo__";
 
-/** Emits one native field-control run. @param output - DOCX attributes. @param type - Word field phase. @returns Nothing. */
-function WriteFieldChar(output: DocxAttributeOutput, type: string): void {
+/** Maps a native move bookmark prefix to its Word range direction. @param name - Native bookmark. @returns Word range stem, if moved. */
+function MoveRange(name: string): "moveFromRange" | "moveToRange" | undefined {
+  if (name.startsWith(moveFromPrefix)) return "moveFromRange";
+  if (name.startsWith(moveToPrefix)) return "moveToRange";
+  return undefined;
+}
+
+/** Writes the original optional hidden web run property. @param serializer - Current part. @param hidden - Whether the field code is hidden in web layout. @returns Nothing. */
+function WebHidden(serializer: FastSerializerHelper, hidden: boolean): void {
+  if (!hidden) return;
+  serializer.startElementNS(w, token("rPr"));
+  serializer.singleElementNS(w, token("webHidden"));
+  serializer.endElementNS(w, token("rPr"));
+}
+
+/** Emits one native field-control run. @param output - DOCX attributes. @param type - Word field phase. @param hidden - Whether the field code is hidden in web layout. @returns Nothing. */
+export function WriteFieldChar(output: DocxAttributeOutput, type: string, hidden = false): void {
   const serializer = output.GetSerializer(),
     run = token("r");
   serializer.startElementNS(w, run);
+  WebHidden(serializer, hidden);
   serializer.singleElementNS(w, token("fldChar"), FSNS(w, token("fldCharType")), type);
   serializer.endElementNS(w, run);
+}
+
+/** Writes an original field instruction run. @param output - DOCX attributes. @param command - Native Word instruction. @param deleted - Whether the instruction has a deletion redline. @param hidden - Whether it is hidden in web layout. @returns Nothing. */
+export function WriteFieldCommand(
+  output: DocxAttributeOutput,
+  command: string,
+  deleted = false,
+  hidden = false,
+): void {
+  const serializer = output.GetSerializer();
+  const instruction = token(deleted ? "delInstrText" : "instrText");
+  serializer.startElementNS(w, token("r"));
+  WebHidden(serializer, hidden);
+  serializer.startElementNS(w, instruction, FSNS(token("xml"), token("space")), "preserve");
+  serializer.writeEscaped(command);
+  serializer.endElementNS(w, instruction);
+  serializer.endElementNS(w, token("r"));
+}
+
+/** Writes the original complex field opening, command and result separator. @param output - DOCX attributes. @param command - Native Word instruction. @returns Nothing. */
+export function StartFieldCommand(output: DocxAttributeOutput, command: string): void {
+  WriteFieldChar(output, "begin");
+  WriteFieldCommand(output, command);
+  WriteFieldChar(output, "separate");
 }
 
 /** Starts a native relationship hyperlink or the external-fragment HYPERLINK field. @param output - DOCX attributes. @param link - Native Internet format. @returns Whether represented as a field. */
@@ -34,18 +78,7 @@ export function StartURL(output: DocxAttributeOutput, link: WriterHyperlink): bo
       ? link.url.slice(hash + 1)
       : "";
   if (mark && !bookmarkOnly && !link.targetFrame) {
-    WriteFieldChar(output, "begin");
-    serializer.startElementNS(w, token("r"));
-    serializer.startElementNS(
-      w,
-      token("instrText"),
-      FSNS(token("xml"), token("space")),
-      "preserve",
-    );
-    serializer.writeEscaped(` HYPERLINK "${url}" \\l "${mark}"`);
-    serializer.endElementNS(w, token("instrText"));
-    serializer.endElementNS(w, token("r"));
-    WriteFieldChar(output, "separate");
+    StartFieldCommand(output, ` HYPERLINK "${url}" \\l "${mark}"`);
     return true;
   }
   const attributes = FastSerializerHelper.createAttrList();
@@ -82,6 +115,7 @@ export function EndURL(output: DocxAttributeOutput, field: boolean): void {
 export class DocxBookmarks {
   private readonly positions = new Map<SwNode, Map<number, { starts: string[]; ends: string[] }>>();
   private readonly opened = new Map<string, number>();
+  private readonly m_rSavedBookmarksIds = new Set<number>();
   private nextId = 0;
 
   /** Builds the paragraph position index in native bookmark order. @param document - Native document. @returns Bookmark output owner. */
@@ -114,8 +148,21 @@ export class DocxBookmarks {
     return this.positions.get(node)?.keys() ?? [];
   }
 
-  /** Writes starts then ends using the active native bookmark IDs. @param output - DOCX attributes. @param node - Paragraph. @param offset - Text offset. @returns Nothing. */
-  WriteAt(output: DocxAttributeOutput, node: SwNode, offset: number): void {
+  /** Checks whether a native move bookmark bracket is active for this run. @returns Whether the run falls in a move bookmark. */
+  IsInMoveBookmark(): boolean {
+    for (const name of this.opened.keys()) {
+      if (name.startsWith("__RefMove")) return true;
+    }
+    return false;
+  }
+
+  /** Writes starts then ends using the active native bookmark IDs. @param output - DOCX attributes. @param node - Paragraph. @param offset - Text offset. @param redline - First revision at a move bookmark start. @returns Nothing. */
+  WriteAt(
+    output: DocxAttributeOutput,
+    node: SwNode,
+    offset: number,
+    redline?: SwRedlineData,
+  ): void {
     const serializer = output.GetSerializer();
     const idAttr = FSNS(w, token("id"));
     const boundary = this.positions.get(node)?.get(offset);
@@ -123,19 +170,47 @@ export class DocxBookmarks {
     for (const name of boundary.starts) {
       const id = this.nextId++;
       this.opened.set(name, id);
-      serializer.singleElementNS(
-        w,
-        token("bookmarkStart"),
-        idAttr,
-        String(id),
-        FSNS(w, token("name")),
-        output.GetExport().BookmarkToWord(name),
-      );
+      const range = MoveRange(name);
+      if (!range)
+        serializer.singleElementNS(
+          w,
+          token("bookmarkStart"),
+          idAttr,
+          String(id),
+          FSNS(w, token("name")),
+          output.GetExport().BookmarkToWord(name),
+        );
+      else if (redline?.GetMovedID()) {
+        const prefix = range === "moveFromRange" ? moveFromPrefix : moveToPrefix;
+        const stamp = redline.GetTimeStamp();
+        const date =
+          stamp.GetDate() === 19700101 ? "1970-01-01T00:00:00Z" : DateTimeToOUString(stamp);
+        serializer.singleElementNS(
+          w,
+          token(range + "Start"),
+          idAttr,
+          String(id),
+          FSNS(w, token("author")),
+          GetRedlineAuthor(redline.GetAuthor()),
+          FSNS(w, token("date")),
+          date,
+          FSNS(w, token("name")),
+          output.GetExport().BookmarkToWord(name.slice(prefix.length)),
+        );
+        this.m_rSavedBookmarksIds.add(id);
+      }
     }
     for (const name of boundary.ends) {
       const id = this.opened.get(name);
       if (id === undefined) continue;
-      serializer.singleElementNS(w, token("bookmarkEnd"), idAttr, String(id));
+      const range = MoveRange(name);
+      if (!range || this.m_rSavedBookmarksIds.delete(id))
+        serializer.singleElementNS(
+          w,
+          token(range ? range + "End" : "bookmarkEnd"),
+          idAttr,
+          String(id),
+        );
       this.opened.delete(name);
     }
   }

@@ -125,6 +125,10 @@ export class OOXMLFastContextHandler {
   clearProps(): void {
     this.setPropertySet(new OOXMLPropertySet());
   }
+  /** Sends the element's original fast token as an integer property. @returns Nothing. */
+  tokenproperty(): void {
+    this.newProperty(N.LN_token, V.createInteger(this.getToken()));
+  }
   /** Original nullable property hook. @returns Set or null. */ getPropertySet(): OOXMLPropertySet | null {
     return null;
   }

@@ -19,17 +19,22 @@ export class SdtBlockHelper {
   /** Binds one body, story or cell serializer. @param serializer - Active fragment serializer. @returns Output owner. */
   constructor(private readonly serializer: FastSerializerHelper) {}
 
-  /** Closes earlier blocks and starts the SDT before its first paragraph when the grab bag declares one. @param node - Actual paragraph. @returns Nothing. */
-  StartParagraph(node: SwTextNode): void {
+  /** Starts a block declared by the paragraph or the native contents gallery. @param node - Actual paragraph. @param startOfContents - Whether this is the first TOC paragraph. @returns Nothing. */
+  StartParagraph(node: SwTextNode, startOfContents = false): void {
     const item = node.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_GRABBAG, false) as
       SfxGrabBagItem | undefined;
-    if (!item) return;
-    const bag = item.GetGrabBag();
-    if (bag.has("ParaSdtEndBefore")) this.EndSdtBlock();
-    const block = readDocPartSdt(bag.get("SdtPr"));
+    const bag = item?.GetGrabBag();
+    if (bag?.has("ParaSdtEndBefore")) this.EndSdtBlock();
+    const block = readDocPartSdt(bag?.get("SdtPr"));
     if (block) {
       this.EndSdtBlock();
       this.WriteSdtBlock(block);
+    } else if (startOfContents) {
+      this.EndSdtBlock();
+      this.WriteSdtBlock({
+        kind: "docPartObj",
+        part: { docPartGallery: "Table of Contents", docPartUnique: "" },
+      });
     }
   }
 

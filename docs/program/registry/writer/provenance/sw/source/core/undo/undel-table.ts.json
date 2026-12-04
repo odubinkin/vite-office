@@ -5,7 +5,8 @@
     "localPath": "apps/office/src/sw/source/core/undo/undel-table.ts",
     "classification": "upstream-mechanism",
     "localSymbols": [
-      "SwUndoDeleteTable"
+      "SwUndoDeleteTable",
+      "DetachCopyForExport"
     ],
     "status": "mapped",
     "evidence": {
@@ -17,6 +18,26 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "deletes and restores the native table section with its cell bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel-table.ts",
+          "marker": "DetachCopyForExport"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "groups removal of the table at the end of the current cell from tdf155685"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
         }
       ],
       "upstream": [
@@ -27,6 +48,26 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
           "marker": "SwFEShell::DeleteTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::DelTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx",
+          "marker": "GoInNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter.cxx",
+          "marker": "testTdf155685"
         }
       ]
     },
@@ -35,7 +76,9 @@
       "SwUndoDelete::SwUndoDelete"
     ],
     "preservedResponsibilities": [
-      "Retains and restores the original table section, attached content history and cursor during complete table deletion."
+      "Retains and restores the original table section, attached content history and cursor during complete table deletion.",
+      "Keeps original table nodes and content indices across temporary export, including a terminal section's save anchor paragraph.",
+      "Corrects positions to the end of surviving text when a separately deleted trailing table selects the previous node."
     ],
     "omittedResponsibilities": [
       "Cross-paragraph and arbitrary structural range deletion retain their existing undo owners."

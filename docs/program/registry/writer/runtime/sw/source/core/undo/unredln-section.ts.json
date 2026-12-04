@@ -21,12 +21,20 @@
         "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
         "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/table/tdf146145.py",
-        "vendor/libreoffice-reference/sw/qa/extras/layout/data/changed_table_rows.fodt"
+        "vendor/libreoffice-reference/sw/qa/extras/layout/data/changed_table_rows.fodt",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::SplitRedline",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#DocumentRedlineManager::PreAppendInsertRedline",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx#SwUndoInsSection::UndoImpl",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#reviews one tracked section insertion independently of its paragraph splits",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#replays a split existing redline with recording switched off",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#keeps the tracked paragraphs hidden inside a hidden section in both display modes"
       ],
-      "justification": "Detaches and retains the original redline ranges completely contained in deleted table nodes for their original owner restoration. Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented.",
+      "justification": "Detaches and retains the original redline ranges completely contained in deleted table nodes for their original owner restoration. Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented. Retains INSSECTION redline coordinates and original identities, records the structural range and restores split redlines in undo.",
       "knownViolations": [],
       "localSymbols": [
-        "SwUndoSectionRedlines"
+        "SwUndoSectionRedlines",
+        "SwUndoInsertSectionRedlines"
       ],
       "sourceResponsibility": "aligned",
       "upstreamFile": "sw/source/core/undo/undobj.cxx",

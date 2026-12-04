@@ -219,7 +219,7 @@
         },
         {
           "path": "apps/office/src/sw/source/uibase/docvw/edtwin.ts",
-          "marker": "HasReadonlyTableSelection"
+          "marker": "HasReadonlySel"
         },
         {
           "path": "apps/office/e2e/writer-native-table-selection.spec.ts",
@@ -236,6 +236,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "uses the native modifier rectangle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
         }
       ],
       "upstream": [
@@ -500,7 +504,8 @@
       "Task202610112158-8V85V8 adds bounded original native context-menu selection/resource execution and browser presentation. Native selected text uses inclusive start/exclusive end and all marked rings; represented selected cell sections retain original table ownership. Actual device caret mapping stays at browser ingress. Keyboard retains original native selection and moving-endpoint device geometry. Shared popup and menubar reuse the same bindings command item and viewport/submenu renderer; native standalone popup starts without entry preselection, Enter without highlighted command dismisses, child key/pointer routes and synchronous teardown/focus precede Execute. Context surfaces select original XCU PopupLabel when present while general labels remain unchanged. Full native pixel/model/layout, cell-follow/merged/nested/RTL, drawing/spell/readonly/GCAttr, global/quiet/UNO/VCL timers/mnemonics/disabled platform styles and complete parity remain unverified. Existing states/defaults/classes and registered IO/recovery deviations preserved; changed complete modules and native/mounted/Chromium evidence pending final certification.",
       "Checks cell protection before editing-window changes.",
       "Processes Backspace in frame mode before ordinary text deletion.",
-      "Owns and cancels the platform-neutral frame creation session and forwards the original centered geometry to the same history entry."
+      "Owns and cancels the platform-neutral frame creation session and forwards the original centered geometry to the same history entry.",
+      "Uses section-aware selection protection for editing-window keyboard and transfer paths."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/docvw/edtwin.cxx",
@@ -512,6 +517,5 @@
     "browserResponsibilities": [
       "Iteration188: device rectangles and mouse events are supplied by the browser; actual table/box/cursor selection belongs to native shell owners."
     ]
-  },
-  "legacyOrder": 256
+  }
 }

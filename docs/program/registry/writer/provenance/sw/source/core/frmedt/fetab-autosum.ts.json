@@ -1,0 +1,69 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/frmedt/fetab-autosum.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/frmedt/fetab.cxx",
+    "localSymbols": [
+      "GetAutoSum"
+    ],
+    "upstreamSymbols": [
+      "SwFEShell::GetAutoSum",
+      "lcl_IsFormulaSelBoxes"
+    ],
+    "preservedResponsibilities": [
+      "Builds the native AutoSum expression using the original backward subtotal admission order and canonical table references."
+    ],
+    "omittedResponsibilities": [
+      "Full native layout unions for all legacy table structures remain outside the represented browser layout profile."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab-autosum.ts",
+          "marker": "GetAutoSum"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "opens Sum on the contextual toolbar"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "chooses the column before the row"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx",
+          "marker": "uses a row instead of a column"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
+          "marker": "SwFEShell::GetAutoSum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
+          "marker": "lcl_IsFormulaSelBoxes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/tblsel.cxx",
+          "marker": "bool GetAutoSumSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/fields/cellfml.cxx",
+          "marker": "SwTableFormula::GetBoxesOfFormula"
+        }
+      ]
+    },
+    "browserResponsibilities": [
+      "Iteration188: device rectangles and mouse events are supplied by the browser; actual table/box/cursor selection belongs to native shell owners."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/frmedt/fetab-autosum.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original AutoSum responsibility separate from neighboring Writer operations under the authored source file size limit."
+    }
+  }
+}

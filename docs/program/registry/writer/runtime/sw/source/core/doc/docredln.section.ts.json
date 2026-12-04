@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/docredln.section.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "odf-filter",
+    "capabilityIds": [
+      "CAP-0128",
+      "CAP-0129"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/docredln.section.ts",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+        "apps/office/src/sw/source/core/docnode/native-section-redline-ranges.test.ts",
+        "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
+        "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#reviews one tracked section insertion independently of its paragraph splits",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#GetAllValidRanges",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#review decision partitions the residual section insertion into valid text ranges",
+        "vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#GoEndSection",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::HasValidRange",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#records selected deletion through named sections",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#skips the incompatible native candidate",
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#cancels the current author's selected section insertion",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#lcl_AcceptRedline",
+        "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#SwRangeRedline::CopyToSection",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#reopens and reviews a saved whole-table deletion",
+        "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts#restores two saved whole tables at the same ODT anchor in original order",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#records and accepts a deletion spanning text and a complete table",
+        "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx#keeps the pinned paragraph-start fallback",
+        "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts#physically deletes an enclosed complete table without undo storage"
+      ],
+      "justification": "Re-inserts section-crossing text changes as content ranges in their connected sections without re-creating the wrapped text nodes or discarding move or author metadata. Resolves complete inserted section ranges by the original section start and following-node positions. Partitions invalid partial section redline remainders into text intervals owned by their original sections, retaining the separate table admission of insertion reparenting. Walks the native section end and clips invalid incoming deletion redlines. The pinned rejected-candidate advancement is retained when an outer section ends in a nested section. Recognizes full table changes bounded by the table sentinel or the following original node at offset zero. Retains the i60396 fallback before a section's final table and its original reversed bounds when the preceding paragraph is also the start paragraph.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReinsertSectionRedlines",
+        "GetInsertedRedlineSection",
+        "GetSectionRedlineEnd",
+        "GetAllValidSectionRedlineRanges",
+        "GetAllValidRedlineRanges",
+        "GetWholeTableRedline"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/doc/docredln.cxx",
+      "upstreamSymbols": [
+        "GetAllValidRanges",
+        "SwRedlineTable::InsertWithValidRanges"
+      ]
+    }
+  }
+}

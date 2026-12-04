@@ -86,9 +86,12 @@ export class SettingsTable implements Properties, Table {
   private m_bNoLeading = false;
   private m_bGutterAtTop = false;
   private m_bRecordChanges = false;
+  private m_bShowInsDelChanges = true;
+  private m_bShowFormattingChanges = false;
+  private m_bShowMarkupChanges = true;
   private m_bDoNotVertAlignCellWithSp = false;
   private m_bAdjustLineHeightInTable = false;
-  /** Applies the represented unconditional native Word table setting at mapper teardown. @param document - Destination model. @returns Nothing. */
+  /** Applies the represented table and change-tracking settings at mapper teardown. @param document - Destination model. @returns Nothing. */
   ApplyProperties(document: SwXTextDocument): void {
     const name = unicode("TableRowKeep");
     const value = new Any(true);
@@ -97,6 +100,21 @@ export class SettingsTable implements Properties, Table {
     } finally {
       name.dispose();
       value.dispose();
+    }
+    const showChanges =
+      (this.m_bShowInsDelChanges && this.m_bShowMarkupChanges) || this.m_bShowFormattingChanges;
+    for (const [property, enabled] of [
+      ["ShowChanges", showChanges],
+      ["RecordChanges", this.m_bRecordChanges],
+    ] as const) {
+      const key = unicode(property);
+      const setting = new Any(enabled);
+      try {
+        document.setPropertyValue(key, setting);
+      } finally {
+        key.dispose();
+        setting.dispose();
+      }
     }
   }
 
@@ -118,6 +136,15 @@ export class SettingsTable implements Properties, Table {
       string = value.getString();
     try {
       switch (id) {
+        case N.LN_CT_TrackChangesView_insDel:
+          this.m_bShowInsDelChanges = integer !== 0;
+          break;
+        case N.LN_CT_TrackChangesView_formatting:
+          this.m_bShowFormattingChanges = integer !== 0;
+          break;
+        case N.LN_CT_TrackChangesView_markup:
+          this.m_bShowMarkupChanges = integer !== 0;
+          break;
         case N.LN_CT_Zoom_percent:
           this.m_nZoomFactor = (integer << 16) >> 16;
           break;
@@ -171,6 +198,7 @@ export class SettingsTable implements Properties, Table {
         case N.LN_CT_Settings_themeFontLang:
         case N.LN_CT_Settings_shapeDefaults:
         case N.LN_CT_Settings_view:
+        case N.LN_CT_Settings_revisionView:
         case N.LN_CT_Settings_stylePaneFormatFilter:
           resolveSprmProps(this, modifier);
           if (id === N.LN_CT_Settings_attachedTemplate) this.m_oLinkStyles = false;

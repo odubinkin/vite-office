@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.bookmark.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "docx-import",
+    "capabilityIds": [
+      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/writerfilter/dmapper/DomainMapper_Impl.bookmark.ts",
+        "vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+        "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx"
+      ],
+      "justification": "Pairs bookmark ranges at actual native text positions. Uses the original move bookmark prefixes, shared name order and last-ID fallback for the document's move groups.",
+      "knownViolations": [],
+      "localSymbols": [
+        "DomainMapperBookmarks"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx",
+      "upstreamSymbols": [
+        "DomainMapper_Impl::SetBookmarkName",
+        "DomainMapper_Impl::StartOrEndBookmark",
+        "DomainMapper_Impl::SetMoveBookmark",
+        "DomainMapper_Impl::CreateRedline"
+      ]
+    }
+  }
+}

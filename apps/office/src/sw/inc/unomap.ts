@@ -1,4 +1,9 @@
-/** @fileoverview Original consumed document property identity from sw/inc/unomap.hxx; this is a UNO dispatch identity, not a pooled Writer WhichId. */
+/** @fileoverview Original consumed document property identities from sw/inc/unomap.hxx; these are UNO dispatch identities. */
+/** Original ShowChanges property selector. */
+export const WID_DOC_CHANGES_SHOW = 1004 as const;
+/** Original RecordChanges property selector. */
+export const WID_DOC_CHANGES_RECORD = 1005 as const;
+/** Original document page-mode property selector. */
 export const WID_DOC_DEFAULT_PAGE_MODE = 1069 as const;
 /** Original document interoperability property dispatch identity. */
 export const WID_DOC_INTEROP_GRAB_BAG = 1018 as const;

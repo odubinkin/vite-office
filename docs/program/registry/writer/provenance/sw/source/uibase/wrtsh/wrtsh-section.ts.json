@@ -1,0 +1,69 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts",
+    "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",
+    "localSymbols": [
+      "DeleteSectionFormats",
+      "DeleteSections",
+      "UpdateSection"
+    ],
+    "upstreamSymbols": [
+      "DeleteSections"
+    ],
+    "preservedResponsibilities": [
+      "Groups original named section format deletion for the Navigator and the native DeleteSections prefix command, retaining text and tables in the document.",
+      "Applies unique names and authored hide conditions through the native section update history.",
+      "Commits the Options item delta and admitted section data in the same Writer history action."
+    ],
+    "omittedResponsibilities": [
+      "The desktop action-locking and physical layout frame notification details are managed by different owners in the browser shell."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts",
+          "marker": "DeleteSectionFormats"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "dispatches DeleteSections with the native SectionNamePrefix from testDeleteSections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts",
+          "marker": "UpdateSection"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx",
+          "marker": "void DeleteSections("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uibase/shells/textsh.cxx",
+          "marker": "testDeleteSections"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::UpdateSection"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-section.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Shares the native section-format deletion transaction across the text command shell and Navigator while structural node ownership remains in the document core."
+    }
+  }
+}

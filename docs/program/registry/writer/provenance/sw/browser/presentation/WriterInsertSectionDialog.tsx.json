@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterInsertSectionDialog"
+    ],
+    "rationale": "The web dialog composes native Writer notebook responsibilities using browser controls and the shared metric entry.",
+    "responsibilities": [
+      "Presents name, visibility and write-protection controls with the shared Indents and Background notebook pages."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The web dialog composes native Writer notebook responsibilities using browser controls and the shared metric entry."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.tsx",
+          "marker": "WriterInsertSectionDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "wraps exactly the selected text"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "inserts an empty Section1 and hides it through Edit Sections as in tdf130199"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
+          "marker": "reflows the section page break when hiding and showing it as in tdf140863"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx",
+          "marker": "SwInsertSectionTabDialog::SwInsertSectionTabDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertsectiondialog.ui",
+          "marker": "insertsectiondialog|InsertSectionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests7/tdf130199.py",
+          "marker": "test_tdf130199"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests8/tdf140863.py",
+          "marker": "test_tdf140863"
+        }
+      ]
+    }
+  }
+}

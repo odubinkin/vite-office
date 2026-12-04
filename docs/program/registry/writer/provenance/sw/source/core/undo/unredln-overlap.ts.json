@@ -14,7 +14,9 @@
       "SwUndo::SetSaveData"
     ],
     "preservedResponsibilities": [
-      "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation."
+      "Retains the original identities and intervals of concurrently clipped or consumed redlines during a physical review operation.",
+      "Partitions overlapping range survivors when whole-node deletion moves their endpoints across a section boundary.",
+      "Captures an independent redline when its text endpoint moves with the consumed paragraph, and reinserts only its valid surviving section-local ranges."
     ],
     "omittedResponsibilities": [
       "Structural nontext spans and stored deletion sections, moved changes and recording protection remain open."
@@ -28,6 +30,26 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-all-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
         }
       ],
       "upstream": [
@@ -38,6 +60,18 @@
         {
           "path": "sw/source/core/undo/undobj.cxx",
           "marker": "SwUndo::SetSaveData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "GetAllValidRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
         }
       ]
     },

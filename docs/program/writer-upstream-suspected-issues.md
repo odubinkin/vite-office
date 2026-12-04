@@ -7444,3 +7444,317 @@ Calc's EditEngine fixture exercises the behavior.
 - [Writer's title-case dispatch](../../vendor/libreoffice-reference/sw/source/core/txtnode/txtedt.cxx#L1845)
 - [Shared title-case body](../../vendor/libreoffice-reference/i18npool/source/transliteration/transliteration_body.cxx#L250)
 - [Calc observation](calc-upstream-suspected-issues.md#calc-963-title-case-appends-the-low-surrogate-of-a-supplementary-initial-character-twice)
+
+### WRITER-858 — ShowChanges can report true while revisions are hidden
+
+Setting the UNO document property `ShowChanges` to false sets the
+redline manager's layout hide flag and enables both display bits.
+The getter reads only the display bits, so it immediately reports
+true. Setting the same property to true enables both bits again and
+leaves the hide flag set. Word import uses the property during mapper
+teardown, and the layout starts with the manager's hide flag.
+
+The asymmetry may be intentional for import before a layout exists.
+Writer preserves it and tests the UNO result separately from the
+visibility state exposed by the Show Tracked Changes command.
+
+- [Original setter](../../vendor/libreoffice-reference/sw/source/uibase/uno/unotxdoc.cxx#L2014)
+- [Original getter](../../vendor/libreoffice-reference/sw/source/uibase/uno/unotxdoc.cxx#L2237)
+- [Word settings application](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/SettingsTable.cxx#L693)
+- [Layout initialization](../../vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx#L418)
+
+### WRITER-859 — DOCX chooses deleted text from the first two revision layers
+
+Word run wrappers traverse the redline stack recursively. The native
+lookup for `w:delText` inspects the current layer and its immediate
+successor. A deletion deeper in that stack could therefore produce a
+`w:del` wrapper containing `w:t`. Whether a native producer emits this
+stack during export remains unverified. Writer retains the original
+lookup depth.
+
+- [Original deleted-text lookup](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4051)
+- [Original recursive revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4515)
+
+### WRITER-860 — DOCX can omit the previous run properties from a format revision
+
+The native run formatter emits `w:rPrChange` for a format redline.
+It emits the nested `w:rPr` only when that redline has a retained
+formatting item set. The pinned export tests record validation errors
+for revisions with no nested properties. Writer retains the same
+condition.
+
+- [Original format revision output](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4390)
+- [Pinned validation observation](../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport25.cxx#L608)
+
+### WRITER-861 — DOCX retains unresolved style names in previous paragraph properties
+
+When a previous style cannot be resolved through the document styles,
+the native format-revision export turns the original name into a Word
+style ID and writes it into `w:pPrChange`. The pinned regression test
+keeps `UnknownStyle` and records uncertainty about the behavior
+because Word drops such names on round trip. Writer retains the
+original export fallback. Rejection leaves the current style when the
+previous named style is unavailable.
+
+- [Original paragraph-revision style fallback](../../vendor/libreoffice-reference/sw/source/filter/ww8/docxattributeoutput.cxx#L4462)
+- [Pinned unknown-style round trip](../../vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx#L866)
+
+### WRITER-862 — The ODF exporter has no type mapping for paragraph-format revisions
+
+The Writer UNO bridge exposes the type name `ParagraphFormat`. The
+native ODF exporter recognizes `Delete`, `Insert`, and `Format`;
+its fallback diagnoses the type and writes `UnknownChange`. The
+native previous-format autostyle supplier also checks specifically
+for `Format`. This observation is from source inspection, and the
+portable ODF path still needs its own parity work. The DOCX and browser
+graph paths keep the distinct paragraph-format type.
+
+- [Original UNO type names](../../vendor/libreoffice-reference/sw/inc/IDocumentRedlineAccess.hxx#L70)
+- [Original ODF type mapping](../../vendor/libreoffice-reference/xmloff/source/text/XMLRedlineExport.cxx#L460)
+- [Original format autostyle lookup](../../vendor/libreoffice-reference/sw/source/core/unocore/unoredline.cxx#L229)
+
+### WRITER-863 — Empty paragraph marker changes can lose their previous character properties
+
+The OOXML grammar gives the old properties nested in a paragraph-marker
+revision the token `CT_ParaRPrChange_rPr`. The native mapper dispatches
+the corresponding regular-run token `CT_RPrChange_rPr`, but has no
+property handler for the marker-specific token. It remembers the
+marker revision and can use it at the separator of an empty paragraph
+with no previous-format payload. Writer keeps the same scope and
+payload behavior. The prior-properties omission is supported by source
+inspection and the portable empty-paragraph test.
+
+- [Original marker resource](../../vendor/libreoffice-reference/sw/source/writerfilter/ooxml/model.xml#L17716)
+- [Original formatting revision dispatch](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3230)
+- [Original empty-paragraph behavior](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L3026)
+
+### WRITER-864 — An unnamed move can inherit a preceding named move's identifier
+
+When the OOXML mapper receives a `moveFrom` or `moveTo` run without a
+current bookmark ID, it uses the last named move ID. The initial value
+is the unnamed sentinel 1. After a named move the fallback can associate
+an unrelated range-less run with that move, so a grouped review can act
+on it too. Writer retains the source fallback. The fallback also
+carries the correct group to the paragraph marker when the preceding
+run has already closed its move bookmark.
+
+- [Source move identity lookup](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4381)
+- [Source final paragraph marker processing](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4442)
+
+### WRITER-865 — An empty moved paragraph can leave a pending marker flag
+
+The OOXML paragraph marker sets the move flag before reading the text
+runs. The mapper clears it only when it also has a remembered final
+moved run. A marked paragraph without such a run can leave the flag set
+for the first later paragraph whose final run is a move. Writer keeps
+the same flag lifetime.
+
+- [Source paragraph marker move detection](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper.cxx#L3222)
+- [Source marker flag reset condition](../../vendor/libreoffice-reference/sw/source/writerfilter/dmapper/DomainMapper_Impl.cxx#L4442)
+
+### WRITER-866 — Navigator Go to can advance to another mark with the same text
+
+The Navigator passes the clicked index mark to `GotoTOXMark` with
+`TOX_SAME_NXT`. The document search skips the supplied mark and looks
+for the next attached mark of the same type and expanded text. Its
+wrap candidate is only set when a successor is accepted, so it retains
+the supplied mark when there is no successor. Writer preserves both
+outcomes for the tree command.
+
+- [Source Navigator dispatch](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7537)
+- [Source index mark search](../../vendor/libreoffice-reference/sw/source/core/doc/doctxm.cxx#L258)
+
+### WRITER-867 — Index entry navigation can keep wrapping with only hidden marks
+
+`GotoNxtPrvTOXMark` tests whether the document has any pooled marks before
+looking for eligible marks. If none has a navigable layout frame, the
+search keeps resetting its boundary while waiting for a candidate.
+Writer keeps the candidate and wrap order and returns without moving the
+caret when the scan finds no eligible marks.
+
+- [Source candidate scan and wrap](../../vendor/libreoffice-reference/sw/source/core/crsr/crstrvl.cxx#L521)
+
+### WRITER-868 — Delete All Sections can remove protected and hidden wrappers
+
+The Navigator admits the category operation when any section is individually
+deletable. The bulk handler then removes every section format in the category,
+including protected and hidden sections. The original text and nested content
+remain in the document. Writer preserves the category admission and removal order.
+
+- [Source Navigator deletion admission](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7082)
+- [Source bulk section deletion loop](../../vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx#L7212)
+
+### WRITER-869 — Multi-selection comparisons retain the last row's result
+
+`SwEditRegionDlg::UpdateFromSelection` assigns several consistency flags on
+each comparison against the first row. A differing middle row may be missed
+when the first and last values agree. The condition comparison accumulates
+differences separately. Writer preserves the first-to-last comparison for
+Hide and Protect and the cumulative condition comparison. Digest-based row
+selection remains outside the password-disabled UI path.
+
+- [Source selection comparison](../../vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#L608)
+
+### WRITER-870 — Rejecting a tracked section insertion can remove pre-existing text
+
+`SwDoc::InsertSwSection` records an insertion from the section start through
+the following node boundary even when the section wraps existing paragraphs.
+The full rejection path removes that complete range. Writer preserves the
+distinction between rejecting the tracked range and undoing the section
+insertion. Undoing the insertion rejoins the original paragraphs.
+
+- [Insertion range construction](../../vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#L318)
+- [Full insertion rejection](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L797)
+
+### WRITER-871 — Rejecting a section suffix may remove the mark and retain the text
+
+When a complete insertion redline starts in text and ends at its containing
+section's end sentinel, `lcl_RejectRedline` removes the mark and attempts
+`DelFullPara`. In a one-paragraph section, the node-count guard refuses that
+deletion. The rejection still succeeds and retains the text. Writer preserves
+that guard for the represented terminal suffix.
+
+- [Rejection path](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
+- [Full-paragraph deletion guard](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)
+
+### WRITER-872 — Rejecting a tracked section tail can remove an untracked paragraph prefix
+
+When an insertion rejection starts in a paragraph and clips to a structural
+end, LibreOffice clears both content offsets before calling `DelFullPara`.
+If that operation is admitted by its section-size guard, it removes the
+entire starting paragraph even when the tracked range began inside its text.
+Writer preserves the full-paragraph behavior for the represented section
+tail and restores the original paragraph through Undo.
+
+- [Structural rejection branch](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L827)
+- [Full-paragraph deletion](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L2206)
+
+### WRITER-873 — Recorded deletion can skip text when a section ends in a nested section
+
+`DeleteAndJoinWithRedlineImpl` calls `GetAllValidRanges` when the selected text
+endpoints have different section owners. In the body, `GoEndSection` backs up
+from the current owner's end sentinel to the nearest content node, including
+content in a final nested section. The candidate then fails `HasValidRange`
+because its two text endpoints have different owners. The loop advances beyond
+that candidate even when it did not emit a redline.
+
+An initialized example starts in the direct paragraph of a section whose final
+child is a nested section and ends partway through the first paragraph
+following the outer section. The invalid candidate covers the remainder of the
+leading paragraph and the nested content. Only the selected prefix of the
+following paragraph is recorded. Writer preserves that result for incoming
+tracked deletions. The portable regression exercises this node graph. The
+observation follows the pinned source and has not been reproduced in a native
+LibreOffice executable.
+
+The same advancement occurs when the range starts on a leading table
+sentinel and ends in the final nested section. `GetAllValidRanges` starts at
+the first cell, records its text, then skips the body paragraph when the
+next candidate ends in the other owner. The Writer test reuses the pinned
+`tdf134436.fodt` document with change recording enabled. That variation was
+derived from source.
+
+- [Recorded deletion routing](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#L4410)
+- [Candidate admission and advancement](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L505)
+- [Section-end cursor movement](../../vendor/libreoffice-reference/sw/source/core/crsr/pam.cxx#L1148)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx)
+
+### WRITER-874 — Recorded deletion can select a prefix before a section's final table
+
+When an invalid deletion range starts outside a table and the current
+section's last content node belongs to a table, `GetAllValidRanges` backs up
+to the preceding content node and puts the candidate end at offset zero.
+The validity check requires compatible section owners and distinct endpoints.
+It can therefore emit the reversed interval when the original start is later
+in that same paragraph. `AppendRedline` reads the ordered bounds.
+
+For a selection starting at offset four in a section's leading paragraph,
+continuing through its final table and ending in the following section, that
+candidate records offsets zero through four of the leading paragraph. The
+remaining candidates cover the selected cells and the following text. Writer's
+portable test preserves this result from the pinned source. It has not been
+reproduced in a native LibreOffice executable.
+
+- [Section-end correction and candidate admission](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L529)
+- [Normalized append endpoints](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L2537)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)
+
+### WRITER-875 — Automatic table style lookup accepts duplicate definitions
+
+The pinned `table-at-end-of-cell.fodt` fixture contains two identical blocks
+of automatic table, column and cell styles with the same family/name keys.
+`SvXMLStylesContext_Impl::AddStyle` retains duplicates. The indexed lookup used
+by `SwXMLImport::FindAutomaticStyle` sorts without a stable ordering for equal
+keys and returns one matching entry. Identical definitions give the same
+result. Conflicting definitions do not have a guaranteed winner in that
+implementation. Writer accepts the original fixture and uses the first parsed
+definition for its browser lookup.
+
+- [Original flat XML fixture](../../vendor/libreoffice-reference/sw/qa/extras/uiwriter/data/table-at-end-of-cell.fodt#L122)
+- [Native style insertion and lookup](../../vendor/libreoffice-reference/xmloff/source/style/xmlstyle.cxx#L228)
+- [Writer automatic style lookup](../../vendor/libreoffice-reference/sw/source/filter/xml/xmlfmt.cxx#L1073)
+
+### WRITER-876 — Hiding changes can leave text after a deleted leading table visible
+
+`DeleteAndJoinWithRedlineImpl` retains one range when a selection starts on
+the table node and ends in text with the same section owner. Frame
+invalidation hides the table. The interactive `HideIterator` explicitly
+skips any deletion that starts on a table. Its debug assertion expects the
+range to end at offset zero of the text node it is visiting, although the
+recorded range can end at a nonzero offset later in the same owner. The layout
+comment describes table-start redlines as import-only, but the extended
+Select All deletion path also assigns the table node as the start.
+
+Writer keeps the following text visible while hiding the leading table in
+this case. The ODT save pass uses a separate node move and writes both the
+table and the selected text in the deletion payload. The browser tests cover
+these two paths. The LibreOffice debug assertion was identified in the pinned
+source and has not been reproduced in a native executable.
+
+- [Extended Select All deletion](../../vendor/libreoffice-reference/sw/source/core/edit/eddel.cxx#L101)
+- [Table-only hiding in the layout](../../vendor/libreoffice-reference/sw/source/core/layout/wsfrm.cxx#L4677)
+- [Table-start frame invalidation](../../vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx#L150)
+- [Table-start branch of the interactive hide iterator](../../vendor/libreoffice-reference/sw/source/core/text/redlnitr.cxx#L154)
+- [Saved redline content copy](../../vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx#L1997)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx)
+
+### WRITER-877 — ODF paragraph export omits a two-sided column break
+
+Writer's UNO break item can hold `COLUMN_BOTH`. The ODF paragraph property
+map routes the item through separate before and after handlers. Each handler
+accepts the corresponding one-sided column break and declines
+`COLUMN_BOTH`, so the stored value cannot survive an ODT round trip.
+Writer preserves the omission. The one-sided values continue to round-trip.
+
+- [ODF before and after property entries](../../vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#L383)
+- [ODF before handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L74)
+- [ODF after handler](../../vendor/libreoffice-reference/xmloff/source/style/breakhdl.cxx#L134)
+- [Writer property regression](../../apps/office/src/sw/source/filter/xml/odt-property-roundtrip.test.ts)
+
+### WRITER-878 — Undoing a table formula in an empty cell can retain the calculated text
+
+`SwUndoTableNumFormat::UndoImpl` recreates the saved box format, which removes
+a newly inserted formula item. Its paragraph branch detects whether the old
+string differs from the current text, but erases and replaces text only when
+the saved string is nonempty.
+
+An initially empty cell can therefore retain the calculated text after the
+formula item is removed by undo. Writer retains the original empty-string
+guard and verifies the item removal, remaining text and redo through the
+AutoSum toolbar. The LibreOffice behavior was inferred from the pinned
+source and has not been reproduced in a native executable.
+
+- [Native number-format undo](../../vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx#L2174)
+- [Writer regression](../../apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx)
+
+### WRITER-879 — Caption preview hides the category when its numbering is None
+
+With category Table, numbering None and caption Inventory, the preview begins
+with the caption separator and omits Table. The label insertion path retains
+the category and separator alongside the sequence field. The view then sets
+the field's numbering format. Writer preserves both paths. The observation
+comes from the pinned source. Native desktop execution remains unverified.
+
+- [Preview](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L380)
+- [Label insertion](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L888)
+- [Sequence format update](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L289)

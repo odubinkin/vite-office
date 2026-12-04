@@ -55,6 +55,54 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned testExportingUnknownStyleInRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "exports automatic styles used by a table in a mixed deletion from deleted_table.fodt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
         }
       ],
       "upstream": [
@@ -93,6 +141,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/filter/xml/xml.cxx",
           "marker": "testFormatCharstyleDirectOdtImport"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/odfexport/odfexport4.cxx",
+          "marker": "testDeletedTableAutostylesExport"
         }
       ]
     },
@@ -111,7 +167,13 @@
       "Copies and removes represented inline deletions in separate passes and restores them through the native range owner.",
       "Restores saved deletions spanning text paragraphs through MoveRange with ALLFLYS and retains floating anchor ownership.",
       "Applies the retained previous-format items and named or pooled collections while preserving the native trailing paragraph boundary.",
-      "Uses the same connected text-section admission for visibility and review and restores neighboring bounds in the original table order."
+      "Uses the same connected text-section admission for visibility and review and restores neighboring bounds in the original table order.",
+      "Exposes the native retained paragraph-style name and pool identity and the represented prior paragraph item ranges.",
+      "Copies multi-paragraph deletions with complete named sections into the saved redline area, retains original live nodes and content indices across export, and restores imported named sections through the native range move.",
+      "Copies a whole recorded deletion into the table-only ODF deletion section, then moves the imported table to its original collapse anchor and repairs adjacent ranges.",
+      "Stores selected text and complete tables in one native ODT deletion payload and restores both endpoint text and original moved table nodes from the saved section.",
+      "The original deleted_table.fodt fixture verifies that table automatic styles are available within the ODT deletion payload.",
+      "Copies a leading structural range into the native redline section, preserves its original model during save and restores the table sentinel from the ODT deletion payload."
     ],
     "omittedResponsibilities": [
       "Desktop edit tracking, redline undo and complex show/hide transitions."

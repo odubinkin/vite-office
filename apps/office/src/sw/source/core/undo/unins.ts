@@ -1,5 +1,8 @@
 /** @fileoverview Implements the bounded SwUndoInsert and normal SwUndoReplace actions from pinned LibreOffice unins.cxx. */
 
+import { RES_KEEP } from "../../../inc/hintids";
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { MakeFlySection } from "../doc/doclay";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
@@ -531,5 +534,48 @@ export class SwUndoInsLayFormat extends SwUndo {
       end.Dispose();
       first.Dispose();
     }
+  }
+}
+
+/** Retains a table or text frame's original caption paragraph through native history. */
+export class SwUndoInsertLabel extends SwUndo {
+  private detached = false;
+
+  /** Captures the inserted paragraph and the original table keep item. @param node - Inserted label. @param boundary - Original insertion boundary. @param before - Displayed cursor. @param table - Table with a following caption. @param keep - Prior explicit table keep item. @returns Nothing. */
+  public constructor(
+    private readonly node: SwTextNode,
+    private readonly boundary: SwNode,
+    before: SwUndoCursorState,
+    private readonly table?: SwTableNode,
+    private readonly keep?: SfxPoolItem,
+  ) {
+    super("Insert Caption", before, before);
+  }
+
+  /** Removes the label and restores original table formatting. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    const index = this.node.GetIndex();
+    doc.GetNodes().DetachNodeRange(index, index + 1);
+    this.detached = true;
+    if (this.keep) this.table?.GetTable().GetFrameFormat().SetFormatAttr(this.keep);
+    else this.table?.GetTable().GetFrameFormat().ResetFormatAttr(RES_KEEP);
+    doc.getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Restores the native label and recalculates connected fields. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const doc = context.GetDoc();
+    doc.GetNodes().RestoreSection(this.boundary.GetIndex(), [this.node]);
+    this.detached = false;
+    this.table?.GetTable().GetFrameFormat().SetFormatAttr(new SfxBoolItem(RES_KEEP, true));
+    doc.getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Releases detached paragraph ownership and its saved item. @returns Nothing. */
+  public override Dispose(): void {
+    if (this.detached) this.node.GetNodes().DestroyDetachedSection([this.node]);
+    this.keep?.Dispose();
+    super.Dispose();
   }
 }

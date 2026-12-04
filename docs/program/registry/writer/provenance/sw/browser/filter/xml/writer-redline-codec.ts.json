@@ -38,6 +38,20 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
           "marker": "testTdf132911"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned testExportingUnknownStyleInRedline"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "retains a terminal inserted section through Worker and ODT roundtrips"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
         }
       ]
     },
@@ -45,7 +59,9 @@
     "responsibilities": [
       "Transfers live redline metadata, registered positions and deletion sections across the browser Worker.",
       "Transfers native previous-format items and the document-owned named character format.",
-      "Rebinds table and section endpoints through their actual restored descendant text owners."
+      "Rebinds table and section endpoints through their actual restored descendant text owners.",
+      "Transfers the original paragraph-format type, prior style name, fallback pool identity and paragraph items in the existing graph record. Older records remain readable.",
+      "Transfers the native after-section end position through the existing structural endpoint schema, including at the document end sentinel."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

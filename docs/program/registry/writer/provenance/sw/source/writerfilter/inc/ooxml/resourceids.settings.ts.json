@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.settings.ts",
+    "upstreamPath": "sw/source/writerfilter/ooxml/resourceids.py",
+    "localSymbols": [
+      "SettingsResourceIds",
+      "LN_CT_Settings_revisionView",
+      "LN_CT_TrackChangesView_markup",
+      "LN_CT_TrackChangesView_insDel",
+      "LN_CT_TrackChangesView_formatting"
+    ],
+    "upstreamSymbols": [
+      "ContentHandler"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the consumed Word settings resource IDs together. The public NS_ooxml namespace exposes unchanged numeric IDs, including revisionView and its represented attributes."
+    ],
+    "omittedResponsibilities": [
+      "Only settings IDs consumed by the represented Writer filter are declared."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.settings.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Groups the consumed Word settings declarations within the source size limit while keeping the original namespace and numeric values."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.settings.ts",
+          "marker": "SettingsResourceIds"
+        },
+        {
+          "path": "apps/office/src/sw/source/writerfilter/inc/ooxml/resourceids.test.ts",
+          "marker": "matches every consumed ID"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf89991"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/writerfilter/ooxml/resourceids.py",
+          "marker": "ContentHandler"
+        },
+        {
+          "path": "sw/source/writerfilter/ooxml/model.xml",
+          "marker": "CT_TrackChangesView_insDel"
+        }
+      ]
+    }
+  }
+}

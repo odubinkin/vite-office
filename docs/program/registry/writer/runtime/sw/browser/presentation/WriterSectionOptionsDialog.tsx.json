@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0123"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.tsx#WriterSectionOptionsDialog",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwEditRegionDlg, OptionsHdl",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwSectionIndentTabPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/formatsectiondialog.ui#formatsectiondialog|FormatSectionDialog",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/indentpage.ui#indentpage|label1",
+        "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx#wraps exactly the selected text",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwInsertSectionTabDialog::SwInsertSectionTabDialog",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertsectiondialog.ui#insertsectiondialog|InsertSectionDialog"
+      ],
+      "justification": "Presents the native Options notebook for represented section indents and solid background, with a page-scoped Reset and independent draft completion. Shares the Indents and Background pages with the Insert Section notebook.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterSectionOptionsDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

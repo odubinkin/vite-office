@@ -1,0 +1,89 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+    "upstreamPath": "sw/source/core/undo/undel.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "SwUndoDeleteSectionEdge",
+      "SwDeleteNodeRangeHistory"
+    ],
+    "upstreamSymbols": [
+      "SwUndoDelete::SwUndoDelete"
+    ],
+    "preservedResponsibilities": [
+      "Retains the original nodes, bookmarks and caret for complete node intervals removed by native section edge DeleteRange and DelFullPara review.",
+      "Shares the native original-node move and mark history between edge deletion and DeleteAndJoin around complete nested sections.",
+      "Retains and restores the original node intervals and content indices when section-spanning DeleteAndJoin crosses both removed and surviving section sentinels.",
+      "Restores a temporarily moved final paragraph before applying the restored section content indices."
+    ],
+    "omittedResponsibilities": [
+      "Desktop Fieldmark guards and page-break transfer to an immediately following table are outside the covered section-only node graphs."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+          "marker": "SwUndoDeleteSectionEdge"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+          "marker": "SwDeleteNodeRangeHistory"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DelFullPara"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/undel-section-edge.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native complete-node undo and content-index responsibilities separate from the existing Writer paragraph-join history and redline review owner."
+    }
+  }
+}

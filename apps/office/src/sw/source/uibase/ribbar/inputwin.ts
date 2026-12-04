@@ -11,7 +11,7 @@ import { SwTableBoxFormula } from "../../core/attr/cellatr";
 import { SwPosition } from "../../core/crsr/pam";
 import { IsProtectedRange } from "../../core/crsr/trvltbl";
 import { SwGetExpField, SwGetSetExpType } from "../../core/fields/expfld";
-import { sw_GetTableBoxColStr, type SwTableBox } from "../../core/table/swtable";
+import type { SwTableBox } from "../../core/table/swtable";
 import { InsertFieldFromData, SwFieldTypesEnum } from "../fldui/fldmgr";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 
@@ -22,18 +22,6 @@ export interface SwInputWindowSnapshot {
   readonly range?: string;
   readonly draft?: string;
   readonly box?: SwTableBox;
-}
-
-/** Resolves a source box name from the table's root and nested coordinates. @param box - Original box. @returns External table reference. */
-function GetBoxName(box: SwTableBox): string {
-  const line = box.GetUpper();
-  if (!line) return "";
-  const parent = line.GetUpper();
-  const column = line.GetTabBoxes().indexOf(box);
-  if (parent)
-    return `${GetBoxName(parent)}.${column + 1}.${parent.GetTabLines().indexOf(line) + 1}`;
-  const table = box.GetSttNd()?.FindTableNode()?.GetTable();
-  return table ? sw_GetTableBoxColStr(column) + (table.GetTabLines().indexOf(line) + 1) : "";
 }
 
 /** Updates the reference at the entry selection using InputEdit::UpdateRange. @param value - Formula entry. @param start - Selection start. @param end - Selection end. @param range - External box name or range. @returns New entry and caret. */
@@ -134,7 +122,7 @@ export class SwInputWindow {
     const initial = "=" + current;
     this.snapshot = {
       initial,
-      position: box ? GetBoxName(box) : "Text formula",
+      position: box ? box.GetName() : "Text formula",
       ...(box && !(field instanceof SwGetExpField) ? { box } : {}),
     };
     const view = this.shell.GetView();
@@ -161,6 +149,18 @@ export class SwInputWindow {
     );
     this.Notify();
     return true;
+  }
+
+  /** Seeds the active formula entry as native SetFormula without writing document content. @param formula - Draft text with an optional equals prefix. @returns Nothing. */
+  public SetFormula(formula: string): void {
+    if (!this.snapshot) return;
+    const initial = formula.startsWith("=") ? formula : "=" + formula;
+    this.snapshot = {
+      initial,
+      position: this.snapshot.position,
+      ...(this.snapshot.box && { box: this.snapshot.box }),
+    };
+    this.Notify();
   }
 
   /** Updates the formula text supplied to the target cell preview. @param draft - Original formula text including its display prefix. @returns Nothing. */
@@ -221,10 +221,10 @@ export class SwInputWindow {
     const first = boxes[0],
       last = boxes.at(-1);
     if (!table || !first || !last) return undefined;
-    const name = GetBoxName(first);
+    const name = first.GetName();
     return (
       (table.GetName() === this.tableName ? "" : table.GetName() + ".") +
-      (first === last ? name : name + ":" + GetBoxName(last))
+      (first === last ? name : name + ":" + last.GetName())
     );
   }
 

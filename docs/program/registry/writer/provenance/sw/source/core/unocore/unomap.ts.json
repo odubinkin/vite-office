@@ -17,7 +17,9 @@
     ],
     "upstreamSymbols": [
       "SwUnoPropertyMapProvider",
-      "GetCharStylePropertyMap"
+      "GetCharStylePropertyMap",
+      "UNO_NAME_SHOW_CHANGES",
+      "UNO_NAME_RECORD_CHANGES"
     ],
     "preservedResponsibilities": [
       "Bounded native property names, types, Which/member identities and introspection.",
@@ -39,7 +41,8 @@
       "Exposes the typed InteropGrabBag in the native document UNO property map.",
       "Exposes both property types and member IDs in paragraph and default maps.",
       "Writer exposes the native overline, contour, shadow and relief WhichIds and member types for text, paragraph and automatic styles.",
-      "Maps native typography properties and independent members in the cursor, style and default property sets."
+      "Maps native typography properties and independent members in the cursor, style and default property sets.",
+      "Publishes original boolean ShowChanges and RecordChanges document property metadata with zero flags and member."
     ],
     "omittedResponsibilities": [
       "Only the current canonical Writer core slice is represented. Full UNO service metadata/query interfaces, listeners, interactive undo/actions, Unicode cursor navigation, layout, unsupported character/table/conditional styles, ranges in unsupported sections, expanded bookmarks and wider properties remain unverified or unported. DomainMapper, OOXML package parser and export are outside this task; no whole-module parity claim."
@@ -129,6 +132,10 @@
         {
           "path": "apps/office/src/sw/source/core/unocore/native-text-default-schema.test.ts",
           "marker": "retains static default-table identity and clears MAYBEVOID"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "@fileoverview"
         }
       ],
       "upstream": [

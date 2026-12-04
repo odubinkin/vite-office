@@ -22,6 +22,15 @@ export class SwMasterUsrPref {
   private showHiddenPara = false;
   private fieldName = false;
   private contentModified = false;
+  private tableDestination = 0;
+  /** Original preferred table background destination. @returns Native Cell, Row or Table index. */
+  GetTableDest(): number {
+    return this.tableDestination;
+  }
+  /** Remembers the destination on dialog acceptance. @param destination - Native destination index. @returns Nothing. */
+  SetTableDest(destination: number): void {
+    this.tableDestination = destination;
+  }
   private baselineGridVisible = false;
   private baselineGridModified = false;
   /** Source locale default followed by represented SwLayoutViewConfig load. @param values - Actual configuration property values. @returns Preferences. */

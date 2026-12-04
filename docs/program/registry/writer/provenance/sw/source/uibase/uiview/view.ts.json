@@ -88,6 +88,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-wrap.test.ts",
           "marker": "dispatches native wrap for the selected image"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "tracks marks within their index and cycles through attached entries by native commands"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
         }
       ],
       "upstream": [
@@ -134,6 +142,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/view.cxx",
           "marker": "SelectionType::Graphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewmdi.cxx",
+          "marker": "NID_INDEX_ENTRY"
         }
       ]
     },
@@ -166,7 +178,9 @@
       "TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported.",
       "Maintains the session move type and dispatches the current Navigator movement through the view.",
       "Dispatches native directional view requests to frame and graphic object navigation.",
-      "Installs original frame or graphic popup and Wrap slot ownership for fly selection."
+      "Installs original frame or graphic popup and Wrap slot ownership for fly selection.",
+      "Dispatches the Indexes movement element to the index mark cursor travel owner.",
+      "Dispatches the Sections navigation element to section cursor travel."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/uiview/view.cxx",
@@ -176,6 +190,5 @@
       "SwView::ImpSetVerb",
       "SwView::GotFocus"
     ]
-  },
-  "legacyOrder": 264
+  }
 }

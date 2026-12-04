@@ -50,7 +50,6 @@ import { SvxCaseMap } from "../../../../editeng/inc/svxenum";
 import { FontRelief } from "../../../../vcl/inc/fntstyle";
 import { FontEmphasisMark } from "../../../../tools/inc/fontenum";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
-import { LINE_BREAK } from "../../../../offapi/com/sun/star/text/ControlCharacter";
 import { RTL_TEXTENCODING_UTF8 } from "../../../../sal/inc/rtl/textenc";
 import type { rtl_TextEncoding } from "../../../../sal/inc/rtl/textenc";
 import { FontItalic, FontWeight, FontStrikeout } from "../../../../tools/inc/fontenum";
@@ -570,9 +569,10 @@ export class DocxAttributeOutput extends AttributeOutputBase {
     } else this.m_pSerializer.singleElementNS(w, token("u"), val, style);
   }
 
-  /** Native deferred run marks for untracked text without fields/SDTs. @param redline - Only native null is admitted. @param position - Original position. @param singleEmptyRun - Original flag. @returns Nothing. */
-  StartRun(redline: null, position: number, singleEmptyRun = false): void {
-    void redline;
+  readonly Redlines = new DocxRedlineOutput();
+  /** Native deferred run marks for text without fields/SDTs. @param redline - Original active revision. @param position - Original position. @param singleEmptyRun - Original flag. @returns Nothing. */
+  StartRun(redline: SwRedlineData | null, position: number, singleEmptyRun = false): void {
+    this.Redlines.Run = redline;
     void position;
     void singleEmptyRun;
     this.m_pSerializer.mark(6);
@@ -700,18 +700,36 @@ export class DocxAttributeOutput extends AttributeOutputBase {
   /** Native untracked-property completion prepends properties before pending text. @returns Nothing. */
   EndRunProperties(): void {
     this.WriteCollectedRunProperties();
+    this.Redlines.Redline(this);
     this.m_pSerializer.mergeTopMarks(11);
     this.m_pSerializer.endElementNS(w, token("rPr"));
     this.m_pSerializer.mergeTopMarks(10, MergeMarks.PREPEND);
   }
-  /** Original deferred run start and raw text emission in the admitted no-field path. @param node - Original text node. @param position - Original run position. @param length - Original run length. @param lastRun - Original flag. @returns Nothing. */
-  EndRun(node: SwTextNode | null, position: number, length: number, lastRun = false): void {
+  /** Original deferred run and optional page reference at a TOC hyperlink end. @param node - Original text node. @param position - Original run position. @param length - Original run length. @param lastRun - Original flag. @param pageRef - TOC anchor at the end of a hyperlink. @returns Nothing. */
+  EndRun(
+    node: SwTextNode | null,
+    position: number,
+    length: number,
+    lastRun = false,
+    pageRef = "",
+  ): void {
     void node;
     void position;
     void length;
     void lastRun;
     this.m_pSerializer.mergeTopMarks(8);
     this.m_pSerializer.mark(9);
+    this.Redlines.StartRedline(this.m_pSerializer, this.Redlines.Run);
+    if (pageRef) {
+      WriteFieldChar(this, "begin", true);
+      WriteFieldCommand(
+        this,
+        `PAGEREF ${pageRef} \\h`,
+        this.Redlines.GetTextToken() === token("delText"),
+        true,
+      );
+      WriteFieldChar(this, "separate", true);
+    }
     this.m_pSerializer.startElementNS(w, token("r"));
     this.m_pSerializer.mergeTopMarks(9, MergeMarks.PREPEND);
     if (this.m_sRawText) {
@@ -720,6 +738,9 @@ export class DocxAttributeOutput extends AttributeOutputBase {
     }
     this.m_pSerializer.mergeTopMarks(7);
     this.m_pSerializer.endElementNS(w, token("r"));
+    this.Redlines.EndRedline(this.m_pSerializer, this.Redlines.Run);
+    if (pageRef) WriteFieldChar(this, "end", true);
+    this.Redlines.Run = null;
     this.m_pSerializer.mergeTopMarks(6);
   }
   /** Original RawText replaces the pending string rather than emitting immediately. @param text - UTF16 text. @param encoding - Original ignored encoding. @returns Nothing. */
@@ -730,45 +751,7 @@ export class DocxAttributeOutput extends AttributeOutputBase {
   /** Original control splitting over UTF16 code units; symbol font is passed only to the final segment. @param text - UTF16 text. @param encoding - Original ignored text encoding. @param symbolFont - Symbol family. @returns Nothing. */
   RunText(text: string, encoding: rtl_TextEncoding = RTL_TEXTENCODING_UTF8, symbolFont = ""): void {
     void encoding;
-    const begin: [number] = [0],
-      textToken = token("t");
-    let previous = text.charCodeAt(0);
-    for (let index = 0; index < text.length; ++index) {
-      const code = text.charCodeAt(index);
-      switch (code) {
-        case 9:
-          impl_WriteRunText(this.m_pSerializer, textToken, text, begin, index);
-          this.m_pSerializer.singleElementNS(w, token("tab"));
-          previous = code;
-          break;
-        case 11:
-        case LINE_BREAK:
-          /* istanbul ignore else -- B8TCAE-W04: an empty segment starts at a control delimiter; its predecessor is a control too, so this condition is always true for the actual immutable run. */
-          if (
-            impl_WriteRunText(this.m_pSerializer, textToken, text, begin, index) ||
-            previous < 32
-          ) {
-            this.m_pSerializer.singleElementNS(w, token("br"));
-            previous = code;
-          }
-          break;
-        case 30:
-          impl_WriteRunText(this.m_pSerializer, textToken, text, begin, index);
-          this.m_pSerializer.singleElementNS(w, token("noBreakHyphen"));
-          previous = code;
-          break;
-        case 31:
-          impl_WriteRunText(this.m_pSerializer, textToken, text, begin, index);
-          this.m_pSerializer.singleElementNS(w, token("softHyphen"));
-          previous = code;
-          break;
-        default:
-          if (code < 32) impl_WriteRunText(this.m_pSerializer, textToken, text, begin, index);
-          previous = code;
-          break;
-      }
-    }
-    impl_WriteRunText(this.m_pSerializer, textToken, text, begin, text.length, false, symbolFont);
+    WriteRunText(this.m_pSerializer, text, this.Redlines.GetTextToken(), symbolFont);
   }
   /** Original half-point rounding and script dispatch. @param item - Actual shared item. @returns Nothing. */
   CharFontSize(item: SvxFontHeightItem): void {
@@ -974,10 +957,13 @@ import {
   CharGrabBag,
   ExportThemeFonts,
   runOrder,
-  impl_WriteRunText,
+  WriteRunText,
 } from "./docxattributeoutput.run";
 export { impl_WriteRunText } from "./docxattributeoutput.run";
 import type { SvxEscapementItem } from "../../../../editeng/inc/escapementitem";
+import { DocxRedlineOutput } from "./docxattributeoutput.redline";
+import { WriteFieldChar, WriteFieldCommand } from "./docxattributeoutput.hyperlink";
+import type { SwRedlineData } from "../../core/doc/docredln";
 import {
   DFLT_ESC_PROP,
   DFLT_ESC_SUB,

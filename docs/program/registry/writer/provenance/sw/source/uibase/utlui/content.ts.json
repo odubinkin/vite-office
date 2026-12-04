@@ -28,7 +28,11 @@
       "Uses the live table node and cursor eligibility for Navigator traversal and table actions.",
       "Reads named-table protection and invokes the native whole-table unprotect command.",
       "Exposes actual frame and image formats as stable Navigator entries.",
-      "Routes frame and image actions through named native format and object deletion owners."
+      "Routes frame and image actions through named native format and object deletion owners.",
+      "Connects index and index-mark tree rows to caret tracking and native index navigation.",
+      "Tracks named sections and attached reference marks in native priority order and resolves section selections to real text positions.",
+      "Admits section flag operations and reference deletion by live Navigator row identity.",
+      "Admits native individual and category section deletion and applies the displayed order to category actions."
     ],
     "omittedResponsibilities": [
       "The represented tree serves the active document and the three connected native content families."
@@ -110,6 +114,22 @@
         {
           "path": "apps/office/src/sw/source/uibase/uiview/view-navigation.test.ts",
           "marker": "renames and deletes native frames and images without replacing"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "tracks marks within their index and cycles through attached entries by native commands"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "tracks reference marks and selects or traverses visible named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes all sections together and restores nested visibility and protection with one undo"
         }
       ],
       "upstream": [
@@ -176,6 +196,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "GetFlyFrameFormats"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
+          "marker": "SwContentTree::DeleteAllContentOfEntryContentType"
         }
       ]
     }

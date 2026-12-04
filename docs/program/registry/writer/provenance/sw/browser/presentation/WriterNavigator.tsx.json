@@ -20,7 +20,12 @@
       "Connects native table selection, properties, inline rename and deletion in the Navigator tree.",
       "Connects Navigator to named-table unprotect through the original content tree.",
       "Projects the original frame and image Navigator categories.",
-      "Connects row rename, deletion and category deletion to the Navigator content tree."
+      "Connects row rename, deletion and category deletion to the Navigator content tree.",
+      "Displays enabled index sections and their nested marks from the existing Writer model.",
+      "Presents native section and reference rows, including section nesting, sorted indentation, sensitivity and cursor integration.",
+      "Connects visibility and protection check items and reference-mark deletion to native Navigator actions.",
+      "Invokes native section boundary deletion from its Navigator menu and keyboard route.",
+      "Routes editing of a specific named section to the native dialog command."
     ],
     "evidence": {
       "local": [
@@ -95,6 +100,26 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "traverses actual inline images, then renames and deletes them"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorIndexes.test.tsx",
+          "marker": "shows the three enabled indexes in the pinned tdf144672 document"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
+          "marker": "orders nested sections by document and fly anchor in the pinned tdf40427 document"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx",
+          "marker": "navigates to the named section and applies dialog drafts in one undo action"
         }
       ],
       "upstream": [
@@ -137,6 +162,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/content.cxx",
           "marker": "GetFlyFrameFormats"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/navigator/tdf144672.py",
+          "marker": "test_Tdf144672"
         }
       ]
     },

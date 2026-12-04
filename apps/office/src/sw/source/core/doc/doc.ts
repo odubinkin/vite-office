@@ -2,6 +2,7 @@
 import { OdfFontResources } from "../../../../package/source/zippackage/odf-font-resources";
 import { DocumentRedlineManager } from "./DocumentRedlineManager";
 import { SfxDocumentProperties } from "../../../../sfx2/source/doc/sfxbasemodel";
+import { ForEachRefMark } from "./doc.refmarks";
 import { InsertTableOf } from "./doctxm";
 import type { SwSectionNode } from "../docnode/ndsect";
 import { SwTOXType, TOXTypes, type SwTOXBase } from "../tox/tox";
@@ -895,11 +896,8 @@ export class SwDoc {
   }
   /** Finds the first attached reference in native node and hint order. @param name - Reference name. @returns Owned reference item. */
   public GetRefMark(name: string): SwFormatRefMark | undefined {
-    for (const node of this.GetNodes().entries())
-      for (const hint of node.GetTextNode()?.GetpSwpHints()?.GetReferenceMarks() ?? []) {
-        const item = hint.GetAttr();
-        if (item.GetRefName() === name) return item;
-      }
+    for (const hint of ForEachRefMark(this))
+      if (hint.GetAttr().GetRefName() === name) return hint.GetAttr();
     return undefined;
   }
   /** Borrows the original index type registered on this document. @param kind - Represented native index family. @param name - Optional source user-type identity. @returns Native type definition. */
@@ -914,9 +912,9 @@ export class SwDoc {
     this.toxTypes.push(added);
     return added;
   }
-  /** Inserts a native contents index with its ODF descriptor. @param before - Native paragraph boundary. @param descriptor - Original index values. @returns Connected section. */
-  public InsertTableOf(before: SwNode, descriptor: SwTOXBase): SwSectionNode {
-    return InsertTableOf(this, before, descriptor);
+  /** Inserts a native contents index. @param before - Native paragraph boundary. @param descriptor - Original index values. @param last - Optional final selected block. @returns Connected section. */
+  public InsertTableOf(before: SwNode, descriptor: SwTOXBase, last?: SwNode): SwSectionNode {
+    return InsertTableOf(this, before, descriptor, last);
   }
   /** Allocates the original first available section name. @param requested - Requested document name. @returns Unique section identity. */
   public GetUniqueSectionName(requested?: string): string {

@@ -1,0 +1,110 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+    "upstreamPath": "sw/source/core/docnode/nodes.cxx",
+    "localSymbols": [
+      "SectionUpDown",
+      "SectionUp",
+      "ReparentSectionFormats",
+      "GetNamedSectionBoundary",
+      "GetSectionDeletionRanges",
+      "GetBalancedDeletionRanges"
+    ],
+    "upstreamSymbols": [
+      "SwNodes::SectionUpDown",
+      "SwNodes::SectionUp"
+    ],
+    "preservedResponsibilities": [
+      "Retains the native forward repair of section parents and matching end nodes for newly wrapped ranges.",
+      "Raises a named section by removing its matching boundary pair and repairing node and section-format parents.",
+      "Finds the original disjoint node intervals removed by DeleteAndJoin, including complete sections that empty when the consumed paragraph changes owners.",
+      "Balances complete detached intervals against named sections retained at the end of a structural-start deletion."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "SectionUpDown"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+          "marker": "removes a section from the Navigator while preserving its nested nodes and bookmarks"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetNamedSectionBoundary"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetSectionDeletionRanges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+          "marker": "GetBalancedDeletionRanges"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::SectionUpDown"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::SectionUp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/nodes.cxx",
+          "marker": "SwNodes::MoveNodes"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/docnode/nodes.section.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps this original source responsibility grouped within the local source size limit."
+    },
+    "omittedResponsibilities": [
+      "The other SwNodes mutation and adjustment operations remain owned by their existing modules."
+    ]
+  }
+}

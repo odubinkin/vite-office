@@ -40,6 +40,82 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts",
           "marker": "unfloats the original content"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "SwUndoDelete"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects across different named section owners"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes across a named section and keeps a tracked suffix reviewable"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "saves multi-paragraph deletions and named sections in native ODT change payloads"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores original section deletion nodes if ODT export fails after hiding the changes"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "preserves adjacent inline and nested deletion boundaries when saving ODT"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "DetachCopyOfTextRange"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "deletes a leading table and restores the final section selection from tdf134436"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts",
+          "marker": "deletes leading and consecutive trailing tables in one extended selection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "moves a saved table-start range back before a surviving paragraph suffix"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/undel.ts",
+          "marker": "FromStructuralStart"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "deletes and restores the six tables from tdf133990"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "keeps a leading named section in the extended range"
         }
       ],
       "upstream": [
@@ -70,6 +146,42 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/core/frmedt/frmedt.cxx",
           "marker": "testSplitFlyUnfloat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undel.cxx",
+          "marker": "SwUndoDelete::SwUndoDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::DelCopyOfSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::MoveFromSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/eddel.cxx",
+          "marker": "SwEditShell::DeleteSel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter2.cxx",
+          "marker": "testTdf134436"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj.cxx",
+          "marker": "SwUndoSaveContent::DelContentIndex"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf133990"
         }
       ]
     },
@@ -79,7 +191,9 @@
       "SwUndoDeleteGroup",
       "SwUndoDelete",
       "SwUndoJoinParagraphs",
-      "SwUndoUnfloatFly"
+      "SwUndoUnfloatFly",
+      "DetachCopyOfTextRange",
+      "FromStructuralStart"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoDelete, SwUndoDelete::SwUndoDelete, SwUndoDelete::SaveContent, SwUndoDelete::CanGrouping and the bounded SwUndoDeleteDirection, SwUndoDeleteGroup, SwUndoDelete contract remain intentionally omitted."
@@ -93,7 +207,14 @@
       "Leaf4586BY removes the obsolete fragment-shaped SwUndoReplace action from undel. Actual SwUndoReplace now lives in its original unins owner; rich fragment transitions use existing native insertion/deletion/attribute actions. Delete and join payload responsibilities remain unchanged.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
       "Integrates retained native layout removal with the active shell history and anchor caret.",
-      "Groups the original text or table node move and the removal of the empty fly, preserving source node identity and selection when undo restores the fly."
+      "Groups the original text or table node move and the removal of the empty fly, preserving source node identity and selection when undo restores the fly.",
+      "Moves whole named sections and their marks to the undo array between the two original paragraph endpoints and restores the subtree before rolling back the paragraph history.",
+      "Restores the consumed paragraph in its original named section and its original marks and redline endpoints before replaying any supported physical text change.",
+      "Retains the original section-deletion nodes and registered content positions across the temporary ODT save transition without registering a user undo action.",
+      "Uses native section-splice history for enclosed tables, preserving original node identity and cell content marks on Undo and Redo.",
+      "Retains the leading table sentinel, original node ranges and native point direction for structural-start Delete, Undo and Redo.",
+      "Shares native table-start DeleteRange history between ordinary deletion, acceptance, and reversible ODT saving.",
+      "Reattaches complete original section and table nodes, then restores inline anchored text frames with their table contents and repeatable history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undel.cxx",

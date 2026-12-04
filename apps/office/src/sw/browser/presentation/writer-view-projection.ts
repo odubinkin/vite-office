@@ -1,6 +1,7 @@
 /** @fileoverview Projects the live Writer graph to immutable browser presentation values. */
 import type { SwPageDescriptorLayout } from "../../source/core/layout/newfrm";
 import { projectWriterParagraphBorders } from "./writer-paragraph-border-projection";
+import { GetParagraphSectionLayout } from "../../source/core/docnode/ndsect-update";
 import { GetParagraphFrameDirection } from "../../source/core/doc/doclay";
 import { projectWriterFontPaint, type WriterFontPaint } from "../../source/core/txtnode/txatbase";
 import { formatPageBodyGeometry } from "../../source/core/layout/pagedesc";
@@ -142,7 +143,6 @@ export type { WriterParagraphComputedStyle } from "./writer-view-projection.type
 export type { WriterInlineGraphicProjection } from "./writer-inline-graphic-projection";
 /** Detached document style selector metadata. */
 export type WriterParagraphStyleOption = StyleToolboxEntry;
-
 /** Primitive/resource-ID projection of one text node, owned only by the browser presenter. */
 export interface WriterParagraphProjection extends WriterListMarkerProjection {
   readonly hiddenByParaField?: boolean;
@@ -176,7 +176,6 @@ export interface WriterParagraphProjection extends WriterListMarkerProjection {
   readonly styleDisplayName: string;
   readonly text: string;
 }
-
 /** Browser-ready numbering geometry resolved from the paragraph's active SwNumFormat. */
 export interface WriterParagraphListLayout {
   readonly firstLineIndentPt: number;
@@ -184,12 +183,10 @@ export interface WriterParagraphListLayout {
   readonly labelFollowedBy: "listtab" | "nothing" | "space";
   readonly listTabPositionPt: number;
 }
-
 /** Separates decorated text from spacing glyphs as in CommonSalLayout. @param text - Model text portion. @returns Alternating nonspacing and spacing text, starting with nonspacing text. */
 export function splitWordLineText(text: string): string[] {
   return text.split(/(\p{White_Space}+)/u);
 }
-
 /** Native per-line color and style at the browser paint boundary. */
 export interface WriterTextLineProjection {
   readonly style: FontLineStyle;
@@ -402,7 +399,9 @@ export class WriterViewProjection {
         const highlight = writerHighlightColorValue(
           node.GetAttr(RES_CHRATR_HIGHLIGHT) as SvxBrushItem,
         );
-        const background = writerParagraphBackgroundColor(node.GetSwAttrSet());
+        const section = GetParagraphSectionLayout(node);
+        let background = writerParagraphBackgroundColor(node.GetSwAttrSet());
+        if (background === "transparent" && section) background = section.background;
         const font = node.GetAttr(RES_CHRATR_FONT) as SvxFontItem;
         const hyphenation = (node.GetAttr(RES_PARATR_HYPHENZONE) as SvxHyphenZoneItem).QueryValue();
         const fontFamilyGeneric = getFontFamilyGeneric(font.GetFamily());
@@ -462,6 +461,7 @@ export class WriterViewProjection {
               : 400,
             ...(highlight === "transparent" ? {} : { highlight }),
             ...(background === "transparent" ? {} : { backgroundColor: background }),
+            ...(section && { sectionInsetsPt: [section.before / 20, section.after / 20] as const }),
             ...projectWriterParagraphLineLayout(node, lineSpacing, fontSizePt, page?.GetTextGrid()),
             lineSpacingMode: projectWriterLineSpacing(lineSpacing).mode,
             lineSpacingValue: projectWriterLineSpacing(lineSpacing).value,

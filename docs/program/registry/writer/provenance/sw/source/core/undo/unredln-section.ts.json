@@ -7,14 +7,16 @@
     "localPath": "apps/office/src/sw/source/core/undo/unredln-section.ts",
     "upstreamPath": "sw/source/core/undo/undobj.cxx",
     "localSymbols": [
-      "SwUndoSectionRedlines"
+      "SwUndoSectionRedlines",
+      "SwUndoInsertSectionRedlines"
     ],
     "upstreamSymbols": [
       "SwUndo::FillSaveData",
       "SwUndo::SetSaveData"
     ],
     "preservedResponsibilities": [
-      "Detaches and retains the original redline ranges completely contained in deleted table nodes for their original owner restoration."
+      "Detaches and retains the original redline ranges completely contained in deleted table nodes for their original owner restoration.",
+      "Retains INSSECTION redline coordinates and original identities, records the structural range and restores split redlines in undo."
     ],
     "omittedResponsibilities": [
       "Recording new structural changes, layered review, redlines crossing a removed and surviving section, format rejection, and old-model structural deletion remain unrepresented."
@@ -28,6 +30,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-table-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "replays a split existing redline with recording switched off"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "keeps the tracked paragraphs hidden inside a hidden section in both display modes"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unredln-section.ts",
+          "marker": "SwUndoInsertSectionRedlines"
         }
       ],
       "upstream": [
@@ -38,6 +56,22 @@
         {
           "path": "sw/source/core/undo/undobj.cxx",
           "marker": "SwUndo::SetSaveData"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::SplitRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::PreAppendInsertRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unsect.cxx",
+          "marker": "SwUndoInsSection::UndoImpl"
         }
       ]
     },

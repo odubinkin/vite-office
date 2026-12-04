@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/tabsh-autosum.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/tabsh-autosum.ts#tableAutoSumSlot",
+        "apps/office/src/sw/browser/presentation/WriterAutoSum.test.tsx#opens Sum on the contextual toolbar",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx#case FN_TABLE_AUTOSUM:",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml#.uno:AutoSum",
+        "vendor/libreoffice-reference/sw/source/uibase/ribbar/inputwin.cxx#SwInputWindow::SetFormula"
+      ],
+      "justification": "Dispatches native InsertFormula synchronously and seeds the open child with an AutoSum draft. The native desktop window factory is supplied by the existing browser formula child.",
+      "knownViolations": [],
+      "localSymbols": [
+        "tableAutoSumSlot"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/tabsh.cxx",
+      "upstreamSymbols": [
+        "case FN_TABLE_AUTOSUM:"
+      ]
+    }
+  }
+}

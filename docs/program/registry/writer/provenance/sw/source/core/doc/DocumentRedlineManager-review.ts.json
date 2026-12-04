@@ -18,10 +18,20 @@
       "Admits cell selections and groups existing structural changes when the caret is outside the changed text.",
       "Admits supported whole-document reviews and revalidates the last live change, including a lower insertion or deletion layer exposed on rejection.",
       "Admits native formatting review and distinguishes a direct outer-layer decision, displayed-list inner-layer review, and whole-document traversal.",
-      "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action."
+      "Admits stored text without changing command query state, then resolves the shown intervals and retains clipped endpoints before the review action.",
+      "Uses the native move identifier threshold to resolve an indexed move and its matching registered layers.",
+      "Recognizes the complete structural Insert Section range in the existing review resolver.",
+      "Resolves the selected portion of a tracked section, preserves text when accepting a structural edge, and expands a complete text selection to adjacent imported structural endpoints. A rejection contained inside one section text range uses physical overlap history.",
+      "Preserves the native full-paragraph deletion guard for a tracked suffix ending at its own section sentinel, and retains whole structural bounds across exposure of saved changes.",
+      "Resolves native insertion rejection at a leading section start or a trailing section sentinel, with the full-paragraph deletion guard and text protection.",
+      "Admits native text review with same-owner endpoints around complete named sections and resolves selected rejection before the covered changes.",
+      "Resolves a table-start to table-end structural redline as one review range independent of row and column editing markers.",
+      "Admits a mixed text deletion whose selected interior contains complete table nodes for the native accept and reject paths.",
+      "The original redline_table.fodt fixture verifies the visible text and anchored-frame display when a table inside a text deletion is hidden or shown.",
+      "Admits review of a deletion with a native leading table sentinel and trailing text boundary. Acceptance calls the structural DeleteRange path and rejection keeps the original graph."
     ],
     "omittedResponsibilities": [
-      "Review of unsupported layers and moved changes and structural and unsupported stored-section overlap resolution remain open."
+      "Review of unsupported layers and structural and unsupported stored-section overlap resolution remain open."
     ],
     "evidence": {
       "local": [
@@ -48,6 +58,70 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-review-moved-redlines.test.tsx",
+          "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "reviews one tracked section insertion independently of its paragraph splits"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "review decision partitions the residual section insertion into valid text ranges"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "expands a full text selection to adjacent imported section boundaries"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "restores an overlapping change after partial section rejection"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects one selection across adjacent tracked sections and restores their nodes"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects the complete suffix at its sentinel when enough paragraphs survive"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "rejects selected text around whole nested sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionEdgeReview.test.tsx",
+          "marker": "deletes complete section nodes between text endpoints with undo disabled"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "reopens and reviews a saved whole-table deletion"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-redlines.test.ts",
+          "marker": "restores two saved whole tables at the same ODT anchor in original order"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records and accepts a deletion spanning text and a complete table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "keeps the pinned paragraph-start fallback"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/native-cross-node-deletion.test.ts",
+          "marker": "physically deletes an enclosed complete table without undo storage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "merges the visible text around the deleted table from redline_table.fodt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterTableRedlines.test.tsx",
+          "marker": "records, saves and reviews extended Select All from a leading table"
         }
       ],
       "upstream": [
@@ -58,6 +132,42 @@
         {
           "path": "sw/source/core/doc/DocumentRedlineManager.cxx",
           "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_RejectRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
+          "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AdjustRedlineRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRejectRedl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DelFullPara"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteRangeImplImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/docredln.cxx",
+          "marker": "SwRangeRedline::HasValidRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "lcl_AcceptRedline"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx",
+          "marker": "testRedlineTables"
         }
       ]
     },

@@ -25,6 +25,12 @@ import { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
 import { SfxItemSet as ItemSet } from "../../../../svl/source/items/itemset";
 import { RES_OPAQUE, RES_SURROUND } from "../../../inc/hintids";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import { SvxBrushItem } from "../../../../editeng/source/items/frmitems.brush";
+import { SvxColorItem } from "../../../../editeng/inc/colritem";
+import { Color, COL_TRANSPARENT } from "../../../../tools/inc/color";
+import { SID_TABLE_CELL_BACKGROUND_COLOR } from "../../../../svx/inc/svxids";
+import { GetSwBoxBackground } from "../../core/docnode/ndtbl1";
+import { RES_BACKGROUND } from "../../../inc/hintids";
 import { FN_PARAM_3, FN_PARAM_7 } from "../../../inc/cmdid";
 
 /** UI shell delegates complete native items to original core owners. */
@@ -338,4 +344,60 @@ export class SwFlyCommandShell {
       surround.Dispose();
     }
   }
+}
+
+/** Publishes original BaseShell toolbar color over the current table cell selection. @param shell - Active frame-editing shell. @returns Native background color slot. */
+export function createWriterTableCellBackgroundSlot(shell: SwWrtShell): WriterSlotHandler<unknown> {
+  return {
+    id: WRITER_COMMAND_IDS.tableCellBackgroundColor,
+    capabilityId: "CAP-0137",
+    /** Disables outside writable table cells. @returns Whether available. */
+    isEnabled: () =>
+      shell.IsCursorInTable() !== undefined &&
+      !shell.GetViewOptions().IsReadonly() &&
+      !shell.HasReadonlySel() &&
+      !shell.HasReadonlyTableSelection(),
+    /** Publishes the first selected native brush, including mixed cell colors. @returns Native slot color item. */
+    getStateValue: () => {
+      const { item } = GetSwBoxBackground(shell.GetCursor());
+      try {
+        return new SvxColorItem(
+          item.GetColor(),
+          item.getComplexColor(),
+          SID_TABLE_CELL_BACKGROUND_COLOR,
+        );
+      } finally {
+        item.Dispose();
+      }
+    },
+    /** Applies the native color argument or transparent for the bare slot. @param _context - Dispatcher owner. @param items - Original request items. @returns Whether applied. */
+    execute: (_context, items) => {
+      const native = items.find(
+        /** Reads the addressed color item. @param item - Request item. @returns Whether typed and addressed. */
+        (item): item is SvxColorItem =>
+          item instanceof SvxColorItem && item.Which() === SID_TABLE_CELL_BACKGROUND_COLOR,
+      );
+      const rgb = getWriterCommandArguments<{ TableCellBackgroundColor?: unknown }>(
+        items,
+      )?.TableCellBackgroundColor;
+      if (
+        !native &&
+        items.length &&
+        (typeof rgb !== "number" || !Number.isInteger(rgb) || rgb < -1 || rgb > 0xffffff)
+      )
+        return false;
+      const color =
+        native?.GetValue() ??
+        (typeof rgb === "number" && rgb >= 0 ? new Color(rgb) : COL_TRANSPARENT);
+      const brush = new SvxBrushItem(color, RES_BACKGROUND);
+      if (native) brush.setComplexColor(native.getComplexColor());
+      const before = shell.CaptureCursorState();
+      try {
+        return shell.GetDoc().SetBoxAttr(shell.GetCursor(), brush, before);
+      } finally {
+        before.pendingCharacterItems.Dispose();
+        brush.Dispose();
+      }
+    },
+  };
 }

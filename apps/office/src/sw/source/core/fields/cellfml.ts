@@ -49,25 +49,30 @@ export class SwTableFormula {
     this.valid = valid;
   }
 
+  /** Collects the native box references used when testing subtotal containment. @param table - Table enclosing the formula. @returns Referenced original boxes. */
+  public GetBoxesOfFormula(table: SwTable): ReadonlySet<SwTableBox> {
+    const boxes = new Set<SwTableBox>();
+    for (const { name, tableName } of ScanReferences(this.source)) {
+      const target =
+        tableName === undefined || tableName === table.GetName()
+          ? table
+          : (table.FindNamedTable(tableName) ?? table);
+      const separator = name.indexOf(":");
+      const first = target.GetTableBox(separator < 0 ? name : name.slice(0, separator));
+      if (!first) continue;
+      const last = separator < 0 ? undefined : target.GetTableBox(name.slice(separator + 1));
+      for (const box of (last ? GetBoxes(target, first, last) : [first]) ?? []) boxes.add(box);
+    }
+    return boxes;
+  }
+
   /** Builds the calculator expression from native box values. @param table - Current table. @param parameter - Shared calculation state. @returns Calculator expression, or absence on a reference error. */
   public MakeFormula(table: SwTable, parameter: SwTableCalcPara): string | undefined {
     let output = "";
     let position = 0;
-    for (;;) {
-      let start = this.source.indexOf("<", position);
-      while (start >= 0 && (this.source[start + 1] === " " || this.source[start + 1] === "="))
-        start = this.source.indexOf("<", start + 1);
-      const end = start < 0 ? -1 : this.source.indexOf(">", start + 1);
-      if (end < 0) return output + this.source.slice(position);
+    for (const { start, end, name, tableName } of ScanReferences(this.source)) {
       output += this.source.slice(position, start);
-      let name = this.source.slice(start + 1, end);
-      let target = table;
-      const fragments = name.split(".");
-      if ((fragments.length - 1) % 2 !== 0) {
-        const tableName = fragments[0] ?? "";
-        target = parameter.FindTable(tableName, table);
-        name = name.slice(tableName.length + 1);
-      }
+      const target = tableName === undefined ? table : parameter.FindTable(tableName, table);
       const separator = name.indexOf(":");
       const first = target.GetTableBox(separator < 0 ? name : name.slice(0, separator));
       if (!first) return undefined;
@@ -87,6 +92,25 @@ export class SwTableFormula {
       output += " (" + values.join("|") + ") ";
       position = end + 1;
     }
+    return output + this.source.slice(position);
+  }
+}
+
+/** Scans the authored external table reference delimiters shared by calculation and selection. @param source - Authored formula. @returns Box boundaries and optional table qualifier. */
+function* ScanReferences(source: string) {
+  let position = 0;
+  for (;;) {
+    let start = source.indexOf("<", position);
+    while (start >= 0 && (source[start + 1] === " " || source[start + 1] === "="))
+      start = source.indexOf("<", start + 1);
+    const end = start < 0 ? -1 : source.indexOf(">", start + 1);
+    if (end < 0) return;
+    const reference = source.slice(start + 1, end);
+    const fragments = reference.split(".");
+    const tableName = (fragments.length - 1) % 2 !== 0 ? fragments[0] : undefined;
+    const name = tableName === undefined ? reference : reference.slice(tableName.length + 1);
+    yield { start, end, name, tableName };
+    position = end + 1;
   }
 }
 

@@ -11,6 +11,7 @@ import type { SwFrameFormat } from "../../core/layout/atrfrm";
 import type { SwPageDesc } from "../../core/layout/pagedesc";
 import { SvxFontItem } from "../../../../editeng/inc/fontitem";
 import type { SwDoc } from "../../core/doc/doc";
+import type { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
 import type { SwPaM } from "../../core/crsr/pam";
 import { type MSWordStyles, wwFont, wwFontHelper } from "./wrtw8sty";
 import {
@@ -93,6 +94,8 @@ export abstract class MSWordExportBase {
   public m_nUniqueList = 0;
   protected readonly m_nCurStart: number;
   protected readonly m_nCurEnd: number;
+  protected readonly m_nOrigRedlineFlags: RedlineFlags;
+  protected readonly m_bOrigShowChanges: boolean;
   /** Original consumed constructor stores the real document and selection owners. @param m_rDoc - Actual document. @param m_pCurPam - Actual current range base binding. @param m_pOrigPam - Actual original range. @returns Export context. */
   constructor(
     readonly m_rDoc: SwDoc,
@@ -101,6 +104,9 @@ export abstract class MSWordExportBase {
   ) {
     this.m_nCurStart = m_pCurPam.GetPoint().GetNodeIndex();
     this.m_nCurEnd = m_pCurPam.GetMark().GetNodeIndex();
+    const redlines = m_rDoc.GetIDocumentRedlineAccess();
+    this.m_nOrigRedlineFlags = redlines.GetRedlineFlags();
+    this.m_bOrigShowChanges = !redlines.IsHideRedlines();
   }
   /** Logical native destructor discards borrowed document entries before destroying the temporary owned tail. @returns Nothing. */
   Dispose(): void {

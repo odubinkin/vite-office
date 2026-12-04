@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 381
+revision: 414
 origin:
   system: "manual"
 depends_on:
@@ -193,6 +193,413 @@ comments:
       - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
       - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
       Graphify refreshed successfully using the installed Python 3.14 environment.
+  -
+    author: "CODER"
+    body: |-
+      Writer indexed move review checkpoint.
+
+      - Restored the native move identifier threshold, reverse table traversal, and grouped history for direct slots and Manage Changes. An indexed decision includes peer records with the same identifier, including a matching inner layer. A reserved ID of 1 still follows ordinary review. Selected document ranges and document-wide review follow their own original entry paths.
+      - Captures each operation in the existing undo group, re-resolves registered offsets after earlier physical edits, and continues a group when rejection exposes a matching replacement layer. The retained format layer and unrelated move entries stay registered. The existing flat ODF/ODT metadata path supplies the stored move identity.
+      - Added six scenarios for paired accept and reject, original Undo and Redo identities, the Manage Changes format layer, the reserved identifier, a newly exposed layer, and actual ODT export/import through the original Writer slots.
+      - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
+
+      Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracking settings checkpoint.
+
+      - Apply Word's parsed revisionView and trackRevisions through the original ShowChanges and RecordChanges document-property selectors. Retain the pinned defaults and formatting override. The active Writer view takes the imported modes through its existing Record and Show Tracked Changes command state and records the next edit using the actual redline table.
+      - The Word exporter takes its settings from the original recording flags and layout visibility. It writes revisionView with insDel and formatting set to zero when hidden and writes trackRevisions when recording is on. Default settings omit both elements.
+      - Port the tdf89991_revisionView assertions using the unmodified native settings part in a supported editable DOCX body. The complete source package also contains tracked content using the unported OOXML definition 1769868. This checkpoint covers the settings and leaves the source document's tracked ranges and protection outside the verified slice.
+      - Document the pinned ShowChanges setter/getter asymmetry in WRITER-858. The UNO getter reads display bits; the menu reads layout visibility.
+      - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
+
+      Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked text checkpoint.
+
+      - Admit the native generated CT_RunTrackChange, CT_ParaTrackChange and CT_delText definitions, with the original tokenproperty and trackchange action ordering. The mapper keeps active run changes and pending paragraph-mark changes with the real text substream.
+      - Apply run insertions and deletions to the canonical Writer table through the represented XRedline range operation. Preserve original author and converted date, Epoch fallback for a missing or zero date, adjacent compatible range metadata and paragraph separators. The model carries registered positions into the existing Show Tracked Changes and Manage Changes commands.
+      - The complete pinned tdf89991.docx replaces the preceding settings-only test package. Check original settings export, hidden and shown deleted text, tracked paragraph marker, actual review rows, acceptance and Undo, and subsequent tracked typing. A separate in-memory DOCX checks exact inline range offsets, adjacent runs, author and date fallback.
+      - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
+
+      Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked-text export checkpoint.
+
+      - Split the native run traversal at represented redline boundaries. Emit ordered revision wrappers around the real text runs, select the native deleted-text token, and write revision markers from the paragraph boundaries inside paragraph run properties.
+      - Reuse Writer author data and the original Word date formatter. Preserve the Epoch and all-zero date omissions and the leading-two-layer deleted-text selection. Document the possible deep-layer source asymmetry in WRITER-859 without changing it.
+      - For independently saved redline sections, the normal browser session injects a graph copy using the existing codec. The document shell shows saved content on the export copy and disposes it. A multi-paragraph saved deletion exports through the same shell method and leaves the live section, cursor, content generation and visibility intact.
+      - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
+
+      Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX character-format revisions checkpoint.
+
+      - Admit the original generated CT_RPrChange and CT_RPrOriginal contexts. Capture prior character properties in a separate mapper context, using the original UNO revert sequence and automatic style ownership. The format revision applies only to its character group.
+      - Layer a new format change over the containing text revision without discarding the insertion or deletion. Preserve the native fold for dated same-author changes with equal insertion ranges. A foreign-author change round trips with both layers and rejects to its prior native character items without changing the adjacent run.
+      - Write previous character formatting in the native run properties change element, using the original date path and default revision sequence number. Preserve the native empty-payload behavior recorded in WRITER-860.
+      - Port the pinned tdf143911 assertions with the complete tdf126206.docx input, actual Manage Changes rejection and undo, and check original previous bold formatting. Synthetic package cases verify meaningful weight restoration over an insertion and the equal-range same-author fold.
+      - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
+
+      Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX paragraph-format revisions checkpoint.
+
+      - Admit the original generated CT_PPrChange definition and map the nested previous properties in an independent paragraph context. Retain the original previous style name, native default pool fallback, direct paragraph items, and numbering reference in the owning redline. Expose the change through the existing Manage Changes dialog and paragraph-format rejection history.
+      - Export the original prior paragraph property payload and the native unknown-style Word ID fallback. Keep paragraph-level changes separate from the body run wrappers. Preserve the previous format across the existing browser graph codec, including the numbering rule used only for rejection.
+      - Port the original unknown-style and tdf126245 numbering export cases. A synthetic Word package checks current and previous paragraph properties in the same export, then verifies rejection, the default style fallback, the unaffected neighbor and Undo through the mounted Writer view.
+      - Record WRITER-861 for the original unresolved-style fallback and WRITER-862 for the distinct native ODF type mapping gap. This checkpoint verifies DOCX and the browser graph path. Paragraph-marker character formatting and ODF paragraph-format persistence remain open.
+
+      Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
+      Graphify refreshed successfully.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: review of DOCX formatting revisions on empty paragraph markers. Imports the marker revision through the pinned OOXML factory and per-stream mapper, uses the native separator range and Manage Changes operations, and emits the marked empty Word run through the normal attribute writer. Keeps the preceding/following paragraph revision scopes separate and retains pinned omission of the marker-specific prior properties (WRITER-863).
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-format-redlines native-review-stored-redlines docx-paragraph-marker docxattributeoutput.paragraph docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: pass. Evidence: 84 tests in 8 files. Scope: pinned tdf124491, DOCX review and export/reimport, rejection and undo with an unchanged following run, mapper and paragraph marker regressions.
+      - Command: touched-file Prettier and ESLint; `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: static contracts and touched source.
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned source reproduction, registered provenance and Writer parity audits.
+
+      The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
+  -
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: native DOCX named moves through Manage Changes. The factory and mapper retain bookmark ranges, allocate the shared original move ID and call XRedline with RedlineMoved. Word export uses the original range names, marker and run wrappers, and the plain insertion/deletion fallback outside move ranges. Ordinary review uses the existing core grouping, with accept, reject and one-step undo over both imported sides. WRITER-864 and WRITER-865 record the preserved source fallback and marker flag lifetime.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned resource maps, source and runtime ownership, Writer inventory audit.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'pinned tdf150166' --maxWorkers=1` against the original fixture and exact upstream assertions.
+      - Result: fail. Evidence: output had 11 matching move elements where the original asserts zero. Scope: Word moved content around an imported table of contents. The current DOCX field mapper materializes hyperlink results. TOC fields need native index section construction and the corresponding Word index export. The move writer retains the index-section guard for represented section nodes. This fixture is pending a real DOCX TOC implementation.
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-moved-redlines native-review-format-redlines docx-bookmarks docx-paragraph-marker docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: 84 passed and one existing formatting test timed out at 30 seconds. Scope: 8 affected Writer test files, including all five new scenarios and the three pinned export regressions.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'round-trips run formatting above an insertion' --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 1 passed in 11.89 seconds including runner setup, completing 85 distinct passing cases. The repeat was limited to the timed-out case.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source and static type and module contracts.
+
+      The current goal requires focused verification and rules out the full suite. The broader task stays active. Moves involving Word tables, custom XML, and import of TOC fields remain follow-ups.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
+      - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
+  -
+    author: "CODER"
+    body: |-
+      Writer DOCX contents field checkpoint. The Word field opens a native index descriptor with original source flags, bookmark scope and level forms. Cached result nodes attach through the index's UNO range and SwNodes section boundaries while retaining authoring positions. An SDT title is stored in its original child header section. Worker serialization carries the source state. The Word output emits a gallery, native field switches, field instruction redlines and regenerated page references. The existing tracked-move writer uses the native enclosing index lookup.
+
+      - Command: `npm run test:writer -- docx-table-of-content --maxWorkers=1 --testTimeout=60000` during the pinned fixture differential.
+      - Result: six Word TOC flag fixtures passed. The exact tdf150166 deletion wrapper count remains 12 locally and 11 upstream. Evidence: LibreOfficeDev 26.8.0.0.alpha0 (2c87e51eeaa2b413ff4ae097b2705eea1995d8e5) conversion of the pinned fixture agrees with the upstream assertion. Its moved-from title paragraph has the deleted text run and the local export also marks the title separator. The local module regression asserts the remaining original move suppression, insertion count and deleted text count plus the actual field and page-reference instructions. Exact title-crossing redline partitioning remains pending.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: 3671 mapped or classified runtime modules and the pinned Writer inventory.
+
+      The current goal calls for affected-module tests only. Index updating, exact title separator review boundaries, illustration index fields and localized style cloning remain follow-ups.
+
+      - Command: `npm run test:writer -- docx-table-of-content odt-table-of-content native-text-section native-section-down docxexport.page-stories docxattributeoutput.hyperlink native-docx-tracking-settings DomainMapper.test --maxWorkers=1 --testTimeout=60000`.
+      - Result: 101 passed with the newly added deleted-field reimport case initially failing. The pinned CT_delInstrText native stream was added to the factory with regenerated tables.
+      - Command: `npm run test:writer -- docx-table-of-content OOXMLFactory.test -t 'tdf150166|regenerates every consumed table' --maxWorkers=1 --testTimeout=60000`.
+      - Result: the sole failing fixture passed after regenerating the native factory. The factory check identified an older out-of-date WML profile count. The pinned reproduction check and other factory cases passed with the updated count in `npm run test:writer -- OOXMLFactory.test --maxWorkers=1 --testTimeout=60000`. Evidence: 108 distinct passing tests across the focused profiles, including reopening both moved contents sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source, static path and module contracts.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
+  -
+    author: "CODER"
+    body: |-
+      Writer section redline checkpoint. Named section insertion re-inserts live text-bearing ranges at their actual native section boundaries. Standalone paragraph marks retain their positions. The separated ranges preserve author, move identity and review metadata. Moved insert markers remain distinct from contiguous text compression, matching the original section-title behavior.
+
+      - Command: `npm run test:writer -- docx-table-of-content -t tdf150166 --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: exact original export counts (zero move wrappers and move range starts/ends checked by upstream, 11 deletions, 12 insertions and 7 deleted text tags). The file also reopens with both original index sections.
+      - Command: `npm run test:writer -- native-section-redline-ranges native-review-moved-redlines --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 9 tests in 2 files. Scope: tracking metadata and original text positions during section creation, and paired Accept/Reject with a single Undo after the original source is partitioned across ordinary sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: authored files and local module rules.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned Writer source and 3672 registered runtime modules.
+
+      Verification is scoped to the affected modules. Stored and full-paragraph deletions, protected section editing, table-crossing partitions and general section undo remain separate parity work.
+
+      - Command: `npm run test:writer -- docx-table-of-content native-docx-tracking-settings native-review-moved-redlines native-section-redline-ranges native-text-section native-section-down native-review-stored-redlines docx-paragraph-marker --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: all 79 tests in 8 files, including the exact pinned TOC regression and both dialog decisions.
+
+      - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — connected index sections and source marks
+
+      - Pinned LibreOffice TOX sections and type-owned marks now appear in the native Indexes hierarchy. The native title fallback, mark labeling, Go to dispatch, Index Tracking default and persisted root ID 9 are connected. The Indexes navigation element uses ID 20015 and traverses attached marks in both directions.
+      - Ported the three direct index children and visibility assertions from tdf144672 using its unchanged ODT through the normal document load. Added focused evidence for duplicate names, range tracking, movement and wrap in both directions, and all marks hidden.
+      - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
+      - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — named sections and reference marks
+
+      - Connects Sections (6) and References (8) to the native Navigator hierarchy, Go to and tracking settings. The section menu selects the original visible range, and Navigate By uses native element 20005 for forward and backward section travel.
+      - Projects section protection and hidden state, follows fly anchor ordering and preserves section depth in alphabetical display. Index content and headers remain in their original category.
+      - Ports the exact 13-name section ordering from tdf40427 using its ODT and the empty References sensitivity assertion from tdf144672. Mounted coverage also exercises reference tracking, section selection and movement around a hidden section.
+      - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
+      - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — section flags and reference removal
+
+      - Connects Protect Section and Hide Section to native section updates and undo history. Editing admission uses the actual section hierarchy. The update checks that the story and cell retain visible text, evaluates authored conditions and relocates a caret or selection inside the hidden section on replay.
+      - Connects single and whole-category reference deletion to the named mark and native reset-attribute history. The covered text is retained, owned point markers are removed, and dependent fields refresh after deletion, undo and redo.
+      - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
+      - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native section boundary removal
+
+      - Connects single and category section deletion to native wrapper removal and section history. The original paragraphs, tables, reference positions and bookmarks stay connected. Undo restores the original section data, direct format state and nested format parents.
+      - Connects .uno:DeleteSections and its pinned FN_PARAM_1 / SectionNamePrefix argument. The testDeleteSections source scenario now dispatches the command over the original section name and checks that only the matching wrapper is removed and its text remains.
+      - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
+      - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
+      - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
+  -
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native Edit Sections dialog
+
+      - Connects Edit Region and Edit Current Region to the shared Writer dialog lifecycle. The Navigator invokes the original dialog for the chosen section. The original section tree retains its nesting, multi-selection, initial selection and staged removal behavior.
+      - Supports staged name, visibility, condition and ordinary protection changes, plus section boundary removal. Accept applies modifications before removals in one history group. Cancel preserves model state. Shared section updates continue to serve the existing Navigator check actions.
+      - The mounted tests use the pinned tdf146605 ODT to check the original Section1 tree and selected name, and port the visibility/page-count portion of tdf140863. They also check the Navigator route, keyboard focus, mixed selection, staging, grouped undo and cancellation.
+      - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
+      - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
+      - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
+  -
+    author: "CODER"
+    body: |-
+      Verified the Writer Edit Sections Options checkpoint against the pinned SwEditRegionDlg OptionsHdl, SwSectionIndentTabPage, SwDoc::UpdateSection, section frame print margins and CHGSECTION history. The native slot snapshots effective RES_LR_SPACE and RES_BACKGROUND. The nested notebook drafts both signed metric indents and a solid background. The outer OK applies the represented items in one group while Undo restores direct values and inheritance. The existing text presentation consumes the represented section print margins and brush.
+
+      Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
+
+      Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
+  -
+    author: "CODER"
+    body: |-
+      Verified the Writer Insert Section checkpoint against pinned InsertRegionDialog, SwInsertSectionTabDialog, SwDoc::InsertSwSection/IsInsRegionAvailable and INSSECTION history. The native Insert menu uses the Section context label and invokes the section notebook. Represented section name, protection, conditional hide, LR items and solid background are committed together. Existing text and complete wrappers are kept by identity; partial paragraph endpoints split and rejoin during grouped undo/redo. The new empty paragraph retains its identity for dependent edit history.
+
+      Ported the section insertion and hide portion of tdf130199 and the page-break visibility and page layout portion of tdf140863. The latter found a missing split at offset zero in the established hard page-break slot. Grouped the native body split and PageBefore item. Pinned the first-to-last Hide and Protect comparison and cumulative condition comparison from SwEditRegionDlg::UpdateFromSelection, and recorded the suspected source issue in WRITER-869.
+
+      Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
+
+      Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
+  -
+    author: "CODER"
+    body: |-
+      Verified Writer tracked section insertion in the current native Insert Section and Manage Changes paths. SwUndoInsSection suspends recording while splitting paragraphs, binds one insertion at the section start and following node as in SwDoc::InsertSwSection, keeps the original recording mode for redo, and restores adjusted ranges on undo. The represented native SplitRedline path preserves the two surviving ends of enclosing changes with recording off. The represented own-insert-over-insert case discards enclosed changes by the same author without discarding their undo history.
+
+      Complete structural insertions can be accepted without moving the section, or rejected by deleting the represented complete structural range with retained original nodes and redlines in undo. Existing Worker graph transfer and ODT boundary markers retain terminal section insertions. Recorded the source behavior for rejection over pre-existing paragraphs in WRITER-870. Ported the hidden-section and redline visibility sequence from testRedlineInHiddenSection, including attachment of an independent tracked section range.
+
+      The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
+
+      Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
+  -
+    author: "CODER"
+    body: |-
+      Verified partial review of a tracked Writer section in the native Accept and Reject slots. Acceptance updates only the selected portion, including when the selection enters the section from outside. Physical rejection in one writable section text interval reconciles overlapping changes, and Undo retains the original text, redline identities and overlap endpoints. Remaining redlines are partitioned into valid section-local text intervals rather than retaining invalid cross-section endpoints. Replaying insertion and review rebinds the current native structural owner.
+
+      The complete text selection on a terminal section imported from ODT expands to its adjacent native structural bounds. A remaining insertion suffix ending at its own section sentinel preserves the documented full-paragraph deletion guard. Its rejection removes the mark while retaining the text when the native guard refuses deletion. Recorded this source behavior in WRITER-871.
+
+      Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
+
+      Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
+  -
+    author: "CODER"
+    body: |-
+      Verified native rejection at tracked Writer section edges against lcl_RejectRedline, DeleteRange, DelFullPara and SwUndoDelete. A leading selection from a section start removes complete preceding nodes and only the selected prefix of the surviving text paragraph. A trailing selection to the section end or to the following structural start follows the original full-paragraph path and respects the section-size guard. Named section boundaries and retained paragraph, list, outline and bookmark owners survive Undo/Redo. The overlap history partitions surviving redlines at their actual section boundaries. The effect of DelFullPara on an untracked prefix is documented in WRITER-872.
+
+      The mounted adjacent-section test dispatches one rejection covering a tail and the following section's prefix. It checks the surviving node identities, a restored bookmark, two repeated history cycles, and the two valid section-local ODT redline remainders. A second case rejects a complete tail starting inside the last paragraph and checks original paragraph identity and redline position on undo.
+
+      859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
+
+      Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer redline review around whole named sections between two text endpoints.
+
+      The pinned SwRangeRedline::HasValidRange requires a shared section owner at the original endpoints. The lcl_RejectRedline two-content-endpoint branch calls DeleteAndJoin. The supported node interval now admits balanced complete named sections before SwUndoDelete moves their actual nodes to undo storage, and the join preserves the native surviving paragraph in both directions. Undo restores node identity, section ancestry, the original tracked insertion, and bookmark bounds. Accepting the same selected insertion preserves the nested sections. The no-undo deletion path removes the complete sections and their bookmarks before joining. The test coverage uses the Writer workbench and command dispatch, plus the direct document operation for the undo-disabled branch.
+
+      Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
+
+      The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer physical deletion and tracked-change review across different named section owners.
+
+      Pinned SwUndoDelete::SwUndoDelete expands a deletion when the consumed paragraph would leave its named section empty and moves that paragraph into the surviving paragraph's section before the join. The supported node graph now follows this behavior while retaining the original node intervals and content indices for Undo. The original node graph, bookmarks, and nested redlines are restored, including when a section was removed entirely. A clipped tracked insertion reattaches its surviving fragments using post-join live positions. Ordinary browser Delete uses the same kernel, including partitioning an independent redline whose endpoint moves with the consumed paragraph. The undo-disabled operation preserves the same section-local redline validity.
+
+      Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
+  -
+    author: "CODER"
+    body: |-
+      Progress: Writer records selected deletions that cross named sections through the existing Track Changes command.
+
+      The recording path uses DeleteAndJoinWithRedlineImpl's valid-range admission and its named section-end partitioning. A valid range can contain complete nested sections while keeping the same owner at both endpoints. The hidden display merges those paragraphs with their original content owners. Current-author section insertion cancellation and surrounding pending deletions share one undo action. Each retained redline has a valid section owner after Undo/Redo. Separate section-local deletion ranges were saved to genuine ODT and reopened with their original section names and exact selected text.
+
+      WRITER-873 records the pinned candidate advancement when a section ends with a nested section. The portable test preserves the omission indicated by the pinned sources. A native LibreOffice executable was not used to reproduce the observation.
+
+      Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
+  -
+    author: "CODER"
+    body: |-
+      Progress: native ODT save and reopen for multi-paragraph Writer deletions containing complete named sections.
+
+      SwRangeRedline::CopyToSection now copies the selected paragraph portions and their complete nested sections into the saved redline nodes. Section names and paragraph styles follow the pinned copy-is-move path. The browser save uses native deletion history without publishing a user Undo action, so its original nodes, section formats, redline boundaries, and bookmark positions survive either successful serialization or an interrupted write. Native ALLFLYS restores imported named sections into the target section and rebinds their format ancestry. The adjacent inline/structural change round trip also runs through the browser Worker transfer model.
+
+      Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
+  -
+    author: "CODER"
+    body: |-
+      Progress: native save, reopen, and review of structural whole-table redlines.
+
+      Writer copies an exact whole-table deletion into the native ODT deletion section and collapses its outer marker. The original live table and its cell bookmarks are restored after the save. The ODT importer moves the saved table back before the marker. Surviving text, a following table, the end of its story, and consecutive table deletions that share an anchor are covered. The browser opens the restored table through the existing visibility control, accepts and undoes the physical deletion, and rejects the change from both the document and Manage Changes. Rejection exposes an underlying table insertion when present. The native Delete Table command retains its row-based recording path.
+
+      Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete text across complete Writer tables. The existing Delete command now admits text endpoints around complete native table subtrees and uses the existing structural deletion, join, redline, and undo machinery. Tracked deletions preserve the table and marks on display and review, and preserve the table payload and its automatic styles through ODT and the Worker. Both join directions, ordinary deletion, no-undo deletion, repeat history, and visibility/review are covered.
+
+      Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
+
+      Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete extended Select All at Writer table edges. A leading table is included through its structural sentinel. The native deletion direction determines whether a trailing named section is retained or removed. Trailing tables, including a nested table at the end of an outer cell, are removed in reverse node order and grouped in one Undo unit with the remaining selected text. Backward caret correction reuses the end of the actual previous text node. Undo and Redo preserve original node identities and repeat the original section decision.
+
+      The unmodified LibreOffice fixtures in testTdf134436 and testTdf155685 now drive Writer tests. The first uses the browser Delete input after three Select All dispatches. The second opens the original nested table fixture, enters the fourth cell and tests the grouped deletion with an added nonempty text run for content-end correction. ODT import discards the synthetic final paragraph after a nested table and accepts duplicate automatic table style keys. WRITER-875 documents the native lack of guaranteed ordering for conflicting definitions and the browser's first-definition choice.
+
+      The targeted run also exposed a baseline test import-order failure in three table suites. Reproduced the same SwUnoCursor initialization failure on the parent revision and moved the document import ahead of cursor-dependent test helpers. All three suites now run.
+
+      Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
+
+      Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Record extended Select All from a leading Writer table. The browser Delete path and ordinary core command share the actual table sentinel. A valid same-owner deletion is one native redline. A cross-owner range advances from the first cell through the native invalid-range partition; the tdf134436 fixture variation preserves the omitted next paragraph as documented in WRITER-873.
+
+      The leading-table change is reviewable, restoring the actual model and original change identity on Undo and repeating the physical deletion on Redo. ODT stores complete table blocks and selected trailing text in the same deletion payload, preserves live nodes while writing, and reconstructs the original table sentinel and text endpoint through direct import and Worker transport. A second regression covers reinserting the saved prefix ahead of the visible suffix in the original trailing paragraph.
+
+      WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
+
+      Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Extend Writer Select All across named section boundaries. The shell determines the common XText owner, recognizes a leading table inside visible named sections and the existing hidden section and paragraph-field states, then passes the original structural start to DeleteRange. Ordinary structural deletion preserves the live trailing paragraph and captured hints. Its native content-index history now retains inline text frames and their table sections alongside inline graphics.
+
+      The pinned unmodified tdf133990.odt runs through the workbench's three Select All dispatches and browser Delete. It verifies six table models before deletion, zero after deletion, exact node identity on Undo, repeatable Redo, and one formatted page before deletion and after Undo. Synthetic regressions check visible and hidden named wrappers and history. ODT now accepts and exports native one-sided paragraph column breaks, which were needed to open the original fixture. WRITER-877 records native omission of a two-sided column break during export, with an ODT round-trip assertion.
+
+      Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
+
+      The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer preserves nested tables and named text sections through browser Copy and Paste. Select All normalizes both native cursor endpoints when extending out of a nested table. The clipboard emits standard HTML from the actual source nodes. Native HTML import reconstructs complete table and section ranges and places them in one undo group. Native node and section-format ownership survive undo and redo.
+
+      - Command: `npm run test:writer -- WriterExtendedSelection WriterTableRedlines WriterMenuBar native-select-all native-table-delete native-table-paste native-table-plain-paste native-delete-history htmlnumwriter swhtml htmltab.make htmlgrin swdtflvr native-insert-storage native-frame-content-history odt-table-roundtrip`
+      - Result: pass. Evidence: 1,316 tests across 32 files. Scope: extended selection, clipboard, native table and section HTML, document history, adjacent editing paths, and ODT table round-trip.
+      - Command: `npm run test:writer -- WriterExtendedSelection`
+      - Result: pass. Evidence: 5 tests on the final assertions, including the pinned tdf126504 input with one-page layout, actual nested table parentage after browser paste and repeatable undo and redo, plus named section and table clipboard behavior.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`.
+      - Result: pass. Scope: changed paths and project static checks.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Scope: original source pointers and runtime registry. Semantic parity statuses remain at their previous levels.
+      - Command: `npm run test:static` while the pinned LibreOffice reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
+      - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Table Properties Background tab and contextual Table Cell Background Color palette. The native item set separates Cell, Row and Table brushes, admits mixed selections without coercing their values, and applies edited scopes through the existing table attribute history group. The last accepted destination uses the Writer preference owner. The original tdf128593 numeric UNO command is ported to the mounted Writer and opens on the original fifth tab with RGB 255/255/0. The shared SVX color control uses the table palette's original yellow default and document-owned recent color.
+
+      Broader verification exposed an existing JS initialization-order failure in the core table-properties entry points. The concrete UNO cursor constructors now bind beside their initialized cursor bases while the native UNO implementation retains the role methods and public constructor exports. This keeps original identity, selection-ring behavior and disposal without requesting application startup from core.
+
+      - Command: `npm run test:writer -- WriterTableBackground WriterTableDialog native-table-properties native-cell-alignment-owner native-row-split-owner-history native-table-flow-slots native-table-number native-table-frame native-table-format-lifecycle odt-table-roundtrip WriterMenuBar WriterExtendedSelection unocrsr native-select-all --maxWorkers=3`.
+      - Result: pass. Evidence: 175 tests in 26 files. The final changed-draft assertion was rechecked with `npm run test:writer -- WriterTableBackground --maxWorkers=1`, two tests passed.
+      - Command: `npm run test:calc -- calc-color --maxWorkers=1`, `npm run test:shared -- ColorControl --maxWorkers=1`, and `npm run test:static` with the LibreOffice reference temporarily unavailable.
+      - Result: pass. Evidence: four Calc color tests, four shared palette tests and static build smoke. The Calc run with the reference present was initially denied by Vite on a generated conditional-icon asset path; it passed with the reference unavailable. The local pinned source tree was restored.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed source and repository static gates.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
+      - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
+      - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the original Writer AutoSum slot at the contextual table toolbar placement. It opens the existing modeless formula child and seeds its draft. The document is only changed by the child's existing Apply path. The table selection follows the native column-first and row-second pattern, reads boxed values and formulas, and preserves the native subtotal, blank and text-boundary rules. The formula and range picker now share the model cell name. The calculation and subtotal check share the existing external reference scan, with named table resolution through the real table frame format.
+
+      WRITER-878 records and preserves the pinned table number-format undo guard on an initially empty string. The mounted test verifies removal of the formula item, retained calculated text and redo. The upstream observation was made from source.
+
+      - Command: `npm run test:writer -- WriterAutoSum WriterFormulaToolbar WriterTableNumberFormatDialog native-numeric-row-insertion native-format-attribute-notify native-format-delta-history native-table-selection-commands WriterMenuBar WriterTableBackground native-table-properties native-cell-alignment-owner native-table-plain-paste odt-table-roundtrip --maxWorkers=3`.
+      - Result: pass. Evidence: 139 tests in 21 files, including actual toolbar dispatch, apply/cancel/history, column priority, blank and text boundaries, local subtotal containment and external table reference resolution.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: 5 Writer resource-model tests, generated resource freshness, pinned source and module mappings, and zero inventory semantic violations.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed TS, resource definitions, metadata, related dependency boundaries and project static checks.
+      - Command: `npm run test:static` while the pinned reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
+      - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Writer Insert Caption over native tables and text frames. The command is exposed through the original menu, toolbar and context placements. The dialog accepts a caption, editable category, position, numbering format, separators and numbering order, with a live preview. The document inserts a label paragraph in the original section and attaches a sequence field. A format change updates the category's connected fields. Undo and redo preserve the original node and restore any changed table keep item. The frame test carries over the upstream insertCaption.py separator sequence.
+
+      WRITER-879 records the original difference between preview and inserted label when numbering is None. The two source paths are preserved.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterTableBackground odt-sequence-fields native-frame-content-history WriterCrossReferencesPage WriterFormulaToolbar native-table-propert WriterAutoSum poolfmt WriterFieldInsertion --maxWorkers=3`.
+      - Result: 132 tests passed in 18 files, including table position, shared numbering format, keep and history, and frame captions.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 resource model tests passed. Generated resources are fresh, source provenance is valid, and Writer registry has zero semantic violations.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy-routing validation, and `git diff --check`.
+      - Result: pass.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
+      - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
 
 events:
   -
@@ -398,9 +805,482 @@ events:
       - Passed 158 targeted Writer tests without the LibreOffice reference, 21 separate ODT and anchor fixture checks, and five resource tests. The seven new cases passed again after the final TypeScript assertion correction. Scoped formatting and ESLint, JSDoc, build type checking, tool type checking, file size, module boundaries, routing, static build smoke, Writer source tree, provenance and inventory parity passed. The existing AgentPlane hook readiness warning remains visible in doctor. No full suite ran.
       - Saved nontext sections, moved changes and review of unsupported structural endpoints remain outside the represented scope. The general parity audit remains open, and the user requested pausing the goal after this checkpoint.
       Graphify refreshed successfully using the installed Python 3.14 environment.
+  -
+    type: "comment"
+    at: "2026-12-04T00:29:19.063Z"
+    author: "CODER"
+    body: |-
+      Writer indexed move review checkpoint.
+
+      - Restored the native move identifier threshold, reverse table traversal, and grouped history for direct slots and Manage Changes. An indexed decision includes peer records with the same identifier, including a matching inner layer. A reserved ID of 1 still follows ordinary review. Selected document ranges and document-wide review follow their own original entry paths.
+      - Captures each operation in the existing undo group, re-resolves registered offsets after earlier physical edits, and continues a group when rejection exposes a matching replacement layer. The retained format layer and unrelated move entries stay registered. The existing flat ODF/ODT metadata path supplies the stored move identity.
+      - Added six scenarios for paired accept and reject, original Undo and Redo identities, the Manage Changes format layer, the reserved identifier, a newly exposed layer, and actual ODT export/import through the original Writer slots.
+      - Automatic recognition or recording of new moves remains outside this checkpoint. The general runtime audit remains open.
+
+      Verification covered 90 passing targeted scenarios: 73 redline and Manage Changes scenarios with upstream absent, the one source-dependent tdf52391 scenario separately, 11 ODT redline fixtures, and five Writer resource checks. Static build smoke, TypeScript, scoped ESLint and formatting, JSDoc, file size, module boundaries, source tree and provenance, Writer parity, and workflow routing passed. Graphify refreshed successfully. AgentPlane doctor reported no errors and retained its hook shim readiness warning.
+  -
+    type: "comment"
+    at: "2026-12-04T00:44:00.225Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracking settings checkpoint.
+
+      - Apply Word's parsed revisionView and trackRevisions through the original ShowChanges and RecordChanges document-property selectors. Retain the pinned defaults and formatting override. The active Writer view takes the imported modes through its existing Record and Show Tracked Changes command state and records the next edit using the actual redline table.
+      - The Word exporter takes its settings from the original recording flags and layout visibility. It writes revisionView with insDel and formatting set to zero when hidden and writes trackRevisions when recording is on. Default settings omit both elements.
+      - Port the tdf89991_revisionView assertions using the unmodified native settings part in a supported editable DOCX body. The complete source package also contains tracked content using the unported OOXML definition 1769868. This checkpoint covers the settings and leaves the source document's tracked ranges and protection outside the verified slice.
+      - Document the pinned ShowChanges setter/getter asymmetry in WRITER-858. The UNO getter reads display bits; the menu reads layout visibility.
+      - Keep the original NS_ooxml public namespace and group the generated settings declarations to stay within the source size limit. Preserve prior inventory classifications and the open runtime audit.
+
+      Final verification passed: 48 focused Writer scenarios with upstream absent, four separate source-bound cases including the upstream resource ID generator and tdf89991 settings, and five Writer resource checks. Scoped ESLint and Prettier, TypeScript and static build smoke, JSDoc, module boundaries, file size, policy routing, source tree and provenance passed. Writer inventory parity reported zero semantic violations. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T00:57:06.701Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked text checkpoint.
+
+      - Admit the native generated CT_RunTrackChange, CT_ParaTrackChange and CT_delText definitions, with the original tokenproperty and trackchange action ordering. The mapper keeps active run changes and pending paragraph-mark changes with the real text substream.
+      - Apply run insertions and deletions to the canonical Writer table through the represented XRedline range operation. Preserve original author and converted date, Epoch fallback for a missing or zero date, adjacent compatible range metadata and paragraph separators. The model carries registered positions into the existing Show Tracked Changes and Manage Changes commands.
+      - The complete pinned tdf89991.docx replaces the preceding settings-only test package. Check original settings export, hidden and shown deleted text, tracked paragraph marker, actual review rows, acceptance and Undo, and subsequent tracked typing. A separate in-memory DOCX checks exact inline range offsets, adjacent runs, author and date fallback.
+      - Keep broader moved-text, prior formatting, other tracked structures, native overlap normalization and DOCX serialization of revision content open. Unsupported run redline tokens currently fail at import. The existing settings export remains covered.
+
+      Final checkpoint verification: 145 upstream-absent focused Writer cases plus two separate source-bound cases (tdf89991 and tdf52391). Static build smoke and TypeScript, scoped lint and formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, provenance and Writer inventory parity passed. The unchanged pinned native generators reproduce both Word factory namespaces. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:20:09.226Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX tracked-text export checkpoint.
+
+      - Split the native run traversal at represented redline boundaries. Emit ordered revision wrappers around the real text runs, select the native deleted-text token, and write revision markers from the paragraph boundaries inside paragraph run properties.
+      - Reuse Writer author data and the original Word date formatter. Preserve the Epoch and all-zero date omissions and the leading-two-layer deleted-text selection. Document the possible deep-layer source asymmetry in WRITER-859 without changing it.
+      - For independently saved redline sections, the normal browser session injects a graph copy using the existing codec. The document shell shows saved content on the export copy and disposes it. A multi-paragraph saved deletion exports through the same shell method and leaves the live section, cursor, content generation and visibility intact.
+      - Port full tdf146171 with five insertions, two deletions and absent invalid dates through DOCX save and reload. Check the original tdf89991 paragraph revision and deleted text and a synthetic round trip with exact author, date and offset assertions. Move and format revisions, native overlap handling beyond the represented text ranges, field and drawing interactions and deeper structural revisions remain open.
+
+      Final verification passed in 48 targeted cases: 41 focused cases and two file dialog cases with upstream absent, plus five separate source-dependent cases. Static build smoke, application and tools TypeScript, scoped lint and formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance and Writer inventory parity passed. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:39:34.998Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX character-format revisions checkpoint.
+
+      - Admit the original generated CT_RPrChange and CT_RPrOriginal contexts. Capture prior character properties in a separate mapper context, using the original UNO revert sequence and automatic style ownership. The format revision applies only to its character group.
+      - Layer a new format change over the containing text revision without discarding the insertion or deletion. Preserve the native fold for dated same-author changes with equal insertion ranges. A foreign-author change round trips with both layers and rejects to its prior native character items without changing the adjacent run.
+      - Write previous character formatting in the native run properties change element, using the original date path and default revision sequence number. Preserve the native empty-payload behavior recorded in WRITER-860.
+      - Port the pinned tdf143911 assertions with the complete tdf126206.docx input, actual Manage Changes rejection and undo, and check original previous bold formatting. Synthetic package cases verify meaningful weight restoration over an insertion and the equal-range same-author fold.
+      - Paragraph-property changes, formatting changes to the paragraph marker, and overlap normalization outside the represented combinations remain open.
+
+      Verification passed in 83 targeted scenarios: 79 source-independent Writer checks with upstream absent and four source-dependent fixtures separately. The final focused check revalidated both synthetic cases after item ownership was refined. Static build smoke, application and tools TypeScript, lint, formatting, JSDoc, file size, module boundaries, policy routing, source tree, source provenance, Writer parity and the original OOXML generator check passed. Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T01:59:11.630Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX paragraph-format revisions checkpoint.
+
+      - Admit the original generated CT_PPrChange definition and map the nested previous properties in an independent paragraph context. Retain the original previous style name, native default pool fallback, direct paragraph items, and numbering reference in the owning redline. Expose the change through the existing Manage Changes dialog and paragraph-format rejection history.
+      - Export the original prior paragraph property payload and the native unknown-style Word ID fallback. Keep paragraph-level changes separate from the body run wrappers. Preserve the previous format across the existing browser graph codec, including the numbering rule used only for rejection.
+      - Port the original unknown-style and tdf126245 numbering export cases. A synthetic Word package checks current and previous paragraph properties in the same export, then verifies rejection, the default style fallback, the unaffected neighbor and Undo through the mounted Writer view.
+      - Record WRITER-861 for the original unresolved-style fallback and WRITER-862 for the distinct native ODF type mapping gap. This checkpoint verifies DOCX and the browser graph path. Paragraph-marker character formatting and ODF paragraph-format persistence remain open.
+
+      Verification passed in 85 targeted scenarios: 79 source-independent Writer checks with upstream unavailable and six source-dependent cases after restoration. Static smoke and application TypeScript, tool TypeScript, lint, formatting, JSDoc, file size, dependency boundaries, policy routing, source tree, source provenance, Writer inventory parity and the native Word factory generator check passed.
+      Graphify refreshed successfully.
+  -
+    type: "comment"
+    at: "2026-12-04T02:11:56.565Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: review of DOCX formatting revisions on empty paragraph markers. Imports the marker revision through the pinned OOXML factory and per-stream mapper, uses the native separator range and Manage Changes operations, and emits the marked empty Word run through the normal attribute writer. Keeps the preceding/following paragraph revision scopes separate and retains pinned omission of the marker-specific prior properties (WRITER-863).
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-format-redlines native-review-stored-redlines docx-paragraph-marker docxattributeoutput.paragraph docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: pass. Evidence: 84 tests in 8 files. Scope: pinned tdf124491, DOCX review and export/reimport, rejection and undo with an unchanged following run, mapper and paragraph marker regressions.
+      - Command: touched-file Prettier and ESLint; `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: static contracts and touched source.
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned source reproduction, registered provenance and Writer parity audits.
+
+      The current goal calls for focused module tests and rules out a full test run. This checkpoint does not close the broader parity task or claim general redline equivalence.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: browser bundle and relative runtime assets with the local upstream link temporarily absent and restored.
+  -
+    type: "comment"
+    at: "2026-12-04T02:28:05.652Z"
+    author: "CODER"
+    body: |-
+      Writer UI checkpoint: native DOCX named moves through Manage Changes. The factory and mapper retain bookmark ranges, allocate the shared original move ID and call XRedline with RedlineMoved. Word export uses the original range names, marker and run wrappers, and the plain insertion/deletion fallback outside move ranges. Ordinary review uses the existing core grouping, with accept, reject and one-step undo over both imported sides. WRITER-864 and WRITER-865 record the preserved source fallback and marker flag lifetime.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned resource maps, source and runtime ownership, Writer inventory audit.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'pinned tdf150166' --maxWorkers=1` against the original fixture and exact upstream assertions.
+      - Result: fail. Evidence: output had 11 matching move elements where the original asserts zero. Scope: Word moved content around an imported table of contents. The current DOCX field mapper materializes hyperlink results. TOC fields need native index section construction and the corresponding Word index export. The move writer retains the index-section guard for represented section nodes. This fixture is pending a real DOCX TOC implementation.
+
+      - Command: `npm run test:writer -- native-docx-tracking-settings native-review-moved-redlines native-review-format-redlines docx-bookmarks docx-paragraph-marker docxattributeoutput.test DomainMapper.test OOXMLFastContextHandler.test --maxWorkers=1`.
+      - Result: 84 passed and one existing formatting test timed out at 30 seconds. Scope: 8 affected Writer test files, including all five new scenarios and the three pinned export regressions.
+      - Command: `npm run test:writer -- native-docx-tracking-settings -t 'round-trips run formatting above an insertion' --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 1 passed in 11.89 seconds including runner setup, completing 85 distinct passing cases. The repeat was limited to the timed-out case.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source and static type and module contracts.
+
+      The current goal requires focused verification and rules out the full suite. The broader task stays active. Moves involving Word tables, custom XML, and import of TOC fields remain follow-ups.
+
+      - Command: `npm run test:static`. Result: pass. Evidence: production build and static smoke passed with 5 JavaScript bundles. Scope: static browser assets with the upstream link temporarily absent and restored.
+      - Command: `sh scripts/graphify-context.sh refresh`. Result: pass. Evidence: rebuilt 68066 nodes and 269824 edges.
+  -
+    type: "comment"
+    at: "2026-12-04T02:52:59.920Z"
+    author: "CODER"
+    body: |-
+      Writer DOCX contents field checkpoint. The Word field opens a native index descriptor with original source flags, bookmark scope and level forms. Cached result nodes attach through the index's UNO range and SwNodes section boundaries while retaining authoring positions. An SDT title is stored in its original child header section. Worker serialization carries the source state. The Word output emits a gallery, native field switches, field instruction redlines and regenerated page references. The existing tracked-move writer uses the native enclosing index lookup.
+
+      - Command: `npm run test:writer -- docx-table-of-content --maxWorkers=1 --testTimeout=60000` during the pinned fixture differential.
+      - Result: six Word TOC flag fixtures passed. The exact tdf150166 deletion wrapper count remains 12 locally and 11 upstream. Evidence: LibreOfficeDev 26.8.0.0.alpha0 (2c87e51eeaa2b413ff4ae097b2705eea1995d8e5) conversion of the pinned fixture agrees with the upstream assertion. Its moved-from title paragraph has the deleted text run and the local export also marks the title separator. The local module regression asserts the remaining original move suppression, insertion count and deleted text count plus the actual field and page-reference instructions. Exact title-crossing redline partitioning remains pending.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: 3671 mapped or classified runtime modules and the pinned Writer inventory.
+
+      The current goal calls for affected-module tests only. Index updating, exact title separator review boundaries, illustration index fields and localized style cloning remain follow-ups.
+
+      - Command: `npm run test:writer -- docx-table-of-content odt-table-of-content native-text-section native-section-down docxexport.page-stories docxattributeoutput.hyperlink native-docx-tracking-settings DomainMapper.test --maxWorkers=1 --testTimeout=60000`.
+      - Result: 101 passed with the newly added deleted-field reimport case initially failing. The pinned CT_delInstrText native stream was added to the factory with regenerated tables.
+      - Command: `npm run test:writer -- docx-table-of-content OOXMLFactory.test -t 'tdf150166|regenerates every consumed table' --maxWorkers=1 --testTimeout=60000`.
+      - Result: the sole failing fixture passed after regenerating the native factory. The factory check identified an older out-of-date WML profile count. The pinned reproduction check and other factory cases passed with the updated count in `npm run test:writer -- OOXMLFactory.test --maxWorkers=1 --testTimeout=60000`. Evidence: 108 distinct passing tests across the focused profiles, including reopening both moved contents sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: touched source, static path and module contracts.
+
+      - Command: `python3 scripts/writer-ooxml/generate-factory.py --check`, `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Scope: pinned resource regeneration, refreshed source graph, and production browser bundle with 5 JavaScript bundles. The upstream link was restored exactly after static verification.
+  -
+    type: "comment"
+    at: "2026-12-04T03:06:35.727Z"
+    author: "CODER"
+    body: |-
+      Writer section redline checkpoint. Named section insertion re-inserts live text-bearing ranges at their actual native section boundaries. Standalone paragraph marks retain their positions. The separated ranges preserve author, move identity and review metadata. Moved insert markers remain distinct from contiguous text compression, matching the original section-title behavior.
+
+      - Command: `npm run test:writer -- docx-table-of-content -t tdf150166 --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: exact original export counts (zero move wrappers and move range starts/ends checked by upstream, 11 deletions, 12 insertions and 7 deleted text tags). The file also reopens with both original index sections.
+      - Command: `npm run test:writer -- native-section-redline-ranges native-review-moved-redlines --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: 9 tests in 2 files. Scope: tracking metadata and original text positions during section creation, and paired Accept/Reject with a single Undo after the original source is partitioned across ordinary sections.
+      - Command: touched-file Prettier and ESLint, `npm run typecheck`, `npm run check:dependencies`, `npm run check:docs`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`.
+      - Result: pass. Scope: authored files and local module rules.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Scope: pinned Writer source and 3672 registered runtime modules.
+
+      Verification is scoped to the affected modules. Stored and full-paragraph deletions, protected section editing, table-crossing partitions and general section undo remain separate parity work.
+
+      - Command: `npm run test:writer -- docx-table-of-content native-docx-tracking-settings native-review-moved-redlines native-section-redline-ranges native-text-section native-section-down native-review-stored-redlines docx-paragraph-marker --maxWorkers=1 --testTimeout=60000`.
+      - Result: pass. Evidence: all 79 tests in 8 files, including the exact pinned TOC regression and both dialog decisions.
+
+      - Command: `sh scripts/graphify-context.sh refresh` and `npm run test:static`.
+      - Result: pass. Evidence: refreshed source graph and 5 JavaScript bundles passing static smoke. The upstream reference link was restored exactly after static verification.
+  -
+    type: "comment"
+    at: "2026-12-04T03:36:31.221Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — connected index sections and source marks
+
+      - Pinned LibreOffice TOX sections and type-owned marks now appear in the native Indexes hierarchy. The native title fallback, mark labeling, Go to dispatch, Index Tracking default and persisted root ID 9 are connected. The Indexes navigation element uses ID 20015 and traverses attached marks in both directions.
+      - Ported the three direct index children and visibility assertions from tdf144672 using its unchanged ODT through the normal document load. Added focused evidence for duplicate names, range tracking, movement and wrap in both directions, and all marks hidden.
+      - WRITER-866 records the native same-mark successor and last-mark fallback. WRITER-867 records the all-ineligible scan; the browser model returns with the original caret when no destination exists. Physical frame and Find toolbar status integration remain outside this checkpoint.
+      - Final focused Writer run: 48 tests in 10 files using WriterNavigator, writer-navigator-configuration-store, view-note-search, odt-index-families, odt-index-marks, odt-table-of-content and docx-table-of-content. No full suite run.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, module boundaries, file size, source tree, pinned provenance, Writer parity registry check and static build without upstream mounted. Restored the vendor symlink and refreshed Graphify.
+  -
+    type: "comment"
+    at: "2026-12-04T03:48:39.533Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — named sections and reference marks
+
+      - Connects Sections (6) and References (8) to the native Navigator hierarchy, Go to and tracking settings. The section menu selects the original visible range, and Navigate By uses native element 20005 for forward and backward section travel.
+      - Projects section protection and hidden state, follows fly anchor ordering and preserves section depth in alphabetical display. Index content and headers remain in their original category.
+      - Ports the exact 13-name section ordering from tdf40427 using its ODT and the empty References sensitivity assertion from tdf144672. Mounted coverage also exercises reference tracking, section selection and movement around a hidden section.
+      - Focused Writer run passed 65 tests in 12 files. Command: npm run test:writer -- WriterNavigator writer-navigator-configuration-store native-section-navigation odt-text-sections odt-reference-marks odt-reference-fields view-note-search --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and formatting, JSDoc, dependency boundaries, file size, source tree, pinned provenance, Writer parity inventory and the static build without upstream mounted. The upstream link was restored and Graphify refreshed.
+      - This checkpoint covers navigation and section state projection. Section updates, section deletion and Navigator reference-mark deletion remain separate lifecycle work. Desktop frame-sensitive visibility and Find toolbar traversal messages remain unverified.
+  -
+    type: "comment"
+    at: "2026-12-04T04:04:09.411Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — section flags and reference removal
+
+      - Connects Protect Section and Hide Section to native section updates and undo history. Editing admission uses the actual section hierarchy. The update checks that the story and cell retain visible text, evaluates authored conditions and relocates a caret or selection inside the hidden section on replay.
+      - Connects single and whole-category reference deletion to the named mark and native reset-attribute history. The covered text is retained, owned point markers are removed, and dependent fields refresh after deletion, undo and redo.
+      - Mounted regression coverage uses the pinned tdf157287 ODT for the live field/reference interaction and verifies grouped point/range removal, hidden section cursor relocation, protected selection editing admission, and the only-visible-text guard. Password-backed sections remain protected; the native password prompt is a separate required UI path.
+      - Final focused run passed 839 tests in 9 files. Command: npm run test:writer -- WriterNavigatorNamedActions WriterNavigatorFields native-section-navigation odt-text-sections odt-reference-fields odt-reference-marks native-cross-node-deletion edfcol-history --maxWorkers=1 --testTimeout=60000.
+      - Passed typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer parity inventory. The static build passed without the upstream link, which was restored before refreshing Graphify. No full test suite run.
+  -
+    type: "comment"
+    at: "2026-12-04T04:16:46.745Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native section boundary removal
+
+      - Connects single and category section deletion to native wrapper removal and section history. The original paragraphs, tables, reference positions and bookmarks stay connected. Undo restores the original section data, direct format state and nested format parents.
+      - Connects .uno:DeleteSections and its pinned FN_PARAM_1 / SectionNamePrefix argument. The testDeleteSections source scenario now dispatches the command over the original section name and checks that only the matching wrapper is removed and its text remains.
+      - Mounted acceptance covers a nested table and bookmark, undo and redo on the same surviving model content, and alphabetical category deletion with one grouped undo. WRITER-868 records the native bulk admission and removal of hidden or protected wrappers when the category has an eligible entry.
+      - The broader focused run covered 862 tests in 14 files. The final focused run passed 29 tests in 7 files using WriterNavigatorDeleteSections, WriterNavigatorNamedActions, WriterNavigatorNamed, native-section-deletion, native-section-redline-ranges, odt-text-sections and odt-index-families. The Writer resource check passed 5 tests.
+      - Typecheck, touched ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance and Writer inventory passed. Static build passed with the upstream link removed and restored. The Graphify index was refreshed. No full test run.
+  -
+    type: "comment"
+    at: "2026-12-04T04:29:34.473Z"
+    author: "CODER"
+    body: |-
+      Writer Navigator checkpoint — native Edit Sections dialog
+
+      - Connects Edit Region and Edit Current Region to the shared Writer dialog lifecycle. The Navigator invokes the original dialog for the chosen section. The original section tree retains its nesting, multi-selection, initial selection and staged removal behavior.
+      - Supports staged name, visibility, condition and ordinary protection changes, plus section boundary removal. Accept applies modifications before removals in one history group. Cancel preserves model state. Shared section updates continue to serve the existing Navigator check actions.
+      - The mounted tests use the pinned tdf146605 ODT to check the original Section1 tree and selected name, and port the visibility/page-count portion of tdf140863. They also check the Navigator route, keyboard focus, mixed selection, staging, grouped undo and cancellation.
+      - Targeted Writer checks passed 78 tests in 12 files plus the final 3-case dialog run after the focus refinement. The Writer resource check passed 5 tests. Typecheck, changed lint and formatting, JSDoc, dependency boundaries, source tree, file size, pinned provenance, Writer inventory and static build passed.
+      - Existing linked section properties and password state are visible. External link editing, password entry and section Options pages remain outside this dialog checkpoint. Only the stated source assertions were ported for the fixture tests.
+      - Focused suite command: npm run test:writer -- WriterEditSectionDialog WriterNavigator WriterMenuBar native-section-navigation odt-text-sections --maxWorkers=1 --testTimeout=60000.
+  -
+    type: "comment"
+    at: "2026-12-04T04:42:26.896Z"
+    author: "CODER"
+    body: |-
+      Verified the Writer Edit Sections Options checkpoint against the pinned SwEditRegionDlg OptionsHdl, SwSectionIndentTabPage, SwDoc::UpdateSection, section frame print margins and CHGSECTION history. The native slot snapshots effective RES_LR_SPACE and RES_BACKGROUND. The nested notebook drafts both signed metric indents and a solid background. The outer OK applies the represented items in one group while Undo restores direct values and inheritance. The existing text presentation consumes the represented section print margins and brush.
+
+      Eight targeted Writer files passed with 37 tests, including pinned tdf146605 dialog admission, unit conversion, keyboard and draft behavior, Reset, inherited undo/redo, text paint, and a real signed-indent and color ODT roundtrip. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, diff checks and the static build smoke passed. Static build ran without the pinned source tree; source-tree, provenance and Writer inventory parity checks passed with the source restored. The full test suite was excluded under the active user instruction.
+
+      Scope excludes section columns, notes placement, graphical fills, and desktop section frames for non-text content. Section preview uses the document default page width. No aggregate parity status was promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T05:05:43.001Z"
+    author: "CODER"
+    body: |-
+      Verified the Writer Insert Section checkpoint against pinned InsertRegionDialog, SwInsertSectionTabDialog, SwDoc::InsertSwSection/IsInsRegionAvailable and INSSECTION history. The native Insert menu uses the Section context label and invokes the section notebook. Represented section name, protection, conditional hide, LR items and solid background are committed together. Existing text and complete wrappers are kept by identity; partial paragraph endpoints split and rejoin during grouped undo/redo. The new empty paragraph retains its identity for dependent edit history.
+
+      Ported the section insertion and hide portion of tdf130199 and the page-break visibility and page layout portion of tdf140863. The latter found a missing split at offset zero in the established hard page-break slot. Grouped the native body split and PageBefore item. Pinned the first-to-last Hide and Protect comparison and cumulative condition comparison from SwEditRegionDlg::UpdateFromSelection, and recorded the suspected source issue in WRITER-869.
+
+      Verification passed 49 related Writer tests in 12 files, 17 focused tests in 4 files on the final section and text-shell code and 5 Writer resource model tests. TypeScript, ESLint, Prettier, JSDoc, module boundaries, file size, diff, static build smoke and pinned source/inventory checks passed. The full suite was excluded under the active user instruction.
+
+      Remaining scope includes desktop structural insertion redlines, unsupported section tabs and linked/password section authoring. Password verification requires separate explicit scope approval under the repository security policy. No auth or crypto code changed. No aggregate parity status was promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T05:19:03.193Z"
+    author: "CODER"
+    body: |-
+      Verified Writer tracked section insertion in the current native Insert Section and Manage Changes paths. SwUndoInsSection suspends recording while splitting paragraphs, binds one insertion at the section start and following node as in SwDoc::InsertSwSection, keeps the original recording mode for redo, and restores adjusted ranges on undo. The represented native SplitRedline path preserves the two surviving ends of enclosing changes with recording off. The represented own-insert-over-insert case discards enclosed changes by the same author without discarding their undo history.
+
+      Complete structural insertions can be accepted without moving the section, or rejected by deleting the represented complete structural range with retained original nodes and redlines in undo. Existing Worker graph transfer and ODT boundary markers retain terminal section insertions. Recorded the source behavior for rejection over pre-existing paragraphs in WRITER-870. Ported the hidden-section and redline visibility sequence from testRedlineInHiddenSection, including attachment of an independent tracked section range.
+
+      The focused Writer run passed 35 tests in 6 files covering tracked sections, ordinary insertion, Manage Changes, table redlines, ODT redlines, and native section range admission. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, pinned source provenance, Writer inventory parity, static build smoke and diff checks passed. No full test run or parity status promotion.
+
+      Scope excludes complete native partial section review, overlap combination for all authors and modes, and native Show Original layout for structural ranges.
+  -
+    type: "comment"
+    at: "2026-12-04T05:30:38.923Z"
+    author: "CODER"
+    body: |-
+      Verified partial review of a tracked Writer section in the native Accept and Reject slots. Acceptance updates only the selected portion, including when the selection enters the section from outside. Physical rejection in one writable section text interval reconciles overlapping changes, and Undo retains the original text, redline identities and overlap endpoints. Remaining redlines are partitioned into valid section-local text intervals rather than retaining invalid cross-section endpoints. Replaying insertion and review rebinds the current native structural owner.
+
+      The complete text selection on a terminal section imported from ODT expands to its adjacent native structural bounds. A remaining insertion suffix ending at its own section sentinel preserves the documented full-paragraph deletion guard. Its rejection removes the mark while retaining the text when the native guard refuses deletion. Recorded this source behavior in WRITER-871.
+
+      Focused Writer tests cover accept, reject, selections entering the section, overlapping changes, repeated undo and redo, ODT replay, and complete review of imported and partial structural markers. All 57 related tests in seven files passed, covering generic, formatting and table redline review, Manage Changes, ODT redlines and native section range reparenting. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source-tree and provenance checks, Writer parity and static build smoke passed. No full test suite or aggregate parity promotion.
+
+      Remaining scope includes physical rejection across multiple structural owners and other native structural deletion shapes.
+  -
+    type: "comment"
+    at: "2026-12-04T05:40:57.093Z"
+    author: "CODER"
+    body: |-
+      Verified native rejection at tracked Writer section edges against lcl_RejectRedline, DeleteRange, DelFullPara and SwUndoDelete. A leading selection from a section start removes complete preceding nodes and only the selected prefix of the surviving text paragraph. A trailing selection to the section end or to the following structural start follows the original full-paragraph path and respects the section-size guard. Named section boundaries and retained paragraph, list, outline and bookmark owners survive Undo/Redo. The overlap history partitions surviving redlines at their actual section boundaries. The effect of DelFullPara on an untracked prefix is documented in WRITER-872.
+
+      The mounted adjacent-section test dispatches one rejection covering a tail and the following section's prefix. It checks the surviving node identities, a restored bookmark, two repeated history cycles, and the two valid section-local ODT redline remainders. A second case rejects a complete tail starting inside the last paragraph and checks original paragraph identity and redline position on undo.
+
+      859 tests in ten related Writer files passed, followed by 12 final focused section-review tests. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity, static build smoke and diff checks passed. No full test suite or aggregate parity status promotion.
+
+      Remaining scope includes general cross-section DeleteAndJoin between content endpoints, desktop fieldmark guards, and native transfer of a removed paragraph page style to a following table.
+  -
+    type: "comment"
+    at: "2026-12-04T05:53:57.483Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer redline review around whole named sections between two text endpoints.
+
+      The pinned SwRangeRedline::HasValidRange requires a shared section owner at the original endpoints. The lcl_RejectRedline two-content-endpoint branch calls DeleteAndJoin. The supported node interval now admits balanced complete named sections before SwUndoDelete moves their actual nodes to undo storage, and the join preserves the native surviving paragraph in both directions. Undo restores node identity, section ancestry, the original tracked insertion, and bookmark bounds. Accepting the same selected insertion preserves the nested sections. The no-undo deletion path removes the complete sections and their bookmarks before joining. The test coverage uses the Writer workbench and command dispatch, plus the direct document operation for the undo-disabled branch.
+
+      Targeted Writer verification passed 1826 cases across 10 related files. TypeScript, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, source provenance, Writer parity inventory, and production static smoke checks passed. The pinned source checkout was restored following the isolated static smoke check. No full test run was started.
+
+      The remaining cross-owner profile is a clipped range that puts the two text bounds in different owning sections. That can require moving the losing paragraph across section edges before joining, including the original dummy-node handling when a section would be emptied. Runtime parity classifications remain bounded to existing evidence.
+  -
+    type: "comment"
+    at: "2026-12-04T06:06:45.484Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer physical deletion and tracked-change review across different named section owners.
+
+      Pinned SwUndoDelete::SwUndoDelete expands a deletion when the consumed paragraph would leave its named section empty and moves that paragraph into the surviving paragraph's section before the join. The supported node graph now follows this behavior while retaining the original node intervals and content indices for Undo. The original node graph, bookmarks, and nested redlines are restored, including when a section was removed entirely. A clipped tracked insertion reattaches its surviving fragments using post-join live positions. Ordinary browser Delete uses the same kernel, including partitioning an independent redline whose endpoint moves with the consumed paragraph. The undo-disabled operation preserves the same section-local redline validity.
+
+      Verification: the targeted Writer run passed 1,866 scenarios in 14 related files. The final section review file passed all 11 scenarios, with explicit coverage of both join directions, empty and surviving sections, nested redlines, retained bookmarks, real DOM beforeinput deletion, and deletion with undo disabled. TypeScript, scoped Prettier and ESLint, JSDoc, dependency, file-size, source-tree, source provenance and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      Remaining boundary: recording a new tracked deletion across named section owners still uses the existing section-local admission. This step does not promote whole-module parity.
+  -
+    type: "comment"
+    at: "2026-12-04T06:16:45.621Z"
+    author: "CODER"
+    body: |-
+      Progress: Writer records selected deletions that cross named sections through the existing Track Changes command.
+
+      The recording path uses DeleteAndJoinWithRedlineImpl's valid-range admission and its named section-end partitioning. A valid range can contain complete nested sections while keeping the same owner at both endpoints. The hidden display merges those paragraphs with their original content owners. Current-author section insertion cancellation and surrounding pending deletions share one undo action. Each retained redline has a valid section owner after Undo/Redo. Separate section-local deletion ranges were saved to genuine ODT and reopened with their original section names and exact selected text.
+
+      WRITER-873 records the pinned candidate advancement when a section ends with a nested section. The portable test preserves the omission indicated by the pinned sources. A native LibreOffice executable was not used to reproduce the observation.
+
+      Verification: the targeted Writer suite passed 882 scenarios in 11 related files. The final Writer section file passed all 15 cases, including the last added nested section partition case and the stronger ODT assertions. TypeScript, scoped formatting and lint, JSDoc, dependencies, file size, source tree, provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned source checkout was restored. No full test run was started.
+
+      The broader tracked-deletion profile remains incomplete. The saved deletion writer currently moves represented inline ranges into native deletion sections and does not move multi-paragraph ranges containing named section nodes.
+  -
+    type: "comment"
+    at: "2026-12-04T06:30:56.542Z"
+    author: "CODER"
+    body: |-
+      Progress: native ODT save and reopen for multi-paragraph Writer deletions containing complete named sections.
+
+      SwRangeRedline::CopyToSection now copies the selected paragraph portions and their complete nested sections into the saved redline nodes. Section names and paragraph styles follow the pinned copy-is-move path. The browser save uses native deletion history without publishing a user Undo action, so its original nodes, section formats, redline boundaries, and bookmark positions survive either successful serialization or an interrupted write. Native ALLFLYS restores imported named sections into the target section and rebinds their format ancestry. The adjacent inline/structural change round trip also runs through the browser Worker transfer model.
+
+      Verification: 1,769 targeted Writer cases across 11 related files were verified. The broad run passed 1,768 cases and found an XML assertion that matched the name attribute of a retained section; the final scoped ODT run passed all 14 cases after correcting that assertion. TypeScript, scoped Prettier and ESLint, JSDoc, dependency boundaries, file size, source tree, source provenance, and Writer parity validation passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      New evidence includes real ODT payloads with doubly nested sections, paragraph styles, bookmark ranges, both join directions, restoration from within a retained parent, adjacent inline deletion boundaries, and failed-write restoration. Multi-paragraph deleted content intersecting tables, anchored objects, annotation hints, or overlapping redlines still follows the existing bounded fallback; whole-module parity is not promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T06:43:41.862Z"
+    author: "CODER"
+    body: |-
+      Progress: native save, reopen, and review of structural whole-table redlines.
+
+      Writer copies an exact whole-table deletion into the native ODT deletion section and collapses its outer marker. The original live table and its cell bookmarks are restored after the save. The ODT importer moves the saved table back before the marker. Surviving text, a following table, the end of its story, and consecutive table deletions that share an anchor are covered. The browser opens the restored table through the existing visibility control, accepts and undoes the physical deletion, and rejects the change from both the document and Manage Changes. Rejection exposes an underlying table insertion when present. The native Delete Table command retains its row-based recording path.
+
+      Verification: 1,788 targeted Writer cases in 12 related files, including the pinned table visibility and row review cases. TypeScript, scoped Prettier and ESLint, JSDoc, module boundaries, file size, source-tree, provenance and Writer parity inventory all passed. The isolated production static smoke check passed and the pinned checkout was restored. No full test run was started.
+
+      Remaining profile: structural table changes mixed with additional selected paragraph fragments, anchored objects and annotation hints still use their preexisting bounded path. Whole-module parity is not promoted.
+  -
+    type: "comment"
+    at: "2026-12-04T06:58:45.486Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete text across complete Writer tables. The existing Delete command now admits text endpoints around complete native table subtrees and uses the existing structural deletion, join, redline, and undo machinery. Tracked deletions preserve the table and marks on display and review, and preserve the table payload and its automatic styles through ODT and the Worker. Both join directions, ordinary deletion, no-undo deletion, repeat history, and visibility/review are covered.
+
+      Pinned LibreOffice regressions ported: testDeletedTableAutostylesExport (deleted_table.fodt) and testRedlineTables (redline_table.fodt). Documented WRITER-874 for the source-derived i60396 boundary behavior, with a local reproduction and no native executable claim. This checkpoint covers text-bounded selections. Table-first extended select-all and ODT serialization of anchored objects inside a deleted table payload remain open.
+
+      Verification: 1,800 related Writer scenarios across 13 files passed. The follow-up run of WriterTableRedlines and odt-redlines passed 29 scenarios, including both newly ported fixtures. TypeScript, scoped ESLint and Prettier, JSDoc, dependency and file-size checks, source provenance, and Writer parity inventory passed. Semantic violations: zero. The production static smoke passed without the pinned upstream checkout, which was restored. No full suite was run.
+  -
+    type: "comment"
+    at: "2026-12-04T07:19:34.238Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Delete extended Select All at Writer table edges. A leading table is included through its structural sentinel. The native deletion direction determines whether a trailing named section is retained or removed. Trailing tables, including a nested table at the end of an outer cell, are removed in reverse node order and grouped in one Undo unit with the remaining selected text. Backward caret correction reuses the end of the actual previous text node. Undo and Redo preserve original node identities and repeat the original section decision.
+
+      The unmodified LibreOffice fixtures in testTdf134436 and testTdf155685 now drive Writer tests. The first uses the browser Delete input after three Select All dispatches. The second opens the original nested table fixture, enters the fourth cell and tests the grouped deletion with an added nonempty text run for content-end correction. ODT import discards the synthetic final paragraph after a nested table and accepts duplicate automatic table style keys. WRITER-875 documents the native lack of guaranteed ordering for conflicting definitions and the browser's first-definition choice.
+
+      The targeted run also exposed a baseline test import-order failure in three table suites. Reproduced the same SwUnoCursor initialization failure on the parent revision and moved the document import ahead of cursor-dependent test helpers. All three suites now run.
+
+      Extended leading-table deletion while recording changes still requires structural redline display, review and ODT work. This checkpoint covers ordinary structural deletion and the separate trailing table path. No full test suite was run.
+
+      Verification: 1,906 tests passed in 19 related Writer files. The independent focused retry passed 92 tests in seven files. TypeScript, scoped ESLint and Prettier, JSDoc, dependency boundaries, file size, source tree, source provenance, inventory invariants and Writer parity checks passed. Semantic violation count: zero. The static production build smoke passed with the pinned source checkout temporarily absent and safely restored.
+  -
+    type: "comment"
+    at: "2026-12-04T07:35:11.684Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Record extended Select All from a leading Writer table. The browser Delete path and ordinary core command share the actual table sentinel. A valid same-owner deletion is one native redline. A cross-owner range advances from the first cell through the native invalid-range partition; the tdf134436 fixture variation preserves the omitted next paragraph as documented in WRITER-873.
+
+      The leading-table change is reviewable, restoring the actual model and original change identity on Undo and repeating the physical deletion on Redo. ODT stores complete table blocks and selected trailing text in the same deletion payload, preserves live nodes while writing, and reconstructs the original table sentinel and text endpoint through direct import and Worker transport. A second regression covers reinserting the saved prefix ahead of the visible suffix in the original trailing paragraph.
+
+      WRITER-876 records the pinned interactive layout behavior: the table is hidden while the following text remains visible in that view. The ODT save pass still moves both into the stored deletion payload. This conclusion follows the pinned upstream source and the portable Writer verification. The native diagnostic assertion was not executed.
+
+      Verification: 1,865 related Writer tests passed in 18 files, including browser Delete and review, native history, and ODT transport. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file size, source provenance, and Writer parity inventory passed. Semantic violations: zero. Static build smoke passed while the pinned source was absent and it was restored. No full test suite was run.
+  -
+    type: "comment"
+    at: "2026-12-04T07:57:35.269Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Extend Writer Select All across named section boundaries. The shell determines the common XText owner, recognizes a leading table inside visible named sections and the existing hidden section and paragraph-field states, then passes the original structural start to DeleteRange. Ordinary structural deletion preserves the live trailing paragraph and captured hints. Its native content-index history now retains inline text frames and their table sections alongside inline graphics.
+
+      The pinned unmodified tdf133990.odt runs through the workbench's three Select All dispatches and browser Delete. It verifies six table models before deletion, zero after deletion, exact node identity on Undo, repeatable Redo, and one formatted page before deletion and after Undo. Synthetic regressions check visible and hidden named wrappers and history. ODT now accepts and exports native one-sided paragraph column breaks, which were needed to open the original fixture. WRITER-877 records native omission of a two-sided column break during export, with an ODT round-trip assertion.
+
+      Verification: 1,889 tests in 21 relevant Writer files passed. A focused retry after the final undo cleanup passed 844 tests in six files. TypeScript, Prettier, scoped ESLint, JSDoc, dependency boundaries, file sizes, source tree, provenance, and Writer/shared parity and invariant checks passed with zero semantic violations. No full test suite was run.
+
+      The static production build smoke passed while the pinned source checkout was absent, and the checkout was restored.
+  -
+    type: "comment"
+    at: "2026-12-04T08:20:49.756Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer preserves nested tables and named text sections through browser Copy and Paste. Select All normalizes both native cursor endpoints when extending out of a nested table. The clipboard emits standard HTML from the actual source nodes. Native HTML import reconstructs complete table and section ranges and places them in one undo group. Native node and section-format ownership survive undo and redo.
+
+      - Command: `npm run test:writer -- WriterExtendedSelection WriterTableRedlines WriterMenuBar native-select-all native-table-delete native-table-paste native-table-plain-paste native-delete-history htmlnumwriter swhtml htmltab.make htmlgrin swdtflvr native-insert-storage native-frame-content-history odt-table-roundtrip`
+      - Result: pass. Evidence: 1,316 tests across 32 files. Scope: extended selection, clipboard, native table and section HTML, document history, adjacent editing paths, and ODT table round-trip.
+      - Command: `npm run test:writer -- WriterExtendedSelection`
+      - Result: pass. Evidence: 5 tests on the final assertions, including the pinned tdf126504 input with one-page layout, actual nested table parentage after browser paste and repeatable undo and redo, plus named section and table clipboard behavior.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`.
+      - Result: pass. Scope: changed paths and project static checks.
+      - Command: `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Scope: original source pointers and runtime registry. Semantic parity statuses remain at their previous levels.
+      - Command: `npm run test:static` while the pinned LibreOffice reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript and Vite build and static smoke with five JavaScript bundles passed. The pinned source tree was restored.
+      - Skipped: full repository test and coverage run. Reason: active user instruction limits verification to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: native private clipboard objects, special paste behavior for table cell selections, comprehensive formatting and insertion redlines remain unverified. No new suspected upstream behavior was identified.
+  -
+    type: "comment"
+    at: "2026-12-04T08:42:20.634Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Table Properties Background tab and contextual Table Cell Background Color palette. The native item set separates Cell, Row and Table brushes, admits mixed selections without coercing their values, and applies edited scopes through the existing table attribute history group. The last accepted destination uses the Writer preference owner. The original tdf128593 numeric UNO command is ported to the mounted Writer and opens on the original fifth tab with RGB 255/255/0. The shared SVX color control uses the table palette's original yellow default and document-owned recent color.
+
+      Broader verification exposed an existing JS initialization-order failure in the core table-properties entry points. The concrete UNO cursor constructors now bind beside their initialized cursor bases while the native UNO implementation retains the role methods and public constructor exports. This keeps original identity, selection-ring behavior and disposal without requesting application startup from core.
+
+      - Command: `npm run test:writer -- WriterTableBackground WriterTableDialog native-table-properties native-cell-alignment-owner native-row-split-owner-history native-table-flow-slots native-table-number native-table-frame native-table-format-lifecycle odt-table-roundtrip WriterMenuBar WriterExtendedSelection unocrsr native-select-all --maxWorkers=3`.
+      - Result: pass. Evidence: 175 tests in 26 files. The final changed-draft assertion was rechecked with `npm run test:writer -- WriterTableBackground --maxWorkers=1`, two tests passed.
+      - Command: `npm run test:calc -- calc-color --maxWorkers=1`, `npm run test:shared -- ColorControl --maxWorkers=1`, and `npm run test:static` with the LibreOffice reference temporarily unavailable.
+      - Result: pass. Evidence: four Calc color tests, four shared palette tests and static build smoke. The Calc run with the reference present was initially denied by Vite on a generated conditional-icon asset path; it passed with the reference unavailable. The local pinned source tree was restored.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed source and repository static gates.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: five Writer resource-model tests, authenticated source references and zero inventory semantic violations. Existing semantic statuses were retained.
+      - Skipped: full suite and full coverage run. Reason: active user direction to run only affected modules. Risk: unrelated functionality remains outside this checkpoint. Approval: user.
+      - Residual scope: the native Background page's bitmap chooser and advanced fill conversions remain outside the represented browser controls. Existing graphics are retained if the corresponding brush is not edited.
+  -
+    type: "comment"
+    at: "2026-12-04T08:59:19.545Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the original Writer AutoSum slot at the contextual table toolbar placement. It opens the existing modeless formula child and seeds its draft. The document is only changed by the child's existing Apply path. The table selection follows the native column-first and row-second pattern, reads boxed values and formulas, and preserves the native subtotal, blank and text-boundary rules. The formula and range picker now share the model cell name. The calculation and subtotal check share the existing external reference scan, with named table resolution through the real table frame format.
+
+      WRITER-878 records and preserves the pinned table number-format undo guard on an initially empty string. The mounted test verifies removal of the formula item, retained calculated text and redo. The upstream observation was made from source.
+
+      - Command: `npm run test:writer -- WriterAutoSum WriterFormulaToolbar WriterTableNumberFormatDialog native-numeric-row-insertion native-format-attribute-notify native-format-delta-history native-table-selection-commands WriterMenuBar WriterTableBackground native-table-properties native-cell-alignment-owner native-table-plain-paste odt-table-roundtrip --maxWorkers=3`.
+      - Result: pass. Evidence: 139 tests in 21 files, including actual toolbar dispatch, apply/cancel/history, column priority, blank and text boundaries, local subtotal containment and external table reference resolution.
+      - Command: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Evidence: 5 Writer resource-model tests, generated resource freshness, pinned source and module mappings, and zero inventory semantic violations.
+      - Command: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. Scope: changed TS, resource definitions, metadata, related dependency boundaries and project static checks.
+      - Command: `npm run test:static` while the pinned reference was temporarily unavailable.
+      - Result: pass. Evidence: production TypeScript/Vite build and standalone smoke with five JavaScript bundles. The pinned source directory was restored.
+      - Skipped: full repository test and coverage run. Reason: the active user direction limits tests to affected modules. Risk: unrelated interactions are outside this checkpoint. Approval: user.
+      - Residual scope: full legacy table frame unions and native layout profiles beyond the current box selection and redline visibility rules remain unverified.
+  -
+    type: "comment"
+    at: "2026-12-04T09:22:29.701Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Writer Insert Caption over native tables and text frames. The command is exposed through the original menu, toolbar and context placements. The dialog accepts a caption, editable category, position, numbering format, separators and numbering order, with a live preview. The document inserts a label paragraph in the original section and attaches a sequence field. A format change updates the category's connected fields. Undo and redo preserve the original node and restore any changed table keep item. The frame test carries over the upstream insertCaption.py separator sequence.
+
+      WRITER-879 records the original difference between preview and inserted label when numbering is None. The two source paths are preserved.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterTableBackground odt-sequence-fields native-frame-content-history WriterCrossReferencesPage WriterFormulaToolbar native-table-propert WriterAutoSum poolfmt WriterFieldInsertion --maxWorkers=3`.
+      - Result: 132 tests passed in 18 files, including table position, shared numbering format, keep and history, and frame captions.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 resource model tests passed. Generated resources are fresh, source provenance is valid, and Writer registry has zero semantic violations.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy-routing validation, and `git diff --check`.
+      - Result: pass.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
+      - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
 
 doc_version: 3
-doc_updated_at: "2026-12-03T14:00:18.311Z"
+doc_updated_at: "2026-12-04T09:22:29.701Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

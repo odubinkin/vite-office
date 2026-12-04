@@ -16,11 +16,12 @@
       "defaultStatus": "unverified",
       "divergenceClass": "B",
       "sourceResponsibility": "aligned",
-      "justification": "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.",
+      "justification": "Reassembles the ordered, unchanged factoryCreateElementMap output from two generated source files under one factory lookup.\nDOCX text revisions checkpoint: Adds the original child dispatch rows of the represented run and paragraph-mark revision definitions.\nDOCX run-format revisions checkpoint: Admits the original CT_RPrChange and CT_RPrOriginal child definitions.\nDOCX paragraph-format revision checkpoint: Admits the generated CT_PPrChange previous-properties context.\nDOCX empty paragraph revision checkpoint: Resolves the original CT_ParaRPrChange and CT_ParaRPrOriginal resources for character formatting changes at the paragraph marker.",
       "evidence": [
         "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory_wml.elements1.ts",
         "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory_wml.elements.ts",
-        "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory.test.ts"
+        "apps/office/src/sw/source/writerfilter/ooxml/OOXMLFactory.test.ts",
+        "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx"
       ],
       "knownViolations": [],
       "localSymbols": [

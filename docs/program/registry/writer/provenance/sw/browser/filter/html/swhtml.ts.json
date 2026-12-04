@@ -8,13 +8,26 @@
         {
           "marker": "parseWriterClipboardPaste",
           "path": "apps/office/src/sw/browser/filter/html/swhtml.ts"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "copies and pastes the nested tables from tdf126504 with repeatable history"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "round-trips named section and table structure through the browser clipboard"
+        },
+        {
+          "path": "apps/office/src/sw/browser/filter/html/swhtml.ts",
+          "marker": "sanitizeStructuralHtml"
         }
       ]
     },
     "localPath": "apps/office/src/sw/browser/filter/html/swhtml.ts",
     "rationale": "Parses detached browser DOM into neutral Writer clipboard records while keeping DOM APIs outside the upstream-shaped Writer source tree and shell contracts.",
     "responsibilities": [
-      "Parses detached browser HTML into bounded Writer clipboard records and owns the browser-only transfer DTO."
+      "Parses detached browser HTML into bounded Writer clipboard records and owns the browser-only transfer DTO.",
+      "Uses detached DOM parsing and HTML serialization to admit local clipboard table and named section structures into the native importer."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

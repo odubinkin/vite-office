@@ -1,6 +1,7 @@
 /** @fileoverview Retains the actual Writer node section for complete table deletion and undo. */
-import { SwPaM, SwPosition } from "../crsr/pam";
+import { SwNodeIndex, SwPaM, SwPosition } from "../crsr/pam";
 import type { SwDoc } from "../doc/doc";
+import type { SwRangeRedline } from "../doc/docredln";
 import { PaMCorrAbs } from "../doc/doccorr";
 import type { SwTableNode } from "../docnode/node";
 import { SwUndoSectionRedlines } from "./unredln-section";
@@ -53,6 +54,74 @@ export class SwUndoDeleteTable extends SwUndo {
   private position: number;
   private createdParagraph: SwTextNode | undefined;
 
+  /** Temporarily removes a whole table for redline export, retaining the original nodes for the inverse splice. @param change - Structural deletion redline. @param table - Actual table. @param paragraphs - Table text and their saved copies. @returns Callback that restores the original table and redline positions. */
+  public static DetachCopyForExport(
+    change: SwRangeRedline,
+    table: SwTableNode,
+    paragraphs: ReadonlyMap<SwTextNode, SwTextNode>,
+  ): () => void {
+    const doc = table.GetDoc();
+    const nodes = doc.GetNodes();
+    const start = table.GetIndex();
+    const end = table.EndOfSectionIndex();
+    const following = nodes.at(end + 1);
+    const placeholder = following.IsEndNode()
+      ? nodes.MakeTextNode(following, doc.GetDfltTextFormatColl())
+      : undefined;
+    const anchor = placeholder ?? following;
+    const oldPoint = change.GetPoint().GetNode();
+    const oldMark = change.GetMark().GetNode();
+    const pointAffinity = change.GetPoint().nContent.GetAffinity();
+    const markAffinity = change.GetMark().nContent.GetAffinity();
+    const restores: (() => void)[] = [];
+    for (const entry of doc.GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
+      if (entry === change) continue;
+      for (const bound of entry.HasMark()
+        ? [entry.GetPoint(), entry.GetMark()]
+        : [entry.GetPoint()]) {
+        const index = bound.GetNodeIndex();
+        if (index < start || index > end) continue;
+        const node = bound.GetNode();
+        const offset = bound.GetContentIndex();
+        restores.push(
+          /** Rebinds an original adjacent range after restoring the table. @returns Nothing. */
+          () => bound.Assign(node, offset),
+        );
+        bound.Assign(anchor);
+      }
+    }
+    for (const [source, copy] of paragraphs) {
+      const original = source.SaveRedlineContentIndices(0, source.Len(), true);
+      original(copy, 0);
+      restores.push(
+        /** Restores the original cell's bookmark and cursor indices. @returns Nothing. */
+        () => original(source, 0),
+      );
+    }
+    change.GetPoint().Assign(anchor);
+    change.GetPoint().nContent.SetAffinity("before");
+    change.DeleteMark();
+    const removed = nodes.DetachSection(table);
+    return /** Restores the actual table nodes and removes a save-only anchor paragraph. @returns Nothing. */ () => {
+      nodes.RestoreTableSection(start, removed);
+      for (const restore of restores) restore();
+      change.GetPoint().Assign(oldPoint);
+      change.GetPoint().nContent.SetAffinity(pointAffinity);
+      change.SetMark();
+      change.GetMark().Assign(oldMark);
+      change.GetMark().nContent.SetAffinity(markAffinity);
+      change.GetMark().SetOwnerKind("redline");
+      if (placeholder) {
+        const index = new SwNodeIndex(placeholder);
+        try {
+          nodes.DelNodes(index);
+        } finally {
+          index.Dispose();
+        }
+      }
+    };
+  }
+
   /** Stores the native table and the original cursor used by this deletion. @param table - Selected table node. @param before - Actual cursor before the command. @returns Nothing. */
   public constructor(table: SwTableNode, before: SwUndoCursorState) {
     const after = createWriterCollapsedCursorState(
@@ -95,12 +164,13 @@ export class SwUndoDeleteTable extends SwUndo {
       }
       this.content.Save(table);
       this.position = table.GetIndex();
-      forward.Assign(target, 0);
+      const offset = target === previous ? target.Len() : 0;
+      forward.Assign(target, offset);
       PaMCorrAbs(range, forward);
       this.sectionId = doc
         .GetUndoManager()
         .GetUndoNodes()
-        .RetainSection(nodes.DetachTableSection(table, target));
+        .RetainSection(nodes.DetachTableSection(table, forward));
       this.SetAfterCursorPosition(forward);
     } finally {
       range.Dispose();

@@ -260,6 +260,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/writer-view-projection.ts",
           "marker": "GetLineNumber().IsCount()"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx",
+          "marker": "stages section Options and roundtrips the signed indent and color in ODT"
         }
       ],
       "upstream": [
@@ -370,6 +374,10 @@
         {
           "path": "sw/inc/fmtline.hxx",
           "marker": "SwFormatLineNumber"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx",
+          "marker": "SwSectionFrame::Init"
         }
       ]
     },
@@ -411,7 +419,8 @@
       "Displays the native paragraph drawing fill, retaining earlier stored brush items.",
       "Native style-name checkpoint resolves builtin selector labels through original SwStyleNameMapper English UI resources while preserving lazy nonmaterializing projection and current graph IDs. Body Text and Block Quotation replace programmatic Text body/Quotations as display values; command identities remain programmatic. Actual mounted/browser cases cover named owners, previews, command dispatch and history; no backend format-readiness promotion.",
       "V4DQJW as-character graphic checkpoint. The paragraph projection reads the live fly through its point hint and projects the original image, size and margins as one text portion.",
-      "Reads paragraph participation from the native line-number item."
+      "Reads paragraph participation from the native line-number item.",
+      "Projects effective section indents and solid brush for text, giving the paragraph brush priority."
     ]
   },
   "legacyOrder": 121

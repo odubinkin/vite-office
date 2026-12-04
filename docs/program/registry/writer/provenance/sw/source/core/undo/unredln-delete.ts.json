@@ -13,7 +13,8 @@
       "SwUndoRedlineDelete"
     ],
     "preservedResponsibilities": [
-      "Owns normal tracked deletion history and aggregates the primitive text deletion used for the current author’s unaccepted insertions."
+      "Owns normal tracked deletion history and aggregates the primitive text deletion used for the current author’s unaccepted insertions.",
+      "Records grouped deletion ranges and surviving section-local fragments after cancellation of the current author's inserted content."
     ],
     "omittedResponsibilities": [
       "Overlapping foreign insertions and layered changes, bulk document I/O, format tracking, and locking or per-view recording controls remain outside the represented editing paths."
@@ -27,12 +28,36 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-record-text-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "records selected deletion through named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "skips the incompatible native candidate"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx",
+          "marker": "cancels the current author's selected section insertion"
         }
       ],
       "upstream": [
         {
           "path": "sw/source/core/undo/unredln.cxx",
           "marker": "SwUndoRedlineDelete"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::DeleteAndJoinWithRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unredln.cxx",
+          "marker": "SwUndoRedlineDelete::RedoRedlineImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentRedlineManager.cxx",
+          "marker": "DocumentRedlineManager::AppendRedline"
         }
       ]
     },

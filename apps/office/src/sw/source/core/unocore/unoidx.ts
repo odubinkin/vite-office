@@ -24,19 +24,24 @@ export class SwXDocumentIndex {
     return this.section?.tox ?? this.descriptor;
   }
 
-  /** Attaches the index at the Writer paragraph boundary used by the XML reader. @param range - Native insertion cursor. @returns Attached native section. */
+  /** Attaches the index at a paragraph boundary or around its complete text paragraphs. @param range - Native insertion cursor or selection. @returns Attached native section. */
   public attach(range: SwXTextRange): SwSectionNode {
     const selection = range.GetPaM();
-    const point = selection.GetPoint();
+    const point = selection.Start();
     const node = point.GetNode().GetTextNode();
+    const end = selection.HasMark() ? selection.End() : undefined;
+    const last = end?.GetNode().GetTextNode();
     if (
       this.section ||
-      selection.HasMark() ||
       point.GetContentIndex() !== 0 ||
-      node?.GetDoc() !== this.document
+      node?.GetDoc() !== this.document ||
+      (end &&
+        (!last ||
+          end.GetContentIndex() !== last.Len() ||
+          last.StartOfSectionNode() !== node.StartOfSectionNode()))
     )
       throw new Error("Writer index requires an unattached paragraph insertion boundary.");
-    const inserted = this.document.InsertTableOf(node, this.descriptor);
+    const inserted = this.document.InsertTableOf(node, this.descriptor, last ?? undefined);
     const section = inserted.GetSection();
     if (!(section instanceof SwTOXBaseSection))
       throw new Error("Writer index section is missing its descriptor.");

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/source/core/undo/unattr.refmark.ts",
+    "upstreamPath": "sw/source/core/undo/unattr.cxx",
+    "status": "mapped",
+    "classification": "upstream-mechanism",
+    "localSymbols": [
+      "SwUndoResetRefMark"
+    ],
+    "upstreamSymbols": [
+      "SwUndoResetAttr::UndoImpl",
+      "SwUndoResetAttr::RedoImpl"
+    ],
+    "preservedResponsibilities": [
+      "Records point or range reference history, restores the original attribute and refreshes dependent fields after undo and redo."
+    ],
+    "omittedResponsibilities": [
+      "Other reset attribute families continue to use their original owners independently of the reference history branch."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/undo/unattr.refmark.ts",
+          "marker": "SwUndoResetRefMark"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
+          "marker": "deletes a range reference from the Navigator and refreshes its field through undo and redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx",
+          "marker": "SwUndoResetAttr::UndoImpl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/undo/unattr.refmark.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the native reference-family branch of attribute reset undo into a focused TypeScript module while retaining the original mark anchors and document field update owner."
+    }
+  }
+}

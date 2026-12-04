@@ -41,8 +41,18 @@ import {
   type WW8SepInfo,
 } from "./docxattributeoutput.section";
 import type { DocxAttributeOutput } from "./docxattributeoutput";
-import { EndURL, StartURL, type DocxBookmarks } from "./docxattributeoutput.hyperlink";
+import { RedlineType } from "../../../../svx/inc/ctredlin";
+import {
+  EndURL,
+  StartURL,
+  WriteFieldChar,
+  WriteFieldCommand,
+  type DocxBookmarks,
+} from "./docxattributeoutput.hyperlink";
+import { ContentsIndex, IsTOXHeader, TOCFieldCommand } from "./docxattributeoutput.toc";
 import { SwWW8AttrIter } from "./wrtw8nds";
+import { GetParagraphMarkerProperties } from "./wrtw8nds.paragraph-marker";
+import { WriteRunPropertyItems } from "./docxattributeoutput.paragraph";
 import type { SvxKerningItem } from "../../../../editeng/inc/kernitem";
 import {
   ImplCellMargins,
@@ -120,20 +130,36 @@ export function OutputItem(output: DocxAttributeOutput, item: SfxPoolItem): void
   }
 }
 
-/** Visits text item and bookmark boundaries and writes schema-ordered runs. @param output - Actual writer. @param node - Paragraph. @param bookmarks - Body bookmark output. @param section - Section boundary. @returns Nothing. */
+/** Visits text item and bookmark boundaries and writes schema-ordered runs. @param output - Actual writer. @param node - Paragraph. @param bookmarks - Body bookmark output. @param section - Section boundary. @param toc - Index field markers for this paragraph. @returns Nothing. */
 function Out_SwTextNode(
   output: DocxAttributeOutput,
   node: SwTextNode,
   bookmarks: DocxBookmarks,
   section?: WW8SepInfo,
+  toc?: { command?: string; end: boolean },
 ): void {
   const serializer = output.GetSerializer();
   const paragraph = token("p");
   serializer.startElementNS(w, paragraph);
+  output.Redlines.SetParagraph(node);
   output.OutputParagraphProperties(node, section);
   const text = node.GetText();
   const hints = node.GetpSwpHints()?.entries() ?? [];
   const drawings = output.GetExport().SdrExport;
+  const snippets = new SwWW8AttrIter();
+  const redlines = snippets.Redlines(node);
+  if (toc?.command) {
+    const firstRevision = redlines.find(
+      /** Finds the revision active where the TOC instruction starts. @param part - Clipped source change. @returns Whether it starts at the field. */ (
+        part,
+      ) => part.start === 0,
+    )?.data;
+    output.Redlines.StartRedline(serializer, firstRevision);
+    WriteFieldChar(output, "begin");
+    WriteFieldCommand(output, toc.command, firstRevision?.GetType() === RedlineType.Delete, true);
+    output.Redlines.EndRedline(serializer, firstRevision);
+    WriteFieldChar(output, "separate", true);
+  }
   const boundaries = new Set([
     0,
     text.length,
@@ -144,6 +170,10 @@ function Out_SwTextNode(
     boundaries.add(Math.min(text.length, hint.start));
     boundaries.add(Math.min(text.length, hint.end));
   }
+  for (const { start, end } of redlines) {
+    boundaries.add(start);
+    boundaries.add(end);
+  }
   const offsets = [...boundaries].sort(
     /** Orders UTF16 offsets. @param first - Offset. @param second - Offset. @returns Difference. */ (
       first,
@@ -151,7 +181,6 @@ function Out_SwTextNode(
     ) => first - second,
   );
   const iterator = new SwAttrIter(node);
-  const snippets = new SwWW8AttrIter();
   const styles = output.GetExport().m_pStyles;
   const inherit = styles === undefined || styles.GetSlot(node.GetTextFormatColl()) === 0x0fff;
   const paragraphItems = inherit ? node.GetSwAttrSet() : node.GetpSwAttrSet();
@@ -176,7 +205,13 @@ function Out_SwTextNode(
       if (link?.format instanceof SwFormatINetFormat)
         linkField = StartURL(output, link.format.GetHyperlink());
     }
-    bookmarks.WriteAt(output, node, start);
+    const redline = redlines.find(
+      /** Looks up the current native redline at this run. @param change - Clipped range. @returns Whether the revision covers the run. */ (
+        change,
+      ) => change.start <= start && end <= change.end,
+    );
+    bookmarks.WriteAt(output, node, start, redline?.data);
+    output.Redlines.InMoveBookmark = bookmarks.IsInMoveBookmark();
     drawings.WriteAt(serializer, node, start);
     if (!snippet) continue;
     let charSlot = 0x0fff;
@@ -200,8 +235,8 @@ function Out_SwTextNode(
         : paragraphItems?.GetItemIfSet(which, inherit);
       if (item) items.push(item);
     }
-    output.StartRun(null, start);
-    if (items.length || charSlot !== 0x0fff) {
+    output.StartRun(redline?.data ?? null, start);
+    if (items.length || charSlot !== 0x0fff || redline?.data.GetType() === RedlineType.Format) {
       output.StartRunProperties();
       if (styles && charSlot !== 0x0fff)
         serializer.singleElementNS(
@@ -214,11 +249,32 @@ function Out_SwTextNode(
       output.EndRunProperties();
     }
     output.RawText(snippet, RTL_TEXTENCODING_UTF8);
-    output.EndRun(node, start, end - start, end === offsets.at(-1));
+    const hyperlinkAnchor =
+      link?.format instanceof SwFormatINetFormat ? link.format.GetHyperlink().url : "";
+    const pageRef =
+      toc && hyperlinkAnchor.startsWith("#_Toc") && end === link?.end
+        ? output.GetExport().BookmarkToWord(hyperlinkAnchor.slice(1))
+        : "";
+    output.EndRun(node, start, end - start, end === offsets.at(-1), pageRef);
   }
   if (openLink) EndURL(output, linkField);
   bookmarks.WriteAt(output, node, text.length);
+  output.Redlines.InMoveBookmark = bookmarks.IsInMoveBookmark();
   drawings.WriteAt(serializer, node, text.length);
+  const emptyRunRedline = snippets.GetEmptyRunRedline(node);
+  if (emptyRunRedline) {
+    const properties = GetParagraphMarkerProperties(node);
+    try {
+      output.StartRun(emptyRunRedline, 0, true);
+      output.StartRunProperties();
+      WriteRunPropertyItems(output, properties);
+      output.EndRunProperties();
+      output.EndRun(node, 0, 0, true);
+    } finally {
+      properties.Dispose();
+    }
+  }
+  if (toc?.end) WriteFieldChar(output, "end");
   serializer.endElementNS(w, paragraph);
 }
 
@@ -327,9 +383,22 @@ export function WriteText(
         serializer.endElementNS(w, token("p"));
       }
     } else {
-      sdt.StartParagraph(node);
-      Out_SwTextNode(output, node, bookmarks, section);
-      if (section) sdt.EndSdtBlock();
+      const toc = ContentsIndex(node);
+      const previous = content[index - 1];
+      const first = toc !== undefined && ContentsIndex(previous) !== toc;
+      const last = toc !== undefined && ContentsIndex(content[index + 1]) !== toc;
+      sdt.StartParagraph(node, first);
+      const tocField =
+        toc && !IsTOXHeader(node)
+          ? {
+              ...(first || IsTOXHeader(previous)
+                ? { command: TOCFieldCommand(toc, node.GetDoc()) }
+                : {}),
+              end: last,
+            }
+          : undefined;
+      Out_SwTextNode(output, node, bookmarks, section, tocField);
+      if (section || last) sdt.EndSdtBlock();
     }
   }
   sdt.EndSdtBlock();

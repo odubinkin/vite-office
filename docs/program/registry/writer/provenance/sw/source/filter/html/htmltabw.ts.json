@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/html/htmltabw.ts",
+          "marker": "WriteHTMLTable"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
+          "marker": "copies and pastes the nested tables from tdf126504 with repeatable history"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/html/htmltabw.cxx",
+          "marker": "OutHTML_SwTableNode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/filter/html/htmltabw.cxx",
+          "marker": "SwHTMLWrtTable::Write"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
+          "marker": "testTdf126504"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/filter/html/htmltabw.ts",
+    "localSymbols": [
+      "WriteHTMLTable"
+    ],
+    "omittedResponsibilities": [
+      "The represented clipboard HTML slice does not cover every native table option, attribute or format."
+    ],
+    "preservedResponsibilities": [
+      "Writes native Writer table rows, cell spans, column widths, repeated headers and nested cell HTML."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/filter/html/htmltabw.cxx",
+    "upstreamSymbols": [
+      "OutHTML_SwTableNode",
+      "SwHTMLWrtTable::Write"
+    ]
+  }
+}

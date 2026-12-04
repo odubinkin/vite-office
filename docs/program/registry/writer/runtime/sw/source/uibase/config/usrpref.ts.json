@@ -17,12 +17,18 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/uibase/config/usrpref.ts#SwMasterUsrPref",
-        "vendor/libreoffice-reference/sw/source/uibase/config/usrpref.cxx#SwMasterUsrPref::SwMasterUsrPref"
+        "vendor/libreoffice-reference/sw/source/uibase/config/usrpref.cxx#SwMasterUsrPref::SwMasterUsrPref",
+        "vendor/libreoffice-reference/sw/inc/viewopt.hxx#GetTableDest",
+        "vendor/libreoffice-reference/sw/source/uibase/config/viewopt.cxx#m_nTableDestination(TBL_DEST_CELL)",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/tabsh.cxx#void ItemSetToTableParam",
+        "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx#shows tdf128593's yellow cell brush"
       ],
-      "justification": "TaskXBHM4Z bounded source measurement projection. Consumed metric members,locale measurement default,independent axis fallback flags and three actual layout properties only;full SwMasterUsrPref inheritance and ConfigItem/UNO configuration services remain unported.",
+      "justification": "TaskXBHM4Z bounded source measurement projection. Consumed metric members,locale measurement default,independent axis fallback flags and three actual layout properties only;full SwMasterUsrPref inheritance and ConfigItem/UNO configuration services remain unported. Retains the last accepted table background destination in the original preference owner, defaulting to Cell.",
       "knownViolations": [],
       "localSymbols": [
-        "SwMasterUsrPref"
+        "SwMasterUsrPref",
+        "GetTableDest",
+        "SetTableDest"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/config/usrpref.cxx",

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/docnode/ndsect-update.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0104"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/docnode/ndsect-update.ts#FindVisibleOutsideSection",
+        "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx#toggles section visibility and protection with cursor relocation and undo",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#lcl_CheckEmptyLayFrame",
+        "apps/office/src/sw/browser/presentation/WriterEditSectionDialog.test.tsx#navigates to the named section and applies dialog drafts in one undo action",
+        "apps/office/src/sw/browser/presentation/WriterSectionOptionsDialog.test.tsx#stages section Options and roundtrips the signed indent and color in ODT",
+        "vendor/libreoffice-reference/sw/source/ui/dialog/uiregionsw.cxx#SwSectionIndentTabPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/core/layout/sectfrm.cxx#SwSectionFrame::Init"
+      ],
+      "justification": "Applies the represented named-section flags, requiring an outside visible paragraph in the corresponding story and table cell before hiding it. Applies the section name and authored condition alongside native visibility and protection state. Reads effective section LR spacing and brush items, builds the admitted Options item delta and resolves enclosing section print margins for text projection.",
+      "knownViolations": [],
+      "localSymbols": [
+        "FindVisibleOutsideSection",
+        "ApplySectionFlags",
+        "GetSectionLayoutOptions",
+        "GetParagraphSectionLayout",
+        "MakeSectionLayoutItems"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/docnode/ndsect.cxx",
+      "upstreamSymbols": [
+        "lcl_CheckEmptyLayFrame",
+        "SwDoc::UpdateSection"
+      ]
+    }
+  }
+}

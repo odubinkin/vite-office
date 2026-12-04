@@ -1,0 +1,80 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/filter/ww8/docxattributeoutput.cxx",
+    "localSymbols": [
+      "DocxRedlineOutput"
+    ],
+    "upstreamSymbols": [
+      "DocxAttributeOutput::StartRedline",
+      "DocxAttributeOutput::EndRedline",
+      "GetRedlineTypeForTextToken",
+      "DocxAttributeOutput::Redline"
+    ],
+    "preservedResponsibilities": [
+      "Writes original insertion and deletion metadata in run and paragraph-mark revisions with ordered IDs, authored dates, the native Epoch omission and deleted-text tokens.",
+      "Serializes the leading character-format change as rPrChange with author, date and prior character attributes. The represented native sequence number defaults to zero.",
+      "Shares the native format-revision metadata writer between character and paragraph properties.",
+      "Writes move run and marker wrappers when admitted by the original bookmark and index-section conditions, with ordinary text in a moved deletion.",
+      "Uses the original covering index section lookup for moved-run export."
+    ],
+    "omittedResponsibilities": [
+      "Move and format revision export, field and anchored-object interactions, and broader native overlap behavior remain open."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+          "marker": "DocxRedlineOutput"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf146171"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/native-docx-tracking-settings.test.tsx",
+          "marker": "pinned tdf145720"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
+          "marker": "preserves the pinned"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "sw/source/filter/ww8/docxattributeoutput.cxx",
+          "marker": "DocxAttributeOutput::StartRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport16.cxx",
+          "marker": "testTdf146171_invalid_change_date"
+        },
+        {
+          "path": "sw/source/filter/ww8/ww8atr.cxx",
+          "marker": "AttributeOutputBase::GetParagraphMarkerRedline"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf143911"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlexport12.cxx",
+          "marker": "testTdf145720"
+        },
+        {
+          "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
+          "marker": "testTOCFlag_u"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/filter/ww8/docxattributeoutput.redline.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original DOCX attribute output revision operations together within the authored source size limit."
+    }
+  }
+}
