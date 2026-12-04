@@ -9705,3 +9705,18 @@ that sequence.
 - [Native area-link registration and first refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx#L2528)
 - [Native fit admission before the insert decision](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L323)
 - [Mounted Calc regression](../../apps/office/src/sc/browser/presentation/calc-external-data.test.tsx)
+
+## CALC-1001: Structural shift listener teardown offsets stationary formula groups
+
+A shared formula group can stay at its original coordinates while references in
+its code change because a different column or row strip shifts.
+`UpdateRefOnNonCopy::updateRefOnShift` uses an end-listening context with the
+inverse shift delta whenever it rebuilds group listeners, including for a group
+whose position stayed fixed. The end-listening context adds that delta to the
+member's current position when resolving the old relative references. Listener
+removal can therefore look up a different address than the formula's original
+relative reference. Calc preserves the source offset.
+
+- [Native shared formula shift and listener teardown](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L2094)
+- [Native previous-position calculation](../../vendor/libreoffice-reference/sc/source/core/data/listenercontext.cxx#L53)
+- [Calc structural formula regression](../../apps/office/src/sc/source/core/data/column.shift.test.ts)

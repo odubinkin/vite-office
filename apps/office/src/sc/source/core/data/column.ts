@@ -15,6 +15,7 @@ import * as columnInput from "./column3.input";
 import * as columnFormula from "./column3.formula";
 import * as column4 from "./column4";
 import * as structural from "./column.structural";
+import { SetDirtyIfPostponed, UpdateReferenceOnShift } from "./column.shift";
 import { SharedFormulaUtil } from "../../../inc/sharedformula";
 import {
   ConvertToGroupListening,
@@ -87,6 +88,8 @@ export { ScColumnData } from "./column.attributes";
 
 /** Numeric/string/formula column owner;cells are not stored in an application-side grid. */
 export class ScColumn extends ScColumnData {
+  /** Applies deferred formula invalidation after a structural operation. */
+  SetDirtyIfPostponed = SetDirtyIfPostponed;
   /** Inserts vertical storage slots after the caller has updated formula references and positions. @param first - First inserted row. @param count - Inserted row count. @returns Nothing. */
   override InsertRow(first: number, count: number): void {
     structural.InsertRow.call(this, first, count);
@@ -146,6 +149,8 @@ export class ScColumn extends ScColumnData {
   /** Original reference-update dispatch skips empty and clipboard/undo columns. @param context - Native operation. @param undo - Optional native undo document. @returns Updated flag. */
   UpdateReference(context: RefUpdateContext, undo: ScDocument | null = null): boolean {
     if (this.IsEmptyData() || this.GetDoc().IsClipOrUndo()) return false;
+    if (context.meMode === UpdateRefMode.URM_INSDEL)
+      return UpdateReferenceOnShift.call(this, context, undo);
     if (context.meMode === UpdateRefMode.URM_MOVE) return this.UpdateReferenceOnMove(context, undo);
     if (context.meMode !== UpdateRefMode.URM_COPY)
       throw new Error("Unsupported column reference update mode");

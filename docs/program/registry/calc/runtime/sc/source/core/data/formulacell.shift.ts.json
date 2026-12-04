@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "structural-editing",
+    "capabilityIds": [
+      "CAP-e4739b4f-99dc-4384-8e08-7496b46bcca3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/formulacell.shift.ts",
+        "apps/office/src/sc/source/core/data/column.shift.test.ts",
+        "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx"
+      ],
+      "justification": "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UpdateReferenceOnShift",
+        "UpdatePosOnShift"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "sc/source/core/data/formulacell.cxx",
+      "upstreamSymbols": [
+        "ScFormulaCell::UpdateReferenceOnShift",
+        "ScFormulaCell::UpdatePosOnShift"
+      ]
+    }
+  }
+}

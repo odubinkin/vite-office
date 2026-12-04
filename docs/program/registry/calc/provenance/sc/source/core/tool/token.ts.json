@@ -34,7 +34,9 @@
       "ScExternalNameToken",
       "ScMatrixRangeToken",
       "extendRangeReference",
-      "ScTokenArray"
+      "ScTokenArray",
+      "CheckRelativeReferenceBounds",
+      "CheckExpandReferenceBounds"
     ],
     "upstreamSymbols": [
       "ScEmptyCellToken::operator==",
@@ -57,7 +59,9 @@
       "ScTokenArray::ScTokenArray",
       "ScTokenArray::AddOpCode",
       "ScTokenArray::AdjustReferenceOnMove",
-      "ScTokenArray"
+      "ScTokenArray",
+      "ScTokenArray::CheckRelativeReferenceBounds",
+      "ScTokenArray::CheckExpandReferenceBounds"
     ],
     "preservedResponsibilities": [
       "Original Calc header/core tool responsibility and genuine empty/hybrid result token classes.",
@@ -84,7 +88,8 @@
       "Admits native DCOUNT and DCOUNTA function tokens.",
       "Invokes reference movement on the actual compiled token pointers.",
       "Admits the original aggregate opcodes through the Calc token array.",
-      "Traverses actual native token and RPN positions once for structural edits."
+      "Traverses actual native token and RPN positions once for structural edits.",
+      "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state."
     ],
     "omittedResponsibilities": [
       "Task82 user-authorized GC adaptation removes inherited FormulaToken ownership counters/policies/delete hooks and Boost runtime. Semantic fields/value cleanup remain unchanged; native tests explicitly omit only removed base count/policy columns. Direct JS token references retain identity and no FAP cascading deletion or GC finalizer is introduced. Original C++ memory bookkeeping is intentionally outside parity claims; existing shared string owners remain a separate unchanged boundary.",
@@ -236,6 +241,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
           "marker": "keeps the empty registration when a merge prevents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.ts",
+          "marker": "CheckRelativeReferenceBounds"
         }
       ],
       "upstream": [
@@ -310,6 +319,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceOnShift"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckRelativeReferenceBounds"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::CheckExpandReferenceBounds"
         }
       ]
     }
