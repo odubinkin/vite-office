@@ -1,21 +1,22 @@
-/** @fileoverview Browser-mediated reopening of the source documents for native sheet clients. */
+/** @fileoverview Browser-mediated reopening of the source documents for native area and sheet clients. */
 import type { SvBaseLink } from "../../../sfx2/source/appl/lnkbase2";
 import type { ScDocShell } from "../../source/ui/docshell/docsh";
+import { ScAreaLink } from "../../source/ui/docshell/arealink";
 import { ScTableLink } from "../../source/ui/docshell/tablink";
 import { GetCalcSourceFileReference, OpenCalcSourceFile } from "./calc-source-file";
 
 /** The original CUI link operations with a source picker in the browser. */
-export type TableLinkFileAction = "update" | "modify";
+export type CalcLinkFileAction = "update" | "modify";
 
-/** Supported CUI selection for linked worksheet clients. @param selected - Registered native clients. @returns Whether the selection can use a sheet source operation. */
-export function CanLoadTableLinkSources(
+/** Supported CUI selection for linked Calc clients. @param selected - Registered native clients. @returns Whether the selection can use a Calc source operation. */
+export function CanLoadCalcLinkSources(
   selected: readonly SvBaseLink[],
-): selected is readonly ScTableLink[] {
+): selected is readonly (ScAreaLink | ScTableLink)[] {
   return (
     selected.length > 0 &&
     selected.every(
-      /** Distinguishes the original native sheet-link client. @param link - Registered client. @returns Whether it refers to worksheets. */
-      (link) => link instanceof ScTableLink,
+      /** Checks for an original Calc area or sheet client. @param link - Registered client. @returns Whether it is handled by the Calc source picker. */
+      (link) => link instanceof ScTableLink || link instanceof ScAreaLink,
     )
   );
 }
@@ -31,19 +32,20 @@ function SourceName(file: string): string {
 }
 
 /** Loads selected native files before changing the receiving document. @param shell - Receiving document shell. @param links - Registered source clients. @param files - Browser-approved files. @param operation - Native CUI action. @param isCurrent - Dialog ownership check. @returns Newly displayed source identifiers after refresh. */
-export async function LoadTableLinkSources(
+export async function LoadCalcLinkSources(
   shell: ScDocShell,
-  links: readonly ScTableLink[],
+  links: readonly (ScAreaLink | ScTableLink)[],
   files: readonly File[],
-  operation: TableLinkFileAction,
+  operation: CalcLinkFileAction,
   isCurrent: () => boolean,
 ): Promise<readonly string[]> {
   const document = shell.GetDocument();
-  const sources: { link: ScTableLink; loaded: ScDocShell; url: string }[] = [];
+  const sources: { link: ScAreaLink | ScTableLink; loaded: ScDocShell; url: string }[] = [];
   try {
     for (const link of links) {
       if (!isCurrent()) return [];
-      const original = SourceName(link.file);
+      const from = link instanceof ScAreaLink ? link.GetFile() : link.file;
+      const original = SourceName(from);
       const matches = files.filter(
         /** Matches the authorized local file for the current native client. @param file - Selected browser file. @returns Filename match. */
         (file) => file.name === original,
@@ -55,10 +57,14 @@ export async function LoadTableLinkSources(
             ? matches[0]
             : undefined;
       if (!file) throw new Error(`Select one source file named ${original}.`);
-      const loaded = await OpenCalcSourceFile(file, operation === "update" ? link : undefined);
+      const source =
+        link instanceof ScAreaLink
+          ? { filter: link.GetFilter(), options: link.GetOptions() }
+          : link;
+      const loaded = await OpenCalcSourceFile(file, operation === "update" ? source : undefined);
       const url =
         operation === "update"
-          ? link.file
+          ? from
           : GetCalcSourceFileReference(file.webkitRelativePath || file.name);
       sources.push({ link, loaded, url });
     }

@@ -1,0 +1,268 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-4a29507c-4468-4b83-b086-9c2b4d181078",
+    "capabilityId": "CAP-4a29507c-4468-4b83-b086-9c2b4d181078",
+    "suite": "calc",
+    "subsystem": "external-area-links",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc updates and changes source for an external linked area using native FitBlock and history",
+    "assertions": [
+      "Edit Links Update and Modify reopen the chosen source for the original area client.",
+      "A changed range moves adjacent data through the native FitBlock strip operations and expands matching formulas and workbook names.",
+      "Undo and redo restore the recorded link source, cell data and adjacent geometry while replaying the original link reference update order."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser file picker acquires a fresh source file, and the original Calc area client performs structural refresh in the receiving workbook."
+    },
+    "gaps": [
+      "Remote connections and timed refresh use desktop connection owners. Browser manual refresh reads the file granted by the current picker.",
+      "Desktop drawing and note captions have separate snapshot owners."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "SC_TEXT_CSV_FILTER_NAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::FitBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::CopyToColumn"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/token.hxx",
+          "marker": "SingleDoubleRefModifier"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/refupdat.cxx",
+          "marker": "ScRefUpdate::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertAreaLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::Refresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::DoChange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::IsEqual"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::SetSource"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/tablink.cxx",
+          "marker": "ScTableLink::Refresh"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoUpdateAreaLink::Redo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/external_links/tdf114995.py",
+          "marker": ".uno:InsertExternalDataSource"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/uicalc/uicalc.cxx",
+          "marker": "testTdf157897_duplicated_print_ranges"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/baselinksdialog.ui",
+          "marker": "UPDATE_NOW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/baselinksdialog.ui",
+          "marker": "CHANGE_SOURCE"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "SC_TEXT_CSV_FILTER_NAME"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.ts",
+          "marker": "FitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "FitBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.grow.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column3.ts",
+          "marker": "CopyToColumn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.grow.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.grow.ts",
+          "marker": "GrowReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.insert.ts",
+          "marker": "InsertAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.refresh.ts",
+          "marker": "RefreshAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.paste.ts",
+          "marker": "SnapshotAreaLinkContent"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.ts",
+          "marker": "ScAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+          "marker": "Refresh"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.arealink.ts",
+          "marker": "ScUndoUpdateAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-link-source.ts",
+          "marker": "LoadCalcLinkSources"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
+          "marker": "RefreshLinks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
+          "marker": "ScLinksDialog"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "inserts a local CSV source"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipboard-undo-copy.test.ts",
+          "marker": "rejects nondefault copy services"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "expands matching formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "CALC-1014"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "ports tdf157897"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx",
+          "marker": "ports tdf114995"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "CALC-1016"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612040246-GFGC6A/README.md",
+          "marker": "Connect Calc linked-area refresh to native FitBlock"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1014"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1015"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1016"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-area-link-refresh",
+    "scopeLimitations": [
+      "Manual file selection and native linked-area FitBlock and history in the browser."
+    ]
+  }
+}

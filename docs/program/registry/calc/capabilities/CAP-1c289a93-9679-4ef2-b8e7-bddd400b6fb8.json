@@ -21,7 +21,7 @@
       "rationale": "Browser modal and table controls project the native link manager and Calc operation owners."
     },
     "gaps": [
-      "Source refresh, Change Source and client types beyond registered area-link records require their own source readers and connection operations."
+      "Automatic refresh and other external client types retain their separate connection owners."
     ],
     "upstream": {
       "implementation": [

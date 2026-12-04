@@ -21,6 +21,7 @@ import {
   type FormulaToken,
 } from "../../../../formula/inc/token";
 import { SharedString, type SharedStringConstReference } from "../../../../svl/inc/sharedstring";
+import { UpdateGrow } from "./formulacell.grow";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { FormulaGrammar, type Grammar } from "../../../../formula/inc/grammar";
 import { FormulaError } from "../../../../formula/inc/errorcodes";
@@ -94,6 +95,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private mbAllowNumberFormatChange = false;
   private nFormatType: SvNumFormatType = SvNumFormatType.NUMBER;
   readonly aPos: ScAddress;
+  UpdateGrow = UpdateGrow;
   /** Original explicit format request also enables later result-format changes. @param value - Requested state. @returns Nothing. */
   SetNeedNumberFormat(value: boolean): void {
     this.mbAllowNumberFormatChange = value;

@@ -54,7 +54,8 @@
       "Supplies the workbook reference device for measuring display text.",
       "Exposes matrix-output reconciliation on the live shell.",
       "Updates a tracked comment as document content without creating a separate Undo action.",
-      "Rebuilds the live link clients from adopted workbook metadata."
+      "Rebuilds the live link clients from adopted workbook metadata.",
+      "Uses the canonical CSV filter identifier also used by area-link refresh."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -192,6 +193,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "imports selected source sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ],
       "upstream": [
@@ -274,6 +279,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh6.cxx",
           "marker": "ScDocShell::UpdateLinks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "SC_TEXT_CSV_FILTER_NAME"
         }
       ]
     }

@@ -12,7 +12,8 @@
       "UpdateTabReferences",
       "CloneForTab",
       "IsValidReference",
-      "UpdateReference"
+      "UpdateReference",
+      "UpdateGrow"
     ],
     "upstreamPath": "sc/source/core/tool/rangenam.cxx",
     "upstreamSymbols": [
@@ -23,14 +24,17 @@
       "ScRangeName::CopyUsedNames",
       "ScRangeData::IsValidReference",
       "ScRangeData::UpdateReference",
-      "ScRangeName::UpdateReference"
+      "ScRangeName::UpdateReference",
+      "ScRangeData::UpdateGrow",
+      "ScRangeName::UpdateGrow"
     ],
     "preservedResponsibilities": [
       "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index.",
       "Reindexes named expressions during scenario sheet insertion or deletion and localizes copied formula names.",
       "Distinguishes valid native cell references from other name definitions when populating Navigator.",
       "Constructs the existing range definition in the receiving owner.",
-      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations."
+      "Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "Grows matching absolute references and publishes native modified state for dependent formula compilation."
     ],
     "omittedResponsibilities": [
       "Structural modification of existing names and advanced formula types remain open."
@@ -80,6 +84,14 @@
         {
           "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
           "marker": "UpdateReference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/rangenam.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
         }
       ],
       "upstream": [
@@ -114,6 +126,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
           "marker": "ScRangeName::UpdateReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeData::UpdateGrow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::UpdateGrow"
         }
       ]
     }

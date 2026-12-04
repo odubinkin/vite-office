@@ -13,6 +13,7 @@ import type { ScSingleRefData } from "../../../inc/refdata";
 import { ScCompiler } from "./compiler";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
 import { UpdateRefMode } from "../../../inc/global";
+import { GrowReference } from "./token.grow";
 import { UpdateTabReferences } from "./token.tab";
 
 /** Original flags of a named expression. */
@@ -104,6 +105,14 @@ export class ScRangeData {
     this.bModified = this.code.AdjustReferenceInName(context, this.pos).mbReferenceModified;
     if (this.bModified) context.maUpdatedNames.setUpdatedName(localTab, this.index);
   }
+  /** Grows only the original absolute reference endpoints in this definition. @param area - Original reference rectangle. @param x - Added columns. @param y - Added rows. @returns Nothing. */
+  UpdateGrow(area: ScRange, x: number, y: number): void {
+    this.bModified = false;
+    for (const token of this.code.Tokens())
+      this.bModified =
+        GrowReference(token, this.document, this.pos, area, x, y, true) || this.bModified;
+  }
+
   /** Reports whether the last reference update modified this name. @returns Modification state. */
   IsModified(): boolean {
     return this.bModified;
@@ -266,6 +275,11 @@ export class ScRangeName {
   private readonly indexToData = new Map<number, ScRangeData>();
   private nextIndex = 1;
   private highestIndex = 0;
+
+  /** Grows definitions in the native name collection. @param area - Original reference rectangle. @param x - Added columns. @param y - Added rows. @returns Nothing. */
+  UpdateGrow(area: ScRange, x: number, y: number): void {
+    for (const entry of this) entry.UpdateGrow(area, x, y);
+  }
 
   /** Looks up the original key. @param name - Uppercase name. @returns Definition or undefined. */
   findByUpperName(name: string): ScRangeData | undefined {

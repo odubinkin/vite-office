@@ -9,7 +9,8 @@
     "subsystem": "external-area-links",
     "capabilityIds": [
       "CAP-1c289a93-9679-4ef2-b8e7-bddd400b6fb8",
-      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c"
+      "CAP-123c796e-6078-454a-b9b7-d422eb4d044c",
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,10 +23,11 @@
         "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
         "apps/office/src/sc/browser/presentation/calc-external-data.test.tsx"
       ],
-      "justification": "Restores and replays the original link registration descriptor without changing destination cells. Adds native area registration and fixed-geometry cell update history.",
+      "justification": "Restores and replays the original link registration descriptor without changing destination cells. Adds native area registration and fixed-geometry cell update history.\nGFGC6A: Restores native link descriptors, replays structural fit and copies content and workbook formula snapshots.",
       "knownViolations": [],
       "localSymbols": [
-        "ScUndoRemoveAreaLink"
+        "ScUndoRemoveAreaLink",
+        "ScUndoUpdateAreaLink"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/undo/undoblk3.cxx",

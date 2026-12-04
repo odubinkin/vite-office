@@ -1,6 +1,10 @@
 /** @fileoverview Original cell types, reference modes, row/column flags and ScGlobal boundary from pinned sc/inc/global.hxx. */
 import { convert, Length } from "../../o3tl/inc/unit_conversion";
 export { ScGlobal } from "../source/core/data/global";
+
+/** Native filter identifier used by Calc's CSV source and external links. */
+export const SC_TEXT_CSV_FILTER_NAME = "Text - txt - csv (StarCalc)";
+
 /** Original cell variant discriminator; declaration order defines native values zero through four. */
 export enum CellType {
   CELLTYPE_NONE = 0,

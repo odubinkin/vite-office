@@ -9859,3 +9859,42 @@ identifiers in the dialog callback and its completion.
 
 - [Native Delete Cells dialog callback](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L475)
 - [Native deletion completion](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L259)
+
+## CALC-1014: Area link history can extend the recorded destination during replay
+
+Area link undo and redo assign the recorded destination to the live link
+before running `FitBlock`. Its row and column operations also apply the
+normal area-link reference update to the live destination. When replay grows
+both dimensions, the final row can therefore move again even though the
+restored cells occupy the recorded rectangle. The subsequent history lookup
+uses the source properties and the starting cell. Calc preserves the update
+order and anchor-based lookup.
+
+- [Native area-link undo and redo order](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1711)
+- [Native area-link reference update](../../vendor/libreoffice-reference/sc/source/core/data/documen8.cxx#L1074)
+- [Native link descriptor lookup](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L175)
+- [Calc link history regression](../../apps/office/src/sc/browser/presentation/calc-links.test.tsx)
+
+## CALC-1015: FitBlock grows workbook names and leaves equivalent sheet-local names unchanged
+
+`ScDocument::UpdateGrow` updates the global named-expression collection and
+then walks the formula cells on each sheet. The table traversal visits the
+formula columns. A sheet-local named range with the same absolute definition
+therefore keeps its previous bounds while a workbook name grows to cover the
+new cells. Calc preserves those two routes.
+
+- [Native document growth routing](../../vendor/libreoffice-reference/sc/source/core/data/documen3.cxx#L1182)
+- [Native table formula traversal](../../vendor/libreoffice-reference/sc/source/core/data/table1.cxx#L2013)
+- [Calc growth regression](../../apps/office/src/sc/source/core/data/document.fit-block.test.ts)
+
+## CALC-1016: Structural area link refresh can discard a local note permanently
+
+The structural refresh uses `FitBlock`, whose default clears the former area
+with all cell fields. The undo snapshot of the former area excludes notes.
+A local note inside the linked block can therefore disappear on refresh and
+stay absent even when undo restores the cell contents. Calc preserves the
+original clear and snapshot masks.
+
+- [Native area-link snapshot and structural refresh](../../vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx#L343)
+- [Native FitBlock clear](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L1960)
+- [Calc link history regression](../../apps/office/src/sc/browser/presentation/calc-links.test.tsx)

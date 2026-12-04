@@ -49,7 +49,7 @@ import {
   SCWARN_IMPORT_ROW_OVERFLOW,
 } from "../../../inc/scerrors";
 import { ScDocument } from "../../../inc/document";
-import { CellType, ScGlobal } from "../../../inc/global";
+import { CellType, ScGlobal, SC_TEXT_CSV_FILTER_NAME } from "../../../inc/global";
 import { ATTR_HOR_JUSTIFY } from "../../../inc/scitems";
 import { DocumentModelAccessor } from "./DocumentModelAccessor";
 import { SetDocumentShell } from "../../core/data/documen2";
@@ -159,7 +159,7 @@ export class ScDocShell extends SfxObjectShell {
     return this.docFunc;
   }
   static readonly ODS_MEDIA_TYPE = ODS_MIMETYPE;
-  static readonly CSV_FILTER_NAME = "Text - txt - csv (StarCalc)";
+  static readonly CSV_FILTER_NAME = SC_TEXT_CSV_FILTER_NAME;
   static readonly CSV_MEDIA_TYPE = "text/csv";
   static readonly XLSX_FILTER_NAME = "Calc MS Excel 2007 XML";
   static readonly XLSX_MEDIA_TYPE =

@@ -10,7 +10,8 @@
       "Routes native slot admission and confirmed removal through the current document's live link manager.",
       "Dispatches original SID_EXTERNAL_SOURCE on the current worksheet.",
       "Closes registered source clients with the native reversible sheet unlink operation.",
-      "Binds the native file operations to the current workbook modal."
+      "Binds the native file operations to the current workbook modal.",
+      "Keeps area and sheet update commands on the current document-bound Edit Links dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -49,6 +50,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ]
     }

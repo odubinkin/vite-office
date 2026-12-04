@@ -8,7 +8,8 @@
     "rationale": "Projects the native list, source details, file-link update state and unlink confirmation with browser controls. The browser lifecycle retains the native Calc command and data owners.",
     "responsibilities": [
       "Projects the native list, source details, file-link update state and unlink confirmation with browser controls.",
-      "Projects the original Update and Change Source actions with browser file authority."
+      "Projects the original Update and Change Source actions with browser file authority.",
+      "Binds existing Update and Modify controls to the current area or sheet client's source picker."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -26,11 +27,15 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
-          "marker": "CanLoadTableLinkSources"
+          "marker": "CanLoadCalcLinkSources"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ]
     }

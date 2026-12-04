@@ -66,7 +66,7 @@ import type { ScPoolHelper } from "../inc/poolhelp";
 import type { ScScriptTypeData } from "../inc/scrdata";
 import type { ScDocumentPool } from "./docpool";
 import * as documen2 from "./documen2";
-import { CanFitBlock } from "./document.fit-block";
+import { CanFitBlock, FitBlock } from "./document.fit-block";
 import { InsertCol, DeleteCol } from "./document.columns";
 import { InsertRow, DeleteRow } from "./document.rows";
 import { TransferTab } from "./documen2.transfer-tab";
@@ -332,6 +332,7 @@ export class ScDocument {
   ExtendOverlapped = document10.ExtendOverlapped;
   ExtendMergeRange = document10.ExtendMergeRange;
   CanFitBlock = CanFitBlock;
+  FitBlock = FitBlock;
   InsertRow = InsertRow;
   DeleteRow = DeleteRow;
   InsertCol = InsertCol;

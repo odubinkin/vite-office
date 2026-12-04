@@ -56,6 +56,7 @@ import {
   element_type_broadcaster,
   toRefCell,
 } from "../../../inc/mtvelements";
+import { UpdateGrow } from "./column.grow";
 import { ProcessFormula } from "../../../inc/mtvcellfunc";
 import { ScFormulaCell } from "../../../inc/formulacell";
 import {
@@ -180,6 +181,7 @@ export class ScColumn extends ScColumnData {
     }
     return handler.isUpdated();
   }
+  UpdateGrow = UpdateGrow;
   /** Updates moved references throughout an allocated column and reestablishes affected formula group listeners. @param context - Native move operation. @param undo - Reference undo sheet owner. @returns Whether formulas were updated. */
   private UpdateReferenceOnMove(context: RefUpdateContext, undo: ScDocument | null): boolean {
     const doc = this.GetDoc();

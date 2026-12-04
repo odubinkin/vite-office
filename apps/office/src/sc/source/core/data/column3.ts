@@ -542,6 +542,7 @@ export function CopyToColumn(
       ~(
         InsertDeleteFlags.CONTENTS |
         InsertDeleteFlags.ATTRIB |
+        InsertDeleteFlags.OBJECTS |
         InsertDeleteFlags.EDITATTR |
         InsertDeleteFlags.NOCAPTIONS
       )

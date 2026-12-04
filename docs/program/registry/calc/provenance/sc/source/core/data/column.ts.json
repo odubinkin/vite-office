@@ -39,7 +39,8 @@
       "SetDirtyIfPostponed",
       "SwapCol",
       "MoveTo",
-      "TestInsertCol"
+      "TestInsertCol",
+      "UpdateGrow"
     ],
     "upstreamSymbols": [
       "ScColumn::SetValue",
@@ -85,7 +86,8 @@
       "Re-registers live matrix masters adopted from snapshots or clipboard data.",
       "Moves canonical attribute runs and represented column stores vertically. Row deletion resets surviving formula positions and reports a joined group boundary.",
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
-      "Connects the horizontal operations to the actual column's cell, note, attribute and broadcaster owners."
+      "Connects the horizontal operations to the actual column's cell, note, attribute and broadcaster owners.",
+      "Dispatches area growth through native column formula storage."
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -295,6 +297,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
           "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/column.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
         }
       ],
       "upstream": [
@@ -469,6 +479,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
           "marker": "ScColumn::MoveTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "ScColumn::UpdateGrow"
         }
       ]
     },

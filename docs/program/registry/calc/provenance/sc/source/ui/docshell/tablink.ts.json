@@ -6,7 +6,8 @@
     "localPath": "apps/office/src/sc/source/ui/docshell/tablink.ts",
     "status": "mapped",
     "localSymbols": [
-      "UpdateTableLinks"
+      "UpdateTableLinks",
+      "Refresh"
     ],
     "upstreamPath": "sc/source/ui/docshell/docsh6.cxx",
     "upstreamSymbols": [
@@ -14,7 +15,8 @@
     ],
     "preservedResponsibilities": [
       "Groups registered worksheet source links by workbook and removes unused clients.",
-      "Attaches the original refresh operation to the actual table-link client."
+      "Attaches the original refresh operation to the actual table-link client.",
+      "Keeps the worksheet link refresh method alongside the original area link refresh method in the browser picker dispatch."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -36,6 +38,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "ports tdf157897 through Edit Links Update"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/tablink.ts",
+          "marker": "Refresh"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
         }
       ],
       "upstream": [

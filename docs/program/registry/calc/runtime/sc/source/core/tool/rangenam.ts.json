@@ -12,7 +12,8 @@
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
       "CAP-53f77d19-396d-46d7-95e7-2695088de024",
       "CAP-ccdd7726-8dab-4a85-9e97-ff83e6cc02a9",
-      "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d"
+      "CAP-abe28462-51cd-47b1-8fb0-fbd4080cd41d",
+      "CAP-4a29507c-4468-4b83-b086-9c2b4d181078"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -27,9 +28,10 @@
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
-        "apps/office/src/sc/source/core/data/document.reference-shift.test.ts"
+        "apps/office/src/sc/source/core/data/document.reference-shift.test.ts",
+        "apps/office/src/sc/source/core/data/document.fit-block.test.ts"
       ],
-      "justification": "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index. Constructs the existing range definition in the receiving owner.\nBSHF8T: Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.",
+      "justification": "Native name storage owns indexed token arrays, validates identifier and reference syntax, and supports admission by scope and stable index. Constructs the existing range definition in the receiving owner.\nBSHF8T: Runs original workbook metadata reference updates and dispatches formulas in the native structural reference pass, retaining stable names and linked destinations.\nGFGC6A: Grows matching absolute references and publishes native modified state for dependent formula compilation.",
       "knownViolations": [],
       "localSymbols": [
         "ScRangeData",
@@ -38,7 +40,8 @@
         "UpdateTabReferences",
         "CloneForTab",
         "IsValidReference",
-        "UpdateReference"
+        "UpdateReference",
+        "UpdateGrow"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/tool/rangenam.cxx",

@@ -21,7 +21,7 @@
       "rationale": "The browser picker acquires a fresh local file for manual refresh. A directory choice can supply the relative path for a group of clients."
     },
     "gaps": [
-      "Automatic source refresh and external area-link structural refresh require separate mutation owners."
+      "Automatic source refresh retains its original separate connection owner."
     ],
     "upstream": {
       "implementation": [
@@ -95,7 +95,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/presentation/ScLinksDialog.tsx",
-          "marker": "CanLoadTableLinkSources"
+          "marker": "CanLoadCalcLinkSources"
         },
         {
           "path": "apps/office/src/sc/browser/workflows/calc-links-workflow.ts",
@@ -106,8 +106,8 @@
           "marker": "OpenCalcSourceFile"
         },
         {
-          "path": "apps/office/src/sc/browser/workflows/calc-table-link-source.ts",
-          "marker": "LoadTableLinkSources"
+          "path": "apps/office/src/sc/browser/workflows/calc-link-source.ts",
+          "marker": "LoadCalcLinkSources"
         },
         {
           "path": "apps/office/src/sc/source/core/data/column3.ts",

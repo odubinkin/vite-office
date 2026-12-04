@@ -73,7 +73,8 @@
       "Copies actual matrix formula master and member tokens to and from native Undo documents.",
       "Clones matrix cells into clipboard documents with the cached result and original matrix identity.",
       "Copies a multiline formula result using the receiving EditEngine.",
-      "Admits the original ALL mask for a deleted column, covering all currently represented cell and attribute owners."
+      "Admits the original ALL mask for a deleted column, covering all currently represented cell and attribute owners.",
+      "Passes the original Undo cell flags through the column's content and attribute copy while object handling remains outside column storage."
     ],
     "omittedResponsibilities": [
       "Remaining task75 document modes,delayed-start batching,group compileCode and final raw100/history/native differential acceptance remain pending."
@@ -191,6 +192,10 @@
         {
           "path": "apps/office/src/sc/source/core/data/document.columns.test.ts",
           "marker": "testFormulaRefUpdateInsertColumns"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/clipboard-undo-copy.test.ts",
+          "marker": "rejects nondefault copy services"
         }
       ],
       "upstream": [

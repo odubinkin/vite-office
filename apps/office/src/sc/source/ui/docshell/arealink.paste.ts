@@ -1,4 +1,4 @@
-/** @fileoverview Native area-link clipboard transfer without structural cell shifts. */
+/** @fileoverview Native area-link clipboard transfer and before/after document snapshots. */
 import { ScRange } from "../../../inc/address";
 import { ScMergeAttr, ScMergeFlagAttr } from "../../../inc/attrib";
 import { ScClipParam } from "../../../inc/clipparam";
@@ -43,24 +43,26 @@ export function CreateAreaLinkClipboard(source: ScDocument, range: ScRange): ScD
   }
 }
 
-/** Clears the existing linked block and copies each of the prepared source clips to its assigned destination. @param doc - Receiving workbook. @param area - Overall block to clear. @param placements - Native source placements in order. @param clips - Corresponding clipboard documents. @returns Nothing. */
+/** Clears the existing linked block and copies each of the prepared source clips to its assigned destination. @param doc - Receiving workbook. @param area - Overall block to clear. @param placements - Native source placements in order. @param clips - Corresponding clipboard documents. @param clear - Whether to clear the block before pasting. @returns Nothing. */
 export function PasteAreaLink(
   doc: ScDocument,
   area: ScRange,
   placements: readonly ScLinkedAreaPlacement[],
   clips: readonly ScDocument[],
+  clear = true,
 ): void {
   const tab = area.aStart.Tab();
   const marks = new ScMarkData(doc.GetSheetLimits());
   marks.SelectOneTable(tab);
-  doc.DeleteArea(
-    area.aStart.Col(),
-    area.aStart.Row(),
-    area.aEnd.Col(),
-    area.aEnd.Row(),
-    marks,
-    areaLinkUpdateFlags,
-  );
+  if (clear)
+    doc.DeleteArea(
+      area.aStart.Col(),
+      area.aStart.Row(),
+      area.aEnd.Col(),
+      area.aEnd.Row(),
+      marks,
+      areaLinkUpdateFlags,
+    );
   for (const [index, placement] of placements.entries()) {
     const clip = clips[index];
     if (!clip) throw new Error("External data clipboard is missing.");
@@ -69,12 +71,25 @@ export function PasteAreaLink(
   }
 }
 
-/** Captures the native non-inserting undo block for an area link. @param doc - Actual workbook. @param area - History block. @returns Owned undo document. */
-export function SnapshotAreaLinkContent(doc: ScDocument, area: ScRange): ScDocument {
+/** Captures the native content and optional workbook formulas for area-link history. @param doc - Actual workbook. @param area - History block. @param includeFormulas - Whether structural changes require all workbook formulas. @returns Owned undo document. */
+export function SnapshotAreaLinkContent(
+  doc: ScDocument,
+  area: ScRange,
+  includeFormulas = false,
+): ScDocument {
   const tab = area.aStart.Tab();
   const snapshot = new ScDocument(ScDocumentMode.SCDOCMODE_UNDO);
   try {
-    snapshot.InitUndo(doc, tab, tab);
+    if (includeFormulas) {
+      const lastTab = doc.GetTableCount() - 1;
+      snapshot.InitUndo(doc, 0, lastTab);
+      doc.CopyToDocument(
+        new ScRange(0, 0, 0, doc.MaxCol(), doc.MaxRow(), lastTab),
+        InsertDeleteFlags.FORMULA,
+        false,
+        snapshot,
+      );
+    } else snapshot.InitUndo(doc, tab, tab);
     doc.CopyToDocument(area, areaLinkUpdateFlags, false, snapshot);
     return snapshot;
   } catch (error) {
@@ -83,8 +98,14 @@ export function SnapshotAreaLinkContent(doc: ScDocument, area: ScRange): ScDocum
   }
 }
 
-/** Restores link cell contents from an existing history snapshot. @param doc - Target workbook. @param area - History block. @param snapshot - Original snapshot. @returns Nothing. */
-export function RestoreAreaLinkContent(doc: ScDocument, area: ScRange, snapshot: ScDocument): void {
+/** Restores link cell contents from an existing history snapshot. @param doc - Target workbook. @param area - History block. @param snapshot - Original snapshot. @param restoreReferences - Whether to restore formulas outside the block. @returns Nothing. */
+export function RestoreAreaLinkContent(
+  doc: ScDocument,
+  area: ScRange,
+  snapshot: ScDocument,
+  restoreReferences = false,
+): void {
   PasteAreaLink(doc, area, [], []);
-  snapshot.CopyToDocument(area, areaLinkUpdateFlags, false, doc);
+  if (restoreReferences) snapshot.UndoToDocument(area, areaLinkUpdateFlags, false, doc);
+  else snapshot.CopyToDocument(area, areaLinkUpdateFlags, false, doc);
 }

@@ -1,7 +1,8 @@
-/** @fileoverview Original range geometry and admission for ScDocument cell insertion and block fitting. */
+/** @fileoverview Original range geometry, admission and execution for ScDocument cell insertion and block fitting. */
 import { ScRange } from "../../../inc/address";
-import { HasAttrFlags } from "../../../inc/global";
+import { HasAttrFlags, InsertDeleteFlags } from "../../../inc/global";
 import type { ScDocument } from "../../../inc/document";
+import { AutoCalcSwitch } from "../../../inc/scopetools";
 import { TestInsertCol } from "./table2.columns";
 import { TestInsertRow } from "./table2.rows";
 
@@ -91,4 +92,56 @@ export function CanFitBlock(this: ScDocument, oldRange: ScRange, newRange: ScRan
     if (HasPartOfMerged(this, rows)) return false;
   }
   return true;
+}
+
+/** Applies native area growth to global names and allocated formula stores. @param doc - Workbook. @param area - Original reference rectangle. @param x - Added columns. @param y - Added rows. @returns Nothing. */
+function UpdateGrow(doc: ScDocument, area: ScRange, x: number, y: number): void {
+  doc.GetRangeName()?.UpdateGrow(area, x, y);
+  for (let tab = 0; tab < doc.GetTableCount(); ++tab) {
+    const table = doc.FetchTable(tab);
+    if (!table) break;
+    for (let col = 0; col < table.GetAllocatedColumnsCount(); ++col)
+      table.FetchColumn(col)?.UpdateGrow(area, x, y);
+  }
+}
+
+/** Resizes an admitted linked block using the original column and row operation order. @param this - Workbook. @param oldRange - Current bounds. @param newRange - New bounds anchored at the same cell. @param clear - Original default that clears the former data before moving neighbors. @returns Nothing. */
+export function FitBlock(
+  this: ScDocument,
+  oldRange: ScRange,
+  newRange: ScRange,
+  clear = true,
+): void {
+  if (clear) {
+    const [left, top, first, right, bottom, last] = oldRange.GetVars();
+    for (let tab = first; tab <= last; ++tab) {
+      const table = this.FetchTable(tab);
+      if (!table) continue;
+      const autoCalc = new AutoCalcSwitch(this, false);
+      try {
+        table.DeleteArea(left, top, right, bottom, InsertDeleteFlags.ALL);
+      } finally {
+        autoCalc.Dispose();
+      }
+    }
+  }
+  const { insertColumns, insertRows, deleteRows, deleteColumns } = GetInsDelRanges(
+    oldRange,
+    newRange,
+  );
+  if (insertColumns) this.InsertCol(insertColumns);
+  if (insertRows) this.InsertRow(insertRows);
+  if (deleteRows) this.DeleteRow(deleteRows);
+  if (deleteColumns) this.DeleteCol(deleteColumns);
+  if (insertColumns || insertRows) {
+    const source = new ScRange(oldRange);
+    source.aEnd.SetCol(Math.min(oldRange.aEnd.Col(), newRange.aEnd.Col()));
+    source.aEnd.SetRow(Math.min(oldRange.aEnd.Row(), newRange.aEnd.Row()));
+    UpdateGrow(
+      this,
+      source,
+      insertColumns ? newRange.aEnd.Col() - oldRange.aEnd.Col() : 0,
+      insertRows ? newRange.aEnd.Row() - oldRange.aEnd.Row() : 0,
+    );
+  }
 }

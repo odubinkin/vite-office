@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/formulacell.grow.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.grow.ts",
+          "marker": "UpdateGrow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.fit-block.test.ts",
+          "marker": "grows both axes"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::UpdateGrow"
+        }
+      ]
+    },
+    "localSymbols": [
+      "UpdateGrow"
+    ],
+    "upstreamPath": "sc/source/core/data/formulacell.cxx",
+    "upstreamSymbols": [
+      "ScFormulaCell::UpdateGrow"
+    ],
+    "preservedResponsibilities": [
+      "Updates native reference tokens and existing listener, compile and dirty lifecycle after area growth."
+    ],
+    "omittedResponsibilities": [
+      "Remote connections and timed refresh use desktop connection owners. Browser manual refresh reads the file granted by the current picker.",
+      "Desktop drawing and note captions have separate snapshot owners."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/formulacell.grow.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original area growth or link refresh responsibility into a focused TypeScript module that uses the original owner and keeps the neighboring source file within repository bounds."
+    }
+  }
+}

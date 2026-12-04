@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/arealink.refresh.ts",
+    "status": "mapped",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/arealink.refresh.ts",
+          "marker": "RefreshAreaLink"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
+          "marker": "updates an existing external area"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/arealink.cxx",
+          "marker": "ScAreaLink::Refresh"
+        }
+      ]
+    },
+    "localSymbols": [
+      "RefreshAreaLink",
+      "ApplyAreaLinkRefresh"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/arealink.cxx",
+    "upstreamSymbols": [
+      "ScAreaLink::Refresh"
+    ],
+    "preservedResponsibilities": [
+      "Refreshes a live registered area, applies admitted FitBlock and retains source and structural undo snapshots."
+    ],
+    "omittedResponsibilities": [
+      "Remote connections and timed refresh use desktop connection owners. Browser manual refresh reads the file granted by the current picker.",
+      "Desktop drawing and note captions have separate snapshot owners."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/arealink.refresh.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates the original area growth or link refresh responsibility into a focused TypeScript module that uses the original owner and keeps the neighboring source file within repository bounds."
+    }
+  }
+}

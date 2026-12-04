@@ -1,8 +1,9 @@
 /** @fileoverview Native external range resizing geometry and sheet admission. */
-import { expect, it } from "vitest";
-import { unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { assert, expect, it } from "vitest";
+import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import { ScAddress, ScRange } from "../../../inc/address";
 import { ScDocument } from "../../../inc/document";
+import { ScRangeData } from "../tool/rangenam";
 import { CanInsertCol, CanInsertRow, GetInsDelRanges } from "./document.fit-block";
 
 /** Creates a normal Calc workbook for structural admission. @returns Actual workbook. */
@@ -52,6 +53,69 @@ it("rejects only merges crossing the structural strip and preserves the unchange
     doc.DoMerge(4, 3, 5, 4, 0);
     expect(doc.CanFitBlock(before, next)).toBe(false);
     expect(doc.CanFitBlock(before, before)).toBe(true);
+  } finally {
+    doc.Dispose();
+  }
+});
+
+it("grows both axes and moves neighbors within the original column and row strips", /** Verifies native insertion order and inverse shrink through actual cell stores. @returns Nothing. */ () => {
+  const doc = workbook();
+  try {
+    const oldArea = new ScRange(1, 1, 0, 2, 2, 0);
+    const newArea = new ScRange(1, 1, 0, 3, 3, 0);
+    const oldCorner = new ScAddress(1, 1, 0);
+    const right = new ScAddress(3, 1, 0);
+    const down = new ScAddress(3, 3, 0);
+    const outside = new ScAddress(4, 3, 0);
+    doc.SetValue(oldCorner, 12);
+    doc.SetValue(right, 13);
+    doc.SetValue(down, 14);
+    doc.SetValue(outside, 15);
+    expect(doc.CanFitBlock(oldArea, newArea)).toBe(true);
+    doc.FitBlock(oldArea, newArea);
+    expect(doc.GetValue(oldCorner)).toBe(0);
+    expect(doc.GetValue(right)).toBe(0);
+    expect(doc.GetValue(new ScAddress(4, 1, 0))).toBe(13);
+    expect(doc.GetValue(new ScAddress(3, 4, 0))).toBe(14);
+    expect(doc.GetValue(outside)).toBe(15);
+    doc.FitBlock(newArea, oldArea);
+    expect(doc.GetValue(right)).toBe(13);
+    expect(doc.GetValue(down)).toBe(14);
+    expect(doc.GetValue(outside)).toBe(15);
+  } finally {
+    doc.Dispose();
+  }
+});
+
+it("expands matching formulas and absolute workbook names while leaving the local definition narrow", /** Checks the original UpdateGrow routing and separate sheet name collection. @returns Nothing. */ () => {
+  const doc = workbook();
+  try {
+    doc.InsertTab(1, unicode("Other"));
+    const original = new ScRange(0, 0, 0, 1, 1, 0);
+    const expanded = new ScRange(0, 0, 0, 2, 2, 0);
+    const formula = new ScAddress(0, 0, 1);
+    const nameFormula = new ScAddress(1, 0, 1);
+    const workbookName = new ScRangeData(doc, "SourceExtent", original.aStart);
+    const localName = new ScRangeData(doc, "LocalExtent", original.aStart);
+    for (const name of [workbookName, localName])
+      name.CompileRangeData("$Sheet1.$A$1:$B$2", doc.GetGrammar());
+    expect(doc.GetRangeName()?.insert(workbookName)).toBe(true);
+    expect(doc.GetRangeName(0)?.insert(localName)).toBe(true);
+    doc.SetValue(new ScAddress(0, 0, 0), 12);
+    doc.SetFormula(formula, unicode("=SUM(Sheet1.A1:B2)"), doc.GetGrammar());
+    doc.SetFormula(nameFormula, unicode("=SUM(SourceExtent)"), doc.GetGrammar());
+    doc.FitBlock(original, expanded, false);
+    doc.SetValue(new ScAddress(2, 2, 0), 13);
+    const direct = doc.GetFormulaCell(formula);
+    assert(direct);
+    expect(text(direct.GetFormula(doc.GetGrammar()))).toMatch(/C3/u);
+    const resolved = new ScRange();
+    expect(workbookName.IsReference(resolved)).toBe(true);
+    expect(resolved.equals(expanded)).toBe(true);
+    expect(localName.IsReference(resolved)).toBe(true);
+    expect(resolved.equals(original)).toBe(true);
+    expect(doc.GetValue(formula)).toBe(25);
+    expect(doc.GetValue(nameFormula)).toBe(25);
   } finally {
     doc.Dispose();
   }
