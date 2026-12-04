@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612040022-5DFMKD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-04T00:30:52.908Z",
+  "verdict": "pass",
+  "summary": "Native structural reference and fit admission are verified through token, merge and existing External Data paths.",
+  "evaluated_sha": "9925595c74042baf04e3c4de0e3022e2083c1678",
+  "blueprint_digest": "eaf70c0437e307ea9ee48f69effb5ce4c4ec93277207a5838920f6a43db6b818",
+  "findings": [
+    "Tests cover the original insertion and deletion scenarios, named and external references, storage edge capacity, and registered-but-unpopulated areas."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612040022-5DFMKD/README.md",
+    "output/calc-next/fit-final-tests.log",
+    "output/calc-next/fit-token-retest.log",
+    "output/calc-next/fit-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The verified structural primitives precede store relocation and linked-area refresh."
+  ]
+}
