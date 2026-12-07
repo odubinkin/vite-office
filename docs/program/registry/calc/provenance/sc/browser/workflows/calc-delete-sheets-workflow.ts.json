@@ -21,6 +21,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
           "marker": "inserts three default sheets before the current tab as in native Go to Sheet setup"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
         }
       ]
     },
@@ -28,7 +32,8 @@
     "rationale": "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.",
     "responsibilities": [
       "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.",
-      "Registers additional native tab commands under the existing worksheet menu and dialog admission."
+      "Registers additional native tab commands under the existing worksheet menu and dialog admission.",
+      "Registers Duplicate Sheet with the original tab command family."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -552,6 +552,32 @@ export class ScDBCollection {
     return adjacent ?? this.document.GetAnonymousDBData(cursor.Tab());
   }
 
+  /** Copies the native named ranges on a source sheet and allocates new formula indices. @param source - Original sheet. @param target - New sheet. @returns Original and copied database indices for scenario copies. */
+  CopyToTable(source: number, target: number): Map<number, number> {
+    const indices = new Map<number, number>();
+    for (const original of [...this.maNamedDBs]) {
+      const area = original.GetArea();
+      if (area.aStart.Tab() !== source) continue;
+      const name = original.GetName();
+      const parts = /^(.*_)(-?(?:0|[1-9][0-9]*))$/u.exec(name);
+      const prefix = parts?.[1] ?? name + "_";
+      let index = Number(parts?.[2] ?? 1);
+      if (!Number.isSafeInteger(index) || index >= 2147483647) index = 1;
+      let replacement: string;
+      do replacement = prefix + ++index;
+      while (this.maNamedDBs.findByUpperName(replacement.toUpperCase()));
+      const copy = original.Clone(replacement);
+      area.aStart.SetTab(target);
+      area.aEnd.SetTab(target);
+      copy.SetArea(area);
+      copy.SetModified(target !== source);
+      copy.SetIndex(0);
+      if (this.maNamedDBs.insert(copy)) indices.set(original.GetIndex(), copy.GetIndex());
+      else copy.Dispose();
+    }
+    return indices;
+  }
+
   /** Borrows globally named ranges. @returns Native named container. */
   getNamedDBs(): NamedDBs {
     return this.maNamedDBs;

@@ -52,3 +52,20 @@ export function UpdateTabReferences(
     }
   }
 }
+
+/** Retains explicit relative references to other sheets when copying a sheet whose insertion was already applied. @param code - Copied formula code. @param source - Source tab after insertion. @param target - Receiving tab. @returns Nothing. */
+export function AdjustRelativeTabRefs(code: ScTokenArray, source: number, target: number): void {
+  /** Rebases nonzero sheet offsets without changing an unqualified local address. @param reference - Owned endpoint. @returns Nothing. */
+  function adjust(reference: ScSingleRefData): void {
+    if (!reference.IsTabDeleted() && reference.IsTabRel() && reference.Tab() !== 0)
+      reference.SetRelTab(reference.Tab() + source - target);
+  }
+  for (const token of new Set([...code.Tokens(), ...code.RPNTokens()])) {
+    if (token instanceof ScSingleRefToken) adjust(token.GetSingleRef());
+    else if (token instanceof ScDoubleRefToken) {
+      const range = token.GetDoubleRef();
+      adjust(range.Ref1);
+      adjust(range.Ref2);
+    }
+  }
+}

@@ -454,6 +454,23 @@ export class ScViewData {
       if (tab >= index) this.SetTabNo(tab - 1);
     }
   }
+  /** Copies per-sheet view data and shifts existing tab positions with the inserted worksheet. @param source - Source index before insertion. @param target - Destination index. @returns Nothing. */
+  CopyTab(source: number, target: number): void {
+    const tab = this.maTabData[source];
+    this.UpdateScenarioTab(target, true);
+    if (tab) this.maTabData[target] = Object.assign(new ScViewDataTable(), tab);
+  }
+
+  /** Relocates the original per-tab view entry during sheet history replay. @param source - Previous view index. @param target - Destination view index. @returns Nothing. */
+  MoveTab(source: number, target: number): void {
+    const [tab] = this.maTabData.splice(source, 1);
+    if (target < this.maTabData.length) this.maTabData.splice(target, 0, tab);
+    else this.maTabData[target] = tab;
+    this.SetTabNo(this.mnTabNumber);
+    this.maMarkData.DeleteTab(source);
+    this.maMarkData.InsertTab(target);
+  }
+
   /** Allocates only the requested cursor slot, preserving unvisited holes and prior cursor values. @param nNewTab - Valid tab index, caller precondition. @returns Nothing. */
   private CreateTabData(nNewTab: number): void {
     if (this.maTabData.length <= nNewTab) this.maTabData.length = nNewTab + 1;

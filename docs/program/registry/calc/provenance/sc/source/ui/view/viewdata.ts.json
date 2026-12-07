@@ -20,7 +20,9 @@
       "ScPasteFlags",
       "IsPasteMode",
       "ShowPasteSource",
-      "SetPasteMode"
+      "SetPasteMode",
+      "CopyTab",
+      "MoveTab"
     ],
     "upstreamSymbols": [
       "ScViewData",
@@ -29,7 +31,9 @@
       "GetPosY",
       "SetActivePart",
       "ScViewData::GetMultiArea",
-      "ScViewData::InsertTab"
+      "ScViewData::InsertTab",
+      "ScViewData::CopyTab(",
+      "ScViewData::MoveTab("
     ],
     "preservedResponsibilities": [
       "Task4XSBZ5 implements the native document-bound ScViewData cursor subset, with actual borrowed ScDocument and ScMarkData. Per-sheet ScViewDataTable fields start at zero, old-cursor validity starts false, active pane starts SC_SPLIT_BOTTOMLEFT. SetTabNo keeps native ValidTab guard and lazily creates only the requested slot, independently of selected-sheet marks. Cursor accessors, old-cursor fallback/reset and absent-tab sentinel follow source. Coordinate setters retain caller validity preconditions rather than inventing clamping. JS GC replaces physical per-table ownership only; no cell data, document projection, allocator or window service is created. Header declarations are reexported from the TypeScript implementation as existing Calc boundaries do. Geometry,hidden/alternate sheet-view,zoom/window/configuration services are outside this cursor subset.",
@@ -48,7 +52,8 @@
       "Maintains per-sheet view ownership and selection indices when scenario tabs are inserted or removed.",
       "Retains the original starting column of a Tab sequence on the active worksheet view owner.",
       "Keeps the source view-local clipboard Mode and Border flags.",
-      "Owns the current number of formula bar lines per attached Calc view."
+      "Owns the current number of formula bar lines per attached Calc view.",
+      "Clones view data on initial copy and moves the view entry during original redo."
     ],
     "omittedResponsibilities": [
       "Represented document-bound cursor,mark,reference start/end/type and Ctrl-mouse state use original fields/defaults. Complete ScViewData construction,device geometry,zoom,windows,hidden/alternate sheet views and view persistence remain unported.",
@@ -131,6 +136,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "persists the signed-short formula bar height"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "CopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
         }
       ],
       "upstream": [
@@ -221,6 +234,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
           "marker": "void SetFormulaBarLines"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::CopyTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::MoveTab("
         }
       ]
     }

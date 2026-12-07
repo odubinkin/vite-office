@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopySheetLocalNames"
+    ],
+    "upstreamPath": "sc/source/core/data/document10.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CopyAdjustRangeName"
+    ],
+    "preservedResponsibilities": [
+      "Copies scoped names and source-dependent global definitions into the receiving sheet with adjusted reference and name tokens."
+    ],
+    "omittedResponsibilities": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native sheet-copy responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+          "marker": "CopySheetLocalNames"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyAdjustRangeName("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::CopyUsedNames("
+        }
+      ]
+    }
+  }
+}

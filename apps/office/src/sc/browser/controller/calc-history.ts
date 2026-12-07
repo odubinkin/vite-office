@@ -8,6 +8,7 @@ import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
 import { ScUndoRefreshLink } from "../../source/ui/undo/undoblk.refresh-link";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
+import { ScUndoCopyTab } from "../../source/ui/undo/undotab.copy";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
@@ -70,6 +71,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   const structuralAction =
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoCopyTab ||
     cursorAction instanceof ScUndoInsertTables
       ? cursorAction
       : undefined;
@@ -143,6 +145,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoUseScenario ||
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoCopyTab ||
     cursorAction instanceof ScUndoInsertTables ||
     cursorAction instanceof ScUndoLayoutRTL ||
     cursorAction instanceof ScUndoOutline ||

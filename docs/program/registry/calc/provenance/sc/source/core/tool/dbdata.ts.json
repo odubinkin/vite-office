@@ -21,7 +21,8 @@
       "getByRange",
       "HasSortParam",
       "HasQueryParam",
-      "HasSubTotalParam"
+      "HasSubTotalParam",
+      "CopyToTable"
     ],
     "upstreamSymbols": [
       "ScDBData::ScDBData",
@@ -41,7 +42,8 @@
       "ScDBCollection::AnonDBs::getByRange",
       "ScDBData::HasSortParam",
       "ScDBData::HasQueryParam",
-      "ScDBData::HasSubTotalParam"
+      "ScDBData::HasSubTotalParam",
+      "ScDBCollection::CopyToTable("
     ],
     "preservedResponsibilities": [
       "Owns the database area, native flags and query, preserving separate named and anonymous storage and the name index counter.",
@@ -56,7 +58,8 @@
       "Supplies the native database header flag for automatic Duplicate Records dialog setup.",
       "Includes the document-temporary range at the last lookup priority.",
       "Finds or constructs the original document-wide anonymous database range descriptor.",
-      "Reports presence of the original sort, filter and subtotal metadata from their native owners."
+      "Reports presence of the original sort, filter and subtotal metadata from their native owners.",
+      "Keeps named database copies and their index allocation with the original collection owner."
     ],
     "omittedResponsibilities": [
       "Reference updates, table column listeners, database source refresh and database formula evaluation remain unported."
@@ -166,6 +169,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-database-repeat.test.tsx",
           "marker": "shuffles the original rows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "CopyToTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
         }
       ],
       "upstream": [
@@ -252,6 +263,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
           "marker": "ScDBData::HasSubTotalParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::CopyToTable("
         }
       ]
     }

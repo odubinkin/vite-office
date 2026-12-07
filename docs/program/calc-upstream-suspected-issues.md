@@ -10440,3 +10440,33 @@ preserves the original formulas and worksheet behavior.
 - [Native report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.cxx#L60)
 - [Native CHITEST degrees of freedom](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L2848)
 - [Calc single-column report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1065: An inserted copy can lose its scenario settings until Redo
+
+After a same-document copy, the view looks up scenario settings using the
+source index from before insertion. Redo accounts for the insertion before
+reading the settings. For example, select sheets 1 and 3 with sheet 1 active
+and a hidden scenario immediately after sheet 3. Copying after sheet 1
+inserts the new scenario before its source. Its original index now refers
+to the preceding sheet, so the scenario copy is visible and has no scenario
+settings. Redo restores its hidden state and scenario settings. Calc
+preserves both lookup rules.
+
+- [Initial copy lookup](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L3126)
+- [Redo lookup](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L780)
+- [Calc copy and Redo regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx)
+
+## CALC-1066: Redo of Copy Sheet moves the source sheet's view data
+
+The initial sheet-copy notification calls `ScViewData::CopyTab` and keeps an
+independent view entry on the source. Redo copies the document sheet again but
+calls `ScViewData::MoveTab` on the view. Copying the first of two sheets to the
+second position leaves a copy of the first sheet's cursor on both tabs. On
+Redo, the source's saved cursor moves to the second position and the original
+second sheet's view entry shifts to the first position. Calc preserves the
+copy and move operations at the corresponding stages.
+
+- [Initial copy view notification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L1114)
+- [Redo view relocation](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L783)
+- [Native view state operations](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L952)
+- [Calc cursor regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx)

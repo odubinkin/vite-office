@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/TableContentCopier.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopyTableContents"
+    ],
+    "upstreamPath": "sc/source/core/data/TableContentCopier.cxx",
+    "upstreamSymbols": [
+      "sc::TableContentCopier::performCopy",
+      "mpSourceTab->CopyCaptionsToTable"
+    ],
+    "preservedResponsibilities": [
+      "Shares original cell and geometry copying, page settings, print ranges, RTL and late note-caption copying between sheet operations."
+    ],
+    "omittedResponsibilities": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/TableContentCopier.ts",
+          "marker": "CopyTableContents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::performCopy("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "mpSourceTab->CopyCaptionsToTable("
+        }
+      ]
+    }
+  }
+}

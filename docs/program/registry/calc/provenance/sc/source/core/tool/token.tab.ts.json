@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/reference-protocol.test.ts",
           "marker": "shrinks native 3D endpoints and invalidates sheet-local names on tab deletion"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.tab.ts",
+          "marker": "AdjustRelativeTabRefs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
         }
       ],
       "upstream": [
@@ -31,6 +39,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
           "marker": "ScTokenArray::AdjustReferenceOnDeletedTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustRelativeTabRefs("
         }
       ]
     },
@@ -38,14 +50,17 @@
     "upstreamPath": "sc/source/core/tool/token.cxx",
     "upstreamSymbols": [
       "ScTokenArray::AdjustReferenceOnShift",
-      "ScTokenArray::AdjustReferenceOnDeletedTab"
+      "ScTokenArray::AdjustReferenceOnDeletedTab",
+      "ScTokenArray::AdjustRelativeTabRefs("
     ],
     "localSymbols": [
-      "UpdateTabReferences"
+      "UpdateTabReferences",
+      "AdjustRelativeTabRefs"
     ],
     "preservedResponsibilities": [
       "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags.",
-      "Adjusts native single references, 3D range endpoints and reference tokens for lost sheet names."
+      "Adjusts native single references, 3D range endpoints and reference tokens for lost sheet names.",
+      "Keeps own-sheet relative references local and retargets other relative tab offsets from the receiving sheet."
     ],
     "omittedResponsibilities": [
       "This source partition covers scenario creation and extension within the existing browser document model."

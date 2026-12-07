@@ -19,6 +19,7 @@ import {
   type CalcScenarioDialog,
   type CalcScenarioDialogResult,
 } from "./calc-scenario-workflow";
+import { createCalcDuplicateSheetSlot } from "./calc-duplicate-sheet-workflow";
 import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 
 const FID_DELETE_TABLE = 26223;
@@ -154,5 +155,6 @@ export function createCalcSheetTabActionSlots(
     ...createCalcRenameSheetSlots(canOpen),
     ...createCalcScenarioSlots(canOpen),
     createCalcDeleteSheetsSlot(canOpen),
+    createCalcDuplicateSheetSlot(canOpen),
   ];
 }

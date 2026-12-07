@@ -4,8 +4,7 @@ import { FormulaIndexToken } from "../../../../formula/source/core/api/token.val
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
 import type { OUStringConstReference } from "../../../../sal/inc/rtl/ustring";
 import { MAXTAB, ScRange, ValidTab } from "../../../inc/address";
-import { CopyToDocContext } from "../../../inc/clipcontext";
-import { InsertDeleteFlags, ScCloneFlags, ScGlobal, UpdateRefMode } from "../../../inc/global";
+import { InsertDeleteFlags, ScGlobal, UpdateRefMode } from "../../../inc/global";
 import type { ScMarkData } from "../../../inc/markdata";
 import { AutoCalcSwitch } from "../../../inc/scopetools";
 import type { ScTokenArray } from "../../../inc/tokenarray";
@@ -17,7 +16,7 @@ import {
 } from "../../../inc/refupdatecontext";
 import { ScHorizontalCellIterator } from "../../../inc/dociter";
 import type { ScDocument } from "../../../inc/document";
-import { CopyCaptionsToTable } from "./table2.copydata";
+import { CopyTableContents } from "./TableContentCopier";
 import type { ScDBData } from "../tool/dbdata";
 import { UpdateTabReferences } from "../tool/token.tab";
 
@@ -121,34 +120,16 @@ function UpdateDatabaseTabs(entry: ScDBData, map: (tab: number) => number | null
   return true;
 }
 
-/** Copies the sheet's named database ranges with the original incremented suffix. @param doc - Workbook. @param source - Base sheet. @param target - Scenario sheet. @returns Mapping from original database token indices. */
-function CopyScenarioDatabases(
-  doc: ScDocument,
-  source: number,
-  target: number,
-): Map<number, number> {
-  const tables = doc.GetDBCollection().getNamedDBs();
-  const indices = new Map<number, number>();
-  for (const original of [...tables]) {
-    const area = original.GetArea();
-    if (area.aStart.Tab() !== source) continue;
-    const name = original.GetName();
-    const parts = /^(.*_)(-?(?:0|[1-9][0-9]*))$/u.exec(name);
-    const prefix = parts?.[1] ?? name + "_";
-    let index = Number(parts?.[2] ?? 1);
-    if (!Number.isSafeInteger(index) || index >= 2147483647) index = 1;
-    let replacement: string;
-    do replacement = prefix + ++index;
-    while (tables.findByUpperName(replacement.toUpperCase()));
-    const copy = original.Clone(replacement);
-    area.aStart.SetTab(target);
-    area.aEnd.SetTab(target);
-    copy.SetArea(area);
-    copy.SetIndex(0);
-    if (tables.insert(copy)) indices.set(original.GetIndex(), copy.GetIndex());
-    else copy.Dispose();
-  }
-  return indices;
+/** Copies scenario options from the tab chosen by the view or undo command. @param doc - Workbook. @param source - Source index in the current list. @param target - Copied tab. @returns Nothing. */
+export function CopyScenarioTabSettings(doc: ScDocument, source: number, target: number): void {
+  const base = doc.FetchTable(source),
+    copy = doc.FetchTable(target);
+  if (!base?.IsScenario() || !copy) return;
+  const { comment, color, flags } = base.GetScenarioData();
+  copy.SetScenario(true);
+  copy.SetScenarioData(comment, color, flags);
+  copy.SetActiveScenario(base.IsActiveScenario());
+  copy.SetVisible(base.IsVisible());
 }
 
 /** Inserts and copies the selected or complete source table using the native table copy owners. @param doc - Workbook. @param source - Base sheet index. @param target - Inserted sheet index. @param name - Temporary valid copy name. @param marks - Marked content restriction. @returns Whether copied. */
@@ -170,48 +151,16 @@ export function CopyScenarioTab(
     const copy = doc.FetchTable(target);
     if (!copy) return false;
     try {
-      base.CopyToTable(
-        new CopyToDocContext(doc),
-        0,
-        0,
-        doc.MaxCol(),
-        doc.MaxRow(),
-        InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.EDITATTR,
-        marks !== null,
+      CopyTableContents(
+        doc,
+        base,
         copy,
+        target,
         marks,
-        false,
-        true,
-        ScCloneFlags.Default,
-        false,
+        InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.EDITATTR,
       );
-      copy.SetLayoutRTL(base.IsLayoutRTL());
-      copy.SetLoadingRTL(base.IsLoadingRTL());
-      copy.SetTabBgColor(base.GetTabBgColor());
-      copy.SetPageStyle(base.GetPageStyle());
-      if (base.IsPrintEntireSheet()) copy.SetPrintEntireSheet();
-      /** Moves a copied print reference to the new tab. @param range - Original print setting. @returns Copied reference. */
-      function printRange(range: ScRange): ScRange {
-        return new ScRange(
-          range.aStart.Col(),
-          range.aStart.Row(),
-          target,
-          range.aEnd.Col(),
-          range.aEnd.Row(),
-          target,
-        );
-      }
-      for (let index = 0; index < base.GetPrintRangeCount(); index++) {
-        const range = base.GetPrintRange(index);
-        if (range) copy.AddPrintRange(printRange(range));
-      }
-      const repeatCol = base.GetRepeatColRange();
-      const repeatRow = base.GetRepeatRowRange();
-      if (repeatCol) copy.SetRepeatColRange(printRange(repeatCol));
-      if (repeatRow) copy.SetRepeatRowRange(printRange(repeatRow));
-      CopyCaptionsToTable.call(base, 0, 0, doc.MaxCol(), doc.MaxRow(), copy);
 
-      const indices = CopyScenarioDatabases(doc, source, target);
+      const indices = doc.GetDBCollection().CopyToTable(source, target);
       const names = copy.GetRangeName();
       const imported = new Map<string, number>();
       /** Localizes named tokens used by copied formulas and their dependent definitions. @param code - Copied token array. @returns Nothing. */

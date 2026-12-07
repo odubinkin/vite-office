@@ -34,7 +34,8 @@
       "Restores the active source sheet and range after browser invocation of native sort history.",
       "Restores the marked area and sheet through the browser history dispatcher.",
       "Applies the original native refreshed range selection in the shared browser history lifecycle.",
-      "Preserves the original active worksheet selection during compound numeric history."
+      "Preserves the original active worksheet selection during compound numeric history.",
+      "Restores the view and invalidates worksheet state after browser undo or redo of a grouped copy."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -189,6 +190,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-random-fill.test.tsx",
           "marker": "ports fillRandomNumber.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
         }
       ],
       "upstream": [

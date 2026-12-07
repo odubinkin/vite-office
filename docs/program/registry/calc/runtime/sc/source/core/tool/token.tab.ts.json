@@ -9,7 +9,8 @@
     "subsystem": "scenario-creation",
     "capabilityIds": [
       "CAP-57eeb3af-7a38-4cd0-bd2d-f90bc94a6b98",
-      "CAP-b4367895-682f-400e-aecf-effb29aec332"
+      "CAP-b4367895-682f-400e-aecf-effb29aec332",
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,12 +20,15 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/token.tab.ts",
         "apps/office/src/sc/browser/presentation/calc-scenarios.test.tsx",
-        "apps/office/src/sc/source/core/data/reference-protocol.test.ts"
+        "apps/office/src/sc/source/core/data/reference-protocol.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/token.cxx"
       ],
-      "justification": "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags.",
+      "justification": "Shifts lexical and compiled tab reference tokens while retaining relative and deleted reference flags.\nRKMNQP: Keeps own-sheet relative references local and retargets other relative tab offsets from the receiving sheet.",
       "knownViolations": [],
       "localSymbols": [
-        "UpdateTabReferences"
+        "UpdateTabReferences",
+        "AdjustRelativeTabRefs"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/tool/token.cxx",
