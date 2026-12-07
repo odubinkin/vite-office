@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071519-KTB3ME",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T15:45:07.308Z",
+  "verdict": "pass",
+  "summary": "Native Calc RangeFinder reference scan, rendering, settings and edit tracking verified.",
+  "evaluated_sha": "6ad0114ef0b69a547f90a42a543f325a7f850d47",
+  "blueprint_digest": "67080a4b997917d7a80070c08dc696d39a0f8191a02633a133479c78d9e2eb4c",
+  "findings": [
+    "Actual worksheet and editor share the native reference list; original resize, flags, cancellation, clipping, preference and scan validity pass; documented upstream arithmetic and eligibility retained."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071519-KTB3ME/README.md",
+    "output/calc-next/rangefinder-corrected-tests.log",
+    "output/calc-next/rangefinder-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
