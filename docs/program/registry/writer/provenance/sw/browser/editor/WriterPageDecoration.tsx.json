@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/WriterPageDecoration.tsx",
+    "rationale": "Paints the existing page fill, border and native text and baseline grids in one page-decoration component. The browser projects native page paint as device DOM and CSS.",
+    "responsibilities": [
+      "Paints the existing page fill, border and native text and baseline grids in one page-decoration component."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/WriterPageDecoration.tsx",
+          "marker": "WriterPageDecoration"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
+          "marker": "enters Crop from the native graphic context menu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx",
+          "marker": "SwPageFrame::PaintGrid"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/paintfrm.cxx",
+          "marker": "SwPageFrame::PaintBaselineGrid"
+        }
+      ]
+    },
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects native page paint as device DOM and CSS."
+    }
+  }
+}

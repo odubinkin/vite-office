@@ -297,7 +297,7 @@ export class BrowserWriterEditWindow {
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
         if (event.key === "Escape") {
-          shell.UnselectFrame();
+          if (!shell.EndCropImage()) shell.UnselectFrame();
           event.preventDefault();
         } else if (event.key === "Backspace" || event.key === "Delete") {
           event.preventDefault();

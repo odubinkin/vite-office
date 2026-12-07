@@ -2,6 +2,7 @@
 import { SwEditShell } from "../edit/edtab";
 import { SwTable, type SwTableBox, type SwTableFormat } from "../table/swtable";
 import { SwTableNode, SwTableBoxStartNode, type SwStartNode } from "../docnode/node";
+import { GotoObj } from "./feshview";
 import { SetPageStyle } from "./fedesc";
 import type { SwPageDesc } from "../layout/pagedesc";
 import { CheckSplitCells } from "./tblsel";
@@ -26,12 +27,7 @@ import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwPosition } from "../crsr/pam";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../layout/atrfrm";
 import { IsFlyAnchorCycle } from "../doc/docfly-anchor";
-import {
-  GetFlyFrameFormats,
-  SetFlyFrameAttr,
-  SetFrameFormatToFly,
-  type SwNavigatorFlyType,
-} from "../doc/docfly";
+import { SetFlyFrameAttr, SetFrameFormatToFly, type SwNavigatorFlyType } from "../doc/docfly";
 import { SvxProtectItem } from "../../../../editeng/source/items/frmitems";
 import { RES_ANCHOR, RES_PROTECT, RES_VERT_ORIENT } from "../../../inc/hintids";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -99,6 +95,7 @@ export interface SwFlyNavigationLayout {
 /** Native frame-editing shell inherits the existing editing shell without an operation adapter. */
 export abstract class SwFEShell extends SwEditShell {
   private selectedFly: SwFlyFrameFormat | undefined;
+  private cropFly: SwFlyFrameFormat | undefined;
   private flyNavigationLayout: SwFlyNavigationLayout | undefined;
 
   /** Installs the physical layout queries for fly navigation. @param layout - Current layout device. @returns Cleanup for that device. */
@@ -114,6 +111,29 @@ export abstract class SwFEShell extends SwEditShell {
     return this.selectedFly && this.GetDoc().GetSpzFrameFormats().IsAlive(this.selectedFly)
       ? this.selectedFly
       : undefined;
+  }
+
+  /** Resolves the selected original fly in Crop drag mode. @returns Active crop target. */
+  public GetCropFly(): SwFlyFrameFormat | undefined {
+    const selected = this.GetSelectedFlyFrame();
+    return selected === this.cropFly ? selected : undefined;
+  }
+
+  /** Enters the native Crop drag mode for the selected graphic. @returns Whether the mode changed. */
+  public StartCropImage(): boolean {
+    const selected = this.GetSelectedFlyFrame();
+    if (!selected || selected === this.cropFly) return false;
+    this.cropFly = selected;
+    this.UpdateTableCursor(true);
+    return true;
+  }
+
+  /** Leaves Crop drag mode while keeping the original fly selected. @returns Whether the mode changed. */
+  public EndCropImage(): boolean {
+    if (!this.cropFly) return false;
+    this.cropFly = undefined;
+    this.UpdateTableCursor(true);
+    return true;
   }
 
   /** Applies admitted attributes through the selected fly and publishes its document update. @param items - Set of native frame attributes. @returns Whether the format changed. */
@@ -290,6 +310,7 @@ export abstract class SwFEShell extends SwEditShell {
   protected ClearFlySelection(): boolean {
     const changed = this.selectedFly !== undefined;
     this.selectedFly = undefined;
+    this.cropFly = undefined;
     return changed;
   }
 
@@ -324,6 +345,7 @@ export abstract class SwFEShell extends SwEditShell {
   public SelectFlyFrame(format: SwFlyFrameFormat): boolean {
     if (!this.GetDoc().GetSpzFrameFormats().IsAlive(format)) return false;
     this.ClearMark();
+    if (format !== this.selectedFly) this.cropFly = undefined;
     this.selectedFly = format;
     this.UpdateTableCursor(true);
     return true;
@@ -334,47 +356,12 @@ export abstract class SwFEShell extends SwEditShell {
     return this.flyNavigationLayout?.GetFramePosition(format);
   }
 
-  /** Selects the preceding or following object by physical Y and X, with native wrap. @param type - Native fly kind. @param forward - True for next. @returns Whether an object was selected. */
+  /** Selects the preceding or following object in physical reading order. @param type - Native fly kind. @param forward - True for next. @returns Whether an object was selected. */
   public GotoObj(type: SwNavigatorFlyType, forward: boolean): boolean {
-    const selected = this.GetSelectedFlyFrame();
-    const start = selected
-      ? this.GetFlyPosition(selected)
+    const cursor = this.GetSelectedFlyFrame()
+      ? undefined
       : this.flyNavigationLayout?.GetCursorPosition();
-    const positioned = GetFlyFrameFormats(this.GetDoc()).flatMap(
-      /** Resolves actual physical position for selectable objects. @param fly - Native connected fly. @returns Positioned fly or empty. */
-      (fly) => {
-        const position = this.GetFlyPosition(fly.format);
-        return position ? [{ ...fly, ...position }] : [];
-      },
-    );
-    const direction = forward ? 1 : -1;
-    positioned.sort(
-      /** Compares in the source physical reading order. @param first - First object. @param second - Second object. @returns Directional comparison. */
-      (first, second) => direction * (first.y - second.y || first.x - second.x),
-    );
-    const eligible = positioned.filter(
-      /** Matches the requested native fly kind. @param fly - Positioned object. @returns Whether eligible. */
-      (fly) => fly.type === type,
-    );
-    const sameRow =
-      start &&
-      eligible.some(
-        /** Detects the native same-height secondary scan. @param fly - Type-matched object. @returns Whether ahead on the same row. */
-        (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
-      );
-    const match =
-      start &&
-      (sameRow
-        ? positioned.find(
-            /** Preserves the source scan across frame kinds on the same row. @param fly - Represented object. @returns Whether ahead horizontally. */
-            (fly) => fly.y === start.y && direction * (fly.x - start.x) > 0,
-          )
-        : eligible.find(
-            /** Selects the closest object in the requested vertical direction. @param fly - Type-matched object. @returns Whether ahead vertically. */
-            (fly) => direction * (fly.y - start.y) > 0,
-          ));
-    const target = match || eligible[0];
-    return target ? this.GotoFly(target.format) : false;
+    return GotoObj(this, type, forward, cursor);
   }
 
   /** Resolves current native cell-frame row geometry without a projected height array. @param result - Output carrier. @returns Whether represented. */

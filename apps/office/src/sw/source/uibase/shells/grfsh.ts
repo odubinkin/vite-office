@@ -45,6 +45,20 @@ export function createGraphicSlots(
   ] as const;
   return [
     ...insertionSlots,
+    {
+      id: WRITER_COMMAND_IDS.cropImage,
+      capabilityId: "CAP-0112",
+      /** Admits a selected, nonempty native graphic with writable content. @returns Whether Crop is available. */
+      isEnabled: () => {
+        const node = GetGraphicReplacementTarget(shell, true);
+        return node !== undefined && !node.GetGraphic().IsNone();
+      },
+      /** Enters the original drawing crop mode. @returns Whether the mode changed. */
+      execute: () => {
+        const node = GetGraphicReplacementTarget(shell, true);
+        return node !== undefined && !node.GetGraphic().IsNone() && shell.StartCropImage();
+      },
+    },
     ...rotationSlots.map(
       /** Binds one original graphic rotation command. @param entry - Slot and angle increment. @returns Native rotation handler. */
       ([id, increment]): WriterSlotHandler<unknown> => {

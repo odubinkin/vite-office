@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/frmedt/feshview.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/frmedt/feshview.ts#GotoObj",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx#enters Crop from the native graphic context menu",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#SwFEShell::GotoObj"
+      ],
+      "justification": "Owns the existing physical fly-frame traversal in the native feshview module. Physical object origins are provided by the layout adapter.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GotoObj"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/frmedt/feshview.cxx",
+      "upstreamSymbols": [
+        "SwFEShell::GotoObj"
+      ]
+    }
+  }
+}

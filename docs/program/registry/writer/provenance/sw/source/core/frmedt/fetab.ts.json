@@ -12,7 +12,10 @@
       "SetMouseTabCols",
       "GetTabCols_",
       "GetPhyPageNum",
-      "SelectFlyFrame"
+      "SelectFlyFrame",
+      "StartCropImage",
+      "EndCropImage",
+      "GetCropFly"
     ],
     "upstreamSymbols": [
       "void SwFEShell::SetTableAttr",
@@ -59,7 +62,8 @@
       "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command.",
       "Resolves the actual physical page of the selected fly or model cursor for a page anchor.",
       "Runs merge against the displayed table cursor and restores ordinary editing mode in the surviving cell.",
-      "Exposes the existing native selection of a registered fly for graphic pointer input and successful label insertion."
+      "Exposes the existing native selection of a registered fly for graphic pointer input and successful label insertion.",
+      "Stores the current selected frame's Crop drag mode and clears it on object selection changes."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -365,6 +369,22 @@
         {
           "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
           "marker": "SelectFlyFrame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
+          "marker": "enters Crop from the native graphic context menu"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "StartCropImage"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "EndCropImage"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "GetCropFly"
         }
       ],
       "upstream": [
@@ -599,6 +619,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
           "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "SwFEShell::StartCropImage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "Cancel crop mode"
         }
       ]
     },

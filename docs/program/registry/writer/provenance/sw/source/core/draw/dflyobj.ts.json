@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/draw/dflyobj.ts",
+          "marker": "GetFlyCropRect"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/draw/dflyobj.ts",
+          "marker": "CropFlyGraphic"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
+          "marker": "enters Crop from the native graphic context menu"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx",
+          "marker": "SwVirtFlyDrawObj::NbcCrop"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx",
+          "marker": "SwVirtFlyDrawObj::NbcMove"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/svdraw/svddrgmt.cxx",
+          "marker": "SdrDragCrop::EndSdrDrag"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SetResizeProtect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/svdraw/svddrgmt.cxx",
+          "marker": "SdrDragObjOwn::BeginSdrDrag"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/draw/dflyobj.ts",
+    "localSymbols": [
+      "GetFlyCropRect",
+      "CropFlyGraphic"
+    ],
+    "omittedResponsibilities": [
+      "The browser fly uses its current viewport, preserves authored percentage attributes, and retains the attached text anchor instead of resolving a new anchor during crop movement."
+    ],
+    "preservedResponsibilities": [
+      "Converts an unrotated crop grip movement to original frame size, crop and movement around the rotated center."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/draw/dflyobj.cxx",
+    "upstreamSymbols": [
+      "SwVirtFlyDrawObj::NbcCrop",
+      "SwVirtFlyDrawObj::NbcMove"
+    ]
+  }
+}

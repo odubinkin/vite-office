@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 425
+revision: 426
 origin:
   system: "manual"
 depends_on:
@@ -760,6 +760,17 @@ comments:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
       - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
       - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer's native .uno:Crop enters drawing crop mode for the single selected writable image. The Format > Image and graphic popup menus use the pinned command resource. Eight grips provide a live preview in the original fly's coordinate system, including a rotated frame. Releasing a grip changes the graphic crop, frame size and represented manual position in one undo group. A size-protected graphic admits the command but restricts grip movement, as the native drawing drag owner does.
+
+      - Command: `npm run test:writer -- WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterReplaceGraphic WriterMenuBar WriterPageTextGrid WriterPageAreaDialog native-frame-properties-dialog odt-frame-anchor odt-inline-graphics --maxWorkers=2`.
+      - Result: 46 tests passed in 11 files. Scope: selected/unselected command state, native graphic popup, eight handles, live preview with no intermediate model update, normal and rotated movement, pointer cancellation, size protection, selected-frame traversal, and grouped undo. The related tests exercise image formats, dialog editing, page decoration and ODT image anchors.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `git diff --check`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
+      - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
+      - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
 
 events:
   -
@@ -1620,9 +1631,22 @@ events:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
       - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
       - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
+  -
+    type: "comment"
+    at: "2026-12-07T14:22:42.853Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer's native .uno:Crop enters drawing crop mode for the single selected writable image. The Format > Image and graphic popup menus use the pinned command resource. Eight grips provide a live preview in the original fly's coordinate system, including a rotated frame. Releasing a grip changes the graphic crop, frame size and represented manual position in one undo group. A size-protected graphic admits the command but restricts grip movement, as the native drawing drag owner does.
+
+      - Command: `npm run test:writer -- WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterReplaceGraphic WriterMenuBar WriterPageTextGrid WriterPageAreaDialog native-frame-properties-dialog odt-frame-anchor odt-inline-graphics --maxWorkers=2`.
+      - Result: 46 tests passed in 11 files. Scope: selected/unselected command state, native graphic popup, eight handles, live preview with no intermediate model update, normal and rotated movement, pointer cancellation, size protection, selected-frame traversal, and grouped undo. The related tests exercise image formats, dialog editing, page decoration and ODT image anchors.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `git diff --check`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
+      - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
+      - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T14:09:36.957Z"
+doc_updated_at: "2026-12-07T14:22:42.853Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -20,9 +20,12 @@
         "apps/office/e2e/writer-fly-anchor.spec.ts#reanchors the selected floating picture",
         "apps/office/e2e/writer-fly-anchor.spec.ts#switches a nested text fly between frame and text anchors",
         "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::GetGrfArea",
-        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::addCropHandles",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::NbcMove",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx#enters Crop from the native graphic context menu"
       ],
-      "justification": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring. Uses the cropped paint viewport when resolving the current native frame position.",
+      "justification": "Resolves the selected fly origin and nearest text position on the mounted browser page for native content anchoring. Uses the cropped paint viewport when resolving the current native frame position. Resolves the origin of the actual crop viewport during graphic selection.",
       "knownViolations": [],
       "localSymbols": [
         "findWriterFlyAnchorPosition",

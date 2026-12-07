@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/WriterGraphicCropHandles.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/WriterGraphicCropHandles.tsx#WriterGraphicCropHandles",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx#enters Crop from the native graphic context menu",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::addCropHandles",
+        "vendor/libreoffice-reference/svx/source/svdraw/svddrgmt.cxx#SdrDragCrop::EndSdrDrag",
+        "vendor/libreoffice-reference/svx/source/svdraw/svdhdl.cxx#SdrCropHdl::CreateB2dIAObject"
+      ],
+      "justification": "Presents the original eight crop grips on the native selected fly and tracks the visual gesture before release. Native drawing handles and tracking are adapted to browser pointer capture and coordinate conversion.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterGraphicCropHandles"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

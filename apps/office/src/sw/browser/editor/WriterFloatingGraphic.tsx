@@ -1,8 +1,11 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useContext, useEffect, useRef, type CSSProperties } from "react";
+import { WriterGraphicCropHandles } from "./WriterGraphicCropHandles";
+import { WriterGraphicCropContext } from "./writer-graphic-crop-context";
 import type { GraphicCropValues } from "../../../svx/source/items/grfitem";
 import type { SwMirrorGrf } from "../../source/core/graphic/grfatr";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
+import { graphicImageSource } from "../../../vcl/browser/graphic-image-source";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../svx/inc/swframetypes";
@@ -123,16 +126,14 @@ export function WriterFloatingGraphic({
         name={format.GetName()}
         image={graphic.GetGraphic()}
         crop={graphic.GetCropGrf().QueryValue()}
+        angle={graphic.GetRotationGrf().GetValue()}
+        mirror={graphic.GetMirrorGrf()}
+        rightPage={physicalPageNumber % 2 !== 0}
         style={{
           position: "absolute",
           maxWidth: "none",
           top: top / 15,
           left: left / 15,
-          transform: graphicTransform(
-            graphic.GetMirrorGrf(),
-            physicalPageNumber,
-            graphic.GetRotationGrf().GetValue(),
-          ),
           width: size.width / 15,
           height: size.height / 15,
           pointerEvents: "auto",
@@ -168,9 +169,11 @@ export function WriterInlineGraphic({
         name={value.name}
         image={value.image}
         crop={value.crop.QueryValue()}
+        angle={value.rotation}
+        mirror={value.mirror}
+        rightPage={physicalPageNumber % 2 !== 0}
         style={{
           display: "block",
-          transform: graphicTransform(value.mirror, physicalPageNumber, value.rotation),
           width: value.width / 15,
           height: value.height / 15,
           maxWidth: "none",
@@ -189,26 +192,97 @@ function WriterGraphicRaster({
   image,
   crop,
   style,
+  angle,
+  mirror,
+  rightPage,
 }: Readonly<{
   name: string;
   image: Graphic;
   crop: GraphicCropValues;
+  angle: number;
+  mirror: SwMirrorGrf;
+  rightPage: boolean;
   style: CSSProperties;
 }>): React.JSX.Element {
-  const raster = useRaster(image);
+  const active = useContext(WriterGraphicCropContext);
+  const mode = active?.name === name ? "crop" : crop.some(Boolean) ? "clipped" : "plain";
+  const raster = useRaster(image, mode);
   const [left, right, top, bottom] = crop;
-  if (!left && !right && !top && !bottom)
-    return <img alt={name} draggable={false} ref={raster} style={style} />;
+  const mirrorX = mirror.IsHorizontal(rightPage);
+  const mirrorY = mirror.IsVertical();
+  const flip = mirrorX || mirrorY ? `scale(${mirrorX ? -1 : 1}, ${mirrorY ? -1 : 1})` : "";
+  const rotate = angle ? `rotate(${-angle / 10}deg)` : "";
+  const transform = [rotate, flip].filter(Boolean).join(" ") || undefined;
+  if (mode === "plain")
+    return <img alt={name} draggable={false} ref={raster} style={{ ...style, transform }} />;
 
   const size = image.GetPrefSize();
   const width = size.Width() || Number(style.width) * 15;
   const height = size.Height() || Number(style.height) * 15;
   const retainedWidth = Math.max(1, width - left - right);
   const retainedHeight = Math.max(1, height - top - bottom);
+  if (mode === "crop" && active) {
+    const frameWidth = Number(style.width) * 15;
+    const frameHeight = Number(style.height) * 15;
+    const original: CSSProperties = {
+      position: "absolute",
+      maxWidth: "none",
+      width: ((width / retainedWidth) * frameWidth) / 15,
+      height: ((height / retainedHeight) * frameHeight) / 15,
+      left: ((-(mirrorX ? right : left) / retainedWidth) * frameWidth) / 15,
+      top: ((-(mirrorY ? bottom : top) / retainedHeight) * frameHeight) / 15,
+      transform: flip || undefined,
+    };
+    return (
+      <WriterGraphicCropHandles
+        style={style}
+        angle={angle}
+        rightPage={rightPage}
+        apply={active.apply}
+        sizeProtected={active.sizeProtected}
+        paint={
+          /** Paints the stable uncut image with the pending crop rectangle. @param rect - Unrotated crop bounds. @returns Crop preview. */
+          (rect) => (
+            <>
+              <img
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                src={graphicImageSource(image)}
+                style={{ ...original, opacity: 0.28, pointerEvents: "none" }}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  overflow: "hidden",
+                  left: rect.left / 15,
+                  top: rect.top / 15,
+                  width: rect.width / 15,
+                  height: rect.height / 15,
+                  outline: "1px solid",
+                }}
+              >
+                <img
+                  alt={name}
+                  draggable={false}
+                  ref={raster}
+                  style={{
+                    ...original,
+                    left: Number(original.left) - rect.left / 15,
+                    top: Number(original.top) - rect.top / 15,
+                  }}
+                />
+              </span>
+            </>
+          )
+        }
+      />
+    );
+  }
   return (
     <span
       data-writer-cropped-graphic=""
-      style={{ position: "relative", ...style, overflow: "hidden" }}
+      style={{ position: "relative", ...style, transform, overflow: "hidden" }}
     >
       <img
         alt={name}
@@ -227,21 +301,8 @@ function WriterGraphicRaster({
   );
 }
 
-/** Paints original rotation and native X/Y inversion around the unrotated frame center. @param mirror - Original item. @param page - Physical page number. @param angle - Graphic rotation in tenths. @returns Device raster transform. */
-function graphicTransform(
-  mirror: SwMirrorGrf | undefined,
-  page: number,
-  angle = 0,
-): string | undefined {
-  const x = mirror?.IsHorizontal(page % 2 !== 0) ? -1 : 1;
-  const y = mirror?.IsVertical() ? -1 : 1;
-  const rotate = angle ? `rotate(${-angle / 10}deg)` : "";
-  const scale = x === 1 && y === 1 ? "" : `scale(${x}, ${y})`;
-  return [rotate, scale].filter(Boolean).join(" ") || undefined;
-}
-
-/** Binds encoded graphic pixels to a browser device image. @param image - Native raster value. @returns Mounted browser raster reference. */
-function useRaster(image: Graphic) {
+/** Binds encoded graphic pixels to a browser device image. @param image - Native raster value. @param mode - Mounted paint branch. @returns Mounted browser raster reference. */
+function useRaster(image: Graphic, mode: string) {
   const raster = useRef<HTMLImageElement | null>(null);
   useEffect(
     /** Binds the original raster data at the browser device boundary. @returns Object URL cleanup. */
@@ -256,7 +317,7 @@ function useRaster(image: Graphic) {
         URL.revokeObjectURL(url);
       };
     },
-    [image],
+    [image, mode],
   );
   return raster;
 }

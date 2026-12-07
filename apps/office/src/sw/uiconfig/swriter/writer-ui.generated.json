@@ -89,6 +89,7 @@
     "autoSum": ".uno:AutoSum",
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertGraphic": ".uno:InsertGraphic",
+    "cropImage": ".uno:Crop",
     "rotateLeft": ".uno:RotateLeft",
     "rotateRight": ".uno:RotateRight",
     "rotate180": ".uno:Rotate180",
@@ -1392,6 +1393,22 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 10241
+    },
+    ".uno:Crop": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Crop",
+      "label": "Crop",
+      "iconName": "lc_crop.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11147
     },
     ".uno:RotateLeft": {
       "browserOwned": false,
@@ -4295,6 +4312,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:Crop",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:RotateLeft",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -7124,14 +7149,6 @@
       "classification": "X",
       "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:Crop",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:ExternalEdit",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -9812,14 +9829,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:Crop",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:ExternalEdit",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
@@ -10251,6 +10260,8 @@
           {
             "id": ".uno:FormatImageMenu",
             "items": [
+              { "commandUrl": ".uno:Crop", "kind": "command", "visible": true },
+              { "kind": "separator" },
               { "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:GraphicDialog", "kind": "command", "visible": true },
@@ -10673,6 +10684,7 @@
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
       { "kind": "separator" },
+      { "commandUrl": ".uno:Crop", "kind": "command", "visible": true },
       { "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true },
       { "kind": "separator" },
       {
@@ -12140,12 +12152,6 @@
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:Watermark"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Crop"
       },
       {
         "classification": "X",
@@ -14113,7 +14119,6 @@
       }
     ],
     "sw/uiconfig/swriter/popupmenu/graphic.xml": [
-      { "classification": "X", "context": [], "entryKind": "command", "sourceUrl": ".uno:Crop" },
       {
         "classification": "X",
         "context": [],

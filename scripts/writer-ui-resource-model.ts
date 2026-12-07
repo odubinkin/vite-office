@@ -244,6 +244,7 @@ export async function checkWriterResourceAdapters(): Promise<void> {
 /** Original Writer image command controls and slot semantics. */
 export const writerGraphicSpecs: readonly CommandSpec[] = [
   { commandUrl: ".uno:InsertGraphic", showsDialog: true },
+  { commandUrl: ".uno:Crop" },
   { commandUrl: ".uno:RotateLeft" },
   { commandUrl: ".uno:RotateRight" },
   { commandUrl: ".uno:Rotate180" },
@@ -258,6 +259,7 @@ export const writerGraphicSpecs: readonly CommandSpec[] = [
 /** Public identities of represented native image commands. */
 export const writerGraphicCommands = {
   insertGraphic: ".uno:InsertGraphic",
+  cropImage: ".uno:Crop",
   rotateLeft: ".uno:RotateLeft",
   rotateRight: ".uno:RotateRight",
   rotate180: ".uno:Rotate180",
@@ -272,6 +274,7 @@ export const writerGraphicCommands = {
 /** Native image commands implemented by Writer's editing view and graphic shell. */
 export const writerGraphicCapabilities = {
   ".uno:InsertGraphic": "CAP-0112",
+  ".uno:Crop": "CAP-0112",
   ".uno:RotateLeft": "CAP-0112",
   ".uno:RotateRight": "CAP-0112",
   ".uno:Rotate180": "CAP-0112",
