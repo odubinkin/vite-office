@@ -17,18 +17,20 @@ const pixels = decodeBase64(
 );
 
 it.each([
-  [false, false, 1, 1, 23, 23, false],
-  [false, false, 80, 40, 1200, 600, false],
-  [true, false, 80, 40, 1200, 600, false],
-  [true, true, 80, 40, 1200, 600, false],
-  [true, false, 2400, 1200, 10000, 5000, false],
-  [false, false, 800, 3200, 4000, 16000, false],
-  [false, true, 1600, 3200, 6300, 12600, false],
-  [false, false, 2400, 1200, 4880, 2440, true],
+  [false, false, 1, 1, 23, 23, false, 0],
+  [false, false, 80, 40, 1200, 600, false, 0],
+  [true, false, 80, 40, 1200, 600, false, 0],
+  [true, true, 80, 40, 1200, 600, false, 0],
+  [true, false, 2400, 1200, 10000, 5000, false, 0],
+  [false, false, 800, 3200, 4000, 16000, false, 0],
+  [false, true, 1600, 3200, 6300, 12600, false, 0],
+  [false, false, 2400, 1200, 4880, 2440, true, 0],
+  [false, false, 137, 101, 1745, 1287, false, 113],
+  [false, false, 80, 40, 1200, 600, false, -1],
 ] as const)(
-  "inserts a local raster through the Writer source command with auto caption enabled=%s and changes tracked=%s at %d × %d pixels, expecting %d × %d twips, table=%s",
-  /** Exercises insertion, fitting and history at the actual Writer anchor. @param enabled - Whether to add an automatic caption. @param tracked - Whether to track the insertion. @param width - Decoded image width. @param height - Decoded image height. @param expectedWidth - Fitted width in twips. @param expectedHeight - Fitted height in twips. @param inTable - Whether to anchor in a table cell. @returns Completion. */
-  async (enabled, tracked, width, height, expectedWidth, expectedHeight, inTable) => {
+  "inserts a local raster through the Writer source command with auto caption enabled=%s and changes tracked=%s at %d × %d pixels, expecting %d × %d twips, table=%s, preferred DPI=%s",
+  /** Exercises insertion, fitting and history at the actual Writer anchor. @param enabled - Whether to add an automatic caption. @param tracked - Whether to track the insertion. @param width - Decoded image width. @param height - Decoded image height. @param expectedWidth - Fitted width in twips. @param expectedHeight - Fitted height in twips. @param inTable - Whether to anchor in a table cell. @param dpi - Preferred DPI from the current document. @returns Completion. */
+  async (enabled, tracked, width, height, expectedWidth, expectedHeight, inTable, dpi = 0) => {
     const image = new File([Uint8Array.from(pixels).buffer], "diagram.png", { type: "image/png" });
     const closeBitmap = vi.fn();
     vi.stubGlobal(
@@ -52,6 +54,7 @@ it.each([
     const { view } = session;
     const shell = view.GetWrtShell();
     const doc = shell.GetDoc();
+    doc.GetDocumentSettingManager().setImagePreferredDPI(dpi);
     const page = doc.GetPageDesc();
     page.SetValue({
       ...page.GetValue(),
@@ -101,6 +104,8 @@ it.each([
         .GetGrfNode();
       assert(raster);
       expect(raster.GetGraphic().GetNativeData()).toEqual(pixels);
+      expect(raster.GetGraphic().GetSizePixel().Width()).toBe(width);
+      expect(raster.GetGraphic().GetSizePixel().Height()).toBe(height);
       expect(raster.GetGraphic().GetPrefSize().Width()).toBe(width * 15);
       expect(raster.GetGraphic().GetPrefSize().Height()).toBe(height * 15);
       expect(graphic.GetFrameSize().GetWidth()).toBe(expectedWidth);
@@ -155,6 +160,7 @@ it.each([
         metadata,
       );
       try {
+        expect(loaded.GetDocumentSettingManager().getImagePreferredDPI()).toBe(dpi);
         const reopened = loaded.GetSpzFrameFormats().FindFormatByName(graphic.GetName());
         assert(reopened instanceof SwFlyFrameFormat);
         expect(reopened.GetFrameSize().GetWidth()).toBe(expectedWidth);

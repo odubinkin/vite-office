@@ -34,6 +34,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
         }
       ],
       "upstream": []
@@ -45,7 +53,8 @@
       "Uses the common native section block transfer while preserving the existing text fly record and bookmark/anchor ordering.",
       "The same ordered fly-frame transport restores embedded graphic bytes, dimensions and separate native content items on the original anchor.",
       "V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness.",
-      "Transports a physical page anchor independently of any model paragraph or parent frame."
+      "Transports a physical page anchor independently of any model paragraph or parent frame.",
+      "Keeps decoded raster pixel dimensions separate from preferred graphic twips in Worker graph records."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

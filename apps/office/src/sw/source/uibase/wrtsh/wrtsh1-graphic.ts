@@ -1,5 +1,7 @@
 /** @fileoverview Default graphic sizing from SwWrtShell::InsertGraphic. */
 import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
+import { Length, toTwips } from "../../../../o3tl/inc/unit_conversion";
+import { Size } from "../../../../tools/inc/gen";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { isInProtectedTable } from "../../core/crsr/trvltbl";
@@ -16,7 +18,15 @@ export function SetGraphicDefaultSize(
   graphic: Graphic,
 ): void {
   const bounds = GetGraphicDefaultSize(shell, format);
-  const preferred = graphic.GetPrefSize();
+  const dpi = shell.GetDoc().GetDocumentSettingManager().getImagePreferredDPI();
+  const pixels = graphic.GetSizePixel();
+  const preferred =
+    dpi > 0
+      ? new Size(
+          Math.trunc(toTwips(pixels.Width() / dpi, Length.in)),
+          Math.trunc(toTwips(pixels.Height() / dpi, Length.in)),
+        )
+      : graphic.GetPrefSize();
   const box = format.GetBox();
   const shadow = getPageFrameShadowSpace(format);
   const naturalWidth =

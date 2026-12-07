@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 421
+revision: 422
 origin:
   system: "manual"
 depends_on:
@@ -710,6 +710,19 @@ comments:
       - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
       - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
       - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now reads and writes `ImagePreferredDPI` through its original document settings property and retains it across ODT and Worker transport. The new-image command keeps decoded pixel dimensions separate from the preferred graphic extent and converts pixels using a positive document DPI before native frame fitting. Format > Image > Graphic Size Check uses the original per-axis tolerances and warning order, and each warning can mark its graphic or open the represented common Image Properties pages. The check returns to the same result list when properties close. WRITER-040 records the pinned check's unchecked zero-frame arithmetic.
+
+      - Command: `npm run test:writer -- WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog native-frame-wrap-dialog odt-frame-anchor odt-frame-bitmap ndgrf writer-boundaries --maxWorkers=2`.
+      - Result: pass. 53 targeted tests in 10 files. The mounted tests cover the positive, zero and negative setting, tolerances, Mark and Properties, ODT and earlier Worker records, original image size and undo/redo.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. The document snapshot's setting transport now has its own browser codec within the authored file size limit.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
 
 events:
   -
@@ -1512,9 +1525,24 @@ events:
       - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
       - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
       - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:25:00.686Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now reads and writes `ImagePreferredDPI` through its original document settings property and retains it across ODT and Worker transport. The new-image command keeps decoded pixel dimensions separate from the preferred graphic extent and converts pixels using a positive document DPI before native frame fitting. Format > Image > Graphic Size Check uses the original per-axis tolerances and warning order, and each warning can mark its graphic or open the represented common Image Properties pages. The check returns to the same result list when properties close. WRITER-040 records the pinned check's unchecked zero-frame arithmetic.
+
+      - Command: `npm run test:writer -- WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog native-frame-wrap-dialog odt-frame-anchor odt-frame-bitmap ndgrf writer-boundaries --maxWorkers=2`.
+      - Result: pass. 53 targeted tests in 10 files. The mounted tests cover the positive, zero and negative setting, tolerances, Mark and Properties, ODT and earlier Worker records, original image size and undo/redo.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. The document snapshot's setting transport now has its own browser codec within the authored file size limit.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T13:02:40.160Z"
+doc_updated_at: "2026-12-07T13:25:00.686Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

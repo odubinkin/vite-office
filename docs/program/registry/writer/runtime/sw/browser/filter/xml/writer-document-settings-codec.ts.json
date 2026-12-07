@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/filter/xml/writer-document-settings-codec.ts",
+    "classification": "local-infrastructure",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-lifecycle",
+    "capabilityIds": [
+      "CAP-0111",
+      "CAP-b3d6ebc6-e2c7-4358-be0a-bae5a60758bc",
+      "CAP-50bc08cb-e3a0-456a-befb-ee9b9d0d2126",
+      "CAP-c13ec941-1af7-4a09-810f-df267da27388",
+      "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f"
+    ],
+    "semantic": {
+      "behaviorStatus": "not-applicable",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/filter/xml/writer-document-settings-codec.ts#decodeWriterDocumentSettings",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#keeps the original DPI through ODT and worker snapshots",
+        "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx#getImagePreferredDPI()",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentSettingManager.cxx#mnImagePreferredDPI(0)",
+        "vendor/libreoffice-reference/sw/source/uibase/uno/SwXDocumentSettings.cxx#case HANDLE_IMAGE_PREFERRED_DPI:"
+      ],
+      "justification": "Transports the native Writer settings record and applies missing-field defaults across Worker and browser reopen boundaries.",
+      "knownViolations": [],
+      "localSymbols": [
+        "decodeWriterDocumentSettings"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

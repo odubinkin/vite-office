@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/shells/basesh-graphic-size.ts",
+    "upstreamPath": "sw/source/uibase/shells/basesh.cxx",
+    "localSymbols": [
+      "createGraphicSizeCheckSlot"
+    ],
+    "upstreamSymbols": [
+      "sw::GraphicSizeCheckGUIResult",
+      "case SID_GRAPHIC_SIZE_CHECK:"
+    ],
+    "preservedResponsibilities": [
+      "Dispatches the original DPI-gated Graphic Size Check and handles Mark and Properties for the original result rows."
+    ],
+    "omittedResponsibilities": [
+      "The browser dialog controller resumes the same result after the Image properties request."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/basesh-graphic-size.ts",
+          "marker": "createGraphicSizeCheckSlot"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "sw::GraphicSizeCheckGUIResult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "case SID_GRAPHIC_SIZE_CHECK:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx",
+          "marker": "GraphicSizeCheckGUIEntry::markObject"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx",
+          "marker": "GraphicSizeCheckGUIEntry::runProperties"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:GraphicSizeCheck"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/shells/basesh-graphic-size.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the BaseShell graphic size check dispatch and its asynchronous browser dialog navigation in their own owner while the existing BaseShell continues to supply shared selected-object and text controls."
+    }
+  }
+}

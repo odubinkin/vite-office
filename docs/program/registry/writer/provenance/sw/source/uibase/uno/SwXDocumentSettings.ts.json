@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Supplies the represented native boolean document compatibility properties and applies the canonical setting manager's values.",
-      "Admits the native AddExternalLeading, DoNotJustifyLinesWithManualBreak and AddParaTableSpacing settings for DOCX and ODT."
+      "Admits the native AddExternalLeading, DoNotJustifyLinesWithManualBreak and AddParaTableSpacing settings for DOCX and ODT.",
+      "Exchanges ImagePreferredDPI as a signed UNO Long with the original unsigned extraction when applying the setting."
     ],
     "omittedResponsibilities": [
       "Other document-settings service properties, UNO introspection and print/view settings are unrepresented."
@@ -32,12 +33,24 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docxexport.compat.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uno/SwXDocumentSettings.cxx",
           "marker": "SwXDocumentSettings::_setSingleValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uno/SwXDocumentSettings.cxx",
+          "marker": "case HANDLE_IMAGE_PREFERRED_DPI:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx",
+          "marker": "getImagePreferredDPI()"
         }
       ]
     }

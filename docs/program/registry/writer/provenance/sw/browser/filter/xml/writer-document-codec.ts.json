@@ -216,6 +216,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-annotation-range.test.ts",
           "marker": "preserves original comment text and anchors"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
         }
       ],
       "upstream": [
@@ -326,7 +330,8 @@
       "Carries the represented document compatibility rows through Worker transfer and restores native UNO data.",
       "Transports the native optional user-default tab stop item while maintaining the existing graph and older records.",
       "Transfers optional canonical page story owners before text fly and bookmark restoration, and restores the materialized pool identities of internal header/footer paragraph styles.",
-      "Restores the line numbering character-format reference against the actual transferred Writer style collection."
+      "Restores the line numbering character-format reference against the actual transferred Writer style collection.",
+      "Carries the native signed image DPI through browser document transfer, defaulting earlier graph records to zero."
     ]
   },
   "legacyOrder": 93

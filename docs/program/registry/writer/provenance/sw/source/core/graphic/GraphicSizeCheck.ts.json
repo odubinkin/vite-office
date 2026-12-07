@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/graphic/GraphicSizeCheck.ts",
+    "upstreamPath": "sw/source/core/graphic/GraphicSizeCheck.cxx",
+    "localSymbols": [
+      "CheckGraphicSize"
+    ],
+    "upstreamSymbols": [
+      "GraphicSizeCheck::check",
+      "GraphicSizeViolation::check"
+    ],
+    "preservedResponsibilities": [
+      "Checks Writer graphic nodes in document order using the pinned per-axis DPI thresholds with low warning precedence."
+    ],
+    "omittedResponsibilities": [
+      "Missing raster dimensions and undefined native frame division are outside the represented check."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/graphic/GraphicSizeCheck.ts",
+          "marker": "CheckGraphicSize"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx",
+          "marker": "GraphicSizeCheck::check"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx",
+          "marker": "GraphicSizeViolation::check"
+        }
+      ]
+    }
+  }
+}

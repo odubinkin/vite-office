@@ -1,5 +1,6 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createGraphicSizeCheckSlot } from "./basesh-graphic-size";
 import { createInsertGraphicSlot } from "../uiview/view2";
 import { createCaptionSlot } from "../uiview/viewdlg2";
 import { createWriterTableConversionSlots } from "./basesh-convert";
@@ -62,6 +63,7 @@ export function createWriterViewCommandRegistry(
     ...createWriterTableConversionSlots(),
     createCaptionSlot(target),
     createInsertGraphicSlot(target),
+    createGraphicSizeCheckSlot(target),
     {
       id: WRITER_COMMAND_IDS.tableNumberRecognition,
       capabilityId: "CAP-0137",

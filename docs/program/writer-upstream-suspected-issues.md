@@ -7820,3 +7820,17 @@ non-default saved mode triggers another assignment of `Dont`. This follows
 from the pinned expressions. The represented Writer graphic currently has
 only the default mirror state. The embedded reread path leaves that state at
 `Dont`.
+
+## WRITER-040: Graphic Size Check assumes positive frame dimensions
+
+[GraphicSizeViolation::check](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/GraphicSizeCheck.cxx#L39)
+converts the stored frame width and height to inches, divides the pixel
+dimensions by each value, and converts the quotients to signed 32-bit
+integers. The function reads the frame size directly. A frame with a stored
+width of zero and a one-pixel image yields an infinite horizontal DPI before
+the integer conversion.
+
+The source establishes the unchecked arithmetic. A desktop interaction that
+reaches the check with those values remains unverified. Writer preserves the
+calculation for positive resolved sizes and leaves images with unresolved
+sizes out of the results.

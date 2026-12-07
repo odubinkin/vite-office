@@ -21,9 +21,11 @@
         "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#keeps the document unchanged when a selected file cannot be opened",
         "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#SwView::InsertGraphicDlg",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml#.uno:InsertGraphic",
-        "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/standardbar.xml#.uno:InsertGraphic"
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/standardbar.xml#.uno:InsertGraphic",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::InsertGraphic",
+        "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx#Graphic::GetSizePixel"
       ],
-      "justification": "Presents native local image selection, the raster preview and frame style. Uses the browser raster device and encoded PNG/JPEG streams admitted by the existing ODT filter.",
+      "justification": "Presents native local image selection, the raster preview and frame style. Uses the browser raster device and encoded PNG/JPEG streams admitted by the existing ODT filter. Carries the browser device's decoded raster dimensions independently of its preferred twip size.",
       "knownViolations": [],
       "localSymbols": [
         "WriterInsertGraphicDialog"

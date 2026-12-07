@@ -73,11 +73,12 @@ export interface SwFramePageValues {
   readonly direction: SvxFrameDirection;
 }
 
-/** Copies the actual format while retaining its native defaults loader. @param format - Original selected text fly. @param page - Original anchor page. @param canAnchorToFrame - Whether the layout admits a containing fly. @returns Owned page input. */
+/** Copies the actual format while retaining its native defaults loader. @param format - Original selected fly. @param page - Original anchor page. @param canAnchorToFrame - Whether the layout admits a containing fly. @param graphic - Whether the Image dialog owns the fly. @returns Owned page input. */
 export function CreateFramePageInput(
   format: SwFlyFrameFormat,
   page: WriterPageDescriptorValue,
   canAnchorToFrame: boolean,
+  graphic = false,
 ): SwFramePageInput {
   return CreateFramePageInputFromSet(
     format.GetAttrSet(),
@@ -87,10 +88,11 @@ export function CreateFramePageInput(
     format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
     GetFlySingleTable(format) !== undefined,
     format.GetName(),
+    graphic,
   );
 }
 
-/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @param frameName - Current or proposed name. @returns Owned page input. */
+/** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @param frameName - Current or proposed name. @param graphic - Whether to use Image Wrap behavior. @returns Owned page input. */
 export function CreateFramePageInputFromSet(
   set: SfxItemSet,
   anchor: RndStdIds,
@@ -99,11 +101,12 @@ export function CreateFramePageInputFromSet(
   htmlMode: boolean,
   showFlySplit = false,
   frameName = "",
+  graphic = false,
 ): SwFramePageInput {
   return {
     attributes: set.Clone(),
     frameName,
-    wrap: CreateWrapPageInputFromSet(set, anchor, false, htmlMode, page),
+    wrap: CreateWrapPageInputFromSet(set, anchor, graphic, htmlMode, page),
     anchor,
     canAnchorToFrame,
     showFlySplit,

@@ -40,6 +40,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/dialog/writer-dialog-controller.ts",
           "marker": "RequestInsertGraphic"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/dialog/writer-dialog-controller.ts",
+          "marker": "RequestGraphicSizeCheck"
         }
       ]
     },
@@ -51,7 +59,8 @@
       "Requests the original Edit Sections lifetime and returns accepted section edits.",
       "Carries Insert Section admission and its accepted section properties.",
       "Exchanges the native caption draft through the established asynchronous modal command contract.",
-      "Exchanges the Insert Image view's raster result and chosen frame style through the established modal request."
+      "Exchanges the Insert Image view's raster result and chosen frame style through the established modal request.",
+      "Transports the shared graphic check dialog's original rows and Mark and Properties actions."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/vcl/source/graphic/impgraph-raster.ts",
+    "upstreamPath": "vcl/source/filter/png/PngImageReader.cxx",
+    "localSymbols": [
+      "ReadEncodedRasterSize"
+    ],
+    "upstreamSymbols": [
+      "png_get_IHDR"
+    ],
+    "preservedResponsibilities": [
+      "Reads dimensions from the original represented PNG, JPEG and GIF raster headers."
+    ],
+    "omittedResponsibilities": [
+      "Full raster decoding and additional graphic formats remain outside this header reader."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/source/graphic/impgraph-raster.ts",
+          "marker": "ReadEncodedRasterSize"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/filter/png/PngImageReader.cxx",
+          "marker": "png_get_IHDR"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/filter/jpeg/jpegc.cxx",
+          "marker": "jpeg_read_header"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/filter/igif/gifread.cxx",
+          "marker": "GIFReader::ReadGlobalHeader"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/vcl/source/graphic/impgraph-raster.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Separates portable raster header inspection from the native Graphic value so Writer can read stored PNG, JPEG and GIF dimensions without initializing any drawing device or invoking the desktop format loaders."
+    }
+  }
+}

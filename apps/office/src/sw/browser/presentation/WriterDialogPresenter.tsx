@@ -1,6 +1,7 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { WriterGraphicSizeCheckDialog } from "./WriterGraphicSizeCheckDialog";
 import { WriterInsertGraphicDialog } from "./WriterInsertGraphicDialog";
 import { WriterCaptionDialog } from "./WriterCaptionDialog";
 import { WriterDialogHeader } from "./WriterDialogHeader";
@@ -519,9 +520,30 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {request?.request.kind === "graphic-size-check" && (
+        <WriterGraphicSizeCheckDialog
+          key={request.id}
+          entries={request.request.entries}
+          mark={request.request.mark}
+          properties={
+            /** Completes the check temporarily to open the original Image dialog. @param row - Warning row. @returns Nothing. */
+            (row) => {
+              controller.Complete(request.id, { graphicPropertiesRow: row });
+            }
+          }
+          close={
+            /** Dismisses the check and returns focus to the document. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "frame-properties" ? null : (
         <WriterFramePropertiesDialog
           key={request.id}
+          graphic={request.request.commandUrl === WRITER_COMMAND_IDS.graphicDialog}
           input={request.request.input}
           unit={unit}
           onCancel={

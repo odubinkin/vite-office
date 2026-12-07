@@ -20,9 +20,12 @@
         "apps/office/src/sw/source/uibase/shells/native-frame-alignment.test.ts#writes only the selected axis",
         "apps/office/src/sw/source/uibase/shells/frmsh.ts#createFrameWrapSlot",
         "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#applies geometry, protection, direction, appearance and anchor",
-        "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts#unfloats the original content"
+        "apps/office/src/sw/source/uibase/shells/native-frame-content-history.test.ts#unfloats the original content",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case FN_FORMAT_GRAFIC_DLG:",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui#PictureDialog",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
       ],
-      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly. Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action.",
+      "justification": "Admits and applies native selected fly alignment slots with orientation-item state, anchor-dependent labels, and frame attribute undo. Opens the original Frame or Image Wrap page and applies accepted native items to the retained fly. Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action. Shares the original frame item exchange with the represented common Image Properties tabs.",
       "knownViolations": [],
       "localSymbols": [
         "createFrameAlignmentSlots",

@@ -246,6 +246,14 @@ export interface WriterFieldEditResult {
   readonly items: readonly string[];
 }
 
+/** One original resolution warning for the generic check dialog. */
+export interface WriterGraphicSizeCheckEntry {
+  readonly name: string;
+  readonly dpiX: number;
+  readonly dpiY: number;
+  readonly low: boolean;
+}
+
 /** Every Writer child-window request supported by the presenter. */
 export type WriterDialogRequest =
   | Readonly<{
@@ -264,6 +272,12 @@ export type WriterDialogRequest =
     }>
   | Readonly<{ kind: "insert-section"; commandUrl: string; name: string; names: readonly string[] }>
   | WriterBreakDialogRequest
+  | Readonly<{
+      kind: "graphic-size-check";
+      commandUrl: string;
+      entries: readonly WriterGraphicSizeCheckEntry[];
+      mark: (row: number) => void;
+    }>
   | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
@@ -335,6 +349,7 @@ export interface WriterSplitCellsResult {
 export type WriterDialogResult =
   | SwInsertGraphicResult
   | SwCaptionOptions
+  | Readonly<{ graphicPropertiesRow: number }>
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
@@ -431,6 +446,22 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
+      : undefined;
+  }
+
+  /** Requests the native image resolution warning list. @param entries - Original check result. @param mark - Selects a warning's graphic. @returns Row whose properties were requested, or absence. */
+  public async RequestGraphicSizeCheck(
+    entries: readonly WriterGraphicSizeCheckEntry[],
+    mark: (row: number) => void,
+  ): Promise<number | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl: WRITER_COMMAND_IDS.graphicSizeCheck,
+      kind: "graphic-size-check",
+      entries,
+      mark,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as Readonly<{ graphicPropertiesRow?: number }>).graphicPropertiesRow
       : undefined;
   }
 

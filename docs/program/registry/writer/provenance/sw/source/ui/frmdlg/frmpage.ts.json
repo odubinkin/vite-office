@@ -19,7 +19,8 @@
     "preservedResponsibilities": [
       "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
       "Exchanges the Fly Split item when the insertion will receive a whole table or the selected fly owns exactly one table.",
-      "Normalizes the page anchor relation map for its controls while retaining unchanged stored items."
+      "Normalizes the page anchor relation map for its controls while retaining unchanged stored items.",
+      "Passes the selected Image dialog family to the original Wrap page."
     ],
     "omittedResponsibilities": [
       "Full desktop frame validation, frame chaining, and unrepresented property pages.",
@@ -46,6 +47,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "uses the physical frame page for native Page reanchoring"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
         }
       ],
       "upstream": [
@@ -72,6 +77,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
           "marker": "aHPageMap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case FN_FORMAT_GRAFIC_DLG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui",
+          "marker": "PictureDialog"
         }
       ]
     }

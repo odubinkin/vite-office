@@ -62,6 +62,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "void DocumentContentOperationsManager::ReRead"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx",
+          "marker": "getImagePreferredDPI()"
         }
       ]
     },
@@ -72,11 +76,12 @@
       "ReReadGraphic"
     ],
     "omittedResponsibilities": [
-      "The document's preferred image DPI override and unrepresented physical layout environments remain outside this slice."
+      "Unrepresented physical layout environments remain outside this slice."
     ],
     "preservedResponsibilities": [
       "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes.",
-      "Resolves the selected native graphic content and runs reread at that node even when the browser retains a separate text cursor."
+      "Resolves the selected native graphic content and runs reread at that node even when the browser retains a separate text cursor.",
+      "Converts the original raster pixel dimensions using positive document DPI before native frame fitting."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

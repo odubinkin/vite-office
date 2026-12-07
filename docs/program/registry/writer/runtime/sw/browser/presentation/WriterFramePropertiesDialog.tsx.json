@@ -17,9 +17,12 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/presentation/WriterFramePropertiesDialog.tsx#WriterFramePropertiesDialog",
-        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame"
+        "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui#PictureDialog",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case FN_FORMAT_GRAFIC_DLG:",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
       ],
-      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
+      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFramePropertiesDialog"

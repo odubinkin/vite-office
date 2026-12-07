@@ -10,7 +10,8 @@
     ],
     "rationale": "Uses browser file selection and image decoding for local embedded image insertion.",
     "responsibilities": [
-      "Presents native local image selection, the raster preview and frame style. Uses the browser raster device and encoded PNG/JPEG streams admitted by the existing ODT filter."
+      "Presents native local image selection, the raster preview and frame style. Uses the browser raster device and encoded PNG/JPEG streams admitted by the existing ODT filter.",
+      "Carries the browser device's decoded raster dimensions independently of its preferred twip size."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

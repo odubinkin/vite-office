@@ -23,9 +23,12 @@
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrState",
         "vendor/libreoffice-reference/sw/sdi/_grfsh.sdi#SID_CHANGE_PICTURE",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml#.uno:ChangePicture",
-        "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml#.uno:ChangePicture"
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml#.uno:ChangePicture",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case FN_FORMAT_GRAFIC_DLG:",
+        "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx#GraphicSizeCheckGUIEntry::runProperties",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
       ],
-      "justification": "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state. Other graphic shell slots and linked-image selection remain outside this slice.",
+      "justification": "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state. Other graphic shell slots and linked-image selection remain outside this slice. Registers graphic properties in the original graphic shell dispatch.",
       "knownViolations": [],
       "localSymbols": [
         "createGraphicSlots"

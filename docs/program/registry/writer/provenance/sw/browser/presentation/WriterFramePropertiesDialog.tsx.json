@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/presentation/WriterFramePropertiesDialog.tsx",
     "rationale": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
     "responsibilities": [
-      "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request."
+      "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
+      "Uses the original Image title for the common supported fly property pages."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "edits a selected frame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
         }
       ],
       "upstream": []

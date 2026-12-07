@@ -28,6 +28,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
         }
       ],
       "upstream": [
@@ -52,7 +56,8 @@
       "Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope.",
       "Registers the Writer BaseShell table-cell background slot with its original table selection admission.",
       "Routes the native caption command through the Writer view shell.",
-      "Installs the original Writer Insert Image command on the view shell."
+      "Installs the original Writer Insert Image command on the view shell.",
+      "Makes the native Graphic Size Check slot available through the persistent Writer dispatcher."
     ]
   },
   "legacyOrder": 262

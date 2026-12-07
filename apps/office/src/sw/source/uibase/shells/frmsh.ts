@@ -230,30 +230,38 @@ function applyFrameDialogAttributes(
   }
 }
 
-/** Binds the native selected text frame Properties command. @param shell - Editing shell. @param dialogs - View-owned request lifecycle. @returns Original frame slot. */
+/** Binds a selected fly's native Properties command. @param shell - Editing shell. @param dialogs - View-owned request lifecycle. @param command - Whether the active selection is a graphic or a text frame. @returns Original properties slot. */
 export function createFramePropertiesSlot(
   shell: SwWrtShell,
   dialogs: WriterDialogController,
+  command: typeof ids.frameDialog | typeof ids.graphicDialog = ids.frameDialog,
 ): WriterSlotHandler<unknown> {
+  const graphic = command === ids.graphicDialog;
+  /** Reads the native editable fly for these property pages. @returns Writable frame or absence. */
+  function getFormat(): SwFlyFrameFormat | undefined {
+    const format = getWritableFrame(shell);
+    return graphic && format?.GetProtect().IsContentProtected() ? undefined : format;
+  }
   return {
-    id: ids.frameDialog,
+    id: command,
     capabilityId: "CAP-0112",
     /** Publishes selection admission for Properties. @returns Whether the original frame can be edited. */
-    isEnabled: () => getWritableFrame(shell) !== undefined,
+    isEnabled: () => getFormat() !== undefined,
     /** Applies all pages of the dialog to the original format as one undo action. @returns Whether the frame changed. */
     execute: async () => {
-      const format = getWritableFrame(shell);
+      const format = getFormat();
       if (!format) return false;
       const input = CreateFramePageInput(
         format,
         getFramePage(shell, format),
         shell.IsFlyInFly() !== undefined,
+        graphic,
       );
       try {
-        const result = await dialogs.RequestFramePropertiesDialog(input);
+        const result = await dialogs.RequestFramePropertiesDialog(input, command);
         if (!result) return false;
         try {
-          if (getWritableFrame(shell) !== format) return false;
+          if (getFormat() !== format) return false;
           if (result.anchor !== input.anchor) {
             const anchor = shell.CreateFlyFrameAnchor(result.anchor);
             if (!anchor) return false;

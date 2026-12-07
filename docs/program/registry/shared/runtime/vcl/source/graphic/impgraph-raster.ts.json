@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/source/graphic/impgraph-raster.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "complex-color",
+    "capabilityIds": [
+      "CAP-ac5762ac-bc03-420d-9c26-d4581abbe2fa"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/source/graphic/impgraph-raster.ts#ReadEncodedRasterSize",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#keeps the original DPI through ODT and worker snapshots",
+        "vendor/libreoffice-reference/vcl/source/filter/png/PngImageReader.cxx#png_get_IHDR",
+        "vendor/libreoffice-reference/vcl/source/filter/jpeg/jpegc.cxx#jpeg_read_header",
+        "vendor/libreoffice-reference/vcl/source/filter/igif/gifread.cxx#GIFReader::ReadGlobalHeader"
+      ],
+      "justification": "Reads dimensions from the original represented PNG, JPEG and GIF raster headers.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ReadEncodedRasterSize"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "vcl/source/filter/png/PngImageReader.cxx",
+      "upstreamSymbols": [
+        "png_get_IHDR"
+      ]
+    }
+  }
+}

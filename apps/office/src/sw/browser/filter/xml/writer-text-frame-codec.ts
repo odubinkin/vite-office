@@ -53,6 +53,7 @@ interface WriterFlyFrameFormatRecord {
 
 /** Encoded embedded graphic and its original direct items. */
 interface WriterGraphicNodeRecord {
+  readonly pixelSize?: readonly [number, number];
   readonly bytes: Uint8Array;
   readonly mediaType: string;
   readonly width: number;
@@ -280,7 +281,9 @@ function decodeFlyAnchor(
 function encodeGraphicNode(node: SwGrfNode): WriterGraphicNodeRecord {
   const graphic = node.GetGraphic();
   const size = node.GetTwipSize();
+  const pixels = graphic.GetSizePixel();
   return {
+    ...(pixels.IsEmpty() ? {} : { pixelSize: [pixels.Width(), pixels.Height()] as const }),
     bytes: graphic.GetNativeData(),
     mediaType: graphic.mediaType,
     width: size.Width(),
@@ -334,10 +337,22 @@ function insertGraphic(
     !Array.isArray(record.items)
   )
     throw new Error("Stored Writer graphic frame is invalid.");
+  const pixels = record.pixelSize;
+  if (
+    pixels !== undefined &&
+    (!Array.isArray(pixels) ||
+      pixels.length !== 2 ||
+      !Number.isSafeInteger(pixels[0]) ||
+      !Number.isSafeInteger(pixels[1]) ||
+      pixels[0] <= 0 ||
+      pixels[1] <= 0)
+  )
+    throw new Error("Stored Writer graphic pixel extent is invalid.");
   const embedded = new Graphic(
     record.bytes,
     record.mediaType,
     new Size(record.width, record.height),
+    pixels && new Size(pixels[0], pixels[1]),
   );
   const attributes = new SfxItemSet(document.GetAttrPool(), aNoTextNodeSetRange);
   const selection = new SwPaM(position);

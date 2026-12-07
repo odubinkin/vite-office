@@ -18,6 +18,7 @@ async function ReadGraphic(file: File): Promise<Graphic> {
       encoded.bytes,
       encoded.mediaType,
       new Size(bitmap.width * twipsPerCssPixel, bitmap.height * twipsPerCssPixel),
+      new Size(bitmap.width, bitmap.height),
     );
   } finally {
     bitmap.close();

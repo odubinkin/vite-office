@@ -68,15 +68,21 @@ export function WriterFramePropertiesDialog({
   onCancel,
   onSubmit,
   style,
+  graphic,
 }: Readonly<{
   input: SwFramePageInput;
   unit: FieldUnit;
   style?: WriterFrameStyleBinding;
+  graphic?: boolean;
   onCancel: () => void;
   onSubmit: (result: WriterFramePropertiesResult) => void;
 }>): React.JSX.Element {
   const localization = useBrowserLocalization();
-  const title = style?.title ?? localization.GetText("writer.frame-dialog.title", "Frame");
+  const title =
+    style?.title ??
+    (graphic
+      ? localization.GetText("writer.graphic-dialog.title", "Image")
+      : localization.GetText("writer.frame-dialog.title", "Frame"));
   const id = useId();
   const tabs = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);

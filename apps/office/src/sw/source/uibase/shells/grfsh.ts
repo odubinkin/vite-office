@@ -1,15 +1,18 @@
-/** @fileoverview Original selected graphic shell's Replace Image and Insert Image slots. */
+/** @fileoverview Original selected graphic shell's image insertion, replacement and properties slots. */
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
+import { createFramePropertiesSlot } from "./frmsh";
 import { InsertGraphicDlg } from "../uiview/view2";
 import { GetGraphicReplacementTarget } from "../wrtsh/wrtsh1-graphic";
 
-/** Dispatches both original graphic-shell command URLs to the view's image dialog. @param target - Active Writer view. @returns Graphical content slots. */
+/** Registers selected graphic commands on the native GraphicShell. @param target - Active Writer view. @returns Graphical content slots. */
 export function createGraphicSlots(
   target: WriterViewCommandTarget,
 ): readonly WriterSlotHandler<unknown>[] {
   const shell = target.GetWrtShell();
-  return [WRITER_COMMAND_IDS.changePicture, WRITER_COMMAND_IDS.insertGraphic].map(
+  const insertionSlots = [WRITER_COMMAND_IDS.changePicture, WRITER_COMMAND_IDS.insertGraphic].map<
+    WriterSlotHandler<unknown>
+  >(
     /** Binds one original command identity. @param id - Graphic insertion or replacement URL. @returns Slot handler. */
     (id) => {
       // GetAttrState checks protection for SID_INSERT_GRAPHIC. SID_CHANGE_PICTURE
@@ -28,4 +31,12 @@ export function createGraphicSlots(
       };
     },
   );
+  return [
+    ...insertionSlots,
+    createFramePropertiesSlot(
+      shell,
+      target.GetDialogController(),
+      WRITER_COMMAND_IDS.graphicDialog,
+    ),
+  ];
 }

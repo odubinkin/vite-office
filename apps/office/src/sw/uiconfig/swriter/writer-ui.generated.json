@@ -90,6 +90,8 @@
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertGraphic": ".uno:InsertGraphic",
     "changePicture": ".uno:ChangePicture",
+    "graphicSizeCheck": ".uno:GraphicSizeCheck",
+    "graphicDialog": ".uno:GraphicDialog",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -1401,6 +1403,34 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 11115
+    },
+    ".uno:GraphicSizeCheck": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Graphic Size Check",
+      "label": "Graphic Size Check",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 5811
+    },
+    ".uno:GraphicDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Image Properties",
+      "label": "Image Properties",
+      "iconName": "lc_graphicdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": ["F4"],
+      "slotId": 20458
     },
     ".uno:InsertTable": {
       "browserOwned": false,
@@ -4167,6 +4197,19 @@
     {
       "classification": "supported-upstream",
       "commandUrl": ".uno:ChangePicture",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GraphicSizeCheck",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:GraphicDialog",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/popupmenu/graphic.xml"
@@ -7068,22 +7111,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:GraphicDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:GraphicSizeCheck",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu", ".uno:FormatObjectMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:TransformDialog",
@@ -9862,14 +9889,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:GraphicDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:ModifiedStatus",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/statusbar/statusbar.xml"
@@ -10196,7 +10215,12 @@
           { "kind": "separator" },
           {
             "id": ".uno:FormatImageMenu",
-            "items": [{ "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true }],
+            "items": [
+              { "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:GraphicDialog", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:GraphicSizeCheck", "kind": "command", "visible": true }
+            ],
             "kind": "menu",
             "label": "Image"
           },
@@ -10650,7 +10674,8 @@
         "label": "Align Objects"
       },
       { "kind": "separator" },
-      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true }
+      { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:GraphicDialog", "kind": "command", "visible": true }
     ],
     "standardbar": [
       { "commandUrl": ".uno:AddDirect", "kind": "command", "visible": true },
@@ -12154,18 +12179,6 @@
         "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ColorSettings"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:GraphicDialog"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:GraphicSizeCheck"
       },
       {
         "classification": "X",
@@ -14199,12 +14212,6 @@
         "context": [],
         "entryKind": "menu",
         "sourceUrl": ".uno:RotateFlipMenu"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:GraphicDialog"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/anchor.xml": [],

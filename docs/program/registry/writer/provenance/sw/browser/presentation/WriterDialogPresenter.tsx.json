@@ -13,7 +13,8 @@
       "Binds the Insert Section notebook and its original request completion.",
       "Presents the pending caption slot with the application modal lifecycle.",
       "Provides the active Writer view to the Insert Caption child options.",
-      "Presents the native Insert Image request and resolves its embedded raster and frame-style result."
+      "Presents the native Insert Image request and resolves its embedded raster and frame-style result.",
+      "Presents Graphic Size Check and routes its image properties request through the native frame pages."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -56,6 +57,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "keeps the document unchanged when a selected file cannot be opened"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
         }
       ],
       "upstream": [
