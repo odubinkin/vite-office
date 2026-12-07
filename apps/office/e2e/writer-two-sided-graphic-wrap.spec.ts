@@ -1,14 +1,17 @@
 /** @fileoverview Production shaping and source offsets around an interior Writer fly. */
 import { expect, test } from "@playwright/test";
 import { decodeBase64 } from "../src/comphelper/source/misc/base64";
+import { SvxBreak } from "../src/editeng/inc/svxenum";
 import { HoriOrientation } from "../src/offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation } from "../src/offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation } from "../src/offapi/com/sun/star/text/VertOrientation";
 import { WrapTextMode } from "../src/offapi/com/sun/star/text/WrapTextMode";
+import { SfxInt16Item } from "../src/svl/source/items/intitem";
 import { Size } from "../src/tools/inc/gen";
 import { Graphic } from "../src/vcl/source/gdi/graph";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../src/sw/inc/fmtornt";
 import { SwFormatSurround } from "../src/sw/inc/fmtsrnd";
+import { RES_BREAK } from "../src/sw/inc/hintids";
 import { SwPaM, SwPosition } from "../src/sw/source/core/crsr/pam";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
@@ -17,12 +20,22 @@ const content = "Wrap on both sides of the centered image ".repeat(45);
 const imageBytes =
   "iVBORw0KGgoAAAANSUhEUgAAAFAAAAAoCAYAAABpYH0BAAAAf0lEQVR4nO3OsQ0AIAAEod9/aR3CglxiQc+2ne8JD9TxQB0P1PFAHQ/U8UAdD9TxQB0P1PFAHQ/U8UAdD9TxQB0P1PFAHQ/U8UAdD9TxQB0P1PFAHQ/U8UAdD9TxQB0P1PFAHQ/U8UAdD9TxQB0PpF1WqHQ15OWIZgAAAABJRU5ErkJggg==";
 
-/** Creates a native centered image with text on both sides and an authored gap between two rings. @returns Original ODT archive. */
-async function centeredContourOdt(): Promise<Buffer> {
+/** Creates a native centered image with text on both sides and an authored gap between two rings. @param following - Places the body text in a separate master after the anchor. @returns Original ODT archive. */
+async function centeredContourOdt(following = false): Promise<Buffer> {
   const doc = new SwDoc();
   const node = doc.paragraphs[0];
   if (!node) throw new Error("Expected a native text paragraph.");
-  node.SetText(content);
+  node.SetText(following ? "Short graphic anchor." : content);
+  if (following) {
+    doc.GetNodes().MakeTextNode(content);
+    const otherPage = doc.GetNodes().MakeTextNode("Text beginning on another page.");
+    const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+    try {
+      otherPage.SetAttr(pageBreak);
+    } finally {
+      pageBreak.Dispose();
+    }
+  }
   const point = new SwPosition(node);
   const selection = new SwPaM(point);
   const horizontal = new SwFormatHoriOrient(0, HoriOrientation.CENTER, RelOrientation.FRAME);
@@ -65,7 +78,11 @@ async function centeredContourOdt(): Promise<Buffer> {
         ],
       ],
     });
-    return Buffer.from(await writeOdtDocument(doc, { title: "Centered authored contour" }));
+    return Buffer.from(
+      await writeOdtDocument(doc, {
+        title: following ? "Contour across paragraphs" : "Centered authored contour",
+      }),
+    );
   } finally {
     surround.Dispose();
     vertical.Dispose();
@@ -149,4 +166,64 @@ test("flows through both sides of a native contour and edits the right span at i
       () => paragraph.textContent(),
     )
     .toBe(expected);
+});
+
+test("wraps a following paragraph on the same page and honors Wrap First Paragraph", /** Exercises page-wide fly admission and independent paragraph sources. @param fixtures - Browser fixture. @param fixtures.page - Active Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "contour-across-paragraphs.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await centeredContourOdt(true),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Contour across paragraphs", exact: true }),
+  ).toBeVisible();
+  const paragraph = page
+    .getByRole("textbox")
+    .filter({ hasText: "Wrap on both sides of the centered image" })
+    .first();
+  const nextPage = page.getByRole("document", { name: "Page 2", exact: true });
+  const other = nextPage
+    .getByRole("textbox")
+    .filter({ hasText: "Text beginning on another page." });
+  await expect(other).toBeVisible();
+  await expect(other.locator("[data-writer-fly-line]")).toHaveCount(0);
+
+  const rows = paragraph.locator("[data-writer-fly-line]");
+  const first = rows.first().locator("[data-writer-fly-line-segment]");
+  const image = page.locator("[data-writer-graphic-fly] img").first();
+  await expect(first).toHaveCount(2);
+  const left = await first.first().boundingBox();
+  const right = await first.last().boundingBox();
+  const graphic = await image.boundingBox();
+  if (!left || !right || !graphic) throw new Error("Expected the visible paragraph and graphic.");
+  expect(left.y).toBeCloseTo(right.y, 0);
+  expect(left.x).toBeLessThan(graphic.x);
+  expect(right.x).toBeGreaterThan(graphic.x);
+  const before = await paragraph.textContent();
+
+  await image.click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Wrap First Paragraph", exact: true }).click();
+  await expect(first).toHaveCount(0);
+  await expect(rows).not.toHaveCount(0);
+  await expect(paragraph).toHaveText(before ?? "");
+
+  await image.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Wrap First Paragraph", exact: true }).click();
+  await expect(first).toHaveCount(2);
+  await expect(paragraph).toHaveText(before ?? "");
+
+  await image.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Through", exact: true }).click();
+  await expect(rows).toHaveCount(0);
+  await expect(paragraph).toHaveText(before ?? "");
+  await expect(other.locator("[data-writer-fly-line]")).toHaveCount(0);
 });

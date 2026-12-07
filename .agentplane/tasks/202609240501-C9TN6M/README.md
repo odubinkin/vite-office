@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 433
+revision: 434
 origin:
   system: "manual"
 depends_on:
@@ -842,6 +842,12 @@ comments:
       - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
       - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
+
+      Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
 
 events:
   -
@@ -1800,9 +1806,17 @@ events:
       - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
       - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
+  -
+    type: "comment"
+    at: "2026-12-07T16:05:35.663Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
+
+      Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T15:57:44.773Z"
+doc_updated_at: "2026-12-07T16:05:35.663Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

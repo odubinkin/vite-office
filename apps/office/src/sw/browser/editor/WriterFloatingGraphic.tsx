@@ -191,6 +191,7 @@ export function WriterFloatingGraphic({
     context,
     horizontal,
     !atFly && !afterAnchor,
+    paint,
   );
   const wrap =
     wraps && !inlineFormatted

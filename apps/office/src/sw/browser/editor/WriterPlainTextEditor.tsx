@@ -251,8 +251,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const [measuredLines, setMeasuredLines] = useState<ReadonlyMap<string, readonly SwTextLine[]>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
   );
-  const { report: reportLineExclusion, measure: measureGraphicLines } =
-    useWriterFlyLineMeasurement(setMeasurementRevision);
+  const { report: reportLineExclusion, measure: measureGraphicLines } = useWriterFlyLineMeasurement(
+    setMeasurementRevision,
+    paragraphElements,
+  );
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
@@ -500,15 +502,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       if (globalThis.matchMedia?.("print").matches)
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
-      const next = new Map<string, readonly SwTextLine[]>();
-      for (const paragraph of props.paragraphs) {
-        const element = measurementElements.get(paragraph.id);
-        if (element)
-          next.set(
-            paragraph.id,
-            measureGraphicLines(paragraph, element, measuredLines.get(paragraph.id)),
-          );
-      }
+      const next = measureGraphicLines(props.paragraphs, measurementElements, measuredLines);
       const nextTableRows = new Map<string, readonly number[]>();
       for (const [name, element] of tableMeasurementElements) {
         const heights: number[] = [];

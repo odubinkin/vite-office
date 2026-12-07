@@ -1,5 +1,12 @@
 /** @fileoverview Device shaping of Writer line portions on both sides of an anchored graphic. */
-import { useCallback, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type Dispatch,
+  type SetStateAction,
+  type RefObject,
+} from "react";
 import { measureBrowserTextLines } from "../../../vcl/browser/text-line-measurement";
 import type { TextRange } from "../../../editeng/source/misc/txtrange";
 import { SwRect, type ReadonlySwRect } from "../../inc/swrect";
@@ -21,7 +28,11 @@ import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 /** One mounted paragraph's device-relative wrap request from the graphic layout owner. */
 export interface WriterGraphicLineExclusion {
   readonly id: string;
+  readonly nodeIndex: number;
+  readonly element: HTMLElement;
+  readonly horizontal: boolean;
   readonly fragmentStart: number;
+  readonly topSpacing: number;
   readonly needsLineSpans: boolean;
   readonly box: SwRect;
   readonly mode: WrapTextMode;
@@ -43,7 +54,7 @@ export interface WriterGraphicLineAnchor {
   readonly report: ReportWriterGraphicLineExclusion;
 }
 
-/** Publishes the actual body graphic geometry for the original text-fly path. @param lineAnchor - Mounted native body fragment. @param format - Original fly format. @param spacedBounds - Actual painted bounds and outer distances. @param contour - Transformed graphic rings. @param context - Native printable area. @param horizontal - Whether the source uses horizontal writing. @param admitted - Whether this anchored object is in front of its text flow. @returns Whether the fragment already has explicit measured line spans. */
+/** Publishes the actual body graphic geometry for the original text-fly path. @param lineAnchor - Mounted native body fragment. @param format - Original fly format. @param spacedBounds - Actual painted bounds and outer distances. @param contour - Transformed graphic rings. @param context - Native printable area. @param horizontal - Whether the source uses horizontal writing. @param admitted - Whether this anchored object is in front of its text flow. @param paint - Original graphic wrapper. @returns Whether the fragment already has explicit measured line spans. */
 export function useWriterGraphicLineExclusion(
   lineAnchor: WriterGraphicLineAnchor | undefined,
   format: SwFlyFrameFormat,
@@ -52,6 +63,7 @@ export function useWriterGraphicLineExclusion(
   context: SwTextFlyContext,
   horizontal: boolean,
   admitted: boolean,
+  paint: RefObject<HTMLDivElement | null>,
 ): boolean {
   const mode = GetSurroundForTextWrap(format, spacedBounds, context);
   const report = lineAnchor?.report;
@@ -64,8 +76,9 @@ export function useWriterGraphicLineExclusion(
   useLayoutEffect(
     /** Registers the real frame geometry with the same device that measures the paragraph. @returns Nothing. */
     () => {
-      if (!report || !fragment) return;
-      if (!admitted || mode === WrapTextMode.THROUGH) {
+      if (!report || !fragment || !paint.current) return;
+      const anchorOnly = format.GetSurround().IsAnchorOnly();
+      if (!admitted || (mode === WrapTextMode.THROUGH && !anchorOnly)) {
         report(format, undefined);
         return;
       }
@@ -91,6 +104,7 @@ export function useWriterGraphicLineExclusion(
       const stamp = JSON.stringify([
         id,
         start,
+        y,
         box.Left(),
         box.Top(),
         box.Width(),
@@ -103,11 +117,16 @@ export function useWriterGraphicLineExclusion(
         sideSpacing.ResolveLeft(),
         sideSpacing.ResolveRight(),
         horizontal,
+        anchorOnly,
         format.GetSurround().IsOutside(),
       ]);
       report(format, {
         id,
+        nodeIndex: fragment.GetTextNodeFirst().GetIndex(),
+        element: paint.current,
+        horizontal,
         fragmentStart: start,
+        topSpacing: y,
         box,
         mode,
         contour: polygon,
@@ -329,25 +348,88 @@ export function measureWriterFlyTextLines(
   }
 }
 
-/** Connects mounted graphics to the active body's browser shaping pass. @param invalidate - Advances the existing measurement revision. @returns Registration and per-paragraph measurement. */
-export function useWriterFlyLineMeasurement(invalidate: Dispatch<SetStateAction<number>>) {
+/** Projects a page-registered graphic into every intersecting fragment of another body master. @param flow - Original anchored graphic geometry. @param paragraph - Target master. @param fragments - Mounted fragments of the target master. @param context - Printable context if this master already owns a graphic. @returns Surround requests in target fragment coordinates. */
+function neighborExclusions(
+  flow: WriterGraphicLineExclusion,
+  paragraph: WriterParagraphProjection,
+  fragments: readonly HTMLElement[],
+  context: SwTextFlyContext | undefined,
+): readonly WriterGraphicLineExclusion[] {
+  if (!flow.horizontal || flow.nodeIndex >= paragraph.nodeIndex) return [];
+  const page = flow.element.closest("[data-writer-page]");
+  if (!page) return [];
+  const origin = flow.element.getBoundingClientRect();
+  const pageBottom = page.getBoundingClientRect().bottom;
+  const box = flow.box;
+  const result: WriterGraphicLineExclusion[] = [];
+  for (const target of fragments) {
+    if (target.closest("[data-writer-page]") !== page) continue;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) continue;
+    const isRtl = paragraph.computedStyle.direction === "rtl";
+    const printLeft = context?.printLeft ?? 0;
+    const targetContext = {
+      printLeft,
+      printRight: printLeft + Math.round(rect.width * 15) - 1,
+      rightToLeft: isRtl,
+      atAnchor: false,
+    };
+    const x = Math.round((origin.left - rect.left) * 15) + printLeft;
+    const y = Math.round((origin.top - rect.top) * 15);
+    const { topSpacing } = flow;
+    const top = box.Top() + y + topSpacing;
+    const bottom = Math.min(
+      box.Bottom() + y + topSpacing + 1,
+      Math.round((pageBottom - rect.top) * 15),
+    );
+    if (bottom <= 0 || top >= Math.round(rect.height * 15) || top >= bottom) continue;
+    const bounds = new SwRect(box.Left() + x, top, box.Width(), bottom - top);
+    const mode = GetSurroundForTextWrap(flow.format, bounds, targetContext);
+    if (
+      mode === WrapTextMode.THROUGH ||
+      bounds.Right() < targetContext.printLeft ||
+      bounds.Left() > targetContext.printRight
+    )
+      continue;
+    const contour = flow.contour?.map(
+      /** Transfers a ring into the target line surface. @param ring - Local polygon. @returns Translated ring. */
+      (ring) =>
+        ring.map(
+          /** Applies the common physical translation. @param point - Graphic point. @returns Target point. */
+          ([left, top]) => [left + x, top + y + topSpacing] as const,
+        ),
+    );
+    result.push({
+      ...flow,
+      fragmentStart: Number(target.dataset.writerFragmentStart),
+      box: bounds,
+      contour,
+      mode,
+      context: targetContext,
+      needsLineSpans:
+        flow.format.GetSurround().IsAnchorOnly() ||
+        (mode === WrapTextMode.PARALLEL &&
+          bounds.Left() > targetContext.printLeft &&
+          bounds.Right() < targetContext.printRight),
+    });
+  }
+  return result;
+}
+
+/** Connects mounted graphics to the active body's browser shaping pass. @param invalidate - Advances the existing measurement revision. @param mounted - Actual editor paragraph fragments. @returns Registration and per-paragraph measurement. */
+export function useWriterFlyLineMeasurement(
+  invalidate: Dispatch<SetStateAction<number>>,
+  mounted: ReadonlyMap<string, HTMLElement>,
+) {
   const geometry = useRef(new Map<SwFlyFrameFormat, WriterGraphicLineExclusion>());
   const report = useCallback<ReportWriterGraphicLineExclusion>(
     /** Rechecks the native line device when a graphic changes an interior exclusion. @param format - Original fly identity. @param value - Paint geometry or absence. @returns Nothing. */
     (format, value) => {
       const previous = geometry.current.get(format);
-      if (previous?.stamp === value?.stamp) return;
+      if (previous?.stamp === value?.stamp && previous?.element === value?.element) return;
       if (value) geometry.current.set(format, value);
       else geometry.current.delete(format);
-      const id = value?.id ?? previous?.id;
-      if (
-        value?.needsLineSpans ||
-        previous?.needsLineSpans ||
-        [...geometry.current.values()].some(
-          /** Checks whether this graphic shares a source paragraph with an interior fly. @param object - Other mounted fly. @returns Whether native line spans are active. */
-          (object) => object.id === id && object.needsLineSpans,
-        )
-      )
+      if (value?.horizontal || previous?.horizontal)
         invalidate(
           /** Advances the current device geometry revision. @param revision - Previous revision. @returns Updated revision. */
           (revision) => revision + 1,
@@ -356,26 +438,53 @@ export function useWriterFlyLineMeasurement(invalidate: Dispatch<SetStateAction<
     [invalidate],
   );
   const measure = useCallback(
-    /** Measures the original paragraph with its current fly bounds. @param paragraph - Current projection. @param element - Offscreen source device. @param previous - Earlier line placement. @returns Current native line geometry. */
+    /** Measures body masters with the currently mounted page geometry. @param paragraphs - Body projection. @param device - Offscreen measurement elements. @param previous - Earlier line placement by source master. @returns Device lines for each source master. */
     (
-      paragraph: WriterParagraphProjection,
-      element: HTMLElement,
-      previous?: readonly SwTextLine[],
+      paragraphs: readonly WriterParagraphProjection[],
+      device: ReadonlyMap<string, HTMLElement>,
+      previous: ReadonlyMap<string, readonly SwTextLine[]>,
     ) => {
-      const natural = measureWriterTextLines(paragraph, element);
-      const exclusions = [...geometry.current.values()].filter(
-        /** Finds original body graphics owned by this source paragraph. @param flow - Mounted graphic geometry. @returns Whether owned. */
-        (flow) => flow.id === paragraph.id,
-      );
-      return measureWriterFlyTextLines(
-        paragraph,
-        element,
-        natural,
-        previous ?? natural,
-        exclusions,
-      );
+      const fragments = new Map<string, HTMLElement[]>();
+      if (geometry.current.size > 0)
+        for (const [key, element] of mounted) {
+          const { writerParagraphId: id, writerFragmentStart: start } = element.dataset;
+          if (id === undefined || start === undefined || key !== `${id}:${start}`) continue;
+          const elements = fragments.get(id);
+          if (elements) elements.push(element);
+          else fragments.set(id, [element]);
+        }
+      const lines = new Map<string, readonly SwTextLine[]>();
+      for (const paragraph of paragraphs) {
+        const element = device.get(paragraph.id);
+        if (!element) continue;
+        const natural = measureWriterTextLines(paragraph, element);
+        const exclusions: WriterGraphicLineExclusion[] = [];
+        let context: SwTextFlyContext | undefined;
+        for (const object of geometry.current.values()) {
+          if (object.id !== paragraph.id || object.mode === WrapTextMode.THROUGH) continue;
+          exclusions.push(object);
+          context ??= object.context;
+        }
+        const targets = fragments.get(paragraph.id);
+        if (targets && paragraph.list.kind === "none")
+          for (const object of geometry.current.values()) {
+            if (object.id === paragraph.id) continue;
+            exclusions.push(...neighborExclusions(object, paragraph, targets, context));
+          }
+        lines.set(
+          paragraph.id,
+          measureWriterFlyTextLines(
+            paragraph,
+            element,
+            natural,
+            previous.get(paragraph.id) ?? natural,
+            exclusions,
+          ),
+        );
+      }
+      return lines;
     },
-    [],
+    [mounted],
   );
   return { report, measure };
 }

@@ -5,9 +5,10 @@
     "classification": "browser-adaptation",
     "status": "local-only",
     "localPath": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
-    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Wrap across independently anchored paragraphs, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice.",
+    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice.",
     "responsibilities": [
-      "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection."
+      "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection.",
+      "Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +43,14 @@
         {
           "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
           "marker": "finds all free portions between merged fly exclusions"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "neighborExclusions"
         }
       ]
     }

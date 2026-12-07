@@ -18,7 +18,8 @@
       "Supplies authored contour geometry for edge-admitted graphic text wrapping.",
       "Requests missing still bitmap contours when wrapping needs them and publishes decoded geometry to the original graphic owner.",
       "Provides the current printable height when rendering original compound contour geometry into a browser float.",
-      "Reports actual mounted graphic exclusions for body line layout and yields to explicit fly-separated lines when the native frame has them."
+      "Reports actual mounted graphic exclusions for body line layout and yields to explicit fly-separated lines when the native frame has them.",
+      "Shares the mounted wrapper origin for page-local exclusion calculations."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -89,6 +90,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
         }
       ],
       "upstream": []

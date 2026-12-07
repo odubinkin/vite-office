@@ -192,6 +192,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
         }
       ],
       "upstream": [
@@ -276,7 +280,8 @@
       "Supplies the physical page number when painting graphics bound to a parent fly.",
       "Projects the selected native fly's Crop input into the mounted editing view.",
       "Admits anchored graphic wrapping in the browser body block flow.",
-      "Passes centered graphic exclusions to the original offscreen paragraph measurement and uses the resulting master/follow lines for paint."
+      "Passes centered graphic exclusions to the original offscreen paragraph measurement and uses the resulting master/follow lines for paint.",
+      "Supplies original mounted body paragraph fragments to the fly line device."
     ]
   },
   "legacyOrder": 79
