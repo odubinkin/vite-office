@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071336-6B46AA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T14:06:00.785Z",
+  "verdict": "pass",
+  "summary": "Calc Page Break Preview is verified through the actual worksheet frame, native pagination and persisted view values",
+  "evaluated_sha": "4028a05fcd3bb0cb977c83dba52242db85ec7a44",
+  "blueprint_digest": "8e7c1832bc2d888ae3f4b4c680fd9beeb9658d5f2b54375f29efa1950554f488",
+  "findings": [
+    "The unchanged source fixture and focused UI tests cover hidden and repeat geometry, page commands, view zoom and ODS. Printer metrics and drag interaction limits are recorded."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071336-6B46AA/README.md",
+    "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+    "apps/office/src/sc/source/core/data/table5.page-breaks.test.ts",
+    "output/calc-next/pagebreak-targeted.log",
+    "output/calc-next/pagebreak-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
