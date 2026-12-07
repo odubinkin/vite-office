@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071700-MG8GYM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T17:31:54.079Z",
+  "verdict": "pass",
+  "summary": "The native Multiple Operations Data dialog, typed slot, persistence and scoped formula dependency behavior match the verified source scenarios.",
+  "evaluated_sha": "1593d5033cd88522bbb9035963bbea738f19b1b3",
+  "blueprint_digest": "503479809bcf960f909da64583602a40b2e19368689d171bd81b653a538cca38",
+  "findings": [
+    "The workbench exercises both original UI cases, protected selection admission, reference pointing, and native worksheet history.",
+    "The live document uses native reference substitution, normal result restoration and dynamically recalculated ODS table formulas."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071700-MG8GYM/README.md",
+    "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+    "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+    "163 Calc scenarios in 26 suites and 31 shared formula scenarios in 7 suites passed with one worker.",
+    "Static gates and 35-module provenance passed."
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Excel dataTable structured import and export are separate from the verified Calc and ODS path."
+  ]
+}
