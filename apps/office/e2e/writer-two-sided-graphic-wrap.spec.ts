@@ -21,13 +21,17 @@ import { SwFormatPageDesc } from "../src/sw/source/core/attr/fmtpdsc";
 import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPaM, SwPosition } from "../src/sw/source/core/crsr/pam";
 import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
+import { MirrorGraph, SwCropGrf, SwMirrorGrf } from "../src/sw/source/core/graphic/grfatr";
+import { aNoTextNodeSetRange } from "../src/sw/source/core/docnode/ndnotxt";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import {
   SwPageNumberField,
   SwPageNumSubType,
 } from "../src/sw/source/core/fields/docufld.pagenumber";
+import type { SwTextNode } from "../src/sw/source/core/txtnode/ndtxt";
 import { SwTextField } from "../src/sw/inc/txtfld";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
+import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 const content = "Wrap on both sides of the centered image ".repeat(45);
 const imageBytes =
@@ -482,6 +486,19 @@ test("admits an ODT text frame and graphic only against the text on their own ph
   await expect(frameBody.locator("[data-writer-fly-line]").first()).toBeVisible();
 });
 
+/** Appends the original page-number field to the fixture's source paragraph. @param node - Native text owner. @returns Nothing. */
+function appendPageNumber(node: SwTextNode): void {
+  const field = new SwPageNumberField(
+    node.GetDoc().getIDocumentFieldsAccess().GetPageNumberFieldType(),
+    SwPageNumSubType.Random,
+    SvxNumType.SVX_NUM_ARABIC,
+    0,
+    "",
+  );
+  if (!node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), node.Len())))
+    throw new Error("Missing test page-number field.");
+}
+
 /** Makes physically odd and even pages with the opposite visible folio parity. @returns Original ODT with native mirror attributes. */
 async function mirroredFlyOdt(): Promise<Buffer> {
   const doc = new SwDoc();
@@ -505,15 +522,7 @@ async function mirroredFlyOdt(): Promise<Buffer> {
       [1, first],
       [2, second],
     ] as const) {
-      const field = new SwPageNumberField(
-        doc.getIDocumentFieldsAccess().GetPageNumberFieldType(),
-        SwPageNumSubType.Random,
-        SvxNumType.SVX_NUM_ARABIC,
-        0,
-        "",
-      );
-      if (!node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), node.Len())))
-        throw new Error("Missing test page-number field.");
+      appendPageNumber(node);
       const position = new SwPosition(node);
       const selection = new SwPaM(position);
       const textAnchor = new SwFormatAnchor(RndStdIds.FLY_AT_PARA);
@@ -593,4 +602,116 @@ test("mirrors text frames and floating graphics by physical page after a folio r
       expect(gap).toBeCloseTo(300 / 15, 0);
     }
   }
+});
+
+/** Creates page-dependent inline images in the body and a following table. @returns Original ODT archive. */
+async function inlineMirrorOdt(): Promise<Buffer> {
+  const doc = new SwDoc();
+  const first = doc.paragraphs[0];
+  if (!first) throw new Error("Missing fixture body.");
+  first.SetText("First image in the body ");
+  const second = doc.GetNodes().MakeTextNode("Move this inline image ");
+  const table = doc.GetNodes().MakeTableNode("Inline mirror table", { width: 4200 }, second);
+  table.AddColumnWidth(4200);
+  const cell = doc.GetNodes().AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!cell) throw new Error("Missing fixture cell.");
+  cell.SetText("Image in the table cell ");
+  const folio = new SwFormatPageDesc(doc.GetPageDesc().GetName(), 2);
+  const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+  const frameItems = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  const graphicItems = new SfxItemSet(doc.GetAttrPool(), aNoTextNodeSetRange);
+  /** Inserts a source image at its native inline text marker. @param node - Actual body or table text owner. @param name - Image name. @returns Nothing. */
+  function insertInline(node: SwTextNode, name: string): void {
+    const point = new SwPosition(node, node.Len());
+    const selection = new SwPaM(point);
+    try {
+      const frame = doc
+        .GetDocumentContentOperationsManager()
+        .InsertGraphic(
+          selection,
+          new Graphic(decodeBase64(imageBytes), "image/png", new Size(1000, 600)),
+          frameItems,
+          graphicItems,
+        );
+      frame.SetFormatName(name);
+    } finally {
+      selection.Dispose();
+      point.Dispose();
+    }
+  }
+  try {
+    first.SetAttr(folio);
+    second.SetAttr(pageBreak);
+    appendPageNumber(first);
+    appendPageNumber(second);
+    frameItems.Put(new SwFormatAnchor(RndStdIds.FLY_AS_CHAR), true);
+    frameItems.Put(new SwFormatFrameSize(SwFrameSize.Fixed, 1000, 600), true);
+    graphicItems.Put(new SwMirrorGrf(MirrorGraph.Dont, true), true);
+    insertInline(first, "First inline image");
+    insertInline(cell, "Table inline image");
+    graphicItems.Put(new SwCropGrf(120, 40, 0, 0), true);
+    insertInline(second, "Moving inline image");
+    return Buffer.from(await writeOdtDocument(doc, { title: "Physical inline mirror" }));
+  } finally {
+    graphicItems.Dispose();
+    frameItems.Dispose();
+    pageBreak.Dispose();
+    folio.Dispose();
+    doc.Dispose();
+  }
+}
+
+test("mirrors inline images in paragraphs and table cells after changing their physical page", /** Exercises inline mirroring on the real browser layout and its native Undo path. @param fixtures - Browser fixtures. @param fixtures.page - Active Chrome page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "physical-inline-mirror.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await inlineMirrorOdt(),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Physical inline mirror", exact: true }),
+  ).toBeVisible();
+  const first = page.getByRole("document", { name: "Page 1", exact: true });
+  const second = page.getByRole("document", { name: "Page 2", exact: true });
+  const paragraph = second.getByRole("textbox").filter({ hasText: "Move this inline image" });
+  const moving = page.locator(
+    '[data-writer-inline-graphic="Moving inline image"] [data-writer-cropped-graphic]',
+  );
+  const tableImage = page
+    .getByRole("table", { name: "Inline mirror table" })
+    .getByRole("img", { name: "Table inline image" });
+  const mirrored = "matrix(-1, 0, 0, 1, 0, 0)";
+  await expect(first.locator("[data-writer-field-expansion]")).toHaveText("2");
+  await expect(paragraph.locator("[data-writer-field-expansion]")).toHaveText("3");
+  await expect(first.getByRole("img", { name: "First inline image" })).toHaveCSS(
+    "transform",
+    "none",
+  );
+  await expect(second.locator('[data-writer-inline-graphic="Moving inline image"]')).toHaveCount(1);
+  await expect(moving).toHaveCSS("transform", mirrored);
+  await expect(tableImage).toHaveCSS("transform", mirrored);
+
+  await paragraph.click();
+  await openBrowserMenu(page, "Format");
+  await page.getByRole("menuitem", { name: /^Paragraph/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Paragraph", exact: true });
+  await dialog.getByRole("tab", { name: "Text Flow", exact: true }).click();
+  await dialog.getByRole("checkbox", { name: "Insert", exact: true }).uncheck();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(first.locator('[data-writer-inline-graphic="Moving inline image"]')).toHaveCount(1);
+  await expect(first.getByRole("img", { name: "Table inline image" })).toHaveCount(1);
+  await expect(moving).toHaveCSS("transform", "none");
+  await expect(tableImage).toHaveCSS("transform", "none");
+
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(second.locator('[data-writer-inline-graphic="Moving inline image"]')).toHaveCount(1);
+  await expect(moving).toHaveCSS("transform", mirrored);
+  await expect(tableImage).toHaveCSS("transform", mirrored);
 });

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 439
+revision: 440
 origin:
   system: "manual"
 depends_on:
@@ -878,6 +878,12 @@ comments:
       Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
 
       Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
+
+      Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
 
 events:
   -
@@ -1884,9 +1890,17 @@ events:
       Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
 
       Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:57:02.096Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
+
+      Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:48:09.265Z"
+doc_updated_at: "2026-12-07T16:57:02.096Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

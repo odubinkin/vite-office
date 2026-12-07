@@ -23,7 +23,7 @@ import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
 import type { WriterParagraphProjection as WriterParagraph } from "../presentation/writer-view-projection";
 import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
-import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
+import { WriterInlineFrameDevice } from "./writer-inline-frame-renderer";
 import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
@@ -617,7 +617,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       rootElement,
     ],
   );
-
   useLayoutEffect(
     /** Projects Writer's additional selection ranges after text fragments mount. @returns Optional highlight cleanup. */ () =>
       props.additionalSelections?.length
@@ -689,8 +688,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         {measurementRoot === null
           ? null
           : createPortal(
-              <WriterInlineFrameRenderer.Provider
-                value={
+              <WriterInlineFrameDevice
+                render={
                   /** Measures native inline reservations in the same offscreen paragraph projection. @param fly - Native frame. @param marker - One anchor marker. @param width - Actual cell width. @returns Measured frame. */
                   (fly, marker, width) =>
                     renderTextFly(undefined, fly, width, { marker, readOnly: true })
@@ -754,7 +753,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     );
                   },
                 )}
-              </WriterInlineFrameRenderer.Provider>,
+              </WriterInlineFrameDevice>,
               measurementRoot,
             )}
       </div>
@@ -827,9 +826,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               page,
               pageIndex,
             ) => (
-              <WriterInlineFrameRenderer.Provider
+              <WriterInlineFrameDevice
                 key={`page-${pageIndex}`}
-                value={
+                physicalPageNumber={page.physicalNumber ?? page.number}
+                render={
                   /** Resolves inline portions for this physical page and its section widths. @param fly - Native section. @param marker - Anchor marker. @param width - Available native width. @param readOnly - Whether the containing surface is read-only. @returns Inline frame paint. */
                   (fly, marker, width, readOnly) =>
                     renderTextFly(page, fly, width, { marker, readOnly })
@@ -988,7 +988,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     )}
                   </section>
                 </div>
-              </WriterInlineFrameRenderer.Provider>
+              </WriterInlineFrameDevice>
             ),
           )}
         </article>

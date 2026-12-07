@@ -160,6 +160,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors inline images in paragraphs and table cells after changing their physical page"
         }
       ],
       "upstream": [
@@ -295,7 +299,8 @@
       "Applies the projected section print margins and solid color to text via the shared paragraph renderer.",
       "Paints inline graphic reflection using the story's physical page.",
       "Paints segments of one Writer line at their shaped device positions while retaining original DOM text order and run ownership.",
-      "Paints the native fly clearance as additional frame extent inside the original block background and border."
+      "Paints the native fly clearance as additional frame extent inside the original block background and border.",
+      "Paints an as-character graphic according to the physical page of its current paragraph fragment or repeated story occurrence."
     ]
   },
   "legacyOrder": 77

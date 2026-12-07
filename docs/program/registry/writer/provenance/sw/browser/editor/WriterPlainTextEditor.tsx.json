@@ -212,6 +212,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "mirrors text frames and floating graphics by physical page"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors inline images in paragraphs and table cells after changing their physical page"
         }
       ],
       "upstream": [
@@ -302,7 +306,8 @@
       "Supplies the active native body anchor fragment to its editable text fly.",
       "Paints the original text and raster objects on their assigned physical pages and connects their line geometry to the body.",
       "Uses core page-story admission to paint the headers and footers of revived parity pages.",
-      "Passes physical page identity to frame positioning independently of visible folio numbering."
+      "Passes physical page identity to frame positioning independently of visible folio numbering.",
+      "Supplies the physical page of the visible text device to native inline portions, including table descendants and text-frame sections."
     ]
   },
   "legacyOrder": 79

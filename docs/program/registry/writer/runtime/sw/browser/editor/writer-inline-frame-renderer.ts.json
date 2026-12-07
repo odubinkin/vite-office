@@ -17,12 +17,16 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/editor/writer-inline-frame-renderer.ts#WriterInlineFrameRenderer",
-        "apps/office/e2e/writer-fly-anchor.spec.ts#displays and edits the original as-character text frame"
+        "apps/office/e2e/writer-fly-anchor.spec.ts#displays and edits the original as-character text frame",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#SwGrfNode::GetGraphicAttr",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#pFrame->FindPageFrame()->OnRightPage()",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#mirrors inline images in paragraphs and table cells after changing their physical page"
       ],
-      "justification": "Provides native text frame section painting to paragraph devices within each page and its measurement surface.",
+      "justification": "Provides native text frame section painting to paragraph devices within each page and its measurement surface. Carries the physical page of the inline object's layout occurrence with its native inline-frame paint callback.",
       "knownViolations": [],
       "localSymbols": [
-        "WriterInlineFrameRenderer"
+        "WriterInlineFrameRenderer",
+        "WriterInlineFrameDevice"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

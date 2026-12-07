@@ -71,7 +71,7 @@ export function WriterEditableParagraph({
   deviceLines,
   retainElement,
 }: WriterEditableParagraphProps): React.JSX.Element {
-  const renderInline = useContext(WriterInlineFrameRenderer);
+  const renderInline = useContext(WriterInlineFrameRenderer)?.render;
   const ParagraphTag =
     renderInline &&
     paragraph.runs.some(
@@ -573,6 +573,7 @@ export function WriterTextPortionProjection({
   run: Pick<WriterTextPortion, "text" | "attributes" | "hyperlink" | "inlineGraphic" | "field">;
 }>): React.ReactNode {
   const story = useContext(WriterPageFieldContext);
+  const inline = useContext(WriterInlineFrameRenderer);
   const field =
     story && run.field && !run.field.named
       ? story.document
@@ -592,7 +593,9 @@ export function WriterTextPortionProjection({
     <WriterInlineGraphic
       value={run.inlineGraphic}
       marker={run.text}
-      physicalPageNumber={story?.page.physicalNumber ?? story?.page.number ?? 1}
+      physicalPageNumber={
+        inline?.physicalPageNumber ?? story?.page.physicalNumber ?? story?.page.number ?? 1
+      }
     />
   ) : (
     renderCaseText(run.attributes.caseMap, displayText, precedingCharacter)
