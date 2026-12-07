@@ -2,7 +2,7 @@
 import { assert, expect, it } from "vitest";
 import { SwFormatFooter, SwFormatHeader } from "../../../inc/fmthdft";
 import { SwDoc } from "../doc/doc";
-import { PreparePageStories } from "./hffrm";
+import { PreparePageStories, ResolvePageFrameFormat } from "./hffrm";
 import type { SwPageFrame } from "./newfrm";
 
 it("uses each physical page's first, left or master format and its native story geometry", /** Checks original page variant selection and footer positioning on the real Writer formats. @returns Nothing. */ () => {
@@ -84,6 +84,34 @@ it("uses the shared master story and applies the page gutter to the configured e
     expect(top?.start).toBe(left?.start);
     const [even] = PreparePageStories(doc, { ...page, number: 2 }, page);
     expect(even?.start).toBe(top?.start);
+  } finally {
+    doc.Dispose();
+  }
+});
+
+it("uses the explicitly restored frame format for page stories independently of physical parity", /** Checks the native fallback when a restored parity page has no format for its physical side. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  try {
+    const style = doc.GetPageDesc();
+    style.ChgFirstShare(false);
+    style.ChgHeaderShare(false);
+    const headerItem = new SwFormatHeader(true);
+    try {
+      style.GetFirstMaster().SetFormatAttr(headerItem);
+    } finally {
+      headerItem.Dispose();
+    }
+    const page: SwPageFrame = {
+      descriptor: style.GetValue(),
+      number: 2,
+      physicalNumber: 2,
+      textFrames: [],
+      tableFrames: [],
+    };
+    expect(PreparePageStories(doc, { ...page, empty: true }, undefined)).toEqual([]);
+    const revived = { ...page, formatVariant: "firstRight" as const };
+    expect(ResolvePageFrameFormat(style, revived)).toBe(style.GetFirstMaster());
+    expect(PreparePageStories(doc, revived, undefined)).toHaveLength(1);
   } finally {
     doc.Dispose();
   }

@@ -20,9 +20,14 @@
         "vendor/libreoffice-reference/sw/source/core/layout/hffrm.cxx#SwPageFrame::PrepareFooter",
         "apps/office/src/sw/source/core/layout/hffrm.ts#PreparePageStories",
         "apps/office/src/sw/source/core/layout/hffrm.test.ts",
-        "apps/office/e2e/writer-docx-styles.spec.ts"
+        "apps/office/e2e/writer-docx-styles.spec.ts",
+        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#SwRootFrame::AssertFlyPages",
+        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#pPage->SetFrameFormat(pFormat)",
+        "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx#testTdf156077",
+        "apps/office/src/sw/source/core/layout/hffrm.test.ts#uses the explicitly restored frame format for page stories",
+        "apps/office/e2e/writer-frame-properties.spec.ts#restores a parity page's header while a fly is anchored to it"
       ],
-      "justification": "Resolves the active header and footer of the selected physical page format and projects each connected story’s printable bounds. Native frame sizing passes, lifetime and content-driven reflow remain outside the represented layout.",
+      "justification": "Resolves the active header and footer of the selected physical page format and projects each connected story’s printable bounds. Native frame sizing passes, lifetime and content-driven reflow remain outside the represented layout. Resolves connected header and footer stories from the actual revived page's frame format and skips synthetic parity pages.",
       "knownViolations": [],
       "localSymbols": [
         "PreparePageStories"

@@ -2,6 +2,7 @@
 
 import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
 import { CollectPageFlyFrames } from "./flycnt";
+import { AssertFlyPages, type SwPageFormatVariant } from "./pagechg";
 import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
 import type { SwFormatPageDesc } from "../attr/fmtpdsc";
 import type { SfxInt16Item } from "../../../../svl/source/items/intitem";
@@ -68,6 +69,7 @@ export interface SwPageFrame {
   readonly physicalNumber?: number;
   readonly numberRestart?: true;
   readonly empty?: true;
+  readonly formatVariant?: SwPageFormatVariant;
   readonly textFrames: readonly SwTextFrame[];
   readonly tableFrames: readonly SwTableFrame[];
 }
@@ -430,16 +432,13 @@ export class SwRootFrame extends SwLayoutFrame {
           ),
       );
       const layoutGeometryUnchanged = sameDescriptor && sameSettings;
-      let lastFlyPage = 0;
-      for (const page of CollectPageFlyFrames(document).keys())
-        lastFlyPage = Math.max(lastFlyPage, page);
       const created = createSwPageFrames(
         paragraphs,
         descriptor,
         settings,
         tableInputs,
         this,
-        lastFlyPage,
+        new Set(CollectPageFlyFrames(document).keys()),
       );
       const pages = Object.freeze(
         created.map(
@@ -468,6 +467,7 @@ export class SwRootFrame extends SwLayoutFrame {
               oldPage.number === page.number &&
               oldPage.numberRestart === page.numberRestart &&
               oldPage.empty === page.empty &&
+              oldPage.formatVariant === page.formatVariant &&
               pageDescriptorEqual(oldPage.descriptor, page.descriptor) &&
               tableFramesEqual(oldPage.tableFrames, page.tableFrames) &&
               oldPage.textFrames.length === textFrames.length &&
@@ -569,14 +569,14 @@ export class SwRootFrame extends SwLayoutFrame {
     }
   }
 }
-/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param lastFlyPage - Last physical page required by its anchored flies. @returns Ordered page frames. */
+/** Creates at least the initial page; splits a text node only at measured line boundaries. @param paragraphs - Ordered text node measurements. @param descriptor - Physical page geometry. @param settings - Paragraph spacing policy. @param tables - Ordered table frames. @param sibling - Existing native frame supplying the original root. @param flyPages - Physical pages required by their anchored flies. @returns Ordered page frames. */
 export function createSwPageFrames(
   paragraphs: readonly SwTextFrameInput[],
   descriptor: WriterPageDescriptorValue | SwPageDescriptorLayout,
   settings?: SwTextFrameSettings,
   tables: readonly SwTableFrameInput[] = [],
   sibling?: SwFrame,
-  lastFlyPage = 0,
+  flyPages: ReadonlySet<number> = new Set(),
 ): readonly SwPageFrame[] {
   const descriptorRecords: SwPageDescriptorLayout["descriptors"] =
     "descriptors" in descriptor
@@ -957,8 +957,13 @@ export function createSwPageFrames(
       }
       placeTables(paragraphIndex);
     }
-    // AssertFlyPages keeps enough physical pages for explicitly page-bound objects.
-    while (pages.length < lastFlyPage) startFollowPage();
+    const restored = AssertFlyPages(
+      pageDescriptors,
+      emptyPages,
+      flyPages,
+      descriptorByName,
+      startFollowPage,
+    );
     linkTextFrameFollows(pages);
     let numberedPage = 0;
     return Object.freeze(
@@ -968,7 +973,9 @@ export function createSwPageFrames(
           index,
         ) => {
           numberedPage = pageNumberOverrides.get(index) ?? numberedPage + 1;
+          const formatVariant = restored.get(index);
           return Object.freeze({
+            ...(formatVariant ? { formatVariant } : {}),
             descriptor: pageDescriptors[index] as WriterPageDescriptorValue,
             number: numberedPage,
             physicalNumber: index + 1,

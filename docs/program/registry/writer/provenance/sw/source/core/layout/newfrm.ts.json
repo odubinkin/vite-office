@@ -268,6 +268,18 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "revives only parity pages with a physical fly anchor"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "restores a parity page's header while a fly is anchored to it"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "paints the seven page-bound frames from the upstream tdf156077 fixture"
         }
       ],
       "upstream": [
@@ -470,6 +482,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx",
           "marker": "AssertFlyPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
+          "marker": "pPage->SetFrameFormat(pFormat)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx",
+          "marker": "testTdf156077"
         }
       ]
     },
@@ -524,7 +544,8 @@
       "Keeps enough actual follow pages for explicitly page-bound text flies.",
       "Resolves represented redline sections when the original Show Tracked Changes visibility is requested.",
       "Charges the lower extent required by anchor-only flies against the upper print area without adding text lines to pagination.",
-      "Retains the physical page required by a raster fly as well as a text fly."
+      "Retains the physical page required by a raster fly as well as a text fly.",
+      "Retains the required physical page anchor set and reconciles revived pages using the real assigned format variant."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/layout/newfrm.cxx",

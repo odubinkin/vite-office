@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 437
+revision: 438
 origin:
   system: "manual"
 depends_on:
@@ -866,6 +866,12 @@ comments:
       Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
 
       Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
+
+      Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
 
 events:
   -
@@ -1856,9 +1862,17 @@ events:
       Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
 
       Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:39:33.925Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
+
+      Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:32:25.234Z"
+doc_updated_at: "2026-12-07T16:39:33.925Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -10,7 +10,9 @@
       "FormatBodyTextGrid",
       "GetGridWidth",
       "IsVerticalTextGrid",
-      "ComputeRegister"
+      "ComputeRegister",
+      "AssertFlyPages",
+      "SwPageFormatVariant"
     ],
     "upstreamSymbols": [
       "SwBodyFrame::Format",
@@ -19,7 +21,8 @@
     ],
     "preservedResponsibilities": [
       "Centers the page body on the original text-grid line and cell sizes.",
-      "Computes the page register metrics from the selected reference paragraph style."
+      "Computes the page register metrics from the selected reference paragraph style.",
+      "Restores the previous page style's follow format on a parity page needed by an anchored object, choosing the original first or allowed opposite-side variant."
     ],
     "omittedResponsibilities": [
       "The existing Writer slice has no connected page footnote frame neighbors."
@@ -33,6 +36,26 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterPageRegister.test.tsx",
           "marker": "selects and retains a live page register style"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "revives only parity pages with a physical fly anchor"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "restores a parity page's header while a fly is anchored to it"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "paints the seven page-bound frames from the upstream tdf156077 fixture"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/pagechg.ts",
+          "marker": "AssertFlyPages"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/pagechg.ts",
+          "marker": "SwPageFormatVariant"
         }
       ],
       "upstream": [
@@ -47,6 +70,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
           "marker": "SwPageFrame::ComputeRegister"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
+          "marker": "SwRootFrame::AssertFlyPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
+          "marker": "pPage->SetFrameFormat(pFormat)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx",
+          "marker": "testTdf156077"
         }
       ]
     }

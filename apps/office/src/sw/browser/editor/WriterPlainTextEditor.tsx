@@ -300,7 +300,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
       index,
-    ) => (page.empty ? [] : PreparePageStories(document, page, pages[index - 1])),
+    ) => PreparePageStories(document, page, pages[index - 1]),
   );
   const search = props.editWindow.GetView().GetSearch();
   useLayoutEffect(
