@@ -1,10 +1,11 @@
 ---
 id: "202612071519-KTB3ME"
 title: "Connect Calc native formula RangeFinder highlights and drag editing"
-status: "DOING"
+result_summary: "Connected original formula reference highlights, ShowReference preference and source resize/move lifecycle; documented CALC-1079 through CALC-1081."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/rangefinder-provenance.log"
   findings:
     - "Actual worksheet and editor share the native reference list; original resize, flags, cancellation, clipping, preference and scan validity pass; documented upstream arithmetic and eligibility retained."
-commit: null
+commit:
+  hash: "6ad0114ef0b69a547f90a42a543f325a7f850d47"
+  message: "✨ KTB3ME calc: connect native formula RangeFinder editing"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Calc RangeFinder list, editor colors and pane-aware reference dragging; 85 affected scenarios, static guards and provenance passed."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "85 scenarios across 16 affected suites including 12 final targeted checks after correcting the stale fill expectation; all static and scoped provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-07T15:46:30.371Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc RangeFinder list, editor colors and pane-aware reference dragging; 85 affected scenarios, static guards and provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-07T15:45:06.619Z"
+doc_updated_at: "2026-12-07T15:46:30.372Z"
 doc_updated_by: "CODER"
 description: "Wire the upstream input handler's parsed cell reference ranges, source colours and editing lifetime into Calc's formula line and worksheet. Port original active reference position ranges, corner and edge hit order, anchor-preserving text replacement, pane projection and pointer tracking. Preserve existing cell pointing and native formula syntax ownership."
 sections:
