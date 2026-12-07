@@ -25,9 +25,12 @@
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui#PictureDialog",
         "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
-        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrStateForRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page. Passes the actual graphic raster and effective graphic mirror item to its original properties page.",
+      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page. Passes the actual graphic raster and effective graphic mirror item to its original properties page. Exposes the graphic's actual original rotation in Image Properties.",
       "knownViolations": [],
       "localSymbols": [
         "ResetFramePage",

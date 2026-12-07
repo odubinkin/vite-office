@@ -1,4 +1,5 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
+import { exportGraphicRotation } from "../draw/xexptran";
 import { exportStyleAutoUpdate, exportStyleHidden } from "../style/styleexp";
 import { exportBitmapFillProperties, exportFillProperties } from "../draw/fill-properties";
 import { Converter } from "../../../sax/source/tools/converter";
@@ -183,7 +184,17 @@ export function exportTextFrameElement(
     attribute("loext:may-break-between-pages", frame.splitAllowed ? "true" : undefined);
   if (frame.graphic) {
     const { href, mediaType } = frame.graphic;
-    return `<draw:frame draw:style-name="${styleName}"${values}><draw:image xlink:href="${escapeXml(href)}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" draw:mime-type="${escapeXml(mediaType)}"/></draw:frame>`;
+    const x =
+      frame.anchor !== "as-char" && frame.style.horizontal === HoriOrientation.NONE
+        ? (frame.x ?? 0)
+        : 0;
+    const y = frame.style.vertical === VertOrientation.NONE ? (frame.y ?? 0) : 0;
+    const transform = exportGraphicRotation(
+      frame.rotation ?? 0,
+      x + (frame.width ?? 0) / 2,
+      y + (frame.height ?? 0) / 2,
+    );
+    return `<draw:frame draw:style-name="${styleName}"${values}${attribute("draw:transform", transform)}><draw:image xlink:href="${escapeXml(href)}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" draw:mime-type="${escapeXml(mediaType)}"/></draw:frame>`;
   }
   const minimum =
     length("fo:min-height", frame.minimumHeight) + length("fo:min-width", frame.minimumWidth);

@@ -1,7 +1,10 @@
 /** @fileoverview Native Writer graphic mirror item from grfatr.hxx and grfatr.cxx. */
+import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import { Size, type ReadonlySize } from "../../../../tools/inc/gen";
+import type { Degree10 } from "../../../../tools/inc/degree";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
 import { CONVERT_TWIPS, SfxPoolItem } from "../../../../svl/inc/poolitem";
-import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
+import { RES_GRFATR_MIRRORGRF, RES_GRFATR_ROTATION } from "../../../inc/hintids";
 
 /** Native reflection axes. The enumerators name the axis, rather than the coordinate negated. */
 export enum MirrorGraph {
@@ -100,6 +103,69 @@ export class SwMirrorGrf extends SfxPoolItem {
     const even = id === MID_MIRROR_HORZ_EVEN_PAGES ? flag[0] : this.IsHorizontal(false);
     this.value = (this.value & MirrorGraph.Horizontal) | (odd ? MirrorGraph.Vertical : 0);
     this.toggle = odd !== even;
+    return true;
+  }
+}
+
+/** Owns the original rotation in tenths of a degree and its unrotated extent. */
+export class SwRotationGrf extends SfxUInt16Item {
+  private readonly unrotatedSize: Size;
+
+  /** Creates the actual native rotation and carried frame extent. @param rotation - Original angle in tenths of a degree. @param size - Unrotated source extent. @returns Independent item. */
+  public constructor(rotation: Degree10 = 0, size: ReadonlySize = new Size()) {
+    super(RES_GRFATR_ROTATION, SwRotationGrf.checkAndCorrectValue(rotation));
+    this.unrotatedSize = new Size(size);
+  }
+
+  /** Normalizes angles in the native value domain. @param rotation - Angle in tenths. @returns Corrected angle. */
+  private static checkAndCorrectValue(rotation: Degree10): Degree10 {
+    return rotation < 0 ? 3600 + (rotation % 3600) : rotation % 3600;
+  }
+
+  /** Reads the unrotated size carried by the native item. @returns Independent extent. */
+  public GetUnrotatedSize(): Size {
+    return new Size(this.unrotatedSize);
+  }
+
+  /** Clones the complete native item. @returns Independent rotation item. */
+  public override Clone(): SwRotationGrf {
+    const copy = new SwRotationGrf(0, this.unrotatedSize);
+    copy.SetValue(this.GetValue());
+    return copy;
+  }
+
+  /** Compares the angle and retained size. @param other - Candidate. @returns Equality. */
+  public override equals(other: SfxPoolItem): boolean {
+    return (
+      other instanceof SwRotationGrf &&
+      super.equals(other) &&
+      this.unrotatedSize.Width() === other.unrotatedSize.Width() &&
+      this.unrotatedSize.Height() === other.unrotatedSize.Height()
+    );
+  }
+
+  /** Reads the stored angle. @returns Angle in tenths of a degree. */
+  public override QueryValue(): number;
+  /** Reads the original signed SHORT property. @param output - Destination Any. @returns Native success. */
+  public override QueryValue(output: Any): boolean;
+  /** Reads the original numeric or signed SHORT value. @param output - Optional destination. @returns Angle or native success. */
+  public override QueryValue(output?: Any): number | boolean {
+    if (!output) return this.GetValue();
+    output.insert([this.GetValue()], "sal_Int16");
+    return true;
+  }
+
+  /** Accepts the original signed SHORT input. @param input - Native Any or explicit host integer. @returns Whether updated. */
+  public override PutValue(input: unknown): boolean {
+    const angle: [number] = [0];
+    if (input instanceof Any) {
+      if (!input.extract(angle, "sal_Int16")) return false;
+    } else {
+      if (typeof input !== "number" || !Number.isInteger(input) || input < -32768 || input > 32767)
+        return false;
+      angle[0] = input;
+    }
+    this.SetValue(SwRotationGrf.checkAndCorrectValue(angle[0]));
     return true;
   }
 }

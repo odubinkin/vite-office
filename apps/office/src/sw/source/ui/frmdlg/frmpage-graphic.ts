@@ -1,4 +1,5 @@
 /** @fileoverview Flip state of the original Writer SwGrfExtPage. */
+import { convert } from "../../../../o3tl/inc/unit_conversion";
 import { MirrorGraph, SwMirrorGrf } from "../../core/graphic/grfatr";
 
 /** Flip controls exposed by the native image page. */
@@ -25,4 +26,9 @@ export function FillGraphicMirror(draft: SwGraphicMirrorDraft): SwMirrorGrf {
       (draft.vertical ? MirrorGraph.Horizontal : 0),
     draft.pages !== "all",
   );
+}
+
+/** Converts the dial's hundredths of a degree to the native graphic item unit. @param angle - Native dial angle. @returns Rounded tenths of a degree. */
+export function FillGraphicRotation(angle: number): number {
+  return Number(convert(BigInt(angle % 36000), 1n, 10n));
 }

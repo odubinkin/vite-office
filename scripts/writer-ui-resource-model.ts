@@ -244,6 +244,10 @@ export async function checkWriterResourceAdapters(): Promise<void> {
 /** Original Writer image command controls and slot semantics. */
 export const writerGraphicSpecs: readonly CommandSpec[] = [
   { commandUrl: ".uno:InsertGraphic", showsDialog: true },
+  { commandUrl: ".uno:RotateLeft" },
+  { commandUrl: ".uno:RotateRight" },
+  { commandUrl: ".uno:Rotate180" },
+  { commandUrl: ".uno:RotateReset" },
   { commandUrl: ".uno:FlipHorizontal", semantics: "check" },
   { commandUrl: ".uno:FlipVertical", semantics: "check" },
   { commandUrl: ".uno:ChangePicture", showsDialog: true, popupLabelProperty: "ContextLabel" },
@@ -254,6 +258,10 @@ export const writerGraphicSpecs: readonly CommandSpec[] = [
 /** Public identities of represented native image commands. */
 export const writerGraphicCommands = {
   insertGraphic: ".uno:InsertGraphic",
+  rotateLeft: ".uno:RotateLeft",
+  rotateRight: ".uno:RotateRight",
+  rotate180: ".uno:Rotate180",
+  rotateReset: ".uno:RotateReset",
   flipHorizontal: ".uno:FlipHorizontal",
   flipVertical: ".uno:FlipVertical",
   changePicture: ".uno:ChangePicture",
@@ -264,6 +272,10 @@ export const writerGraphicCommands = {
 /** Native image commands implemented by Writer's editing view and graphic shell. */
 export const writerGraphicCapabilities = {
   ".uno:InsertGraphic": "CAP-0112",
+  ".uno:RotateLeft": "CAP-0112",
+  ".uno:RotateRight": "CAP-0112",
+  ".uno:Rotate180": "CAP-0112",
+  ".uno:RotateReset": "CAP-0112",
   ".uno:FlipHorizontal": "CAP-0112",
   ".uno:FlipVertical": "CAP-0112",
   ".uno:ChangePicture": "CAP-0112",

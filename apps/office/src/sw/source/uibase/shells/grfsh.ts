@@ -1,6 +1,6 @@
 /** @fileoverview Original selected graphic shell's image insertion, replacement and properties slots. */
 import { MirrorGraph, SwMirrorGrf } from "../../core/graphic/grfatr";
-import { ApplyGraphicMirror } from "../../core/graphic/ndgrf-attr";
+import { ApplyGraphicMirror, SetGraphicRotation } from "../../core/graphic/ndgrf-attr";
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { createFramePropertiesSlot } from "./frmsh";
@@ -37,8 +37,40 @@ export function createGraphicSlots(
     [WRITER_COMMAND_IDS.flipHorizontal, MirrorGraph.Vertical],
     [WRITER_COMMAND_IDS.flipVertical, MirrorGraph.Horizontal],
   ] as const;
+  const rotationSlots = [
+    [WRITER_COMMAND_IDS.rotateLeft, 900],
+    [WRITER_COMMAND_IDS.rotateRight, 2700],
+    [WRITER_COMMAND_IDS.rotate180, 1800],
+    [WRITER_COMMAND_IDS.rotateReset, 0],
+  ] as const;
   return [
     ...insertionSlots,
+    ...rotationSlots.map(
+      /** Binds one original graphic rotation command. @param entry - Slot and angle increment. @returns Native rotation handler. */
+      ([id, increment]): WriterSlotHandler<unknown> => {
+        /** Resolves the admitted node, including the original Reset state override. @returns Selected graphic if enabled. */
+        function targetNode() {
+          const node = GetGraphicReplacementTarget(shell, increment !== 0);
+          return increment !== 0 || node?.GetRotationGrf().GetValue() ? node : undefined;
+        }
+        return {
+          id,
+          capabilityId: "CAP-0112",
+          /** Publishes the graphic rotation state. @returns Whether enabled. */
+          isEnabled: () => targetNode() !== undefined,
+          /** Adds an original rotation increment or resets to zero. @returns Whether changed. */
+          execute: () => {
+            const node = targetNode();
+            if (!node) return false;
+            const angle = increment ? (node.GetRotationGrf().GetValue() + increment) % 3600 : 0;
+            return node.GetDoc().RunModelTransaction(
+              /** Updates the native graphic item. @returns Whether changed. */
+              () => SetGraphicRotation(node, angle),
+            );
+          },
+        };
+      },
+    ),
     ...flipSlots.map(
       /** Binds the same native graphic item to either original axis command. @param entry - Slot and native axis. @returns Flip command. */
       ([id, axis]): WriterSlotHandler<unknown> => ({

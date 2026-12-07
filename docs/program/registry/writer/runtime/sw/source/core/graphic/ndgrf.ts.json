@@ -22,16 +22,19 @@
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#bool SwGrfNode::ReRead",
         "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
-        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::getLocalFrameRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update. Reads the original mirror attribute of graphical content.",
+      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update. Reads the original mirror attribute of graphical content. Borrows the graphic node's effective native rotation item.",
       "knownViolations": [],
       "localSymbols": [
         "SwGrfNode",
         "GetTwipSize",
         "GetGraphic",
         "ReRead",
-        "GetMirrorGrf"
+        "GetMirrorGrf",
+        "GetRotationGrf"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/graphic/ndgrf.cxx",

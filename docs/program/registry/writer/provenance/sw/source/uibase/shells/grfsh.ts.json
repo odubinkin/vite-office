@@ -16,7 +16,8 @@
     "preservedResponsibilities": [
       "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state.",
       "Registers graphic properties in the original graphic shell dispatch.",
-      "Dispatches both native graphic flip slots and retains their original axis state and alternating flag."
+      "Dispatches both native graphic flip slots and retains their original axis state and alternating flag.",
+      "Dispatches the three original increments and the zero-angle reset, retaining the source protection state."
     ],
     "omittedResponsibilities": [
       "Other graphic shell slots and linked-image selection remain outside this slice."
@@ -42,6 +43,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ],
       "upstream": [
@@ -80,6 +85,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
           "marker": ".uno:FlipHorizontal"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::ExecuteRotation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrStateForRotation"
         }
       ]
     }

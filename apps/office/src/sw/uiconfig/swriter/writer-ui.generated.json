@@ -89,6 +89,10 @@
     "autoSum": ".uno:AutoSum",
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertGraphic": ".uno:InsertGraphic",
+    "rotateLeft": ".uno:RotateLeft",
+    "rotateRight": ".uno:RotateRight",
+    "rotate180": ".uno:Rotate180",
+    "rotateReset": ".uno:RotateReset",
     "flipHorizontal": ".uno:FlipHorizontal",
     "flipVertical": ".uno:FlipVertical",
     "changePicture": ".uno:ChangePicture",
@@ -1388,6 +1392,69 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 10241
+    },
+    ".uno:RotateLeft": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Rotate 90° Left",
+      "label": "Rotate 90° Left",
+      "iconName": "lc_rotateleft.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11121
+    },
+    ".uno:RotateRight": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Rotate 90° Right",
+      "label": "Rotate 90° Right",
+      "iconName": "lc_rotateright.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11122
+    },
+    ".uno:Rotate180": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Rotate 180°",
+      "label": "Rotate 180°",
+      "iconName": "lc_rotate180.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11123
+    },
+    ".uno:RotateReset": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Reset Rotation",
+      "label": "Reset Rotation",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11092
     },
     ".uno:FlipHorizontal": {
       "browserOwned": false,
@@ -4224,6 +4291,38 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RotateLeft",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RotateRight",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:Rotate180",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:RotateReset",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -7319,38 +7418,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateLeft",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateRight",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:Rotate180",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateReset",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu", ".uno:GroupMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:FormatGroup",
@@ -9855,38 +9922,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateRight",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateLeft",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:Rotate180",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:RotateReset",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:ModifiedStatus",
@@ -10268,6 +10303,11 @@
           {
             "id": ".uno:RotateFlipMenu",
             "items": [
+              { "commandUrl": ".uno:RotateLeft", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:RotateRight", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:Rotate180", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:RotateReset", "kind": "command", "visible": true },
+              { "kind": "separator" },
               { "commandUrl": ".uno:FlipVertical", "kind": "command", "visible": true },
               { "commandUrl": ".uno:FlipHorizontal", "kind": "command", "visible": true }
             ],
@@ -10685,6 +10725,11 @@
       {
         "id": ".uno:RotateFlipMenu",
         "items": [
+          { "commandUrl": ".uno:RotateRight", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:RotateLeft", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:Rotate180", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:RotateReset", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:FlipVertical", "kind": "command", "visible": true },
           { "commandUrl": ".uno:FlipHorizontal", "kind": "command", "visible": true }
         ],
@@ -12317,30 +12362,6 @@
         "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ToggleObjectRotateMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateLeft"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateRight"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Rotate180"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateReset"
       },
       {
         "classification": "X",
@@ -14170,30 +14191,6 @@
         "context": [".uno:RotateFlipMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ToggleObjectRotateMode"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateRight"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateLeft"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:Rotate180"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:RotateReset"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/anchor.xml": [],

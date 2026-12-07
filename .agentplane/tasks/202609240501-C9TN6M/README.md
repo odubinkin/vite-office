@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 423
+revision: 424
 origin:
   system: "manual"
 depends_on:
@@ -736,6 +736,19 @@ comments:
       - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
       - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
       - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now presents the native Image Properties Rotation Angle and the original 90-degree left and right, 180-degree, and Reset slots. The graphic node stores the original angle and unrotated extent. Image Properties groups rotation, mirroring, and frame changes in one undo action. The browser paints the angle for floating and inline images and preserves it in Worker and ODT transport.
+
+      - Command: `npm run test:writer -- WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 59 tests passed in 11 files. The mounted tests cover angle rounding, the original incremental and reset slots, grouped history, authored frame geometry, Worker and ODT round trips, and an ODT import adaptation of LibreOffice's stretched rotated image scenario.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: passed, including 141 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
+      - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
+      - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
 
 events:
   -
@@ -1568,9 +1581,24 @@ events:
       - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
       - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
       - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
+  -
+    type: "comment"
+    at: "2026-12-07T13:54:19.557Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now presents the native Image Properties Rotation Angle and the original 90-degree left and right, 180-degree, and Reset slots. The graphic node stores the original angle and unrotated extent. Image Properties groups rotation, mirroring, and frame changes in one undo action. The browser paints the angle for floating and inline images and preserves it in Worker and ODT transport.
+
+      - Command: `npm run test:writer -- WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 59 tests passed in 11 files. The mounted tests cover angle rounding, the original incremental and reset slots, grouped history, authored frame geometry, Worker and ODT round trips, and an ODT import adaptation of LibreOffice's stretched rotated image scenario.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: passed, including 141 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
+      - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
+      - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T13:40:21.397Z"
+doc_updated_at: "2026-12-07T13:54:19.557Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

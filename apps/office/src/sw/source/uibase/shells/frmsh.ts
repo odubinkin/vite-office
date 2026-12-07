@@ -1,5 +1,5 @@
 /** @fileoverview Selected Writer fly alignment and Wrap dialog branches of SwFrameShell::Execute and GetState. */
-import { ApplyGraphicMirror } from "../../core/graphic/ndgrf-attr";
+import { ApplyGraphicMirror, SetGraphicRotation } from "../../core/graphic/ndgrf-attr";
 import { GetGraphicReplacementTarget } from "../wrtsh/wrtsh1-graphic";
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
@@ -278,12 +278,18 @@ export function createFramePropertiesSlot(
             () => {
               const doc = format.GetDoc();
               const undo = doc.GetUndoManager();
-              if (result.graphicMirror) undo.StartUndo("Image Properties");
+              const imageChange =
+                result.graphicMirror !== undefined || result.graphicRotation !== undefined;
+              if (imageChange) undo.StartUndo("Image Properties");
               try {
                 return doc.RunModelTransaction(
                   /** Applies the original graphic and frame attribute groups together. @returns Whether changed. */
                   () => {
-                    const node = result.graphicMirror && GetGraphicReplacementTarget(shell, true);
+                    const node = imageChange && GetGraphicReplacementTarget(shell, true);
+                    const rotated =
+                      node && result.graphicRotation !== undefined
+                        ? SetGraphicRotation(node, result.graphicRotation)
+                        : false;
                     const flipped =
                       node && result.graphicMirror
                         ? ApplyGraphicMirror(node, result.graphicMirror)
@@ -291,11 +297,11 @@ export function createFramePropertiesSlot(
                     const changed = applyFrameDialogAttributes(shell, format, result.attributes);
                     const renamed =
                       result.frameName !== undefined && SetFlyName(format, result.frameName);
-                    return flipped || changed || renamed;
+                    return rotated || flipped || changed || renamed;
                   },
                 );
               } finally {
-                if (result.graphicMirror) undo.EndUndo();
+                if (imageChange) undo.EndUndo();
               }
             },
           );

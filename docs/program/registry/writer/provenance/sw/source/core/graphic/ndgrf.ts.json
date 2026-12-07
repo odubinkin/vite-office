@@ -28,6 +28,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
           "marker": "GetMirrorGrf"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
+          "marker": "GetRotationGrf"
         }
       ],
       "upstream": [
@@ -46,6 +54,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
           "marker": "rMirror.IsGrfToggle()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx",
+          "marker": "SwNoTextFrame::getLocalFrameRotation"
         }
       ]
     },
@@ -55,7 +67,8 @@
       "GetTwipSize",
       "GetGraphic",
       "ReRead",
-      "GetMirrorGrf"
+      "GetMirrorGrf",
+      "GetRotationGrf"
     ],
     "omittedResponsibilities": [
       "Linked images, swap-in, inaccessible data recovery and metafile processing remain open."
@@ -63,7 +76,8 @@
     "preservedResponsibilities": [
       "Owns embedded image content in the Writer node array and supplies the native image fly extent.",
       "Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update.",
-      "Reads the original mirror attribute of graphical content."
+      "Reads the original mirror attribute of graphical content.",
+      "Borrows the graphic node's effective native rotation item."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/ndgrf.cxx",

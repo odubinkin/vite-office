@@ -23,7 +23,8 @@
       "Reuses the nested text-section paragraph iterator for master page content with tables.",
       "Reuses the actual fly-frame attributes around the native embedded Graphic node and projects native image frames in the owning text section.",
       "V4DQJW as-character graphic checkpoint. The writer bridge maps AS_CHARACTER to ODF as-char and orders the picture after other markers at the same text position.",
-      "Exchanges the native graphic node mirror flags with original XML style properties during Writer image import and export."
+      "Exchanges the native graphic node mirror flags with original XML style properties during Writer image import and export.",
+      "Transfers the node's rotation item through the original ODF graphic transform."
     ],
     "omittedResponsibilities": [
       "Graphic and embedded objects, other anchor types, full UNO frame descriptors and physical layout are outside this text-frame slice."
@@ -77,6 +78,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
         }
       ],
       "upstream": [
@@ -103,6 +112,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
           "marker": "XMLGrfMirrorPropHdl_Impl::exportXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "setPropertyValue( u\"GraphicRotation\"_ustr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "XMLTextParagraphExport::_exportTextGraphic"
         }
       ]
     },

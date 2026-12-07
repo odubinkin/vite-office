@@ -5,6 +5,7 @@ import {
   type OdfBitmapFillProperties,
   type OdfFillProperties,
 } from "../draw/fill-properties";
+import { importGraphicRotation } from "../draw/xexptran";
 import type { ShadowFormat } from "../../../offapi/com/sun/star/table/ShadowFormat";
 import { XMLShadowPropHdl } from "../style/shadwhdl";
 import type { OdfBoxProperties } from "../style/bordrhdl";
@@ -70,6 +71,7 @@ export interface XMLTextFrameStyle
 
 /** Original draw:frame attributes with dimensions read from the text box when present. */
 export interface XMLTextFrameAttributes {
+  readonly rotation?: number;
   readonly name: string;
   readonly anchor: "paragraph" | "char" | "as-char" | "frame" | "page";
   readonly pageNumber?: number | undefined;
@@ -329,6 +331,9 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     if (anchor === "page" && (pageNumber === undefined || element === T.DRAW_IMAGE)) return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
+      ...(element === T.DRAW_IMAGE
+        ? { rotation: importGraphicRotation(frame.get(T.DRAW_TRANSFORM)) }
+        : {}),
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",
       anchor,
       pageNumber,

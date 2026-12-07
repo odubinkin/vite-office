@@ -8,7 +8,8 @@
     "upstreamPath": "sw/source/ui/frmdlg/frmpage.cxx",
     "localSymbols": [
       "ResetGraphicMirror",
-      "FillGraphicMirror"
+      "FillGraphicMirror",
+      "FillGraphicRotation"
     ],
     "upstreamSymbols": [
       "SwGrfExtPage::ActivatePage",
@@ -16,10 +17,11 @@
       "SwGrfExtPage, MirrorHdl"
     ],
     "preservedResponsibilities": [
-      "Maps flip controls and page-side choices to the original mirror mode and alternating flag."
+      "Maps flip controls and page-side choices to the original mirror mode and alternating flag.",
+      "Rounds the native angle control units from hundredths to tenths of one degree."
     ],
     "omittedResponsibilities": [
-      "The image link and graphic rotation fields and native crop page remain outside this slice."
+      "The image link and native crop page remain outside this slice."
     ],
     "evidence": {
       "local": [
@@ -38,6 +40,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "keeps the source left-page toggle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+          "marker": "FillGraphicRotation"
         }
       ],
       "upstream": [
@@ -52,6 +62,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
           "marker": "SwGrfExtPage, MirrorHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::ExecuteRotation"
         }
       ]
     },

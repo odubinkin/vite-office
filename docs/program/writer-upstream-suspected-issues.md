@@ -7850,3 +7850,30 @@ submitting. With vertical flip unchecked, the written mode is
 inverts the image horizontally on left pages for that combination. Writer
 preserves the saved radio value and the resulting page-side mirror. This is
 a source-based observation of the native path.
+
+## WRITER-042: A negative full turn is kept as a nonzero angle
+
+[SwRotationGrf::checkAndCorrectValue](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/grfatr.cxx#L144)
+normalizes negative input by adding 3600 to the signed remainder. An input of
+`-3600` produces 3600 in tenths of a degree. The positive branch maps
+`3600` to zero. Both angles draw the same orientation, and the stored
+3600 makes the native Reset command available until it is reset. Writer
+preserves the correction and the effective item through its graph snapshot.
+The [graphic rotation tests](../../apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx)
+cover the negative full turn.
+
+## WRITER-043: Rotation Reset replaces the initial graphic protection check
+
+[SwGrfShell::GetAttrStateForRotation](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L964)
+initializes the disabled flag from content and parent protection. The reset
+case assigns that flag from the zero-angle test. The other rotation commands
+keep the initial protection flag when a graphic is present. Consequently a
+protected graphic with a nonzero angle can be reset through the native
+command while the increment commands are disabled. Writer retains this
+slot-state distinction in the mounted rotation test.
+
+ODF graphic rotation follows the compatibility sign described beside
+[XMLTextParagraphExport::_exportTextGraphic](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/xmloff/source/text/txtparae.cxx#L3466)
+and [the original frame transform import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/xmloff/source/text/XMLTextFrameContext.cxx#L1061).
+Writer keeps that sign in the ODF transform list and applies the original
+opposite sign when painting on the browser's screen coordinates.

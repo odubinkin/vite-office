@@ -29,9 +29,12 @@
         "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_FLIP_HORIZONTAL:",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml#.uno:FlipHorizontal",
-        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::ExecuteRotation",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrStateForRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state. Other graphic shell slots and linked-image selection remain outside this slice. Registers graphic properties in the original graphic shell dispatch. Dispatches both native graphic flip slots and retains their original axis state and alternating flag.",
+      "justification": "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state. Other graphic shell slots and linked-image selection remain outside this slice. Registers graphic properties in the original graphic shell dispatch. Dispatches both native graphic flip slots and retains their original axis state and alternating flag. Dispatches the three original increments and the zero-angle reset, retaining the source protection state.",
       "knownViolations": [],
       "localSymbols": [
         "createGraphicSlots"

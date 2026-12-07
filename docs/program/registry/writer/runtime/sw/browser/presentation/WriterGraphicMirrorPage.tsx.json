@@ -21,9 +21,11 @@
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#keeps the source left-page toggle",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#flipframe",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
-        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet"
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#NF_ANGLE",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview.",
+      "justification": "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview. Presents the native graphic angle and a live rotation preview.",
       "knownViolations": [],
       "localSymbols": [
         "WriterGraphicMirrorPage"

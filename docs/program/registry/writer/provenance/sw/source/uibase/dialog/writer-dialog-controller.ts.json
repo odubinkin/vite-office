@@ -52,6 +52,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ]
     },
@@ -65,7 +69,8 @@
       "Exchanges the native caption draft through the established asynchronous modal command contract.",
       "Exchanges the Insert Image view's raster result and chosen frame style through the established modal request.",
       "Transports the shared graphic check dialog's original rows and Mark and Properties actions.",
-      "Returns an owned native mirror delta through the original graphic properties exchange."
+      "Returns an owned native mirror delta through the original graphic properties exchange.",
+      "Transports the Image Properties angle independently of frame format attributes."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

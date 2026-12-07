@@ -409,6 +409,9 @@ export const RES_GRFATR_BEGIN = 146 as const;
 /** Native graphic mirror item identity. */
 export const RES_GRFATR_MIRRORGRF = RES_GRFATR_BEGIN;
 
+/** Native image rotation item identity. */
+export const RES_GRFATR_ROTATION = 148 as const;
+
 /** Original RES_GRFATR_END range boundary from hintids.hxx. */
 export const RES_GRFATR_END = 160 as const;
 

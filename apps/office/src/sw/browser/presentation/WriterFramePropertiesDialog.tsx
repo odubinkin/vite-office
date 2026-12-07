@@ -20,7 +20,11 @@ import {
 } from "../../source/ui/frmdlg/frmpage";
 import { FillWrapItemSet, ResetWrapPage } from "../../source/ui/frmdlg/wrap";
 import { bitmapFillStyle } from "../editor/page-background";
-import { FillGraphicMirror, ResetGraphicMirror } from "../../source/ui/frmdlg/frmpage-graphic";
+import {
+  FillGraphicMirror,
+  FillGraphicRotation,
+  ResetGraphicMirror,
+} from "../../source/ui/frmdlg/frmpage-graphic";
 import { WriterGraphicMirrorPage } from "./WriterGraphicMirrorPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
@@ -97,6 +101,8 @@ export function WriterFramePropertiesDialog({
   const form = useRef<HTMLFormElement>(null);
   const [page, setPage] = useState<WriterFrameDialogPage>(style?.page ?? "type");
   const [resetKey, resetControls] = useState(0);
+  const originalAngle = ((input.graphic?.rotation ?? 0) * 10) % 36000;
+  const [angle, setAngle] = useState(originalAngle);
   const [mirror, setMirror] = useState(
     /** Loads the original graphic flip controls. @returns Native draft. */
     () => input.graphic && ResetGraphicMirror(input.graphic.mirror),
@@ -170,8 +176,10 @@ export function WriterFramePropertiesDialog({
       exchangeStyle("reset");
       return;
     }
-    if (page === "picture") setMirror(input.graphic && ResetGraphicMirror(input.graphic.mirror));
-    else if (page === "wrap") setWrap(originalWrap);
+    if (page === "picture") {
+      setMirror(input.graphic && ResetGraphicMirror(input.graphic.mirror));
+      setAngle(originalAngle);
+    } else if (page === "wrap") setWrap(originalWrap);
     else if (page === "borders") {
       borderOutput.ClearItem(RES_BOX);
       borderOutput.ClearItem(RES_SHADOW);
@@ -220,6 +228,7 @@ export function WriterFramePropertiesDialog({
     return {
       attributes,
       ...(graphicMirror ? { graphicMirror } : {}),
+      ...(angle !== originalAngle ? { graphicRotation: FillGraphicRotation(angle) } : {}),
       anchor: draft.anchor,
       ...(draft.frameName === input.frameName ? {} : { frameName: draft.frameName }),
     };
@@ -369,6 +378,8 @@ export function WriterFramePropertiesDialog({
               draft={mirror}
               image={input.graphic.image}
               change={setMirror}
+              angle={angle}
+              changeAngle={setAngle}
               disabled={draft.protectContent || input.wrap.htmlMode}
             />
           )}

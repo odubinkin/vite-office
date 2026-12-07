@@ -228,6 +228,14 @@
         {
           "path": "apps/office/src/sw/inc/hintids.ts",
           "marker": "RES_GRFATR_MIRRORGRF"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_ROTATION"
         }
       ],
       "upstream": [
@@ -346,6 +354,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
           "marker": "RES_GRFATR_MIRRORGRF"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_ROTATION"
         }
       ]
     },
@@ -378,7 +390,8 @@
       "HINT_END",
       "INVALID_HINT",
       "RES_WHICHHINT_END",
-      "RES_GRFATR_MIRRORGRF"
+      "RES_GRFATR_MIRRORGRF",
+      "RES_GRFATR_ROTATION"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT and the bounded RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE contract remain intentionally omitted.",
@@ -428,7 +441,8 @@
       "Admits the existing original RES_CHRATR_GRABBAG to the represented paragraph and automatic text format ranges.",
       "Uses native frame-attribute identities RES_HEADER106 and RES_FOOTER107.",
       "Defines the original point fly identity and word-breaking dummy code unit.",
-      "Exposes the pinned first graphic attribute identity for the mirror item."
+      "Exposes the pinned first graphic attribute identity for the mirror item.",
+      "Exposes the original graphic rotation attribute identity."
     ],
     "status": "mapped",
     "upstreamPath": "sw/inc/hintids.hxx",

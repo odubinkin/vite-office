@@ -68,7 +68,7 @@ import type { SwSectionBlock } from "../../core/docnode/nodes";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { XMLTextParagraphMarker } from "../../../../xmloff/source/text/txtparae";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
-import { MirrorGraph, SwMirrorGrf } from "../../core/graphic/grfatr";
+import { MirrorGraph, SwMirrorGrf, SwRotationGrf } from "../../core/graphic/grfatr";
 import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
 import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
 import { SwPosition } from "../../core/crsr/pam";
@@ -163,19 +163,27 @@ function importFrame(
       embedded === undefined
         ? MakeFlySection(doc, type, position, set)
         : doc.GetDocumentContentOperationsManager().InsertGraphic(parent.GetPaM(), embedded, set);
-    if (embedded && style.mirror) {
+    const start = embedded ? format.GetContent().GetContentIdx()?.GetNode() : undefined;
+    const node = start
+      ?.GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetGrfNode();
+    if (node && value.rotation) {
+      const rotation = new SwRotationGrf(value.rotation);
+      try {
+        node.SetAttr(rotation);
+      } finally {
+        rotation.Dispose();
+      }
+    }
+    if (node && style.mirror) {
       const { even, odd, vertical } = style.mirror;
-      const start = format.GetContent().GetContentIdx()?.GetNode();
-      const node = start
-        ?.GetNodes()
-        .at(start.GetIndex() + 1)
-        .GetGrfNode();
       const mirror = new SwMirrorGrf(
         (odd ? MirrorGraph.Vertical : 0) | (vertical ? MirrorGraph.Horizontal : 0),
         odd !== even,
       );
       try {
-        node?.SetAttr(mirror);
+        node.SetAttr(mirror);
       } finally {
         mirror.Dispose();
       }
@@ -630,6 +638,7 @@ export function projectFrame(
     return {
       ...frame,
       graphic: { href, mediaType },
+      rotation: child.graphic.GetRotationGrf().GetValue(),
       style: {
         ...frame.style,
         opaque: format.GetOpaque().GetValue(),

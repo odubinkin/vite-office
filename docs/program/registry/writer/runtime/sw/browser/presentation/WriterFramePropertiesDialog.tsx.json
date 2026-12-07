@@ -24,9 +24,11 @@
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#flipframe",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
-        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#NF_ANGLE",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages. Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages.",
+      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages. Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages. Returns the original Rotation tab angle alongside its accepted flip and frame deltas.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFramePropertiesDialog"

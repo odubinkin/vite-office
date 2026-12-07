@@ -29,7 +29,8 @@
       "Installs the static inactive SwFormatHeader and SwFormatFooter defaults with their pinned native WhichIds.",
       "Creates the original global null-frame fly-content default in the native ItemInfoPackage slot.",
       "Registers the native paragraph item as the pool default.",
-      "Initializes the original no-mirror static pool default."
+      "Initializes the original no-mirror static pool default.",
+      "Creates the original zero-angle rotation item as a static pool default."
     ],
     "omittedResponsibilities": [
       "Unrepresented native item classes are absent rather than replaced by stand-ins. Existing generic paragraph bool/count/break carriers and complete native typed defaults remain unverified; complete InitCore/shutdown/native ABI are not represented by this package profile."
@@ -103,6 +104,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ],
       "upstream": [
@@ -157,6 +162,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
           "marker": "new SwMirrorGrf"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
+          "marker": "new SwRotationGrf"
         }
       ]
     }

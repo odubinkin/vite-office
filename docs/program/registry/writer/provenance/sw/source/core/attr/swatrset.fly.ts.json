@@ -12,6 +12,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ],
       "upstream": [
@@ -22,6 +26,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
           "marker": "new SwMirrorGrf"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_ROTATION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
+          "marker": "new SwRotationGrf"
         }
       ]
     },
@@ -33,7 +45,8 @@
       "Other Writer attribute groups remain with their original pool registration owners."
     ],
     "preservedResponsibilities": [
-      "Registers the native fly item defaults and their typed transfer factories including the original graphic mirror item."
+      "Registers the native fly item defaults and their typed transfer factories including the original graphic mirror item.",
+      "Registers the original graphic rotation default and a complete typed restore factory."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/attr/swatrset.cxx",

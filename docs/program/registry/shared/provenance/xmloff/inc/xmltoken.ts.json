@@ -14,7 +14,8 @@
     ],
     "preservedResponsibilities": [
       "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained.",
-      "Declares the original graphic mirror XML attribute token."
+      "Declares the original graphic mirror XML attribute token.",
+      "Declares the original draw:transform token."
     ],
     "omittedResponsibilities": [
       "The browser keeps the represented subset and does not share the C++ enum ordinal ABI."
@@ -28,6 +29,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
         }
       ],
       "upstream": [
@@ -38,6 +43,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
           "marker": "TOKEN( \"mirror\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"transform\""
         }
       ]
     }

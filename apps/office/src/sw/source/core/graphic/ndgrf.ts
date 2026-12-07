@@ -1,6 +1,6 @@
 /** @fileoverview Writer embedded graphical content node from ndgrf.cxx. */
-import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
-import type { SwMirrorGrf } from "./grfatr";
+import { RES_GRFATR_MIRRORGRF, RES_GRFATR_ROTATION } from "../../../inc/hintids";
+import type { SwMirrorGrf, SwRotationGrf } from "./grfatr";
 import type { Size } from "../../../../tools/inc/gen";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwGrfFormatColl } from "../../../inc/fmtcol";
@@ -28,6 +28,11 @@ export class SwGrfNode extends SwNoTextNode {
   /** Reads the effective native mirror item owned by the graphic. @returns Borrowed mirror attributes. */
   GetMirrorGrf(): SwMirrorGrf {
     return this.GetAttr(RES_GRFATR_MIRRORGRF) as SwMirrorGrf;
+  }
+
+  /** Reads the effective native image rotation item. @returns Borrowed rotation attributes. */
+  GetRotationGrf(): SwRotationGrf {
+    return this.GetAttr(RES_GRFATR_ROTATION) as SwRotationGrf;
   }
 
   /** Rereads the represented embedded graphic and invalidates its native content layout. @param graphic - Replacement raster. @returns Nothing. */

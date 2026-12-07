@@ -34,7 +34,7 @@ import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
 
 /** Effective native format and layout context captured by the issuing shell. */
 export interface SwFramePageInput {
-  readonly graphic?: Readonly<{ image: Graphic; mirror: SwMirrorGrf }>;
+  readonly graphic?: Readonly<{ image: Graphic; mirror: SwMirrorGrf; rotation: number }>;
 
   readonly attributes: SfxItemSet;
   readonly frameName: string;
@@ -100,7 +100,15 @@ export function CreateFramePageInput(
       format.GetName(),
       graphic,
     ),
-    ...(node ? { graphic: { image: node.GetGraphic(), mirror: node.GetMirrorGrf() } } : {}),
+    ...(node
+      ? {
+          graphic: {
+            image: node.GetGraphic(),
+            mirror: node.GetMirrorGrf(),
+            rotation: node.GetRotationGrf().GetValue(),
+          },
+        }
+      : {}),
   };
 }
 

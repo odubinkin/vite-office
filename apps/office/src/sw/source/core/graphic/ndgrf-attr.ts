@@ -1,29 +1,31 @@
 /** @fileoverview Graphic-node attribute application through Writer's original history boundary. */
-import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
+import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
+import type { Degree10 } from "../../../../tools/inc/degree";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SwUndo, type SwUndoRedoContext } from "../undo/undobj";
-import type { SwMirrorGrf } from "./grfatr";
+import { SwRotationGrf, type SwMirrorGrf } from "./grfatr";
 import type { SwGrfNode } from "./ndgrf";
 
 /** Retains the graphic content's direct item across a native undo action. */
-class SwUndoGraphicMirror extends SwUndo {
-  /** Captures a mirror attribute change, including an inherited original state. @param node - Native graphical content. @param previousItem - Direct item or inherited state. @param nextItem - Accepted native item. @returns Nothing. */
+class SwUndoGraphicAttr extends SwUndo {
+  /** Captures a graphic attribute change, including an inherited original state. @param node - Native graphical content. @param previousItem - Direct item or inherited state. @param nextItem - Accepted native item. @param comment - Native history description. @returns Nothing. */
   public constructor(
     private readonly node: SwGrfNode,
-    private readonly previousItem: SwMirrorGrf | undefined,
-    private readonly nextItem: SwMirrorGrf,
+    private readonly previousItem: SfxPoolItem | undefined,
+    private readonly nextItem: SfxPoolItem,
+    comment: string,
   ) {
-    super("Image Flip");
+    super(comment);
   }
 
-  /** Restores the former direct mirror item or clears it to inherit. @param context - Native history context. @returns Nothing. */
+  /** Restores the former direct graphic item or clears it to inherit. @param context - Native history context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
     if (this.previousItem) this.node.SetAttr(this.previousItem);
-    else this.node.ResetAttr(RES_GRFATR_MIRRORGRF);
+    else this.node.ResetAttr(this.nextItem.Which());
     this.SelectGraphic(context);
   }
 
-  /** Reapplies the accepted graphic mirror item. @param context - Native history context. @returns Nothing. */
+  /** Reapplies the accepted graphic item. @param context - Native history context. @returns Nothing. */
   protected override RedoImpl(context: SwUndoRedoContext): void {
     this.node.SetAttr(this.nextItem);
     this.SelectGraphic(context);
@@ -45,13 +47,35 @@ class SwUndoGraphicMirror extends SwUndo {
 
 /** Applies the actual Writer graphic attribute and records history only for a visible delta. @param node - Native image node. @param mirror - Accepted native mirror item. @returns Whether changed. */
 export function ApplyGraphicMirror(node: SwGrfNode, mirror: SwMirrorGrf): boolean {
-  if (node.GetMirrorGrf().equals(mirror)) return false;
-  const doc = node.GetDoc();
-  const undo = doc.GetUndoManager();
-  const before = node.GetpSwAttrSet()?.GetItemIfSet(RES_GRFATR_MIRRORGRF, false) as
-    SwMirrorGrf | undefined;
+  return ApplyGraphicAttr(node, mirror, "Image Flip");
+}
+
+/** Applies the original frame manager rotation update without changing authored frame dimensions. @param node - Graphic node. @param angle - Requested tenths of a degree. @returns Whether changed. */
+export function SetGraphicRotation(node: SwGrfNode, angle: Degree10): boolean {
+  const old = node.GetRotationGrf();
+  if (old.GetValue() === angle) return false;
+  const item = new SwRotationGrf(angle, old.GetUnrotatedSize());
+  try {
+    return ApplyGraphicAttr(node, item, "Image Rotation");
+  } finally {
+    item.Dispose();
+  }
+}
+
+/** Applies the original graphic attribute through its document history owner. @param node - Graphic node. @param item - Accepted item. @param comment - History description. @returns Whether changed. */
+function ApplyGraphicAttr(
+  node: SwGrfNode,
+  item: SwMirrorGrf | SwRotationGrf,
+  comment: string,
+): boolean {
+  const which = item.Which();
+  if (node.GetAttr(which).equals(item)) return false;
+  const undo = node.GetDoc().GetUndoManager();
+  const before = node.GetpSwAttrSet()?.GetItemIfSet(which, false);
   if (undo.DoesUndo())
-    undo.AddUndoAction(new SwUndoGraphicMirror(node, before?.Clone(), mirror.Clone()));
-  node.SetAttr(mirror);
+    undo.AddUndoAction(
+      new SwUndoGraphicAttr(node, before?.Clone() ?? undefined, item.Clone(), comment),
+    );
+  node.SetAttr(item);
   return true;
 }

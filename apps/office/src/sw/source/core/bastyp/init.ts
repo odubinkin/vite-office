@@ -66,7 +66,7 @@ import { SwFormatFillOrder } from "../../../inc/fmtfordr";
 import { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import { SwHeaderAndFooterEatSpacingItem } from "../../../inc/hfspacingitem";
-import { SwMirrorGrf } from "../graphic/grfatr";
+import { SwMirrorGrf, SwRotationGrf } from "../graphic/grfatr";
 import { RES_FRAMEDIR, RES_RTL_GUTTER } from "../../../inc/hintids";
 import { SwFormatAutoFormat } from "../txtnode/txatbase";
 import { RES_PARATR_LIST_AUTOFMT, RES_TXTATR_AUTOFMT } from "../../../inc/hintids";
@@ -257,6 +257,7 @@ class ItemInfoPackageSwAttributes extends ItemInfoPackage {
     add(new SwFormatRowSplit());
     add(new SwFormatFlySplit());
     add(new SwMirrorGrf());
+    add(new SwRotationGrf());
     add(new SwFormatFollowTextFlow());
     add(new SwFormatWrapInfluenceOnObjPos());
     add(new SvxFrameDirectionItem(SvxFrameDirection.Environment, RES_FRAMEDIR));

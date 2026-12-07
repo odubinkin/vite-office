@@ -128,7 +128,11 @@ export function WriterFloatingGraphic({
           maxWidth: "none",
           top: top / 15,
           left: left / 15,
-          transform: mirrorTransform(graphic.GetMirrorGrf(), physicalPageNumber),
+          transform: graphicTransform(
+            graphic.GetMirrorGrf(),
+            physicalPageNumber,
+            graphic.GetRotationGrf().GetValue(),
+          ),
           width: size.width / 15,
           height: size.height / 15,
           pointerEvents: "auto",
@@ -167,7 +171,7 @@ export function WriterInlineGraphic({
         ref={raster}
         style={{
           display: "block",
-          transform: mirrorTransform(value.mirror, physicalPageNumber),
+          transform: graphicTransform(value.mirror, physicalPageNumber, value.rotation),
           width: value.width / 15,
           height: value.height / 15,
           maxWidth: "none",
@@ -180,11 +184,17 @@ export function WriterInlineGraphic({
   );
 }
 
-/** Applies native X/Y inversion without changing frame dimensions or caret geometry. @param mirror - Original item. @param page - Physical page number. @returns Device raster transform. */
-function mirrorTransform(mirror: SwMirrorGrf | undefined, page: number): string | undefined {
+/** Paints original rotation and native X/Y inversion around the unrotated frame center. @param mirror - Original item. @param page - Physical page number. @param angle - Graphic rotation in tenths. @returns Device raster transform. */
+function graphicTransform(
+  mirror: SwMirrorGrf | undefined,
+  page: number,
+  angle = 0,
+): string | undefined {
   const x = mirror?.IsHorizontal(page % 2 !== 0) ? -1 : 1;
   const y = mirror?.IsVertical() ? -1 : 1;
-  return x === 1 && y === 1 ? undefined : `scale(${x}, ${y})`;
+  const rotate = angle ? `rotate(${-angle / 10}deg)` : "";
+  const scale = x === 1 && y === 1 ? "" : `scale(${x}, ${y})`;
+  return [rotate, scale].filter(Boolean).join(" ") || undefined;
 }
 
 /** Binds encoded graphic pixels to a browser device image. @param image - Native raster value. @returns Mounted browser raster reference. */

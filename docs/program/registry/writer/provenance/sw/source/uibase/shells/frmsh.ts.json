@@ -22,7 +22,8 @@
       "Applies an accepted Frame Properties item set and optional native anchor as one selected-format undo action.",
       "Dispatches Unfloat Frame Content through the native selected-frame popup and grouped Writer history.",
       "Shares the original frame item exchange with the represented common Image Properties tabs.",
-      "Applies accepted graphic and frame deltas in the native Image properties undo group."
+      "Applies accepted graphic and frame deltas in the native Image properties undo group.",
+      "Applies the graphic rotation and other Image Properties changes in one native undo group."
     ],
     "omittedResponsibilities": [
       "Other FrameShell commands, Writer/Web HTML mode, embedded Math position restrictions, and native physical vertical-writing layout."
@@ -60,6 +61,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ],
       "upstream": [
@@ -102,6 +107,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/edit/edatmisc.cxx",
           "marker": "SwEditShell::SetAttrItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
+          "marker": "SwFlyFrameAttrMgr::SetRotation"
         }
       ]
     }

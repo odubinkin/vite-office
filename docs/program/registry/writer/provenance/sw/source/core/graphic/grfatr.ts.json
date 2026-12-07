@@ -20,6 +20,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "keeps the source left-page toggle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "keeps the native negative exact full turn"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+          "marker": "SwRotationGrf"
         }
       ],
       "upstream": [
@@ -38,19 +50,29 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
           "marker": "RES_GRFATR_MIRRORGRF"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwRotationGrf::checkAndCorrectValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwRotationGrf::QueryValue"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/graphic/grfatr.ts",
     "localSymbols": [
       "SwMirrorGrf",
-      "MirrorGraph"
+      "MirrorGraph",
+      "SwRotationGrf"
     ],
     "omittedResponsibilities": [
       "Other native graphic item classes are outside this owner."
     ],
     "preservedResponsibilities": [
-      "Stores the original mirror mode and alternating flag, including the native three UNO member conversions."
+      "Stores the original mirror mode and alternating flag, including the native three UNO member conversions.",
+      "Owns the original rotation correction, unrotated size and signed UNO short conversion."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/grfatr.cxx",

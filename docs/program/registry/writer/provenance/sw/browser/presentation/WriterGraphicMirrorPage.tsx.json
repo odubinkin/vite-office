@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/presentation/WriterGraphicMirrorPage.tsx",
     "rationale": "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview.",
     "responsibilities": [
-      "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview."
+      "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview.",
+      "Presents the native graphic angle and a live rotation preview."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -26,6 +27,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "keeps the source left-page toggle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
         }
       ],
       "upstream": [

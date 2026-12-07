@@ -248,6 +248,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.draw, "image", XMLToken.DRAW_IMAGE],
   [ODF_NAMESPACES.office, "binary-data", XMLToken.OFFICE_BINARY_DATA],
   [ODF_NAMESPACES.draw, "name", XMLToken.DRAW_NAME],
+  [ODF_NAMESPACES.draw, "transform", XMLToken.DRAW_TRANSFORM],
   [ODF_NAMESPACES.draw, "style-name", XMLToken.DRAW_STYLE_NAME],
   [ODF_NAMESPACES.draw, "z-index", XMLToken.DRAW_Z_INDEX],
   [ODF_NAMESPACES.svg, "width", XMLToken.SVG_WIDTH],

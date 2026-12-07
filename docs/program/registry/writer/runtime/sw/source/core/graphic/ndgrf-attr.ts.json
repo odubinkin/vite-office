@@ -20,12 +20,16 @@
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/sw/source/core/edit/edatmisc.cxx#SwEditShell::SetAttrItem",
         "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#SwUndoAttr::UndoImpl",
-        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_FLIP_HORIZONTAL:"
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_FLIP_HORIZONTAL:",
+        "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::SetRotation",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::ExecuteRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
       ],
-      "justification": "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change. Broader text and non-graphic SwUndoAttr history continues through its existing owner.",
+      "justification": "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change. Broader text and non-graphic SwUndoAttr history continues through its existing owner. Shares graphic history between rotation and mirroring while keeping the unrotated frame size.",
       "knownViolations": [],
       "localSymbols": [
-        "ApplyGraphicMirror"
+        "ApplyGraphicMirror",
+        "SetGraphicRotation"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/edit/edatmisc.cxx",

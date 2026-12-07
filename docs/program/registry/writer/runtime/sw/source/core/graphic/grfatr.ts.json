@@ -23,13 +23,18 @@
         "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwMirrorGrf::QueryValue",
         "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwMirrorGrf::PutValue",
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
-        "vendor/libreoffice-reference/sw/inc/hintids.hxx#RES_GRFATR_MIRRORGRF"
+        "vendor/libreoffice-reference/sw/inc/hintids.hxx#RES_GRFATR_MIRRORGRF",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwRotationGrf::checkAndCorrectValue",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwRotationGrf::QueryValue",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#keeps the native negative exact full turn"
       ],
-      "justification": "Stores the original mirror mode and alternating flag, including the native three UNO member conversions. Other native graphic item classes are outside this owner.",
+      "justification": "Stores the original mirror mode and alternating flag, including the native three UNO member conversions. Other native graphic item classes are outside this owner. Owns the original rotation correction, unrotated size and signed UNO short conversion.",
       "knownViolations": [],
       "localSymbols": [
         "SwMirrorGrf",
-        "MirrorGraph"
+        "MirrorGraph",
+        "SwRotationGrf"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/graphic/grfatr.cxx",
