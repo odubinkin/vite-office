@@ -21,7 +21,8 @@
       "CAP-475f4ca0-d865-4492-9a89-4fe4c36b9a0e",
       "CAP-e3360478-919c-47ea-a6db-654a3b99900b",
       "CAP-5bd37d15-af7f-47db-b7bb-6da778f50bee",
-      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5"
+      "CAP-58e67f2c-cef0-4969-a6b0-d246a67501e5",
+      "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -44,9 +45,10 @@
         "apps/office/src/sc/browser/presentation/calc-insert-field.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-unicode-notation.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx"
       ],
-      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch. Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor. Captures the live browser edit selection before dispatching the native hyperlink shortcut. Reads live edit selection before dispatching date and time accelerators. Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet. Dispatches the generated Cycle Case accelerator from the workbook workspace. Routes the original focus key from native grid and edit owners while retaining edit clipboard behavior.",
+      "justification": "Projects native workspace accelerators through shared browser Sfx dispatch after editor, grid and modal key admission. The native Reset Attributes accelerator snapshots the live DOM edit selection before dispatch. Snapshots the true edit selection before dispatching Paste Special and Paste Unformatted and routes user clipboard events to the active editor. Captures the live browser edit selection before dispatching the native hyperlink shortcut. Reads live edit selection before dispatching date and time accelerators. Resolves the English Windows, Linux and macOS accelerators at the edit view without intercepting the inactive worksheet. Dispatches the generated Cycle Case accelerator from the workbook workspace. Routes the original focus key from native grid and edit owners while retaining edit clipboard behavior.\nM24HEP: Routes the original default F4 shortcut through both editor and worksheet without committing the formula draft.",
       "knownViolations": [],
       "localSymbols": [
         "HandleWorkspaceShortcut",

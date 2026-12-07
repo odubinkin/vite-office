@@ -36,6 +36,7 @@ export function HandleWorkspaceShortcut(
       event.ctrlKey ||
       event.metaKey ||
       event.key === "F9" ||
+      shortcut === "F4" ||
       shortcut === "Shift+F3" ||
       shortcut === "F8" ||
       shortcut === "Shift+F8" ||
@@ -161,6 +162,7 @@ export function FindCalcEditShortcut(
 }
 
 const editSelectionShortcuts = new Set([
+  ".uno:ToggleRelative",
   ".uno:FocusInputLine",
   ".uno:Bold",
   ".uno:Italic",

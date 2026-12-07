@@ -13,6 +13,7 @@ export interface CalcEditShellCommandTarget extends CalcTransliterationCommandTa
   SetEscapement(mode: SvxEscapement): boolean;
   GetEditSelection(): ScEditSelection | null;
   ToggleUnicodeNotation(): boolean;
+  ToggleRelative(): boolean;
 }
 
 /** Original edit-shell slots, dispatched only while the cell has an edit view. @returns Source slots. */
@@ -53,6 +54,18 @@ export function createCalcEditShellSlots(): SfxSlotDefinition<CalcEditShellComma
   return [
     ...escapementSlots,
     ...createCalcTransliterationSlots(),
+    {
+      commandUrl: ".uno:ToggleRelative",
+      slotId: 26609,
+      label: "Cycle Cell Reference Types",
+      shortcuts: ["F4"],
+      getState:
+        /** Checks that the edit is available outside a blocking validation alert. @param target - Current view shell. @returns Slot state. */
+        (target) => ({ enabled: !target.GetEditSelection()?.input.validityAlerts.GetSnapshot() }),
+      execute:
+        /** Cycles the current formula references without committing active input. @param target - Current view shell. @returns Whether executed. */
+        (target) => target.ToggleRelative(),
+    },
     {
       commandUrl: ".uno:UnicodeNotationToggle",
       slotId: 5792,

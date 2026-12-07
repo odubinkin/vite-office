@@ -6,6 +6,7 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoRefConversion } from "../../source/ui/undo/undoblk.ref-conversion";
 import { ScUndoRefreshLink } from "../../source/ui/undo/undoblk.refresh-link";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
 import { ScUndoCopyTab } from "../../source/ui/undo/undotab.copy";
@@ -103,7 +104,8 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline || cursorAction instanceof ScUndoAutoOutline)
     cursorAction.RestoreView(this.GetViewShell(), redo);
-  if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
+  if (cursorAction instanceof UndoFormulaToValue || cursorAction instanceof ScUndoRefConversion)
+    cursorAction.RestoreView(this.GetViewShell());
   if (
     cursorAction instanceof UndoSort ||
     cursorAction instanceof ScUndoAutoFill ||
@@ -156,7 +158,8 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoRefreshLink ||
     cursorAction instanceof ScUndoInsertAreaLink ||
     cursorAction instanceof ScUndoUpdateAreaLink ||
-    cursorAction instanceof UndoFormulaToValue
+    cursorAction instanceof UndoFormulaToValue ||
+    cursorAction instanceof ScUndoRefConversion
   ) {
     if (cursorAction instanceof ScUndoWidthOrHeight) {
       this["addressText"] = PositionText.call(this);
@@ -211,6 +214,7 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       /** Admits native repeatable actions on this view. @param entry - Stored action. @returns Whether repeatable. */ (
         entry,
       ) =>
+        entry instanceof ScUndoRefConversion ||
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoFillTable ||
@@ -227,7 +231,8 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
           controller.SyncSheetView();
       } else if (entry instanceof ScUndoFillTable) {
         if (FillViewTabs(view, controller.shell, entry.options)) controller.SyncSheetView();
-      } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
+      } else if (entry instanceof ScUndoRefConversion) controller.ToggleRelative();
+      else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
         entry.Repeat(view);
     }
   return true;

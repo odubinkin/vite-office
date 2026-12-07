@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun4.ref-conversion.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "ref-conversion",
+    "capabilityIds": [
+      "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun4.ref-conversion.ts",
+        "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun4.cxx",
+        "vendor/libreoffice-reference/sc/inc/globstr.hrc"
+      ],
+      "justification": "Applies editability, marked sheet and matrix admission and source formula recompilation before recording grouped history.",
+      "knownViolations": [],
+      "localSymbols": [
+        "DoRefConversion"
+      ],
+      "upstreamFile": "sc/source/ui/view/viewfun4.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::DoRefConversion()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

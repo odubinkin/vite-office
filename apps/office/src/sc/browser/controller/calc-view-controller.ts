@@ -773,6 +773,7 @@ export class CalcViewController {
   SetEscapement = cellInput.SetEscapement;
   GetEditSelection = cellInput.GetEditSelection;
   ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation;
+  ToggleRelative = cellInput.ToggleRelative;
   CanTransliterateText = cellInput.CanTransliterateText;
   TransliterateText = cellInput.TransliterateText;
   /** Advances the worksheet shell's original mode even while an edit shell is present. @returns Whether applied. */

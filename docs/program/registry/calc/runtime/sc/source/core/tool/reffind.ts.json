@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/reffind.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "ref-conversion",
+    "capabilityIds": [
+      "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/reffind.ts",
+        "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+        "vendor/libreoffice-reference/sc/inc/reffind.hxx"
+      ],
+      "justification": "Preserves original selection expansion and native flag cycling over the shared address parser and formatter.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScRefFinder"
+      ],
+      "upstreamFile": "sc/source/core/tool/reffind.cxx",
+      "upstreamSymbols": [
+        "ScRefFinder::ToggleRel",
+        "lcl_NextFlags",
+        "ExpandToText"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

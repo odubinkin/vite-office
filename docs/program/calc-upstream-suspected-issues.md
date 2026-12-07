@@ -10470,3 +10470,24 @@ copy and move operations at the corresponding stages.
 - [Redo view relocation](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L783)
 - [Native view state operations](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L952)
 - [Calc cursor regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx)
+
+## CALC-1067: Toggling a formula with no references still creates an Input history entry
+
+The worksheet command records both snapshots and marks the document modified
+before checking whether any cell references were found. Selecting a cell
+containing `=1+2` produces the no-references message and adds an Input action
+to Undo. Calc preserves the history entry, modified state, and warning.
+
+- [Worksheet reference conversion](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun4.cxx#L267)
+- [Calc no-reference command regression](../../apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx)
+
+## CALC-1068: Reference cycling can rewrite text inside a string literal
+
+The reference finder recognizes delimiters and single-quoted sheet names.
+Double quotes do not define a string-literal scope. When the entire formula
+`="value A1 here"` is selected, the spaces isolate `A1` as a parseable
+segment and the finder changes the text to `="value $A$1 here"`. Calc
+preserves the source scanner's delimiters and selection behavior.
+
+- [Reference finder delimiters and scanning](../../vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx#L30)
+- [Calc reference finder regression](../../apps/office/src/sc/source/core/tool/reffind.test.ts)

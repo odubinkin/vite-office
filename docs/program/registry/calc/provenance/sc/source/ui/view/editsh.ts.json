@@ -41,6 +41,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteToggleRelative"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "cycles marked worksheet formulas through Sheet and F4"
         }
       ],
       "upstream": [
@@ -71,6 +79,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
           "marker": "ScEditShell::ExecuteTrans"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "case SID_TOGGLE_REL:"
         }
       ]
     },
@@ -79,19 +91,22 @@
     "upstreamSymbols": [
       "ScEditShell::ExecuteAttr",
       "ScEditShell::GetAttrState",
-      "lcl_RemoveAttribs"
+      "lcl_RemoveAttribs",
+      "case SID_TOGGLE_REL:"
     ],
     "localSymbols": [
       "ExecuteAttr",
       "GetEditTextEffect",
       "ToggleEditTextEffect",
-      "ResetEditAttributes"
+      "ResetEditAttributes",
+      "ExecuteToggleRelative"
     ],
     "preservedResponsibilities": [
       "Applies native cell edit formatting on actual EditEngine items, including script-sensitive weight and posture, exact line variants, and position toggles.",
       "EditShell reads mixed boolean effect state, toggles the original pooled character values and resets selection formatting with inherited defaults.",
       "Preserves the source EditShell's text source, paragraph-relative cursor scan and replacement selection.",
-      "Dispatches the direct source modes to the active native Calc text view."
+      "Dispatches the direct source modes to the active native Calc text view.",
+      "Keeps current formula input and restores the native selection of converted references."
     ],
     "omittedResponsibilities": [
       "Native VCL layout, active EditView undo and other edit-shell slots are handled by separate slices."

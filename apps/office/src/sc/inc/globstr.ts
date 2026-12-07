@@ -51,3 +51,6 @@ export const scMergeResourcesEnglish = Object.freeze({
   STR_MSSG_MERGECELLS_0: "Cell merge not possible if cells already merged",
   STR_NOMULTISELECT: "This function cannot be used with multiple selections.",
 });
+
+/** Resolved English message for the original worksheet reference conversion. */
+export const STR_ERR_NOREF = "No cell references are found in the selected cells.";
