@@ -1,8 +1,11 @@
 /** @fileoverview Writer transformed-frame bounds and text wrapping regressions. */
 import { expect, it } from "vitest";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
+import { RelOrientation } from "../../../../offapi/com/sun/star/text/RelOrientation";
 import { WrapTextMode as Wrap } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { SwFormatVertOrient } from "../../../inc/fmtornt";
 import { SwFormatSurround } from "../../../inc/fmtsrnd";
 import { SwRect } from "../../../inc/swrect";
 import { SwDoc } from "../doc/doc";
@@ -11,8 +14,10 @@ import { GetObjRectWithSpaces } from "../layout/anchoredobject";
 import { TransformFrameArea } from "../layout/wsfrm";
 import {
   AnchoredObjToRect,
+  CalcTextFlyBottomLine,
   CreateTextFlyContourRanger,
   GetSurroundForTextWrap,
+  GetTextFlyAnchorBounds,
   GetTextFlyContourRanges,
   GetTextFlyLineSpans,
 } from "./txtfly";
@@ -62,6 +67,37 @@ it("resolves wrap sides around transformed bounds and admits the original ideal-
   } finally {
     surround.Dispose();
     anchor.Dispose();
+    frame.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("retains the anchor-only inclusive bottom and excludes bottom-aligned flies", /** Verifies native bottom clearance independently of surround direction. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const frame = new SwFlyFrameFormat(
+    doc.GetAttrPool(),
+    "Anchor clearance",
+    doc.GetDfltFrameFormat(),
+  );
+  const surround = new SwFormatSurround(Wrap.THROUGH);
+  const bottom = new SwFormatVertOrient(0, VertOrientation.BOTTOM, RelOrientation.FRAME);
+  const area = new SwRect(100, 30, 80, 470);
+  try {
+    expect(GetTextFlyAnchorBounds(frame, area, 5)).toBeUndefined();
+    surround.SetAnchorOnly(true);
+    frame.SetFormatAttr(surround);
+    const bounds = GetTextFlyAnchorBounds(frame, area, 5);
+    expect(bounds).toEqual({ fragmentStart: 5, top: 30, bottom: 499 });
+    if (!bounds) throw new Error("Expected the positioned anchor-only fly.");
+    expect(CalcTextFlyBottomLine([bounds], 5, 200, 600)).toBe(500);
+    expect(CalcTextFlyBottomLine([bounds], 5, 200, 375)).toBe(375);
+    expect(CalcTextFlyBottomLine([bounds], 0, 200, 600)).toBe(200);
+    expect(CalcTextFlyBottomLine([bounds], 5, 550, 600)).toBe(550);
+    frame.SetFormatAttr(bottom);
+    expect(GetTextFlyAnchorBounds(frame, area, 5)).toBeUndefined();
+  } finally {
+    bottom.Dispose();
+    surround.Dispose();
     frame.Dispose();
     doc.Dispose();
   }

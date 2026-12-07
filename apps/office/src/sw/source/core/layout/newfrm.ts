@@ -45,6 +45,7 @@ import {
   type SwTextLine,
 } from "../text/txtfrm";
 import type { SwLineNumberInfoValue } from "../../../inc/lineinfo";
+import { CalcTextFlyBottomLine } from "../text/txtfly";
 import { GetRedlineMerge, type MergedPara } from "../text/redlnitr";
 import { GetRegisterLineOffset } from "../text/itrform2";
 import {
@@ -935,8 +936,17 @@ export function createSwPageFrames(
           startFollowPage();
           continue;
         }
-        page.push(makeSwTextFrame(paragraph, firstLine, lastLine, topSpacing, sibling));
-        used += height;
+        const lineBottom = height - topSpacing;
+        const bottom = CalcTextFlyBottomLine(
+          paragraph.anchorBounds,
+          paragraph.lines[firstLine]?.start ?? 0,
+          lineBottom,
+          bodyHeight - used - topSpacing,
+        );
+        page.push(
+          makeSwTextFrame(paragraph, firstLine, lastLine, topSpacing, sibling, bottom - lineBottom),
+        );
+        used += topSpacing + bottom;
         firstLine = lastLine + 1;
         if (firstLine < paragraph.lines.length) {
           startFollowPage();

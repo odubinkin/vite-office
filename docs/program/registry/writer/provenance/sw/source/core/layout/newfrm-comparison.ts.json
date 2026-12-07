@@ -23,7 +23,8 @@
     ],
     "preservedResponsibilities": [
       "Keeps the existing layout comparison predicates together for Writer page and frame reuse when native model values and device measurements are unchanged.",
-      "Invalidates a formatted line when fly-separated text positions change while the source offsets and height remain fixed."
+      "Invalidates a formatted line when fly-separated text positions change while the source offsets and height remain fixed.",
+      "Invalidates frame reuse when a positioned anchor-only fly changes the native bottom clearance."
     ],
     "omittedResponsibilities": [
       "Original core frame creation and page-chain ownership remain in the existing layout root."
@@ -74,6 +75,14 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "extends the anchor frame to the upper print bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
         }
       ],
       "upstream": [
@@ -92,6 +101,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx",
           "marker": "SwFlyPortion::Format"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcBottomLine"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/frmform.cxx",
+          "marker": "rLine.CalcBottomLine()"
         }
       ]
     }

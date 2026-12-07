@@ -55,6 +55,33 @@ function paragraph(id: string, count: number, height = 300): SwTextFrameInput {
 }
 
 describe("Writer text and page frames", /** Groups Writer page-frame tests. @returns Nothing. */ () => {
+  it("extends the anchor frame to the upper print bottom without adding visual lines", /** Checks that clearance consumes page space while the measured source lines stay unchanged. @returns Nothing. */ () => {
+    const page = { ...standardPage, height: 1000, topMargin: 100, bottomMargin: 100 };
+    const anchor = {
+      ...paragraph("anchor", 1),
+      anchorBounds: [
+        { fragmentStart: 0, top: 10, bottom: 500 },
+        { fragmentStart: 0, top: 30, bottom: 1000 },
+      ],
+    };
+    const next = paragraph("next", 1);
+    const pages = createSwPageFrames([anchor, next], page);
+    expect(
+      pages.map(
+        /** Reads each physical page's master identities. @param page - Actual page. @returns Source nodes in order. */
+        ({ textFrames }) =>
+          textFrames.map(
+            /** Reads the original text frame owner. @param frame - Formatted frame. @returns Source identity. */
+            ({ nodeId }) => nodeId,
+          ),
+      ),
+    ).toEqual([["anchor"], ["next"]]);
+    const frame = pages[0]?.textFrames[0];
+    expect(frame?.flyBottomSpacing).toBe(500);
+    expect(frame?.GetDeviceTextLines()).toEqual(anchor.lines);
+    expect(pages[1]?.textFrames[0]?.flyBottomSpacing).toBe(0);
+  });
+
   it("places measured table rows in body order across pages", /** callback handles this value. @returns The result. */ () => {
     const document = createWriterDocument();
     const first = document.paragraphs[0];

@@ -151,8 +151,29 @@ export function measurementsMatchInputs(
         index,
       ) =>
         measurement.id === inputs[index]?.id &&
+        flyAnchorBoundsEqual(measurement.anchorBounds, inputs[index]?.anchorBounds) &&
         textLinesEqual(measurement.lines, (inputs[index] as SwTextFrameInput).lines),
     )
+  );
+}
+
+/** Compares the measured vertical extent of the master's own anchor-only flies. @param left - Current device geometry. @param right - Previous device geometry. @returns Whether the frame-sizing inputs are equal. */
+function flyAnchorBoundsEqual(
+  left: SwTextFrameMeasurement["anchorBounds"],
+  right: SwTextFrameMeasurement["anchorBounds"],
+): boolean {
+  return (
+    left === right ||
+    (left !== undefined &&
+      right !== undefined &&
+      left.length === right.length &&
+      left.every(
+        /** Checks the original fragment and both vertical edges. @param bounds - Current geometry. @param index - Actual object order. @returns Whether unchanged. */
+        (bounds, index) =>
+          bounds.fragmentStart === right[index]?.fragmentStart &&
+          bounds.top === right[index]?.top &&
+          bounds.bottom === right[index]?.bottom,
+      ))
   );
 }
 
@@ -182,6 +203,7 @@ export function textFrameInputEqual(
     left.pageNumber === right.pageNumber &&
     left.countLineNumbers === right.countLineNumbers &&
     left.lineNumberStartValue === right.lineNumberStartValue &&
+    flyAnchorBoundsEqual(left.anchorBounds, right.anchorBounds) &&
     textLinesEqual(left.lines, right.lines)
   );
 }
@@ -225,6 +247,7 @@ export function textFrameEqual(left: SwTextFrame, right: SwTextFrame | undefined
     left.IsFollow() === right.IsFollow() &&
     left.IsHiddenNow() === right.IsHiddenNow() &&
     mergedParaEqual(left.GetMergedPara(), right.GetMergedPara()) &&
+    left.flyBottomSpacing === right.flyBottomSpacing &&
     left.topSpacing === right.topSpacing
   );
 }

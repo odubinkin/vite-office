@@ -29,9 +29,11 @@
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::InitAnchoredObjList",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
-        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps a following paragraph on the same page"
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps a following paragraph on the same page",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::CalcMinBottom",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the anchor-only inclusive bottom"
       ],
-      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master.",
+      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master. Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics.",
       "knownViolations": [],
       "localSymbols": [
         "measureWriterFlyTextLines",

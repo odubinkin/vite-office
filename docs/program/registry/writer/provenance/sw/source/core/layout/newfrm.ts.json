@@ -256,6 +256,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-review-stored-redlines.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "extends the anchor frame to the upper print bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
         }
       ],
       "upstream": [
@@ -446,6 +454,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/layout/layout4.cxx",
           "marker": "testStableAtPageAnchoredFlyPosition"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcBottomLine"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/frmform.cxx",
+          "marker": "rLine.CalcBottomLine()"
         }
       ]
     },
@@ -498,7 +514,8 @@
       "Includes paragraph restart state in the layout input comparison.",
       "Places physical row intervals of split floating tables with the original fly and table owners, applies the master vertical offset only once, repeats headlines and resolves model row cursors on continuation pages.",
       "Keeps enough actual follow pages for explicitly page-bound text flies.",
-      "Resolves represented redline sections when the original Show Tracked Changes visibility is requested."
+      "Resolves represented redline sections when the original Show Tracked Changes visibility is requested.",
+      "Charges the lower extent required by anchor-only flies against the upper print area without adding text lines to pagination."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/layout/newfrm.cxx",

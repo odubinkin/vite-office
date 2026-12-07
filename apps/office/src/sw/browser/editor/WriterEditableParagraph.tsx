@@ -45,6 +45,7 @@ export interface WriterEditableParagraphProps {
   readonly fragmentEnd?: number;
   readonly fragmentStart?: number;
   readonly topSpacingPt?: number;
+  readonly flyBottomSpacingPt?: number;
   readonly isFollow?: boolean;
   readonly deviceLines?: readonly SwTextLine[];
   readonly lineNumbers?: readonly Readonly<{ number: number; topPt: number }>[];
@@ -64,6 +65,7 @@ export function WriterEditableParagraph({
   fragmentEnd = paragraph.text.length,
   fragmentStart = 0,
   topSpacingPt,
+  flyBottomSpacingPt,
   isFollow = false,
   lineNumbers,
   deviceLines,
@@ -238,6 +240,9 @@ export function WriterEditableParagraph({
           ? { borderBottom: "none", paddingBottom: 0 }
           : {}),
         marginBlockStart: `${topSpacingPt ?? (cellPosition === undefined ? 0 : paragraph.computedStyle.upperSpacingPt)}pt`,
+        ...(flyBottomSpacingPt && {
+          paddingBottom: `calc(${fragmentEnd < paragraph.text.length ? "0px" : (paragraph.borderStyle?.paddingBottom ?? "0px")} + ${flyBottomSpacingPt}pt)`,
+        }),
         marginBlockEnd:
           cellPosition === undefined ? undefined : `${paragraph.computedStyle.lowerSpacingPt}pt`,
       }}

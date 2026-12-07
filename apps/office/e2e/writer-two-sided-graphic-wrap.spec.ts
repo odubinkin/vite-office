@@ -211,7 +211,16 @@ test("wraps a following paragraph on the same page and honors Wrap First Paragra
   await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
   await menu.getByRole("menuitemcheckbox", { name: "Wrap First Paragraph", exact: true }).click();
   await expect(first).toHaveCount(0);
-  await expect(rows).not.toHaveCount(0);
+  await expect(rows).toHaveCount(0);
+  const anchor = page.getByRole("textbox").filter({ hasText: "Short graphic anchor." });
+  await expect(anchor).toHaveText("Short graphic anchor.");
+  /** Compares the following paragraph's print top to the original graphic bottom. @returns Vertical clearance in device pixels. */
+  async function clearance(): Promise<number> {
+    const text = await paragraph.boundingBox();
+    const fly = await image.boundingBox();
+    return text && fly ? text.y - (fly.y + fly.height) : Number.NEGATIVE_INFINITY;
+  }
+  await expect.poll(clearance).toBeGreaterThanOrEqual(-1);
   await expect(paragraph).toHaveText(before ?? "");
 
   await image.click({ button: "right" });
@@ -226,4 +235,12 @@ test("wraps a following paragraph on the same page and honors Wrap First Paragra
   await expect(rows).toHaveCount(0);
   await expect(paragraph).toHaveText(before ?? "");
   await expect(other.locator("[data-writer-fly-line]")).toHaveCount(0);
+  await expect.poll(clearance).toBeLessThan(-10);
+
+  await image.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Wrap First Paragraph", exact: true }).click();
+  await expect.poll(clearance).toBeGreaterThanOrEqual(-1);
+  await expect(anchor.locator("[data-writer-fly-line]")).toHaveCount(0);
+  await expect(anchor).toHaveText("Short graphic anchor.");
 });

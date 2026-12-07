@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 434
+revision: 435
 origin:
   system: "manual"
 depends_on:
@@ -848,6 +848,12 @@ comments:
       Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
 
       Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
+
+      Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
 
 events:
   -
@@ -1814,9 +1820,17 @@ events:
       Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
 
       Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
+  -
+    type: "comment"
+    at: "2026-12-07T16:11:03.664Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
+
+      Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:05:35.663Z"
+doc_updated_at: "2026-12-07T16:11:03.664Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

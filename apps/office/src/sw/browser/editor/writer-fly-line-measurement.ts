@@ -15,11 +15,18 @@ import type { SwFrameContour } from "../../source/core/doc/notxtfrm";
 import {
   CreateTextFlyContourRanger,
   GetSurroundForTextWrap,
+  GetTextFlyAnchorBounds,
   GetTextFlyLineSpans,
+  type SwTextFlyAnchorBounds,
   type SwTextFlyContext,
   type SwTextFlyLineObject,
 } from "../../source/core/text/txtfly";
-import type { SwTextFrame, SwTextLine, SwTextLineSegment } from "../../source/core/text/txtfrm";
+import type {
+  SwTextFrame,
+  SwTextFrameMeasurement,
+  SwTextLine,
+  SwTextLineSegment,
+} from "../../source/core/text/txtfrm";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { measureDevicePortion, measureWriterTextLines } from "./writer-line-measurement";
@@ -118,6 +125,7 @@ export function useWriterGraphicLineExclusion(
         sideSpacing.ResolveRight(),
         horizontal,
         anchorOnly,
+        format.GetVertOrient().GetVertOrient(),
         format.GetSurround().IsOutside(),
       ]);
       report(format, {
@@ -135,9 +143,10 @@ export function useWriterGraphicLineExclusion(
         stamp,
         needsLineSpans:
           horizontal &&
-          mode === WrapTextMode.PARALLEL &&
-          box.Left() > context.printLeft &&
-          box.Right() < context.printRight,
+          ((anchorOnly && mode === WrapTextMode.NONE) ||
+            (mode === WrapTextMode.PARALLEL &&
+              box.Left() > context.printLeft &&
+              box.Right() < context.printRight)),
       });
     },
   );
@@ -442,7 +451,7 @@ export function useWriterFlyLineMeasurement(
     (
       paragraphs: readonly WriterParagraphProjection[],
       device: ReadonlyMap<string, HTMLElement>,
-      previous: ReadonlyMap<string, readonly SwTextLine[]>,
+      previous: ReadonlyMap<string, SwTextFrameMeasurement>,
     ) => {
       const fragments = new Map<string, HTMLElement[]>();
       if (geometry.current.size > 0)
@@ -453,15 +462,21 @@ export function useWriterFlyLineMeasurement(
           if (elements) elements.push(element);
           else fragments.set(id, [element]);
         }
-      const lines = new Map<string, readonly SwTextLine[]>();
+      const measurements = new Map<string, SwTextFrameMeasurement>();
       for (const paragraph of paragraphs) {
         const element = device.get(paragraph.id);
         if (!element) continue;
         const natural = measureWriterTextLines(paragraph, element);
         const exclusions: WriterGraphicLineExclusion[] = [];
+        const anchorBounds: SwTextFlyAnchorBounds[] = [];
         let context: SwTextFlyContext | undefined;
         for (const object of geometry.current.values()) {
-          if (object.id !== paragraph.id || object.mode === WrapTextMode.THROUGH) continue;
+          if (object.id !== paragraph.id) continue;
+          if (object.horizontal) {
+            const bounds = GetTextFlyAnchorBounds(object.format, object.box, object.fragmentStart);
+            if (bounds) anchorBounds.push(bounds);
+          }
+          if (object.mode === WrapTextMode.THROUGH) continue;
           exclusions.push(object);
           context ??= object.context;
         }
@@ -471,18 +486,19 @@ export function useWriterFlyLineMeasurement(
             if (object.id === paragraph.id) continue;
             exclusions.push(...neighborExclusions(object, paragraph, targets, context));
           }
-        lines.set(
-          paragraph.id,
-          measureWriterFlyTextLines(
+        measurements.set(paragraph.id, {
+          id: paragraph.id,
+          ...(anchorBounds.length > 0 ? { anchorBounds } : {}),
+          lines: measureWriterFlyTextLines(
             paragraph,
             element,
             natural,
-            previous.get(paragraph.id) ?? natural,
+            previous.get(paragraph.id)?.lines ?? natural,
             exclusions,
           ),
-        );
+        });
       }
-      return lines;
+      return measurements;
     },
     [mounted],
   );

@@ -51,7 +51,11 @@ import {
   IsTextFlyAnchorFrame,
 } from "../../source/core/layout/flycnt";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
-import type { SwTextFrame, SwTextFrameSettings, SwTextLine } from "../../source/core/text/txtfrm";
+import type {
+  SwTextFrame,
+  SwTextFrameMeasurement,
+  SwTextFrameSettings,
+} from "../../source/core/text/txtfrm";
 import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
 import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
 import { createWriterLineMeasurements } from "./writer-line-measurement";
@@ -248,14 +252,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       ),
     [paragraphElements, props.editWindow],
   );
-  const [measuredLines, setMeasuredLines] = useState<ReadonlyMap<string, readonly SwTextLine[]>>(
+  const [measuredFrames, setMeasuredFrames] = useState<ReadonlyMap<string, SwTextFrameMeasurement>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
   );
   const { report: reportLineExclusion, measure: measureGraphicLines } = useWriterFlyLineMeasurement(
     setMeasurementRevision,
     paragraphElements,
   );
-  const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
+  const measurements = createWriterLineMeasurements(props.paragraphs, measuredFrames);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
   const pageAnchored = CollectPageTextFlyFrames(document, true);
@@ -502,7 +506,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       if (globalThis.matchMedia?.("print").matches)
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
-      const next = measureGraphicLines(props.paragraphs, measurementElements, measuredLines);
+      const next = measureGraphicLines(props.paragraphs, measurementElements, measuredFrames);
       const nextTableRows = new Map<string, readonly number[]>();
       for (const [name, element] of tableMeasurementElements) {
         const heights: number[] = [];
@@ -513,10 +517,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         nextTableRows.set(name, heights);
       }
       if (
-        next.size !== measuredLines.size ||
+        next.size !== measuredFrames.size ||
         [...next].some(
           /** Detects changed line geometry. @param entry - Node ID and lines. @returns Whether changed. */
-          ([id, lines]) => JSON.stringify(measuredLines.get(id)) !== JSON.stringify(lines),
+          ([id, frame]) => JSON.stringify(measuredFrames.get(id)) !== JSON.stringify(frame),
         ) ||
         nextTableRows.size !== measuredTableRows.size ||
         [...nextTableRows].some(
@@ -529,7 +533,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         globalThis.queueMicrotask(
           /** Applies measured browser geometry after this layout pass. @returns Nothing. */ (): void => {
             if (active) {
-              setMeasuredLines(next);
+              setMeasuredFrames(next);
               setMeasuredTableRows(nextTableRows);
               setMeasurementRevision(
                 /** Advances the device revision after line geometry changes. @param revision - Current revision. @returns Next revision. */ (
@@ -545,7 +549,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       };
     },
     [
-      measuredLines,
+      measuredFrames,
       measureGraphicLines,
       measuredTableRows,
       measurementElements,
@@ -610,7 +614,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [
       controller,
-      measuredLines,
+      measuredFrames,
       props.cursorSelection,
       props.editWindow,
       props.paragraphs,
@@ -623,7 +627,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       props.additionalSelections?.length
         ? controller.HighlightSelections(props.additionalSelections)
         : undefined,
-    [controller, measuredLines, props.additionalSelections, props.paragraphs],
+    [controller, measuredFrames, props.additionalSelections, props.paragraphs],
   );
   useEffect(
     /** Installs the edit-window native event boundary. @returns Listener cleanup. */
@@ -949,6 +953,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                               fragmentStart={frame.start}
                               fragmentEnd={frame.end}
                               topSpacingPt={frame.topSpacing / 20}
+                              flyBottomSpacingPt={frame.flyBottomSpacing / 20}
                               isFollow={frame.IsFollow()}
                               lineNumbers={lineNumbers}
                               deviceLines={frame.GetDeviceTextLines()}

@@ -28,9 +28,14 @@
         "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the native contour intervals",
         "apps/office/src/editeng/source/misc/txtrange.test.ts#keeps holes and disconnected intervals",
         "apps/office/src/sw/source/core/text/txtfly.test.ts#finds all free portions between merged fly exclusions",
-        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour"
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::CalcMinBottom",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::InitAnchoredObjList",
+        "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx#SwTextFormatter::CalcBottomLine",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the anchor-only inclusive bottom",
+        "apps/office/src/sw/source/core/layout/newfrm.test.ts#extends the anchor frame to the upper print bottom"
       ],
-      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation. Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals. Resolves all free physical spans in native text reading order from the relevant overlapping graphic exclusions.",
+      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation. Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals. Resolves all free physical spans in native text reading order from the relevant overlapping graphic exclusions. Resolves measured anchor-only fly clearance from the text fragment and upper print area; bottom-aligned objects are exempt.",
       "knownViolations": [],
       "localSymbols": [
         "GetSurroundForTextWrap",
@@ -38,7 +43,10 @@
         "CreateTextFlyContourRanger",
         "GetTextFlyContourRanges",
         "GetTextFlyLineSpans",
-        "SwTextFlyLineObject"
+        "SwTextFlyLineObject",
+        "GetTextFlyAnchorBounds",
+        "SwTextFlyAnchorBounds",
+        "CalcTextFlyBottomLine"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/text/txtfly.cxx",

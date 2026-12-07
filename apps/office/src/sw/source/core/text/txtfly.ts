@@ -4,6 +4,7 @@ import {
   type TextRange,
   type TextRangePolygon,
 } from "../../../../editeng/source/misc/txtrange";
+import { VertOrientation } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwRect, type ReadonlySwRect } from "../../../inc/swrect";
@@ -20,6 +21,43 @@ export interface SwTextFlyContext {
   readonly rightToLeft: boolean;
   readonly atAnchor: boolean;
   readonly smallWrap?: boolean;
+}
+
+/** Vertical geometry of an anchor-only fly in its formatted fragment's print coordinates. */
+export interface SwTextFlyAnchorBounds {
+  readonly fragmentStart: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Admits an anchor-only fly into the owning text frame's minimum bottom calculation. @param format - Original fly attributes. @param area - Object bounds including outer distances. @param fragmentStart - Source offset at the start of this occurrence. @returns Vertical geometry for native frame sizing. */
+export function GetTextFlyAnchorBounds(
+  format: SwFlyFrameFormat,
+  area: ReadonlySwRect,
+  fragmentStart: number,
+): SwTextFlyAnchorBounds | undefined {
+  if (
+    !format.GetSurround().IsAnchorOnly() ||
+    format.GetVertOrient().GetVertOrient() === VertOrientation.BOTTOM ||
+    !area.HasArea()
+  )
+    return undefined;
+  return { fragmentStart, top: area.Top(), bottom: area.Bottom() };
+}
+
+/** Resolves the native printable bottom contributed by an anchor-only fly. @param flies - Current device geometry of the text master's own flies. @param start - Formatted fragment start. @param lineBottom - Bottom edge of the active text lines. @param limit - Remaining extent of the upper print area. @returns Frame extent in twips including any fly clearance. */
+export function CalcTextFlyBottomLine(
+  flies: readonly SwTextFlyAnchorBounds[] | undefined,
+  start: number,
+  lineBottom: number,
+  limit: number,
+): number {
+  let bottom = lineBottom;
+  for (const fly of flies ?? []) {
+    if (fly.fragmentStart === start && fly.top < lineBottom)
+      bottom = Math.max(bottom, Math.min(fly.bottom, limit - 1) + 1);
+  }
+  return bottom;
 }
 
 /** Resolves the authored surround mode for this line, retaining the native ideal-wrap thresholds. @param format - Actual anchored object's format. @param object - Native object area including spaces. @param context - Active text master. @returns Effective wrapping mode. */

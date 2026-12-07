@@ -124,6 +124,18 @@
         {
           "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
           "marker": "SwTextLineSegment"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "extends the anchor frame to the upper print bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
+          "marker": "makeSwTextFrame"
         }
       ],
       "upstream": [
@@ -182,6 +194,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx",
           "marker": "SwFlyPortion::Format"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcBottomLine"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/frmform.cxx",
+          "marker": "rLine.CalcBottomLine()"
         }
       ]
     },
@@ -208,7 +228,7 @@
       "SwTextLineSegment"
     ],
     "omittedResponsibilities": [
-      "Native text shaping, fly objects, footnotes, and other unsupported frame behaviors remain outside the paragraph slice."
+      "Native text shaping, full fly placement, footnotes, and other unsupported frame behaviors remain outside the paragraph slice."
     ],
     "preservedResponsibilities": [
       "Represents master and follow text frames with source-node offsets and paragraph spacing.",
@@ -223,7 +243,8 @@
       "Actual original occurrence identity is matched once even when consecutive native fragments have equal source spans; initialized real zero-length-frame ownership reproduces and fixes the port span-only lookup collision (master cache overwritten by follow data). This does not certify full native field formatting or its consumer constraints. No upstream defect is claimed.",
       "S3HW1E HTML73: Actual text frames use native paragraph-only bidi and derive vertical flags. Direct item and existing inherited-format notifications update cached direction. The current view's paged profile has no browse/draft owner.",
       "Applies master-frame restart precedence for counted paragraphs.",
-      "Retains native device line segments for the master or follow without replacing or repartitioning the source text node."
+      "Retains native device line segments for the master or follow without replacing or repartitioning the source text node.",
+      "Represents the measured anchor-only clearance independently of original Writer text lines and source ranges."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/text/txtfrm.cxx",

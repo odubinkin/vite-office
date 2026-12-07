@@ -156,6 +156,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
         }
       ],
       "upstream": [
@@ -290,7 +294,8 @@
       "V4DQJW as-character graphic checkpoint. The device renders a raster portion in its native paragraph run at the occupied character position.",
       "Applies the projected section print margins and solid color to text via the shared paragraph renderer.",
       "Paints inline graphic reflection using the story's physical page.",
-      "Paints segments of one Writer line at their shaped device positions while retaining original DOM text order and run ownership."
+      "Paints segments of one Writer line at their shaped device positions while retaining original DOM text order and run ownership.",
+      "Paints the native fly clearance as additional frame extent inside the original block background and border."
     ]
   },
   "legacyOrder": 77
