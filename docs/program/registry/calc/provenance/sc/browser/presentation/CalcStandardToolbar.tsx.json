@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects the standard toolbar order and the native Favorites, Recent and More Characters controls.",
     "responsibilities": [
-      "Projects the standard toolbar order and the native Favorites, Recent and More Characters controls."
+      "Projects the standard toolbar order and the native Favorites, Recent and More Characters controls.",
+      "Mounts the source brush control in its original standard toolbar resource position."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-character-map.test.tsx",
           "marker": "inserts a toolbar favorite into the active rich selection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": [

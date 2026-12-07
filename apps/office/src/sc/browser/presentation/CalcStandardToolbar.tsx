@@ -19,6 +19,7 @@ import {
 } from "../../../svx/browser/dialog/SpecialCharacterDialog";
 import { SvxCharacterMap } from "../../../svx/browser/dialog/character-map";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
+import { CalcFormatPaintbrushControl } from "./CalcFormatPaintbrushControl";
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
 
 /** Shows the pinned standardbar order with the native character toolbar popup. @param props - Source toolbar dispatch. @returns Toolbar contents. */
@@ -35,6 +36,8 @@ export function CalcStandardToolbar(props: BrowserCommandSurfaceProps): React.JS
         (item) =>
           item.commandId === ".uno:CharmapControl" ? (
             <CalcCharacterMapControl key={item.commandId} source={props.commandSource} />
+          ) : item.commandId === ".uno:FormatPaintbrush" ? (
+            <CalcFormatPaintbrushControl key={item.commandId} source={props.commandSource} />
           ) : undefined
       }
     />

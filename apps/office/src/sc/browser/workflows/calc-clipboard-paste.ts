@@ -1,5 +1,6 @@
 /** @fileoverview Native owned clipboard paste admission and asynchronous browser confirmation. */
 import type { ScDocument } from "../../inc/document";
+import { scPasteResourcesEnglish } from "../../inc/globstr";
 import { InsertDeleteFlags, InsCellCmd, ScPasteFunc } from "../../inc/global";
 import { ScRangeList } from "../../inc/rangelst";
 import type { PasteCellShift } from "../../source/ui/miscdlgs/inscodlg";
@@ -110,4 +111,33 @@ function PasteDocument(
   const applied = ok || generation !== shell.GetContentGeneration();
   if (applied) controller.SyncSheetView();
   return applied;
+}
+
+/** Applies the original brush without using or changing the system clipboard. @param controller - Active Calc view. @param confirm - Host paste confirmation. @returns Whether attributes were pasted. */
+export async function ApplyFormatPaintbrush(
+  controller: CalcViewController,
+  confirm: (kind: PasteConfirmation) => Promise<boolean>,
+): Promise<boolean> {
+  const view = controller.GetViewShell();
+  const clip = view.GetBrushDocument();
+  if (!clip || controller.GetFormatPaintbrushState() === undefined) return false;
+  const doc = controller.viewData.GetDocument();
+  const locked = view.IsPaintBrushLocked();
+  /** Revalidates the source brush after a modal confirmation. @returns Whether it is still the original brush. */
+  function current(): boolean {
+    return controller.GetViewShell() === view && view.GetBrushDocument() === clip;
+  }
+  try {
+    return await PasteOwned(controller, confirm, clip, doc, current, {
+      flags: InsertDeleteFlags.ATTRIB,
+    });
+  } catch (error) {
+    if (current())
+      controller.shell.ErrorMessage(
+        error instanceof Error ? error.message : scPasteResourcesEnglish.STR_PASTE_ERROR,
+      );
+    return false;
+  } finally {
+    if (!locked && current()) controller.CancelFormatPaintbrush();
+  }
 }

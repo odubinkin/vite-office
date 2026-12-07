@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc border slot adapter;typed browser arguments are converted into actual mapped native items before ScFormatShell dispatch. */
+import { createCalcFormatPaintbrushSlot, type CalcPaintbrushTarget } from "./formatsh.paintbrush";
 import { SvxShadowedItem, SvxCharReliefItem } from "../../editeng/source/items/textitem";
 import { ScLineBreakCell } from "../inc/attrib";
 import { SfxBoolItem } from "../../svl/source/items/cenumitm";
@@ -211,5 +212,23 @@ export function createCalcTextEffectSlots(): readonly SfxSlotDefinition<CalcText
           return target.SetCharacterRelief(item);
         },
     },
+  ];
+}
+
+/** Slot targets owned by the native Calc formatting shell. */
+export interface CalcFormatCommandTarget
+  extends
+    CalcBorderCommandTarget,
+    CalcTextEffectCommandTarget,
+    CalcWrapTextCommandTarget,
+    CalcPaintbrushTarget {}
+
+/** Collects the implemented original FormatShell slots for registration in Calc. @returns Formatting slots. */
+export function createCalcFormatSlots(): SfxSlotDefinition<CalcFormatCommandTarget>[] {
+  return [
+    ...createCalcBorderSlots(),
+    ...createCalcTextEffectSlots(),
+    createCalcWrapTextSlot(),
+    createCalcFormatPaintbrushSlot(),
   ];
 }

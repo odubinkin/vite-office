@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "format-paintbrush",
+    "capabilityIds": [
+      "CAP-0d5b299f-563f-49eb-9eac-50f8f14a424a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+        "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx"
+      ],
+      "justification": "Owns and disposes the private Calc brush clipboard while retaining native persistent-mode state.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetBrushDocument"
+      ],
+      "upstreamFile": "sc/source/ui/view/tabview5.cxx",
+      "upstreamSymbols": [
+        "ScTabView::SetBrushDocument"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

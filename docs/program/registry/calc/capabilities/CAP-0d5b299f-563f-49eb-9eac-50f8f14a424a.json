@@ -1,0 +1,194 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-0d5b299f-563f-49eb-9eac-50f8f14a424a",
+    "capabilityId": "CAP-0d5b299f-563f-49eb-9eac-50f8f14a424a",
+    "suite": "calc",
+    "subsystem": "format-paintbrush",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc clones worksheet formatting through the original toolbar and private attribute clipboard",
+    "assertions": [
+      "The original standard toolbar slot owns active state and selects one-shot or persistent copy.",
+      "The native worksheet selection and attribute paste preserve destination number and formula contents and notes.",
+      "Escape, pointer cancellation, workbook replacement and native clipboard lifetime match the represented view.",
+      "The operation uses native clipboard undo and redo with the original note-preservation behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser pointer tracking and toolbar dispatch host the native brush and attribute paste."
+    },
+    "gaps": [
+      "The browser uses the pinned VCL default interval and a browser cursor for the original cell-format brush.",
+      "The represented clipboard applies cell formatting. Drawing-object format brushes require their own object selection model."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "ScTabView::SetBrushDocument("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "ScTabView::ResetBrushDocument()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/formatsh.cxx",
+          "marker": "ScFormatShell::ExecFormatPaintbrush("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/formatsh.sdi",
+          "marker": "SID_FORMATPAINTBRUSH"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
+          "marker": "FormatPaintbrush SID_FORMATPAINTBRUSH"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/sfxsids.hrc",
+          "marker": "#define SID_FORMATPAINTBRUSH"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/formatsh.cxx",
+          "marker": "ScFormatShell::StateFormatPaintbrush("
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/tbxctrls/formatpaintbrushctrl.cxx",
+          "marker": "FormatPaintBrushToolBoxControl::Click()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/tbxctrls/formatpaintbrushctrl.cxx",
+          "marker": "FormatPaintBrushToolBoxControl::DoubleClick()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/app/settings.cxx",
+          "marker": "mnDoubleClkTime     = 500"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "PasteFromClip( InsertDeleteFlags::ATTRIB, pBrushDoc )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "abort format paint brush"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/tiledrendering/tiledrendering2.cxx",
+          "marker": "testTdf167042"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/toolbar/standardbar.xml",
+          "marker": ".uno:FormatPaintbrush"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+          "marker": "SetBrushDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "ScTabView"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/formatsh.paintbrush.ts",
+          "marker": "ExecFormatPaintbrush"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/formatsh.paintbrush.ts",
+          "marker": "createCalcFormatPaintbrushSlot"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/formatsh.ts",
+          "marker": "createCalcFormatSlots"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/scalc.ts",
+          "marker": "createCalcInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-pointer-selection.ts",
+          "marker": "EndPointer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStandardToolbar.tsx",
+          "marker": "CalcStandardToolbar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcFormatPaintbrushControl.tsx",
+          "marker": "CalcFormatPaintbrushControl"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "HandleWorkspaceShortcut"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
+          "marker": "ApplyFormatPaintbrush"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-workflow.ts",
+          "marker": "CalcClipboardWorkflow"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "preserves the toolbar click interval"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "keeps the double-click brush across gestures"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "uses the current cell for a disjoint source"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/ui-resources.test.tsx",
+          "marker": "\".uno:FormatPaintbrush\""
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071220-36DG6T/README.md",
+          "marker": "Connect Calc Clone Formatting to native attribute clipboard and grid selection"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-format-paintbrush",
+    "scopeLimitations": [
+      "The browser uses the pinned VCL default interval and a browser cursor for the original cell-format brush.",
+      "The represented clipboard applies cell formatting. Drawing-object format brushes require their own object selection model."
+    ]
+  }
+}

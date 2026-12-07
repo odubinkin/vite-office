@@ -12,7 +12,9 @@
       "SetErrorMessageHandler",
       "TestHintWindow",
       "LockModifiers",
-      "MoveCursorKeepingSelection"
+      "MoveCursorKeepingSelection",
+      "ResetBrushDocument",
+      "HasPaintBrush"
     ],
     "upstreamSymbols": [
       "ScTabView::SelectNextTab",
@@ -43,7 +45,8 @@
       "Resolves input help and list visibility from the current cell pattern.",
       "Applies native cell and header locks, preserves actual marks when moving in Add mode and resets the cell engine when switching sheets.",
       "Marks the matrix without moving the active cursor.",
-      "Sets the native cursor to the marked range start with merged-cell adjustment."
+      "Sets the native cursor to the marked range start with merged-cell adjustment.",
+      "Stores the original current brush and keeps its lifetime with the tab view."
     ],
     "omittedResponsibilities": [
       "The current core supports visible/unmerged local-reference and normal selection profiles. Hidden sheets,alternate/split/protected views,fill/transfer,VCL drawing/window/focus services and whole-module parity remain unported.",
@@ -110,6 +113,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-change-comment.test.tsx",
           "marker": "preserves comments applied during travel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": [
@@ -168,6 +175,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
           "marker": "ScTabView::MarkMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "ScTabView::SetBrushDocument("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "ScTabView::ResetBrushDocument()"
         }
       ]
     }

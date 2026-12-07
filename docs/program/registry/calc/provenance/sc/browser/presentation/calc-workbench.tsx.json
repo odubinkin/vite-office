@@ -71,7 +71,8 @@
       "Subscribes the active worksheet to the temporary sort preview.",
       "Limits pale blue grid highlighting to the pending sort-range warning.",
       "Exposes the source modeless reference request to the actual worksheet canvas.",
-      "Lets the existing sheet canvas pick references for the active statistical child."
+      "Lets the existing sheet canvas pick references for the active statistical child.",
+      "Binds original slot mode and worksheet pointer completion to the mounted grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -306,6 +307,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
           "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": [

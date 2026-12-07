@@ -89,7 +89,8 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly referenceRange?: ScRange | null;
   readonly copySource?: Iterable<ScRange> | undefined;
   readonly visualAids?: ScWorksheetVisualAids;
-  readonly onPointerEnd?: () => void;
+  readonly onPointerEnd?: (cancelled: boolean) => void;
+  readonly paintbrush?: boolean;
   readonly onActivatePane?: (part: ScSplitPos) => void;
   readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
   readonly onDrag?: (position: ScAddress, kind?: "cell" | "column" | "row") => void;
@@ -336,7 +337,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             props.onDrag?.(position, kind);
             props.onReveal?.(position, kind);
           }
-          props.onPointerEnd?.();
+          props.onPointerEnd?.(cancelled);
         },
     });
   }
@@ -398,6 +399,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         ref={grid}
         dir={sheetRtl ? "rtl" : "ltr"}
         role="grid"
+        data-calc-paintbrush={props.paintbrush || undefined}
         aria-label="Spreadsheet"
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}
         aria-colcount={document.MaxCol() + 1 + Number(headers)}
@@ -407,7 +409,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         style={
           {
             "--calc-grid-color": gridColor,
-            cursor: props.auditCell || themedCursor ? "crosshair" : undefined,
+            cursor: props.paintbrush
+              ? "copy"
+              : props.auditCell || themedCursor
+                ? "crosshair"
+                : undefined,
           } as CSSProperties
         }
         tabIndex={0}

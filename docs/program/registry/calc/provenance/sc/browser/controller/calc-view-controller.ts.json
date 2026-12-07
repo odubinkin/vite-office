@@ -77,7 +77,8 @@
       "Retains the modal owner and retires its request when the document is replaced.",
       "Binds current clipboard repeat execution to the original worksheet command provider.",
       "Routes the native Repeat command to the active worksheet database owner after Refresh Range.",
-      "Connects native reference conversion to the browser view controller."
+      "Connects native reference conversion to the browser view controller.",
+      "Binds brush state to the original edit, workbook replacement and Escape lifecycle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -356,6 +357,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
           "marker": "cycles marked worksheet formulas through Sheet and F4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": [

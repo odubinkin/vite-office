@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SetBrushDocument"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabview5.cxx",
+    "upstreamSymbols": [
+      "ScTabView::SetBrushDocument"
+    ],
+    "preservedResponsibilities": [
+      "Owns and disposes the private Calc brush clipboard while retaining native persistent-mode state."
+    ],
+    "omittedResponsibilities": [
+      "The browser uses the pinned VCL default interval and a browser cursor for the original cell-format brush."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native format-paintbrush responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview5.brush.ts",
+          "marker": "SetBrushDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "ScTabView::SetBrushDocument("
+        }
+      ]
+    }
+  }
+}

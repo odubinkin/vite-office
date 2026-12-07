@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/sdi/formatsh.paintbrush.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "format-paintbrush",
+    "capabilityIds": [
+      "CAP-0d5b299f-563f-49eb-9eac-50f8f14a424a"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/sdi/formatsh.paintbrush.ts",
+        "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+        "vendor/libreoffice-reference/sc/sdi/formatsh.sdi",
+        "vendor/libreoffice-reference/sfx2/sdi/sfx.sdi",
+        "vendor/libreoffice-reference/include/sfx2/sfxsids.hrc",
+        "vendor/libreoffice-reference/sc/source/ui/view/formatsh.cxx"
+      ],
+      "justification": "Binds original numeric identity, checked state and optional PersistentCopy bool item.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createCalcFormatPaintbrushSlot"
+      ],
+      "upstreamFile": "sc/sdi/formatsh.sdi",
+      "upstreamSymbols": [
+        "SID_FORMATPAINTBRUSH"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

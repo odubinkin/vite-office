@@ -45,7 +45,7 @@ import {
   GetInsertContentsOptions,
   GetPasteSpecialShiftState,
 } from "../../source/ui/view/cellsh1.paste-special";
-import { PasteOwned, type OwnedPasteOptions } from "./calc-clipboard-paste";
+import { ApplyFormatPaintbrush, PasteOwned, type OwnedPasteOptions } from "./calc-clipboard-paste";
 import { GetCutRange } from "../../source/ui/view/viewfun3.cut";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { CalcEditClipboard, editRichFormat, type EditClipboardFormat } from "./calc-edit-clipboard";
@@ -958,6 +958,12 @@ export class CalcClipboardWorkflow {
       }
     }
     return PasteOwned(this.controller, this.confirmPaste, clip, doc, current);
+  }
+
+  /** Finishes the real grid selection and applies the brush only after a cell gesture. @param cancelled - Whether the pointer tracking was cancelled. @returns Nothing. */
+  EndGridSelection(cancelled: boolean): void {
+    if (this.controller.EndPointer() === "cell" && !cancelled)
+      void ApplyFormatPaintbrush(this.controller, this.confirmPaste);
   }
 
   /** Presents the original browser confirmation for a clipboard operation. @param kind - Native warning. @returns Whether to proceed. */

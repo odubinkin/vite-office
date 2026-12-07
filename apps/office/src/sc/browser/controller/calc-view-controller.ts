@@ -5,6 +5,7 @@ import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
 import { Navigate, NavigatePage, TraverseCursor } from "./calc-cursor-selection";
+import { ExecFormatPaintbrush } from "../../source/ui/view/formatsh.paintbrush";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
@@ -57,6 +58,29 @@ import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
+  /** Reads the original formatting state outside the edit shell. @returns Checked state or disabled. */
+  GetFormatPaintbrushState(): boolean | undefined {
+    if (this.inputHandler.IsInputMode() || this.inputHandler.validityAlerts.GetSnapshot())
+      return undefined;
+    return this.viewShell.HasPaintBrush();
+  }
+
+  /** Toggles the current brush using its original locked mode. @param locked - Native PersistentCopy item. @returns Whether executed. */
+  ExecuteFormatPaintbrush(locked: boolean): boolean {
+    if (this.GetFormatPaintbrushState() === undefined) return false;
+    const result = ExecFormatPaintbrush(this.viewShell, locked);
+    this.SyncSheetView();
+    return result;
+  }
+
+  /** Cancels the view brush before the other native Escape cases. @returns Whether brush mode was active. */
+  CancelFormatPaintbrush(): boolean {
+    if (!this.viewShell.HasPaintBrush() || this.inputHandler.IsInputMode()) return false;
+    this.viewShell.ResetBrushDocument();
+    this.Changed();
+    return true;
+  }
+
   private readonly rotateCase = new RotateTransliteration();
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */
   GetViewOptionState(option: CalcViewOption): boolean {
@@ -337,8 +361,8 @@ export class CalcViewController {
   ): void {
     pointerInput.MovePointer.call(this, position);
   }
-  /** Completes native pointer selection. @returns Nothing. */ EndPointer(): void {
-    pointerInput.EndPointer.call(this);
+  /** Completes native pointer selection. @returns Closed pointer surface. */ EndPointer(): CalcPointerKind | null {
+    return pointerInput.EndPointer.call(this);
   }
   inputSelection: readonly [number, number] = [0, 0];
   readonly scModule: ScModule;
@@ -402,6 +426,7 @@ export class CalcViewController {
       /** Rebinds only when the canonical model identity changes. @returns Nothing. */ () => {
         if (this.viewData.GetDocument() !== shell.GetDocument()) {
           this.links.Close();
+          this.viewShell.ResetBrushDocument();
           this.viewShell = new ScTabViewShell(shell, this.scModule);
           this.BindViewErrorMessage();
           this.viewData = this.viewShell.GetViewData();
@@ -944,6 +969,7 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.viewShell.ResetBrushDocument();
     this.links.Close();
     this.inputHandler.ResetInputState();
     this.shell.SetErrorMessageHandler();

@@ -1,7 +1,6 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
 import { useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
-import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import type { ScTable } from "../../inc/table";
 import { columnAtPixel, columnPixels } from "./column-geometry";
 import { rowAtPixel, rowPixels } from "./row-geometry";
@@ -53,6 +52,8 @@ import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
   FindCalcEditShortcut,
+  FindCalcGridShortcut,
+  HandleCalcGridEscape,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -359,13 +360,6 @@ export function CalcWorkbench({
       setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
   }
-  /** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @returns Native command identity. */
-  function gridCommand(event: KeyboardEvent): string | undefined {
-    const shortcut = getBrowserShortcut(event);
-    return shortcut === undefined
-      ? undefined
-      : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
-  }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
@@ -413,7 +407,7 @@ export function CalcWorkbench({
       event.key.startsWith("Arrow")
     ) {
       event.preventDefault();
-      const command = gridCommand(event);
+      const command = FindCalcGridShortcut(event, frame);
       controller.Commit(
         /** Continues the original direction after completing input. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
@@ -439,7 +433,7 @@ export function CalcWorkbench({
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
       const matrix = event.key === "Enter" && event.shiftKey && (event.ctrlKey || event.metaKey);
-      const command = matrix ? ".uno:JumpToNextCell" : gridCommand(event);
+      const command = matrix ? ".uno:JumpToNextCell" : FindCalcGridShortcut(event, frame);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
@@ -453,7 +447,7 @@ export function CalcWorkbench({
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
-    if (event.key === "Escape") sheetWorkflows.clipboard.CancelPasteMode();
+    if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();
       return;
@@ -486,7 +480,7 @@ export function CalcWorkbench({
       ) ||
       event.key.startsWith("Arrow")
     ) {
-      const command = gridCommand(event);
+      const command = FindCalcGridShortcut(event, frame);
       if (command) {
         event.preventDefault();
         frame.GetDispatcher().Execute(command);
@@ -684,9 +678,14 @@ export function CalcWorkbench({
               /** Reveals native selection endpoints without moving the active cursor. @param position - Endpoint. @param kind - Pointer surface. @returns Nothing. */
               (position, kind) => revealCell(position.Col(), position.Row(), kind)
             }
+            paintbrush={controller.GetFormatPaintbrushState() === true}
             onPointerEnd={
-              /** Ends actual native pointer selection. @returns Nothing. */ () =>
-                referenceOpen ? printInput.current?.End() : controller.EndPointer()
+              /** Ends grid selection. @param cancelled - Whether tracking was cancelled. @returns Nothing. */ (
+                cancelled,
+              ) =>
+                referenceOpen
+                  ? printInput.current?.End()
+                  : sheetWorkflows.clipboard.EndGridSelection(cancelled)
             }
             onDrag={
               /** Updates the real reference endpoint during native window tracking. @param position - Endpoint. @returns Nothing. */ (
