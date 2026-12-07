@@ -73,7 +73,7 @@ export class CalcGoalSeekWorkflow {
 }
 
 /** Calc sheet shell dependency of the original slots. */
-type GoalSeekTarget = { readonly goalSeek: CalcGoalSeekWorkflow };
+type GoalSeekTarget = { readonly whatIf: { readonly goalSeek: CalcGoalSeekWorkflow } };
 
 /** Registers the original command URL and typed execution slot. @returns Goal Seek command definitions. */
 export function createCalcGoalSeekSlots(): readonly SfxSlotDefinition<GoalSeekTarget>[] {
@@ -83,16 +83,16 @@ export function createCalcGoalSeekSlots(): readonly SfxSlotDefinition<GoalSeekTa
       slotId: SID_OPENDLG_SOLVE,
       label: "Goal Seek",
       /** Reads the native dialog state. @param target - Active worksheet shell. @returns Command state. */
-      getState: (target) => ({ enabled: target.goalSeek.CanOpen() }),
+      getState: (target) => ({ enabled: target.whatIf.goalSeek.CanOpen() }),
       /** Opens or closes the modeless child. @param target - Active sheet. @param request - Sfx request. @returns Command completion. */
-      execute: (target, request) => !request.GetArgs().length && target.goalSeek.Open(),
+      execute: (target, request) => !request.GetArgs().length && target.whatIf.goalSeek.Open(),
     },
     {
       commandUrl: ".uno:GoalSeek",
       slotId: SID_SOLVE,
       label: "Goal Seek",
       /** Runs the original typed solve request. @param target - Active sheet. @param request - Sfx request. @returns Command completion. */
-      execute: (target, request) => target.goalSeek.Execute(request),
+      execute: (target, request) => target.whatIf.goalSeek.Execute(request),
     },
   ];
 }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "goal-seek",
     "capabilityIds": [
-      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67",
+      "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-goal-seek-workflow.ts",
-        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx"
       ],
-      "justification": "Routes the original Tools slot, typed solve request, source question default and accepted native cell edit through the live workbook.",
+      "justification": "Routes the original Tools slot, typed solve request, source question default and accepted native cell edit through the live workbook.\nMG8GYM: Keeps the original Goal Seek workflow registered while it shares a worksheet lifetime with calculation tables.",
       "knownViolations": [],
       "localSymbols": [
         "CalcGoalSeekWorkflow",

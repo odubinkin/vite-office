@@ -28,6 +28,7 @@ export const operators: ReadonlySet<OpCode> = new Set<OpCode>([
   OpCode.ocIsNA,
   OpCode.ocIsString,
   OpCode.ocFrequency,
+  OpCode.ocTableOp,
   OpCode.ocAnd,
   OpCode.ocOffset,
   OpCode.ocCountIf,

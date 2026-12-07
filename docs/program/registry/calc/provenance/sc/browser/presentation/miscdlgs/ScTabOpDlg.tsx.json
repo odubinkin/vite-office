@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/ScTabOpDlg.tsx",
+    "status": "local-only",
+    "rationale": "Projects three original RefEdit and RefButton pairs, default settings and original actions, warning and focus behavior. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects three original RefEdit and RefButton pairs, default settings and original actions, warning and focus behavior."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects three original RefEdit and RefButton pairs, default settings and original actions, warning and focus behavior."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScTabOpDlg.tsx",
+          "marker": "ScTabOpDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

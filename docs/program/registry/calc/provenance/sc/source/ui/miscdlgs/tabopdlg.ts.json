@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/tabopdlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTabOpDlg",
+      "SetReference",
+      "GetTabOpItem"
+    ],
+    "upstreamPath": "sc/source/ui/miscdlgs/tabopdlg.cxx",
+    "upstreamSymbols": [
+      "ScTabOpDlg::Init",
+      "IMPL_LINK(ScTabOpDlg, BtnHdl",
+      "ScTabOpDlg::SetReference"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the three editable references, original single or range picking and field validation order."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/tabopdlg.ts",
+          "marker": "ScTabOpDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "ScTabOpDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "IMPL_LINK(ScTabOpDlg, BtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "ScTabOpDlg::SetReference"
+        }
+      ]
+    }
+  }
+}

@@ -56,6 +56,7 @@ import {
   ScUndoRemoveMerge,
   ScUndoSelectionStyle,
 } from "../../source/ui/undo/undoblk";
+import { ScUndoTabOp } from "../../source/ui/undo/undoblk.table-op";
 import { ScUndoWidthOrHeight } from "../../source/ui/undo/undoblk2";
 import { ScUndoCursorAttr, ScUndoPageBreak, ScUndoRangeNames } from "../../source/ui/undo/undocell";
 import {
@@ -117,6 +118,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (
     cursorAction instanceof UndoSort ||
     cursorAction instanceof ScUndoAutoFill ||
+    cursorAction instanceof ScUndoTabOp ||
     cursorAction instanceof ScUndoCut ||
     cursorAction instanceof ScUndoFillTable ||
     cursorAction instanceof ScUndoPaste

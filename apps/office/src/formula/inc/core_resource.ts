@@ -2,6 +2,7 @@
 import { OpCode } from "./opcode";
 /** Actual ODFF symbol data shared by scanning and output; opcode keys preserve duplicate textual minus entries. */
 export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF: ReadonlyMap<OpCode, string> = new Map([
+  [OpCode.ocTableOp, "MULTIPLE.OPERATIONS"],
   [OpCode.ocOpen, "("],
   [OpCode.ocClose, ")"],
   [OpCode.ocArrayOpen, "{"],
@@ -125,6 +126,7 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF: ReadonlyMap<OpCode, string
 /** Native pre-OpenFormula names for the represented opcodes. */
 export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF: ReadonlyMap<OpCode, string> = new Map([
   ...RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF,
+  [OpCode.ocTableOp, "TABLE"],
   [OpCode.ocMinIfs_MS, "MINIFS"],
   [OpCode.ocMaxIfs_MS, "MAXIFS"],
   [OpCode.ocCovarianceP, "COVARIANCE.P"],
@@ -152,6 +154,7 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF: ReadonlyMap<OpCode, string
 
 /** Native OOXML symbols for the same implemented scalar and aggregate opcodes. */
 export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML: ReadonlyMap<OpCode, string> = new Map([
+  [OpCode.ocTableOp, "TABLE"],
   [OpCode.ocOpen, "("],
   [OpCode.ocClose, ")"],
   [OpCode.ocArrayOpen, "{"],
@@ -267,5 +270,6 @@ export const RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML: ReadonlyMap<OpCode, strin
 /** Native English UI names for the represented formula compiler opcodes. */
 export const RID_STRLIST_FUNCTION_NAMES_ENGLISH: ReadonlyMap<OpCode, string> = new Map([
   ...RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF,
+  [OpCode.ocTableOp, "MULTIPLE.OPERATIONS"],
   [OpCode.ocRandomNV, "RAND.NV"],
 ]);

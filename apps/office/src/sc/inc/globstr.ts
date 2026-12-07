@@ -74,3 +74,14 @@ export const scGoalSeekResourcesEnglish = Object.freeze({
   STR_MSSG_SOLVE_3: "Insert the closest value (",
   STR_MSSG_SOLVE_4: ") into the variable cell anyway?",
 });
+
+/** Original Multiple Operations validation message resources. */
+export const scTabOpResourcesEnglish = Object.freeze({
+  STR_NOFORMULASPECIFIED: "No formula specified.",
+  STR_NOCOLROW: "Neither row or column specified.",
+  STR_WRONGFORMULA: "Undefined name or range.",
+  STR_WRONGROWCOL: "Undefined name or wrong cell reference.",
+  STR_NOCOLFORMULA: "Formulas don't form a column.",
+  STR_NOROWFORMULA: "Formulas don't form a row.",
+  STR_UNDO_TABOP: "Multiple operations",
+});

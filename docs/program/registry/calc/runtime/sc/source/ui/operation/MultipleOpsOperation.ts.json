@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/operation/MultipleOpsOperation.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "multiple-operations",
+    "capabilityIds": [
+      "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/operation/MultipleOpsOperation.ts",
+        "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/operation/MultipleOpsOperation.cxx"
+      ],
+      "justification": "Tests the original selected block, prepares dirty state and undo document, then inserts native formulas and marks the workbook modified.",
+      "knownViolations": [],
+      "localSymbols": [
+        "MultipleOpsOperation",
+        "runImplementation"
+      ],
+      "upstreamFile": "sc/source/ui/operation/MultipleOpsOperation.cxx",
+      "upstreamSymbols": [
+        "MultipleOpsOperation::runImplementation"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

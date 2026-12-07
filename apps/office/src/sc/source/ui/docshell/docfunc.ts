@@ -43,6 +43,8 @@ import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation"
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
 import { SetValueOperation } from "../operation/SetValueOperation";
 import type { Grammar } from "../../../../formula/inc/grammar";
+import { MultipleOpsOperation } from "../operation/MultipleOpsOperation";
+import type { ScTabOpParam } from "../../../inc/paramisc";
 import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
 import type { EditTextObjectConstReference } from "../../../../editeng/inc/editobj";
 import { OperationType } from "../operation/Operation";
@@ -92,6 +94,17 @@ import type { ShiftCellCommand, WholeCellCommand } from "../operation/Structural
 
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Dispatches the native calculation-table operation. @param range - Selected rectangle. @param marks - Selected sheets. @param input - Source parameters. @param record - Record undo. @param api - Silent API request. @returns Whether filled. */
+  TabOp(
+    range: ScRange,
+    marks: ScMarkData | null,
+    input: Readonly<ScTabOpParam>,
+    record: boolean,
+    api: boolean,
+  ): boolean {
+    return new MultipleOpsOperation(this.shell, range, marks, input, record, api).run();
+  }
+
   /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
   FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();

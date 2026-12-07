@@ -29,7 +29,8 @@
       "SetEditCell",
       "SetFormulaCells",
       "FillAuto",
-      "ResizeMatrix"
+      "ResizeMatrix",
+      "TabOp"
     ],
     "upstreamSymbols": [
       "ScDocFunc::DeleteContents",
@@ -55,7 +56,8 @@
       "ScDocFunc::SetEditCell",
       "ScDocFunc::SetFormulaCells",
       "ScDocFunc::FillAuto(",
-      "ScDocFunc::ResizeMatrix("
+      "ScDocFunc::ResizeMatrix(",
+      "ScDocFunc::TabOp"
     ],
     "preservedResponsibilities": [
       "TaskGWT2KJ enables native SID_CELL_FORMAT_RESET26067 through existing shared Writer Clear menu/shortcut,ScCellShell,ScViewFunc,ScDocFunc and original concrete DeleteCell/DeleteContent operation owners. Actual ScAttrArray::DeleteHardAttr clears direct item ids except merge/merge flags,retains unbound style names and source parent itemsets,reuses default patterns and re-searches coalesced runs. Source table deletion visits only allocated columns;default-column tails remain unchanged. Actual ScUndoDeleteContents owns attribute snapshots,marks,flags and native Delete history;scalar text/numbers/formulas and listeners remain with original cell owners. Independently authored ODS and repeated package reopen exercise cleared properties. Only the represented plain-cell/default-sheet-view HARDATTR|EDITATTR path is supported;rich edit,style resolution,protection,matrix/merged-range expansion,conditional formatting,drawing,alternate views and full native service/parity are unverified. Existing browser primary saving/open/no-recovery policies remain.",
@@ -89,7 +91,8 @@
       "Writes one native formula column, evaluates interactive manual-mode cells and records compound typed output history.",
       "Exposes native AutoFill and matrix resize on the actual document operation owner.",
       "Uses the original document function to route both move and copy to the native operation and forward recording and API flags.",
-      "Uses native bounded insertion and deletion without interactive command errors during a private drop."
+      "Uses native bounded insertion and deletion without interactive command errors during a private drop.",
+      "Routes the original ScDocFunc calculation table call to the dedicated operation."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -311,6 +314,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
           "marker": "moves the marked block from its interior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -429,6 +436,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
           "marker": "MoveBlockOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::TabOp"
         }
       ]
     }

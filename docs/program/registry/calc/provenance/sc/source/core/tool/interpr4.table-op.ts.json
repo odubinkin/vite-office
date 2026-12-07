@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTableOp"
+    ],
+    "upstreamPath": "sc/source/core/tool/interpr4.cxx",
+    "upstreamSymbols": [
+      "ScInterpreter::ScTableOp"
+    ],
+    "preservedResponsibilities": [
+      "Reuses the original dependency cache and temporary evaluation contexts, calculates the live source formula and restores normal results."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native calculation-table responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+          "marker": "ScTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ScTableOp"
+        }
+      ]
+    }
+  }
+}

@@ -325,6 +325,9 @@ export class ScDocument {
   GetGoalSeekSettings = documen4.GetGoalSeekSettings;
   SetGoalSeekSettings = documen4.SetGoalSeekSettings;
   Solver = documen4.Solver;
+  InsertTableOp = documen4.InsertTableOp;
+  SetDirty = documen4.SetDirty;
+  readonly tableOp = new documen4.ScTableOpState();
   GetDetOpList = documen4.GetDetOpList;
   SetDetOpList = documen4.SetDetOpList;
   AddDetectiveOperation = documen4.AddDetectiveOperation;

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/workflows/calc-table-op-workflow.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "multiple-operations",
+    "capabilityIds": [
+      "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/workflows/calc-table-op-workflow.ts",
+        "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx"
+      ],
+      "justification": "Connects original selection admission, modeless child, and typed TableOperation requests to the Calc sheet.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcTableOpWorkflow",
+        "createCalcTableOpSlots"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

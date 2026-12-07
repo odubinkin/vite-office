@@ -6,14 +6,18 @@
     "localPath": "apps/office/src/sc/inc/paramisc.ts",
     "status": "mapped",
     "localSymbols": [
-      "ScSolveParam"
+      "ScSolveParam",
+      "ScTabOpParam",
+      "ScTabOpMode"
     ],
     "upstreamPath": "sc/inc/paramisc.hxx",
     "upstreamSymbols": [
-      "struct ScSolveParam"
+      "struct ScSolveParam",
+      "ScTabOpParam"
     ],
     "preservedResponsibilities": [
-      "Preserves the original formula and variable addresses, optional target and copied value semantics."
+      "Preserves the original formula and variable addresses, optional target and copied value semantics.",
+      "Retains the original independently copied four references and Column, Row and Both mode defaults."
     ],
     "omittedResponsibilities": [
       "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
@@ -27,6 +31,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
           "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/inc/paramisc.ts",
+          "marker": "ScTabOpParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -37,6 +49,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
           "marker": "ScSolveParam::ScSolveParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
+          "marker": "ScTabOpParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScTabOpParam::ScTabOpParam"
         }
       ]
     }

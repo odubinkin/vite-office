@@ -8,7 +8,9 @@
     "upstreamPath": "formula/inc/core_resource.hrc",
     "localSymbols": [
       "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF",
-      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML"
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_OOXML",
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH_PODF",
+      "RID_STRLIST_FUNCTION_NAMES_ENGLISH"
     ],
     "upstreamSymbols": [
       "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF",
@@ -40,7 +42,8 @@
       "\"LEGACY.CHITEST\"",
       "\"LEGACY.CHIINV\"",
       "\"LEGACY.CHIDIST\"",
-      "\"COM.MICROSOFT.CHISQ.TEST\""
+      "\"COM.MICROSOFT.CHISQ.TEST\"",
+      "ocTableOp"
     ],
     "preservedResponsibilities": [
       "Task202 exposes actual scalar ODFF symbol entries, including both textual minus opcodes, for the common compiler and Calc scanner. Full symbol/localization/function resources remain unsupported.",
@@ -58,7 +61,8 @@
       "Registers native and legacy ANOVA formula names in the source grammar families.",
       "Registers original absolute value and standard normal formula identities and file format aliases.",
       "Registers native numeric predicates and right-tailed Student formula identities and file format aliases.",
-      "Registers original coordinate, matrix and right-tail independence formula names and file format aliases."
+      "Registers original coordinate, matrix and right-tail independence formula names and file format aliases.",
+      "Resolves the original calculation-table spelling for OpenFormula, legacy and OOXML exports and for native Calc display."
     ],
     "omittedResponsibilities": [
       "Other grammars/localized symbol services,functions/names/external/range/matrix/table references and missing-argument rewrite services remain unsupported. Compiler string token output does not imply string-expression evaluation. Localized empty-code errors reject explicitly. ODS filters and UI are not implemented by this task; no broad native parity is certified."
@@ -136,6 +140,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned Chi-Square Test of Independence report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -274,6 +282,14 @@
         {
           "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
           "marker": "\"COM.MICROSOFT.CHISQ.TEST\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "ocTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "case ocTableOp:"
         }
       ]
     }

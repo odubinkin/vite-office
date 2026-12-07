@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "goal-seek",
     "capabilityIds": [
-      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67",
+      "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,12 +20,15 @@
         "apps/office/src/sc/inc/paramisc.ts",
         "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
         "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
-        "vendor/libreoffice-reference/sc/source/core/data/global2.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx"
       ],
-      "justification": "Preserves the original formula and variable addresses, optional target and copied value semantics.",
+      "justification": "Preserves the original formula and variable addresses, optional target and copied value semantics.\nMG8GYM: Retains the original independently copied four references and Column, Row and Both mode defaults.",
       "knownViolations": [],
       "localSymbols": [
-        "ScSolveParam"
+        "ScSolveParam",
+        "ScTabOpParam",
+        "ScTabOpMode"
       ],
       "upstreamFile": "sc/inc/paramisc.hxx",
       "upstreamSymbols": [

@@ -50,7 +50,7 @@ import {
 } from "./calc-database-range-workflow";
 import { CalcSidebarController } from "./calc-sidebar";
 import { CalcFormulaWorkflow, createCalcFormulaSlot } from "./calc-formula-workflow";
-import { CalcGoalSeekWorkflow, createCalcGoalSeekSlots } from "./calc-goal-seek-workflow";
+import { CalcWhatIfWorkflows, createCalcWhatIfSlots } from "./calc-what-if-workflows";
 import {
   CalcConsolidationWorkflow,
   createCalcConsolidationSlots,
@@ -174,7 +174,7 @@ export class CalcSheetWorkflows {
   readonly duplicateRecords: CalcDuplicateRecordsWorkflow;
   readonly dataForm: CalcDataFormWorkflow;
   readonly consolidation: CalcConsolidationWorkflow;
-  readonly goalSeek: CalcGoalSeekWorkflow;
+  readonly whatIf: CalcWhatIfWorkflows;
   readonly labelRanges: CalcLabelRangeWorkflow;
   readonly functionWizard: CalcFormulaWorkflow;
   readonly sidebar: CalcSidebarController;
@@ -276,7 +276,7 @@ export class CalcSheetWorkflows {
     this.duplicateRecords = new CalcDuplicateRecordsWorkflow(controller, canOpenData);
     this.dataForm = new CalcDataFormWorkflow(controller, canOpenData);
     this.consolidation = new CalcConsolidationWorkflow(controller, dispatcher, canOpenData);
-    this.goalSeek = new CalcGoalSeekWorkflow(controller, dispatcher, canOpenData);
+    this.whatIf = new CalcWhatIfWorkflows(controller, dispatcher, canOpenData);
     this.labelRanges = new CalcLabelRangeWorkflow(controller, canOpenData);
     this.validation = new CalcValidationWorkflow(controller, canOpenData);
     this.styleExample = new CalcStyleExampleWorkflow(
@@ -390,7 +390,7 @@ export class CalcSheetWorkflows {
         ),
         createCalcLabelRangeSlot(),
         ...createCalcConsolidationSlots(),
-        ...createCalcGoalSeekSlots(),
+        ...createCalcWhatIfSlots(),
         createCalcDataFormSlot(),
         createCalcDuplicateRecordsSlot(),
         ...createCalcQuickSortSlots(),
@@ -963,7 +963,7 @@ export class CalcSheetWorkflows {
     this.databaseRanges.Close();
     this.labelRanges.Close();
     this.consolidation.Close();
-    this.goalSeek.Close();
+    this.whatIf.Close();
     this.dataForm.Close();
     this.quickSort.Close();
     this.duplicateRecords.Close();

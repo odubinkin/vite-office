@@ -85,7 +85,10 @@
       "GetDataAreaSubrange",
       "GetGoalSeekSettings",
       "SetGoalSeekSettings",
-      "Solver"
+      "Solver",
+      "InsertTableOp",
+      "SetDirty",
+      "tableOp"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -128,7 +131,9 @@
       "ScDocument::GetAnonymousDBData()",
       "ScDocument::GetTotalsRowBelow",
       "ScDocument::SetTotalsRowBelow",
-      "ScDocument::GetDataAreaSubrange"
+      "ScDocument::GetDataAreaSubrange",
+      "ScDocument::AddTableOpFormulaCell",
+      "void ScDocument::SetDirty( const ScRange&"
     ],
     "preservedResponsibilities": [
       "Task76 in progress: original clipboard ResetClip/InitClipPtrs and SharePooledResources retain genuine pool/string/attribute helper identities,source option values and sparse selected-sheet indexes. Clear releases actual formula and attribute owners before sheet removal. Native column4 CloneFormulaCell creates shared code once per shareable span,bulk-inserts actual typed storage and joins boundaries. Default CONTENTS CopyFromClipContext retains native cursor caches,cell values,metadata and deferred listening spans;single-cell column replication handles represented values,strings,empty and grouped formulas. Original temporary/inserting document guards suppress premature subscriptions and broadcasts. No browser fill loop,formula-text reparse,alternate workbook or simulated physical refcount is introduced. Document-level paste/reference completion,real paste undo and EnterBlock/UI acceptance are still pending;this progress record does not certify task76 or full native parity.",
@@ -204,7 +209,8 @@
       "Reads and writes the original sheet summary direction through document methods.",
       "Binds original Calc format-based rounding to the document owner.",
       "Exposes native bounded input trimming and prepared formulas in the worksheet document.",
-      "Stores native Goal Seek settings and exposes the actual solver on the document while retaining dependency calculation defaults."
+      "Stores native Goal Seek settings and exposes the actual solver on the document while retaining dependency calculation defaults.",
+      "Owns the interpreter table-operation stack, level and dependency cache and exposes native document insertion and dirtying."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -662,6 +668,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
           "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -1084,6 +1094,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
           "marker": "ScDocument::Solver"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::AddTableOpFormulaCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty( const ScRange&"
         }
       ]
     }

@@ -28,7 +28,8 @@
       "Makes the active two-variable report own the worksheet references.",
       "Lets the original paired t-test select both variable references and the worksheet report destination.",
       "Makes the native Chi-Square report the active worksheet reference owner.",
-      "Subscribes the actual source child and result question to the Calc workbench while sharing reference picking."
+      "Subscribes the actual source child and result question to the Calc workbench while sharing reference picking.",
+      "Registers the current Multiple Operations request as a native-shaped worksheet reference owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -139,6 +140,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
           "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [

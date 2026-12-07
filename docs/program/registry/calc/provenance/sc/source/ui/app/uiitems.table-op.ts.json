@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/uiitems.table-op.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTabOpItem"
+    ],
+    "upstreamPath": "sc/source/ui/app/uiitems.cxx",
+    "upstreamSymbols": [
+      "ScTabOpItem::ScTabOpItem"
+    ],
+    "preservedResponsibilities": [
+      "Copies the original typed request data with the slot's Which identity."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/uiitems.table-op.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native calculation-table responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.table-op.ts",
+          "marker": "ScTabOpItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScTabOpItem::ScTabOpItem"
+        }
+      ]
+    }
+  }
+}

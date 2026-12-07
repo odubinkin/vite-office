@@ -47,8 +47,9 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
   const databaseDialog = useCalcDialog(workflows.databaseRanges.dialogs);
   const labelRanges = useCalcDialog(workflows.labelRanges.dialogs);
   const consolidation = useCalcDialog(workflows.consolidation.dialogs);
-  const goalSeek = useCalcDialog(workflows.goalSeek.dialogs);
-  const goalSeekQuestion = useCalcDialog(workflows.goalSeek.questions);
+  const tableOperation = useCalcDialog(workflows.whatIf.tableOperation.dialogs);
+  const goalSeek = useCalcDialog(workflows.whatIf.goalSeek.dialogs);
+  const goalSeekQuestion = useCalcDialog(workflows.whatIf.goalSeek.questions);
   const randomFill = useCalcDialog(workflows.randomFill.dialogs);
   const sampling = useCalcDialog(workflows.sampling.dialogs);
   const descriptiveStatistics = useCalcDialog(workflows.descriptiveStatistics.dialogs);
@@ -76,6 +77,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     nameManager ??
     labelRanges ??
     consolidation ??
+    tableOperation ??
     goalSeek ??
     randomFill ??
     sampling ??
@@ -100,6 +102,7 @@ export function useCalcReferenceDialogs(workflows: CalcSheetWorkflows) {
     databaseDialog,
     labelRanges,
     consolidation,
+    tableOperation,
     goalSeek,
     goalSeekQuestion,
     statisticsDialogs: {

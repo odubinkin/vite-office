@@ -10712,3 +10712,59 @@ original variable can therefore be returned as an exact result.
 - [Source initial difference check](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L117)
 - [Source error-value fallback](../../vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx#L2957)
 - [Calc zero target regression](../../apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts)
+
+## CALC-1089: A one-axis calculation table can evaluate one additional formula
+
+`InsertTableOp` increments the first output coordinate to skip the input
+headers. It then adds the formula range's endpoint difference and one more
+position when computing the inclusive output endpoint. If the selected
+block is large enough, the table references one formula beyond the requested
+range. The row and column modes use the same bound.
+
+- [Source table placement and bounds](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L663)
+- [Calc trailing row regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1090: A three-argument calculation-table formula still checks A1 as its second input
+
+`ScTableOp` initializes the second input pair only for the five-argument
+form. Both addresses of the unused pair default to A1 on the first sheet.
+`IsTableOpInRange` checks both original input addresses, so an unrelated
+multi-cell range containing A1 can produce an illegal-parameter error.
+
+- [Source parameter defaults](../../vendor/libreoffice-reference/sc/inc/tabopparams.hxx)
+- [Source range check](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L104)
+- [Calc default-second-input regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1091: An empty calculation-table input can leave indirect formula dependencies cached
+
+The table-operation dirty pass collects formula cells and broadcasts changes
+for occupied nonformula cells. It skips empty blocks, including an empty
+input cell with active dependents. The interpreter explicitly dirties the
+requested formula, so it sees substitutions for references it reads
+directly. An already calculated intermediate formula can retain its
+original cached value during the trial.
+
+- [Source empty-block handling](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L2767)
+- [Source explicit formula dirtying](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L3706)
+- [Calc blank-input regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1092: The calculation-table dialog accepts a multi-cell formula range with both inputs
+
+When the row and column input cells are valid, the dialog switches to
+two-input mode and tries to parse the formula field as a single cell. It
+ignores that conversion's return value. If the field originally parsed as
+a valid range, the first cell of that range remains the formula used by the
+calculation table.
+
+- [Source two-input validation](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx#L274)
+- [Source layout from the first formula](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L688)
+
+## CALC-1093: Calculation-table undo snapshots the rectangle's sheets instead of the selected group
+
+The editable-block check and insertion use the selected sheet marks.
+The undo snapshot uses only the sheets spanned by the passed rectangle.
+If the worksheet view selects additional sheets outside that rectangle,
+their inserted calculation-table formulas are outside the undo snapshot.
+
+- [Source snapshot and original selected sheets FIXME](../../vendor/libreoffice-reference/sc/source/ui/operation/MultipleOpsOperation.cxx#L76)
+- [Source undo restores the original rectangle](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1136)

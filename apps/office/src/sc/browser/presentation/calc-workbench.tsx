@@ -106,6 +106,7 @@ export function CalcWorkbench({
     databaseDialog,
     labelRanges,
     consolidation,
+    tableOperation,
     goalSeek,
     goalSeekQuestion,
     statisticsDialogs,
@@ -123,6 +124,7 @@ export function CalcWorkbench({
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const printInput = useRef<ScPrintReferenceInput>(null);
+  const whatIfReferenceOpen = Boolean(goalSeek || tableOperation);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
   const referencePicking =
@@ -787,17 +789,23 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog && !goalSeek}>
+          <div
+            hidden={!showSheetTabs}
+            inert={referenceOpen && !filterDialog && !whatIfReferenceOpen}
+          >
             <ScTabControl
               viewData={view}
-              canInsert={!goalSeek && !doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
+              canInsert={
+                !whatIfReferenceOpen && !doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB
+              }
               onContextPopup={
                 /** Admits native selection/formula policy before mounting the shared Writer popup. @param tab - Original target. @param point - Device anchor. @param owner - Actual sheet-tab button. @returns Nothing. */ (
                   tab,
                   point,
                   owner,
                 ) => {
-                  if (modal || goalSeek || !controller.PrepareSheetContextMenu(tab)) return;
+                  if (modal || whatIfReferenceOpen || !controller.PrepareSheetContextMenu(tab))
+                    return;
                   owner.focus({ preventScroll: true });
                   setSheetPopup(point);
                 }
@@ -819,7 +827,8 @@ export function CalcWorkbench({
                 /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
                   tab,
                 ) => {
-                  if (modal || goalSeek || controller.viewData.GetTabNumber() !== tab) return;
+                  if (modal || whatIfReferenceOpen || controller.viewData.GetTabNumber() !== tab)
+                    return;
                   source.Execute(".uno:RenameTable");
                 }
               }
@@ -930,6 +939,7 @@ export function CalcWorkbench({
           createNames,
           labelRanges,
           consolidation,
+          tableOperation,
           goalSeek,
           goalSeekQuestion,
           statisticsDialogs,

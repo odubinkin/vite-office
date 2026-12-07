@@ -18,7 +18,10 @@
       "UpdateCompile",
       "UpdateReferenceOnShift",
       "UpdatePosOnShift",
-      "UpdateGrow"
+      "UpdateGrow",
+      "NeedsInterpret",
+      "ResetDirty",
+      "ResetTableOpDirtyVar"
     ],
     "upstreamSymbols": [
       "ScFormulaCell::ScFormulaCell",
@@ -35,7 +38,9 @@
       "ScFormulaCell::UpdateReferenceOnShift",
       "ScFormulaCell::UpdatePosOnShift",
       "ScFormulaCell::UpdateGrow",
-      "aResult.SetDouble( rDocument.RoundValueAsShown("
+      "aResult.SetDouble( rDocument.RoundValueAsShown(",
+      "ScFormulaCell::ResetDirty",
+      "ScFormulaCell::SetTableOpDirty"
     ],
     "preservedResponsibilities": [
       "Task200 connects numeric ODFF source to real ScTokenArray/shared FormulaCompiler RPN, ScInterpreter and existing ScFormulaResult inside the actual document-sheet-column formula blocks. Native scalar arithmetic precedence, code/runtime error projection, lazy result state, default bracket completion, forced recalc and logical formula-block events are represented. ScSheetLimits, RTL parsing/cancellation, mdds and shared token/result owners are reused. Formula pointers use JS GC; no physical pointer deletion or reference counting is introduced. Source constructor/service subsets are explicit. References/functions, localized formatter/string conversion, groups/listening/recalc dependencies, serialization/ODS/UI, complete contexts/RNG/caches/vector/hash scheduling and broad parity remain unsupported. Native power fenv-only subnormal classifications reject explicitly. Formula block copy/clone is noncopyable and unavailable semantic equality throws instead of substituting identity. Broad parity/verification flags remain false.",
@@ -73,7 +78,8 @@
       "Adjusts source-pool formula tokens for the actual receiving document.",
       "Updates live singleton and shared formula references during structural shifts, including boundary splits, original-coordinate undo tokens and deferred listener and dirty state.",
       "Exposes the native formula cell growth dispatch.",
-      "Rounds the actual formula result under the original precision-as-shown option before matrix spill processing."
+      "Rounds the actual formula result under the original precision-as-shown option before matrix spill processing.",
+      "Consumes the source table-operation flags when deciding whether to calculate and clears them on interpretation."
     ],
     "omittedResponsibilities": [
       "All services outside the explicitly represented numeric formula/arithmetic subset remain unsupported; no broad parity claim.",
@@ -244,6 +250,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
           "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -338,6 +348,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
           "marker": "aResult.SetDouble( rDocument.RoundValueAsShown("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/formulacell.hxx",
+          "marker": "IsDirtyOrInTableOpDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/formulacell.hxx",
+          "marker": "NeedsInterpret"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::ResetDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::SetTableOpDirty"
         }
       ]
     }

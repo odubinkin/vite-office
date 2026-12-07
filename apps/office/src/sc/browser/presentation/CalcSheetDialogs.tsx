@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScTabOpDlg } from "./miscdlgs/ScTabOpDlg";
 import { ScSolverDlg } from "./miscdlgs/ScSolverDlg";
 import {
   CalcStatisticsDialogs,
@@ -89,8 +90,13 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
   readonly statisticsDialogs: CalcStatisticsDialogRequests;
-  readonly goalSeek: ReturnType<CalcSheetWorkflows["goalSeek"]["dialogs"]["GetSnapshot"]>;
-  readonly goalSeekQuestion: ReturnType<CalcSheetWorkflows["goalSeek"]["questions"]["GetSnapshot"]>;
+  readonly tableOperation: ReturnType<
+    CalcSheetWorkflows["whatIf"]["tableOperation"]["dialogs"]["GetSnapshot"]
+  >;
+  readonly goalSeek: ReturnType<CalcSheetWorkflows["whatIf"]["goalSeek"]["dialogs"]["GetSnapshot"]>;
+  readonly goalSeekQuestion: ReturnType<
+    CalcSheetWorkflows["whatIf"]["goalSeek"]["questions"]["GetSnapshot"]
+  >;
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -125,6 +131,7 @@ export function CalcSheetDialogs({
   createNames,
   labelRanges,
   consolidation,
+  tableOperation,
   goalSeek,
   goalSeekQuestion,
   statisticsDialogs,
@@ -468,6 +475,25 @@ export function CalcSheetDialogs({
         onReference={onReference}
         referenceInput={referenceInput}
       />
+      {tableOperation && (
+        <ScTabOpDlg
+          key={tableOperation.id}
+          model={tableOperation.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the live worksheet pick for this dialog. @param range - Selected range. @param picking - Whether reference input is active. @returns Nothing. */
+            (range, picking) => onReference(tableOperation, range, picking)
+          }
+          onSubmit={
+            /** Returns the native item to the table operation slot. @param item - Accepted typed arguments. @returns Nothing. */
+            (item) => sheetWorkflows.whatIf.tableOperation.dialogs.Complete(tableOperation.id, item)
+          }
+          onCancel={
+            /** Closes the original table operation dialog. @returns Nothing. */
+            () => sheetWorkflows.whatIf.tableOperation.dialogs.Cancel(tableOperation.id)
+          }
+        />
+      )}
       {goalSeek && (
         <ScSolverDlg
           key={goalSeek.id}
@@ -479,11 +505,11 @@ export function CalcSheetDialogs({
           }
           onCancel={
             /** Closes the original Goal Seek child. @returns Nothing. */
-            () => sheetWorkflows.goalSeek.dialogs.Cancel(goalSeek.id)
+            () => sheetWorkflows.whatIf.goalSeek.dialogs.Cancel(goalSeek.id)
           }
           onSubmit={
             /** Returns the native solve item for dispatch. @param item - Accepted parameters. @returns Nothing. */
-            (item) => sheetWorkflows.goalSeek.dialogs.Complete(goalSeek.id, item)
+            (item) => sheetWorkflows.whatIf.goalSeek.dialogs.Complete(goalSeek.id, item)
           }
         />
       )}
@@ -494,11 +520,11 @@ export function CalcSheetDialogs({
           defaultNo
           onCancel={
             /** Leaves the worksheet cell unchanged. @returns Nothing. */
-            () => sheetWorkflows.goalSeek.questions.Cancel(goalSeekQuestion.id)
+            () => sheetWorkflows.whatIf.goalSeek.questions.Cancel(goalSeekQuestion.id)
           }
           onAccept={
             /** Applies the computed value to the original variable. @returns Nothing. */
-            () => sheetWorkflows.goalSeek.questions.Complete(goalSeekQuestion.id, true)
+            () => sheetWorkflows.whatIf.goalSeek.questions.Complete(goalSeekQuestion.id, true)
           }
         />
       )}

@@ -78,7 +78,8 @@
       "Binds page-break drag to the existing native view actions and browser pane tracking.",
       "Routes the mounted handle to the actual cell-shell command, original quick-help and view operations, and current scroll tracking.",
       "Connects existing formula line and in-cell edit surfaces to the same borrowed reference colors and worksheet gesture owner.",
-      "Includes Goal Seek in the active native reference owner and defers committed edits to the matching result question."
+      "Includes Goal Seek in the active native reference owner and defers committed edits to the matching result question.",
+      "Routes the actual worksheet picker and sheet tabs to the active modeless calculation-table field."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -341,6 +342,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
           "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
