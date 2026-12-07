@@ -264,6 +264,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -462,6 +466,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/text/frmform.cxx",
           "marker": "rLine.CalcBottomLine()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx",
+          "marker": "AssertFlyPages"
         }
       ]
     },
@@ -515,7 +523,8 @@
       "Places physical row intervals of split floating tables with the original fly and table owners, applies the master vertical offset only once, repeats headlines and resolves model row cursors on continuation pages.",
       "Keeps enough actual follow pages for explicitly page-bound text flies.",
       "Resolves represented redline sections when the original Show Tracked Changes visibility is requested.",
-      "Charges the lower extent required by anchor-only flies against the upper print area without adding text lines to pagination."
+      "Charges the lower extent required by anchor-only flies against the upper print area without adding text lines to pagination.",
+      "Retains the physical page required by a raster fly as well as a text fly."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/layout/newfrm.cxx",

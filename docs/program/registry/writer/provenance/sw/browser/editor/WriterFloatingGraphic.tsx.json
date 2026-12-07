@@ -20,7 +20,8 @@
       "Provides the current printable height when rendering original compound contour geometry into a browser float.",
       "Reports actual mounted graphic exclusions for body line layout and yields to explicit fly-separated lines when the native frame has them.",
       "Shares the mounted wrapper origin for page-local exclusion calculations.",
-      "Uses the shared anchored-object line contract for raster and contour geometry."
+      "Uses the shared anchored-object line contract for raster and contour geometry.",
+      "Paints page-owned raster flies with their original frame geometry and registers their surrounding line exclusion."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -99,6 +100,14 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/WriterFloatingGraphic.tsx",
+          "marker": "WriterPositionedFlies"
         }
       ],
       "upstream": []

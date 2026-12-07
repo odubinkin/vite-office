@@ -184,6 +184,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "preserves the original reread history default"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -278,6 +282,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
           "marker": "SwUndoReRead::SetAndSave"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::InsertGraphic"
         }
       ]
     },
@@ -332,7 +340,8 @@
       "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix.",
       "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices.",
       "Rereads a single-node embedded graphic range, registering its reversible data swap and updating document state.",
-      "Reread resets the graphic mirror item when the stored native mode differs from Dont."
+      "Reread resets the graphic mirror item when the stored native mode differs from Dont.",
+      "Admits an explicitly page-anchored raster at the document body cursor without requiring a text node, including Worker restoration."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

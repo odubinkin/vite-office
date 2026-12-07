@@ -12,6 +12,7 @@ import { RndStdIds } from "../src/svx/inc/swframetypes";
 import { Size } from "../src/tools/inc/gen";
 import { Graphic } from "../src/vcl/source/gdi/graph";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../src/sw/inc/fmtornt";
+import { SwFormatAnchor } from "../src/sw/inc/fmtanchr";
 import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { SwFormatSurround } from "../src/sw/inc/fmtsrnd";
 import { RES_BREAK } from "../src/sw/inc/hintids";
@@ -360,4 +361,116 @@ test("wraps subsequent body text around an editable text frame and updates surro
   await expect(fly.getByRole("textbox")).toContainText(
     "Editable text in the automatically sized frame.",
   );
+});
+
+/** Writes two page-owned ODT objects and a separate paragraph per physical page. @returns Openable Writer archive. */
+async function pageOwnedFliesOdt(): Promise<Buffer> {
+  const doc = new SwDoc();
+  const leading = doc.paragraphs[0];
+  if (!leading) throw new Error("Missing initial paragraph.");
+  leading.SetText("Unobstructed first physical page.");
+  const second = doc.GetNodes().MakeTextNode("Text beside a page-owned text frame. ".repeat(28));
+  const third = doc.GetNodes().MakeTextNode("Text beside a page-owned graphic. ".repeat(28));
+  const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+  const position = new SwPosition(leading);
+  const selection = new SwPaM(position);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    second.SetAttr(pageBreak);
+    third.SetAttr(pageBreak);
+    items.Put(new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, 2), true);
+    items.Put(new SwFormatFrameSize(SwFrameSize.Fixed, 2240, 1440), true);
+    items.Put(
+      new SwFormatHoriOrient(0, HoriOrientation.CENTER, RelOrientation.PAGE_PRINT_AREA),
+      true,
+    );
+    items.Put(new SwFormatVertOrient(0, VertOrientation.TOP, RelOrientation.PAGE_PRINT_AREA), true);
+    items.Put(new SwFormatSurround(WrapTextMode.PARALLEL), true);
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PAGE, position, items);
+    const section = frame.GetContent().GetContentIdx()?.GetNode();
+    const text =
+      section &&
+      doc
+        .GetNodes()
+        .at(section.GetIndex() + 1)
+        .GetTextNode();
+    if (!text) throw new Error("Missing page-bound text frame.");
+    text.SetText("Editable text anchored on physical page two");
+    for (const physicalPage of [3, 4]) {
+      items.Put(new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, physicalPage), true);
+      doc
+        .GetDocumentContentOperationsManager()
+        .InsertGraphic(
+          selection,
+          new Graphic(decodeBase64(imageBytes), "image/png", new Size(2240, 1440)),
+          items,
+        );
+    }
+    return Buffer.from(await writeOdtDocument(doc, { title: "Page-owned text and graphic" }));
+  } finally {
+    items.Dispose();
+    pageBreak.Dispose();
+    selection.Dispose();
+    position.Dispose();
+    doc.Dispose();
+  }
+}
+
+test("admits an ODT text frame and graphic only against the text on their own physical page", /** Exercises page registration, ODT round-trip and live surround in production. @param fixtures - Browser fixtures. @param fixtures.page - Active Chrome page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "page-owned-objects.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await pageOwnedFliesOdt(),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Page-owned text and graphic", exact: true }),
+  ).toBeVisible();
+  const first = page.getByRole("document", { name: "Page 1", exact: true });
+  await expect(
+    first.locator("[data-writer-fly-line], [data-writer-fly-frame], [data-writer-graphic-fly]"),
+  ).toHaveCount(0);
+  const second = page.getByRole("document", { name: "Page 2", exact: true });
+  const third = page.getByRole("document", { name: "Page 3", exact: true });
+  const fourth = page.getByRole("document", { name: "Page 4", exact: true });
+  await expect(
+    fourth.locator('[data-writer-graphic-fly][data-writer-fly-anchor-page="4"] img'),
+  ).toHaveCount(1);
+  await expect(fourth.getByRole("textbox")).toHaveCount(0);
+  const frame = second.locator('[data-writer-fly-frame][data-writer-fly-anchor-page="2"]');
+  const image = third.locator('[data-writer-graphic-fly][data-writer-fly-anchor-page="3"] img');
+  const frameBody = second
+    .getByRole("textbox")
+    .filter({ hasText: "Text beside a page-owned text frame." });
+  const graphicBody = third
+    .getByRole("textbox")
+    .filter({ hasText: "Text beside a page-owned graphic." });
+  for (const [object, body] of [
+    [frame, frameBody],
+    [image, graphicBody],
+  ] as const) {
+    const spans = body
+      .locator("[data-writer-fly-line]")
+      .first()
+      .locator("[data-writer-fly-line-segment]");
+    await expect(spans).toHaveCount(2);
+    const fly = await object.boundingBox();
+    const left = await spans.first().boundingBox();
+    const right = await spans.last().boundingBox();
+    if (!fly || !left || !right) throw new Error("Missing page-local line geometry.");
+    expect(left.y).toBeCloseTo(right.y, 0);
+    expect(left.x + left.width).toBeLessThanOrEqual(fly.x + 1);
+    expect(right.x).toBeGreaterThanOrEqual(fly.x + fly.width - 1);
+    expect(left.y).toBeLessThan(fly.y + fly.height);
+  }
+  await image.click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+  await menu.getByRole("menuitemcheckbox", { name: "Through", exact: true }).click();
+  await expect(graphicBody.locator("[data-writer-fly-line]")).toHaveCount(0);
+  await expect(frameBody.locator("[data-writer-fly-line]").first()).toBeVisible();
 });

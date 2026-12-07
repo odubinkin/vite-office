@@ -200,6 +200,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -287,7 +291,8 @@
       "Passes centered graphic exclusions to the original offscreen paragraph measurement and uses the resulting master/follow lines for paint.",
       "Supplies original mounted body paragraph fragments to the fly line device.",
       "Keeps positioned anchor geometry and device line measurements together through layout and enables the frame clearance in body paint.",
-      "Supplies the active native body anchor fragment to its editable text fly."
+      "Supplies the active native body anchor fragment to its editable text fly.",
+      "Paints the original text and raster objects on their assigned physical pages and connects their line geometry to the body."
     ]
   },
   "legacyOrder": 79

@@ -356,7 +356,7 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     const rawPage = frame.get(T.TEXT_ANCHOR_PAGE_NUMBER) ?? "";
     const number = /^\+?\d+$/.test(rawPage.trim()) ? Number(rawPage) : 0;
     const pageNumber = number >= 1 && number <= 32767 ? number : undefined;
-    if (anchor === "page" && (pageNumber === undefined || element === T.DRAW_IMAGE)) return null;
+    if (anchor === "page" && pageNumber === undefined) return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
       ...(element === T.DRAW_IMAGE

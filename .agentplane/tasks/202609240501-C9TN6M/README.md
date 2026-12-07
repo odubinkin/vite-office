@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 436
+revision: 437
 origin:
   system: "manual"
 depends_on:
@@ -860,6 +860,12 @@ comments:
       Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
 
       Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
+
+      Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
 
 events:
   -
@@ -1842,9 +1848,17 @@ events:
       Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
 
       Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
+  -
+    type: "comment"
+    at: "2026-12-07T16:32:25.234Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
+
+      Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:22:10.584Z"
+doc_updated_at: "2026-12-07T16:32:25.234Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -91,7 +91,11 @@ export class DocumentContentOperationsManager {
       anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY &&
       target.FindFlyStartNode() === target &&
       anchor.GetAnchorNode() === target;
-    if (target.GetDoc() !== doc || (!target.IsTextNode() && !atFly))
+    const atPage =
+      anchor instanceof SwFormatAnchor &&
+      anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE &&
+      anchor.GetPageNum() > 0;
+    if (target.GetDoc() !== doc || (!target.IsTextNode() && !atFly && !atPage))
       throw new Error("Writer graphic insertion requires a valid anchor in its document.");
     const parent = doc
       .getIDocumentStylePoolAccess()

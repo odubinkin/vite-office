@@ -77,7 +77,7 @@ import { CONVERT_TWIPS } from "../../../../svl/inc/poolitem";
 import { ReadEncodedRasterSize } from "../../../../vcl/source/graphic/impgraph-raster";
 import { MirrorGraph, SwCropGrf, SwMirrorGrf, SwRotationGrf } from "../../core/graphic/grfatr";
 import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
-import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
+import type { BoundFlyFrame, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
 import { SwPosition } from "../../core/crsr/pam";
 import { MakeFlySection } from "../../core/doc/doclay";
 import type { SwXTextCursor } from "../../core/unocore/unoobj";
@@ -623,7 +623,7 @@ export function exportNamedFrameStyles(
 /** Package-aware bindings for the existing automatic graphic style exporter. */
 export interface XMLBoundWriterFrames {
   readonly text: BoundTextFrames;
-  readonly flyChildren: ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]>;
+  readonly flyChildren: ReadonlyMap<SwStartNode, readonly BoundFlyFrame[]>;
   readonly bitmapStyles?: XMLBitmapStyleExport;
   readonly graphics?: ReadonlyMap<SwTextNode, readonly BoundGraphicFrame[]>;
   readonly graphicHelper?: SvXMLGraphicHelper;
@@ -638,7 +638,7 @@ export function projectAnchoredTextFrames(
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
 ): XMLTextParagraphMarker[] {
   if (anchored === undefined) return [];
-  const frames: readonly BoundFlyAtFly[] = [
+  const frames: readonly BoundFlyFrame[] = [
     ...(anchored.text.get(node) ?? []),
     ...(anchored.graphics?.get(node) ?? []),
   ];
@@ -657,7 +657,7 @@ export function projectAnchoredTextFrames(
 
 /** Projects the real XML text box or raster with its own frame-bound dependants. @param child - Original frame and content kind. @param anchored - Native document frame index. @param projectBlock - Original content projection. @returns Frame export source. */
 export function projectFrame(
-  child: BoundFlyAtFly,
+  child: BoundFlyFrame,
   anchored: XMLBoundWriterFrames,
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
 ): XMLTextFrameExportSource | undefined {

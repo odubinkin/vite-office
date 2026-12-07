@@ -1,7 +1,7 @@
 /** @fileoverview Creates Writer page frames from measured text-frame lines. */
 
 import { IsTableTextHiddenByRedlines } from "../table/swtable-redline";
-import { CollectPageTextFlyFrames } from "./flycnt";
+import { CollectPageFlyFrames } from "./flycnt";
 import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
 import type { SwFormatPageDesc } from "../attr/fmtpdsc";
 import type { SfxInt16Item } from "../../../../svl/source/items/intitem";
@@ -431,7 +431,7 @@ export class SwRootFrame extends SwLayoutFrame {
       );
       const layoutGeometryUnchanged = sameDescriptor && sameSettings;
       let lastFlyPage = 0;
-      for (const page of CollectPageTextFlyFrames(document).keys())
+      for (const page of CollectPageFlyFrames(document).keys())
         lastFlyPage = Math.max(lastFlyPage, page);
       const created = createSwPageFrames(
         paragraphs,

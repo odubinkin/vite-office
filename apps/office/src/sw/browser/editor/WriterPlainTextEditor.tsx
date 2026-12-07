@@ -31,7 +31,7 @@ import { WriterPageStories } from "./WriterPageStories";
 import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
 import { UsesGraphicFloatWrap } from "./writer-graphic-wrap";
-import { WriterAnchoredGraphics, WriterFloatingGraphic } from "./WriterFloatingGraphic";
+import { WriterAnchoredGraphics, WriterPositionedFlies } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
 import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { WriterCursorSelection } from "./writer-selection-types";
@@ -45,7 +45,7 @@ import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo
 import {
   CollectFlyAtFlyFrames,
   CollectGraphicLayoutFlyFrames,
-  CollectPageTextFlyFrames,
+  CollectPageFlyFrames,
   CollectSplitFlyTables,
   CollectTextLayoutFlyFrames,
   IsTextFlyAnchorFrame,
@@ -255,14 +255,14 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const [measuredFrames, setMeasuredFrames] = useState<ReadonlyMap<string, SwTextFrameMeasurement>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
   );
-  const { report: reportLineExclusion, measure: measureFlyLines } = useWriterFlyLineMeasurement(
+  const { report, measure } = useWriterFlyLineMeasurement(
     setMeasurementRevision,
     paragraphElements,
   );
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredFrames);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
-  const pageAnchored = CollectPageTextFlyFrames(document, true);
+  const pageAnchored = CollectPageFlyFrames(document, true);
   const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
@@ -358,7 +358,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         key={fly.format.GetName()}
         fly={fly}
         tableFrame={tableFrame}
-        lineAnchor={fragment ? { fragment, report: reportLineExclusion } : undefined}
+        lineAnchor={
+          fragment || (page && fly.format.GetAnchor().GetPageNum())
+            ? { fragment, report }
+            : undefined
+        }
         page={descriptor}
         pageNumber={page?.number ?? 1}
         availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
@@ -386,25 +390,21 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         renderFlyChildren={
           /** Paints the original frame-bound children against this frame's own box. @param childWidth - Measured frame width in twips. @param childHeight - Resolved frame height in twips. @returns Native child paints. */
           (childWidth, childHeight) =>
-            page &&
-            children?.map(
-              /** Paints a child according to its actual section content. @param child - Native child frame. @returns Text or graphic paint. */
-              (child) =>
-                "graphic" in child ? (
-                  <WriterFloatingGraphic
-                    key={child.format.GetName()}
-                    frame={child}
-                    page={descriptor}
-                    pageNumber={page.number}
-                    physicalPageNumber={page.physicalNumber ?? page.number}
-                    width={childWidth}
-                    height={childHeight}
-                  />
-                ) : (
-                  renderTextFly(page, child, childWidth, {
-                    readOnly: readOnly || fly.format.GetProtect().IsContentProtected(),
-                  })
-                ),
+            page && (
+              <WriterPositionedFlies
+                frames={children}
+                page={page}
+                width={childWidth}
+                height={childHeight}
+                renderTextFrame={
+                  /** Paints one connected text child. @param child - Actual text fly. @returns Text frame. */ (
+                    child,
+                  ) =>
+                    renderTextFly(page, child, childWidth, {
+                      readOnly: readOnly || fly.format.GetProtect().IsContentProtected(),
+                    })
+                }
+              />
             )
         }
         renderAnchoredFrames={
@@ -415,7 +415,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       />
     );
   }
-
   /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @param placement - Paragraph-flow position when painting a fly section. @returns Connected fly elements. */
   function renderAnchoredFrames(
     page: SwPageFrame,
@@ -449,13 +448,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             width={width}
             fragment={fragment}
             placement={placement}
-            reportLineExclusion={fragment ? reportLineExclusion : undefined}
+            reportLineExclusion={fragment ? report : undefined}
           />
         )}
       </>
     );
   }
-
   const renderTable =
     /** Renders the original table and its cell-owned fly frames. @param frame - Native table fragment. @param page - Owning page. @returns Browser table. */ (
       frame: SwTableFrame,
@@ -498,7 +496,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         />
       );
     };
-
   useLayoutEffect(
     /** Supplies Writer with browser-shaped line boundaries after the measurement projection mounts. @returns Nothing. */
     function measureParagraphs(): () => void {
@@ -507,7 +504,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       if (globalThis.matchMedia?.("print").matches)
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
-      const next = measureFlyLines(props.paragraphs, measurementElements, measuredFrames);
+      const next = measure(props.paragraphs, measurementElements, measuredFrames);
       const nextTableRows = new Map<string, readonly number[]>();
       for (const [name, element] of tableMeasurementElements) {
         const heights: number[] = [];
@@ -551,7 +548,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [
       measuredFrames,
-      measureFlyLines,
+      measure,
       measuredTableRows,
       measurementElements,
       tableMeasurementElements,
@@ -567,7 +564,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       props.paragraphSpacingSettings,
     ],
   );
-
   useEffect(
     /** Re-measures on browser width and font changes. @returns Observer cleanup. */ () => {
       const invalidate = /** Schedules a new measurement pass. @returns Nothing. */ (): void =>
@@ -591,7 +587,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [],
   );
-
   useLayoutEffect(
     /** Restores the shell-owned selection after canonical paragraph projection. @returns Nothing. */
     function restoreCanonicalSelection(): void {
@@ -900,10 +895,16 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                           renderTextFly(page, fly, width, { node, readOnly: true })
                       }
                     />
-                    {pageAnchored.get(pageIndex + 1)?.map(
-                      /** Paints the text frame on its actual physical page. @param frame - Page-bound frame. @returns Browser frame. */
-                      (frame) => renderTextFly(page, frame, undefined),
-                    )}
+                    <WriterPositionedFlies
+                      frames={pageAnchored.get(pageIndex + 1)}
+                      page={page}
+                      report={report}
+                      renderTextFrame={
+                        /** Paints the text frame on its physical page. @param frame - Page-bound frame. @returns Browser frame. */ (
+                          frame,
+                        ) => renderTextFly(page, frame, undefined)
+                      }
+                    />
                     {page.tableFrames
                       .filter(
                         /** filter handles this value. @param frame - Input 1. @returns The result. */ (

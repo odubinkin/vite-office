@@ -27,9 +27,12 @@
         "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
-        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame"
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::InitAnchoredObjList",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetTop",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#admits an ODT text frame and graphic only against the text on their own physical page"
       ],
-      "justification": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces. Physical native fly contour and pagination reflow remain unverified. Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph. Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter.",
+      "justification": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces. Physical native fly contour and pagination reflow remain unverified. Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph. Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter. Measures a text fly in the original physical page coordinate system when it has a page anchor.",
       "knownViolations": [],
       "localSymbols": [
         "WriterEditableFlyFrame"

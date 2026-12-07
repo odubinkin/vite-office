@@ -10,7 +10,8 @@
       "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection.",
       "Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master.",
       "Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics.",
-      "Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics."
+      "Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics.",
+      "Projects page-owned fly bounds against body fragments on their own physical page, using that page's printable bottom."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ]
     }

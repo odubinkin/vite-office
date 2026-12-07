@@ -34,7 +34,7 @@ import type { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp
 import {
   CollectFlyAtFlyFrames,
   CollectGraphicFlyFrames,
-  CollectPageTextFlyFrames,
+  CollectPageFlyFrames,
   CollectTextFlyFrames,
 } from "../../core/layout/flycnt";
 import type { XMLTextExportBlock } from "../../../../xmloff/source/table/XMLTableExport";
@@ -229,7 +229,7 @@ export function exportWriterText(
     ...(bitmapStyles ? { bitmapStyles } : {}),
     ...(graphicHelper ? { graphicHelper, graphics: CollectGraphicFlyFrames(document, true) } : {}),
   };
-  const pageFrames = CollectPageTextFlyFrames(document);
+  const pageFrames = CollectPageFlyFrames(document);
   const sectionDeclarations: string[] = [];
   const exported = exportTextParagraphs(
     {
@@ -242,12 +242,13 @@ export function exportWriterText(
           yield projectParagraph(node);
         for (const page of pageFrames.values())
           for (const frame of page)
-            for (const node of sectionParagraphs(frame.content)) yield projectParagraph(node);
+            if ("content" in frame)
+              for (const node of sectionParagraphs(frame.content)) yield projectParagraph(node);
         for (const section of sections ?? [])
           for (const node of sectionParagraphs(document.nodes.GetSectionContent(section)))
             yield projectParagraph(node);
       },
-      /** Emits page-bound formats in the body independently of its paragraphs. @returns Physical page text frames. */
+      /** Emits page-bound formats in the body independently of its paragraphs. @returns Objects bound to physical pages. */
       *pageFrames() {
         for (const frames of pageFrames.values())
           for (const child of frames) {

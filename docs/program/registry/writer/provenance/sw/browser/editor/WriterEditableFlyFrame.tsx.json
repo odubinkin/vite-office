@@ -9,7 +9,8 @@
     "responsibilities": [
       "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces.",
       "Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph.",
-      "Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter."
+      "Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter.",
+      "Measures a text fly in the original physical page coordinate system when it has a page anchor."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": []

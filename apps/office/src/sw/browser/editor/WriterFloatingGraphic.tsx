@@ -4,7 +4,7 @@ import { GetGraphicFrameContour } from "../../source/core/doc/notxtfrm";
 import { GetObjRectWithSpaces } from "../../source/core/layout/anchoredobject";
 import { TransformFrameArea } from "../../source/core/layout/wsfrm";
 import { ProjectGraphicWrapFloat, UsesGraphicFloatWrap } from "./writer-graphic-wrap";
-import { useContext, useEffect, useRef, type CSSProperties } from "react";
+import { useContext, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { WriterGraphicCropHandles } from "./WriterGraphicCropHandles";
 import { WriterGraphicCropContext } from "./writer-graphic-crop-context";
 import type { GraphicCropValues } from "../../../svx/source/items/grfitem";
@@ -22,7 +22,12 @@ import {
   IsFlyBelowAnchor,
 } from "../../source/core/objectpositioning/anchoredobjectposition";
 import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
-import { IsTextFlyAnchorFrame, type BoundGraphicFrame } from "../../source/core/layout/flycnt";
+import {
+  IsTextFlyAnchorFrame,
+  type BoundFlyFrame,
+  type BoundGraphicFrame,
+  type BoundTextFrame,
+} from "../../source/core/layout/flycnt";
 import type { SwPageFrame } from "../../source/core/layout/newfrm";
 import type { SwTextFrame } from "../../source/core/text/txtfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
@@ -84,6 +89,71 @@ export function WriterAnchoredGraphics({
   );
 }
 
+/** Paints objects in the original page or parent fly registration order. @param props - Ordered native objects and device placement. @returns Connected display surfaces. */
+export function WriterPositionedFlies({
+  frames,
+  page,
+  width,
+  height,
+  report,
+  renderTextFrame,
+}: Readonly<{
+  frames: readonly BoundFlyFrame[] | undefined;
+  page: SwPageFrame;
+  width?: number | undefined;
+  height?: number | undefined;
+  report?: ReportWriterFlyLineExclusion | undefined;
+  renderTextFrame: (frame: BoundTextFrame) => ReactNode;
+}>): React.JSX.Element {
+  return (
+    <>
+      {frames?.map(
+        /** Paints the original registered object according to its content type. @param frame - Page or frame bound object. @returns Active device surface. */
+        (frame) =>
+          "graphic" in frame ? (
+            <WriterPositionedGraphic
+              key={frame.format.GetName()}
+              frame={frame}
+              page={page}
+              width={width}
+              height={height}
+              report={report}
+            />
+          ) : (
+            renderTextFrame(frame)
+          ),
+      )}
+    </>
+  );
+}
+
+/** Paints a graphic registered with the physical page or positioned inside another fly. @param props - Actual graphic geometry and owning page. @returns Native Graphic device. */
+function WriterPositionedGraphic({
+  frame,
+  page,
+  width = page.descriptor.width - page.descriptor.leftMargin - page.descriptor.rightMargin,
+  height = page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin,
+  report,
+}: Readonly<{
+  frame: BoundGraphicFrame;
+  page: SwPageFrame;
+  width?: number | undefined;
+  height?: number | undefined;
+  report?: ReportWriterFlyLineExclusion | undefined;
+}>): React.JSX.Element {
+  return (
+    <WriterFloatingGraphic
+      frame={frame}
+      page={page.descriptor}
+      pageNumber={page.number}
+      physicalPageNumber={page.physicalNumber ?? page.number}
+      width={width}
+      height={height}
+      lineAnchor={report ? { fragment: undefined, report } : undefined}
+    />
+  );
+}
+
 /** Paints the native fly relative to its actual mounted anchor. @param props - Native geometry and image. @returns Raster paint DOM. */
 export function WriterFloatingGraphic({
   frame,
@@ -113,9 +183,11 @@ export function WriterFloatingGraphic({
   const size = CalcFlyRelativeSize(format.GetFrameSize(), { width, height }, page);
   const paragraphLeft = node?.GetParagraphTextLeftMargin() ?? 0;
   const paragraphRight = node?.GetParagraphRightMargin() ?? 0;
+  const atPage = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_PAGE;
   const direction = node?.GetSwAttrSet().GetFrameDir().GetValue();
   const rightToLeft = direction === SvxFrameDirection.Horizontal_RL_TB;
   const horizontal =
+    atPage ||
     rightToLeft ||
     direction === SvxFrameDirection.Horizontal_LR_TB ||
     direction === SvxFrameDirection.Environment ||
@@ -135,7 +207,8 @@ export function WriterFloatingGraphic({
   const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const image = graphic.GetGraphic();
   const wraps = !atFly && node !== undefined && UsesGraphicFloatWrap(format);
-  const contourEnabled = wraps && format.GetSurround().IsContour();
+  const contourEnabled =
+    (wraps || (atPage && UsesGraphicFloatWrap(format))) && format.GetSurround().IsContour();
   const pendingContour = graphic.GetContourAPI();
   const needsContour = contourEnabled && !graphic.HasContour() && !image.IsNone();
   useEffect(
@@ -168,11 +241,14 @@ export function WriterFloatingGraphic({
     },
     [format, graphic, image, needsContour, pendingContour],
   );
-  const reservesHeight = !atFly && surround === WrapTextMode.NONE;
+  const reservesHeight = !atPage && !atFly && surround === WrapTextMode.NONE;
   const angle = graphic.GetRotationGrf().GetValue();
   const frameArea = new SwRect(left, top, size.width, size.height);
   const bounds = TransformFrameArea(frameArea, angle);
-  const spacedBounds = GetObjRectWithSpaces(format, bounds, { x: -page.leftMargin, y: -Infinity });
+  const spacedBounds = GetObjRectWithSpaces(format, bounds, {
+    x: atPage ? 0 : -page.leftMargin,
+    y: atPage ? 0 : -Infinity,
+  });
   const context = {
     printLeft: paragraphLeft,
     printRight: width - paragraphRight - 1,
@@ -192,6 +268,7 @@ export function WriterFloatingGraphic({
     horizontal,
     !atFly && !afterAnchor,
     paint,
+    atPage,
   );
   const wrap =
     wraps && !inlineFormatted
@@ -203,6 +280,7 @@ export function WriterFloatingGraphic({
       contentEditable={false}
       data-writer-graphic-fly={format.GetName()}
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
+      data-writer-fly-anchor-page={atPage ? format.GetAnchor().GetPageNum() : undefined}
       ref={paint}
       style={{
         height:
@@ -210,9 +288,9 @@ export function WriterFloatingGraphic({
             ? Math.max(0, spacedBounds.Top() + spacedBounds.Height()) / 15
             : 0,
         flexShrink: 0,
-        position: atFly ? "absolute" : "relative",
-        top: atFly ? 0 : undefined,
-        left: atFly ? 0 : undefined,
+        position: atFly || atPage ? "absolute" : "relative",
+        top: atFly || atPage ? 0 : undefined,
+        left: atFly || atPage ? 0 : undefined,
         pointerEvents: "none",
       }}
     >

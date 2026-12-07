@@ -26,7 +26,8 @@
       "Exchanges the native graphic node mirror flags with original XML style properties during Writer image import and export.",
       "Transfers the node's rotation item through the original ODF graphic transform.",
       "Routes ODF graphic clip through the original UNO crop item while using raster header dimensions for represented images.",
-      "Translates contour geometry and surround flags between OpenDocument properties and native graphic and frame owners."
+      "Translates contour geometry and surround flags between OpenDocument properties and native graphic and frame owners.",
+      "Shares the native object projection for page-owned and frame-bound raster or text content."
     ],
     "omittedResponsibilities": [
       "Graphic and embedded objects, other anchor types, full UNO frame descriptors and physical layout are outside this text-frame slice."
@@ -108,6 +109,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -170,6 +175,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "exportPageFrames"
         }
       ]
     },

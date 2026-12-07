@@ -28,7 +28,8 @@
       "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents.",
       "Reads the original graphic clip from frame style properties.",
       "Recognizes original contour siblings and sends contour geometry to the actual imported graphic.",
-      "Passes the document's original post-close origin flag to the contour child context."
+      "Passes the document's original post-close origin flag to the contour child context.",
+      "Admits a valid physical page number for an imported draw:image using the original page anchor attributes."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -106,6 +107,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "uses the historical post-close relative origin"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -168,6 +173,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
           "marker": "SvXMLImport::needFixPositionAfterZ"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "AnchorPageNo"
         }
       ]
     }

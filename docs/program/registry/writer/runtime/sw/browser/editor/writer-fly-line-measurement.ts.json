@@ -32,9 +32,11 @@
         "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps a following paragraph on the same page",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::CalcMinBottom",
         "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the anchor-only inclusive bottom",
-        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame"
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetTop",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#admits an ODT text frame and graphic only against the text on their own physical page"
       ],
-      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, and non-body stories remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master. Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics. Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics.",
+      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, and non-body stories remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master. Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics. Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics. Projects page-owned fly bounds against body fragments on their own physical page, using that page's printable bottom.",
       "knownViolations": [],
       "localSymbols": [
         "measureWriterFlyTextLines",

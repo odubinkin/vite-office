@@ -70,18 +70,23 @@ export function WriterEditableFlyFrame({
   const paint = useRef<HTMLDivElement>(null);
   const placement = useRef<HTMLDivElement>(null);
   const [physicalSize, setPhysicalSize] = useState<{ width: number; height: number }>();
-  const anchorParagraph =
-    lineAnchor && paragraphs.get(lineAnchor.fragment.GetTextNodeFirst().GetIndex());
+  const anchor = format.GetAnchor();
+  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE;
+  const fragment = lineAnchor?.fragment;
+  const anchorParagraph = fragment && paragraphs.get(fragment.GetTextNodeFirst().GetIndex());
   const deviceWrap =
     lineAnchor !== undefined &&
-    !lineAnchor.fragment.IsVertical() &&
-    anchorParagraph?.list.kind === "none" &&
+    (atPage ||
+      (fragment !== undefined &&
+        !fragment.IsVertical() &&
+        anchorParagraph?.list.kind === "none")) &&
     content.some(
       /** Keeps a table-only fly on the native table placement path. @param node - Original frame child. @returns Whether the fly contains a text paragraph. */
       (node) => node.IsTextNode(),
     );
+  const paragraphPositioned = deviceWrap && !atPage;
   const top = useFlyVerticalPosition(
-    deviceWrap ? placement : paint,
+    paragraphPositioned ? placement : paint,
     format,
     page,
     page,
@@ -136,8 +141,6 @@ export function WriterEditableFlyFrame({
   const alignContent =
     alignment === A.CENTER ? "safe center" : alignment === A.BOTTOM ? "safe end" : undefined;
   const inline = inlineMarker !== undefined;
-  const anchor = format.GetAnchor();
-  const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE;
   const positioned = atPage || anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const verticalOrientation = format.GetVertOrient().GetVertOrient();
   const protectedContent = format.GetProtect().IsContentProtected();
@@ -197,7 +200,10 @@ export function WriterEditableFlyFrame({
   useWriterFlyLineExclusion(
     lineAnchor,
     format,
-    GetObjRectWithSpaces(format, frameBounds, { x: -page.leftMargin, y: -Infinity }),
+    GetObjRectWithSpaces(format, frameBounds, {
+      x: atPage ? 0 : -page.leftMargin,
+      y: atPage ? 0 : -Infinity,
+    }),
     undefined,
     {
       printLeft: paragraphLeft,
@@ -207,7 +213,7 @@ export function WriterEditableFlyFrame({
     },
     deviceWrap,
     deviceWrap && frameBounds.HasArea(),
-    placement,
+    paragraphPositioned ? placement : paint,
     true,
   );
   const blocks = content.map(
@@ -374,7 +380,7 @@ export function WriterEditableFlyFrame({
       )}
     </div>
   );
-  return deviceWrap ? (
+  return paragraphPositioned ? (
     <div data-writer-fly-placement="" ref={placement} style={{ position: "relative", height: 0 }}>
       {frame}
     </div>
