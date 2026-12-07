@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 435
+revision: 436
 origin:
   system: "manual"
 depends_on:
@@ -854,6 +854,12 @@ comments:
       Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
 
       Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
+
+      Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
 
 events:
   -
@@ -1828,9 +1834,17 @@ events:
       Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
 
       Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
+  -
+    type: "comment"
+    at: "2026-12-07T16:22:10.584Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
+
+      Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:11:03.664Z"
+doc_updated_at: "2026-12-07T16:22:10.584Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

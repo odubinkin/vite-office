@@ -29,9 +29,9 @@ import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedes
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 
 import {
-  useWriterGraphicLineExclusion,
-  type ReportWriterGraphicLineExclusion,
-  type WriterGraphicLineAnchor,
+  useWriterFlyLineExclusion,
+  type ReportWriterFlyLineExclusion,
+  type WriterFlyLineAnchor,
 } from "./writer-fly-line-measurement";
 
 /** Paints native graphic children at their anchoring fragment and flow position. @param props - Original graphic list and layout owner. @returns Graphic paints. */
@@ -50,7 +50,7 @@ export function WriterAnchoredGraphics({
   width: number;
   fragment?: SwTextFrame | undefined;
   placement?: "before" | "after" | undefined;
-  reportLineExclusion?: ReportWriterGraphicLineExclusion | undefined;
+  reportLineExclusion?: ReportWriterFlyLineExclusion | undefined;
 }>): React.JSX.Element {
   const height = page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin;
   return (
@@ -106,7 +106,7 @@ export function WriterFloatingGraphic({
   height: number;
   node?: SwTextNode;
   afterAnchor?: boolean;
-  lineAnchor?: WriterGraphicLineAnchor | undefined;
+  lineAnchor?: WriterFlyLineAnchor | undefined;
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
@@ -183,7 +183,7 @@ export function WriterFloatingGraphic({
     contourEnabled && graphic.HasContour()
       ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
       : undefined;
-  const inlineFormatted = useWriterGraphicLineExclusion(
+  const inlineFormatted = useWriterFlyLineExclusion(
     lineAnchor,
     format,
     spacedBounds,

@@ -5,11 +5,12 @@
     "classification": "browser-adaptation",
     "status": "local-only",
     "localPath": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
-    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice.",
+    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, and non-body stories remain outside this slice.",
     "responsibilities": [
       "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection.",
       "Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master.",
-      "Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics."
+      "Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics.",
+      "Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,15 +28,15 @@
         },
         {
           "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
-          "marker": "useWriterGraphicLineExclusion"
+          "marker": "useWriterFlyLineExclusion"
         },
         {
           "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
-          "marker": "WriterGraphicLineExclusion"
+          "marker": "WriterFlyLineExclusion"
         },
         {
           "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
-          "marker": "WriterGraphicLineAnchor"
+          "marker": "WriterFlyLineAnchor"
         },
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
@@ -56,6 +57,10 @@
         {
           "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
           "marker": "retains the anchor-only inclusive bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps subsequent body text around an editable text frame"
         }
       ]
     }

@@ -6,13 +6,18 @@ import { HoriOrientation } from "../src/offapi/com/sun/star/text/HoriOrientation
 import { RelOrientation } from "../src/offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation } from "../src/offapi/com/sun/star/text/VertOrientation";
 import { WrapTextMode } from "../src/offapi/com/sun/star/text/WrapTextMode";
+import { SfxItemSet } from "../src/svl/inc/itemset";
 import { SfxInt16Item } from "../src/svl/source/items/intitem";
+import { RndStdIds } from "../src/svx/inc/swframetypes";
 import { Size } from "../src/tools/inc/gen";
 import { Graphic } from "../src/vcl/source/gdi/graph";
 import { SwFormatHoriOrient, SwFormatVertOrient } from "../src/sw/inc/fmtornt";
+import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { SwFormatSurround } from "../src/sw/inc/fmtsrnd";
 import { RES_BREAK } from "../src/sw/inc/hintids";
+import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPaM, SwPosition } from "../src/sw/source/core/crsr/pam";
+import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 
@@ -243,4 +248,116 @@ test("wraps a following paragraph on the same page and honors Wrap First Paragra
   await expect.poll(clearance).toBeGreaterThanOrEqual(-1);
   await expect(anchor.locator("[data-writer-fly-line]")).toHaveCount(0);
   await expect(anchor).toHaveText("Short graphic anchor.");
+});
+
+/** Creates a centered editable fly with device-shaped automatic height. @returns Native ODT archive. */
+async function centeredTextFrameOdt(): Promise<Buffer> {
+  const doc = new SwDoc();
+  const anchor = doc.paragraphs[0];
+  if (!anchor) throw new Error("Missing body anchor.");
+  anchor.SetText("Short frame anchor.");
+  doc.GetNodes().MakeTextNode("The body wraps around the editable frame. ".repeat(40));
+  const position = new SwPosition(anchor);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    items.Put(new SwFormatFrameSize(SwFrameSize.Variable, 2100, 0), true);
+    items.Put(new SwFormatHoriOrient(0, HoriOrientation.CENTER, RelOrientation.FRAME), true);
+    items.Put(new SwFormatVertOrient(0, VertOrientation.NONE, RelOrientation.FRAME), true);
+    items.Put(new SwFormatSurround(WrapTextMode.PARALLEL), true);
+    const frame = MakeFlySection(doc, RndStdIds.FLY_AT_PARA, position, items);
+    const section = frame.GetContent().GetContentIdx()?.GetNode();
+    const inside =
+      section &&
+      doc
+        .GetNodes()
+        .at(section.GetIndex() + 1)
+        .GetTextNode();
+    if (!inside) throw new Error("Missing frame source text.");
+    inside.SetText("Editable text in the automatically sized frame. ".repeat(6));
+    return Buffer.from(await writeOdtDocument(doc, { title: "Centered editable frame" }));
+  } finally {
+    items.Dispose();
+    position.Dispose();
+    doc.Dispose();
+  }
+}
+
+test("wraps subsequent body text around an editable text frame and updates surround from the menu", /** Checks native text-fly geometry and surround transitions in production. @param fixtures - Browser fixture. @param fixtures.page - Active Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "centered-editable-frame.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await centeredTextFrameOdt(),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Centered editable frame", exact: true }),
+  ).toBeVisible();
+  const fly = page.locator("[data-writer-fly-frame]").first();
+  const body = page
+    .getByRole("textbox")
+    .filter({ hasText: "The body wraps around the editable frame" })
+    .first();
+  const lines = body.locator("[data-writer-fly-line]");
+  const first = lines.first().locator("[data-writer-fly-line-segment]");
+  await expect(first).toHaveCount(2);
+  const original = await body.textContent();
+  const frame = await fly.boundingBox();
+  const left = await first.first().boundingBox();
+  const right = await first.last().boundingBox();
+  if (!frame || !left || !right) throw new Error("Expected frame and body line positions.");
+  expect(left.x + left.width).toBeLessThanOrEqual(frame.x + 1);
+  expect(right.x).toBeGreaterThanOrEqual(frame.x + frame.width - 1);
+  expect(left.y).toBeCloseTo(right.y, 0);
+  expect(left.y).toBeLessThan(frame.y + frame.height);
+
+  const oldLineCount = await lines.count();
+  const frameText = fly.getByRole("textbox");
+  await frameText.click();
+  await page.keyboard.insertText(" Additional frame content ".repeat(10));
+  await expect(frameText).toContainText("Additional frame content");
+  await expect
+    .poll(
+      /** Reads the new frame height after the original text node is edited. @returns Physical frame height. */
+      async () => (await fly.boundingBox())?.height ?? 0,
+    )
+    .toBeGreaterThan(frame.height);
+  await expect
+    .poll(
+      /** Counts the body lines controlled by the same measured frame. @returns Native fly line count. */
+      () => lines.count(),
+    )
+    .toBeGreaterThan(oldLineCount);
+
+  const name = await fly.getAttribute("data-writer-fly-frame");
+  await page.keyboard.press("F5");
+  await page
+    .getByRole("dialog", { name: "Navigator", exact: true })
+    .getByRole("treeitem", { name: name ?? "", exact: true })
+    .dblclick();
+  const menu = page.getByRole("menu", { name: "Writer context menu" });
+  /** Applies the native selected-frame wrap command. @param side - Upstream wrap menu label. @returns Completion. */
+  async function wrap(side: string): Promise<void> {
+    await page.keyboard.press("Shift+F10");
+    await menu.getByRole("menuitem", { name: "Wrap", exact: true }).press("ArrowRight");
+    await menu.getByRole("menuitemcheckbox", { name: side, exact: true }).click();
+  }
+  await wrap("After");
+  await expect(first).toHaveCount(1);
+  const after = await first.first().boundingBox();
+  if (!after) throw new Error("Expected a single line portion after the frame.");
+  expect(after.x).toBeGreaterThanOrEqual(frame.x + frame.width - 1);
+  await wrap("Through");
+  await expect(lines).toHaveCount(0);
+  await expect(fly).toHaveCSS("z-index", "1");
+  await wrap("In Background");
+  await expect(fly).toHaveCSS("z-index", "-1");
+  await expect(lines).toHaveCount(0);
+  await expect(body).toHaveText(original ?? "");
+  await expect(fly.getByRole("textbox")).toContainText(
+    "Editable text in the automatically sized frame.",
+  );
 });

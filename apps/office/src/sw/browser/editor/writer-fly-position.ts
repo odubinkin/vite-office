@@ -30,6 +30,7 @@ export function useFlyVerticalPosition(
         return;
       let sibling = fly.nextElementSibling;
       while (
+        sibling?.hasAttribute("data-writer-fly-placement") ||
         sibling?.hasAttribute("data-writer-graphic-fly") ||
         sibling?.hasAttribute("data-writer-fly-frame")
       )

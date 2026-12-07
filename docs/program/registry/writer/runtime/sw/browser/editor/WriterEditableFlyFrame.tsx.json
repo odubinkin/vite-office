@@ -24,9 +24,12 @@
         "apps/office/src/sw/source/filter/md/swmd.html-table.test.ts",
         "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx#case text::VertOrientation::BOTTOM:",
         "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#lcl_InsertLabel",
-        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo"
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame"
       ],
-      "justification": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces. Physical native fly contour and pagination reflow remain unverified. Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph.",
+      "justification": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces. Physical native fly contour and pagination reflow remain unverified. Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph. Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter.",
       "knownViolations": [],
       "localSymbols": [
         "WriterEditableFlyFrame"

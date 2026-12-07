@@ -8,7 +8,8 @@
     "rationale": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces.",
     "responsibilities": [
       "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces.",
-      "Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph."
+      "Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph.",
+      "Measures the actual fixed- or automatic-size text fly and registers its original spaced rectangle with the body line formatter."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps subsequent body text around an editable text frame"
         }
       ],
       "upstream": []

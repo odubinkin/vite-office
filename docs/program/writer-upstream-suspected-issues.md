@@ -7938,3 +7938,12 @@ as needed. If the entire contour stays in that band and its occupied
 coordinates exceed 65535 twips, the returned interval can begin at the
 sentinel rather than at the contour. Writer preserves this starting condition
 and covers it in the line-range test.
+
+## WRITER-050: A body table can ignore floating text-frame wrapping in ODT
+
+[The pinned tdf76022 regression test](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx#L557)
+expects the ODT fixture to occupy one page even though the floating text
+frame takes up the page. After saving and reopening as DOCX, the same test
+expects the table to occupy a second page. This is an upstream format-dependent
+layout result. The browser applies text-frame exclusions to body text lines.
+ODT body tables use the table placement path.

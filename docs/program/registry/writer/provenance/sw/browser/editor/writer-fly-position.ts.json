@@ -9,7 +9,8 @@
     "responsibilities": [
       "Measures the mounted page, paragraph and fly with browser layout APIs and publishes device position from native orientation items.",
       "Maps inline graphic vertical orientation to CSS line and baseline alignment.",
-      "Uses the existing native no-wrap vertical rule when graphic paint follows the anchor in the browser's normal flow."
+      "Uses the existing native no-wrap vertical rule when graphic paint follows the anchor in the browser's normal flow.",
+      "Locates the actual paragraph after measured text-fly placement wrappers and uses its native vertical relation."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -28,6 +29,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps subsequent body text around an editable text frame"
         }
       ],
       "upstream": []

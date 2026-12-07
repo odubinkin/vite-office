@@ -18,9 +18,9 @@
       "evidence": [
         "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#measureWriterFlyTextLines",
         "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#useWriterFlyLineMeasurement",
-        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#useWriterGraphicLineExclusion",
-        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterGraphicLineExclusion",
-        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterGraphicLineAnchor",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#useWriterFlyLineExclusion",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterFlyLineExclusion",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterFlyLineAnchor",
         "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour",
         "apps/office/src/sw/source/core/text/txtfly.test.ts#finds all free portions between merged fly exclusions",
         "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx#SwTextFormatter::CalcFlyWidth",
@@ -31,16 +31,17 @@
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
         "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps a following paragraph on the same page",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::CalcMinBottom",
-        "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the anchor-only inclusive bottom"
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the anchor-only inclusive bottom",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#wraps subsequent body text around an editable text frame"
       ],
-      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master. Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics.",
+      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, and non-body stories remain outside this slice. Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master. Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics. Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics.",
       "knownViolations": [],
       "localSymbols": [
         "measureWriterFlyTextLines",
         "useWriterFlyLineMeasurement",
-        "useWriterGraphicLineExclusion",
-        "WriterGraphicLineExclusion",
-        "WriterGraphicLineAnchor",
+        "useWriterFlyLineExclusion",
+        "WriterFlyLineExclusion",
+        "WriterFlyLineAnchor",
         "neighborExclusions"
       ],
       "sourceResponsibility": "browser-owned",
