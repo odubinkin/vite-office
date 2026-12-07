@@ -8,7 +8,8 @@
     "suite": "writer",
     "subsystem": "editing-view",
     "capabilityIds": [
-      "CAP-0137"
+      "CAP-0137",
+      "CAP-0112"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,17 +21,23 @@
         "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#replaces split floating-table layout as part of one undoable leading caption",
         "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::InsertLabel",
         "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::IsFlySplitAllowed",
-        "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx#SwUndoInsertLabel::UndoImpl"
+        "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx#SwUndoInsertLabel::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::GetGraphicDefaultSize",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::CalcBoundRect",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command"
       ],
-      "justification": "Applies the original shell label undo group and disables splitting for the table's admitted floating frame before adding its caption. Unrepresented layout split admission paths and the remainder of the pinned frame editing source are outside this owner.",
+      "justification": "Applies the original shell label undo group and disables splitting for the table's admitted floating frame before adding its caption. Unrepresented layout split admission paths and the remainder of the pinned frame editing source are outside this owner. Reads the graphic anchor print extent and applies page or as-character bounds for the represented paged layout.",
       "knownViolations": [],
       "localSymbols": [
-        "InsertLabel"
+        "InsertLabel",
+        "GetGraphicDefaultSize"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/frmedt/fews.cxx",
       "upstreamSymbols": [
-        "SwFEShell::InsertLabel"
+        "SwFEShell::InsertLabel",
+        "SwFEShell::GetGraphicDefaultSize",
+        "SwFEShell::CalcBoundRect"
       ]
     }
   }

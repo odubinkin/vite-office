@@ -25,7 +25,7 @@
         "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#pFrameMgr->SetAnchor( RndStdIds::FLY_AS_CHAR );",
         "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::AutoCaption"
       ],
-      "justification": "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting. Desktop URL dispatch, linked images, and replacing an already selected object remain outside this embedded-image slice.",
+      "justification": "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting. Desktop URL dispatch, linked images, and replacing an already selected object remain outside this embedded-image slice. Fits the initial raster frame before applying the explicitly selected frame style and automatic caption.",
       "knownViolations": [],
       "localSymbols": [
         "createInsertGraphicSlot"

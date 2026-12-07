@@ -11,6 +11,7 @@ import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-co
 import { SetFrameFormatToFly } from "../../core/doc/docfly";
 import { SwStyleNameMapper } from "../../core/doc/SwStyleNameMapper";
 import { SwUndoInsGraphic } from "../../core/undo/unins";
+import { SetGraphicDefaultSize } from "../wrtsh/wrtsh1-graphic";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 import { AutoCaption } from "./viewdlg2";
 
@@ -87,6 +88,7 @@ export function createInsertGraphicSlot(
               );
               const format = action.GetFormat();
               undo.AddUndoAction(action);
+              SetGraphicDefaultSize(shell, format, result.graphic);
               const id = SwStyleNameMapper.GetPoolIdFromUIName(
                 result.frameStyle,
                 SwGetPoolIdFromName.FrmFmt,

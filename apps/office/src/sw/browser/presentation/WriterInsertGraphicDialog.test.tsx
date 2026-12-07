@@ -4,8 +4,10 @@ import { assert, expect, it, vi } from "vitest";
 import { decodeBase64 } from "../../../comphelper/source/misc/base64";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
 import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
+import { SwInsertTableFlags } from "../../inc/itabenum";
 import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
 import { RndStdIds } from "../../../svx/inc/swframetypes";
+import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { SwModule } from "../../source/uibase/app/swmodule";
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WriterWorkbench } from "./writer-view";
@@ -15,18 +17,23 @@ const pixels = decodeBase64(
 );
 
 it.each([
-  [false, false],
-  [true, false],
-  [true, true],
+  [false, false, 1, 1, 23, 23, false],
+  [false, false, 80, 40, 1200, 600, false],
+  [true, false, 80, 40, 1200, 600, false],
+  [true, true, 80, 40, 1200, 600, false],
+  [true, false, 2400, 1200, 10000, 5000, false],
+  [false, false, 800, 3200, 4000, 16000, false],
+  [false, true, 1600, 3200, 6300, 12600, false],
+  [false, false, 2400, 1200, 4880, 2440, true],
 ] as const)(
-  "inserts a local raster through the Writer source command with auto caption enabled=%s and changes tracked=%s",
-  /** Exercises image selection, profile admission and native undo/redo. @param enabled - Whether to set an automatic caption. @param tracked - Whether to record insertion. @returns Completion. */
-  async (enabled, tracked) => {
+  "inserts a local raster through the Writer source command with auto caption enabled=%s and changes tracked=%s at %d × %d pixels, expecting %d × %d twips, table=%s",
+  /** Exercises insertion, fitting and history at the actual Writer anchor. @param enabled - Whether to add an automatic caption. @param tracked - Whether to track the insertion. @param width - Decoded image width. @param height - Decoded image height. @param expectedWidth - Fitted width in twips. @param expectedHeight - Fitted height in twips. @param inTable - Whether to anchor in a table cell. @returns Completion. */
+  async (enabled, tracked, width, height, expectedWidth, expectedHeight, inTable) => {
     const image = new File([Uint8Array.from(pixels).buffer], "diagram.png", { type: "image/png" });
     const closeBitmap = vi.fn();
     vi.stubGlobal(
       "createImageBitmap",
-      vi.fn().mockResolvedValue({ width: 80, height: 40, close: closeBitmap }),
+      vi.fn().mockResolvedValue({ width, height, close: closeBitmap }),
     );
     Object.defineProperty(image, "arrayBuffer", {
       value: vi.fn().mockResolvedValue(Uint8Array.from(pixels).buffer),
@@ -45,6 +52,21 @@ it.each([
     const { view } = session;
     const shell = view.GetWrtShell();
     const doc = shell.GetDoc();
+    const page = doc.GetPageDesc();
+    page.SetValue({
+      ...page.GetValue(),
+      width: 12000,
+      height: 16000,
+      leftMargin: 1000,
+      rightMargin: 1000,
+      topMargin: 1000,
+      bottomMargin: 1000,
+    });
+    if (inTable) {
+      shell.InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 0 }, 1, 2);
+      assert(shell.IsCursorInTable());
+    }
+    const initialUndoCount = doc.GetUndoManager().GetUndoActionCount();
     const redlines = doc.GetIDocumentRedlineAccess();
     if (tracked)
       redlines.SetRedlineFlags(RedlineFlags.On | RedlineFlags.ShowInsert | RedlineFlags.ShowDelete);
@@ -79,7 +101,10 @@ it.each([
         .GetGrfNode();
       assert(raster);
       expect(raster.GetGraphic().GetNativeData()).toEqual(pixels);
-      expect(graphic.GetFrameSize().GetWidth()).toBe(1200);
+      expect(raster.GetGraphic().GetPrefSize().Width()).toBe(width * 15);
+      expect(raster.GetGraphic().GetPrefSize().Height()).toBe(height * 15);
+      expect(graphic.GetFrameSize().GetWidth()).toBe(expectedWidth);
+      expect(graphic.GetFrameSize().GetHeight()).toBe(expectedHeight);
       if (enabled) {
         const caption = graphic.GetAnchor().GetAnchorNode()?.GetTextNode();
         expect(caption?.GetText()).toContain(": Diagram");
@@ -94,7 +119,7 @@ it.each([
         tracked ? RndStdIds.FLY_AS_CHAR : RndStdIds.FLY_AT_PARA,
       );
       expect(redlines.GetRedlineTable().entries()).toHaveLength(tracked ? 1 : 0);
-      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(initialUndoCount + 1);
       act(
         /** Reverts and replays the image with its optional graphic wrapper. @returns Nothing. */
         () => {
@@ -106,6 +131,8 @@ it.each([
       );
       expect(formats.GetFormatCount()).toBe(enabled ? 2 : 1);
       expect(formats.GetFormat(0)).toBe(graphic);
+      expect(graphic.GetFrameSize().GetWidth()).toBe(expectedWidth);
+      expect(graphic.GetFrameSize().GetHeight()).toBe(expectedHeight);
       expect(redlines.GetRedlineTable().entries()).toHaveLength(tracked ? 1 : 0);
       if (tracked) {
         const wrap = shell.GetSelectedFlyFrame();
@@ -117,7 +144,11 @@ it.each([
           ?.GetTextAttrForCharAt(anchor.GetAnchorContentOffset());
         expect(marker?.GetAttr().GetFrameFormat()).toBe(wrap);
       }
-      expect(workspace.container.querySelector("[data-writer-graphic-fly]")).toBeTruthy();
+      expect(
+        workspace.container.querySelector(
+          "[data-writer-graphic-fly], [data-writer-inline-graphic]",
+        ),
+      ).toBeTruthy();
       const metadata = { title: "Inserted image" };
       const { document: loaded } = await readOdtDocument(
         await writeOdtDocument(doc, metadata),
@@ -125,7 +156,10 @@ it.each([
       );
       try {
         const reopened = loaded.GetSpzFrameFormats().FindFormatByName(graphic.GetName());
-        const start = reopened?.GetContent().GetContentIdx()?.GetNode();
+        assert(reopened instanceof SwFlyFrameFormat);
+        expect(reopened.GetFrameSize().GetWidth()).toBe(expectedWidth);
+        expect(reopened.GetFrameSize().GetHeight()).toBe(expectedHeight);
+        const start = reopened.GetContent().GetContentIdx()?.GetNode();
         assert(start);
         expect(
           loaded

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 419
+revision: 420
 origin:
   system: "manual"
 depends_on:
@@ -678,6 +678,21 @@ comments:
       - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
       - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now sizes the initial embedded image frame at its anchor before applying the chosen frame style or wrapping it in an automatic caption. The pinned `SwFEShell::GetGraphicDefaultSize` and `SwWrtShell::InsertGraphic` supply the page and native text/table upper bounds, original border and shadow space, proportional width-then-height fitting and minimum frame extent. The frame retains its original raster data and preferred dimensions through the insertion operation.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCaptionDialog WriterAutoCaptionPage native-fly-anchor odt-inline-graphics odt-frame-anchor native-table-print-area --maxWorkers=3`.
+      - Result: pass. 51 targeted tests in 8 files, including a bitmap below the minimum, wide and tall images, tracked as-character insertion, table cell bounds, automatic captions, undo/redo and ODT frame dimensions.
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 9 mounted image insertion tests after narrowing the reopened ODT format to its native fly type.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
+      - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
+      - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
 
 events:
   -
@@ -1444,9 +1459,26 @@ events:
       - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
       - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:50:03.782Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now sizes the initial embedded image frame at its anchor before applying the chosen frame style or wrapping it in an automatic caption. The pinned `SwFEShell::GetGraphicDefaultSize` and `SwWrtShell::InsertGraphic` supply the page and native text/table upper bounds, original border and shadow space, proportional width-then-height fitting and minimum frame extent. The frame retains its original raster data and preferred dimensions through the insertion operation.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCaptionDialog WriterAutoCaptionPage native-fly-anchor odt-inline-graphics odt-frame-anchor native-table-print-area --maxWorkers=3`.
+      - Result: pass. 51 targeted tests in 8 files, including a bitmap below the minimum, wide and tall images, tracked as-character insertion, table cell bounds, automatic captions, undo/redo and ODT frame dimensions.
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 9 mounted image insertion tests after narrowing the reopened ODT format to its native fly type.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
+      - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
+      - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T12:38:44.812Z"
+doc_updated_at: "2026-12-07T12:50:03.782Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
