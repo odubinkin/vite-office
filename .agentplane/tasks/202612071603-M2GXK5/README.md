@@ -1,10 +1,11 @@
 ---
 id: "202612071603-M2GXK5"
 title: "Connect Calc native insertion and link actions for block drops"
-status: "DOING"
+result_summary: "Connected original private block insertion and link transfer, retained CALC-1084 and CALC-1085, verified affected Calc, shared VCL and Writer behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/drag-insert-provenance.log"
   findings:
     - "Actual grid exercises modifier preview and grouped shifts; LinkBlock creates absolute references for empty and populated cells, with native return boundaries and history. Affected shared VCL and Writer suites pass."
-commit: null
+commit:
+  hash: "58eca1a43f3d9e3b2b519e08e876d70e0c29778b"
+  message: "✨ M2GXK5 calc: connect native insertion and link drops"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Calc Alt insertion, link transfer and history view behavior; 165 affected tests and all scoped static checks passed."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "149 Calc, one shared and 15 Writer tests passed across 23 affected suites; all scoped static and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-07T16:19:24.773Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc Alt insertion, link transfer and history view behavior; 165 affected tests and all scoped static checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-07T16:15:55.810Z"
+doc_updated_at: "2026-12-07T16:19:24.774Z"
 doc_updated_by: "CODER"
 description: "Connect original same-worksheet insertion and link actions through native range transfer, bounded cell shifts and linked paste, including view and compound history behavior."
 sections:
