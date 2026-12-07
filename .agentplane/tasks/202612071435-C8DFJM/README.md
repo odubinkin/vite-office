@@ -1,10 +1,11 @@
 ---
 id: "202612071435-C8DFJM"
 title: "Connect Calc native AutoFill handle, direct command and matrix resize"
-status: "DOING"
+result_summary: "Connected native Calc AutoFill and fixed matrix resize; retained native behavior CALC-1076 through CALC-1078."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
   findings:
     - "Twenty-five final focused tests and related pointer, print preview, matrix, fill and pane suites passed. Seven original ODS comparisons run through the new native operation."
     - "The shared source modifier, legacy merged preview and partial merge transfer behaviors are retained and documented."
-commit: null
+commit:
+  hash: "222395235a81e74dbcbd66a68c6a15aa3203178a"
+  message: "✨ C8DFJM calc: connect native AutoFill and matrix dragging"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native AutoFill handle, Sfx command, matrix resize, live quick help, seven source ODS fixtures and all declared focused checks."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "75 targeted tests in 13 related suites, 39 tests after native quick help integration and 25 final tests after source ownership adjustments. Seven source ODS fixture comparisons and the native XCellSeries directions passed. TypeScript, scoped lint and format, resources, docs, dependencies, file size, source tree, whitespace and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-12-07T15:19:21.471Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native AutoFill handle, Sfx command, matrix resize, live quick help, seven source ODS fixtures and all declared focused checks."
 doc_version: 3
-doc_updated_at: "2026-12-07T15:17:56.287Z"
+doc_updated_at: "2026-12-07T15:19:21.472Z"
 doc_updated_by: "CODER"
 description: "Wire the native worksheet corner to AutoFill and matrix dragging. Port original pointer admission, visible drag and shrink previews, directional series and Copy behavior, double-click fill, original FID_FILL_AUTO arguments, destination validation and grouping through source document operations. Preserve established print gesture ordering and use only targeted tests."
 sections:
