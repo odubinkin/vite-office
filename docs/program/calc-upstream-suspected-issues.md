@@ -10680,3 +10680,35 @@ Calc preserves that return value and cursor behavior.
 
 - [Source Link Block paste and return](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2123)
 - [Calc protected destination regression](../../apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts)
+
+## CALC-1086: Goal Seek remembers a submission before validating it
+
+The dialog parses both address fields and writes the addresses and target text
+to the workbook before checking the parsed flags, target number and formula
+cell. An unsuccessful attempt can therefore change the fields shown when
+the dialog is reopened. Calc preserves the source validation and storage order.
+
+- [Source Goal Seek dialog storage and validation](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx#L215)
+- [Calc source validation regression](../../apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx)
+
+## CALC-1087: XGoalSeek reports zero divergence for an in-tolerance result
+
+The original solver uses an absolute difference tolerance. The UNO
+`seekGoal` method maps solver success to zero divergence and failure to the
+largest finite double. The divergence field therefore acts as a success
+sentinel, even when the remaining difference is nonzero.
+
+- [Source solver convergence tolerance](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L101)
+- [Source XGoalSeek result mapping](../../vendor/libreoffice-reference/sc/source/ui/unoobj/docuno.cxx#L3056)
+- [Calc original model regressions](../../apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts)
+
+## CALC-1088: Goal Seek can immediately succeed for a zero target when the formula has an error
+
+The first tolerance check uses the numeric getter, which returns zero for
+an erroneous result. The solver records that error separately and does not
+check it when testing the initial difference. If the target is zero, the
+original variable can therefore be returned as an exact result.
+
+- [Source initial difference check](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L117)
+- [Source error-value fallback](../../vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx#L2957)
+- [Calc zero target regression](../../apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts)

@@ -46,7 +46,8 @@
       "Hosts both modeless statistical reference requests through the existing worksheet lifecycle.",
       "Mounts the Descriptive Statistics reference dialog in the existing worksheet host.",
       "Mounts both source comparison windows in the original modeless worksheet host.",
-      "Delegates the original statistics child set to its own browser host within the source size limit."
+      "Delegates the original statistics child set to its own browser host within the source size limit.",
+      "Presents the original modeless Goal Seek owner followed by the source modal confirmation question."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -257,6 +258,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": [

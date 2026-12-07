@@ -704,20 +704,15 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       return false;
     }
     this.bRunning = true;
-    this.rDocument.IncInterpretLevel();
+    const doc = this.rDocument;
+    doc.IncInterpretLevel();
     try {
       if (this.pCode.GetCodeError() === FormulaError.NONE) {
-        const interpreter = new ScInterpreter(
-          this,
-          this.rDocument,
-          this.rDocument.GetNonThreadedContext(),
-          this.aPos,
-          this.pCode,
-        );
+        const context = doc.GetNonThreadedContext();
+        const interpreter = new ScInterpreter(this, doc, context, this.aPos, this.pCode);
         try {
           interpreter.Interpret();
           this.aResult.SetToken(interpreter.GetResultToken());
-          this.CheckMatrixSpill();
           const format = interpreter.GetRetFormatType();
           if (this.mbNeedsNumberFormat) {
             let index = interpreter.GetRetFormatIndex();
@@ -733,6 +728,18 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
           }
           if (format === SvNumFormatType.LOGICAL || this.nFormatType === SvNumFormatType.LOGICAL)
             this.nFormatType = format;
+          if (
+            this.aResult.IsValue() &&
+            interpreter.GetError() === FormulaError.NONE &&
+            doc.GetDocOptions().IsCalcAsShown() &&
+            this.nFormatType !== SvNumFormatType.DATE &&
+            this.nFormatType !== SvNumFormatType.TIME &&
+            this.nFormatType !== SvNumFormatType.DATETIME
+          ) {
+            const key = doc.GetNumberFormat(this.aPos.Col(), this.aPos.Row(), this.aPos.Tab());
+            this.aResult.SetDouble(doc.RoundValueAsShown(this.aResult.GetDouble(), key, context));
+          }
+          this.CheckMatrixSpill();
         } finally {
           interpreter.Dispose();
         }

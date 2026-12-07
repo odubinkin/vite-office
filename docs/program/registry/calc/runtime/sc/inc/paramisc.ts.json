@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/inc/paramisc.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "goal-seek",
+    "capabilityIds": [
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/inc/paramisc.ts",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+        "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
+        "vendor/libreoffice-reference/sc/source/core/data/global2.cxx"
+      ],
+      "justification": "Preserves the original formula and variable addresses, optional target and copied value semantics.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSolveParam"
+      ],
+      "upstreamFile": "sc/inc/paramisc.hxx",
+      "upstreamSymbols": [
+        "struct ScSolveParam"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

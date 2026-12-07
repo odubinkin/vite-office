@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/inc/paramisc.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSolveParam"
+    ],
+    "upstreamPath": "sc/inc/paramisc.hxx",
+    "upstreamSymbols": [
+      "struct ScSolveParam"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the original formula and variable addresses, optional target and copied value semantics."
+    ],
+    "omittedResponsibilities": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/inc/paramisc.ts",
+          "marker": "ScSolveParam"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
+          "marker": "struct ScSolveParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScSolveParam::ScSolveParam"
+        }
+      ]
+    }
+  }
+}

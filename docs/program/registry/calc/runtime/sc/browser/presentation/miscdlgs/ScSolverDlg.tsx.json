@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScSolverDlg.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "goal-seek",
+    "capabilityIds": [
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/miscdlgs/ScSolverDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx"
+      ],
+      "justification": "Projects the original formula reference, target and variable reference control arrangement with native shrink, focus and warning lifecycle.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSolverDlg"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

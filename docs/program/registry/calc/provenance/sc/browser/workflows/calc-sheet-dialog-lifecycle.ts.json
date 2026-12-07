@@ -15,7 +15,8 @@
       "Coordinates admission and teardown of the original modeless ANOVA window.",
       "Coordinates two-variable child-window ownership and teardown.",
       "Coordinates the original Chi-Square report child-window admission and teardown.",
-      "Shares the Zoom modal's current lifetime with other Calc dialog admission."
+      "Shares the Zoom modal's current lifetime with other Calc dialog admission.",
+      "Includes the real Goal Seek and result question lifetimes in the existing Calc modal admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -66,6 +67,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": []

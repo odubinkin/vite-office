@@ -8,7 +8,8 @@
     "rationale": "Presents the three source print-range field groups, presets and modeless reference selection.",
     "responsibilities": [
       "Presents the three source print-range field groups, presets and modeless reference selection.",
-      "Shares the original displayed worksheet range owner and geometry across modeled reference inputs."
+      "Shares the original displayed worksheet range owner and geometry across modeled reference inputs.",
+      "Shares the existing Calc reference-picker data contract and exposes whether the modeless field currently admits worksheet pointing."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -31,6 +32,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
           "marker": "picks a result cell on another sheet and runs with Keep filter criteria off"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ]
     }

@@ -106,6 +106,8 @@ export function CalcWorkbench({
     databaseDialog,
     labelRanges,
     consolidation,
+    goalSeek,
+    goalSeekQuestion,
     statisticsDialogs,
     changeDialog,
     validity,
@@ -123,6 +125,9 @@ export function CalcWorkbench({
   const printInput = useRef<ScPrintReferenceInput>(null);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
+  const referencePicking =
+    referenceOpen &&
+    (referenceSelection?.owner !== referenceDialog || referenceSelection?.picking !== false);
   useBrowserSaveShortcut({
     isActive: true,
     autosave: fileWorkflows,
@@ -157,6 +162,7 @@ export function CalcWorkbench({
     createNames !== undefined ||
     optionsDialog !== undefined ||
     zoomDialog !== undefined ||
+    goalSeekQuestion !== undefined ||
     mergeDialog !== undefined ||
     clearContentsDialog !== undefined ||
     databaseDialog?.request.kind === "select" ||
@@ -593,7 +599,7 @@ export function CalcWorkbench({
               /** Updates the active native pane before selecting its cell. @param part - Pointer pane. @returns Nothing. */
               (part) => view.SetActivePart(part)
             }
-            referenceMode={referenceOpen || controller.inputHandler.IsFormulaMode()}
+            referenceMode={referencePicking || controller.inputHandler.IsFormulaMode()}
             sortHighlight={
               sortWarning?.request.kind === "warning" ? sortWarning.request.highlight : undefined
             }
@@ -614,7 +620,7 @@ export function CalcWorkbench({
               /** Ends grid selection. @param cancelled - Whether tracking was cancelled. @returns Nothing. */ (
                 cancelled,
               ) =>
-                referenceOpen
+                referencePicking
                   ? printInput.current?.End()
                   : sheetWorkflows.clipboard.EndGridSelection(cancelled)
             }
@@ -622,7 +628,7 @@ export function CalcWorkbench({
               /** Updates the real reference endpoint during native window tracking. @param position - Endpoint. @returns Nothing. */ (
                 position,
               ) =>
-                referenceOpen
+                referencePicking
                   ? printInput.current?.Move(position)
                   : controller.MovePointer(position)
             }
@@ -681,7 +687,7 @@ export function CalcWorkbench({
                 event,
               ) => {
                 const append = event.ctrlKey || event.metaKey;
-                if (referenceOpen) printInput.current?.Start(pos, "cell", append);
+                if (referencePicking) printInput.current?.Start(pos, "cell", append);
                 else controller.StartPointer(pos, event.shiftKey, append);
               }
             }
@@ -691,7 +697,7 @@ export function CalcWorkbench({
                 index,
                 event,
               ) => {
-                if (referenceOpen) {
+                if (referencePicking) {
                   printInput.current?.Start(
                     new ScAddress(
                       kind === "column" ? index : 0,
@@ -781,17 +787,17 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
+          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog && !goalSeek}>
             <ScTabControl
               viewData={view}
-              canInsert={!doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
+              canInsert={!goalSeek && !doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
               onContextPopup={
                 /** Admits native selection/formula policy before mounting the shared Writer popup. @param tab - Original target. @param point - Device anchor. @param owner - Actual sheet-tab button. @returns Nothing. */ (
                   tab,
                   point,
                   owner,
                 ) => {
-                  if (modal || !controller.PrepareSheetContextMenu(tab)) return;
+                  if (modal || goalSeek || !controller.PrepareSheetContextMenu(tab)) return;
                   owner.focus({ preventScroll: true });
                   setSheetPopup(point);
                 }
@@ -813,7 +819,7 @@ export function CalcWorkbench({
                 /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
                   tab,
                 ) => {
-                  if (modal || controller.viewData.GetTabNumber() !== tab) return;
+                  if (modal || goalSeek || controller.viewData.GetTabNumber() !== tab) return;
                   source.Execute(".uno:RenameTable");
                 }
               }
@@ -924,6 +930,8 @@ export function CalcWorkbench({
           createNames,
           labelRanges,
           consolidation,
+          goalSeek,
+          goalSeekQuestion,
           statisticsDialogs,
           databaseDialog,
           validity,
@@ -935,10 +943,11 @@ export function CalcWorkbench({
         changeDialog={changeDialog}
         referenceInput={printInput}
         onReference={
-          /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @returns Nothing. */ (
+          /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @param picking - Whether this dialog is selecting a reference. @returns Nothing. */ (
             owner,
             range,
-          ) => setReferenceSelection({ owner, range })
+            picking = true,
+          ) => setReferenceSelection({ owner, range, picking })
         }
       />
       <ScInputValidationAlert controller={controller} alert={validityAlert} />

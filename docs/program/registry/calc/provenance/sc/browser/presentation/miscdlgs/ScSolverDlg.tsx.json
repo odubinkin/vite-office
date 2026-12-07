@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/miscdlgs/ScSolverDlg.tsx",
+    "status": "local-only",
+    "rationale": "Projects the original formula reference, target and variable reference control arrangement with native shrink, focus and warning lifecycle. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects the original formula reference, target and variable reference control arrangement with native shrink, focus and warning lifecycle."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the original formula reference, target and variable reference control arrangement with native shrink, focus and warning lifecycle."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScSolverDlg.tsx",
+          "marker": "ScSolverDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

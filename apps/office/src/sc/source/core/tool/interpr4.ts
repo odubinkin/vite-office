@@ -583,7 +583,6 @@ export class ScInterpreter {
   }
   /** Reads represented values with native empty/error semantics and no formatter substitute. @param address - Position. @param cell - Actual view. @returns Value. */
   private GetCellValueOrZero(address: ScAddress, cell: ScRefCellValue): number {
-    void address;
     if (cell.getType() === CellType.CELLTYPE_FORMULA) {
       const formula = cell.getFormula() as ScFormulaCell,
         error = formula.GetErrCode();
@@ -594,7 +593,12 @@ export class ScInterpreter {
       if (formula.IsValue()) return formula.GetValue();
       return this.ConvertStringToValue(formula.GetString().getString());
     }
-    if (cell.getType() === CellType.CELLTYPE_VALUE) return cell.getDouble();
+    if (cell.getType() === CellType.CELLTYPE_VALUE) {
+      const value = cell.getDouble();
+      if (!value || !this.mrDoc.GetDocOptions().IsCalcAsShown()) return value;
+      const format = this.mrDoc.GetNumberFormat(address.Col(), address.Row(), address.Tab());
+      return this.mrDoc.RoundValueAsShown(value, format, this.mrContext);
+    }
     if (cell.getType() === CellType.CELLTYPE_STRING)
       return this.ConvertStringToValue(
         (cell.getSharedString() as SharedStringConstReference).getString(),

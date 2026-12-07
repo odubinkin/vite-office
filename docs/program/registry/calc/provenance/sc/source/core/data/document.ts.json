@@ -82,7 +82,10 @@
       "SetTotalsRowBelow",
       "RoundValueAsShown",
       "SetFormulaCells",
-      "GetDataAreaSubrange"
+      "GetDataAreaSubrange",
+      "GetGoalSeekSettings",
+      "SetGoalSeekSettings",
+      "Solver"
     ],
     "upstreamSymbols": [
       "ScDocument::SetValue",
@@ -200,7 +203,8 @@
       "Keeps the native document sort contract and the document-temporary database range owner.",
       "Reads and writes the original sheet summary direction through document methods.",
       "Binds original Calc format-based rounding to the document owner.",
-      "Exposes native bounded input trimming and prepared formulas in the worksheet document."
+      "Exposes native bounded input trimming and prepared formulas in the worksheet document.",
+      "Stores native Goal Seek settings and exposes the actual solver on the document while retaining dependency calculation defaults."
     ],
     "omittedResponsibilities": [
       "The browser document text-object slice only admits the consumed operations."
@@ -654,6 +658,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-series-statistics.test.tsx",
           "marker": "ports the pinned Moving Average"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": [
@@ -1068,6 +1076,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "ScDocument::GetDataAreaSubrange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "struct ScGoalSeekSettings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::Solver"
         }
       ]
     }

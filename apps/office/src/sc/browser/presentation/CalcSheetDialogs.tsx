@@ -1,4 +1,5 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScSolverDlg } from "./miscdlgs/ScSolverDlg";
 import {
   CalcStatisticsDialogs,
   type CalcStatisticsDialogRequests,
@@ -88,6 +89,8 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
   readonly statisticsDialogs: CalcStatisticsDialogRequests;
+  readonly goalSeek: ReturnType<CalcSheetWorkflows["goalSeek"]["dialogs"]["GetSnapshot"]>;
+  readonly goalSeekQuestion: ReturnType<CalcSheetWorkflows["goalSeek"]["questions"]["GetSnapshot"]>;
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -98,7 +101,7 @@ interface CalcSheetDialogsProps {
   readonly optionsDialog: ReturnType<CalcSheetWorkflows["options"]["dialogs"]["GetSnapshot"]>;
   readonly changeDialog: ReturnType<CalcSheetWorkflows["showChanges"]["dialogs"]["GetSnapshot"]>;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
-  readonly onReference: (owner: object, range: ScRange | undefined) => void;
+  readonly onReference: (owner: object, range: ScRange | undefined, picking?: boolean) => void;
   readonly sheetDialog: ReturnType<CalcSheetWorkflows["dialogs"]["GetSnapshot"]>;
 }
 
@@ -122,6 +125,8 @@ export function CalcSheetDialogs({
   createNames,
   labelRanges,
   consolidation,
+  goalSeek,
+  goalSeekQuestion,
   statisticsDialogs,
   databaseDialog,
   validity,
@@ -463,6 +468,40 @@ export function CalcSheetDialogs({
         onReference={onReference}
         referenceInput={referenceInput}
       />
+      {goalSeek && (
+        <ScSolverDlg
+          key={goalSeek.id}
+          model={goalSeek.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the source grid highlight. @param range - Picked formula or variable cell. @param picking - Whether a RefEdit receives grid pointing. @returns Nothing. */
+            (range, picking) => onReference(goalSeek, range, picking)
+          }
+          onCancel={
+            /** Closes the original Goal Seek child. @returns Nothing. */
+            () => sheetWorkflows.goalSeek.dialogs.Cancel(goalSeek.id)
+          }
+          onSubmit={
+            /** Returns the native solve item for dispatch. @param item - Accepted parameters. @returns Nothing. */
+            (item) => sheetWorkflows.goalSeek.dialogs.Complete(goalSeek.id, item)
+          }
+        />
+      )}
+      {goalSeekQuestion && (
+        <ScSheetQuestionDlg
+          title="Vite Office Calc"
+          message={goalSeekQuestion.request.message}
+          defaultNo
+          onCancel={
+            /** Leaves the worksheet cell unchanged. @returns Nothing. */
+            () => sheetWorkflows.goalSeek.questions.Cancel(goalSeekQuestion.id)
+          }
+          onAccept={
+            /** Applies the computed value to the original variable. @returns Nothing. */
+            () => sheetWorkflows.goalSeek.questions.Complete(goalSeekQuestion.id, true)
+          }
+        />
+      )}
       {consolidation && (
         <ScConsolidateDlg
           key={consolidation.id}

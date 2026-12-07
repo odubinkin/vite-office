@@ -13,7 +13,8 @@
       "STR_PASTE_BIGGER",
       "STR_ERR_NOREF",
       "scFillResourcesEnglish",
-      "scMergeResourcesEnglish"
+      "scMergeResourcesEnglish",
+      "scGoalSeekResourcesEnglish"
     ],
     "upstreamSymbols": [
       "STR_STYLENAME_STANDARD",
@@ -25,7 +26,9 @@
       "STR_ERR_NOREF",
       "STR_TIP_RESIZEMATRIX",
       "STR_QUICKHELP_DELETE",
-      "STR_MSSG_MOVEBLOCKTO_0"
+      "STR_MSSG_MOVEBLOCKTO_0",
+      "STR_MSSG_SOLVE_0",
+      "STR_INVALIDFORM"
     ],
     "preservedResponsibilities": [
       "TaskB9WXKD ports original ScStyleNameConversion ordered cell/page/frame maps,stable programmatic constants,legacy alias priority,exact UTF16 user suffix escaping,suffix-first decoding,invalid-family fallthrough and independent native string returns. Default English resources are actual pinned globstr.hrc values at the existing English UI boundary;alternate resolved labels are explicit borrowed read-site values. Native default maps retain lazy static lifetime and scoped alternate map handles are released. No ScModule/gettext/locale/cache service is emulated. ScDocumentPool static metadata is extended contiguously from152 through176 with original Which/slot/flags and existing real native shared shadow,validation,conditional,hyperlink,spacing,page,tray,size,bool,object-mode and unsigned items. Earlier identities remain unchanged;rich-header177+ defaults are not fabricated. Source alias and pool-versus-style default asymmetries remain(CALC241). Actual ScStyleSheet/ScStyleSheetPool/ScPoolHelper,standard-style construction,full named-style UI/history/ODS,rich edit/header services and automatic wrapped-height remain required and unported. Full UI/global resource localization/device/UNO/ABI parity remains unverified.",
@@ -33,7 +36,8 @@
       "Supplies the pinned matrix-fragment error text through the actual Calc resource boundary.",
       "Resolves the original English no-reference message for the worksheet view.",
       "Uses the original localized-resource text for fixed-array size and the native shrink action.",
-      "Resolves the original move-block merged destination conflict message."
+      "Resolves the original move-block merged destination conflict message.",
+      "Resolves the original Goal Seek success, closest-result, validation and confirmation resources."
     ],
     "omittedResponsibilities": [
       "Native ScModule/gettext/locale service and global locale reinitialization are not implemented;actual resolved resource values are borrowed explicitly. Full Calc style owner/application and standard styles remain unported."
@@ -83,6 +87,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
           "marker": "moves the marked block from its interior"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scGoalSeekResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": [
@@ -129,6 +141,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
           "marker": "STR_MSSG_MOVEBLOCKTO_0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_SOLVE_0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_INVALIDFORM"
         }
       ]
     }

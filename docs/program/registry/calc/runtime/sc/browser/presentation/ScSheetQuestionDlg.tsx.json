@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "delete-sheets",
     "capabilityIds": [
-      "CAP-41bcb812-458d-4739-8c8b-ec0839740593"
+      "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScSheetQuestionDlg.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx"
       ],
-      "justification": "Renders the original Yes or No question with its default response and the existing browser modal focus behavior.",
+      "justification": "Renders the original Yes or No question with its default response and the existing browser modal focus behavior.\n8H159B: Renders the actual source Yes/No question with the requested default response and preserves its line-separated message.",
       "knownViolations": [],
       "localSymbols": [
         "ScSheetQuestionDlg"

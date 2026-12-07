@@ -61,3 +61,16 @@ export const scFillResourcesEnglish = Object.freeze({
   STR_QUICKHELP_DELETE: "Delete contents",
   STR_TIP_RESIZEMATRIX: "Array formula  %1 R × %2 C",
 });
+
+/** Original Goal Seek address, target and native question resource text. */
+export const scGoalSeekResourcesEnglish = Object.freeze({
+  STR_INVALIDFORM: "Undefined name as formula cell.",
+  STR_INVALIDVAR: "Undefined name for variable cell.",
+  STR_INVALIDVAL: "Invalid target value.",
+  STR_NOFORMULA: "Formula cell must contain a formula.",
+  STR_MSSG_SOLVE_0: "Goal Seek succeeded. Result: ",
+  STR_MSSG_SOLVE_1: "\n\nInsert the result into the variable cell?",
+  STR_MSSG_SOLVE_2: "Goal Seek failed.\n\n",
+  STR_MSSG_SOLVE_3: "Insert the closest value (",
+  STR_MSSG_SOLVE_4: ") into the variable cell anyway?",
+});

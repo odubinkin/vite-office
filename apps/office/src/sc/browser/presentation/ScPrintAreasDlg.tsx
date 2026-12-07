@@ -29,6 +29,7 @@ export interface ScPrintReferenceInput {
 export interface ScReferenceSelection {
   readonly owner: object;
   readonly range: ScRange | undefined;
+  readonly picking?: boolean;
 }
 
 /** Original dialog model and its reference selection callbacks. */

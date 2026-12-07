@@ -22,6 +22,8 @@ export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
     workflows.databaseRanges.dialogs.GetSnapshot() ||
     workflows.labelRanges.dialogs.GetSnapshot() ||
     workflows.consolidation.dialogs.GetSnapshot() ||
+    workflows.goalSeek.dialogs.GetSnapshot() ||
+    workflows.goalSeek.questions.GetSnapshot() ||
     workflows.dataForm.dialogs.GetSnapshot() ||
     workflows.quickSort.IsOpen() ||
     workflows.duplicateRecords.dialogs.GetSnapshot() ||

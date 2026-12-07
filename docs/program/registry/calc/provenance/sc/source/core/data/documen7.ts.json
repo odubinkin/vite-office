@@ -53,7 +53,8 @@
       "Multiline SetTextCell uses the document-owned editor, applies source text defaults and transfers the actual rich text object to ScTable.",
       "Derives move semantics from clipboard cut mode and the original document pool identity.",
       "Processes pending matrix resizes upon leaving normal formula tracking.",
-      "Passes the represented native broadcast policy and sparse accumulator to actual worksheet deletion."
+      "Passes the represented native broadcast policy and sparse accumulator to actual worksheet deletion.",
+      "Preserves the source default ScDataChanged hint on the directly attached dependency tracking method."
     ],
     "omittedResponsibilities": [
       "Other document member groups remain outside the current change."
@@ -175,6 +176,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
           "marker": "packs row-wise source blocks"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "TrackFormulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": [

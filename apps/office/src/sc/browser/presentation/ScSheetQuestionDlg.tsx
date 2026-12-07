@@ -1,15 +1,17 @@
 /** @fileoverview Original Calc sheet and scenario Yes or No question. */
 import { DialogHeader } from "../../../framework/browser/presentation/DialogHeader";
 
-/** Presents a native Yes or No question with Yes as the default response. @param props - Native message and replies. @returns Confirmation dialog. */
+/** Presents a native Yes or No question with the original caller-supplied default response. @param props - Native message and replies. @returns Confirmation dialog. */
 export function ScSheetQuestionDlg({
   title,
   message,
+  defaultNo = false,
   onAccept,
   onCancel,
 }: {
   readonly title: string;
   readonly message: string;
+  readonly defaultNo?: boolean;
   readonly onAccept: () => void;
   readonly onCancel: () => void;
 }): React.JSX.Element {
@@ -25,7 +27,8 @@ export function ScSheetQuestionDlg({
           event,
         ) => {
           event.preventDefault();
-          onAccept();
+          if (defaultNo) onCancel();
+          else onAccept();
         }
       }
       onKeyDown={
@@ -41,12 +44,22 @@ export function ScSheetQuestionDlg({
       }
     >
       <DialogHeader title={title} onClose={onCancel} />
-      <p className="office-dialog-content text-sm">{message}</p>
+      <p className="office-dialog-content whitespace-pre-line text-sm">{message}</p>
       <div className="office-dialog-actions">
-        <button type="button" onClick={onCancel} className="office-dialog-secondary">
+        <button
+          type={defaultNo ? "submit" : "button"}
+          autoFocus={defaultNo}
+          onClick={defaultNo ? undefined : onCancel}
+          className="office-dialog-secondary"
+        >
           No
         </button>
-        <button type="submit" autoFocus className="office-dialog-primary">
+        <button
+          type={defaultNo ? "button" : "submit"}
+          autoFocus={!defaultNo}
+          onClick={defaultNo ? onAccept : undefined}
+          className="office-dialog-primary"
+        >
           Yes
         </button>
       </div>

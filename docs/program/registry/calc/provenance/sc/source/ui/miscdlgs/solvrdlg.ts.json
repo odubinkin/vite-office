@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/miscdlgs/solvrdlg.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScSolverDlg",
+      "GetSolveItem",
+      "SetReference"
+    ],
+    "upstreamPath": "sc/source/ui/miscdlgs/solvrdlg.cxx",
+    "upstreamSymbols": [
+      "ScSolverDlg::Init",
+      "IMPL_LINK(ScSolverDlg, BtnHdl",
+      "ScSolverDlg::SetReference"
+    ],
+    "preservedResponsibilities": [
+      "Retains the original reference spelling, first-cell pointing, document settings, target recognition and validation order."
+    ],
+    "omittedResponsibilities": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/solvrdlg.ts",
+          "marker": "ScSolverDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "ScSolverDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "IMPL_LINK(ScSolverDlg, BtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "ScSolverDlg::SetReference"
+        }
+      ]
+    }
+  }
+}

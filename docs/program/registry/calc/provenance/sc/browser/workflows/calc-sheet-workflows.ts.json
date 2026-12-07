@@ -53,7 +53,8 @@
       "Owns and releases source statistical series children from the worksheet lifecycle.",
       "Registers ANOVA and delegates statistical window teardown through the existing worksheet lifecycle.",
       "Registers the F-Test and Z-Test worksheet slots with the shared modeless admission.",
-      "Registers the Chi-Square sheet command and shares existing source admission."
+      "Registers the Chi-Square sheet command and shares existing source admission.",
+      "Registers source Goal Seek commands and owns both child dialog lifetimes for the worksheet."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -300,6 +301,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned Chi-Square Test of Independence report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ],
       "upstream": [

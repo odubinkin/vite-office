@@ -15,6 +15,12 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
 import { ScDetOpList, type ScDetOpData } from "../tool/detdata";
 export type { ScDetOpList };
+export {
+  GetGoalSeekSettings,
+  SetGoalSeekSettings,
+  ScGoalSeekSettings,
+  Solver,
+} from "./documen4.goal-seek";
 export { InsertMatrixFormula, IsMatrixSpillBlocked } from "./documen4.matrix";
 import { ATTR_CONDITIONAL } from "../../../inc/scitems";
 

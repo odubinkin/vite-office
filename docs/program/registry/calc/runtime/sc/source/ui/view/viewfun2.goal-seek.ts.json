@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun2.goal-seek.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "goal-seek",
+    "capabilityIds": [
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun2.goal-seek.ts",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx"
+      ],
+      "justification": "Uses original editability, result number formatting and exact or approximate prompt while routing the accepted result into native value history.",
+      "knownViolations": [],
+      "localSymbols": [
+        "Solve",
+        "EnterSolveValue"
+      ],
+      "upstreamFile": "sc/source/ui/view/viewfun2.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::Solve"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

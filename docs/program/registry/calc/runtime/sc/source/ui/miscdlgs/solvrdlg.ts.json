@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/miscdlgs/solvrdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "goal-seek",
+    "capabilityIds": [
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/miscdlgs/solvrdlg.ts",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx"
+      ],
+      "justification": "Retains the original reference spelling, first-cell pointing, document settings, target recognition and validation order.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScSolverDlg",
+        "GetSolveItem",
+        "SetReference"
+      ],
+      "upstreamFile": "sc/source/ui/miscdlgs/solvrdlg.cxx",
+      "upstreamSymbols": [
+        "ScSolverDlg::Init",
+        "IMPL_LINK(ScSolverDlg, BtnHdl",
+        "ScSolverDlg::SetReference"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}
