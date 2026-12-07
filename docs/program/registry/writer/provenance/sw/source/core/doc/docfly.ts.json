@@ -17,7 +17,8 @@
       "Applies the existing registered frame-name transition with Navigator uniqueness and modification state.",
       "Applies the native fly wrap items with original format attribute undo capture.",
       "Applies admitted selected-fly orientation and wrap item sets using SwUndoFormatAttrHelper.",
-      "Includes an explicitly page-anchored text fly with its actual section and no text anchor."
+      "Includes an explicitly page-anchored text fly with its actual section and no text anchor.",
+      "Follows the native live fly's clearing of the authored polygon when a changed surround item disables contours."
     ],
     "omittedResponsibilities": [
       "OLE objects, shape-owned text boxes and anchors outside the represented Writer layout are outside this navigation slice."
@@ -51,6 +52,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "uses the physical frame page for native Page reanchoring"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
         }
       ],
       "upstream": [
@@ -69,6 +74,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter8.cxx",
           "marker": "AtPageTextBoxCrash"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "Delete contour in the Node if necessary"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx",
+          "marker": "SwUndoFormatAttr::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter6.cxx",
+          "marker": "testTdf143760WrapContourToOff"
         }
       ]
     }

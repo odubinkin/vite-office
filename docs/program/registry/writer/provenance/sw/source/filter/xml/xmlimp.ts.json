@@ -260,6 +260,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
         }
       ],
       "upstream": [
@@ -466,6 +474,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContourAPI"
         }
       ]
     },
@@ -527,7 +543,8 @@
       "Prefers the common numbering style to an automatic definition of the same raw name and creates fallback rules through the original Writer NumberingRules service.",
       "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references.",
       "Resolves inherited image mirror properties across the original graphic style chain.",
-      "Retains effective named graphic crop properties for native image import."
+      "Retains effective named graphic crop properties for native image import.",
+      "Binds the frame's sibling contour element to the imported graphic node."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmlimp.cxx",

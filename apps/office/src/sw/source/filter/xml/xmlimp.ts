@@ -355,12 +355,15 @@ export class SwXMLImport
     );
   }
 
-  /** Resolves a graphic and inserts it at the real Writer text cursor. @param value - Source frame attributes. @param source - Embedded graphic source. @returns Whether imported. */
-  public insertGraphicFrame(value: XMLTextFrameAttributes, source: XMLGraphicSource): boolean {
+  /** Resolves a graphic and inserts it at the real Writer text cursor. @param value - Source frame attributes. @param source - Embedded graphic source. @returns Contour setter for the imported image. */
+  public insertGraphicFrame(
+    value: XMLTextFrameAttributes,
+    source: XMLGraphicSource,
+  ): ReturnType<typeof importGraphicFrame> {
     const graphic = this.loadGraphic(source);
-    if (!graphic) return false;
+    if (!graphic) return undefined;
     const { style, parent } = this.getTextFrameStyle(value.styleName);
-    importGraphicFrame(
+    return importGraphicFrame(
       this.GetTextImport().GetCursor() as SwXTextCursor,
       value,
       style,
@@ -368,7 +371,6 @@ export class SwXMLImport
       this.resolveFrameBitmap(style),
       parent,
     );
-    return true;
   }
 
   /** Resolves the inherited graphic style chain in native order. @param styleName - Source style name. @returns Direct graphic properties and the original named format. */

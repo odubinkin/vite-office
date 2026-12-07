@@ -25,9 +25,12 @@
         "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts#retains a physical page anchor through interactive insertion",
         "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx#Graphic::GetSizePixel",
         "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#keeps the original DPI through ODT and worker snapshots",
-        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command"
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::SetContourAPI",
+        "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx#XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state"
       ],
-      "justification": "Transports original HTML-created Writer text fly frames by live section content, original anchor and direct native item records. Reconstruction uses the existing native MakeFlySection path and reconnects bookmark text owners. RTF101. Uses the original admitted fly item ranges, including native drawing fill attributes. Uses the common native section block transfer while preserving the existing text fly record and bookmark/anchor ordering. The same ordered fly-frame transport restores embedded graphic bytes, dimensions and separate native content items on the original anchor. V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness. Keeps decoded raster pixel dimensions separate from preferred graphic twips in Worker graph records.",
+      "justification": "Transports original HTML-created Writer text fly frames by live section content, original anchor and direct native item records. Reconstruction uses the existing native MakeFlySection path and reconnects bookmark text owners. RTF101. Uses the original admitted fly item ranges, including native drawing fill attributes. Uses the common native section block transfer while preserving the existing text fly record and bookmark/anchor ordering. The same ordered fly-frame transport restores embedded graphic bytes, dimensions and separate native content items on the original anchor. V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness. Keeps decoded raster pixel dimensions separate from preferred graphic twips in Worker graph records. Transports original node polygon geometry and flags independently of the surround item.",
       "knownViolations": [],
       "localSymbols": [
         "encodeTextFrames",

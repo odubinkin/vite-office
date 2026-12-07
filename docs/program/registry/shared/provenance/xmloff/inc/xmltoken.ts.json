@@ -16,7 +16,8 @@
       "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained.",
       "Declares the original graphic mirror XML attribute token.",
       "Declares the original draw:transform token.",
-      "Declares the original fo:clip identity."
+      "Declares the original fo:clip identity.",
+      "Provides the original ODF contour shape and wrap attribute tokens."
     ],
     "omittedResponsibilities": [
       "The browser keeps the represented subset and does not share the C++ enum ordinal ABI."
@@ -38,6 +39,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
         }
       ],
       "upstream": [
@@ -56,6 +65,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
           "marker": "TOKEN( \"clip\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"contour-polygon\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
         }
       ]
     }

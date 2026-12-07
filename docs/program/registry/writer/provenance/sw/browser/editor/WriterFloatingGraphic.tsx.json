@@ -14,7 +14,8 @@
       "Paints the actual original graphic angle around its unrotated frame center.",
       "Clips the original image in the frame's local coordinates before mirroring or rotating it.",
       "Paints an uncropped ghost and the clipped raster with native crop geometry and ordinary mirroring.",
-      "Uses the transformed fly rectangle with native spaces for no-wrap height and one-sided text exclusion."
+      "Uses the transformed fly rectangle with native spaces for no-wrap height and one-sided text exclusion.",
+      "Supplies authored contour geometry for edge-admitted graphic text wrapping."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -65,6 +66,10 @@
         {
           "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
           "marker": "rotating a wrapped graphic updates the shaped line"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
         }
       ],
       "upstream": []

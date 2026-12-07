@@ -7888,3 +7888,13 @@ extent, that method replaces both edges with negative one third of the
 original extent. Accepting Image Properties after visiting Crop can thus
 save different crop values without a manual field edit. Writer retains
 the native correction and covers it in the graphic crop tests.
+
+## WRITER-045: Turning contour wrapping off discards the authored contour
+
+[SwFlyFrame's surround-attribute handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/layout/fly.cxx#L936)
+clears the non-text node's polygon when the resulting surround item disables
+contouring. [SwUndoFormatAttr](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unattr.cxx#L205)
+restores the format item. It does not restore the polygon owned by the graphic
+node. Writer preserves the separate lifetimes of the format flag and polygon
+on the selected fly's attribute path. The ODT contour test covers disabling
+the contour, saving the document, and undoing the format change.

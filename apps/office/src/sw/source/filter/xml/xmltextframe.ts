@@ -1,4 +1,5 @@
 /** @fileoverview Writer native frame properties and fly text cursor at the shared ODF SAX boundary. */
+import type { SwNoTextContour } from "../../core/docnode/ndnotxt";
 import type { OdfBitmapGeometry } from "../../../../xmloff/source/draw/fill-properties";
 import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
 import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
@@ -97,7 +98,7 @@ export function importTextFrame(
   return new SwXText(doc, start).createTextCursor();
 }
 
-/** Inserts a native Writer graphic in the same frame attributes used by the text frame owner. @param parent - Actual text cursor. @param value - Source dimensions and anchor. @param style - Effective frame properties. @param graphic - Embedded package asset. @param bitmap - Named fill item. @param namedStyle - Inherited named format. @returns Nothing. */
+/** Inserts a native Writer graphic in the same frame attributes used by the text frame owner. @param parent - Actual text cursor. @param value - Source dimensions and anchor. @param style - Effective frame properties. @param graphic - Embedded package asset. @param bitmap - Named fill item. @param namedStyle - Inherited named format. @returns Borrowed contour setter for the inserted graphic. */
 export function importGraphicFrame(
   parent: SwXTextCursor,
   value: XMLTextFrameAttributes,
@@ -105,8 +106,17 @@ export function importGraphicFrame(
   graphic: XMLGraphic,
   bitmap?: XFillBitmapItem,
   namedStyle?: SwFrameFormat,
-): void {
-  importFrame(parent, value, style, bitmap, graphic, namedStyle);
+): ((contour: SwNoTextContour) => void) | undefined {
+  const format = importFrame(parent, value, style, bitmap, graphic, namedStyle);
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  const node = start
+    ?.GetNodes()
+    .at(start.GetIndex() + 1)
+    .GetGrfNode();
+  if (!node) return undefined;
+  return /** Assigns the sibling contour to its native owner. @param contour - Imported contour. @returns Nothing. */ (
+    contour,
+  ) => node.SetContourAPI(contour);
 }
 
 /** Constructs a native anchored frame with the appropriate native content owner. @param parent - Enclosing paragraph cursor. @param value - Original frame attributes. @param style - Effective style. @param bitmap - Named fill item. @param graphic - Optional encoded image. @param namedStyle - Named parent format. @returns Registered fly frame. */
@@ -291,10 +301,17 @@ function putGraphicStyle(
     put(
       new SdrTextVertAdjustItem(style.contentAlignment as SdrTextVertAdjust, RES_TEXT_VERT_ADJUST),
     );
-  if (style.wrap !== undefined || style.anchorOnly !== undefined) {
+  if (
+    style.wrap !== undefined ||
+    style.anchorOnly !== undefined ||
+    style.contour !== undefined ||
+    style.contourOutside !== undefined
+  ) {
     const surround = defaults.GetSurround().Clone();
     if (style.wrap !== undefined) surround.SetSurround(style.wrap as WrapTextMode);
     if (style.anchorOnly !== undefined) surround.SetAnchorOnly(style.anchorOnly);
+    if (style.contour !== undefined) surround.SetContour(style.contour);
+    if (style.contourOutside !== undefined) surround.SetOutside(style.contourOutside);
     put(surround);
   }
   if (style.marginLeft !== undefined || style.marginRight !== undefined) {
@@ -554,6 +571,8 @@ export function exportTextFrame(
       verticalRelation: directVertical ? vertical.GetRelationOrient() : undefined,
       wrap: directWrap ? wrap.GetSurround() : undefined,
       anchorOnly: directWrap ? wrap.IsAnchorOnly() : undefined,
+      contour: directWrap ? wrap.IsContour() : undefined,
+      contourOutside: directWrap ? wrap.IsOutside() : undefined,
       opaque: items.GetItemIfSet(RES_OPAQUE, false) ? format.GetOpaque().GetValue() : undefined,
       writingMode: items.GetItemIfSet(RES_FRAMEDIR, false)
         ? format.GetFrameDir().QueryValue()
@@ -666,7 +685,7 @@ export function projectFrame(
     const authored = child.graphic.GetpSwAttrSet()?.GetItemIfSet(RES_GRFATR_MIRRORGRF, false);
     return {
       ...frame,
-      graphic: { href, mediaType },
+      graphic: { href, mediaType, contour: child.graphic.GetContourAPI() },
       rotation: child.graphic.GetRotationGrf().GetValue(),
       style: {
         ...frame.style,

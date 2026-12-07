@@ -42,6 +42,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
         }
       ],
       "upstream": []
@@ -54,7 +58,8 @@
       "The same ordered fly-frame transport restores embedded graphic bytes, dimensions and separate native content items on the original anchor.",
       "V4DQJW as-character graphic checkpoint. The Worker reattaches an as-character fly to the existing raw text marker only after validating its offset and uniqueness.",
       "Transports a physical page anchor independently of any model paragraph or parent frame.",
-      "Keeps decoded raster pixel dimensions separate from preferred graphic twips in Worker graph records."
+      "Keeps decoded raster pixel dimensions separate from preferred graphic twips in Worker graph records.",
+      "Transports original node polygon geometry and flags independently of the surround item."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

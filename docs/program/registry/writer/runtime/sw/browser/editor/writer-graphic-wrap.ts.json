@@ -21,9 +21,12 @@
         "apps/office/src/sw/source/core/text/txtfly.test.ts#resolves wrap sides around transformed bounds",
         "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts#rotating a wrapped graphic updates the shaped line",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
-        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect"
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::GetContour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state"
       ],
-      "justification": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter.",
+      "justification": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter. Projects a single authored contour with uniform text spacing into an edge-touching browser float shape.",
       "knownViolations": [],
       "localSymbols": [
         "UsesGraphicFloatWrap",

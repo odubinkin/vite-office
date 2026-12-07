@@ -1,4 +1,6 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
+import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import { exportGraphicContour, type XMLGraphicContour } from "./XMLTextFrameContourContext";
 import { exportGraphicClip } from "../style/XMLClipPropertyHandler";
 import { exportGraphicRotation } from "../draw/xexptran";
 import { exportStyleAutoUpdate, exportStyleHidden } from "../style/styleexp";
@@ -23,7 +25,11 @@ export interface XMLTextFrameExportSource extends Omit<XMLTextFrameAttributes, "
   readonly parentStyle: string;
   readonly style: XMLTextFrameStyle;
   readonly backgroundImage?: OdfBackgroundImageExport;
-  readonly graphic?: { readonly href: string; readonly mediaType: string };
+  readonly graphic?: {
+    readonly href: string;
+    readonly mediaType: string;
+    readonly contour?: XMLGraphicContour | undefined;
+  };
   readonly content: readonly XMLTextExportBlock[];
   readonly frames?: readonly XMLTextFrameExportSource[];
 }
@@ -51,6 +57,10 @@ export function exportTextFrameStyle(
   hidden = false,
 ): string {
   const { style } = frame;
+  const contour =
+    style.wrap === WrapTextMode.NONE || style.wrap === WrapTextMode.THROUGH
+      ? undefined
+      : style.contour;
   const protection = style.protection;
   const protectedValues = protection
     ? [
@@ -76,6 +86,15 @@ export function exportTextFrameStyle(
       exportTextConstant("verticalRelation", style.verticalRelation),
     ) +
     attribute("style:wrap", exportTextConstant("wrap", style.wrap)) +
+    attribute("style:wrap-contour", contour === undefined ? undefined : String(contour)) +
+    attribute(
+      "style:wrap-contour-mode",
+      !contour || style.contourOutside === undefined
+        ? undefined
+        : style.contourOutside
+          ? "outside"
+          : "full",
+    ) +
     attribute("style:print-content", style.print?.toString()) +
     attribute(
       "draw:textarea-vertical-align",
@@ -196,7 +215,7 @@ export function exportTextFrameElement(
       x + (frame.width ?? 0) / 2,
       y + (frame.height ?? 0) / 2,
     );
-    return `<draw:frame draw:style-name="${styleName}"${values}${attribute("draw:transform", transform)}><draw:image xlink:href="${escapeXml(href)}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" draw:mime-type="${escapeXml(mediaType)}"/></draw:frame>`;
+    return `<draw:frame draw:style-name="${styleName}"${values}${attribute("draw:transform", transform)}><draw:image xlink:href="${escapeXml(href)}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" draw:mime-type="${escapeXml(mediaType)}"/>${exportGraphicContour(frame.graphic.contour)}</draw:frame>`;
   }
   const minimum =
     length("fo:min-height", frame.minimumHeight) + length("fo:min-width", frame.minimumWidth);

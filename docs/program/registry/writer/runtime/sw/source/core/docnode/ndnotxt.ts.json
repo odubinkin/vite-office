@@ -18,13 +18,18 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
         "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
-        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx"
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::SetContourAPI",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state"
       ],
-      "justification": "Supplies a native non-text content owner with the original frame and graphic ranges.",
+      "justification": "Supplies a native non-text content owner with the original frame and graphic ranges. Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node.",
       "knownViolations": [],
       "localSymbols": [
         "SwNoTextNode",
-        "GetTwipSize"
+        "GetTwipSize",
+        "GetContourAPI",
+        "SetContourAPI",
+        "SwNoTextContour"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/ndnotxt.cxx",

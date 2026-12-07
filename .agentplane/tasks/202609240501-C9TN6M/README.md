@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 427
+revision: 428
 origin:
   system: "manual"
 depends_on:
@@ -781,6 +781,16 @@ comments:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
       - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
       - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores original graphic contour vertices with pixel or physical coordinates and the regeneration flag on the non-text node. OpenDocument preserves authored polygon and linear path contours and the independent surround contour flags. Worker snapshots preserve the same node geometry. A contour is mapped through native crop, scale, current page mirror and rotation; the browser applies a single ring to an edge-touching float with uniform spacing. The selected-fly surround path clears the stored vertices when contour wrapping is disabled, retaining the native undo behavior documented in WRITER-045.
+
+      - Command: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics odt-frame-anchor WriterGraphicCrop WriterGraphicCropCanvas WriterGraphicRotation WriterGraphicMirror native-frame-wrap native-frame-wrap-dialog --maxWorkers=2`. Result: 26 tests passed in 10 files. The ODT import/export adaptation covers the original tdf143760 Wrap Off dispatch and includes authored geometry, linear path, Worker, rotation and undo checks.
+      - Browser check: opened a packaged triangle contour on the production build in connected Chromium. The first four line starts moved inward along the triangle, at CSS X positions approximately 296, 259, 222 and 216. Issuing Rotate 90° Left recomputed the actual polygon exclusion.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
+      - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
 
 events:
   -
@@ -1666,9 +1676,21 @@ events:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
       - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
       - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
+  -
+    type: "comment"
+    at: "2026-12-07T14:47:51.596Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores original graphic contour vertices with pixel or physical coordinates and the regeneration flag on the non-text node. OpenDocument preserves authored polygon and linear path contours and the independent surround contour flags. Worker snapshots preserve the same node geometry. A contour is mapped through native crop, scale, current page mirror and rotation; the browser applies a single ring to an edge-touching float with uniform spacing. The selected-fly surround path clears the stored vertices when contour wrapping is disabled, retaining the native undo behavior documented in WRITER-045.
+
+      - Command: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics odt-frame-anchor WriterGraphicCrop WriterGraphicCropCanvas WriterGraphicRotation WriterGraphicMirror native-frame-wrap native-frame-wrap-dialog --maxWorkers=2`. Result: 26 tests passed in 10 files. The ODT import/export adaptation covers the original tdf143760 Wrap Off dispatch and includes authored geometry, linear path, Worker, rotation and undo checks.
+      - Browser check: opened a packaged triangle contour on the production build in connected Chromium. The first four line starts moved inward along the triangle, at CSS X positions approximately 296, 259, 222 and 216. Issuing Rotate 90° Left recomputed the actual polygon exclusion.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
+      - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T14:34:54.827Z"
+doc_updated_at: "2026-12-07T14:47:51.596Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

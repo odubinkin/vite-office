@@ -25,7 +25,8 @@
       "V4DQJW as-character graphic checkpoint. The writer bridge maps AS_CHARACTER to ODF as-char and orders the picture after other markers at the same text position.",
       "Exchanges the native graphic node mirror flags with original XML style properties during Writer image import and export.",
       "Transfers the node's rotation item through the original ODF graphic transform.",
-      "Routes ODF graphic clip through the original UNO crop item while using raster header dimensions for represented images."
+      "Routes ODF graphic clip through the original UNO crop item while using raster header dimensions for represented images.",
+      "Translates contour geometry and surround flags between OpenDocument properties and native graphic and frame owners."
     ],
     "omittedResponsibilities": [
       "Graphic and embedded objects, other anchor types, full UNO frame descriptors and physical layout are outside this text-frame slice."
@@ -99,6 +100,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "keeps the tdf138953 cropped and rotated image"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
         }
       ],
       "upstream": [
@@ -149,6 +158,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport16.cxx",
           "marker": "testTdf138953"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "XMLTextParagraphExport::exportContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
         }
       ]
     },

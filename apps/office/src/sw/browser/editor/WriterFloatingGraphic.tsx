@@ -1,5 +1,6 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
 import { SwRect } from "../../inc/swrect";
+import { GetGraphicFrameContour } from "../../source/core/doc/notxtfrm";
 import { GetObjRectWithSpaces } from "../../source/core/layout/anchoredobject";
 import { TransformFrameArea } from "../../source/core/layout/wsfrm";
 import { ProjectGraphicWrapFloat, UsesGraphicFloatWrap } from "./writer-graphic-wrap";
@@ -128,6 +129,9 @@ export function WriterFloatingGraphic({
             atAnchor: true,
           },
           width,
+          format.GetSurround().IsContour()
+            ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
+            : undefined,
         )
       : undefined;
   const reservesShape = wrap && wrap.width > 0;
@@ -155,7 +159,8 @@ export function WriterFloatingGraphic({
             float: wrap.side,
             width: wrap.width / 15,
             height: wrap.end / 15,
-            shapeOutside: `inset(${wrap.start / 15}px 0 0 0)`,
+            shapeOutside: wrap.shapeOutside ?? `inset(${wrap.start / 15}px 0 0 0)`,
+            shapeMargin: wrap.shapeMargin === undefined ? undefined : `${wrap.shapeMargin}px`,
           }}
         />
       )}

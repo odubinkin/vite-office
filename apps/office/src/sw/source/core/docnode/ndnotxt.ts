@@ -19,8 +19,48 @@ export const aNoTextNodeSetRange = [
   [RES_UNKNOWNATR_BEGIN, RES_UNKNOWNATR_END - 1],
 ] as const;
 
+/** Canonical coordinates and ownership flags for a non-text node's wrap contour. */
+export interface SwNoTextContour {
+  readonly polygons: readonly (readonly (readonly [x: number, y: number])[])[];
+  readonly pixel: boolean;
+  readonly automatic: boolean;
+}
+
 /** Native content with physical extent and no text span. */
 export abstract class SwNoTextNode extends SwContentNode {
+  private contour: SwNoTextContour | undefined;
+
+  /** Borrows the native contour in its stored property metric. @returns Stored contour and flags. */
+  GetContourAPI(): SwNoTextContour | undefined {
+    return this.contour;
+  }
+
+  /** Stores independently owned contour vertices and coordinate flags. @param value - Original contour data or absence. @returns Nothing. */
+  SetContourAPI(value: SwNoTextContour | undefined): void {
+    this.contour =
+      value &&
+      Object.freeze({
+        pixel: value.pixel,
+        automatic: value.automatic,
+        polygons: Object.freeze(
+          value.polygons.map(
+            /** Captures the original polygon independently. @param polygon - Source ring. @returns Const vertices. */
+            (polygon) =>
+              Object.freeze(
+                polygon.map(
+                  /** Retains the original integer point. @param point - Source coordinates. @returns Const point. */
+                  ([x, y]) => Object.freeze([x, y] as const),
+                ),
+              ),
+          ),
+        ),
+      });
+    this.GetDoc().NotifyModelChange({
+      kind: "node-content-changed",
+      nodeIndex: this.GetNodes().indexOfOrUndefined(this),
+    });
+  }
+
   /** Creates a non-text content node with its actual graphic style. @param nodes - Native array. @param section - Containing section. @param coll - Native graphic format collection. @returns Nothing. */
   constructor(nodes: SwNodes, section: SwStartNode, coll: SwGrfFormatColl) {
     super(nodes, section, coll, "graphic");

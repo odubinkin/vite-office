@@ -22,7 +22,8 @@
       "Writes the physical page number for a page-bound text frame.",
       "Writes the original merged style:mirror property on graphic styles.",
       "Writes the original graphics rotation transform around the authored frame center.",
-      "Writes the original clip property on graphic styles."
+      "Writes the original clip property on graphic styles.",
+      "Writes the native contour sibling after the graphic and filters surround contour properties according to the effective wrap mode."
     ],
     "omittedResponsibilities": [
       "Full frame property-map coverage and measured fallback size from native desktop fly layout remain outside this slice."
@@ -80,6 +81,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
         }
       ],
       "upstream": [
@@ -122,6 +127,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "XMLTextParagraphExport::exportContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtexppr.cxx",
+          "marker": "pWrapContourModeState"
         }
       ]
     },

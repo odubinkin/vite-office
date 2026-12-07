@@ -26,7 +26,8 @@
       "Reads the original text:anchor-page-number on the supported page-bound text box.",
       "Reads the three original graphic mirror properties from a single style attribute.",
       "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents.",
-      "Reads the original graphic clip from frame style properties."
+      "Reads the original graphic clip from frame style properties.",
+      "Recognizes original contour siblings and sends contour geometry to the actual imported graphic."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -92,6 +93,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
         }
       ],
       "upstream": [
@@ -142,6 +151,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
         }
       ]
     }

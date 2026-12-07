@@ -200,6 +200,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
         }
       ],
       "upstream": [
@@ -362,6 +370,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"contour-polygon\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
         }
       ]
     },
@@ -420,7 +436,8 @@
       "Resolves the LibreOffice Calc extension names for conditional data bars and their threshold elements.",
       "Recognizes style:mirror with its original namespace and token.",
       "Resolves the native graphic frame transform in its draw namespace.",
-      "Dispatches fo:clip to the original graphic style property."
+      "Dispatches fo:clip to the original graphic style property.",
+      "Resolves the original OpenDocument contour tag, coordinate and wrap attributes by namespace."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/core/xmltoken.cxx",

@@ -12,25 +12,49 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
           "marker": "inserts embedded graphics"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "GetContourAPI"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "SetContourAPI"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "SwNoTextContour"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
           "marker": "SwNoTextNode::NewAttrSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContourAPI"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
     "localSymbols": [
       "SwNoTextNode",
-      "GetTwipSize"
+      "GetTwipSize",
+      "GetContourAPI",
+      "SetContourAPI",
+      "SwNoTextContour"
     ],
     "omittedResponsibilities": [
       "Contour and native layout support remain open."
     ],
     "preservedResponsibilities": [
-      "Supplies a native non-text content owner with the original frame and graphic ranges."
+      "Supplies a native non-text content owner with the original frame and graphic ranges.",
+      "Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndnotxt.cxx",

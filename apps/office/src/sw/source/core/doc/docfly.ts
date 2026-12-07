@@ -1,6 +1,7 @@
 /** @fileoverview Enumerates the original connected text and graphic fly formats from docfly.cxx. */
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { ApplyFlyFrameAnchor } from "./docfly-anchor";
+import { SwFormatSurround } from "../../../inc/fmtsrnd";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import {
   RES_ANCHOR,
@@ -97,6 +98,11 @@ export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): bo
   const undo = document.GetUndoManager();
   const helper = undo.DoesUndo() ? new SwUndoFormatAttrHelper(format) : undefined;
   try {
+    const surround = items.GetItemIfSet(RES_SURROUND, false);
+    const clearContour =
+      surround instanceof SwFormatSurround &&
+      !surround.IsContour() &&
+      !surround.equals(format.GetSurround());
     const anchor = items.GetItemIfSet(RES_ANCHOR, false);
     if (anchor instanceof SwFormatAnchor && !anchor.equals(format.GetAnchor())) {
       const delta = items.Clone();
@@ -109,6 +115,14 @@ export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): bo
         next.Dispose();
       }
     } else if (!format.SetFormatAttrSet(items)) return false;
+    if (clearContour) {
+      const start = format.GetContent().GetContentIdx()?.GetNode();
+      const node = start
+        ?.GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetGrfNode();
+      if (node?.GetContourAPI()?.polygons.length) node.SetContourAPI(undefined);
+    }
     const action = helper?.ReleaseUndo();
     if (action) undo.AddUndoAction(action);
     const anchorNode = format.GetAnchor().GetAnchorNode();
