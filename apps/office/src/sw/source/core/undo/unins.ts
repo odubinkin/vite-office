@@ -7,7 +7,9 @@ import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { InsertLabel, MakeFlySection, type SwLabelOptions } from "../doc/doclay";
 import { GetCaptionFlyMarker, InsertGraphicLabel, type SwCaptionFly } from "../doc/doclay-caption";
-import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import type { Graphic } from "../../../../vcl/source/gdi/graph";
+import type { SwGrfNode } from "../graphic/ndgrf";
+import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
 import { SwInsertRedline } from "./unredln-insert";
 import { SwNodeRange } from "../../../inc/ndindex";
@@ -33,6 +35,42 @@ import {
   type SwUndoCursorState,
   type SwUndoRedoContext,
 } from "./undobj";
+
+/** Native reread history swaps only the embedded graphic payload at its original node position. */
+export class SwUndoReRead extends SwUndo {
+  private readonly position: number;
+  private graphic: Graphic;
+
+  /** Saves original graphic data before rereading it. @param range - Native selected graphic range. @param node - Actual original graphic node. @returns Nothing. */
+  public constructor(range: SwPaM, node: SwGrfNode) {
+    super("Replace Image");
+    this.position = range.GetPoint().GetNodeIndex();
+    this.graphic = node.GetGraphic();
+  }
+
+  /** Exchanges the saved and current embedded image and restores its native fly selection. @param context - Writer history context. @returns Nothing. */
+  private SetAndSave(context: SwUndoRedoContext): void {
+    const nodes = context.GetDoc().GetNodes();
+    if (this.position >= nodes.Count()) return;
+    const node = nodes.at(this.position).GetGrfNode();
+    if (!node) return;
+    const previous = this.graphic;
+    this.graphic = node.GetGraphic();
+    node.ReRead(previous);
+    const fly = node.GetFlyFormat();
+    if (fly instanceof SwFlyFrameFormat) context.RestoreFlySelection?.(fly);
+  }
+
+  /** Restores the original embedded image. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.SetAndSave(context);
+  }
+
+  /** Restores the replacement embedded image. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    this.SetAndSave(context);
+  }
+}
 
 /** Character class retained by Writer's insert grouping policy. */
 export type SwUndoInsertGroup = "delimiter" | "word";

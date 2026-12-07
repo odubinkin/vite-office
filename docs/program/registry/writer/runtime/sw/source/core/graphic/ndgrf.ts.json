@@ -18,14 +18,17 @@
       "evidence": [
         "apps/office/src/sw/source/core/graphic/ndgrf.ts",
         "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
-        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx"
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#bool SwGrfNode::ReRead",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command"
       ],
-      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent.",
+      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update.",
       "knownViolations": [],
       "localSymbols": [
         "SwGrfNode",
         "GetTwipSize",
-        "GetGraphic"
+        "GetGraphic",
+        "ReRead"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/graphic/ndgrf.cxx",

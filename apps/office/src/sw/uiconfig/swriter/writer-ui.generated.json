@@ -89,6 +89,7 @@
     "autoSum": ".uno:AutoSum",
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertGraphic": ".uno:InsertGraphic",
+    "changePicture": ".uno:ChangePicture",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -1383,6 +1384,23 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 10241
+    },
+    ".uno:ChangePicture": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Replace Image",
+      "label": "Replace Image",
+      "popupLabel": "Replace",
+      "iconName": "lc_changepicture.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 11115
     },
     ".uno:InsertTable": {
       "browserOwned": false,
@@ -4144,6 +4162,14 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ChangePicture",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -6924,14 +6950,6 @@
       "classification": "X",
       "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
       "entryKind": "command",
-      "sourceUrl": ".uno:ChangePicture",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-      "entryKind": "command",
       "sourceUrl": ".uno:CompressGraphic",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
@@ -7061,14 +7079,6 @@
       "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:GraphicSizeCheck",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:FormatImageMenu",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9700,14 +9710,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:ChangePicture",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:CompressGraphic",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
@@ -10193,6 +10195,12 @@
           { "commandUrl": ".uno:EditRegion", "kind": "command", "visible": true },
           { "kind": "separator" },
           {
+            "id": ".uno:FormatImageMenu",
+            "items": [{ "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true }],
+            "kind": "menu",
+            "label": "Image"
+          },
+          {
             "id": ".uno:FormatFrameMenu",
             "items": [{ "commandUrl": ".uno:FrameDialog", "kind": "command", "visible": true }],
             "kind": "menu",
@@ -10591,6 +10599,8 @@
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
       { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:ChangePicture", "kind": "command", "visible": true },
       { "kind": "separator" },
       {
         "id": ".uno:AnchorMenu",
@@ -12059,12 +12069,6 @@
         "classification": "X",
         "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
         "entryKind": "command",
-        "sourceUrl": ".uno:ChangePicture"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
-        "entryKind": "command",
         "sourceUrl": ".uno:CompressGraphic"
       },
       {
@@ -12162,12 +12166,6 @@
         "context": [".uno:FormatMenu", ".uno:FormatImageMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:GraphicSizeCheck"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:FormatImageMenu"
       },
       {
         "classification": "X",
@@ -14087,12 +14085,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:ExternalEdit"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ChangePicture"
       },
       {
         "classification": "X",

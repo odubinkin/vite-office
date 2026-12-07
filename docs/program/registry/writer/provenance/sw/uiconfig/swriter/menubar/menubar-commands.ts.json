@@ -40,6 +40,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
         }
       ],
       "upstream": [
@@ -86,6 +90,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/standardbar.xml",
           "marker": ".uno:InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:ChangePicture"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml",
+          "marker": ".uno:ChangePicture"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/sdi/_grfsh.sdi",
+          "marker": "SID_CHANGE_PICTURE"
         }
       ]
     },
@@ -109,7 +125,8 @@
       "Admits the pinned table-cell background toolbar command in the generated Writer command alias and capability manifest.",
       "Includes the original AutoSum command identity in the generated Writer resource aliases and table toolbar placements.",
       "Exposes the original Insert Caption command identity and generated surface placements.",
-      "Exposes the original generated Insert Image command identity, menu and toolbar placements."
+      "Exposes the original generated Insert Image command identity, menu and toolbar placements.",
+      "Exposes the original Replace Image command placement and its contextual label."
     ],
     "status": "mapped",
     "upstreamPath": "sw/uiconfig/swriter/menubar/menubar.xml",

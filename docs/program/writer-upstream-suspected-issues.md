@@ -7786,3 +7786,37 @@ paths. The discrepancy was traced in the pinned source.
 - [AutoCaption preview](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1436)
 - [Saving the level and delimiter](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1356)
 - [Applying the automatic sequence settings](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L254)
+
+## WRITER-038: Protected graphic command states differ for the same image dialog
+
+[SwGrfShell::GetAttrState](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L722)
+initializes the disabled flag from content and parent protection. Its explicit
+`SID_INSERT_GRAPHIC` case keeps that check. `SID_CHANGE_PICTURE` goes through
+the default branch, which clears the flag. The
+[graphic shell slot declarations](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/sdi/_grfsh.sdi#L62)
+do not apply a protected-cursor disable flag to `SID_CHANGE_PICTURE`. Both
+commands [dispatch to the same view handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L250).
+
+With an embedded image selected in a writable document and its content
+protected, the graphic shell reports different availability for the two
+commands. Writer preserves this state distinction. The local
+[replacement command test](../../apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx)
+checks the initialized protected case. No native desktop interaction test was
+run.
+
+## WRITER-039: Reread history saves a mirror mode but reapplies the default
+
+[SwUndoReRead::SetAndSave](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unins.cxx#L787)
+takes a snapshot of the saved mirror mode, saves the currently active graphic
+data, and rereads the old graphic. A saved non-default mirror mode triggers
+assignment of a default-constructed `SwMirrorGrf`. The
+[constructor](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/inc/grfatr.hxx#L45)
+defaults to `MirrorGraph::Dont`.
+
+For an embedded image with a horizontal mirror mode before replacement,
+the [original replacement operation](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/doc/DocumentContentOperationsManager.cxx#L3329)
+saves the old mode and resets it. On undo, the old raster is restored and the
+non-default saved mode triggers another assignment of `Dont`. This follows
+from the pinned expressions. The represented Writer graphic currently has
+only the default mirror state. The embedded reread path leaves that state at
+`Dont`.

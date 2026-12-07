@@ -1,6 +1,9 @@
 /** @fileoverview Default graphic sizing from SwWrtShell::InsertGraphic. */
 import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
+import { SwPaM, SwPosition } from "../../core/crsr/pam";
+import { isInProtectedTable } from "../../core/crsr/trvltbl";
+import type { SwGrfNode } from "../../core/graphic/ndgrf";
 import { MINFLY } from "../../../inc/swtypes";
 import { GetGraphicDefaultSize } from "../../core/frmedt/fews";
 import { getPageFrameShadowSpace, type SwFlyFrameFormat } from "../../core/layout/atrfrm";
@@ -45,5 +48,44 @@ export function SetGraphicDefaultSize(
     format.SetFormatAttr(size);
   } finally {
     size.Dispose();
+  }
+}
+
+/** Resolves the selected graphic and the InsertGraphic slot's additional content-protection check. @param shell - Active editing shell. @param protectContents - Whether this slot checks content and parent protection. @returns Admitted original graphic node. */
+export function GetGraphicReplacementTarget(
+  shell: SwWrtShell,
+  protectContents: boolean,
+): SwGrfNode | undefined {
+  const format = shell.GetSelectedFlyFrame();
+  if (!format || shell.GetViewOptions().IsReadonly()) return undefined;
+  if (protectContents) {
+    if (format.GetProtect().IsContentProtected()) return undefined;
+    const anchor = format.GetAnchor().GetAnchorNode();
+    if (
+      anchor &&
+      (isInProtectedTable(anchor) || anchor.GetFlyFormat()?.GetProtect().IsContentProtected())
+    )
+      return undefined;
+  }
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  return (
+    start
+      ?.GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetGrfNode() ?? undefined
+  );
+}
+
+/** Rereads the selected native graphic through the editing shell's action boundary. @param shell - Active editing shell. @param node - Captured graphic content. @param graphic - Replacement raster. @returns Whether reopened. */
+export function ReReadGraphic(shell: SwWrtShell, node: SwGrfNode, graphic: Graphic): boolean {
+  // The browser shell retains its text cursor when an object is selected.
+  // Pass the selected graphic node as the effective SwEditShell::ReRead cursor.
+  const position = new SwPosition(node);
+  const range = new SwPaM(position);
+  try {
+    return shell.GetDoc().GetDocumentContentOperationsManager().ReRead(range, graphic);
+  } finally {
+    range.Dispose();
+    position.Dispose();
   }
 }

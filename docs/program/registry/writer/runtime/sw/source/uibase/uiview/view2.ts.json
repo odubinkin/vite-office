@@ -23,12 +23,18 @@
         "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#case SID_INSERT_GRAPHIC:",
         "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::InsertGraphic",
         "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#pFrameMgr->SetAnchor( RndStdIds::FLY_AS_CHAR );",
-        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::AutoCaption"
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::AutoCaption",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#SwView::InsertGraphic(",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_CHANGE_PICTURE:",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#abandons a replacement when the original image is deselected",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#includes the configured automatic caption"
       ],
-      "justification": "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting. Desktop URL dispatch, linked images, and replacing an already selected object remain outside this embedded-image slice. Fits the initial raster frame before applying the explicitly selected frame style and automatic caption.",
+      "justification": "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting. Desktop URL dispatch and linked images remain outside this embedded-image slice. Fits the initial raster frame before applying the explicitly selected frame style and automatic caption. Shares the image dialog between insertion and reread, applies replacement only to the retained selected object, and preserves original frame style and caption ordering.",
       "knownViolations": [],
       "localSymbols": [
-        "createInsertGraphicSlot"
+        "createInsertGraphicSlot",
+        "InsertGraphicDlg"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/uiview/view2.cxx",

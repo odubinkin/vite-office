@@ -19,7 +19,8 @@
       "Evaluates and applies native Writer selected-frame wrap and opacity slots.",
       "Binds the native Anchor controller and radio slot state for the selected writable fly.",
       "Registers the direct To Page slot for text frames without changing the native Writer anchor popup.",
-      "Executes the typed table-cell background slot and publishes the first selected cell's native color item through Sfx state."
+      "Executes the typed table-cell background slot and publishes the first selected cell's native color item through Sfx state.",
+      "Adds graphic-shell-specific slots to the existing object selection dispatch stack."
     ],
     "omittedResponsibilities": [
       "Complete native services and unrepresented generic branches remain unverified; only the documented consumed character/paint profile is represented."
@@ -61,6 +62,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/basesh.ts",
           "marker": "createWriterTableCellBackgroundSlot"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "keeps the native protection-state distinction"
         }
       ],
       "upstream": [
@@ -95,6 +104,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/table/tdf128593.py",
           "marker": "test_tdf128593_table_background_color"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case SID_CHANGE_PICTURE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrState"
         }
       ]
     }

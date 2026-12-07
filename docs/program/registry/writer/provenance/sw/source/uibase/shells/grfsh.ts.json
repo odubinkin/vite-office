@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/shells/grfsh.ts",
+    "upstreamPath": "sw/source/uibase/shells/grfsh.cxx",
+    "localSymbols": [
+      "createGraphicSlots"
+    ],
+    "upstreamSymbols": [
+      "case SID_CHANGE_PICTURE:",
+      "SwGrfShell::GetAttrState"
+    ],
+    "preservedResponsibilities": [
+      "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state."
+    ],
+    "omittedResponsibilities": [
+      "Other graphic shell slots and linked-image selection remain outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/grfsh.ts",
+          "marker": "createGraphicSlots"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "keeps the native protection-state distinction"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case SID_CHANGE_PICTURE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/sdi/_grfsh.sdi",
+          "marker": "SID_CHANGE_PICTURE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:ChangePicture"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml",
+          "marker": ".uno:ChangePicture"
+        }
+      ]
+    }
+  }
+}

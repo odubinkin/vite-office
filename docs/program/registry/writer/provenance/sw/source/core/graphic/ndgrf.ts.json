@@ -12,6 +12,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
           "marker": "inserts embedded graphics"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
+          "marker": "ReRead"
         }
       ],
       "upstream": [
@@ -22,6 +30,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
           "marker": "SwGrfNode::GetTwipSize"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
+          "marker": "bool SwGrfNode::ReRead"
         }
       ]
     },
@@ -29,13 +41,15 @@
     "localSymbols": [
       "SwGrfNode",
       "GetTwipSize",
-      "GetGraphic"
+      "GetGraphic",
+      "ReRead"
     ],
     "omittedResponsibilities": [
       "Linked images, swap-in, inaccessible data recovery and metafile processing remain open."
     ],
     "preservedResponsibilities": [
-      "Owns embedded image content in the Writer node array and supplies the native image fly extent."
+      "Owns embedded image content in the Writer node array and supplies the native image fly extent.",
+      "Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/ndgrf.cxx",

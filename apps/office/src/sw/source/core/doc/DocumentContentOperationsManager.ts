@@ -16,7 +16,7 @@ import { SwGetExpField, SwSetExpField } from "../fields/expfld";
 import type { SwRootFrame } from "../layout/newfrm";
 import { InsertItemSet } from "./DocumentContentOperationsManager.attr";
 import { SetAttrMode } from "../../../inc/swtypes";
-import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
+import { SwUndoInsert, SwUndoReRead, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
 import {
@@ -102,6 +102,23 @@ export class DocumentContentOperationsManager {
     if (!format) throw new Error("Writer could not insert the graphic frame.");
     if (graphicItems) node.SetAttr(graphicItems);
     return format;
+  }
+
+  /** Rereads the embedded graphic in a single-node range through native graphic history. @param range - Native graphic selection. @param graphic - Replacement raster. @returns Whether the range admitted replacement. */
+  public ReRead(range: SwPaM, graphic: Graphic): boolean {
+    const point = range.GetPoint();
+    const node = point.GetNode().GetGrfNode();
+    if (
+      !node ||
+      node.GetNodes() !== this.document.GetNodes() ||
+      (range.HasMark() && range.GetMark().GetNode() !== node)
+    )
+      return false;
+    const undo = this.document.GetUndoManager();
+    if (undo.DoesUndo()) undo.AddUndoAction(new SwUndoReRead(range, node));
+    node.ReRead(graphic);
+    this.document.GetDocumentStateManager().SetModified();
+    return true;
   }
 
   /** Moves a represented native interval with its complete named and table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */

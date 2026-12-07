@@ -21,12 +21,20 @@
         "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::InsertGraphic",
         "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::GetGraphicDefaultSize",
         "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::CalcTopSpace",
-        "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::SetSize"
+        "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::SetSize",
+        "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx#SwEditShell::ReRead",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrState",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#void DocumentContentOperationsManager::ReRead",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#abandons a replacement when the original image is deselected",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#keeps the native protection-state distinction"
       ],
-      "justification": "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes. The document's preferred image DPI override and unrepresented physical layout environments remain outside this slice.",
+      "justification": "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes. The document's preferred image DPI override and unrepresented physical layout environments remain outside this slice. Resolves the selected native graphic content and runs reread at that node even when the browser retains a separate text cursor.",
       "knownViolations": [],
       "localSymbols": [
-        "SetGraphicDefaultSize"
+        "SetGraphicDefaultSize",
+        "GetGraphicReplacementTarget",
+        "ReReadGraphic"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/wrtsh/wrtsh1.cxx",

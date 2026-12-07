@@ -12,6 +12,26 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "abandons a replacement when the original image is deselected"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "keeps the native protection-state distinction"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1-graphic.ts",
+          "marker": "GetGraphicReplacementTarget"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1-graphic.ts",
+          "marker": "ReReadGraphic"
         }
       ],
       "upstream": [
@@ -30,18 +50,33 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx",
           "marker": "SwFlyFrameAttrMgr::SetSize"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx",
+          "marker": "SwEditShell::ReRead"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "void DocumentContentOperationsManager::ReRead"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1-graphic.ts",
     "localSymbols": [
-      "SetGraphicDefaultSize"
+      "SetGraphicDefaultSize",
+      "GetGraphicReplacementTarget",
+      "ReReadGraphic"
     ],
     "omittedResponsibilities": [
       "The document's preferred image DPI override and unrepresented physical layout environments remain outside this slice."
     ],
     "preservedResponsibilities": [
-      "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes."
+      "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes.",
+      "Resolves the selected native graphic content and runs reread at that node even when the browser retains a separate text cursor."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

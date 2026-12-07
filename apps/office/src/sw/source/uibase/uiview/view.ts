@@ -29,6 +29,7 @@ import {
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
 import { SwAnnotationShell } from "../shells/annotsh";
+import { createGraphicSlots } from "../shells/grfsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
@@ -179,7 +180,12 @@ export class SwView {
     this.viewCommandShell = new SwViewCommandShell(this);
     this.tableShell = new SwTableShell(this.wrtShell, this.dialogController);
     this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
-    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
+    this.graphicShell = new SwFlyCommandShell(
+      this.wrtShell,
+      "graphic",
+      this.dialogController,
+      createGraphicSlots(this),
+    );
     this.wrtShellSubscription = this.wrtShell.Subscribe(
       /** Converts typed Writer hints into dispatcher dependency invalidation. @param hint - Typed Writer hint. @returns Nothing. */ (
         hint,

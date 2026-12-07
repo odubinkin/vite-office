@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/source/uibase/uiview/view2.ts",
     "upstreamPath": "sw/source/uibase/uiview/view2.cxx",
     "localSymbols": [
-      "createInsertGraphicSlot"
+      "createInsertGraphicSlot",
+      "InsertGraphicDlg"
     ],
     "upstreamSymbols": [
       "SwView::InsertGraphicDlg",
@@ -15,10 +16,11 @@
     ],
     "preservedResponsibilities": [
       "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting.",
-      "Fits the initial raster frame before applying the explicitly selected frame style and automatic caption."
+      "Fits the initial raster frame before applying the explicitly selected frame style and automatic caption.",
+      "Shares the image dialog between insertion and reread, applies replacement only to the retained selected object, and preserves original frame style and caption ordering."
     ],
     "omittedResponsibilities": [
-      "Desktop URL dispatch, linked images, and replacing an already selected object remain outside this embedded-image slice."
+      "Desktop URL dispatch and linked images remain outside this embedded-image slice."
     ],
     "evidence": {
       "local": [
@@ -33,6 +35,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
           "marker": "keeps the document unchanged when a selected file cannot be opened"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "abandons a replacement when the original image is deselected"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "includes the configured automatic caption"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view2.ts",
+          "marker": "InsertGraphicDlg"
         }
       ],
       "upstream": [
@@ -55,6 +73,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
           "marker": "SwView::AutoCaption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
+          "marker": "SwView::InsertGraphic("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case SID_CHANGE_PICTURE:"
         }
       ]
     }

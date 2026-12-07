@@ -64,6 +64,18 @@
         {
           "path": "apps/office/src/sw/source/core/undo/unins.ts",
           "marker": "SwUndoInsGraphic"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "includes the configured automatic caption"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unins.ts",
+          "marker": "SwUndoReRead"
         }
       ],
       "upstream": [
@@ -130,6 +142,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
           "marker": "pFrameMgr->SetAnchor( RndStdIds::FLY_AS_CHAR );"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
+          "marker": "SwUndoReRead::SetAndSave"
         }
       ]
     },
@@ -143,7 +159,8 @@
       "SwUndoInsLayFormat",
       "SwUndoInsertLabel",
       "SwUndoInsertObjectLabel",
-      "SwUndoInsGraphic"
+      "SwUndoInsGraphic",
+      "SwUndoReRead"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoInsert, SwUndoInsert::GetTextFromDoc, SwUndoInsert::Init, SwUndoInsert::SwUndoInsert and the bounded SwUndoInsertGroup, SwUndoInsert contract remain intentionally omitted."
@@ -163,7 +180,8 @@
       "Restores both the original graphic attributes and caption wrapper in one action without duplicating the as-character marker.",
       "Captures separate pre- and post-insertion numeric cursor boundaries for labels before the editing position.",
       "Retains the actual native graphic and its anchor through insertion undo and redo.",
-      "Retains the actual native graphic, tracked as-character marker and insertion redline through undo and redo."
+      "Retains the actual native graphic, tracked as-character marker and insertion redline through undo and redo.",
+      "Swaps the original and replacement raster on the existing graphic node and restores its fly selection during history navigation."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unins.cxx",

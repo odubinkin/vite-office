@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 420
+revision: 421
 origin:
   system: "manual"
 depends_on:
@@ -693,6 +693,23 @@ comments:
       - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
       - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
       - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now dispatches its selected-graphic Replace Image and Insert Image commands through the original shared image picker. The embedded path rereads the actual selected node, preserves its original fly style, size and inline marker, and participates in the original automatic caption and undo grouping. Mounted tests verify raster repaint, ODT reopening, automatic captioning, and rejection when the original target is deselected. WRITER-038 and WRITER-039 document the pinned graphic command protection-state asymmetry and the mirror default applied by reread history.
+
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog WriterCaptionDialog WriterCommandToolbar WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-context-menu --maxWorkers=3`.
+      - Result: pass. 73 targeted tests in 11 files.
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 14 mounted tests covering the shared insertion and replacement paths after final cleanup.
+      - Command: `npm run check:writer-resources`.
+      - Result: pass. Checked generated command resources and 5 resource tests.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`, and `npx vitest run scripts/check-module-boundaries-graphics.test.ts`.
+      - Result: pass. The Writer undo owner borrows the original VCL Graphic value through a type-only import. Runtime VCL and browser adapter imports remain blocked.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
+      - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
 
 events:
   -
@@ -1476,9 +1493,28 @@ events:
       - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
       - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
       - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:02:40.160Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now dispatches its selected-graphic Replace Image and Insert Image commands through the original shared image picker. The embedded path rereads the actual selected node, preserves its original fly style, size and inline marker, and participates in the original automatic caption and undo grouping. Mounted tests verify raster repaint, ODT reopening, automatic captioning, and rejection when the original target is deselected. WRITER-038 and WRITER-039 document the pinned graphic command protection-state asymmetry and the mirror default applied by reread history.
+
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog WriterCaptionDialog WriterCommandToolbar WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-context-menu --maxWorkers=3`.
+      - Result: pass. 73 targeted tests in 11 files.
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 14 mounted tests covering the shared insertion and replacement paths after final cleanup.
+      - Command: `npm run check:writer-resources`.
+      - Result: pass. Checked generated command resources and 5 resource tests.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`, and `npx vitest run scripts/check-module-boundaries-graphics.test.ts`.
+      - Result: pass. The Writer undo owner borrows the original VCL Graphic value through a type-only import. Runtime VCL and browser adapter imports remain blocked.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
+      - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T12:50:03.782Z"
+doc_updated_at: "2026-12-07T13:02:40.160Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

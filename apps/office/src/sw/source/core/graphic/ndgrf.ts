@@ -13,7 +13,7 @@ export class SwGrfNode extends SwNoTextNode {
     nodes: SwNodes,
     section: SwStartNode,
     coll: SwGrfFormatColl,
-    private readonly graphic: Graphic,
+    private graphic: Graphic,
   ) {
     super(nodes, section, coll);
   }
@@ -21,6 +21,15 @@ export class SwGrfNode extends SwNoTextNode {
   /** Borrows the immutable embedded graphic value. @returns Graphic. */
   GetGraphic(): Graphic {
     return this.graphic;
+  }
+
+  /** Rereads the represented embedded graphic and invalidates its native content layout. @param graphic - Replacement raster. @returns Nothing. */
+  ReRead(graphic: Graphic): void {
+    this.graphic = graphic;
+    this.GetDoc().NotifyModelChange({
+      kind: "node-content-changed",
+      nodeIndex: this.GetNodes().indexOfOrUndefined(this),
+    });
   }
 
   /** Uses the native graphic extent. @returns Independent twip size. */

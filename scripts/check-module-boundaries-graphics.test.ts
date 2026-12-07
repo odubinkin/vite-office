@@ -8,6 +8,7 @@ it("permits only the original Writer Graphic type dependencies", /** Exercises t
     "sw/source/core/doc/DocumentContentOperationsManager.ts",
     "sw/source/core/docnode/nodes.ts",
     "sw/source/core/graphic/ndgrf.ts",
+    "sw/source/core/undo/unins.ts",
   ]) {
     expect(isForbiddenDomainVclImport(caller, graphic, true)).toBe(false);
     expect(isForbiddenDomainVclImport(caller, graphic)).toBe(true);

@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/grfsh.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/grfsh.ts#createGraphicSlots",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#keeps the native protection-state distinction",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_CHANGE_PICTURE:",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrState",
+        "vendor/libreoffice-reference/sw/sdi/_grfsh.sdi#SID_CHANGE_PICTURE",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml#.uno:ChangePicture",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml#.uno:ChangePicture"
+      ],
+      "justification": "Registers the pinned ChangePicture and graphic-specific InsertGraphic dispatch, distinguishing their original object protection state. Other graphic shell slots and linked-image selection remain outside this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createGraphicSlots"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/grfsh.cxx",
+      "upstreamSymbols": [
+        "case SID_CHANGE_PICTURE:",
+        "SwGrfShell::GetAttrState"
+      ]
+    }
+  }
+}
