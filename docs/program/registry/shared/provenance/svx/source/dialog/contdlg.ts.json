@@ -1,0 +1,69 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/svx/source/dialog/contdlg.ts",
+    "upstreamPath": "svx/source/dialog/_contdlg.cxx",
+    "localSymbols": [
+      "SvxContourDlgChildWindow",
+      "SvxContourDraft"
+    ],
+    "upstreamSymbols": [
+      "SvxContourDlgChildWindow::SvxContourDlgChildWindow",
+      "SvxSuperContourDlg, UpdateHdl",
+      "SvxSuperContourDlg, Tbx1ClickHdl",
+      "SvxSuperContourDlg, StateHdl"
+    ],
+    "preservedResponsibilities": [
+      "Keeps original editing-object identity, drawing-model dirtiness and the single undo and redo bitmap buffers."
+    ],
+    "omittedResponsibilities": [
+      "The native weld and idle-event presentation is supplied by the browser child."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/source/dialog/contdlg.ts",
+          "marker": "SvxContourDlgChildWindow"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contdlg.ts",
+          "marker": "SvxContourDraft"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxContourDlgChildWindow::SvxContourDlgChildWindow"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxSuperContourDlg, UpdateHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxSuperContourDlg, Tbx1ClickHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxSuperContourDlg, StateHdl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/svx/source/dialog/contdlg.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the contour editor's selected-graphic behavior independent of unrelated BaseShell and native weld toolkit responsibilities."
+    }
+  }
+}

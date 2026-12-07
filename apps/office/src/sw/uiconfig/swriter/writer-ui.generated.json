@@ -143,6 +143,8 @@
     "wrapThrough": ".uno:WrapThrough",
     "wrapThroughToggle": ".uno:WrapThroughTransparencyToggle",
     "wrapContour": ".uno:WrapContour",
+    "contourDialog": ".uno:ContourDialog",
+    "contourExecute": ".uno:ContourExecute",
     "wrapAnchorOnly": ".uno:WrapAnchorOnly",
     "textWrap": ".uno:TextWrap",
     "frameDialog": ".uno:FrameDialog",
@@ -3040,6 +3042,35 @@
       "shortcuts": [],
       "slotId": 20584
     },
+    ".uno:ContourDialog": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Edit Contour",
+      "label": "Edit Contour",
+      "iconName": "lc_contourdialog.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 10334
+    },
+    ".uno:ContourExecute": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Apply Contour",
+      "label": "Apply Contour",
+      "placements": ["svx/sdi/svx.sdi"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 10335
+    },
     ".uno:WrapAnchorOnly": {
       "browserOwned": false,
       "argumentSchema": [],
@@ -5069,6 +5100,20 @@
         "sw/uiconfig/swriter/popupmenu/frame.xml",
         "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ContourDialog",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/frame.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:ContourExecute",
+      "sources": ["svx/sdi/svx.sdi"]
     },
     {
       "classification": "supported-upstream",
@@ -7358,14 +7403,6 @@
       "context": [".uno:FormatMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:ObjectTitleDescription",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ContourDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -9779,14 +9816,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ContourDialog",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/frame.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:ArrangeFrameMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:BringToFront",
@@ -9870,14 +9899,6 @@
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:SaveGraphic",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:WrapMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:ContourDialog",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
     },
@@ -10304,6 +10325,7 @@
               },
               { "kind": "separator" },
               { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:ContourDialog", "kind": "command", "visible": true },
               { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true },
               { "kind": "separator" },
               { "commandUrl": ".uno:TextWrap", "kind": "command", "visible": true }
@@ -10655,6 +10677,7 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ContourDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true }
         ],
         "kind": "menu",
@@ -10715,6 +10738,7 @@
           },
           { "kind": "separator" },
           { "commandUrl": ".uno:WrapContour", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:ContourDialog", "kind": "command", "visible": true },
           { "commandUrl": ".uno:WrapAnchorOnly", "kind": "command", "visible": true }
         ],
         "kind": "menu",
@@ -12314,12 +12338,6 @@
         "context": [".uno:FormatMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:ObjectTitleDescription"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ContourDialog"
       },
       {
         "classification": "X",
@@ -14083,12 +14101,6 @@
     "sw/uiconfig/swriter/popupmenu/frame.xml": [
       {
         "classification": "X",
-        "context": [".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ContourDialog"
-      },
-      {
-        "classification": "X",
         "context": [".uno:ArrangeFrameMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:BringToFront"
@@ -14154,12 +14166,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:SaveGraphic"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:WrapMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:ContourDialog"
       },
       {
         "classification": "X",

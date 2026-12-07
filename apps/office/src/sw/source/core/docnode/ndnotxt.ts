@@ -33,7 +33,10 @@ export abstract class SwNoTextNode extends SwContentNode {
 
   /** An imported regeneration flag alone does not provide a usable native contour. @returns Whether the node has an authored or computed contour. */
   HasContour(): boolean {
-    return this.automaticContourCreated || Boolean(this.contour?.polygons.length);
+    return (
+      this.automaticContourCreated ||
+      (!!this.contour && (!this.contour.automatic || this.contour.polygons.length > 0))
+    );
   }
 
   /** Stores the generated contour on the same owner as an authored contour. @param polygon - Original bitmap polygon. @returns Nothing. */
@@ -77,7 +80,7 @@ export abstract class SwNoTextNode extends SwContentNode {
         ),
       });
     this.GetDoc().NotifyModelChange({
-      kind: "node-content-changed",
+      kind: generated ? "graphic-contour-calculated" : "node-content-changed",
       nodeIndex: this.GetNodes().indexOfOrUndefined(this),
     });
   }

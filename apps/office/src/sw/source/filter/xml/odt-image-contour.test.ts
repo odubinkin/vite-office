@@ -228,6 +228,7 @@ it("regenerates a saved automatic contour when the Writer layout first needs it"
     expect(close).toHaveBeenCalledOnce();
     expect(decode).toHaveBeenCalledOnce();
     expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    expect(session.docShell.IsModified()).toBe(false);
     const archive = await writeOdtDocument(doc, metadata);
     const xml = await (await DocumentArchive.open(archive)).readTextEntry("content.xml");
     expect(xml).toContain('draw:recreate-on-edit="true"');

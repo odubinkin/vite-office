@@ -7909,3 +7909,12 @@ and leaves the interior of the second-to-last row white.
 then excludes the top and bottom rows when scanning. Writer preserves the
 original row placement and scan bounds. The bitmap contour test covers the
 resulting vertical extent for a straight edge.
+
+## WRITER-047: Contour pipette makes existing partial alpha fully transparent
+
+[The contour pipette handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/svx/source/dialog/_contdlg.cxx#L634)
+makes a binary color-key mask and combines it with the old alpha mask through
+[AlphaMask::AlphaCombineOr](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/alpha.cxx#L170).
+The output is opaque only where both masks are fully opaque. A previously
+semitransparent pixel outside the selected color tolerance still becomes fully
+transparent. Writer preserves this behavior in the contour pipette.

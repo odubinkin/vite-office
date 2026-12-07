@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/source/bitmap/alpha.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "complex-color",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/source/bitmap/alpha.ts#AlphaCombineOr",
+        "apps/office/src/vcl/source/bitmap/bitmappaint.test.ts#creates a channel-wise color key",
+        "vendor/libreoffice-reference/vcl/source/bitmap/alpha.cxx#AlphaMask::AlphaCombineOr"
+      ],
+      "justification": "Combines the color-key mask and original bitmap alpha with the native binary opacity rule. The device represents original alpha in the RGBA sample rather than a separate read access object.",
+      "knownViolations": [],
+      "localSymbols": [
+        "AlphaCombineOr"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "vcl/source/bitmap/alpha.cxx",
+      "upstreamSymbols": [
+        "AlphaMask::AlphaCombineOr"
+      ]
+    }
+  }
+}

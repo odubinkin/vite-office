@@ -12,13 +12,30 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "regenerates a saved automatic contour"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmappaint.test.ts",
+          "marker": "creates a channel-wise color key"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        },
+        {
+          "path": "apps/office/src/vcl/browser/bitmap-contour-device.ts",
+          "marker": "maskBitmapColor"
+        },
+        {
+          "path": "apps/office/src/vcl/browser/bitmap-contour-device.ts",
+          "marker": "readBitmapColorPicker"
         }
       ]
     },
     "localPath": "apps/office/src/vcl/browser/bitmap-contour-device.ts",
     "rationale": "Decodes original still PNG and JPEG bytes with browser image and canvas APIs and shares the immutable pixel contour between views. Animated, vector, and other encoded formats remain outside this device mapping.",
     "responsibilities": [
-      "Decodes original still PNG and JPEG bytes with browser image and canvas APIs and shares the immutable pixel contour between views."
+      "Decodes original still PNG and JPEG bytes with browser image and canvas APIs and shares the immutable pixel contour between views.",
+      "Uses Canvas for scoped bitmap contour decoding, color sampling and output of the pipette mask."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

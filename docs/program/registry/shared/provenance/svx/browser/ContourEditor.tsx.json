@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/browser/ContourEditor.tsx",
+          "marker": "ContourEditor"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmappaint.test.ts",
+          "marker": "creates a channel-wise color key"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/svx/browser/ContourEditor.tsx",
+    "rationale": "Presents the original modeless contour tools, contextual editing states, confirmations and bitmap status fields in native application styling. AutoContour and the pipette are available for the represented still raster devices.",
+    "responsibilities": [
+      "Presents the original modeless contour tools, contextual editing states, confirmations and bitmap status fields in native application styling."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser DOM, React, Worker, storage, or lifecycle APIs replace the corresponding native platform boundary."
+    },
+    "status": "local-only"
+  }
+}

@@ -36,9 +36,14 @@
         "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#sw::GraphicSizeCheckGUIResult",
         "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#case SID_GRAPHIC_SIZE_CHECK:",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml#.uno:GraphicSizeCheck",
-        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#case SID_CONTOUR_DLG:",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#case SID_CONTOUR_EXEC:",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/popupmenu/graphic.xml#.uno:ContourDialog",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#draws and applies a native contour",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#refreshes the editing object"
       ],
-      "justification": "TypeScript command or dialog request composition; the upstream SwTextShell and SwView operations are mapped in their own source owners. TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported. Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope. Registers the Writer BaseShell table-cell background slot with its original table selection admission. Routes the native caption command through the Writer view shell. Installs the original Writer Insert Image command on the view shell. Makes the native Graphic Size Check slot available through the persistent Writer dispatcher.",
+      "justification": "TypeScript command or dialog request composition; the upstream SwTextShell and SwView operations are mapped in their own source owners. TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported. Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope. Registers the Writer BaseShell table-cell background slot with its original table selection admission. Routes the native caption command through the Writer view shell. Installs the original Writer Insert Image command on the view shell. Makes the native Graphic Size Check slot available through the persistent Writer dispatcher. Connects the contour child toggle and Apply to the active view command stack.",
       "knownViolations": [],
       "localSymbols": [
         "SwViewCommandShell",

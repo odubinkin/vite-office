@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 429
+revision: 430
 origin:
   system: "manual"
 depends_on:
@@ -801,6 +801,16 @@ comments:
       - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
       - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
       - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer exposes the original modeless Edit Contour command under Wrap and uses the native ContourExecute slot to apply the active graphic draft. The child follows the selected graphic and retains its local drawing edits until Apply. The editor presents workspace bounds, rectangle, ellipse and polygon drawing, point editing, AutoContour, pipette and the single-level bitmap undo/redo controls. Apply enables contour wrapping, promotes Wrap Off to Parallel, and retains the original popup placement and Sfx slot IDs. Automatic layout calculation invalidates layout independently of the document's modified state.
+
+      - Writer: `npm run test:writer -- WriterContourEditor odt-image-contour native-popup-resource-owner native-frame-wrap WriterGraphicRotation --maxWorkers=2` passed 18 tests in six files. Mounted tests cover native toolbar structure, applying the correct contour, switching the editing object and keeping drafts out of the document. Imported automatic contours also leave the document unmodified.
+      - Shared: `npm run test:shared -- contwnd bitmap-contour bitmappaint --maxWorkers=2` passed six tests in three files. Coverage includes the original elliptical extrema and start point, point insertion geometry, workspace bounds, and the native per-channel transparency mask. WRITER-047 records the native alpha combination's treatment of existing partial transparency.
+      - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
+      - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
 
 events:
   -
@@ -1710,9 +1720,21 @@ events:
       - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
       - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
       - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
+  -
+    type: "comment"
+    at: "2026-12-07T15:16:40.487Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer exposes the original modeless Edit Contour command under Wrap and uses the native ContourExecute slot to apply the active graphic draft. The child follows the selected graphic and retains its local drawing edits until Apply. The editor presents workspace bounds, rectangle, ellipse and polygon drawing, point editing, AutoContour, pipette and the single-level bitmap undo/redo controls. Apply enables contour wrapping, promotes Wrap Off to Parallel, and retains the original popup placement and Sfx slot IDs. Automatic layout calculation invalidates layout independently of the document's modified state.
+
+      - Writer: `npm run test:writer -- WriterContourEditor odt-image-contour native-popup-resource-owner native-frame-wrap WriterGraphicRotation --maxWorkers=2` passed 18 tests in six files. Mounted tests cover native toolbar structure, applying the correct contour, switching the editing object and keeping drafts out of the document. Imported automatic contours also leave the document unmodified.
+      - Shared: `npm run test:shared -- contwnd bitmap-contour bitmappaint --maxWorkers=2` passed six tests in three files. Coverage includes the original elliptical extrema and start point, point insertion geometry, workspace bounds, and the native per-channel transparency mask. WRITER-047 records the native alpha combination's treatment of existing partial transparency.
+      - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
+      - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T14:58:44.266Z"
+doc_updated_at: "2026-12-07T15:16:40.487Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

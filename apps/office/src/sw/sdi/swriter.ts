@@ -113,6 +113,9 @@ export interface WriterViewCommandTarget {
   readonly OpenGotoPage: () => Promise<boolean>;
   readonly MoveToAdjacentPage: (forward: boolean) => boolean;
   readonly GetRedlineAcceptChild: () => import("../source/uibase/misc/redlndlg").SwRedlineAcceptChild;
+  readonly GetContourDialog: () => import("../../svx/source/dialog/contdlg").SvxContourDlgChildWindow<
+    import("../source/core/graphic/ndgrf").SwGrfNode
+  >;
   readonly GetWordCount: () => import("../source/uibase/dialog/wordcountwrapper").SwWordCountWrapper;
   readonly GetPageStatus: () => readonly [label: string, tooltip: string];
   readonly OpenPageDialog: () => Promise<boolean>;

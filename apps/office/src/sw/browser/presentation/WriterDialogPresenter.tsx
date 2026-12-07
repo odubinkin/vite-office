@@ -1,6 +1,7 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { ContourEditor } from "../../../svx/browser/ContourEditor";
 import { WriterGraphicSizeCheckDialog } from "./WriterGraphicSizeCheckDialog";
 import { WriterInsertGraphicDialog } from "./WriterInsertGraphicDialog";
 import { WriterCaptionDialog } from "./WriterCaptionDialog";
@@ -65,6 +66,8 @@ export function WriterDialogPresenter({
   const wordCount = view.GetWordCount(),
     fieldDialog = view.GetFieldDialog(),
     redlineChild = view.GetRedlineAcceptChild();
+  const contour = view.GetContourDialog();
+  const contourDraft = contour.GetDraft();
   const redlineComment = request?.request.kind === "redline-comment" ? request.request : undefined;
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
   const namedPageRequest =
@@ -77,6 +80,34 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {contour.IsOpen() && contourDraft && (
+        <ContourEditor
+          key={contourDraft.generation}
+          owner={contour}
+          draft={contourDraft}
+          canApply={view.QueryState(WRITER_COMMAND_IDS.contourExecute).enabled}
+          localize={
+            /** Uses the application's native localization service. @param key - SVX resource key. @param fallback - Original English label. @returns Current label. */
+            (key, fallback) => localization.GetText(key, fallback)
+          }
+          renderHeader={
+            /** Supplies the Writer dialog header for this modeless child. @param title - Original window title. @param close - Close request. @returns Native host header. */
+            (title, close) => <WriterDialogHeader title={title} onClose={close} />
+          }
+          onApply={
+            /** Dispatches the original contour Apply slot. @returns Whether the draft was applied. */ () => {
+              const result = view.Execute(WRITER_COMMAND_IDS.contourExecute);
+              return result.status === "executed" && result.value === true;
+            }
+          }
+          onClose={
+            /** Releases the contour child and restores the editor focus. @returns Nothing. */ () => {
+              contour.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
       {redlineChild.IsOpen() && (
         <WriterManageChangesDialog
           owner={redlineChild}

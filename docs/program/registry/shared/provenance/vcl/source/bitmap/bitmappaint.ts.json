@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/vcl/source/bitmap/bitmappaint.ts",
+    "upstreamPath": "vcl/source/bitmap/bitmappaint.cxx",
+    "localSymbols": [
+      "CreateAlphaMask",
+      "GetBitmapColor"
+    ],
+    "upstreamSymbols": [
+      "Bitmap::CreateAlphaMask(const Color& rTransColor, sal_uInt8 nTol)"
+    ],
+    "preservedResponsibilities": [
+      "Creates the original bitmap color-key alpha mask from inclusive channel tolerances."
+    ],
+    "omittedResponsibilities": [
+      "The graphics device supplies decoded RGBA samples."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmappaint.ts",
+          "marker": "CreateAlphaMask"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmappaint.ts",
+          "marker": "GetBitmapColor"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmappaint.test.ts",
+          "marker": "creates a channel-wise color key"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/bitmap/bitmappaint.cxx",
+          "marker": "Bitmap::CreateAlphaMask(const Color& rTransColor, sal_uInt8 nTol)"
+        }
+      ]
+    }
+  }
+}

@@ -32,6 +32,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
           "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
         }
       ],
       "upstream": [
@@ -57,7 +65,8 @@
       "Registers the Writer BaseShell table-cell background slot with its original table selection admission.",
       "Routes the native caption command through the Writer view shell.",
       "Installs the original Writer Insert Image command on the view shell.",
-      "Makes the native Graphic Size Check slot available through the persistent Writer dispatcher."
+      "Makes the native Graphic Size Check slot available through the persistent Writer dispatcher.",
+      "Connects the contour child toggle and Apply to the active view command stack."
     ]
   },
   "legacyOrder": 262

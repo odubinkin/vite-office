@@ -47,3 +47,19 @@ it("uses the original Sobel threshold and output row for opaque images", /** Exe
     [2, 1],
   ]);
 });
+
+it("uses the original workspace as the scan bounds and excludes its border", /** Checks a nonzero VCL work rectangle and inclusively measured small bounds. @returns Nothing. */ () => {
+  const pixels = new Uint8ClampedArray(10 * 10 * 4).fill(255);
+  expect(GetBitmapContour(pixels, 10, 10, true, [2, 3, 7, 8])).toEqual([
+    [3, 4],
+    [3, 5],
+    [3, 6],
+    [3, 7],
+    [6, 7],
+    [6, 6],
+    [6, 5],
+    [6, 4],
+    [3, 4],
+  ]);
+  expect(GetBitmapContour(pixels, 10, 10, true, [2, 3, 5, 8])).toEqual([]);
+});

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/browser/ContourWindow.tsx",
+          "marker": "ContourWindow"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.test.ts",
+          "marker": "starts flattened native ellipses"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/svx/browser/ContourWindow.tsx",
+    "rationale": "Presents the original graphic, editing workspace, and selectable contour in device coordinates through browser SVG and pointer events. The browser path editor represents linear vertices and flattened ellipses.",
+    "responsibilities": [
+      "Presents the original graphic, editing workspace, and selectable contour in device coordinates through browser SVG and pointer events."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser DOM, React, Worker, storage, or lifecycle APIs replace the corresponding native platform boundary."
+    },
+    "status": "local-only"
+  }
+}

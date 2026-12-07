@@ -15,7 +15,8 @@
       "Provides the active Writer view to the Insert Caption child options.",
       "Presents the native Insert Image request and resolves its embedded raster and frame-style result.",
       "Presents Graphic Size Check and routes its image properties request through the native frame pages.",
-      "Exchanges the native image flip item with the selected Image properties command."
+      "Exchanges the native image flip item with the selected Image properties command.",
+      "Hosts the original per-view modeless contour child and dispatches the native contour execute slot."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -66,6 +67,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
         }
       ],
       "upstream": [

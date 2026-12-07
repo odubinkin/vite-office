@@ -1,0 +1,72 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/svx/source/dialog/contwnd.ts",
+    "upstreamPath": "svx/source/dialog/contwnd.cxx",
+    "localSymbols": [
+      "contourShape",
+      "nearestContourEdge",
+      "openContourRing",
+      "replaceContourRing"
+    ],
+    "upstreamSymbols": [
+      "ContourWindow::GetPolyPolygon",
+      "ContourWindow::MouseButtonUp"
+    ],
+    "preservedResponsibilities": [
+      "Combines linear contour editing with the native circle segment order and adaptive angle subdivision for ellipses."
+    ],
+    "omittedResponsibilities": [
+      "Generic Sdr curve control editing is outside this native contour window's device path model."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.ts",
+          "marker": "contourShape"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.ts",
+          "marker": "nearestContourEdge"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.ts",
+          "marker": "openContourRing"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.ts",
+          "marker": "replaceContourRing"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.test.ts",
+          "marker": "starts flattened native ellipses"
+        },
+        {
+          "path": "apps/office/src/svx/source/dialog/contwnd.test.ts",
+          "marker": "edits the nearest closed edge"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/contwnd.cxx",
+          "marker": "ContourWindow::GetPolyPolygon"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/contwnd.cxx",
+          "marker": "ContourWindow::MouseButtonUp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/svdraw/svdocirc.cxx",
+          "marker": "SdrCircObj::ImpCalcXPolyCirc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/curve/b2dcubicbezier.cxx",
+          "marker": "ImpSubDivAngleStart"
+        }
+      ]
+    }
+  }
+}

@@ -22,13 +22,17 @@
         "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts#uses the original Sobel threshold",
         "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx#static Bitmap DetectEdges",
         "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx#Bitmap::GetContour",
-        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxContourDlg::CreateAutoContour"
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxContourDlg::CreateAutoContour",
+        "vendor/libreoffice-reference/svx/source/dialog/contwnd.cxx#ContourWindow::MouseButtonUp",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#refreshes the editing object",
+        "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts#uses the original workspace as the scan bounds"
       ],
-      "justification": "Scans interior bitmap rows in the original order and preserves the VCL luminance, alpha and opaque edge rules. The browser caller supplies the whole decoded still raster and uses the original pixel grid.",
+      "justification": "Scans interior bitmap rows in the original order and preserves the VCL luminance, alpha and opaque edge rules. The browser caller supplies the whole decoded still raster and uses the original pixel grid. Uses original inclusive workspace limits when the contour child requests a restricted scan.",
       "knownViolations": [],
       "localSymbols": [
         "GetBitmapContour",
-        "DetectEdges"
+        "DetectEdges",
+        "BitmapContourRect"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "vcl/source/bitmap/bitmap.cxx",
