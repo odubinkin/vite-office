@@ -1,10 +1,11 @@
 ---
 id: "202612071220-36DG6T"
 title: "Connect Calc Clone Formatting to native attribute clipboard and grid selection"
-status: "DOING"
+result_summary: "Calc Clone Formatting applies worksheet attributes from the original standard toolbar."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "35 verified provenance markers across 15 runtime modules"
   findings:
     - "Pinned tdf167042 retains the original destination note through apply, undo and redo; both original toolbar modes pass."
-commit: null
+commit:
+  hash: "20e369f578d5e56663a78dd1177832eeb823038c"
+  message: "✨ 36DG6T calc: connect native Clone Formatting clipboard"
 comments:
   -
     author: "CODER"
     body: "Start: connect original Clone Formatting slot to the Calc attribute clipboard and grid pointer."
+  -
+    author: "CODER"
+    body: "Verified: pinned note preservation, native toolbar modes, clipboard and grid history."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "103 affected tests, 33 final focused tests with one worker, and all static checks passed; pinned tdf167042 note history verified."
+  -
+    type: "status"
+    at: "2026-12-07T12:38:39.068Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: pinned note preservation, native toolbar modes, clipboard and grid history."
 doc_version: 3
-doc_updated_at: "2026-12-07T12:34:53.925Z"
+doc_updated_at: "2026-12-07T12:38:39.069Z"
 doc_updated_by: "CODER"
 description: "Wire the native FormatPaintbrush slot and toolbar to the existing cell-format clipboard, tracked worksheet selections and paste history. Preserve applies-once and persistent modes, Escape, original clipboard independence, and destination cell values and notes."
 sections:
