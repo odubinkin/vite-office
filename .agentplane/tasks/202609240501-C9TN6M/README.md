@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 440
+revision: 441
 origin:
   system: "manual"
 depends_on:
@@ -884,6 +884,12 @@ comments:
       Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
 
       Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
+
+      Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
 
 events:
   -
@@ -1898,9 +1904,17 @@ events:
       Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
 
       Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
+  -
+    type: "comment"
+    at: "2026-12-07T17:05:50.367Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
+
+      Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:57:02.096Z"
+doc_updated_at: "2026-12-07T17:05:50.367Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

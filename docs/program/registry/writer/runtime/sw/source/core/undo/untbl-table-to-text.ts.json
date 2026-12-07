@@ -21,9 +21,10 @@
         "vendor/libreoffice-reference/sw/source/core/undo/untbl.cxx",
         "vendor/libreoffice-reference/sw/qa/uitest/table/tableToText.py",
         "vendor/libreoffice-reference/sw/qa/uitest/table/tdf51352.py",
-        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter8.cxx#testTdf147938"
+        "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter8.cxx#testTdf147938",
+        "vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#SwTextNode::MakeNewTextNode"
       ],
-      "justification": "Stores the actual structural owners and live text boundaries for native undo, restores table structure and text formatting, and reconverts the original numeric section on redo. Native DDE and chart detachment, complete content metadata and redline merge flags remain unrepresented. Nested table content, typed delimiter, tracked endpoints and actual history are tested within the represented Writer graph.",
+      "justification": "Stores the actual structural owners and live text boundaries for native undo, restores table structure and text formatting, and reconverts the original numeric section on redo. Native DDE and chart detachment, complete content metadata and redline merge flags remain unrepresented. Nested table content, typed delimiter, tracked endpoints and actual history are tested within the represented Writer graph. Restores the retained table-conversion paragraph with its independent formatting through the native split content operation.",
       "knownViolations": [],
       "localSymbols": [
         "SwUndoTableToText"

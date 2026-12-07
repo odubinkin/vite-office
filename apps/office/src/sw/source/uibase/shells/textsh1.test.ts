@@ -6,9 +6,16 @@ import { describe, expect, it, vi } from "vitest";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { createRequestArguments, SfxRequest } from "../../../../sfx2/source/control/request";
 import { createWriterDocument } from "../../core/doc/doc";
-import { SwPosition } from "../../core/crsr/pam";
+import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
-import { SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
+import { SvxBreak, SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
+import { SfxInt16Item } from "../../../../svl/source/items/intitem";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { Size } from "../../../../tools/inc/gen";
+import { Graphic } from "../../../../vcl/source/gdi/graph";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { aFrameFormatSetRange } from "../../core/bastyp/init";
 import { RES_BREAK } from "../../../inc/hintids";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { SwDocShell } from "../app/docsh";
@@ -47,6 +54,61 @@ import type { WriterParagraphFormatValue } from "./textsh1";
 }
 
 describe("Writer text-shell commands", /** Groups Writer text-shell commands. @returns Test callback result. */ () => {
+  it("undoes and redoes a toolbar page break before an inline graphic in an already broken paragraph", /** Checks one native history entry for the split, existing break and original image anchor. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const doc = shell.GetDoc();
+    const first = shell.GetActiveParagraph();
+    first.SetText("First");
+    const original = doc.GetNodes().MakeTextNode("Following image");
+    const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+    const where = new SwPosition(original, original.Len());
+    const beforeBreak = new SwPosition(original, 0);
+    const graphicSelection = new SwPaM(where);
+    const frameItems = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+    try {
+      original.SetAttr(pageBreak);
+      frameItems.Put(new SwFormatAnchor(RndStdIds.FLY_AS_CHAR), true);
+      const graphic = doc
+        .GetDocumentContentOperationsManager()
+        .InsertGraphic(
+          graphicSelection,
+          new Graphic(new Uint8Array([1]), "image/png", new Size(600, 600)),
+          frameItems,
+        );
+      const table = doc.GetNodes().MakeTableNode("After image", { width: 3600 }, original);
+      table.AddColumnWidth(3600);
+      doc.GetNodes().AppendTableRow(table, 1);
+      const before = [...doc.paragraphs];
+      const text = original.GetText();
+      shell.SetPaM(beforeBreak);
+      const undo = doc.GetUndoManager();
+      const undoCount = undo.GetUndoActionCount();
+      expect(runValue(WRITER_COMMAND_IDS.insertPageBreak)).toBe(true);
+      expect(doc.paragraphs).toHaveLength(before.length + 1);
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(shell.GetActiveParagraph());
+      expect(graphic.GetAnchor().GetAnchorContentOffset()).toBe("Following image".length);
+      expect(undo.GetUndoActionCount()).toBe(undoCount + 1);
+      expect(shell.Undo()).toBe(true);
+      expect(doc.paragraphs).toEqual(before);
+      expect(original.GetText()).toBe(text);
+      expect((original.GetAttr(RES_BREAK) as SfxInt16Item).GetValue()).toBe(SvxBreak.PageBefore);
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(original);
+      expect(shell.Redo()).toBe(true);
+      expect(doc.paragraphs).toHaveLength(before.length + 1);
+      expect((shell.GetActiveParagraph().GetAttr(RES_BREAK) as SfxInt16Item).GetValue()).toBe(
+        SvxBreak.PageBefore,
+      );
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(shell.GetActiveParagraph());
+      expect(graphic.GetAnchor().GetAnchorContentOffset()).toBe("Following image".length);
+    } finally {
+      frameItems.Dispose();
+      graphicSelection.Dispose();
+      beforeBreak.Dispose();
+      where.Dispose();
+      pageBreak.Dispose();
+    }
+  });
+
   it("creates, navigates, renames and removes bookmarks and inserts a hard break through Writer slots", /** Checks the generated bookmark and break commands against canonical positions. @returns Completion. */ async () => {
     const { dialogs, runValue, shell } = createFixture();
     shell.Insert("AlphaBeta");

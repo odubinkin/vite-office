@@ -44,10 +44,10 @@ export class SwUndoSplitNode extends SwUndo {
     const document = context.GetDoc();
     const source = GetUndoTextNode(document, this.sourceParagraph);
     const trailing = this.trailingParagraph;
-    if (trailing === undefined)
-      throw new Error("SwUndoSplitNode has not created its trailing node.");
+    if (trailing?.GetIndex() !== source.GetIndex() + 1)
+      throw new Error("SwUndoSplitNode requires the adjacent continuation.");
     this.redline?.BeforeUndo(source);
-    document.GetDocumentContentOperationsManager().JoinTextNodes(source, trailing);
+    source.JoinNext();
     this.redline?.AfterUndo(source);
     if (this.m_pHistory !== undefined) {
       resetParagraphTextAttributes(source);
@@ -62,10 +62,11 @@ export class SwUndoSplitNode extends SwUndo {
     const splitPosition = new SwPosition(source, this.offset, "redline");
     const operations = document.GetDocumentContentOperationsManager();
     this.redline?.BeforeInsert(source, this.offset);
-    const provisional = operations.SplitNode(splitPosition);
-    splitPosition.Dispose();
-    if (this.trailingParagraph === undefined) this.trailingParagraph = provisional;
-    else operations.RestoreSplitTextNode(provisional, this.trailingParagraph);
+    try {
+      this.trailingParagraph = operations.SplitNode(splitPosition, this.trailingParagraph);
+    } finally {
+      splitPosition.Dispose();
+    }
     this.redline?.AfterInsert(source, this.offset, this.trailingParagraph, 0);
     this.m_pHistory?.SetTmpEnd(this.m_pHistory.Count());
     const after = new SwPosition(this.trailingParagraph, 0);

@@ -188,6 +188,14 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "undoes and redoes a toolbar page break before an inline graphic"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "SplitNode"
         }
       ],
       "upstream": [
@@ -286,6 +294,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "DocumentContentOperationsManager::InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unspnd.cxx",
+          "marker": "SwUndoSplitNode::RedoImpl"
         }
       ]
     },
@@ -302,7 +314,8 @@
       "DetachCopyOfTable",
       "DeleteStructuralRange",
       "MoveDeleteBoundary",
-      "ReRead"
+      "ReRead",
+      "SplitNode"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -341,7 +354,8 @@
       "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices.",
       "Rereads a single-node embedded graphic range, registering its reversible data swap and updating document state.",
       "Reread resets the graphic mirror item when the stored native mode differs from Dont.",
-      "Admits an explicitly page-anchored raster at the document body cursor without requiring a text node, including Worker restoration."
+      "Admits an explicitly page-anchored raster at the document body cursor without requiring a text node, including Worker restoration.",
+      "Restores a split continuation during SplitNode so history references keep their owner and live point hints are transferred in one split."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

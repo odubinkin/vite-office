@@ -714,4 +714,27 @@ test("mirrors inline images in paragraphs and table cells after changing their p
   await expect(second.locator('[data-writer-inline-graphic="Moving inline image"]')).toHaveCount(1);
   await expect(moving).toHaveCSS("transform", mirrored);
   await expect(tableImage).toHaveCSS("transform", mirrored);
+
+  await paragraph.click();
+  await page.keyboard.press("Home");
+  await page.getByRole("button", { name: "Page Break", exact: true }).click();
+  const third = page.getByRole("document", { name: "Page 3", exact: true });
+  const toolbar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await expect(third.getByRole("img", { name: "Moving inline image" })).toHaveCount(1);
+  await expect(third.getByRole("img", { name: "Table inline image" })).toHaveCount(1);
+  await expect(moving).toHaveCSS("transform", "none");
+  await expect(tableImage).toHaveCSS("transform", "none");
+
+  await toolbar.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(second.getByRole("img", { name: "Moving inline image" })).toHaveCount(1);
+  await expect(second.getByRole("img", { name: "Table inline image" })).toHaveCount(1);
+  await expect(third).toHaveCount(0);
+  await expect(moving).toHaveCSS("transform", mirrored);
+  await expect(tableImage).toHaveCSS("transform", mirrored);
+
+  await toolbar.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(third.getByRole("img", { name: "Moving inline image" })).toHaveCount(1);
+  await expect(third.getByRole("img", { name: "Table inline image" })).toHaveCount(1);
+  await expect(moving).toHaveCSS("transform", "none");
+  await expect(tableImage).toHaveCSS("transform", "none");
 });
