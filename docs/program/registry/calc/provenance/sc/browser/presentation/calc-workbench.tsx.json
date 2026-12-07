@@ -72,7 +72,8 @@
       "Limits pale blue grid highlighting to the pending sort-range warning.",
       "Exposes the source modeless reference request to the actual worksheet canvas.",
       "Lets the existing sheet canvas pick references for the active statistical child.",
-      "Binds original slot mode and worksheet pointer completion to the mounted grid."
+      "Binds original slot mode and worksheet pointer completion to the mounted grid.",
+      "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -311,6 +312,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
           "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [

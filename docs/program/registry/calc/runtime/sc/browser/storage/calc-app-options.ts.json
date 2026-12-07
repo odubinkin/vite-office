@@ -17,7 +17,8 @@
       "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
       "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
       "CAP-05f1b788-a21d-43bb-8ee6-646a8ca4cbfa",
-      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc"
+      "CAP-ad4aaf27-d519-4474-a298-f13a8f53ccfc",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -35,9 +36,10 @@
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
       ],
-      "justification": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value. Persists the original application preference independently of the workbook. Loads typed recent-function configuration from the browser application profile independently of the workbook. Stores original recent and favorite function ID lists independently of workbook storage.\n4FN58D: Retains the original office-wide SortList/List setting in native browser storage through the application's configuration boundary.\n3Y742J: Retains the original three Duplicate Records configuration properties in the browser application profile.",
+      "justification": "Connects the native Calc input configuration property to the browser storage API while retaining its original default in the absence of a saved value. Persists the original application preference independently of the workbook. Loads typed recent-function configuration from the browser application profile independently of the workbook. Stores original recent and favorite function ID lists independently of workbook storage.\n4FN58D: Retains the original office-wide SortList/List setting in native browser storage through the application's configuration boundary.\n3Y742J: Retains the original three Duplicate Records configuration properties in the browser application profile.\nH0PMSZ: Persists the original layout Zoom property names and defaults in browser storage.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcAppConfig",

@@ -221,7 +221,12 @@ export class ScTabViewShell extends ScViewFunc {
     private readonly viewShellDoc: ScDocShell,
     module: ScModule | null = null,
   ) {
-    const data = new ScViewData(viewShellDoc.GetDocument());
+    const options = viewShellDoc.GetAppOptions();
+    const data = new ScViewData(viewShellDoc.GetDocument(), {
+      type: options.GetZoomType(),
+      value: options.GetZoom(),
+      pageValue: 60,
+    });
     super(data, viewShellDoc, module);
     // Native pView constructor initialization follows super because JavaScript forbids this before the base constructor.
     data["pView"] = this;

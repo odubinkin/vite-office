@@ -32,7 +32,7 @@ export function CellsAt(
       direction > 0 ? Math.min(maximum, to[0], range.mnRow2) : Math.max(0, from[0], range.mnRow1);
     const length = Math.abs(boundary - index) + 1;
     const twips = "maValue" in range ? range.maValue : range.mnValue;
-    const cell = ScViewData.ToPixel(twips, 1 / 15);
+    const cell = ScViewData.ToPixel(twips, view.GetZoomedPixelsPerTwip());
     const fits = cell ? Math.floor(pixels / cell) : length;
     if (fits < length) {
       const clipped = index + direction * fits;

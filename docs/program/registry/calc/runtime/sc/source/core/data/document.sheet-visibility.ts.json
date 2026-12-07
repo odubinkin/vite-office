@@ -18,7 +18,8 @@
       "CAP-ef411d57-b025-407e-a0b7-fce8342cdeda",
       "CAP-211b5dc6-a580-4baf-a71e-d3af2e1c746f",
       "CAP-d9e3bd7a-f47f-4958-81a7-e7ef31935bf3",
-      "CAP-17e6ea35-6788-440f-af21-d5647d785cd0"
+      "CAP-17e6ea35-6788-440f-af21-d5647d785cd0",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -30,9 +31,10 @@
         "apps/office/src/sc/source/filter/oox/excelfilter.test.ts",
         "sc/source/core/data/document.cxx",
         "sc/inc/document.hxx",
-        "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts"
+        "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
       ],
-      "justification": "Forwards native display state through the actual ScTable, preserves missing-sheet results and carries the original visible-tab hint. Embedded-object view handling and named sheet view holders remain outside this represented Calc view. J0Z0KF worksheet pane checkpoint. The existing detached sheet view carries pane geometry alongside grid visibility and cursor. Valid axes, first and second origins, and active-pane normalization use the document sheet limits. Carries optional imported per-table selection flags without changing the live ScMarkData owner or confusing selection with sheet visibility.",
+      "justification": "Forwards native display state through the actual ScTable, preserves missing-sheet results and carries the original visible-tab hint. Embedded-object view handling and named sheet view holders remain outside this represented Calc view. J0Z0KF worksheet pane checkpoint. The existing detached sheet view carries pane geometry alongside grid visibility and cursor. Valid axes, first and second origins, and active-pane normalization use the document sheet limits. Carries optional imported per-table selection flags without changing the live ScMarkData owner or confusing selection with sheet visibility.\nH0PMSZ: Retains native imported per-sheet view fields while the worksheet shell is absent.",
       "knownViolations": [],
       "localSymbols": [
         "FetchTable",
@@ -42,7 +44,9 @@
         "SetVisibleTab",
         "getSheetPaneLayout",
         "setSheetPaneLayout",
-        "sanitizeSheetPane"
+        "sanitizeSheetPane",
+        "getSheetZoom",
+        "setSheetZoom"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/document.cxx",

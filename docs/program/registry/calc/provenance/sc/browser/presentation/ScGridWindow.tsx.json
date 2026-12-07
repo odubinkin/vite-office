@@ -57,7 +57,8 @@
       "Carries the native typing signal through the Calc grid edit surface.",
       "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane.",
       "Places the preview within the original grid panes without changing the user's marked range.",
-      "Projects active brush pointer feedback and forwards cancellation with the original completed capture."
+      "Projects active brush pointer feedback and forwards cancellation with the original completed capture.",
+      "Applies the active zoom to paint and pointer hits across the original pane geometry."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -216,6 +217,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
           "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [

@@ -38,9 +38,15 @@ export function useCalcGridTracking(
         wheelTarget = client.parentElement ?? client;
       /** Routes wheel deltas according to the pointer's left/right and top/bottom pair. @param event - Browser wheel event. @returns Nothing. */
       function wheel(event: WheelEvent): void {
+        if (event.ctrlKey) {
+          if (client.closest("[inert]")) return;
+          if (event.deltaY) controller.zoom.Step(event.deltaY < 0);
+          event.preventDefault();
+          return;
+        }
         const viewport = controller.viewport;
         const outline = (event.target as Element).closest("[data-calc-outline]");
-        if ((!viewport.splitColumns && !viewport.splitRows && !outline) || event.ctrlKey) return;
+        if (!viewport.splitColumns && !viewport.splitRows && !outline) return;
         const bounds = client.getBoundingClientRect();
         const inset = calcGridInsets(controller.viewData, viewport.rowHeight);
         const x = calcGridInlineOffset(client, event.clientX) - inset.left;

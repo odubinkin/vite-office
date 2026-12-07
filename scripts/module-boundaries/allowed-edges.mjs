@@ -1,5 +1,6 @@
 /** @fileoverview Original source-backed runtime module edges, kept separate from the dependency scanner without changing their authority or contents. */
 export const allowedEdges = new Map([
+  ["basegfx", new Set()],
   // Original core Library_ucb1 uses SDK command/identifier declarations; file Library_ucpfile1 links comphelper/cppu/cppuhelper/sal and SDK interfaces; filstr.hxx also uses the actual pinned libc++ std::mutex.
   ["ucb", new Set(["comphelper", "cppu", "cppuhelper", "external", "offapi", "sal", "udkapi"])],
   // Original Library_ucbhelper uses SDK interfaces and CPPU/cppuhelper; command, sink, request and identifier owners consume these exact modules.
@@ -207,6 +208,8 @@ export const allowedEdges = new Map([
   [
     "sc",
     new Set([
+      // Library_sc links basegfx, and tabview.cxx applies its zoom progression to the grid.
+      "basegfx",
       // Original xlstyle.hxx owns ComplexColor; Library_scfilt.mk links docmodel.
       "docmodel",
       // Original scerrors.hxx includes comphelper/errcode.hxx; Library_sc links comphelper.

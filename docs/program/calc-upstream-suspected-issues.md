@@ -10491,3 +10491,26 @@ preserves the source scanner's delimiters and selection behavior.
 
 - [Reference finder delimiters and scanning](../../vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx#L30)
 - [Calc reference finder regression](../../apps/office/src/sc/source/core/tool/reffind.test.ts)
+
+## CALC-1069: Zoom display and ODS settings can lose one percentage point
+
+Calc stores zoom through a double fraction and truncates that fraction after
+multiplying by 100 when reporting status and writing ODS settings. Entering
+113% sets the grid to a 1.13 scale, while status and ODS settings report
+112%. Calc preserves the native scale and these separate reporting and
+serialization conversions.
+
+- [Source zoom fraction](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L1194)
+- [Zoom status projection](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L339)
+- [Native ODS view values](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L3963)
+- [Calc zoom persistence regression](../../apps/office/src/sc/browser/presentation/calc-zoom.test.tsx)
+
+## CALC-1070: Optimal zoom cannot fall back to the first tab of an ordered mark
+
+The native bounds check changes the tab only when it is both before the
+start of the mark and after its end. With ordered tab endpoints the
+condition cannot be true. Calc likewise calculates the fit with the
+current data tab's column and row geometry.
+
+- [Source marked-tab check](../../vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx#L1431)
+- [Calc optimal zoom geometry](../../apps/office/src/sc/source/ui/view/tabview2.zoom.ts)

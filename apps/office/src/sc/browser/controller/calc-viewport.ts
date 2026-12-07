@@ -102,7 +102,7 @@ function splitSize(twips: number, header: number, size: number): number {
   return pixels > 0 && pixels <= size - 30 ? pixels : 0;
 }
 
-/** Measures a scrollable leading band in actual sheet geometry. @param table - Sheet. @param logical - Requested logical offset. @param size - Leading pane size. @param maximum - Axis index limit. @param pixels - Native extent query. @param atPixel - Native coordinate query. @returns Actual band geometry and clamped offset. */
+/** Measures a scrollable leading band in actual sheet geometry. @param table - Sheet. @param logical - Requested logical offset. @param size - Leading pane size. @param maximum - Axis index limit. @param pixels - Native extent query. @param atPixel - Native coordinate query. @param factor - Device pixels per twip. @returns Actual band geometry and clamped offset. */
 function measureLeading(
   table: ScTable,
   logical: number,
@@ -110,15 +110,16 @@ function measureLeading(
   maximum: number,
   pixels: typeof columnPixels,
   atPixel: typeof columnAtPixel,
+  factor: number,
 ): [CalcSplitBand, number] {
-  const position = Math.max(0, Math.min(logical, pixels(table, 0, maximum) - size));
-  const first = atPixel(table, position, maximum);
+  const position = Math.max(0, Math.min(logical, pixels(table, 0, maximum, factor) - size));
+  const first = atPixel(table, position, maximum, factor);
   return [
     {
       pixels: size,
       first,
-      displacement: position - pixels(table, 0, first - 1),
-      count: atPixel(table, position + size, maximum) - first + 1,
+      displacement: position - pixels(table, 0, first - 1, factor),
+      count: atPixel(table, position + size, maximum, factor) - first + 1,
     },
     position,
   ];
@@ -156,6 +157,31 @@ export class CalcViewport {
     const leftWidth = frozenColumns ? frozenColumns.pixels - 1 : leadingWidth || bodyWidth;
     const topHeight = frozenRows ? frozenRows.pixels - 1 : leadingHeight || bodyHeight;
     return [part & 1 ? bodyWidth : leftWidth, part & 2 ? bodyHeight : topHeight];
+  }
+
+  /** Measures the native fit pane bounds without header or splitter space. @param view - Active Calc view. @param wholePage - Use the largest pane for the page fit. @returns Device pixels. */
+  GetZoomFitSize(view: ScViewData, wholePage: boolean): ScGridWindowSize {
+    if (!this.client?.width || !this.client.height) return [0, 0];
+    const { width, height } = this.client;
+    const { bodyWidth, bodyHeight, frozenColumns, frozenRows, leadingWidth, leadingHeight } =
+      this.Axes(view, width, height);
+    const part = view.GetActivePart();
+    return [
+      frozenColumns
+        ? bodyWidth + frozenColumns.pixels - 1
+        : wholePage
+          ? Math.max(bodyWidth, leadingWidth)
+          : part & 1
+            ? bodyWidth
+            : leadingWidth || bodyWidth,
+      frozenRows
+        ? bodyHeight + frozenRows.pixels - 1
+        : wholePage
+          ? Math.max(bodyHeight, leadingHeight)
+          : part & 2
+            ? bodyHeight
+            : leadingHeight || bodyHeight,
+    ];
   }
 
   /** Takes a pending scroll-track update for the attached DOM grid. @returns Physical positions when queued. */
@@ -204,8 +230,8 @@ export class CalcViewport {
       );
       if (origin === first) continue;
       const pixels = horizontal
-        ? columnPixels(table, 0, origin - 1)
-        : rowPixels(table, 0, origin - 1);
+        ? columnPixels(table, 0, origin - 1, axes.factor)
+        : rowPixels(table, 0, origin - 1, axes.factor);
       if (leading) {
         if (horizontal) this.leadingX = pixels;
         else this.leadingY = pixels;
@@ -231,6 +257,7 @@ export class CalcViewport {
   SplitDevice(view: ScViewData): ScSplitDevice {
     const doc = view.GetDocument(),
       table = doc.FetchTable(view.GetTabNumber()) as ScTable;
+    const factor = view.GetZoomedPixelsPerTwip();
     /** Adapts one measured browser axis to native offset and cell hit-testing. @param size - Visible span. @param header - Header width or height. @param maximum - Last cell index. @param pixels - Axis pixel extent. @param atPixel - Axis hit test. @returns Axis geometry. */
     function axis(
       size: number,
@@ -245,10 +272,12 @@ export class CalcViewport {
         offset:
           /** Computes signed pixels between cell boundaries. @param first - Origin index. @param index - Target index. @returns Pixel delta. */
           (first, index) =>
-            index >= first ? pixels(table, first, index - 1) : -pixels(table, index, first - 1),
+            index >= first
+              ? pixels(table, first, index - 1, factor)
+              : -pixels(table, index, first - 1, factor),
         cellAt:
           /** Finds the actual cell at an absolute pixel position. @param absolutePixel - Pixel from sheet start. @returns Cell index. */
-          (absolutePixel) => atPixel(table, absolutePixel, maximum),
+          (absolutePixel) => atPixel(table, absolutePixel, maximum, factor),
       };
     }
     const { left, top } = calcGridInsets(view, this.current.rowHeight);
@@ -277,6 +306,7 @@ export class CalcViewport {
     if (!stored) return { left: 0, top: 0, stored };
     const {
       table,
+      factor,
       horizontal,
       vertical,
       frozenColumns,
@@ -286,16 +316,16 @@ export class CalcViewport {
       xBase,
       yBase,
     } = this.Axes(view, width, height);
-    this.leadingX = columnPixels(table, 0, layout.first[0] - 1);
-    this.leadingY = rowPixels(table, 0, layout.first[1] - 1);
+    this.leadingX = columnPixels(table, 0, layout.first[0] - 1, factor);
+    this.leadingY = rowPixels(table, 0, layout.first[1] - 1, factor);
     const right =
       frozenColumns || leadingWidth ? ScHSplitPos.SC_SPLIT_RIGHT : ScHSplitPos.SC_SPLIT_LEFT;
     const bottom =
       frozenRows || leadingHeight || layout.verticalMode === SheetSplitMode.NONE
         ? ScVSplitPos.SC_SPLIT_BOTTOM
         : ScVSplitPos.SC_SPLIT_TOP;
-    const x = columnPixels(table, 0, view.GetPosX(right) - 1) - xBase;
-    const y = rowPixels(table, 0, view.GetPosY(bottom) - 1) - yBase;
+    const x = columnPixels(table, 0, view.GetPosX(right) - 1, factor) - xBase;
+    const y = rowPixels(table, 0, view.GetPosY(bottom) - 1, factor) - yBase;
     this.horizontalAnchor = horizontal.Restore(x);
     this.verticalAnchor = vertical.Restore(y);
     return {
@@ -343,6 +373,7 @@ export class CalcViewport {
     if (!document.FetchTable(view.GetTabNumber())) return;
     const {
       table,
+      factor,
       horizontal,
       vertical,
       bodyWidth,
@@ -356,8 +387,8 @@ export class CalcViewport {
     } = this.Axes(view, width, height);
     const x = horizontal.ToLogical(left) + xBase;
     const y = vertical.ToLogical(top) + yBase;
-    const firstColumn = columnAtPixel(table, x, document.MaxCol());
-    const firstRow = rowAtPixel(table, y, document.MaxRow());
+    const firstColumn = columnAtPixel(table, x, document.MaxCol(), factor);
+    const firstRow = rowAtPixel(table, y, document.MaxRow(), factor);
     let splitColumns: CalcSplitBand | undefined;
     let splitRows: CalcSplitBand | undefined;
     if (leadingWidth)
@@ -368,6 +399,7 @@ export class CalcViewport {
         document.MaxCol(),
         columnPixels,
         columnAtPixel,
+        factor,
       );
     if (leadingHeight)
       [splitRows, this.leadingY] = measureLeading(
@@ -377,17 +409,19 @@ export class CalcViewport {
         document.MaxRow(),
         rowPixels,
         rowAtPixel,
+        factor,
       );
     this.current = {
       ...this.current,
+      pixelsPerTwip: factor,
       firstColumn,
       firstRow,
-      columns: columnAtPixel(table, x + bodyWidth, document.MaxCol()) - firstColumn + 2,
-      rows: rowAtPixel(table, y + bodyHeight, document.MaxRow()) - firstRow + 2,
+      columns: columnAtPixel(table, x + bodyWidth, document.MaxCol(), factor) - firstColumn + 2,
+      rows: rowAtPixel(table, y + bodyHeight, document.MaxRow(), factor) - firstRow + 2,
       scrollLeft: left,
       scrollTop: top,
-      columnOffset: x - columnPixels(table, 0, firstColumn - 1),
-      rowOffset: y - rowPixels(table, 0, firstRow - 1),
+      columnOffset: x - columnPixels(table, 0, firstColumn - 1, factor),
+      rowOffset: y - rowPixels(table, 0, firstRow - 1, factor),
       frozenColumns,
       frozenRows,
       splitColumns,
@@ -410,20 +444,21 @@ export class CalcViewport {
 
   /** Projects a native column onto the bounded track. @param view - Native view. @param column - Requested column. @param width - Client width. @returns Physical offset. */
   LeftForColumn(view: ScViewData, column: number, width: number): number {
-    const { table, horizontal, xBase } = this.Axes(view, width, this.client?.height ?? 0);
-    return horizontal.ToPhysical(columnPixels(table, 0, column - 1) - xBase);
+    const { table, factor, horizontal, xBase } = this.Axes(view, width, this.client?.height ?? 0);
+    return horizontal.ToPhysical(columnPixels(table, 0, column - 1, factor) - xBase);
   }
 
   /** Projects a native row onto the bounded track. @param view - Native view. @param row - Requested row. @param height - Client height. @returns Physical offset. */
   TopForRow(view: ScViewData, row: number, height: number): number {
-    const { table, vertical, yBase } = this.Axes(view, this.client?.width ?? 0, height);
-    return vertical.ToPhysical(rowPixels(table, 0, row - 1) - yBase);
+    const { table, factor, vertical, yBase } = this.Axes(view, this.client?.width ?? 0, height);
+    return vertical.ToPhysical(rowPixels(table, 0, row - 1, factor) - yBase);
   }
 
   /** Measures both logical and physical scroll domains from the browser client. @param view - Actual view. @param width - Client width. @param height - Client height. @returns Axis mappings and document dimensions. */
   private Axes(view: ScViewData, width: number, height: number) {
     const document = view.GetDocument();
     const table = document.FetchTable(view.GetTabNumber()) as ScTable;
+    const factor = view.GetZoomedPixelsPerTwip();
     const { left: headerWidth, top: headerHeight } = calcGridInsets(view, this.current.rowHeight);
     const widthWithoutHeader = Math.max(1, width - headerWidth);
     const heightWithoutHeader = Math.max(1, height - headerHeight);
@@ -434,7 +469,7 @@ export class CalcViewport {
             layout.first[0],
             layout.horizontalPosition,
             widthWithoutHeader,
-            columnPixels(table, layout.first[0], layout.horizontalPosition - 1),
+            columnPixels(table, layout.first[0], layout.horizontalPosition - 1, factor),
           )
         : undefined;
     const frozenRows =
@@ -443,7 +478,7 @@ export class CalcViewport {
             layout.first[1],
             layout.verticalPosition,
             heightWithoutHeader,
-            rowPixels(table, layout.first[1], layout.verticalPosition - 1),
+            rowPixels(table, layout.first[1], layout.verticalPosition - 1, factor),
           )
         : undefined;
     const leadingWidth =
@@ -460,20 +495,21 @@ export class CalcViewport {
     const bodyHeight =
       heightWithoutHeader -
       (frozenRows?.pixels ?? (leadingHeight ? leadingHeight + CALC_SPLIT_HANDLE_SIZE : 0));
-    const xBase = frozenColumns ? columnPixels(table, 0, frozenColumns.last) : 0;
-    const yBase = frozenRows ? rowPixels(table, 0, frozenRows.last) : 0;
+    const xBase = frozenColumns ? columnPixels(table, 0, frozenColumns.last, factor) : 0;
+    const yBase = frozenRows ? rowPixels(table, 0, frozenRows.last, factor) : 0;
     const horizontal = new ScrollAxis(
-      Math.max(0, columnPixels(table, 0, document.MaxCol()) - bodyWidth - xBase),
+      Math.max(0, columnPixels(table, 0, document.MaxCol(), factor) - bodyWidth - xBase),
       Math.max(0, this.current.scrollWidth - width),
       this.horizontalAnchor,
     );
     const vertical = new ScrollAxis(
-      Math.max(0, rowPixels(table, 0, document.MaxRow()) - bodyHeight - yBase),
+      Math.max(0, rowPixels(table, 0, document.MaxRow(), factor) - bodyHeight - yBase),
       Math.max(0, this.current.scrollHeight - height),
       this.verticalAnchor,
     );
     return {
       table,
+      factor,
       horizontal,
       vertical,
       bodyWidth,

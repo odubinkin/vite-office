@@ -1,0 +1,390 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+    "capabilityId": "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+    "suite": "calc",
+    "subsystem": "zoom",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc connects original worksheet zoom controls, geometry and per-sheet view settings",
+    "assertions": [
+      "View menu presets, the original Zoom Factor dialog and status slider use the active Sfx zoom items.",
+      "The Calc grid and fixed panes use one active view zoom for display, selection and scrolling.",
+      "The original synchronization setting targets all sheets or only the native mark set.",
+      "Normal and page-view zoom fields survive worker transfer and export through native ODS properties."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser inputs and measured panes host the native zoom options, state and command dispatch."
+    },
+    "gaps": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice.",
+      "The native numeric slots use typed Sfx items within browser dispatch. External UNO property-stream marshalling and desktop embedded frame modes are outside the workspace."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/tools/zoomtools.cxx",
+          "marker": "zoomIn("
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/tools/zoomtools.cxx",
+          "marker": "zoomOut("
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
+          "marker": "class SFX2_DLLPUBLIC SvxZoomItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
+          "marker": "SvxZoomEnableFlags"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/sfxsids.hrc",
+          "marker": "#define SID_ATTR_ZOOM "
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "tools::Long( fOldY * 100 )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/svx/zoomslideritem.hxx",
+          "marker": "class SVX_DLLPUBLIC SvxZoomSliderItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/items/zoomslideritem.cxx",
+          "marker": "SvxZoomSliderItem::SvxZoomSliderItem("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetSynchronizeZoom()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "ScAppCfg::ScAppCfg()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::SetZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::SetZoomType("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::CalcPPT()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewDataTable::ReadUserDataSequence("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewDataTable::WriteUserDataSequence("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::ReadUserDataSequence("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::WriteUserDataSequence("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::CalcZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDataSize()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::Construct("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "GetItemIfSet(SID_SC_OPT_SYNCZOOM)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "SID_SC_OPT_SYNCZOOM"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_ATTR_ZOOM: // status row"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_ATTR_ZOOMSLIDER:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case SID_ATTR_ZOOMSLIDER:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define FID_SCALE "
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::SetZoomPercentFromCommand("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::UpdateVarZoom()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/stbctrls/zoomsliderctrl.cxx",
+          "marker": "SvxZoomSliderControl::Offset2Zoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/stbctrls/zoomctrl.cxx",
+          "marker": "SvxZoomStatusBarControl::Command("
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/uiconfig/ui/zoommenu.ui",
+          "marker": "id=\"optimal\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/dialogs/zoom.cxx",
+          "marker": "SvxZoomDialog::SvxZoomDialog("
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/zoomdialog.ui",
+          "marker": "id=\"ZoomDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "id=\"synczoom\""
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests/zoom.py",
+          "marker": "def test_zoom_calc(self):"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:ZoomMenu"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/zoomdialog.ui",
+          "marker": "id=\"ZoomDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "id=\"synczoom\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/basegfx/source/tools/zoomtools.ts",
+          "marker": "zoomIn"
+        },
+        {
+          "path": "apps/office/src/sfx2/inc/zoomitem.ts",
+          "marker": "SvxZoomItem"
+        },
+        {
+          "path": "apps/office/src/svx/inc/zoomslideritem.ts",
+          "marker": "SvxZoomSliderItem"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/appoptio.ts",
+          "marker": "ScAppCfg"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.sheet-visibility.ts",
+          "marker": "getSheetZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "SetZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page.ts",
+          "marker": "ScGridWindowSize"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.zoom-settings.ts",
+          "marker": "ReadZoomSettings"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.ts",
+          "marker": "ReadUserDataSequence"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+          "marker": "CalcZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "ScTabViewShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ModifySynchronizeZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpview.ts",
+          "marker": "ScTpContentOptions"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.zoom.ts",
+          "marker": "createCalcZoomInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-viewport.ts",
+          "marker": "GetZoomFitSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+          "marker": "CalcZoomController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeCalcDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "encodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-sheet-view-codec.ts",
+          "marker": "decodeCalcSheetView"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
+          "marker": "CalcStatusBar"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcZoomStatus.tsx",
+          "marker": "CalcZoomStatus"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScZoomDlg.tsx",
+          "marker": "ScZoomDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellInput.tsx",
+          "marker": "ScCellInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScCellText.tsx",
+          "marker": "ScCellText"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-text-layout.ts",
+          "marker": "cellTypography"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "CalcGridAxis"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-reveal-cell.ts",
+          "marker": "revealCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/column-geometry.ts",
+          "marker": "columnAtPixel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/row-geometry.ts",
+          "marker": "rowAtPixel"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ScCalcOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
+          "marker": "useCalcGridTracking"
+        },
+        {
+          "path": "apps/office/src/sc/browser/storage/calc-app-options.ts",
+          "marker": "createCalcAppConfig"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
+          "marker": "CalcOptionsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "applies native slider steps, selected-cell fit"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "applies the View options synchronization choice"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+          "marker": "uses the top-level ODS zoom only for sheets"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071238-H0PMSZ/README.md",
+          "marker": "Connect Calc worksheet zoom controls and persisted view geometry"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1069"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1070"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-worksheet-zoom",
+    "scopeLimitations": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice.",
+      "The native numeric slots use typed Sfx items within browser dispatch. External UNO property-stream marshalling and desktop embedded frame modes are outside the workspace."
+    ]
+  }
+}

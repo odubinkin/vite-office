@@ -1,9 +1,22 @@
 /** @fileoverview Calc application input configuration with an injected platform storage boundary. */
+import type { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import { ScUserList } from "../../../inc/userlist";
 import { ScAppOptions, type ScDuplicateRecordsOptions } from "../../../inc/appoptio";
 
 /** The represented Office.Calc input configuration property. */
 export interface ScAppInputConfig {
+  /** Reads the configured Calc layout zoom values. @returns Retained preferences. */
+  getZoom?(): {
+    readonly zoom?: number;
+    readonly type?: SvxZoomType;
+    readonly synchronize?: boolean;
+  };
+  /** Stores the original layout zoom percentage. @param value - Source percentage. @returns Nothing. */
+  putZoom?(value: number): void;
+  /** Stores the original layout zoom kind. @param value - Source kind. @returns Nothing. */
+  putZoomType?(value: SvxZoomType): void;
+  /** Stores the original synchronized zoom option. @param value - Source checkbox state. @returns Nothing. */
+  putSynchronizeZoom?(value: boolean): void;
   /** Reads the original Duplicate Records option overrides. @returns Retained properties. */
   getDuplicateRecords?(): Partial<ScDuplicateRecordsOptions>;
   /** Commits the original Duplicate Records options. @param options - Native profile settings. @returns Nothing. */
@@ -39,6 +52,10 @@ export class ScAppCfg extends ScAppOptions {
   /** Reads the configuration over the native defaults. @param input - Platform configuration access. @returns App configuration. */
   constructor(private readonly input: ScAppInputConfig) {
     super();
+    const zoom = input.getZoom?.();
+    if (zoom?.zoom !== undefined) super.SetZoom(zoom.zoom);
+    if (zoom?.type !== undefined) super.SetZoomType(zoom.type);
+    if (zoom?.synchronize !== undefined) super.SetSynchronizeZoom(zoom.synchronize);
     super.SetDuplicateRecordsOptions({
       ...this.GetDuplicateRecordsOptions(),
       ...input.getDuplicateRecords?.(),
@@ -60,6 +77,24 @@ export class ScAppCfg extends ScAppOptions {
     if (enabled !== undefined) super.SetDetectiveAuto(enabled);
     // ScAppCfg's shipped layout profile enables the Average and Sum bits.
     super.SetStatusFunc(input.getStatusFunc?.() ?? 514);
+  }
+
+  /** Updates the application layout percentage. @param value - Current percentage. @returns Nothing. */
+  override SetZoom(value: number): void {
+    super.SetZoom(value);
+    this.input.putZoom?.(value);
+  }
+
+  /** Updates the application layout zoom type. @param value - Current type. @returns Nothing. */
+  override SetZoomType(value: SvxZoomType): void {
+    super.SetZoomType(value);
+    this.input.putZoomType?.(value);
+  }
+
+  /** Updates the layout option for synchronized sheet zoom. @param value - Current option. @returns Nothing. */
+  override SetSynchronizeZoom(value: boolean): void {
+    super.SetSynchronizeZoom(value);
+    this.input.putSynchronizeZoom?.(value);
   }
 
   /** Writes the original Duplicate Records option group to the application profile. @param options - Retained dialog options. @returns Nothing. */

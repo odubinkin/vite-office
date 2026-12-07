@@ -37,6 +37,7 @@ import {
   NAVIGATOR_COMMAND,
   SIDEBAR_COMMAND,
 } from "../workflows/calc-sidebar";
+import { createCalcZoomInterface } from "../../sdi/tabvwsh.zoom";
 import { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcFileWorkflows } from "../workflows/calc-file-workflows";
 import { createCalcStatusBarShell } from "../workflows/calc-status-bar";
@@ -90,6 +91,13 @@ export function createCalcSession(
       ),
     ),
     createSfxShell(controller, createCalcCalculationInterface()),
+    createSfxShell(
+      controller,
+      createCalcZoomInterface(
+        /** Keeps the source Zoom dialog exclusive with other sheet dialogs. @returns Availability. */ () =>
+          !sheetWorkflows.HasSheetDialog(),
+      ),
+    ),
     createSfxShell(controller, createCalcWorksheetAidInterface()),
     createSfxShell(controller, createCalcInputWindowInterface()),
     createSfxShell(

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/basegfx/source/tools/zoomtools.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "zoomIn",
+      "zoomOut"
+    ],
+    "upstreamPath": "basegfx/source/tools/zoomtools.cxx",
+    "upstreamSymbols": [
+      "zoomIn",
+      "zoomOut"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the geometric zoom steps and the original milestone rounding."
+    ],
+    "omittedResponsibilities": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/basegfx/source/tools/zoomtools.ts",
+          "marker": "zoomIn"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/tools/zoomtools.cxx",
+          "marker": "zoomIn("
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/tools/zoomtools.cxx",
+          "marker": "zoomOut("
+        }
+      ]
+    }
+  }
+}

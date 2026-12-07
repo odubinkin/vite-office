@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sc/browser/presentation/calc-cell-text-layout.ts",
     "rationale": "Projects effective Calc output decisions to CSS writing modes and transforms while browser grid positioning and clipping continue to own the text box.",
     "responsibilities": [
-      "Projects effective Calc output decisions to CSS writing modes and transforms while browser grid positioning and clipping continue to own the text box."
+      "Projects effective Calc output decisions to CSS writing modes and transforms while browser grid positioning and clipping continue to own the text box.",
+      "Uses the active worksheet device factor when rendering cell and editor typography."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -18,6 +19,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-cell-text-layout.ts",
           "marker": "calcCellTextLayoutStyle"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-cell-text-layout.ts",
+          "marker": "cellTypography"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     }

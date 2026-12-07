@@ -11,6 +11,9 @@ import type {
   ViewSettings,
 } from "../../../../xmloff/source/core/DocumentSettingsContext";
 import {
+  defaultSheetZoom,
+  getSheetZoom,
+  setSheetZoom,
   getSheetCursor,
   setSheetCursor,
   getSheetPaneLayout,
@@ -20,6 +23,7 @@ import {
   SheetSplitMode,
 } from "../../core/data/document.sheet-visibility";
 
+import { ReadZoomSettings, WriteZoomSettings } from "./viewdata.zoom-settings";
 import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
 
 const SC_FORMULABARHEIGHT = "FormulaBarHeight";
@@ -47,7 +51,9 @@ const viewOptions = new Map([
 export function ReadUserDataSequence(document: ScDocument, views: ViewSettings): void {
   const options = document.GetViewOptions();
   const grid = new ScGridOptions(options.GetGridOptions());
-  for (const [key, value, type] of views[0] ?? []) {
+  const primary = views[0] ?? [];
+  const defaultZoom = ReadZoomSettings(primary);
+  for (const [key, value, type] of primary) {
     const option = viewOptions.get(key);
     if (key === SC_ACTIVETABLE && typeof value === "string") {
       const name = unicode(value);
@@ -86,12 +92,17 @@ export function ReadUserDataSequence(document: ScDocument, views: ViewSettings):
           }
           setSheetCursor(document, tab[0], column, row);
           readPanes(document, tab[0], items);
+          const zoom = ReadZoomSettings(items);
+          if (zoom) setSheetZoom(document, tab[0], zoom);
         } finally {
           name.dispose();
         }
       }
     } else readGridOption(grid, key, value);
   }
+  if (defaultZoom)
+    for (let tab = 0; tab < document.GetTableCount(); tab++)
+      if (!getSheetZoom(document, tab)) setSheetZoom(document, tab, defaultZoom);
   options.SetGridOptions(grid);
 }
 
@@ -134,6 +145,7 @@ export function WriteUserDataSequence(document: ScDocument): ViewSettings {
     for (let index = 0; index < document.GetTableCount(); ++index) {
       if (document.GetName(index, name)) {
         const [column, row] = getSheetCursor(document, index);
+        const zoom = getSheetZoom(document, index);
         sheets.push([
           text(name),
           [
@@ -141,6 +153,7 @@ export function WriteUserDataSequence(document: ScDocument): ViewSettings {
             [SC_CURSORPOSITIONY, row],
             [SC_UNO_SHOWGRID, document.GetSheetShowGrid(index)],
             ...writePanes(document, index),
+            ...(zoom ? WriteZoomSettings(zoom) : []),
           ],
         ]);
       }
@@ -153,6 +166,7 @@ export function WriteUserDataSequence(document: ScDocument): ViewSettings {
         [SC_TABLES, sheets],
         [SC_ACTIVETABLE, active],
         [SC_FORMULABARHEIGHT, GetDocumentFormulaBarLines(document), "short"],
+        ...WriteZoomSettings(getSheetZoom(document, tab) ?? defaultSheetZoom),
         ...Array.from(
           viewOptions,
           /** Reads one supported view boolean. @param entry - Name and native option. @returns View property. */

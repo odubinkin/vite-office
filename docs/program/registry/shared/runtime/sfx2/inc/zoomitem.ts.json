@@ -8,7 +8,8 @@
     "suite": "shared",
     "subsystem": "docx-import",
     "capabilityIds": [
-      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6"
+      "CAP-ba76bd42-4b00-4278-9f8f-3970be0c5fa6",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,19 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sfx2/inc/zoomitem.ts",
-        "apps/office/src/sw/source/writerfilter/dmapper/SettingsTable.test.ts"
+        "apps/office/src/sw/source/writerfilter/dmapper/SettingsTable.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
+        "vendor/libreoffice-reference/include/sfx2/sfxsids.hrc",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx"
       ],
-      "justification": "SettingsTable consumed scalar/nested/format state now preserves original tab/zoom/view/hyphenation widths/defaults,19 boolean source fields, sticky compatibility assignments (WRITER449), first-value optional linked-style precedence and actual owned decimal/list strings. DomainMapper_Impl.GetSettingsTable now follows native lazy construction, so real RTF/OOXML source-format queries occur after mapper initialization; teardown destroys settings-owned strings. Native resolveSprmProps retains optional original resource references and returned-pointer ownership; original SvxZoomType identities/zoom conversion are used. Byte-exact fdo106029 and tdf146171 settings pass actual ZIP/OOXMLDocument/SAX/DomainMapper into source settings state. Full native QA export/layout, complete protection/grab bags, ApplyProperties/ApplySettingsTable/model/view/default owners and DOCX/XLSX UI drivers remain incomplete. No broad semantic/default/parity promotion.",
+      "justification": "SettingsTable consumed scalar/nested/format state now preserves original tab/zoom/view/hyphenation widths/defaults,19 boolean source fields, sticky compatibility assignments (WRITER449), first-value optional linked-style precedence and actual owned decimal/list strings. DomainMapper_Impl.GetSettingsTable now follows native lazy construction, so real RTF/OOXML source-format queries occur after mapper initialization; teardown destroys settings-owned strings. Native resolveSprmProps retains optional original resource references and returned-pointer ownership; original SvxZoomType identities/zoom conversion are used. Byte-exact fdo106029 and tdf146171 settings pass actual ZIP/OOXMLDocument/SAX/DomainMapper into source settings state. Full native QA export/layout, complete protection/grab bags, ApplyProperties/ApplySettingsTable/model/view/default owners and DOCX/XLSX UI drivers remain incomplete. No broad semantic/default/parity promotion.\nH0PMSZ: Carries the original zoom kind, flags, percentage and distinct native projection of the zoom fraction.",
       "knownViolations": [],
       "localSymbols": [
-        "SvxZoomType"
+        "SvxZoomType",
+        "SvxZoomItem",
+        "SvxZoomEnableFlags",
+        "zoomPercentFromFraction"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "include/sfx2/zoomitem.hxx",

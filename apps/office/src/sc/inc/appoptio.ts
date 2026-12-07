@@ -1,5 +1,6 @@
 /** @fileoverview Represented Calc application settings shared across documents in a Calc host. */
 
+import { SvxZoomType } from "../../sfx2/inc/zoomitem";
 import { OpCode } from "../../formula/inc/opcode";
 import { ScSubTotalFunc } from "./global";
 import { ScUserList } from "./userlist";
@@ -13,6 +14,40 @@ export interface ScDuplicateRecordsOptions {
 
 /** The application-level Detective refresh option. */
 export class ScAppOptions {
+  private zoom = 100;
+  private zoomType = SvxZoomType.PERCENT;
+  private synchronizeZoom = true;
+
+  /** Reads the original application zoom default. @returns Percentage. */
+  GetZoom(): number {
+    return this.zoom;
+  }
+
+  /** Updates the percentage used for subsequent Calc views. @param value - Original percentage. @returns Nothing. */
+  SetZoom(value: number): void {
+    this.zoom = value;
+  }
+
+  /** Reads the original application default zoom kind. @returns Source mode. */
+  GetZoomType(): SvxZoomType {
+    return this.zoomType;
+  }
+
+  /** Updates the zoom kind used for subsequent Calc views. @param value - Original type. @returns Nothing. */
+  SetZoomType(value: SvxZoomType): void {
+    this.zoomType = value;
+  }
+
+  /** Reads the native option to synchronize all worksheet zooms. @returns Synchronization state. */
+  GetSynchronizeZoom(): boolean {
+    return this.synchronizeZoom;
+  }
+
+  /** Enables or disables native synchronization of sheet zooms. @param value - Configuration state. @returns Nothing. */
+  SetSynchronizeZoom(value: boolean): void {
+    this.synchronizeZoom = value;
+  }
+
   private detectiveAuto = true;
   private userLists: ScUserList | undefined;
 

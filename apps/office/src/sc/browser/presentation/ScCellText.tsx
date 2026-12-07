@@ -42,8 +42,10 @@ export function ScCellText({
   textRuns,
   paintUnderline,
   paintEffects,
+  zoom = 1,
 }: {
   readonly text: string;
+  readonly zoom?: number;
   readonly pattern: ScPatternAttr;
   readonly conditional?: SfxItemSet | undefined;
   readonly layout?: ScCellTextLayout;
@@ -98,7 +100,7 @@ export function ScCellText({
         effective === ScriptType.ASIAN ? 112 : effective === ScriptType.COMPLEX ? 117 : 101,
         conditional,
       ) as SvxFontHeightItem;
-      const points = rich?.points?.[effective] ?? fontHeight.GetHeight() / 20;
+      const points = (rich?.points?.[effective] ?? fontHeight.GetHeight() / 20) * zoom;
       const glyphSize = (points * (escape?.size ?? 100)) / 100;
       const fontSize = `${glyphSize}pt`;
       const color =
@@ -166,7 +168,7 @@ export function ScCellText({
                 fontWeight: [400, 100, 200, 300, 350, 400, 500, 600, 700, 800, 900][weight],
                 fontStyle: ["normal", "oblique", "italic"][posture],
                 ...cellEmphasisStyle(rich?.emphasis ?? mark),
-                letterSpacing: rich?.spacing === undefined ? undefined : `${rich.spacing}pt`,
+                letterSpacing: rich?.spacing === undefined ? undefined : `${rich.spacing * zoom}pt`,
                 fontKerning:
                   rich?.pairKerning === undefined
                     ? undefined

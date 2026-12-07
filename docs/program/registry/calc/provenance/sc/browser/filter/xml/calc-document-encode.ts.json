@@ -13,7 +13,8 @@
       "Transfers the ordered operation list with the workbook.",
       "Transfers native viewing properties with the loaded workbook over the existing document Worker boundary.",
       "Transfers the original window and grid paint flags across the existing Worker model boundary.",
-      "Includes the original primary view height in the detached worker transport."
+      "Includes the original primary view height in the detached worker transport.",
+      "Transfers live source view zoom fields along with the existing workbook data."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",
@@ -64,6 +65,10 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "persists the signed-short formula bar height"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     }

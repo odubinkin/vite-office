@@ -26,6 +26,7 @@ import {
   getSheetCursor,
   getSheetTabSelected,
   getSheetPaneLayout,
+  getSheetZoom,
 } from "../../../source/core/data/document.sheet-visibility";
 import type { ScDocument } from "../../../inc/document";
 import {
@@ -174,6 +175,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     const cursor = getSheetCursor(document, tab);
     const tabSelected = getSheetTabSelected(document, tab);
     const panes = getSheetPaneLayout(document, tab);
+    const zoom = getSheetZoom(document, tab);
     const tabColor = table.GetTabBgColor();
     const pageStyle = table.GetPageStyle();
     const conditionalFormats = ExportConditionalFormat(document, table, true);
@@ -227,6 +229,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       ...(cursor[0] || cursor[1] ? { cursor } : {}),
       ...(tabSelected === undefined ? {} : { tabSelected }),
       ...(panes ? { panes } : {}),
+      ...(zoom ? { zoom } : {}),
       optimalMinRowHeight: table.GetOptimalMinRowHeight(),
       cells: [],
       ...(noteEntries.length ? { notes } : {}),

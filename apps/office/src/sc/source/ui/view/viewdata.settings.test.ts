@@ -6,6 +6,7 @@ import {
   DocumentArchiveWriter,
 } from "../../../../package/source/zippackage/document-archive";
 import { text, unicode } from "../../../../i18nlangtag/source/isolang/isolang.tables";
+import { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import { COL_AUTO } from "../../../../tools/inc/color";
 import {
   decodeCalcDocument,
@@ -15,7 +16,7 @@ import { exportXlsx } from "../../filter/excel/xetable";
 import { ExcelFilter } from "../../filter/oox/excelfilter";
 import { readOdsDocument, writeOdsXml } from "../../filter/xml/xmlwrap";
 import { ReadUserDataSequence, WriteUserDataSequence } from "./viewdata.settings";
-import type { ScDocument } from "../../../inc/document";
+import { ScDocument } from "../../../inc/document";
 import { ScGridOptions, ScViewOptions, ViewOption } from "../../../inc/viewopti";
 import { ScViewData } from "./viewdata";
 import { ScExtDocOptions } from "./scextopt";
@@ -25,6 +26,7 @@ import { ScTabViewShell } from "./tabvwsh4";
 import {
   getSheetCursor,
   getSheetPaneLayout,
+  getSheetZoom,
   getSheetTabSelected,
   setSheetTabSelected,
   SheetPane,
@@ -887,5 +889,43 @@ it("persists the signed-short formula bar height through the Worker and native O
     expect(new ScViewData(reopened).GetFormulaBarLines()).toBe(8);
   } finally {
     for (const doc of documents) doc.Dispose();
+  }
+});
+
+it("uses the top-level ODS zoom only for sheets without a native zoom property", /** Verifies the original sheet property precedence and independent defaults. @returns Nothing. */ () => {
+  const document = new ScDocument();
+  const sheet1 = unicode("Sheet1"),
+    sheet2 = unicode("Sheet2");
+  try {
+    document.InsertTab(0, sheet1);
+    document.InsertTab(1, sheet2);
+    ReadUserDataSequence(document, [
+      [
+        ["ZoomType", SvxZoomType.PAGEWIDTH, "short"],
+        ["ZoomValue", 75],
+        ["PageViewZoomValue", 80],
+        [
+          "Tables",
+          [
+            ["Sheet1", [["PageViewZoomValue", 45]]],
+            ["Sheet2", [["CursorPositionX", 0]]],
+          ],
+        ],
+      ],
+    ]);
+    expect(getSheetZoom(document, 0)).toEqual({
+      type: SvxZoomType.PERCENT,
+      value: 100,
+      pageValue: 45,
+    });
+    expect(getSheetZoom(document, 1)).toEqual({
+      type: SvxZoomType.PAGEWIDTH,
+      value: 75,
+      pageValue: 80,
+    });
+  } finally {
+    sheet1.dispose();
+    sheet2.dispose();
+    document.Dispose();
   }
 });

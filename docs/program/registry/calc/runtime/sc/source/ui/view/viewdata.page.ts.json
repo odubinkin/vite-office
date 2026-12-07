@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "page-navigation",
     "capabilityIds": [
-      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,12 +18,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/ui/view/viewdata.page.ts",
-        "apps/office/src/sc/source/ui/view/viewdata.page.test.ts"
+        "apps/office/src/sc/source/ui/view/viewdata.page.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx"
       ],
-      "justification": "Counts fully fitting indices along actual dimension and hidden segments, preserving the native terminal row adjustment.",
+      "justification": "Counts fully fitting indices along actual dimension and hidden segments, preserving the native terminal row adjustment.\nH0PMSZ: Shares the actual grid zoom with page navigation's device-row geometry.",
       "knownViolations": [],
       "localSymbols": [
-        "CellsAt"
+        "CellsAt",
+        "ScGridWindowSize"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/ui/view/viewdata.cxx",

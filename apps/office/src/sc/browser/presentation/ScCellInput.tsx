@@ -31,6 +31,7 @@ import { GetInputTyping, readSelection, setCellInputSelection } from "./cell-inp
 interface ScCellInputProps {
   readonly label: string;
   readonly value: string;
+  readonly zoom?: number;
   readonly style: CSSProperties | undefined;
   readonly className: string;
   readonly selection: readonly [number, number] | undefined;
@@ -52,16 +53,17 @@ interface ScCellInputDefaults extends ScCellRunAttributes {
   readonly automaticColor?: Readonly<Color>;
 }
 
-/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @returns Retained measurements. */
+/** Paints the owned editor text and sets native DOM selection after a model edit. @param editor - Editable surface. @param value - Actual draft. @param portions - Character portions. @param defaults - Inherited cell formatting. @param zoom - Current sheet scale. @returns Retained measurements. */
 function paintText(
   editor: HTMLElement,
   value: string,
   portions: readonly ScCellTextRun[],
   defaults: ScCellInputDefaults,
+  zoom: number,
 ): (() => void)[] {
   const doc = editor.ownerDocument;
   const content = doc.createDocumentFragment();
-  const points = Number.parseFloat(editor.style.fontSize) || 10;
+  const points = Number.parseFloat(editor.style.fontSize) / zoom || 10;
   const native = unicode(value);
   try {
     const units = native.getStr().subarray(0, native.getLength());
@@ -77,7 +79,7 @@ function paintText(
       const segments =
         words || portion?.width ? (text.match(/\r\n|\r|\n|[^\S\r\n]+|\S+/gu) ?? []) : [text];
       for (const segment of segments)
-        content.append(paintRun(doc, segment, points, script, defaults, portion));
+        content.append(paintRun(doc, segment, points, script, defaults, zoom, portion));
       pos = end;
     }
     editor.replaceChildren(content);
@@ -92,19 +94,20 @@ function paintText(
   }
 }
 
-/** Applies direct run properties over the editor's current cell typography. @param doc - Browser document. @param value - Display segment. @param points - Inherited font height. @param script - Original script value. @param defaults - Fallback cell attributes. @param portion - Optional native run. @returns Rendered text. */
+/** Applies direct run properties over the editor's current cell typography. @param doc - Browser document. @param value - Display segment. @param points - Inherited font height. @param script - Original script value. @param defaults - Fallback cell attributes. @param zoom - Current sheet scale. @param portion - Optional native run. @returns Rendered text. */
 function paintRun(
   doc: Document,
   value: string,
   points: number,
   script: number,
   defaults: ScCellInputDefaults,
+  zoom: number,
   portion?: ScCellTextRun,
 ): Node {
   const span = doc.createElement("span");
   span.textContent = value;
   const position = portion?.escapement;
-  const size = portion?.points?.[script] ?? defaults.points?.[script] ?? points;
+  const size = (portion?.points?.[script] ?? defaults.points?.[script] ?? points) * zoom;
   const glyphSize = (size * (position?.size ?? 100)) / 100;
   span.style.fontSize = `${glyphSize}pt`;
   if (position) span.style.verticalAlign = `${(size * position.offset) / 100}pt`;
@@ -122,7 +125,7 @@ function paintRun(
   if (effects.textShadow) span.style.textShadow = effects.textShadow;
   if (effects.WebkitTextFillColor)
     span.style.setProperty("-webkit-text-fill-color", effects.WebkitTextFillColor);
-  if (portion?.spacing !== undefined) span.style.letterSpacing = `${portion.spacing}pt`;
+  if (portion?.spacing !== undefined) span.style.letterSpacing = `${portion.spacing * zoom}pt`;
   if (portion?.pairKerning !== undefined)
     span.style.fontKerning = portion.pairKerning ? "normal" : "none";
   if (portion?.opticalSizing !== undefined)
@@ -176,7 +179,7 @@ function paintLine(
 
 /** Native DOM control for either the scalar cell draft or the formatted edit-engine view. @param props - Editor bindings. @returns Active cell textbox. */
 export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
-  const { onInputSelection, value: draft, label, pattern } = props;
+  const { onInputSelection, value: draft, label, pattern, zoom = 1 } = props;
   const defaults = useMemo<ScCellInputDefaults | undefined>(
     /** Reads browser paint defaults from the active cell pattern. @returns Resolved cell defaults. */ () =>
       pattern
@@ -222,15 +225,21 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         lastPaint.current = "";
         return;
       }
-      const state = JSON.stringify([props.value, props.runs, props.style?.fontSize, defaults]);
+      const state = JSON.stringify([
+        props.value,
+        props.runs,
+        props.style?.fontSize,
+        defaults,
+        zoom,
+      ]);
       if (lastPaint.current === state) return;
       lastPaint.current = state;
       for (const unbind of widthBindings.current) unbind();
-      widthBindings.current = paintText(editor, props.value, props.runs, defaults ?? {});
+      widthBindings.current = paintText(editor, props.value, props.runs, defaults ?? {}, zoom);
       if (editor.ownerDocument.activeElement === editor && props.selection)
         setCellInputSelection(editor, props.selection);
     },
-    [props.runs, props.selection, props.value, props.style?.fontSize, defaults],
+    [props.runs, props.selection, props.value, props.style?.fontSize, defaults, zoom],
   );
   useLayoutEffect(
     /** Tracks changes in the browser selection while the editable owns focus. @returns Listener cleanup. */ () => {
@@ -326,7 +335,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         ...props.style,
         ...specialTextInlineStyle(
           defaults?.color ?? COL_BLACK,
-          ((defaults?.points?.[1] ?? 10) * 4) / 3,
+          ((defaults?.points?.[1] ?? 10) * zoom * 4) / 3,
           defaults?.contour ?? false,
           defaults?.shadow ?? false,
           defaults?.relief,

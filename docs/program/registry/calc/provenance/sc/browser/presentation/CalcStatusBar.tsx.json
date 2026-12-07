@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
           "marker": "binds the three native selection modes to actual status, cursor, and cell marks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "rationale": "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
     "responsibilities": [
       "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
-      "Presents the source Calc selection choices at the actual status-bar entry and sends explicit UInt16 requests."
+      "Presents the source Calc selection choices at the actual status-bar entry and sends explicit UInt16 requests.",
+      "Places the original zoom slider and percentage controls after the selection summary."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -73,6 +73,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     },
@@ -88,7 +92,8 @@
       "Loads typed recent-function configuration from the browser application profile independently of the workbook.",
       "Stores original recent and favorite function ID lists independently of workbook storage.",
       "Retains the original office-wide SortList/List setting in native browser storage through the application's configuration boundary.",
-      "Retains the original three Duplicate Records configuration properties in the browser application profile."
+      "Retains the original three Duplicate Records configuration properties in the browser application profile.",
+      "Persists the original layout Zoom property names and defaults in browser storage."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

@@ -10,7 +10,8 @@
       "Projects native visible cells into separate fixed and movable bands, skipping hidden rows and columns. Uses the same geometry for paint and pointer hit testing.",
       "Projects independently displaced normal panes and clips their cells at the native split handle.",
       "Translates native worksheet inline positions into browser hit coordinates, scrolling and pane clipping.",
-      "Projects the actual simple selection or cursor to a grid header mark with the source input preference."
+      "Projects the actual simple selection or cursor to a grid header mark with the source input preference.",
+      "Uses a single native scale for clipped panes and coordinate conversion."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -49,6 +50,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-general-options.test.tsx",
           "marker": "applies the source header highlights and legacy Ctrl+Shift selection positioning"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "CalcGridAxis"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     }

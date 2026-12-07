@@ -10,7 +10,8 @@
       "viewDisplayOptions",
       "GetGridMode",
       "SetGridMode",
-      "GetChangedColumnRowHighlighting"
+      "GetChangedColumnRowHighlighting",
+      "FillSynchronizeZoomItem"
     ],
     "upstreamPath": "sc/source/ui/optdlg/tpview.cxx",
     "upstreamSymbols": [
@@ -18,13 +19,15 @@
       "ScTpContentOptions::FillItemSet",
       "ScTpContentOptions::InitGridOpt",
       "m_xColRowHighCB",
-      "ColumnRowHighlighting"
+      "ColumnRowHighlighting",
+      "SID_SC_OPT_SYNCZOOM"
     ],
     "preservedResponsibilities": [
       "Copies the active ScViewOptions for the represented Display controls and supplies the changed view value to ScModule when accepted.",
       "Binds the source Comment indicator and Comment authorship display controls.",
       "Retains both original grid flags, initial selection precedence and the source saved-state view item.",
-      "Stages and resets the source application display preference separately from the emitted workbook view item."
+      "Stages and resets the source application display preference separately from the emitted workbook view item.",
+      "Stages the original synchronize sheets setting alongside the source View page options."
     ],
     "omittedResponsibilities": [
       "Other Display, Window, Zoom and Objects controls and desktop configuration are outside the represented page."
@@ -62,6 +65,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
           "marker": "shares the Options draft with the command and keeps Reset and Cancel local"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
@@ -84,6 +91,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
           "marker": "ColumnRowHighlighting"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "SID_SC_OPT_SYNCZOOM"
         }
       ]
     }

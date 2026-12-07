@@ -1,4 +1,5 @@
 /** @fileoverview Browser persistence of the native Calc input configuration property. */
+import { SvxZoomType } from "../../../sfx2/inc/zoomitem";
 import { ScViewCfg } from "../../source/core/tool/viewopti.layout";
 import { ScAppCfg } from "../../source/core/tool/appoptio";
 import { ScDisplayCfg } from "../../source/core/tool/viewopti.display";
@@ -10,6 +11,7 @@ import {
   writeOfficeBoolean,
 } from "../../../framework/browser/storage/office-settings";
 
+const layoutZoom = "org.openoffice.Office.Calc/Layout/Zoom/";
 const statusBarFunc = "org.openoffice.Office.Calc/Layout/Other/StatusbarMultiFunction";
 const lastFunctions = "org.openoffice.Office.Calc/Input/LastFunctions";
 const favouriteFunctions = "org.openoffice.Office.Calc/Input/FavouriteFunctions";
@@ -27,6 +29,33 @@ const duplicateRecordKeys = {
 /** Opens the Calc application settings for a workspace. @returns Input configuration with native defaults. */
 export function createCalcAppConfig(): ScAppCfg {
   return new ScAppCfg({
+    /** Reads the original three layout zoom settings. @returns Present and valid settings. */
+    getZoom() {
+      const zoom = Number(getPreference(layoutZoom + "Value") ?? NaN);
+      const type = Number(getPreference(layoutZoom + "Type") ?? NaN);
+      const synchronize = readOfficeBoolean(layoutZoom + "Synchronize");
+      return {
+        ...(Number.isInteger(zoom) && zoom > 0 && zoom <= 65535 ? { zoom } : {}),
+        ...(Number.isInteger(type) &&
+        type >= SvxZoomType.PERCENT &&
+        type <= SvxZoomType.PAGEWIDTH_NOBORDER
+          ? { type }
+          : {}),
+        ...(synchronize === undefined ? {} : { synchronize }),
+      };
+    },
+    /** Persists Calc's default percentage. @param value - Zoom percentage. @returns Nothing. */
+    putZoom(value) {
+      setPreference(layoutZoom + "Value", value);
+    },
+    /** Persists Calc's default zoom type. @param value - Zoom type. @returns Nothing. */
+    putZoomType(value) {
+      setPreference(layoutZoom + "Type", value);
+    },
+    /** Persists the original sheet synchronization flag. @param value - Current option. @returns Nothing. */
+    putSynchronizeZoom(value) {
+      writeOfficeBoolean(layoutZoom + "Synchronize", value);
+    },
     /** Reads the three original Duplicate Records properties independently. @returns Explicitly stored flags. */
     getDuplicateRecords() {
       return Object.fromEntries(
@@ -225,8 +254,8 @@ function getPreference(name: string): string | null {
   }
 }
 
-/** Writes an application flag without involving workbook persistence. @param name - Native configuration path. @param value - New visibility. @returns Nothing. */
-function setPreference(name: string, value: boolean): void {
+/** Writes an application setting without involving workbook persistence. @param name - Native configuration path. @param value - New setting. @returns Nothing. */
+function setPreference(name: string, value: boolean | number): void {
   try {
     globalThis.localStorage?.setItem(name, String(value));
   } catch {

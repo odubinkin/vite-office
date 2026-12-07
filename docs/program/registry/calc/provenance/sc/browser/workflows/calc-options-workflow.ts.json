@@ -10,7 +10,8 @@
       "Adapts the original asynchronous OptionsTreeDialog slot to the shared browser dialog service and calls ScModule for the current document.",
       "Stages the General option page in the source options invocation, applying its typed items on acceptance.",
       "Persists the accepted display preference while preserving existing worksheet options ownership.",
-      "Connects the original Calc Options page to the active worksheet and commits its typed list payload after acceptance."
+      "Connects the original Calc Options page to the active worksheet and commits its typed list payload after acceptance.",
+      "Applies the native synchronization preference after accepting the View tab page."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     }

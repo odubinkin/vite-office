@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcZoom"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabview2.cxx",
+    "upstreamSymbols": [
+      "ScTabView::CalcZoom"
+    ],
+    "preservedResponsibilities": [
+      "Fits the native selection or page geometry and shifts the original split pane origins."
+    ],
+    "omittedResponsibilities": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native zoom responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+          "marker": "CalcZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::CalcZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDataSize()"
+        }
+      ]
+    }
+  }
+}

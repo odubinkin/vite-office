@@ -13,7 +13,8 @@
       "CAP-4da88084-33e3-4fb2-8c9c-0cb19dcafe55",
       "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
       "CAP-28f9f0dc-d113-4931-9cf1-b06b6f318b20",
-      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4"
+      "CAP-ce50981d-b84d-4331-9dfa-413b213bebc4",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -29,9 +30,10 @@
         "apps/office/src/sc/browser/presentation/calc-character-dialog.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-formula-autoinput.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
       ],
-      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans. Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width. Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input. Projects regular keystrokes, backspace and composition from the grid editor to the native input handler. Preserves neutral browser edit events and forwards the optional key classification from actual input changes.",
+      "justification": "Projects the worksheet edit view through the browser's native input, editable region, selection and composition APIs. The worksheet edit surface paints the native special text values on individual selectable spans. Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width. Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input. Projects regular keystrokes, backspace and composition from the grid editor to the native input handler. Preserves neutral browser edit events and forwards the optional key classification from actual input changes.\nH0PMSZ: Scales the worksheet edit device and its original rich text glyph properties.",
       "knownViolations": [],
       "localSymbols": [
         "ScCellInput",

@@ -1,4 +1,5 @@
-/** @fileoverview Document-bound ScViewData cursor subset. Geometry, zoom, hidden sheets, alternate sheet views, window services and persistence remain separate; no cell data is copied into this owner. */
+/** @fileoverview Document-bound ScViewData cursor, pane and zoom settings. */
+import type { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import { ScViewOptions, ViewOption } from "../../../inc/viewopti";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import type { ScDocument } from "../../../inc/document";
@@ -11,6 +12,10 @@ import { SfxItemState } from "../../../../svl/inc/itemset";
 import { ScRangeList } from "../../../inc/rangelst";
 import { ScAddress, ScRange, SC_TABSTART_NONE, ValidTab } from "../../../inc/address";
 import {
+  defaultSheetZoom,
+  getSheetZoom,
+  setSheetZoom,
+  type SheetZoomSettings,
   getSheetCursor,
   setSheetCursor,
   getSheetPaneLayout,
@@ -68,6 +73,7 @@ export enum ScRefType {
 /** Represented native per-sheet cursor fields. Physical ownership is managed by JS; no split/geometry services are claimed. */
 class ScViewDataTable {
   bShowGrid = true;
+  zoom = defaultSheetZoom;
   nCurX = 0;
   nCurY = 0;
   nOldCurX = 0;
@@ -263,6 +269,8 @@ export class ScViewData {
   private readonly maTabData: (ScViewDataTable | undefined)[] = [new ScViewDataTable()];
   private mnTabNumber = 0;
   private nFormulaBarLines: number;
+  private defaultZoom: SheetZoomSettings;
+  private zoomRevision = 0;
 
   /** Reads the formula bar height for this view. @returns Number of visible lines. */
   GetFormulaBarLines(): number {
@@ -273,8 +281,13 @@ export class ScViewData {
     this.nFormulaBarLines = SetDocumentFormulaBarLines(this.mrDoc, lines);
   }
   private pThisTab = this.maTabData[0] as ScViewDataTable;
-  /** Uses the real document limits and native initial selected tab0. @param mrDoc - Borrowed canonical document. @returns View data. */
-  constructor(private readonly mrDoc: ScDocument) {
+  /** Uses the real document limits and native initial selected tab0. @param mrDoc - Borrowed canonical document. @param zoom - Configured default zoom. @returns View data. */
+  constructor(
+    private readonly mrDoc: ScDocument,
+    zoom: SheetZoomSettings = defaultSheetZoom,
+  ) {
+    this.defaultZoom = zoom;
+    this.pThisTab.zoom = getSheetZoom(mrDoc, 0) ?? zoom;
     this.nFormulaBarLines = GetDocumentFormulaBarLines(mrDoc);
     this.maOptions = new ScViewOptions(mrDoc.GetViewOptions());
     this.pThisTab.bShowGrid = mrDoc.GetSheetShowGrid(0);
@@ -290,15 +303,62 @@ export class ScViewData {
       else if (importedSelection === false) selected.delete(tab);
       const [column, row] = getSheetCursor(this.mrDoc, tab);
       const panes = getSheetPaneLayout(this.mrDoc, tab);
-      if (column || row || panes || importedSelection === true) this.CreateTabData(tab);
+      const zoom = getSheetZoom(this.mrDoc, tab);
+      if (column || row || panes || zoom || importedSelection === true) this.CreateTabData(tab);
       const data = this.FetchTableData(tab);
       if (data) {
         [data.nCurX, data.nCurY] = [column, row];
+        if (zoom) data.zoom = zoom;
         data.eWhichActive = panes?.activePane ?? ScSplitPos.SC_SPLIT_BOTTOMLEFT;
       }
     }
     this.maMarkData.SetSelectedTabs(selected);
   }
+  /** Reads the active worksheet's normal-grid zoom. @returns Percentage. */
+  GetZoomPercent(): number {
+    return this.pThisTab.zoom.value;
+  }
+
+  /** Reads the current native view mode. @returns Zoom type. */
+  GetZoomType(): SvxZoomType {
+    return this.pThisTab.zoom.type;
+  }
+
+  /** Reads the browser device factor for the original grid values. @returns CSS pixels per twip. */
+  GetZoomedPixelsPerTwip(): number {
+    return (1 / 15) * (this.pThisTab.zoom.value / 100);
+  }
+
+  /** Identifies application of native zoom, including reapplying the current factor after a fitted origin changes. @returns Zoom revision. */
+  GetZoomRevision(): number {
+    return this.zoomRevision;
+  }
+
+  /** Applies the native view zoom factor. @param value - New percentage. @param synchronize - Target every sheet or the selected sheets. @returns Nothing. */
+  SetZoom(value: number, synchronize: boolean): void {
+    this.UpdateZoom({ value }, synchronize);
+    this.zoomRevision++;
+  }
+
+  /** Applies the native view zoom type independently of the fraction. @param type - New mode. @param synchronize - Target every sheet or the selected sheets. @returns Nothing. */
+  SetZoomType(type: SvxZoomType, synchronize: boolean): void {
+    this.UpdateZoom({ type }, synchronize);
+  }
+
+  /** Updates the native zoom properties for existing view entries. @param zoom - Fields to update. @param synchronize - Target every sheet or the selected sheets. @returns Nothing. */
+  private UpdateZoom(zoom: Partial<SheetZoomSettings>, synchronize: boolean): void {
+    const all = synchronize || this.maMarkData.GetSelectCount() === 0;
+    if (all) this.defaultZoom = { ...this.defaultZoom, ...zoom };
+    const tabs = all ? this.maTabData.keys() : this.maMarkData;
+    for (const tab of tabs) {
+      if (!all) this.CreateTabData(tab);
+      const sheet = this.maTabData[tab];
+      if (!sheet) continue;
+      sheet.zoom = { ...sheet.zoom, ...zoom };
+      setSheetZoom(this.mrDoc, tab, sheet.zoom);
+    }
+  }
+
   private paneLayoutRevision = 0;
 
   /** Returns the layout change counter used when rebuilding physical grid windows. @returns Revision. */
@@ -440,6 +500,7 @@ export class ScViewData {
     this.mnTabNumber = nNewTab;
     this.CreateTabData(nNewTab);
     this.pThisTab = this.maTabData[nNewTab] as ScViewDataTable;
+    if (this.pView) setSheetZoom(this.mrDoc, nNewTab, this.pThisTab.zoom);
   }
   /** Keeps per-tab cursor and selection slots aligned with a scenario tab insertion or deletion. @param index - Changed tab. @param inserted - Whether the sheet was inserted. @returns Nothing. */
   UpdateScenarioTab(index: number, inserted: boolean): void {
@@ -458,7 +519,10 @@ export class ScViewData {
   CopyTab(source: number, target: number): void {
     const tab = this.maTabData[source];
     this.UpdateScenarioTab(target, true);
-    if (tab) this.maTabData[target] = Object.assign(new ScViewDataTable(), tab);
+    if (tab) {
+      this.maTabData[target] = Object.assign(new ScViewDataTable(), tab);
+      setSheetZoom(this.mrDoc, target, tab.zoom);
+    }
   }
 
   /** Relocates the original per-tab view entry during sheet history replay. @param source - Previous view index. @param target - Destination view index. @returns Nothing. */
@@ -477,6 +541,7 @@ export class ScViewData {
     if (!this.maTabData[nNewTab]) {
       const table = new ScViewDataTable();
       table.bShowGrid = this.mrDoc.GetSheetShowGrid(nNewTab);
+      table.zoom = getSheetZoom(this.mrDoc, nNewTab) ?? this.defaultZoom;
       this.maTabData[nNewTab] = table;
     }
   }

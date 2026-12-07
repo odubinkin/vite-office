@@ -9,7 +9,8 @@
     "subsystem": "sheet-direction",
     "capabilityIds": [
       "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
-      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,11 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx"
       ],
-      "justification": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
+      "justification": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.\nH0PMSZ: Routes browser Control-wheel events to the original Calc zoom step.",
       "knownViolations": [],
       "localSymbols": [
         "useCalcGridTracking"

@@ -1,5 +1,8 @@
 /** @fileoverview The represented Display controls of the native Calc View tab page. */
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { ScTpViewItem, ScViewOptions, ViewOption } from "../../../inc/viewopti";
+
+export const SID_SC_OPT_SYNCZOOM = 26098;
 
 /** View flags edited by the represented native Display group. */
 export const viewDisplayOptions = [
@@ -28,15 +31,18 @@ export class ScTpContentOptions {
   readonly options: ScViewOptions;
   private readonly saved: ScViewOptions;
   private columnRowHighlighting: boolean;
+  private synchronizeZoom: boolean;
 
-  /** Copies the current view item into the page. @param options - Initial native view options. @param savedHighlighting - Application-level cursor-axis preference. @returns Page model. */
+  /** Copies the current view item into the page. @param options - Initial native view options. @param savedHighlighting - Application-level cursor-axis preference. @param savedSynchronizeZoom - Application-level zoom synchronization. @returns Page model. */
   constructor(
     options: ScViewOptions,
     private readonly savedHighlighting = false,
+    private readonly savedSynchronizeZoom = true,
   ) {
     this.saved = new ScViewOptions(options);
     this.options = new ScViewOptions(options);
     this.columnRowHighlighting = savedHighlighting;
+    this.synchronizeZoom = savedSynchronizeZoom;
   }
 
   /** Original InitGridOpt precedence when GRID and GRID_ONTOP differ. @returns Active list index. */
@@ -55,6 +61,7 @@ export class ScTpContentOptions {
   Reset(): void {
     this.options.copy_assign(this.saved);
     this.columnRowHighlighting = this.savedHighlighting;
+    this.synchronizeZoom = this.savedSynchronizeZoom;
   }
 
   /** Reads the staged application highlight checkbox. @returns Draft checkbox value. */
@@ -72,6 +79,23 @@ export class ScTpContentOptions {
     return this.columnRowHighlighting === this.savedHighlighting
       ? undefined
       : this.columnRowHighlighting;
+  }
+
+  /** Reads the staged source sheet synchronization checkbox. @returns Draft checkbox value. */
+  GetSynchronizeZoom(): boolean {
+    return this.synchronizeZoom;
+  }
+
+  /** Changes the source synchronization checkbox draft. @param value - New checked state. @returns Nothing. */
+  SetSynchronizeZoom(value: boolean): void {
+    this.synchronizeZoom = value;
+  }
+
+  /** Emits the original sheet zoom option item when the checkbox changed. @returns Changed zoom preference, if any. */
+  FillSynchronizeZoomItem(): SfxBoolItem | undefined {
+    return this.synchronizeZoom === this.savedSynchronizeZoom
+      ? undefined
+      : new SfxBoolItem(SID_SC_OPT_SYNCZOOM, this.synchronizeZoom);
   }
 
   /** Emits the changed view options for application to the active view. @returns Changed options, if any. */

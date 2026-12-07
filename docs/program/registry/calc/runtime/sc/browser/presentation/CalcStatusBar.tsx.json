@@ -9,7 +9,8 @@
     "subsystem": "status-bar",
     "capabilityIds": [
       "CAP-465027d4-8e47-4223-bfc9-ba0ebbe5d115",
-      "CAP-2882252d-7894-4397-a428-077a680107c8"
+      "CAP-2882252d-7894-4397-a428-077a680107c8",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx",
         "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-selection-mode.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
       ],
-      "justification": "Projects source status bar order and connects real Sfx state and status actions to browser controls.",
+      "justification": "Projects source status bar order and connects real Sfx state and status actions to browser controls.\nH0PMSZ: Places the original zoom slider and percentage controls after the selection summary.",
       "knownViolations": [],
       "localSymbols": [
         "CalcStatusBar"

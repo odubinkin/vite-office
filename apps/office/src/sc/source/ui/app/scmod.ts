@@ -8,6 +8,7 @@ import {
   type ScInputValues,
 } from "../../core/tool/inputopt";
 import { inputBooleanItems, SID_SC_INPUT_SELECTIONPOS } from "../optdlg/tplayout";
+import { SID_SC_OPT_SYNCZOOM } from "../optdlg/tpview";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
@@ -116,6 +117,13 @@ export class ScModule {
     const lists = item?.GetUserList();
     if (!lists) return false;
     this.appOptions.SetUserList(lists);
+    return true;
+  }
+
+  /** Applies the native options item that controls sheet zoom synchronization. @param item - Changed option item. @returns Whether the preference was applied. */
+  ModifySynchronizeZoom(item: SfxBoolItem | undefined): boolean {
+    if (item?.Which() !== SID_SC_OPT_SYNCZOOM) return false;
+    this.appOptions.SetSynchronizeZoom(item.GetValue());
     return true;
   }
 

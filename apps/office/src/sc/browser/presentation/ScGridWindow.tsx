@@ -146,8 +146,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const document = viewData.GetDocument();
   const noteOverlay = useScNoteOverlay(editing, props.noteEditor);
   const table = document.FetchTable(tab) as ScTable;
-  const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol());
-  const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow());
+  const factor = viewData.GetZoomedPixelsPerTwip();
+  const zoom = viewData.GetZoomPercent() / 100;
+  const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol(), factor);
+  const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow(), factor);
   const headings = xAxis.bands.flatMap(
     /** Pairs column headers with their pane. @param band - Horizontal pane. @returns Headings. */
     (band) =>
@@ -250,7 +252,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ? yAxis.ClipSpan(rowBand, y, height)
       : cellInsets(rowBand, y, height);
     editorStyle = {
-      ...(editorPattern ? cellTypography(editorPattern).style : {}),
+      ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,
       top: headerHeight + y,
       clipPath: paneClip(top, right, bottom, left, sheetRtl),
@@ -277,10 +279,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const current = currentViewport.current;
     const bounds = (grid.current as HTMLElement).getBoundingClientRect();
     return new ScAddress(
-      new CalcGridAxis(table, current, true, document.MaxCol()).Hit(
+      new CalcGridAxis(table, current, true, document.MaxCol(), factor).Hit(
         calcGridInlineOffset(grid.current as HTMLElement, pointer.clientX) - headerWidth,
       ),
-      new CalcGridAxis(table, current, false, document.MaxRow()).Hit(
+      new CalcGridAxis(table, current, false, document.MaxRow(), factor).Hit(
         pointer.clientY - bounds.top - headerHeight,
       ),
       tab,
@@ -383,7 +385,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const [start, end] = cellInsets(
       band,
       axis.Position(band, index),
-      NativeViewData.ToPixel(size, 1 / 15),
+      NativeViewData.ToPixel(size, factor),
     );
     return column ? paneClip(0, end, 0, start, sheetRtl) : paneClip(start, 0, end, 0);
   }
@@ -487,7 +489,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           (fixedColumn ? 0 : viewport.scrollLeft) +
                           xAxis.Position(band, col),
                         clipPath: headerClip(xAxis, band, col),
-                        width: NativeViewData.ToPixel(table.GetColWidth(col), 1 / 15),
+                        width: NativeViewData.ToPixel(table.GetColWidth(col), factor),
                         height: viewport.rowHeight,
                       }}
                       className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100`}
@@ -540,7 +542,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     (viewport.frozenRows && band.leading ? 0 : viewport.scrollTop) +
                     headerHeight +
                     yAxis.Position(band, r),
-                  height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
+                  height: NativeViewData.ToPixel(table.GetRowHeight(r), factor),
                 }}
               >
                 {headers && (
@@ -555,7 +557,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       [inline]: rowGutter,
                       clipPath: headerClip(yAxis, band, r),
                       width: rowHeader,
-                      height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
+                      height: NativeViewData.ToPixel(table.GetRowHeight(r), factor),
                     }}
                     className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100"
                   >
@@ -643,7 +645,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       underline,
                       lineColor,
                       fontColor,
-                    } = cellTypography(pattern, conditional);
+                    } = cellTypography(pattern, conditional, zoom);
                     const color = syntaxMode
                       ? (setSyntaxColor(type) ?? fontColor.getFinalColor())
                       : (cell.color ?? fontColor.getFinalColor());
@@ -870,6 +872,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               }}
                             >
                               <ScCellText
+                                zoom={zoom}
                                 layout={textLayout}
                                 text={cell.text}
                                 textRuns={cell.textRuns}
@@ -960,6 +963,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ) : null}
       {editing && (
         <ScCellInput
+          zoom={zoom}
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
           selection={props.inputSelection}

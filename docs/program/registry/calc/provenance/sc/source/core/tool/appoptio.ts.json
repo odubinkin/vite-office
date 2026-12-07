@@ -49,6 +49,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
@@ -91,6 +95,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/duplicaterecordsdlg.cxx",
           "marker": "ScDuplicateRecordsDlg::ImplDestroy"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/appoptio.cxx",
+          "marker": "ScAppCfg::ScAppCfg()"
         }
       ]
     },
@@ -102,12 +110,14 @@
       "ScAppCfg::ScAppCfg",
       "SCLAYOUTOPT_STATUSBARMULTI_DEFAULTVAL",
       "ScAppCfg::ReadSortListCfg",
-      "SortListCommitHdl"
+      "SortListCommitHdl",
+      "ScAppCfg::ScAppCfg()"
     ],
     "localSymbols": [
       "ScAppCfg",
       "SetUserList",
-      "SetDuplicateRecordsOptions"
+      "SetDuplicateRecordsOptions",
+      "SetSynchronizeZoom"
     ],
     "preservedResponsibilities": [
       "Loads and commits the existing Calc input preference through the configured platform storage.",
@@ -116,7 +126,8 @@
       "Reads the original recent-function profile value over the pinned native defaults.",
       "Reads and writes original recent and favorite function IDs through the application configuration.",
       "Reads and commits the complete list through the source SortList/List setting with the native NULL sentinel.",
-      "Commits the three original dialog properties through the active Calc profile owner."
+      "Commits the three original dialog properties through the active Calc profile owner.",
+      "Loads and stores the original layout zoom group separately from the workbook."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

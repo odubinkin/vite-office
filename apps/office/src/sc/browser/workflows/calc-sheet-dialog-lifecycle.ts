@@ -5,6 +5,7 @@ import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
   return Boolean(
     workflows.controller.links.IsOpen() ||
+    workflows.controller.zoom.dialogs.GetSnapshot() ||
     workflows.showChanges.IsOpen() ||
     workflows.changeComment.IsOpen() ||
     workflows.styleExample.dialogs.GetSnapshot() ||

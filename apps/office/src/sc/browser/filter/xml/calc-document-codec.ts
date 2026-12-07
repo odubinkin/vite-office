@@ -30,13 +30,7 @@ import { decodeCalcIconSets, type CalcIconSetRecord } from "./calc-icon-set-code
 import { decodeMatrixCell, type CalcMatrixCellRecord } from "./calc-matrix-cell-codec";
 import { ScCalcConfig } from "../../../source/core/tool/calcconfig";
 import { Color, ColorTransparency } from "../../../../tools/inc/color";
-import {
-  setSheetTabSelected,
-  isSheetPaneLayout,
-  setSheetPaneLayout,
-  type SheetPaneLayout,
-  setSheetCursor,
-} from "../../../source/core/data/document.sheet-visibility";
+import { decodeCalcSheetView, type CalcSheetViewRecord } from "./calc-sheet-view-codec";
 import { runCooperatively, runSynchronously } from "../../../../framework/browser/io/cooperative";
 import { ScDocument } from "../../../inc/document";
 import {
@@ -221,7 +215,7 @@ function decodeProtection(
   protection.setStoredPasswordHash(storedHash);
 }
 /** Native sparse sheet transfer record. */
-export interface Sheet {
+export interface Sheet extends CalcSheetViewRecord {
   readonly scenario?: {
     readonly active: boolean;
     readonly comment: string;
@@ -248,10 +242,6 @@ export interface Sheet {
   readonly repeatColumns?: RangeRecord;
   readonly repeatRows?: RangeRecord;
   readonly name: string;
-  readonly showGrid?: boolean;
-  readonly tabSelected?: boolean;
-  readonly cursor?: readonly [column: number, row: number];
-  readonly panes?: SheetPaneLayout;
   readonly optimalMinRowHeight?: number;
   readonly cells: Cell[];
   readonly notes?: readonly CalcCellNoteRecord[];
@@ -572,16 +562,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
             new Color(ColorTransparency, sheet.tabColor, "ColorTransparencyTag"),
           );
         }
-        if (typeof sheet.showGrid === "boolean") document.SetSheetShowGrid(tab, sheet.showGrid);
-        if (typeof sheet.tabSelected === "boolean")
-          setSheetTabSelected(document, tab, sheet.tabSelected);
-        if (Array.isArray(sheet.cursor))
-          setSheetCursor(document, tab, sheet.cursor[0], sheet.cursor[1]);
-        if (sheet.panes !== undefined) {
-          if (!sheet.panes || !isSheetPaneLayout(document, sheet.panes))
-            throw new Error("Calc worker sheet pane layout is invalid.");
-          setSheetPaneLayout(document, tab, sheet.panes);
-        }
+        decodeCalcSheetView(document, tab, sheet);
       } finally {
         name.dispose();
       }

@@ -78,7 +78,8 @@
       "Binds current clipboard repeat execution to the original worksheet command provider.",
       "Routes the native Repeat command to the active worksheet database owner after Refresh Range.",
       "Connects native reference conversion to the browser view controller.",
-      "Binds brush state to the original edit, workbook replacement and Escape lifecycle."
+      "Binds brush state to the original edit, workbook replacement and Escape lifecycle.",
+      "Connects native zoom requests and lifecycle to the live view and measured grid device."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -361,6 +362,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
           "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [

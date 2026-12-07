@@ -15,6 +15,7 @@ import { isOriginalInlineDateImport } from "./module-boundaries/inline-date-impo
 import { isOriginalInlineSequenceImport } from "./module-boundaries/inline-sequence-imports.mjs";
 const sourceRoot = path.resolve("apps/office/src");
 const moduleNames = [
+  "basegfx",
   "comphelper",
   "configmgr",
   "cppu",
@@ -141,6 +142,7 @@ export function getRuntimeOwnershipLayer(relativePath) {
   if (portablePath.startsWith("sw/source/uibase/")) return "writer-uibase";
   if (portablePath.startsWith("sfx2/source/")) return "sfx";
   if (portablePath.startsWith("desktop/source/")) return "upstream-mechanism";
+  if (portablePath.startsWith("basegfx/source/")) return "upstream-mechanism";
   if (portablePath.startsWith("comphelper/inc/") || portablePath.startsWith("svl/inc/"))
     return "upstream-mechanism";
   if (portablePath.startsWith("docmodel/inc/")) return "upstream-mechanism";

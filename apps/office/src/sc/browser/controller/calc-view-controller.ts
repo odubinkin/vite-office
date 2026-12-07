@@ -54,6 +54,8 @@ import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
 import { CreateValidTabName } from "../../source/core/data/document.sheet-names";
 import { cellInputText } from "../editor/cell-input";
+import { CalcZoomController } from "./calc-zoom";
+import { SvxZoomType } from "../../../sfx2/inc/zoomitem";
 import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
@@ -231,9 +233,10 @@ export class CalcViewController {
     this.Changed();
     return request;
   }
-  /** Borrows real header operations with the current fixed browser96CSSdpi scale. @param width - Column or row axis. @returns Native header geometry. */
+  /** Borrows native header operations at the active worksheet scale. @param width - Column or row axis. @returns Native header geometry. */
   private HeaderBar(width: boolean): ScColBar | ScRowBar {
-    return width ? new ScColBar(this.viewShell, 1 / 15) : new ScRowBar(this.viewShell, 1 / 15);
+    const factor = this.viewData.GetZoomedPixelsPerTwip();
+    return width ? new ScColBar(this.viewShell, factor) : new ScRowBar(this.viewShell, factor);
   }
   /** Reads actual native pixel geometry during header tracking. @param width - Axis. @param index - Entry. @returns Pixels. */
   GetHeaderEntrySize(width: boolean, index: number): number {
@@ -393,6 +396,11 @@ export class CalcViewController {
   addressText: string;
   error = "";
   private readonly gridViewport = new CalcViewport();
+  readonly zoom = new CalcZoomController(
+    this,
+    /** Maps measured browser pane dimensions to the native fit mode. @param type - Zoom type. @returns Grid dimensions. */
+    (type) => this.gridViewport.GetZoomFitSize(this.viewData, type !== SvxZoomType.OPTIMAL),
+  );
   private revision = 0;
   private commandStateRevision = 0;
   /** Borrows the measured browser projection. @returns Current grid viewport. */
@@ -426,6 +434,7 @@ export class CalcViewController {
       /** Rebinds only when the canonical model identity changes. @returns Nothing. */ () => {
         if (this.viewData.GetDocument() !== shell.GetDocument()) {
           this.links.Close();
+          this.zoom.Close();
           this.viewShell.ResetBrushDocument();
           this.viewShell = new ScTabViewShell(shell, this.scModule);
           this.BindViewErrorMessage();
@@ -922,7 +931,8 @@ export class CalcViewController {
   /** Measures an attached or resized grid without publishing it as a user scroll. @param left - Horizontal pixels. @param top - Vertical pixels. @param width - Client width. @param height - Client height. @returns Nothing. */
   MeasureViewport(left: number, top: number, width: number, height: number): void {
     this.gridViewport.Measure(left, top, width, height);
-    this.PublishView();
+    if (this.zoom.RefreshFittedZoom()) this.Changed();
+    else this.PublishView();
   }
   /** Routes wheel input to the relevant paired pane axes. @param left - Actual DOM horizontal offset. @param top - Actual DOM vertical offset. @param width - Client width. @param height - Client height. @param dx - Horizontal wheel delta. @param dy - Vertical wheel delta. @param leadingX - Pointer lies in the normal left band. @param leadingY - Pointer lies in the normal top band. @returns New trailing DOM offsets. */
   ScrollPaneWheel(
@@ -969,6 +979,7 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.zoom.Close();
     this.viewShell.ResetBrushDocument();
     this.links.Close();
     this.inputHandler.ResetInputState();

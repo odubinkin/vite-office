@@ -1,4 +1,5 @@
 /** @fileoverview The original document.cxx sheet visibility forwarding and document.hxx visible-tab accessors. */
+import { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import type { ScDocument } from "../../../inc/document";
 import { ValidTab } from "../../../inc/address";
 import type { ScTable } from "../../../inc/table";
@@ -9,6 +10,7 @@ export interface SheetViewState {
   readonly showGrid: boolean;
   readonly selected?: boolean;
   readonly panes?: SheetPaneLayout;
+  readonly zoom?: SheetZoomSettings;
   readonly cursor: readonly [column: number, row: number];
 }
 
@@ -99,6 +101,47 @@ export function setSheetCursor(
     document.ValidColRow(column, row)
   )
     document["maSheetViews"].set(sheet, { ...sheetView(document, tab), cursor: [column, row] });
+}
+
+/** Native view zoom saved per sheet as a type and two unsigned percentages. */
+export interface SheetZoomSettings {
+  readonly type: SvxZoomType;
+  readonly value: number;
+  readonly pageValue: number;
+}
+
+/** Original ScViewDataTable zoom defaults. */
+export const defaultSheetZoom: SheetZoomSettings = Object.freeze({
+  type: SvxZoomType.PERCENT,
+  value: 100,
+  pageValue: 60,
+});
+
+/** Borrows the preserved zoom on an existing sheet. @param document - Workbook. @param tab - Sheet index. @returns Saved zoom when present. */
+export function getSheetZoom(document: ScDocument, tab: number): SheetZoomSettings | undefined {
+  return sheetView(document, tab).zoom;
+}
+
+/** Publishes the current native sheet zoom for persistence and view recreation. @param document - Workbook. @param tab - Sheet index. @param zoom - Native view values. @returns Nothing. */
+export function setSheetZoom(document: ScDocument, tab: number, zoom: SheetZoomSettings): void {
+  const sheet = document.FetchTable(tab);
+  if (sheet)
+    document["maSheetViews"].set(sheet, { ...sheetView(document, tab), zoom: { ...zoom } });
+}
+
+/** Verifies the native numeric domain before applying separated document settings. @param zoom - Candidate settings. @returns Whether these are recognized native zoom values. */
+export function isSheetZoom(zoom: SheetZoomSettings): boolean {
+  return (
+    Number.isInteger(zoom.type) &&
+    zoom.type >= SvxZoomType.PERCENT &&
+    zoom.type <= SvxZoomType.PAGEWIDTH_NOBORDER &&
+    Number.isInteger(zoom.value) &&
+    zoom.value > 0 &&
+    zoom.value <= 65535 &&
+    Number.isInteger(zoom.pageValue) &&
+    zoom.pageValue > 0 &&
+    zoom.pageValue <= 65535
+  );
 }
 
 /** Native ScViewDataTable split modes. */

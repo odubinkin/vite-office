@@ -16,7 +16,8 @@
       "ModifyInputOptions",
       "GetDisplayConfig",
       "GetColorConfig",
-      "ModifyUserLists"
+      "ModifyUserLists",
+      "ModifySynchronizeZoom"
     ],
     "upstreamSymbols": [
       "ScModule",
@@ -26,7 +27,8 @@
       "ScModule::GetInputOptions",
       "SID_SC_INPUT_SELECTIONPOS",
       "SID_SC_INPUT_MARK_HEADER",
-      "ScGlobal::SetUserList"
+      "ScGlobal::SetUserList",
+      "GetItemIfSet(SID_SC_OPT_SYNCZOOM)"
     ],
     "preservedResponsibilities": [
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
@@ -38,7 +40,8 @@
       "Borrows the application display and color owners independently of the default view document options.",
       "Toggles and records the original module-wide option.",
       "Maintains original recent and favorite function settings for the Calc application.",
-      "Adopts the changed original list item as an application preference."
+      "Adopts the changed original list item as an application preference.",
+      "Applies the source boolean zoom preference through the application options owner."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -124,6 +127,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ModifySynchronizeZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
@@ -166,6 +177,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
           "marker": "ScGlobal::SetUserList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "GetItemIfSet(SID_SC_OPT_SYNCZOOM)"
         }
       ]
     }

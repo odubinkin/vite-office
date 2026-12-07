@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
           "marker": "repaints the new page and preserves the source cursor offset across variable hidden rows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "rationale": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
     "responsibilities": [
       "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
-      "Applies queued native page-follow scroll positions to the actual DOM track before cursor reveal."
+      "Applies queued native page-follow scroll positions to the actual DOM track before cursor reveal.",
+      "Routes browser Control-wheel events to the original Calc zoom step."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

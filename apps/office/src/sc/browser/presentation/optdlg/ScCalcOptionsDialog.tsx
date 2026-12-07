@@ -332,6 +332,21 @@ function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () =
         {viewWindowOptions.map(checkbox)}
       </fieldset>
       <fieldset className={groupClass}>
+        <legend className="font-medium">Zoom</legend>
+        <Check
+          checked={model.GetSynchronizeZoom()}
+          set={
+            /** Stages the native sheet synchronization setting. @param checked - New preference. @returns Nothing. */
+            (checked) => {
+              model.SetSynchronizeZoom(checked);
+              refresh();
+            }
+          }
+        >
+          Synchronize sheets
+        </Check>
+      </fieldset>
+      <fieldset className={groupClass}>
         <legend className="font-medium">Visual Aids</legend>
         {checkbox([ViewOption.PAGEBREAKS, "Page breaks"])}
         <label className="block">
