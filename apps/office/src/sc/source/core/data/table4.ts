@@ -68,12 +68,21 @@ export function SetPatternAreaCondFormat(
       holder.Dispose();
     }
   }
+  ExtendFillConditionalFormats(table, new ScRange(column, first, tab, column, last, tab), pattern);
+}
+
+/** Adds the filled positions to the original conditional formats in a copied pattern. @param table - Destination sheet. @param range - Newly painted positions. @param pattern - Source pattern. @returns Nothing. */
+export function ExtendFillConditionalFormats(
+  table: ScTable,
+  range: ScRange,
+  pattern: ScPatternAttr,
+): void {
   const keys = (pattern.GetItem(ATTR_CONDITIONAL) as ScCondFormatItem).GetCondFormatData();
   for (const key of keys) {
     const format = table.GetCondFormList().GetFormat(key);
     if (!format) continue;
     const ranges = new ScRangeList(format.GetRange());
-    ranges.Join(new ScRange(column, first, tab, column, last, tab));
+    ranges.Join(range);
     format.SetRange(ranges);
   }
 }

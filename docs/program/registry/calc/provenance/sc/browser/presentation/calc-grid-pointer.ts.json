@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts",
+    "status": "local-only",
+    "rationale": "Shares measured device hit coordinates, pane identity and cell dimensions across Calc grid gestures. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Shares measured device hit coordinates, pane identity and cell dimensions across Calc grid gestures."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Shares measured device hit coordinates, pane identity and cell dimensions across Calc grid gestures."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts",
+          "marker": "measureCalcGridPointer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

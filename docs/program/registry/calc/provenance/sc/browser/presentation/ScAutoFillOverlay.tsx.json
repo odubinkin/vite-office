@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScAutoFillOverlay.tsx",
+    "status": "local-only",
+    "rationale": "Projects the native AutoFill handle, selection expansion and shrink feedback into clipped worksheet panes and routes the original pointer sequence. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects the native AutoFill handle, selection expansion and shrink feedback into clipped worksheet panes and routes the original pointer sequence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects the native AutoFill handle, selection expansion and shrink feedback into clipped worksheet panes and routes the original pointer sequence."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFillOverlay.tsx",
+          "marker": "ScAutoFillOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

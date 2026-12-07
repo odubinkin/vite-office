@@ -12,10 +12,12 @@
     "upstreamPath": "sc/source/core/data/table4.cxx",
     "upstreamSymbols": [
       "ScTable::FillSeries",
-      "lcl_DecompValueString"
+      "lcl_DecompValueString",
+      "ScTable::FillSeries("
     ],
     "preservedResponsibilities": [
-      "Applies the native arithmetic, geometric, calendar, formatted text and stop conditions with sorted visibility."
+      "Applies the native arithmetic, geometric, calendar, formatted text and stop conditions with sorted visibility.",
+      "Uses the original non-overlapped position mask when AutoFill runs the source directional series."
     ],
     "omittedResponsibilities": [
       "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
@@ -34,6 +36,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -44,6 +50,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
           "marker": "lcl_DecompValueString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeries("
         }
       ]
     }

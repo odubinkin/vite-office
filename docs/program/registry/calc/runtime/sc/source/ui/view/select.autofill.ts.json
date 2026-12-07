@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/select.autofill.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/select.autofill.ts",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/select.cxx"
+      ],
+      "justification": "Calculates the original dominant fill axis, visible midpoint snapping, inner shrink rectangle and permitted matrix resize.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UpdateFillTarget",
+        "PreviousFillCell"
+      ],
+      "upstreamFile": "sc/source/ui/view/select.cxx",
+      "upstreamSymbols": [
+        "ScViewFunctionSet::SetCursorAtCell",
+        "ScViewFunctionSet::SetCursorAtPoint"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

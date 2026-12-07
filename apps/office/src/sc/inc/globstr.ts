@@ -54,3 +54,9 @@ export const scMergeResourcesEnglish = Object.freeze({
 
 /** Resolved English message for the original worksheet reference conversion. */
 export const STR_ERR_NOREF = "No cell references are found in the selected cells.";
+
+/** Original quick-help text for the worksheet fill handle. */
+export const scFillResourcesEnglish = Object.freeze({
+  STR_QUICKHELP_DELETE: "Delete contents",
+  STR_TIP_RESIZEMATRIX: "Array formula  %1 R × %2 C",
+});

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
+      ],
+      "justification": "Shares measured device hit coordinates, pane identity and cell dimensions across Calc grid gestures.",
+      "knownViolations": [],
+      "localSymbols": [
+        "measureCalcGridPointer",
+        "calcGridScrollStep"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

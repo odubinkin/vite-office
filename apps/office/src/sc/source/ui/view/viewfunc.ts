@@ -8,6 +8,7 @@ import {
 } from "./viewfun2.page-break";
 import { ImportTables } from "./viewfun2.import-tables";
 import { FillSimple } from "./viewfun2";
+import { FillAuto } from "./viewfun2.fill-auto";
 import { FillSeries, type FillSeriesOptions } from "./viewfun2.fill-series";
 import type { EditTextObject } from "../../../../editeng/inc/editobj";
 import { ScCellValue } from "../../../inc/cellvalue";
@@ -464,6 +465,7 @@ export class ScViewFunc extends ScTabView {
   RemoveManualBreaks = RemoveManualBreaks;
   SetPrintZoom = SetPrintZoom;
   AdjustPrintZoom = AdjustPrintZoom;
+  FillAuto = FillAuto;
   /** Applies native ranges and optional repeated titles to the marked sheets. @param entire - Whole sheet. @param print - Print range string or current selection. @param columns - Repeated columns when supplied. @param rows - Repeated rows when supplied. @param add - Append print areas. @returns Nothing. */
   SetPrintRanges(
     entire: boolean,

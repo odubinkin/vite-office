@@ -108,6 +108,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "IsFillModeCopy"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -162,6 +170,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
           "marker": "enum FillDateCmd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "nScFillModeMouseModifier = 0"
         }
       ]
     },
@@ -179,7 +191,9 @@
       "SC_TEXT_CSV_FILTER_NAME",
       "FillCmd",
       "FillDateCmd",
-      "FillSeriesOptions"
+      "FillSeriesOptions",
+      "IsFillModeCopy",
+      "SetFillModeCopy"
     ],
     "omittedResponsibilities": [
       "Task76 document/table paste orchestration,source general sparse-sheet copy,UndoToDocument/paste history and EnterBlock/UI are pending. Rich text,notes,sparklines,drawings,3D/matrix,nondefault paste and complete formatter/layout services remain outside this admitted slice."
@@ -192,7 +206,8 @@
       "Exposes the original input mode values for the worksheet input bridge.",
       "Preserves native directional values and declaration order.",
       "Shares the native Calc CSV filter identifier across linked ranges and source opening.",
-      "Restores native series and calendar enums shared by model, dialog and history."
+      "Restores native series and calendar enums shared by model, dialog and history.",
+      "Uses the same process-level AutoFill mouse modifier for source analysis, simple copy and redo."
     ],
     "status": "mapped",
     "upstreamPath": "sc/inc/global.hxx",

@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/docfunc.matrix.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ResizeMatrix"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/docfunc.cxx",
+    "upstreamSymbols": [
+      "ScDocFunc::ResizeMatrix"
+    ],
+    "preservedResponsibilities": [
+      "Resizes a fixed matrix through the original delete and enter calls grouped in one undo record."
+    ],
+    "omittedResponsibilities": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/docshell/docfunc.matrix.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native AutoFill responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.matrix.ts",
+          "marker": "ResizeMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ResizeMatrix("
+        }
+      ]
+    }
+  }
+}

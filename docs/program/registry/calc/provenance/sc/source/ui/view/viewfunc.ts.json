@@ -29,7 +29,8 @@
       "DeleteContents",
       "FillSeries",
       "RemoveManualBreaks",
-      "AdjustPrintZoom"
+      "AdjustPrintZoom",
+      "FillAuto"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -72,7 +73,8 @@
       "Attaches the native import to the actual worksheet view.",
       "Exposes the original Fill Series method through the active Calc view.",
       "Routes native manual-break functions through the existing worksheet view shell.",
-      "Exposes the source print zoom adjustment on the live worksheet view."
+      "Exposes the source print zoom adjustment on the live worksheet view.",
+      "Exposes original AutoFill as a native view operation with workbook-shell ownership."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -290,6 +292,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
           "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -396,6 +406,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::AdjustPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillAuto("
         }
       ]
     }

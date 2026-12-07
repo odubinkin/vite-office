@@ -77,6 +77,8 @@ import {
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillAutoOperation } from "../operation/FillAutoOperation";
+import { ResizeMatrix } from "./docfunc.matrix";
 import { FillSeriesOperation } from "../operation/FillSeriesOperation";
 import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
@@ -103,6 +105,22 @@ export class ScDocFunc {
     api: boolean,
   ): boolean {
     return new FillSeriesOperation(this, this.shell, range, marks, options, api).run();
+  }
+
+  /** Dispatches native AutoFill and returns its destination in the supplied range. @param range - Source strip, assigned to the filled block on success. @param marks - Selected sheets. @param direction - Native axis and direction. @param count - Cells outside the source range. @param api - Quiet API mode. @returns Whether filled. */
+  FillAuto(
+    range: ScRange,
+    marks: ScMarkData | null,
+    direction: FillDir,
+    count: number,
+    api: boolean,
+  ): boolean {
+    return new FillAutoOperation(this, this.shell, range, marks, direction, count, api).run();
+  }
+
+  /** Re-enters the original fixed array at its dragged end. @param range - Original array area. @param end - Dragged corner. @returns Whether the native resize applied. */
+  ResizeMatrix(range: ScRange, end: ScAddress): boolean {
+    return ResizeMatrix(this, this.shell, range, end);
   }
 
   /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @param extra - Native additional insertion count. @returns First affected position, or absence if rejected. */

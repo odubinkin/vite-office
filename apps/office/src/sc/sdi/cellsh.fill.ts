@@ -1,6 +1,8 @@
 /** @fileoverview Native Calc Fill Cells direction slots owned by the worksheet shell. */
+import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
 import { SfxInterface } from "../../sfx2/source/control/objface";
 import { FillDir } from "../inc/global";
+import { ExecuteAutoFill, FID_FILL_AUTO } from "../source/ui/view/cellsh1.autofill";
 import type { ScViewData } from "../source/ui/view/viewdata";
 import type { ScTabViewShell } from "../source/ui/view/tabvwsh4";
 import { CanFillSimple } from "../source/ui/view/viewfun2";
@@ -24,8 +26,8 @@ const directions = [
 export function createCalcFillInterface(
   fillDownKeys: readonly string[],
 ): SfxInterface<ScFillTarget> {
-  return new SfxInterface<ScFillTarget>(
-    directions.map(
+  return new SfxInterface<ScFillTarget>([
+    ...directions.map<SfxSlotDefinition<ScFillTarget>>(
       /** Binds one direction to native fill state and execution. @param slot - Source command, ID, label and direction. @returns Sfx slot. */
       ([commandUrl, slotId, label, direction]) => ({
         commandUrl,
@@ -45,5 +47,18 @@ export function createCalcFillInterface(
           },
       }),
     ),
-  );
+    {
+      commandUrl: ".uno:AutoFill",
+      slotId: FID_FILL_AUTO,
+      label: "AutoFill Data Series: automatic",
+      execute:
+        /** Applies the native AutoFill request to the current sheet and updates cell content UI. @param target - Live worksheet. @param request - Original AutoFill items. @returns Whether cells were filled. */
+        (target, request) => {
+          if (!target.Commit()) return false;
+          const changed = ExecuteAutoFill(target.GetViewShell(), request);
+          if (changed) target.Changed();
+          return changed;
+        },
+    },
+  ]);
 }

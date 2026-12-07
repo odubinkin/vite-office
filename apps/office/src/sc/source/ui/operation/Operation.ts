@@ -16,6 +16,7 @@ export enum OperationType {
   EnterMatrix = 28,
   FillSimple = 30,
   FillSeries = 31,
+  FillAuto = 32,
   MergeCells = 33,
   ConvertFormulaToValue = 35,
 }

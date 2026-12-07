@@ -28,7 +28,10 @@
       "GetZoomedPixelsPerTwip",
       "SetPagebreakMode",
       "IsPagebreakMode",
-      "GetZoomPercent"
+      "GetZoomPercent",
+      "ScFillMode",
+      "SetFillMode",
+      "SetDelMark"
     ],
     "upstreamSymbols": [
       "ScViewData",
@@ -43,7 +46,8 @@
       "ScViewData::SetZoom(",
       "ScViewData::SetZoomType(",
       "ScViewData::CalcPPT()",
-      "ScViewData::SetPagebreakMode("
+      "ScViewData::SetPagebreakMode(",
+      "ScViewData::SetFillMode("
     ],
     "preservedResponsibilities": [
       "Task4XSBZ5 implements the native document-bound ScViewData cursor subset, with actual borrowed ScDocument and ScMarkData. Per-sheet ScViewDataTable fields start at zero, old-cursor validity starts false, active pane starts SC_SPLIT_BOTTOMLEFT. SetTabNo keeps native ValidTab guard and lazily creates only the requested slot, independently of selected-sheet marks. Cursor accessors, old-cursor fallback/reset and absent-tab sentinel follow source. Coordinate setters retain caller validity preconditions rather than inventing clamping. JS GC replaces physical per-table ownership only; no cell data, document projection, allocator or window service is created. Header declarations are reexported from the TypeScript implementation as existing Calc boundaries do. Geometry,hidden/alternate sheet-view,zoom/window/configuration services are outside this cursor subset.",
@@ -65,7 +69,8 @@
       "Owns the current number of formula bar lines per attached Calc view.",
       "Clones view data on initial copy and moves the view entry during original redo.",
       "Keeps the stored normal-grid factor and live mode independently and applies them to selected sheets or the complete view.",
-      "Uses separate view zoom values while sharing the source current mode, percentage and sheet synchronization logic."
+      "Uses separate view zoom values while sharing the source current mode, percentage and sheet synchronization logic.",
+      "Stores native captured gesture, source markers, reference modes and shrink ownership on the existing worksheet view."
     ],
     "omittedResponsibilities": [
       "Represented document-bound cursor,mark,reference start/end/type and Ctrl-mouse state use original fields/defaults. Complete ScViewData construction,device geometry,zoom,windows,hidden/alternate sheet views and view persistence remain unported.",
@@ -172,6 +177,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ScFillMode"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -286,6 +299,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
           "marker": "ScViewData::SetPagebreakMode("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::SetFillMode("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "enum class ScFillMode"
         }
       ]
     }

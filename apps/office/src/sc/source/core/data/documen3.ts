@@ -8,7 +8,10 @@ import type { ScRangeData } from "../tool/rangenam";
 import type { ScDocument } from "../../../inc/document";
 import type { ScTableProtection } from "./tabprotection";
 import { FillSimple as FillTableSimple } from "./table4";
-import { FillAuto as FillTableAuto } from "./table4.fill-auto";
+import {
+  FillAuto as FillTableAuto,
+  GetAutoFillPreview as GetTableAutoFillPreview,
+} from "./table4.fill-auto";
 import { FillSeries as FillTableSeries } from "./table4.fill-series";
 import type { RefUpdateContext } from "../../../inc/refupdatecontext";
 import {
@@ -646,4 +649,16 @@ export function Fill(
       tab,
     );
   }
+}
+
+/** Routes the original fill hint through the source sheet owner. @param document - Active workbook. @param source - Original fill area. @param column - Tracked endpoint column. @param row - Tracked endpoint row. @param lists - Original application sort lists. @returns Source quick-help text. */
+export function GetAutoFillPreview(
+  document: ScDocument,
+  source: ScRange,
+  column: number,
+  row: number,
+  lists?: ScUserList,
+): string {
+  const table = document.FetchTable(source.aStart.Tab());
+  return table ? GetTableAutoFillPreview(table, source, column, row, lists) : "";
 }

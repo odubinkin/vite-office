@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/cellsh1.autofill.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "fill",
+    "capabilityIds": [
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/cellsh1.autofill.ts",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+        "vendor/libreoffice-reference/sc/sdi/scalc.sdi"
+      ],
+      "justification": "Resolves original typed EndCell and Copy arguments, one-axis counts, merge admission and source request recording.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ExecuteAutoFill",
+        "FID_FILL_AUTO"
+      ],
+      "upstreamFile": "sc/source/ui/view/cellsh1.cxx",
+      "upstreamSymbols": [
+        "case FID_FILL_AUTO:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

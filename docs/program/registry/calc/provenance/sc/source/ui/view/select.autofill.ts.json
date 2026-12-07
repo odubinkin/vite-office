@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/select.autofill.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UpdateFillTarget",
+      "PreviousFillCell"
+    ],
+    "upstreamPath": "sc/source/ui/view/select.cxx",
+    "upstreamSymbols": [
+      "ScViewFunctionSet::SetCursorAtCell",
+      "ScViewFunctionSet::SetCursorAtPoint"
+    ],
+    "preservedResponsibilities": [
+      "Calculates the original dominant fill axis, visible midpoint snapping, inner shrink rectangle and permitted matrix resize."
+    ],
+    "omittedResponsibilities": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/select.autofill.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native AutoFill responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/select.autofill.ts",
+          "marker": "UpdateFillTarget"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::SetCursorAtCell("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::SetCursorAtPoint("
+        }
+      ]
+    }
+  }
+}

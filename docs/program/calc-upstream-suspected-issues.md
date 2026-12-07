@@ -10571,3 +10571,38 @@ Calc preserves both behaviors.
 - [Source device-coordinate mirroring](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L2758)
 - [Source RTL quadrant test](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L3115)
 - [Calc mirrored pointer regression](../../apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts)
+
+## CALC-1076: Redo can change an explicit AutoFill Copy into a series
+
+The AutoFill slot temporarily applies the supplied Copy argument to the
+shared fill mouse modifier. It restores the previous modifier before
+returning. The undo action stores the direction and fill command and reads
+the current modifier when it fills again. With the modifier clear, redoing
+an explicit Copy can extend a single numeric seed into a series.
+
+- [Source temporary Copy modifier](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L937)
+- [Source AutoFill redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L576)
+- [Calc explicit Copy redo regression](../../apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx)
+
+## CALC-1077: AutoFill can repeat a partial merged-cell pattern
+
+The source transfers the merge size from each original anchor and the
+overlap flags from covered cells within the target extent. For incomplete
+target extents, an anchor can be copied beyond the last covered cell for
+which flags are copied. The source explicitly calls out incomplete fills
+and protects the original transfer behavior.
+
+- [Source AutoFill merge flag transfer](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L922)
+- [Calc source fixture checks](../../apps/office/src/sc/source/core/data/table4.fill-auto.test.ts)
+
+## CALC-1078: AutoFill quick help can predict a different value for merged cells
+
+The quick-help calculation calls the analyzer as if the target contained
+hidden rows. This forces the older lane analysis. The fill operation can
+skip empty overlapped positions when it infers a series. With adjacent
+two-cell merges seeded by 10 and 20, the quick help can show 11 at the
+next position while the applied series writes 30.
+
+- [Source legacy preview analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1359)
+- [Source merged fill analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L239)
+- [Calc merged quick-help regression](../../apps/office/src/sc/source/core/data/table4.fill-auto.test.ts)

@@ -10,10 +10,12 @@
     ],
     "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
     "upstreamSymbols": [
-      "case FID_FILL_TO_BOTTOM:"
+      "case FID_FILL_TO_BOTTOM:",
+      "case FID_FILL_AUTO:"
     ],
     "preservedResponsibilities": [
-      "Binds the four directional slot identities to the worksheet view and content invalidation."
+      "Binds the four directional slot identities to the worksheet view and content invalidation.",
+      "Registers the original native AutoFill slot and worksheet request handling beside the previously represented fill commands."
     ],
     "omittedResponsibilities": [
       "Desktop window, device and wiring services are covered by the current browser adapter when available."
@@ -27,12 +29,24 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-simple.test.tsx",
           "marker": "ports tdf54197 adjacent Ctrl+D"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
           "marker": "case FID_FILL_TO_BOTTOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_FILL_AUTO:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "AutoFill FID_FILL_AUTO"
         }
       ]
     },

@@ -61,6 +61,7 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { ScAutoFillOverlay } from "./ScAutoFillOverlay";
 import { useScPageBreakDrag } from "./use-sc-page-break-drag";
 export type { ScGridWindowProps } from "./ScGridWindow.types";
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
@@ -893,6 +894,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           style={{ width: rowGutter, height: columnGutter }}
         />
       )}
+      <ScAutoFillOverlay
+        grid={grid}
+        view={viewData}
+        geometry={{ xAxis, yAxis, headerWidth, headerHeight }}
+        bindings={props.autoFill}
+        enabled={!editing && !props.referenceMode && !props.auditCell && !props.paintbrush}
+      />
       <ScGridPaneRules
         table={table}
         xAxis={xAxis}

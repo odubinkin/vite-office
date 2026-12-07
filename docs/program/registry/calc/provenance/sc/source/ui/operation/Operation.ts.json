@@ -25,7 +25,8 @@
       "Retains the original array operation's numeric discriminator.",
       "Adds the native simple fill operation identity.",
       "Restores the original Fill Series operation discriminator.",
-      "Keeps native string and rich-text cell operation identities."
+      "Keeps native string and rich-text cell operation identities.",
+      "Uses the original AutoFill operation identity in the mutation dispatch."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -83,6 +84,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-descriptive-statistics.test.tsx",
           "marker": "ports test_descriptive_statistics through the original Data Statistics submenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -113,6 +118,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
           "marker": "SetTextEdit,"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "FillAuto,"
         }
       ]
     }

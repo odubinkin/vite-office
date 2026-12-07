@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Keeps the browser grid's original view and available input and paint contracts in one shared type. The browser adapter projects source view state onto the local platform.",
     "responsibilities": [
-      "Keeps the browser grid's original view and available input and paint contracts in one shared type."
+      "Keeps the browser grid's original view and available input and paint contracts in one shared type.",
+      "Carries the native view bindings for the worksheet fill handle."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
           "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": []

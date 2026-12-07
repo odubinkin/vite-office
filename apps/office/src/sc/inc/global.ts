@@ -28,6 +28,18 @@ export enum FillDir {
   FILL_TO_LEFT,
 }
 
+let fillModeCopy = false;
+
+/** Reads the Copy bit of the original process-wide AutoFill mouse modifier. @returns Whether the native primary modifier is set. */
+export function IsFillModeCopy(): boolean {
+  return fillModeCopy;
+}
+
+/** Updates the original AutoFill copy state projected at the worksheet input boundary. @param copy - Whether the native primary modifier is set. @returns Nothing. */
+export function SetFillModeCopy(copy: boolean): void {
+  fillModeCopy = copy;
+}
+
 /** Original Calc sequence mode values. */
 export enum FillCmd {
   FILL_SIMPLE,

@@ -9,16 +9,20 @@
     "localSymbols": [
       "InitRefMode",
       "UpdateRef",
-      "DoneRefMode"
+      "DoneRefMode",
+      "GetFillQuickHelp"
     ],
     "upstreamSymbols": [
       "InitRefMode",
       "UpdateRef",
-      "DoneRefMode"
+      "DoneRefMode",
+      "ScTabView::UpdateRef(",
+      "STR_TIP_RESIZEMATRIX"
     ],
     "preservedResponsibilities": [
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported.",
-      "Updates reference endpoints and emitted formula ranges according to native merge expansion and reversed-anchor handling."
+      "Updates reference endpoints and emitted formula ranges according to native merge expansion and reversed-anchor handling.",
+      "Retains source fill reference ownership and supplies original quick-help around the snapped worksheet endpoint."
     ],
     "omittedResponsibilities": [
       "Complete owner implementations and the unsupported services listed in the bounded foundation note remain unported."
@@ -32,12 +36,28 @@
         {
           "path": "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview4.ts",
+          "marker": "GetFillQuickHelp"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
           "marker": "InitRefMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
+          "marker": "ScTabView::UpdateRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
+          "marker": "STR_TIP_RESIZEMATRIX"
         }
       ]
     }

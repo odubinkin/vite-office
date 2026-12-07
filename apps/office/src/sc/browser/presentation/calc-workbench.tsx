@@ -1,4 +1,7 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
+import { GetFillQuickHelp } from "../../source/ui/view/tabview4";
+import { FinishFillTracking } from "../../source/ui/view/gridwin.autofill";
+import { FillCrossDblClick } from "../../source/ui/view/viewfun2.fill-auto";
 import { CommitPageBreakDrag } from "../../source/ui/view/gridwin2.page-break";
 import { scrollCalcGridPanes, useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
@@ -173,6 +176,16 @@ export function CalcWorkbench({
     setSheetPopup(undefined);
   const paneLayoutRevision = view.GetPaneLayoutRevision();
   const zoomRevision = view.GetZoomRevision();
+  /** Advances the native scroll origins in the actual currently measured grid. @param grid - Worksheet viewport. @param dx - Logical horizontal delta. @param dy - Vertical delta. @param leadingX - Scroll the normal leading column pane. @param leadingY - Scroll the normal leading row pane. @returns Nothing. */
+  function panWorksheet(
+    grid: HTMLDivElement,
+    dx: number,
+    dy: number,
+    leadingX: boolean,
+    leadingY: boolean,
+  ): void {
+    scrollCalcGridPanes(grid, controller, dx, dy, leadingX, leadingY);
+  }
   const pageBreakData = controller.GetViewShell().GetPageBreakData();
   const cursorColumn = view.GetCurX(),
     cursorRow = view.GetCurY(),
@@ -651,10 +664,34 @@ export function CalcWorkbench({
                 (hit, drag) => {
                   CommitPageBreakDrag(controller.GetViewShell(), controller.shell, hit, drag);
                 },
-              pan:
-                /** Advances the logical axes of the tracked page preview pane. @param grid - DOM worksheet. @param dx - Logical horizontal pixels. @param dy - Vertical pixels. @param leadingX - Use left pane. @param leadingY - Use top pane. @returns Nothing. */
-                (grid, dx, dy, leadingX, leadingY) =>
-                  scrollCalcGridPanes(grid, controller, dx, dy, leadingX, leadingY),
+              pan: panWorksheet,
+            }}
+            autoFill={{
+              pan: panWorksheet,
+              quickHelp:
+                /** Reads the original quick-help content through the actual workbook options. @param source - Pressed seed block. @returns Native hint. */
+                (source) =>
+                  GetFillQuickHelp(view, source, controller.shell.GetAppOptions().GetUserList()),
+              commit:
+                /** Applies the original mouse release through the worksheet view and frame. @param modifier - VCL mouse modifier bits. @returns Nothing. */
+                (modifier) => {
+                  FinishFillTracking(
+                    controller.GetViewShell(),
+                    controller.shell,
+                    modifier,
+                    /** Executes the source cell command using the view's saved fill endpoints. @returns Whether AutoFill ran. */
+                    () => {
+                      const result = frame.GetDispatcher().Execute(".uno:AutoFill");
+                      return result.status === "executed" && result.value === true;
+                    },
+                  );
+                  controller.Changed();
+                },
+              doubleClick:
+                /** Fills to the source neighboring data block's end. @returns Nothing. */
+                () => {
+                  if (FillCrossDblClick(controller.GetViewShell())) controller.Changed();
+                },
             }}
             viewport={controller.viewport}
             inputMode={controller.mode}

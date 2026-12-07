@@ -95,7 +95,7 @@ function IsOverflow(
   return value >= 0 === grows ? value > limit : value < limit;
 }
 
-/** Copies a native numerical or text series outward from the original source edge. @param table - Destination sheet. @param tab - Sheet index. @param source - Source block after empty edge removal. @param count - Extra target length. @param options - Original sequence options. @param attributes - Whether to assign source patterns. @param minDigits - Minimum width detected in AutoFill. @returns Nothing. */
+/** Copies a native numerical or text series outward from the original source edge. @param table - Destination sheet. @param tab - Sheet index. @param source - Source block after empty edge removal. @param count - Extra target length. @param options - Original sequence options. @param attributes - Whether to assign source patterns. @param minDigits - Minimum width detected in AutoFill. @param nonOverlapped - Source positions admitted by merged AutoFill. @returns Nothing. */
 export function FillSeries(
   table: ScTable,
   tab: number,
@@ -104,6 +104,7 @@ export function FillSeries(
   options: FillSeriesOptions,
   attributes = true,
   minDigits = 0,
+  nonOverlapped?: readonly boolean[],
 ): void {
   const { direction, command, step, unit, limit } = options;
   const vertical = direction === FillDir.FILL_TO_BOTTOM || direction === FillDir.FILL_TO_TOP;
@@ -116,13 +117,21 @@ export function FillSeries(
   const length = count + (vertical ? bottom - top : right - left);
   if (length === 0) return;
 
+  if (nonOverlapped && !nonOverlapped.some(Boolean)) return;
+  const firstIncluded = nonOverlapped
+    ? forward
+      ? nonOverlapped.indexOf(true)
+      : nonOverlapped.lastIndexOf(true)
+    : 0;
+  const low = vertical ? top : left;
+  const initial = nonOverlapped ? low + firstIncluded : edge;
   const first = Math.min(edge + delta, edge + delta * length);
   const last = Math.max(edge + delta, edge + delta * length);
   const doc = table.GetDoc();
   const origin = doc.GetFormatTable().GetNullDate();
   for (let outer = outerStart; outer <= outerEnd; ++outer) {
-    const sourceCol = vertical ? outer : edge;
-    const sourceRow = vertical ? edge : outer;
+    const sourceCol = vertical ? outer : initial;
+    const sourceRow = vertical ? initial : outer;
     const cell = table.GetRefCellValue(sourceCol, sourceRow);
     const type = cell.getType();
     if (type === CellType.CELLTYPE_NONE) continue;
@@ -134,6 +143,7 @@ export function FillSeries(
     const start = stringNumber?.value ?? cell.getFormula()?.GetValue() ?? cell.getDouble();
     const pattern = table.GetPattern(sourceCol, sourceRow);
     const entire =
+      !nonOverlapped &&
       outerStart === outerEnd &&
       !stringNumber &&
       !HasHiddenFillCells(
@@ -181,12 +191,17 @@ export function FillSeries(
 
     const date = { dayOfMonth: 0 };
     let value = start;
-    let iteration = 0;
+    let iteration = nonOverlapped && !nonOverlapped[edge - low] ? -1 : 0;
     let failed = false;
     for (let inner = edge + delta; forward ? inner <= last : inner >= first; inner += delta) {
       const col = vertical ? outer : inner;
       const row = vertical ? inner : outer;
       if (table.ColHidden(col) || table.RowHidden(row)) continue;
+      if (nonOverlapped) {
+        const step = Math.abs(inner - edge) % nonOverlapped.length;
+        const index = forward ? step : nonOverlapped.length - step - 1;
+        if (!nonOverlapped[index]) continue;
+      }
       if (!failed) {
         if (command === FillCmd.FILL_LINEAR) value = approxValue(start + step * ++iteration);
         else if (command === FillCmd.FILL_GROWTH) value *= step;

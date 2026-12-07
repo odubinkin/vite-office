@@ -1,7 +1,6 @@
 /** @fileoverview Connects native Calc page-break tracking to measured browser pane coordinates. */
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
-import { ScAddress } from "../../inc/address";
 import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
 import { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScPageBreakData } from "../../source/ui/docshell/pagedata";
@@ -12,9 +11,13 @@ import {
   ScPageBreakDragMode,
   type ScPageBreakDrag,
   type ScPageBreakHit,
-  type ScPageBreakPoint,
 } from "../../source/ui/view/gridwin2.page-break";
-import { calcGridInlineOffset, getMergedCellRange, type CalcGridAxis } from "./calc-grid-axis";
+import {
+  calcGridScrollStep,
+  measureCalcGridPointer,
+  type CalcGridClientPoint,
+  type CalcGridPointerGeometry,
+} from "./calc-grid-pointer";
 
 /** Supplies the real view's existing pane scrolling and release bindings. */
 export interface ScPageBreakDragBindings {
@@ -27,17 +30,6 @@ export interface ScPageBreakDragBindings {
     leadingY: boolean,
   ) => void;
 }
-
-/** Current browser mapping of the source page-break surface. */
-interface PageBreakGeometry {
-  readonly xAxis: CalcGridAxis;
-  readonly yAxis: CalcGridAxis;
-  readonly headerWidth: number;
-  readonly headerHeight: number;
-}
-
-/** Borrowed client pointer coordinates. */
-type ClientPoint = Readonly<Pick<globalThis.PointerEvent, "clientX" | "clientY">>;
 
 const mode = ScPageBreakDragMode;
 const SCROLL_INTERVAL = 10;
@@ -64,64 +56,12 @@ function cursorFor(hit: ScPageBreakDragMode): string | undefined {
   }
 }
 
-/** Converts a native one-cell scroll into logical pane pixels. @param axis - Column or row geometry. @param leading - Whether to scroll the normal leading pane. @param direction - Negative, zero or positive scroll. @returns Logical pane delta. */
-function scrollStep(axis: CalcGridAxis, leading: boolean, direction: number): number {
-  if (!direction) return 0;
-  const band = leading ? axis.bands[0] : axis.bands.at(-1);
-  if (!band) return 0;
-  const index = Math.max(0, band.first + Math.min(0, direction));
-  return direction * Math.max(1, axis.Extent(index, index));
-}
-
-/** Measures the pointer relative to the current cell of its independently visible pane. @param grid - Actual browser grid. @param pointer - Location in browser client pixels. @param geometry - Current measured logical pane device. @param view - Native view data. @param snap - Whether to measure the full cell merge for GetMouseQuadrant. @returns Native position and physical panning direction. */
-function measure(
-  grid: HTMLDivElement,
-  pointer: ClientPoint,
-  geometry: PageBreakGeometry,
-  view: ScViewData,
-  snap = false,
-) {
-  const { xAxis, yAxis, headerWidth, headerHeight } = geometry;
-  const bounds = grid.getBoundingClientRect();
-  const physicalX = calcGridInlineOffset(grid, pointer.clientX);
-  const physicalY = pointer.clientY - bounds.top;
-  const x = physicalX - headerWidth;
-  const y = physicalY - headerHeight;
-  const xBand = xAxis.BandAt(x);
-  const yBand = yAxis.BandAt(y);
-  const document = view.GetDocument();
-  const cell = new ScAddress(xAxis.Hit(x), yAxis.Hit(y), view.CurrentTabForData());
-  const pattern = document.GetPattern(cell);
-  const merge = pattern && getMergedCellRange(document, cell, pattern);
-  const column = merge ? merge.aStart.Col() : cell.Col();
-  const row = merge ? merge.aStart.Row() : cell.Row();
-  const point: ScPageBreakPoint = {
-    column,
-    row,
-    x: x - xAxis.Position(xBand, column),
-    y: y - yAxis.Position(yBand, row),
-    width: xAxis.Extent(column, snap && merge ? merge.aEnd.Col() : column),
-    height: yAxis.Extent(row, snap && merge ? merge.aEnd.Row() : row),
-    rtl: grid.dir === "rtl",
-  };
-  const width = grid.clientWidth || bounds.width;
-  const height = grid.clientHeight || bounds.height;
-  return {
-    point,
-    xBand,
-    yBand,
-    inside: x >= 0 && y >= 0 && physicalX < (width || Infinity) && physicalY < (height || Infinity),
-    dx: physicalX < 0 ? -1 : width && physicalX >= width ? 1 : 0,
-    dy: physicalY < 0 ? -1 : height && physicalY >= height ? 1 : 0,
-  };
-}
-
 /** Connects source hit detection, page dragging, capture cancellation and scrolling. @param grid - Active worksheet grid. @param view - Native view owner. @param data - Preview data when Page Break Preview is active. @param geometry - Current browser pane mapping. @param bindings - View scroll and release actions. @param enabled - Current input gesture admission. @returns Browser handlers, current cursor and drag rectangle. */
 export function useScPageBreakDrag(
   grid: RefObject<HTMLDivElement | null>,
   view: ScViewData,
   data: ScPageBreakData | undefined,
-  geometry: PageBreakGeometry,
+  geometry: CalcGridPointerGeometry,
   bindings: ScPageBreakDragBindings | undefined,
   enabled: boolean,
 ) {
@@ -143,10 +83,15 @@ export function useScPageBreakDrag(
   );
 
   /** Reads the active preview hit only over the actual scroll client. @param pointer - Current browser pointer. @returns Original boundary admission. */
-  function hitAt(pointer: ClientPoint): ScPageBreakHit | undefined {
+  function hitAt(pointer: CalcGridClientPoint): ScPageBreakHit | undefined {
     const client = grid.current;
     if (!active || !client || !data) return undefined;
-    const { inside, point } = measure(client, pointer, currentGeometry.current, view);
+    const { inside, point } = measureCalcGridPointer(
+      client,
+      pointer,
+      currentGeometry.current,
+      view,
+    );
     return inside ? HitPageBreak(data, point) : undefined;
   }
 
@@ -155,7 +100,9 @@ export function useScPageBreakDrag(
     if (!isTracking.current && !event.buttons)
       setHover(
         event.target instanceof HTMLElement &&
-          event.target.closest("button,input,textarea,[contenteditable]")
+          event.target.closest(
+            "button,input,textarea,[contenteditable],[data-calc-auto-fill-handle]",
+          )
           ? mode.None
           : (hitAt(event)?.mode ?? mode.None),
       );
@@ -175,7 +122,9 @@ export function useScPageBreakDrag(
       !client ||
       !bindings ||
       (event.target instanceof HTMLElement &&
-        event.target.closest("button,input,textarea,[contenteditable]"))
+        event.target.closest(
+          "button,input,textarea,[contenteditable],[data-calc-auto-fill-handle]",
+        ))
     )
       return;
     const source = hitAt(event);
@@ -187,7 +136,7 @@ export function useScPageBreakDrag(
     const layout = view.GetPaneLayout();
     const horizontalFixed = layout?.horizontalMode === SheetSplitMode.FIX;
     const verticalFixed = layout?.verticalMode === SheetSplitMode.FIX;
-    const { xBand: sourceX, yBand: sourceY } = measure(
+    const { xBand: sourceX, yBand: sourceY } = measureCalcGridPointer(
       clientGrid,
       event,
       currentGeometry.current,
@@ -213,10 +162,16 @@ export function useScPageBreakDrag(
     }
 
     /** Updates the snap and viewport until the original pointer returns or releases. @param pointer - Tracked browser pointer. @returns Nothing. */
-    function move(pointer: ClientPoint): void {
+    function move(pointer: CalcGridClientPoint): void {
       clearTimeout(timer);
       const geometry = currentGeometry.current;
-      const { point, dx, dy, xBand, yBand } = measure(clientGrid, pointer, geometry, view, true);
+      const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
+        clientGrid,
+        pointer,
+        geometry,
+        view,
+        true,
+      );
       promote(!xBand.leading, !yBand.leading);
       const next = PagebreakMove(hit, point);
       setDrag(
@@ -231,8 +186,8 @@ export function useScPageBreakDrag(
       if (dx || dy) {
         actions.pan(
           clientGrid,
-          scrollStep(geometry.xAxis, leadingX, horizontalFixed && leadingX ? 0 : dx),
-          scrollStep(geometry.yAxis, leadingY, verticalFixed && leadingY ? 0 : dy),
+          calcGridScrollStep(geometry.xAxis, leadingX, horizontalFixed && leadingX ? 0 : dx),
+          calcGridScrollStep(geometry.yAxis, leadingY, verticalFixed && leadingY ? 0 : dy),
           leadingX,
           leadingY,
         );
@@ -262,7 +217,13 @@ export function useScPageBreakDrag(
           setDrag(undefined);
           setHover(mode.None);
           if (cancelled || !pointer) return;
-          const { point } = measure(clientGrid, pointer, currentGeometry.current, view, true);
+          const { point } = measureCalcGridPointer(
+            clientGrid,
+            pointer,
+            currentGeometry.current,
+            view,
+            true,
+          );
           actions.commit(hit, PagebreakMove(hit, point));
         },
     });

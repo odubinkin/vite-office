@@ -28,6 +28,15 @@ import {
   type SheetPaneLayout,
 } from "../../core/data/document.sheet-visibility";
 import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
+/** Original fill and grid drag mode identities. */
+export enum ScFillMode {
+  NONE = 0,
+  FILL = 1,
+  EMBED_LT = 2,
+  EMBED_RB = 3,
+  MATRIX = 4,
+  DBEXPAND = 5,
+}
 /** Native viewdata.hxx pane identities; the supported unsplit view starts bottom-left. */
 export const ScSplitPos = {
   SC_SPLIT_TOPLEFT: 0,
@@ -195,6 +204,38 @@ export class ScViewData {
     value: boolean,
   ): void {
     this.bSelCtrlMouseClick = value;
+  }
+  private nFillMode = ScFillMode.NONE;
+  private aFillRange = new ScRange();
+  private aDelMark: ScRange | undefined;
+  /** Captures the marked source using the original fill mode. @param source - Source cells. @returns Nothing. */
+  SetFillMode(source: ScRange): void {
+    this.SetDragMode(source, ScFillMode.FILL);
+  }
+  /** Captures the original grid drag range. @param source - Original marked cells. @param mode - Native drag mode. @returns Nothing. */
+  SetDragMode(source: ScRange, mode: ScFillMode): void {
+    this.nFillMode = mode;
+    this.aFillRange.assign(source);
+  }
+  /** Ends fill mode while retaining source data for the slot request. @returns Nothing. */
+  ResetFillMode(): void {
+    this.nFillMode = ScFillMode.NONE;
+  }
+  /** Reads the native fill gesture kind. @returns Current mode. */
+  GetFillMode(): ScFillMode {
+    return this.nFillMode;
+  }
+  /** Copies the original source bounds. @returns Captured area. */
+  GetFillData(): ScRange {
+    return new ScRange(this.aFillRange);
+  }
+  /** Updates the original trailing area of the shrinking inner mark. @param area - Cells to clear, or absent if expanding. @returns Nothing. */
+  SetDelMark(area: ScRange | undefined): void {
+    this.aDelMark = area && new ScRange(area);
+  }
+  /** Borrows the current shrink mark. @returns Trailing contents to clear. */
+  GetDelMark(): ScRange | undefined {
+    return this.aDelMark;
   }
   private bIsRefMode = false;
   private eRefType = ScRefType.SC_REFTYPE_NONE;

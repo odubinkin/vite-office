@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Binds the native algorithms to browser pointer capture, cancellation, cursor feedback and timed scrolling over real worksheet panes. The browser adapter projects source view state onto the local platform.",
     "responsibilities": [
-      "Binds the native algorithms to browser pointer capture, cancellation, cursor feedback and timed scrolling over real worksheet panes."
+      "Binds the native algorithms to browser pointer capture, cancellation, cursor feedback and timed scrolling over real worksheet panes.",
+      "Uses shared grid pointer measurement and retains fill handle priority over page-boundary admission."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
           "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": []
