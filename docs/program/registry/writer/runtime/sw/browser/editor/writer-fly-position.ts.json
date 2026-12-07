@@ -17,9 +17,11 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/editor/writer-fly-position.ts#useFlyVerticalPosition",
-        "apps/office/e2e/writer-navigator.spec.ts#Writer aligns a selected floating image"
+        "apps/office/e2e/writer-navigator.spec.ts#Writer aligns a selected floating image",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx#case text::VertOrientation::BOTTOM:",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo"
       ],
-      "justification": "Measures the mounted page, paragraph and fly with browser layout APIs and publishes device position from native orientation items.",
+      "justification": "Measures the mounted page, paragraph and fly with browser layout APIs and publishes device position from native orientation items. Uses the existing native no-wrap vertical rule when graphic paint follows the anchor in the browser's normal flow.",
       "knownViolations": [],
       "localSymbols": [
         "useFlyVerticalPosition",

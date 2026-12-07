@@ -1,10 +1,12 @@
 /** @fileoverview Implements the bounded SwUndoInsert and normal SwUndoReplace actions from pinned LibreOffice unins.cxx. */
 
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { RES_KEEP } from "../../../inc/hintids";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
-import { MakeFlySection } from "../doc/doclay";
+import { MakeFlySection, type SwLabelOptions } from "../doc/doclay";
+import { InsertGraphicLabel, type SwCaptionFly } from "../doc/doclay-caption";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
 import { SwInsertRedline } from "./unredln-insert";
@@ -576,6 +578,78 @@ export class SwUndoInsertLabel extends SwUndo {
   public override Dispose(): void {
     if (this.detached) this.node.GetNodes().DestroyDetachedSection([this.node]);
     this.keep?.Dispose();
+    super.Dispose();
+  }
+}
+
+/** Retains the caption fly and the original graphic's attributes as one Insert Label action. */
+export class SwUndoInsertObjectLabel extends SwUndo {
+  private removed: SwUndoDelLayFormat | undefined;
+
+  private readonly label: SwCaptionFly;
+
+  /** Inserts the wrapper between the original and final numeric cursor snapshots. @param graphic - Original graphic. @param options - Accepted label options. @param cursor - Native text cursor. @returns Nothing. */
+  public constructor(
+    graphic: SwFlyFrameFormat,
+    options: SwLabelOptions,
+    cursor: SwUndoCursorState,
+  ) {
+    super("Insert Caption", cursor);
+    this.label = InsertGraphicLabel(graphic, options);
+    this.SetAfterCursor(cursor);
+  }
+
+  /** Returns the frame selected after graphic caption insertion. @returns New wrapper. */
+  public GetFormat(): SwFlyFrameFormat {
+    return this.label.format;
+  }
+
+  /** Restores the original graphic selection after its wrapper is detached. @param context - Active history context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    super.UndoWithContext(context);
+    context.RestoreFlySelection?.(this.label.graphic);
+  }
+
+  /** Reselects the restored caption wrapper. @param context - Active history context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    super.RedoWithContext(context);
+    context.RestoreFlySelection?.(this.label.format);
+  }
+
+  /** Returns the original anchor and attributes before moving the wrapper into history. @param context - Active history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const { graphic, format, marker, newItems, oldItems } = this.label;
+    for (const item of newItems.entries())
+      if (!oldItems.GetItemIfSet(item.Which(), false)) graphic.ResetFormatAttr(item.Which());
+    graphic.SetFormatAttrSet(oldItems);
+    marker?.SetFlyFormat(graphic);
+    this.removed = new SwUndoDelLayFormat(format);
+    context.GetDoc().getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Restores the caption fly before reapplying the nested graphic's settings. @param context - Active history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    this.removed?.Restore(this.label.marker);
+    this.removed = undefined;
+    const { graphic, label, newItems } = this.label;
+    const position = new SwPosition(label);
+    const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_PARA);
+    try {
+      anchor.SetAnchor(position);
+      graphic.SetFormatAttr(anchor);
+      graphic.SetFormatAttrSet(newItems);
+    } finally {
+      anchor.Dispose();
+      position.Dispose();
+    }
+    context.GetDoc().getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Releases retained formats and the copied graphic items. @returns Nothing. */
+  public override Dispose(): void {
+    this.removed?.Dispose();
+    this.label.oldItems.Dispose();
+    this.label.newItems.Dispose();
     super.Dispose();
   }
 }

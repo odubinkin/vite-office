@@ -8,7 +8,8 @@
     "rationale": "Measures the mounted page, paragraph and fly with browser layout APIs and publishes device position from native orientation items.",
     "responsibilities": [
       "Measures the mounted page, paragraph and fly with browser layout APIs and publishes device position from native orientation items.",
-      "Maps inline graphic vertical orientation to CSS line and baseline alignment."
+      "Maps inline graphic vertical orientation to CSS line and baseline alignment.",
+      "Uses the existing native no-wrap vertical rule when graphic paint follows the anchor in the browser's normal flow."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -23,6 +24,10 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "Writer aligns a selected floating image"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
         }
       ],
       "upstream": []

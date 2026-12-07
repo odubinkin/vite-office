@@ -12,7 +12,8 @@
       "SwGetExpFieldType",
       "SwGetExpField",
       "SetSeqFormat",
-      "GetSeqFormat"
+      "GetSeqFormat",
+      "IsUsed"
     ],
     "upstreamSymbols": [
       "SwSetExpFieldType::SetSeqRefNo",
@@ -22,7 +23,8 @@
     "preservedResponsibilities": [
       "Owns Writer sequence masters, numbering, chapter settings, presentation and stable reference allocation.",
       "Retains named SetExpression subtypes, string and numeric variable values, expression readers and their display settings.",
-      "Reads the connected sequence's format and updates the format of its fields using the owning sequence type."
+      "Reads the connected sequence's format and updates the format of its fields using the owning sequence type.",
+      "Checks the document's connected sequence fields for the native legacy Illustration category default."
     ],
     "omittedResponsibilities": [
       "Redline-specific field states and interactive input editing remain outside the represented ODT slice."
@@ -48,6 +50,14 @@
         {
           "path": "apps/office/src/sw/source/core/fields/expfld.ts",
           "marker": "GetSeqFormat"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/fields/expfld.ts",
+          "marker": "IsUsed"
         }
       ],
       "upstream": [
@@ -70,6 +80,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/fields/expfld.cxx",
           "marker": "SwSetExpFieldType::SetSeqFormat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "m_rView.GetOldGrfCat()"
         }
       ]
     }

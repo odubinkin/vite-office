@@ -22,7 +22,7 @@ export interface SwSequenceOptions {
 /** Initializes the caption controls for the active document object. */
 export interface SwCaptionDialogInput {
   readonly initial: SwCaptionOptions;
-  readonly table: boolean;
+  readonly aboveBelow: boolean;
   readonly characterStyles: readonly string[];
   readonly chapterSample: (category: string) => string;
   readonly getSequenceOptions: (

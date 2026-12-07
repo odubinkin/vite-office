@@ -248,6 +248,7 @@ export interface SwLabelOptions {
   readonly separator: string;
   readonly numberSeparator: string;
   readonly characterStyle: string;
+  readonly copyAttributes: boolean;
   readonly numbering: number;
   readonly before: boolean;
   readonly numberingFirst: boolean;

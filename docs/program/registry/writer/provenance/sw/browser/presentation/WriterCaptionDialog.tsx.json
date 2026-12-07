@@ -12,7 +12,8 @@
     "rationale": "Uses browser form controls and the existing Writer modal presenter for the native caption dialog.",
     "responsibilities": [
       "Presents the native caption entry, properties, numbering order and preview through browser form controls.",
-      "Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups."
+      "Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups.",
+      "Presents the graphic above and below placements and returns the native border-and-shadow option to label insertion."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -39,6 +40,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.tsx",
           "marker": "WriterCaptionOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
         }
       ],
       "upstream": [

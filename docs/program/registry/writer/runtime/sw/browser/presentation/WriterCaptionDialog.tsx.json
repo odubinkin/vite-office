@@ -25,9 +25,13 @@
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#id=\"CaptionOptionsDialog\"",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::SwSequenceOptionDialog",
-        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label"
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#m_rView.GetOldGrfCat()",
+        "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#lcl_InsertLabel",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf153244.py#test_tdf153244",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo"
       ],
-      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls. Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups.",
+      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls. Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups. Presents the graphic above and below placements and returns the native border-and-shadow option to label insertion.",
       "knownViolations": [],
       "localSymbols": [
         "WriterCaptionDialog",

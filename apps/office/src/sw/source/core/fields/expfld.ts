@@ -61,6 +61,11 @@ export class SwSetExpFieldType extends SwValueFieldType {
     this.delimiter = delimiter;
   }
 
+  /** Checks whether this sequence has a connected field. @returns Whether the document uses this type. */
+  public IsUsed(): boolean {
+    return this.GatherSequenceFields().next().done === false;
+  }
+
   /** Reads the first connected sequence field's format. @returns Native numbering style. */
   public GetSeqFormat(): number {
     return this.GatherSequenceFields().next().value?.GetFormat() ?? SvxNumType.SVX_NUM_ARABIC;

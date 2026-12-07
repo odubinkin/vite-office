@@ -17,7 +17,7 @@ import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { browserFrameWritingMode, writerFlyBorderStyle } from "./frame-decoration";
 import { writerFrameBackgroundStyle } from "./page-background";
 import type { SwTableFrame } from "../../source/core/layout/newfrm";
-import { WriterEditableTable, type RenderAnchoredFrames } from "./WriterEditableTable";
+import { WriterEditableTable } from "./WriterEditableTable";
 
 /** Paints one native fly and reuses the ordinary paragraph and table editing surfaces for its text section. @param props - Connected native frame, page and device inputs. @returns Editable browser frame. */
 export function WriterEditableFlyFrame({
@@ -51,7 +51,11 @@ export function WriterEditableFlyFrame({
   activeParagraphId: string;
   selectedBoxes?: readonly number[] | undefined;
   retainParagraphElement: (id: string, element: HTMLElement | null) => void;
-  renderAnchoredFrames: RenderAnchoredFrames;
+  renderAnchoredFrames: (
+    nodeIndex: number,
+    width: number,
+    placement?: "before" | "after",
+  ) => ReactNode;
   renderFlyChildren?: (width: number, height: number) => ReactNode;
   inlineMarker?: string;
   readOnly?: boolean;
@@ -162,7 +166,7 @@ export function WriterEditableFlyFrame({
       if (paragraph.hiddenByParaField || paragraph.mergedContinuation) return null;
       return (
         <div key={paragraph.id}>
-          {renderAnchoredFrames(node.GetIndex(), width)}
+          {renderAnchoredFrames(node.GetIndex(), contentWidth, "before")}
           <WriterEditableParagraph
             index={index}
             isActive={activeParagraphId === paragraph.id}
@@ -173,6 +177,7 @@ export function WriterEditableFlyFrame({
             readOnly={readOnly}
             protectedContent={protectedContent}
           />
+          {renderAnchoredFrames(node.GetIndex(), contentWidth, "after")}
         </div>
       );
     },

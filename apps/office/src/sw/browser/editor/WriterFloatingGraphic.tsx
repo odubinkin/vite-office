@@ -6,11 +6,58 @@ import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
 import { RndStdIds } from "../../../svx/inc/swframetypes";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import { CalcFlyRelativeSize } from "../../source/core/layout/fly";
-import { CalcRelPosX } from "../../source/core/objectpositioning/anchoredobjectposition";
+import {
+  CalcRelPosX,
+  IsFlyBelowAnchor,
+} from "../../source/core/objectpositioning/anchoredobjectposition";
 import { graphicVerticalAlign, useFlyVerticalPosition } from "./writer-fly-position";
-import type { BoundGraphicFrame } from "../../source/core/layout/flycnt";
+import { IsTextFlyAnchorFrame, type BoundGraphicFrame } from "../../source/core/layout/flycnt";
+import type { SwPageFrame } from "../../source/core/layout/newfrm";
+import type { SwTextFrame } from "../../source/core/text/txtfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
+
+/** Paints native graphic children at their anchoring fragment and flow position. @param props - Original graphic list and layout owner. @returns Graphic paints. */
+export function WriterAnchoredGraphics({
+  frames,
+  node,
+  page,
+  width,
+  fragment,
+  placement,
+}: Readonly<{
+  frames: readonly BoundGraphicFrame[];
+  node: SwTextNode;
+  page: SwPageFrame;
+  width: number;
+  fragment?: SwTextFrame | undefined;
+  placement?: "before" | "after" | undefined;
+}>): React.JSX.Element {
+  const height = page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin;
+  return (
+    <>
+      {frames.map(
+        /** Paints an admitted graphic in the native paragraph flow. @param frame - Actual graphic owner. @returns Graphic or absence. */
+        (frame) => {
+          if (fragment && !IsTextFlyAnchorFrame(frame.format, fragment)) return null;
+          if (placement && IsFlyBelowAnchor(frame.format) !== (placement === "after")) return null;
+          return (
+            <WriterFloatingGraphic
+              key={frame.format.GetName()}
+              frame={frame}
+              afterAnchor={placement === "after"}
+              node={node}
+              page={page.descriptor}
+              pageNumber={page.number}
+              width={width}
+              height={height}
+            />
+          );
+        },
+      )}
+    </>
+  );
+}
 
 /** Paints the native fly relative to its actual mounted anchor. @param props - Native geometry and image. @returns Raster paint DOM. */
 export function WriterFloatingGraphic({
@@ -21,6 +68,7 @@ export function WriterFloatingGraphic({
   width,
   height,
   node,
+  afterAnchor = false,
 }: Readonly<{
   frame: BoundGraphicFrame;
   page: WriterPageDescriptorValue;
@@ -29,6 +77,7 @@ export function WriterFloatingGraphic({
   width: number;
   height: number;
   node?: SwTextNode;
+  afterAnchor?: boolean;
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
@@ -44,7 +93,7 @@ export function WriterFloatingGraphic({
       node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
   }).left;
 
-  const top = useFlyVerticalPosition(paint, format, page, body, size.height);
+  const top = useFlyVerticalPosition(paint, format, page, body, size.height, afterAnchor);
 
   const surround = format.GetSurround().GetSurround();
   const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
@@ -77,6 +126,7 @@ export function WriterFloatingGraphic({
           left: left / 15,
           width: size.width / 15,
           height: size.height / 15,
+          pointerEvents: "auto",
           zIndex: !reservesHeight && !format.GetOpaque().GetValue() ? -1 : 1,
         }}
       />

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/editor/WriterEditableFlyFrame.tsx",
     "rationale": "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces.",
     "responsibilities": [
-      "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces."
+      "Projects native text-fly width, position and wrap values to browser CSS and reuses the ordinary Writer paragraph, table and cursor device surfaces.",
+      "Paints a nested paragraph-bound graphic on the appropriate side of the actual label paragraph."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sw/browser/editor/native-independent-column-render.test.tsx",
           "marker": "mounts and edits the native anchored table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
         }
       ],
       "upstream": []

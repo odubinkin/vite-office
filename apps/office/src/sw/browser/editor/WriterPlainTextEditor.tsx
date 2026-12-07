@@ -28,7 +28,7 @@ import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
 import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
-import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
+import { WriterAnchoredGraphics, WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
 import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { WriterCursorSelection } from "./writer-selection-types";
@@ -374,53 +374,49 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             )
         }
         renderAnchoredFrames={
-          /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @returns Child fly elements. */
-          (nodeIndex, childWidth) => page && renderAnchoredFrames(page, nodeIndex, childWidth)
+          /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @param placement - Whether flow paint is before or after the paragraph. @returns Child fly elements. */
+          (nodeIndex, childWidth, placement) =>
+            page && renderAnchoredFrames(page, nodeIndex, childWidth, undefined, placement)
         }
       />
     );
   }
 
-  /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @returns Connected fly elements. */
+  /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @param placement - Paragraph-flow position when painting a fly section. @returns Connected fly elements. */
   function renderAnchoredFrames(
     page: SwPageFrame,
     nodeIndex: number,
     width: number,
     fragment?: SwTextFrame,
+    placement?: "before" | "after",
   ): ReactNode {
     const node = document.nodes.entries()[nodeIndex]?.GetTextNode();
     if (!node) return null;
     const flies = anchored.get(node);
     const pictures = graphics.get(node);
     if (!flies?.length && !pictures?.length) return null;
-    const text = flies?.map(
-      /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
-      (fly) =>
-        placedFlies.has(fly.format) || (fragment && !IsTextFlyAnchorFrame(fly.format, fragment))
-          ? null
-          : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
-    );
-    const images = pictures?.map(
-      /** Paints only the fragment holding the actual native anchor. @param frame - Graphic fly. @returns Picture or absence. */
-      (frame) =>
-        fragment && !IsTextFlyAnchorFrame(frame.format, fragment) ? null : (
-          <WriterFloatingGraphic
-            key={frame.format.GetName()}
-            frame={frame}
-            node={node}
-            page={page.descriptor}
-            pageNumber={page.number}
-            width={width}
-            height={
-              page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin
-            }
-          />
-        ),
-    );
+    const text =
+      placement !== "after" &&
+      flies?.map(
+        /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
+        (fly) =>
+          placedFlies.has(fly.format) || (fragment && !IsTextFlyAnchorFrame(fly.format, fragment))
+            ? null
+            : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
+      );
     return (
       <>
         {text}
-        {images}
+        {pictures && (
+          <WriterAnchoredGraphics
+            frames={pictures}
+            node={node}
+            page={page}
+            width={width}
+            fragment={fragment}
+            placement={placement}
+          />
+        )}
       </>
     );
   }

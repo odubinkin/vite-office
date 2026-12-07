@@ -321,7 +321,7 @@ export abstract class SwFEShell extends SwEditShell {
   }
 
   /** Selects the original connected fly before its pending layout paint. @param format - Selected native fly. @returns Whether the owner is live. */
-  protected SelectFlyFrame(format: SwFlyFrameFormat): boolean {
+  public SelectFlyFrame(format: SwFlyFrameFormat): boolean {
     if (!this.GetDoc().GetSpzFrameFormats().IsAlive(format)) return false;
     this.ClearMark();
     this.selectedFly = format;

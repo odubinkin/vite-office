@@ -81,6 +81,20 @@ export interface SwFlyVertEnvironment {
   readonly anchorFixedSize?: boolean;
 }
 
+/** Identifies no-wrap paragraph floats positioned below their anchor's printable height. @param format - Original fly attributes. @returns Whether the object follows the paragraph. */
+export function IsFlyBelowAnchor(format: SwFlyFrameFormat): boolean {
+  const anchor = format.GetAnchor();
+  const vertical = format.GetVertOrient();
+  const relation = vertical.GetRelationOrient();
+  return (
+    anchor.GetAnchorId() !== RndStdIds.FLY_AT_FLY &&
+    !(anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0) &&
+    vertical.GetVertOrient() === V.BOTTOM &&
+    (relation === R.FRAME || relation === R.PRINT_AREA) &&
+    format.GetSurround().GetSurround() === WrapTextMode.NONE
+  );
+}
+
 /** Resolves the native vertical relation and alignment in the paragraph coordinate system. @param format - Actual fly format. @param height - Graphic height in twips. @param environment - Native page and paragraph bounds. @returns Relative top in twips. */
 export function CalcRelPosY(
   format: SwFlyFrameFormat,
@@ -141,14 +155,7 @@ export function CalcRelPosY(
       return offset + Math.trunc(length / 2) - Math.trunc(height / 2);
     case V.BOTTOM:
       if (relation === R.PAGE_PRINT_AREA_TOP) return offset + body.topMargin - height - lower;
-      if (
-        atLine ||
-        (!atFly &&
-          !atPage &&
-          (relation === R.FRAME || relation === R.PRINT_AREA) &&
-          wrap === WrapTextMode.NONE)
-      )
-        return offset + length + upper;
+      if (atLine || IsFlyBelowAnchor(format)) return offset + length + upper;
       return offset + length - height - lower;
     case V.CHAR_BOTTOM:
     case V.LINE_BOTTOM:

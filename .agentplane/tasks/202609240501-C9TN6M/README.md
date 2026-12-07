@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 415
+revision: 416
 origin:
   system: "manual"
 depends_on:
@@ -617,6 +617,21 @@ comments:
       - Result: production build and smoke checks passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
       - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Insert Caption for selected Writer images. The original graphic is moved under the caption paragraph's anchor without replacing its model or bitmap. The surrounding caption fly receives the old image anchor and applicable frame items. The border-and-shadow option transfers those attributes when enabled. The same approach preserves the existing as-character marker and restores the original graphic and attributes on Undo. Redo reconnects the saved wrapper and its label position. The browser chooses the original graphic popup and paints the raster on the selected side of the label.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar native-popup ndgrf odt-inline-graphics odt-frame-bitmap odt-frame-anchor odt-sequence-fields native-frame-content-history native-fly-anchor anchoredobjectposition native-independent-column-render --maxWorkers=3`.
+      - Result: 95 tests passed in 16 files. Mounted scenarios port tdf116474 and tdf153244 over paragraph-anchored and as-character originals and verify popup dispatch, order, retained graphic identity, transferred shadow, undo and redo, and ODT reopening.
+      - Commands: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
 
 events:
   -
@@ -1314,9 +1329,26 @@ events:
       - Result: production build and smoke checks passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
       - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
+  -
+    type: "comment"
+    at: "2026-12-07T12:04:28.021Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Insert Caption for selected Writer images. The original graphic is moved under the caption paragraph's anchor without replacing its model or bitmap. The surrounding caption fly receives the old image anchor and applicable frame items. The border-and-shadow option transfers those attributes when enabled. The same approach preserves the existing as-character marker and restores the original graphic and attributes on Undo. Redo reconnects the saved wrapper and its label position. The browser chooses the original graphic popup and paints the raster on the selected side of the label.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar native-popup ndgrf odt-inline-graphics odt-frame-bitmap odt-frame-anchor odt-sequence-fields native-frame-content-history native-fly-anchor anchoredobjectposition native-independent-column-render --maxWorkers=3`.
+      - Result: 95 tests passed in 16 files. Mounted scenarios port tdf116474 and tdf153244 over paragraph-anchored and as-character originals and verify popup dispatch, order, retained graphic identity, transferred shadow, undo and redo, and ODT reopening.
+      - Commands: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T11:51:31.496Z"
+doc_updated_at: "2026-12-07T12:04:28.021Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

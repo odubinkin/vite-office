@@ -1,10 +1,18 @@
 /** @fileoverview Exercises Writer captions over actual tables and text frames. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
-import { SvxNumType } from "../../../editeng/inc/svxenum";
-import { RES_KEEP, RES_TXTATR_CHARFMT } from "../../inc/hintids";
+import { decodeBase64 } from "../../../comphelper/source/misc/base64";
+import { readOdtDocument } from "../../source/filter/xml/swxml";
+import { writeOdtDocument } from "../../source/filter/xml/wrtxml";
+import { SvxNumType, SvxShadowLocation } from "../../../editeng/inc/svxenum";
+import { SvxShadowItem } from "../../../editeng/source/items/frmitems.shadow";
+import { RES_KEEP, RES_SHADOW, RES_TXTATR_CHARFMT } from "../../inc/hintids";
+import { aFrameFormatSetRange } from "../../source/core/bastyp/init";
+import { SwFormatAnchor } from "../../inc/fmtanchr";
+import { Size } from "../../../tools/inc/gen";
+import { Graphic } from "../../../vcl/source/gdi/graph";
 import { SwInsertTableFlags } from "../../inc/itabenum";
-import { SwPosition } from "../../source/core/crsr/pam";
+import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { createWriterNumFormat } from "../../source/core/doc/number";
 import { SwTextCharFormat } from "../../source/core/txtnode/txtatr2";
 import { MakeFlySection } from "../../source/core/doc/doclay";
@@ -16,19 +24,21 @@ import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-comma
 import { createWriterDocumentSession } from "../composition/writer-module";
 import { WriterWorkbench } from "./writer-view";
 
-/** Opens the native dialog, enters a caption and accepts its editable properties. @param view - Mounted view. @param title - Caption content. @param decorate - Optional additional changes. @returns Completion of the accepted slot. */
+/** Opens the native dialog, enters a caption and accepts its editable properties. @param view - Mounted view. @param title - Caption content. @param decorate - Optional additional changes. @param alreadyOpen - Whether the graphic popup dispatched the slot. @returns Completion of the accepted slot. */
 async function caption(
   view: ReturnType<typeof createWriterDocumentSession>["view"],
   title: string,
   decorate?: (dialog: ReturnType<typeof within>) => void,
+  alreadyOpen = false,
 ) {
   let result: ReturnType<typeof view.Execute> | undefined;
-  act(
-    /** Dispatches the source command through the real view. @returns Nothing. */
-    () => {
-      result = view.Execute(WRITER_COMMAND_IDS.insertCaptionDialog);
-    },
-  );
+  if (!alreadyOpen)
+    act(
+      /** Dispatches the source command through the real view. @returns Nothing. */
+      () => {
+        result = view.Execute(WRITER_COMMAND_IDS.insertCaptionDialog);
+      },
+    );
   const dialog = within(screen.getByRole("dialog", { name: "Insert Caption" }));
   fireEvent.change(dialog.getByRole("textbox", { name: "Caption" }), { target: { value: title } });
   decorate?.(dialog);
@@ -287,3 +297,161 @@ it("applies chapter settings in the child and styles only the native caption lab
     session.Close();
   }
 });
+
+it.each([
+  [RndStdIds.FLY_AT_PARA, "after"],
+  [RndStdIds.FLY_AS_CHAR, "before"],
+] as const)(
+  "retains the selected image through caption insertion, undo, and redo for anchor %s",
+  /** Ports tdf116474 for native floating and inline graphic anchors. @param anchorId - Original attachment type. @param position - Caption placement. @returns Completion. */
+  async (anchorId, position) => {
+    const session = createWriterDocumentSession();
+    const { view } = session;
+    const shell = view.GetWrtShell();
+    const doc = shell.GetDoc();
+    const text = doc.paragraphs[0];
+    assert(text);
+    const point = new SwPosition(text);
+    const range = new SwPaM(point);
+    const anchor = new SwFormatAnchor(anchorId);
+    const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+    anchor.SetAnchor(point);
+    items.Put(anchor);
+    items.Put(new SvxShadowItem(RES_SHADOW, null, 120, SvxShadowLocation.BottomRight), true);
+    const payload = decodeBase64(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aorgAAAAASUVORK5CYII=",
+    );
+    const source = new Graphic(payload, "image/png", new Size(1200, 800));
+    const graphic = doc.GetDocumentContentOperationsManager().InsertGraphic(range, source, items);
+    point.Dispose();
+    range.Dispose();
+    anchor.Dispose();
+    items.Dispose();
+    const originalMarker = text.GetpSwpHints()?.GetTextAttrForCharAt(0)?.GetAttr();
+    const workspace = render(<WriterWorkbench isActive view={view} />);
+    try {
+      const image = workspace.container.querySelector(
+        "[data-writer-graphic-fly], [data-writer-inline-graphic]",
+      );
+      assert(image);
+      fireEvent.click(image);
+      expect(shell.GetSelectedFlyFrame()).toBe(graphic);
+      fireEvent.contextMenu(image);
+      const popup = within(screen.getByRole("menu", { name: "Writer context menu" }));
+      fireEvent.click(popup.getByRole("menuitem", { name: "Insert Caption…" }));
+      await caption(
+        view,
+        "Caption",
+        /** Confirms the ports use the native Figure default. @param dialog - Caption controls. @returns Nothing. */
+        (dialog) => {
+          expect(dialog.getByRole("combobox", { name: "Category" })).toHaveValue("Figure");
+          const placement = dialog.getByRole("combobox", { name: "Position" });
+          expect(placement).toHaveValue("after");
+          fireEvent.change(placement, { target: { value: position } });
+          fireEvent.click(dialog.getByRole("button", { name: "Options…" }));
+          let options = within(screen.getByRole("dialog", { name: "Caption Options" }));
+          expect(options.getByRole("combobox", { name: "Up to level" })).toHaveDisplayValue(
+            "[None]",
+          );
+          expect(options.getByRole("textbox", { name: "Separator" })).toHaveValue(".");
+          fireEvent.change(options.getByRole("combobox", { name: "Up to level" }), {
+            target: { value: "0" },
+          });
+          fireEvent.change(options.getByRole("textbox", { name: "Separator" }), {
+            target: { value: "x" },
+          });
+          const copyShadow = options.getByRole("checkbox", {
+            name: "Use border and shadow of selected object",
+          });
+          expect(copyShadow).toBeChecked();
+          if (position === "before") fireEvent.click(copyShadow);
+          fireEvent.click(options.getByRole("button", { name: "OK" }));
+          fireEvent.click(dialog.getByRole("button", { name: "Options…" }));
+          options = within(screen.getByRole("dialog", { name: "Caption Options" }));
+          expect(options.getByRole("combobox", { name: "Up to level" })).toHaveDisplayValue("1");
+          expect(options.getByRole("textbox", { name: "Separator" })).toHaveValue("x");
+          fireEvent.click(options.getByRole("button", { name: "Cancel" }));
+          fireEvent.change(dialog.getByRole("textbox", { name: "Before caption" }), {
+            target: { value: ": " },
+          });
+        },
+        true,
+      );
+      expect(doc.GetSpzFrameFormats().GetFormatCount()).toBe(2);
+      const wrapper = shell.GetSelectedFlyFrame();
+      assert(wrapper && wrapper !== graphic);
+      expect(wrapper.GetAnchor().GetAnchorId()).toBe(anchorId);
+      expect(wrapper.GetAnchor().GetAnchorNode()).toBe(text);
+      expect((wrapper.GetAttrSet().Get(RES_SHADOW) as SvxShadowItem).GetLocation()).toBe(
+        position === "after" ? SvxShadowLocation.BottomRight : SvxShadowLocation.NONE,
+      );
+      expect((graphic.GetAttrSet().Get(RES_SHADOW) as SvxShadowItem).GetLocation()).toBe(
+        position === "after" ? SvxShadowLocation.NONE : SvxShadowLocation.BottomRight,
+      );
+      const label = graphic.GetAnchor().GetAnchorNode()?.GetTextNode();
+      assert(label);
+      expect(label.GetFlyFormat()).toBe(wrapper);
+      expect(displayedCaption(workspace.container, label)).toBe("Figure 1: Caption");
+      const captionElement = workspace.container.querySelector(
+        `[data-writer-node-index="${label.GetIndex()}"]`,
+      );
+      const nestedImage = workspace.container.querySelector("[data-writer-graphic-fly]");
+      assert(captionElement && nestedImage);
+      expect(captionElement.compareDocumentPosition(nestedImage)).toBe(
+        position === "before" ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING,
+      );
+      expect(originalMarker?.GetFrameFormat()).toBe(
+        anchorId === RndStdIds.FLY_AS_CHAR ? wrapper : undefined,
+      );
+      expect(doc.GetSpzFrameFormats().GetFormatCount()).toBe(2);
+      act(
+        /** Undoes the caption and confirms that the original graphic and its anchor survive. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          expect(shell.GetSelectedFlyFrame()).toBe(graphic);
+          expect(graphic.GetAnchor().GetAnchorNode()).toBe(text);
+          expect(graphic.GetAnchor().GetAnchorId()).toBe(anchorId);
+          expect((graphic.GetAttrSet().Get(RES_SHADOW) as SvxShadowItem).GetLocation()).toBe(
+            SvxShadowLocation.BottomRight,
+          );
+          expect(originalMarker?.GetFrameFormat()).toBe(
+            anchorId === RndStdIds.FLY_AS_CHAR ? graphic : undefined,
+          );
+          expect(doc.GetSpzFrameFormats().GetFormatCount()).toBe(1);
+          expect(shell.Redo()).toBe(true);
+        },
+      );
+      expect(shell.GetSelectedFlyFrame()).toBe(wrapper);
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(label);
+      expect(displayedCaption(workspace.container, label)).toBe("Figure 1: Caption");
+      expect(doc.GetSpzFrameFormats().GetFormatCount()).toBe(2);
+      expect(
+        workspace.container.querySelector(
+          "[data-writer-graphic-fly], [data-writer-inline-graphic]",
+        ),
+      ).toBeTruthy();
+      const metadata = { title: "Figure caption" };
+      const { document: reopened } = await readOdtDocument(
+        await writeOdtDocument(doc, metadata),
+        metadata,
+      );
+      try {
+        const formats = reopened.GetSpzFrameFormats();
+        expect(formats.GetFormatCount()).toBe(2);
+        const savedImage = formats.FindFormatByName(graphic.GetName());
+        const savedWrapper = formats.FindFormatByName(wrapper.GetName());
+        assert(savedImage && savedWrapper);
+        const savedLabel = savedImage.GetAnchor().GetAnchorNode()?.GetTextNode();
+        expect(savedLabel?.GetFlyFormat()).toBe(savedWrapper);
+        expect(
+          savedLabel?.GetpSwpHints()?.GetSequenceFields()[0]?.GetAttr().GetField().Expand(),
+        ).toBe("1");
+      } finally {
+        reopened.Dispose();
+      }
+    } finally {
+      workspace.unmount();
+      session.Close();
+    }
+  },
+);

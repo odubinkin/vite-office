@@ -1,0 +1,66 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/doclay-caption.ts",
+          "marker": "InsertGraphicLabel"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/doclay-caption.ts",
+          "marker": "GetCaptionFlyMarker"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
+          "marker": "lcl_InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
+          "marker": "SwUndoInsertLabel::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
+          "marker": "SwUndoInsertLabel::RedoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py",
+          "marker": "test_tdf116474_insert_caption_undo"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/doc/doclay-caption.ts",
+    "localSymbols": [
+      "InsertGraphicLabel",
+      "GetCaptionFlyMarker"
+    ],
+    "omittedResponsibilities": [
+      "Embedded OLE and drawing objects retain separate unported owner paths."
+    ],
+    "preservedResponsibilities": [
+      "Transfers original graphic frame attributes and the inline marker to the native caption fly and anchors the unchanged raster to its label paragraph."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/doc/doclay.cxx",
+    "upstreamSymbols": [
+      "lcl_InsertLabel"
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/doc/doclay-caption.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native graphic label branch and attribute exchange together, apart from the other label insertion paths."
+    }
+  }
+}

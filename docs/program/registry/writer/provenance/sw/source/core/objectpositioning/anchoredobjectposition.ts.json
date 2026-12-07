@@ -8,7 +8,8 @@
     "upstreamPath": "sw/source/core/objectpositioning/anchoredobjectposition.cxx",
     "localSymbols": [
       "CalcRelPosX",
-      "CalcRelPosY"
+      "CalcRelPosY",
+      "IsFlyBelowAnchor"
     ],
     "upstreamSymbols": [
       "SwAnchoredObjectPosition::CalcRelPosX"
@@ -17,7 +18,8 @@
       "Uses original horizontal position arithmetic for the represented native text fly and page/paragraph references.",
       "Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents.",
       "Retains the original fixed-anchor or through-wrap admission for frame-bound vertical alignment.",
-      "Positions page-bound frames in the original page margins and mirrors the side on even pages."
+      "Positions page-bound frames in the original page margins and mirrors the side on even pages.",
+      "Shares native no-wrap bottom placement admission with browser flow for graphics inside a fly."
     ],
     "omittedResponsibilities": [
       "Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection."
@@ -47,6 +49,14 @@
         {
           "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts",
           "marker": "uses native physical page margin widths"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.ts",
+          "marker": "IsFlyBelowAnchor"
         }
       ],
       "upstream": [
@@ -65,6 +75,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx",
           "marker": "text::RelOrientation::PAGE_LEFT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx",
+          "marker": "case text::VertOrientation::BOTTOM:"
         }
       ]
     }

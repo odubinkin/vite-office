@@ -52,6 +52,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "applies chapter settings in the child and styles only the native caption label"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
         }
       ],
       "upstream": [
@@ -78,6 +82,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
           "marker": "if(!rCharacterStyle.isEmpty())"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py",
+          "marker": "test_tdf116474_insert_caption_undo"
         }
       ]
     },
@@ -98,7 +106,8 @@
       "Creates the represented HTML-import text fly on actual start/end, content, style and anchor owners, including the source default width argument (WRITER386). Native no-text/as-character producers, desktop frame creation and independent editing undo remain unverified.",
       "V4DQJW as-character graphic checkpoint. MakeFlySection_ inserts the FLYCNT marker at the actual cursor position before completing the raster frame size, using the existing dummy when restoring a Worker graph.",
       "Inserts native Table and Fly label paragraphs and keeps numbered fields attached to the actual text model.",
-      "Applies the actual character-format item to the category, sequence field and separator of an inserted label."
+      "Applies the actual character-format item to the category, sequence field and separator of an inserted label.",
+      "Shares the same native category and sequence label paragraph with the graphic fly owner."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/doclay.cxx",

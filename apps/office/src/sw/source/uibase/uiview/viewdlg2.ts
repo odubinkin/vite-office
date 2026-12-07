@@ -1,11 +1,14 @@
 /** @fileoverview Writer caption dialog admission and native InsertCaption routing. */
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
 import { RES_KEEP } from "../../../inc/hintids";
+import { GetCaptionFlyMarker } from "../../core/doc/doclay-caption";
+import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
 import { InsertLabel } from "../../core/doc/doclay";
 import type { SwNode, SwTableNode } from "../../core/docnode/node";
 import { SwGetSetExpType } from "../../core/fields/expfld";
-import { SwUndoInsertLabel } from "../../core/undo/unins";
+import { SwUndoInsertLabel, SwUndoInsertObjectLabel } from "../../core/undo/unins";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
 import {
@@ -18,8 +21,8 @@ import {
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 
 /** Native section boundary of the active table or text frame. */
-type CaptionTarget = Readonly<{ start: SwNode; table?: SwTableNode }>;
-const categories = new WeakMap<SwWrtShell, { table?: string; frame?: string }>();
+type CaptionTarget = Readonly<{ start: SwNode; table?: SwTableNode; graphic?: SwFlyFrameFormat }>;
+const categories = new WeakMap<SwWrtShell, { table?: string; frame?: string; graphic?: string }>();
 let separator = ": ";
 let numberingFirst = false;
 
@@ -35,6 +38,14 @@ function GetCaptionTarget(shell: SwWrtShell): CaptionTarget | undefined {
   const start = frame?.GetContent().GetContentIdx()?.GetNode();
   if (!frame || !start || frame.GetProtect().IsContentProtected()) return undefined;
   const first = start.GetNodes().at(start.GetIndex() + 1);
+  if (selected && first.GetGrfNode()) {
+    if (
+      selected.GetAnchor().GetAnchorId() === RndStdIds.FLY_AS_CHAR &&
+      !GetCaptionFlyMarker(selected)
+    )
+      return undefined;
+    return { start, graphic: selected };
+  }
   return first.IsTextNode() || first.FindTableNode() === first ? { start } : undefined;
 }
 
@@ -53,10 +64,18 @@ export function createCaptionSlot(
       const owner = GetCaptionTarget(shell);
       if (!owner) return false;
       const doc = shell.GetDoc();
-      const key = owner.table ? "table" : "frame";
+      const key = owner.table ? "table" : owner.graphic ? "graphic" : "frame";
       const saved = categories.get(shell) ?? {};
-      const category = saved[key] || (owner.table ? "Table" : "Text");
       const fields = doc.getIDocumentFieldsAccess();
+      const category =
+        saved[key] ||
+        (owner.table
+          ? "Table"
+          : owner.graphic
+            ? fields.FindSetExpFieldType("Illustration")?.IsUsed()
+              ? "Illustration"
+              : "Figure"
+            : "Text");
       const result = await target.GetDialogController().RequestCaption({
         initial: {
           category,
@@ -65,11 +84,12 @@ export function createCaptionSlot(
           numberingFirst,
           numberSeparator: ". ",
           characterStyle: "",
+          copyAttributes: owner.graphic !== undefined,
           before: owner.table !== undefined,
           numbering:
             fields.FindSetExpFieldType(category)?.GetSeqFormat() ?? SvxNumType.SVX_NUM_ARABIC,
         },
-        table: owner.table !== undefined,
+        aboveBelow: owner.table !== undefined || owner.graphic !== undefined,
         characterStyles: GetCaptionCharacterStyles(doc),
         /** Reads the sample from the current native sequence. @param name - Category. @returns Chapter sample. */
         chapterSample: (name) => DrawChapterSample(doc, name),
@@ -129,19 +149,26 @@ function InsertCaption(shell: SwWrtShell, owner: CaptionTarget, options: SwCapti
     doc.RunModelTransaction(
       /** Publishes the new paragraph, field, keep item and repaint together. @returns Nothing. */
       () => {
-        const label = InsertLabel(doc, boundary, options, Boolean(owner.table && options.before));
         const undo = doc.GetUndoManager();
-        if (undo.DoesUndo())
-          undo.AddUndoAction(
-            new SwUndoInsertLabel(
-              label,
-              boundary,
-              before,
-              afterTable,
-              format?.GetAttrSet().GetItemIfSet(RES_KEEP, false)?.Clone() ?? undefined,
-            ),
-          );
-        format?.SetFormatAttr(new SfxBoolItem(RES_KEEP, true));
+        if (owner.graphic) {
+          const action = new SwUndoInsertObjectLabel(owner.graphic, options, before);
+          if (undo.DoesUndo()) undo.AddUndoAction(action);
+          else action.Dispose();
+          shell.SelectFlyFrame(action.GetFormat());
+        } else {
+          const label = InsertLabel(doc, boundary, options, Boolean(owner.table && options.before));
+          if (undo.DoesUndo())
+            undo.AddUndoAction(
+              new SwUndoInsertLabel(
+                label,
+                boundary,
+                before,
+                afterTable,
+                format?.GetAttrSet().GetItemIfSet(RES_KEEP, false)?.Clone() ?? undefined,
+              ),
+            );
+          format?.SetFormatAttr(new SfxBoolItem(RES_KEEP, true));
+        }
         doc
           .getIDocumentFieldsAccess()
           .FindSetExpFieldType(options.category)

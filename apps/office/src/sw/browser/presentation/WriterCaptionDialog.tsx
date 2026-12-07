@@ -31,7 +31,6 @@ export function WriterCaptionDialog({
 }>): React.JSX.Element {
   const [draft, setDraft] = useState(input.initial);
   const [options, setOptions] = useState<SwSequenceOptions>();
-  const [copyAttributes, setCopyAttributes] = useState(false);
   const optionsButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   const caption = useRef<HTMLInputElement>(null);
@@ -72,8 +71,8 @@ export function WriterCaptionDialog({
         ...draft,
         numberingFirst: result.numberingFirst,
         characterStyle: result.characterStyle,
+        copyAttributes: result.copyAttributes,
       });
-      setCopyAttributes(result.copyAttributes);
     }
     returnFocus.current = true;
     setOptions(undefined);
@@ -201,8 +200,8 @@ export function WriterCaptionDialog({
                     (event) => update("before", event.currentTarget.value === "before")
                   }
                 >
-                  <option value="before">{input.table ? "Above" : "Beginning"}</option>
-                  <option value="after">{input.table ? "Below" : "End"}</option>
+                  <option value="before">{input.aboveBelow ? "Above" : "Beginning"}</option>
+                  <option value="after">{input.aboveBelow ? "Below" : "End"}</option>
                 </select>
               </label>
             </fieldset>
@@ -224,7 +223,7 @@ export function WriterCaptionDialog({
                     ...input.getSequenceOptions(name),
                     numberingFirst: draft.numberingFirst,
                     characterStyle: draft.characterStyle,
-                    copyAttributes,
+                    copyAttributes: draft.copyAttributes,
                   })
               }
             >
@@ -375,7 +374,7 @@ function WriterCaptionOptionsDialog({
                   (event) => setDraft({ ...draft, level: Number(event.currentTarget.value) })
                 }
               >
-                <option value={-1}>None</option>
+                <option value={-1}>[None]</option>
                 {Array.from(
                   { length: WRITER_MAX_LIST_LEVEL + 1 },
                   /** Displays the one-based native heading levels. @param _ - Unused array entry. @param index - Zero-based level. @returns One level. */
