@@ -1,10 +1,11 @@
 ---
 id: "202612071409-F3N2A5"
 title: "Implement Calc Page Break Preview boundary dragging and print scaling"
-status: "DOING"
+result_summary: "Connected LibreOffice Page Break Preview dragging and the native Adjust Scale command; retained source behaviors CALC-1073 through CALC-1075."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
   findings:
     - "Hit precedence and desktop mirrored coordinate behavior, release across fixed panes, outer range mutation and automatic-break hardening all retain source behavior."
     - "Growing a page moves the original break and stores physical print scaling in a compound action which replays through native Undo, Redo and Repeat."
-commit: null
+commit:
+  hash: "4d29ae7ee1c2318a90ff75cf21d74220d1888503"
+  message: "✨ F3N2A5 calc: implement native Page Break Preview dragging"
 comments:
   -
     author: "CODER"
     body: "Start: port the original page preview hit tests, range and break dragging, and native print scaling/history."
+  -
+    author: "CODER"
+    body: "Verified: native page break drag, print range resizing, original scaling, grouped history and pane tracking. 43 targeted tests across nine suites and all declared checks passed."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "43 targeted tests over nine suites, confirmed by final four browser and three core tests; typecheck, scoped lint and format, documentation, dependencies, resources, file size, source tree, provenance and whitespace passed. 17 modules, three capability records, 150 markers. No full run."
+  -
+    type: "status"
+    at: "2026-12-07T14:35:12.170Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native page break drag, print range resizing, original scaling, grouped history and pane tracking. 43 targeted tests across nine suites and all declared checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-07T14:33:19.489Z"
+doc_updated_at: "2026-12-07T14:35:12.171Z"
 doc_updated_by: "CODER"
 description: "Implement native hit testing, pointer tracking, print range resizing, manual page-break moves and source print-scale adjustments and history in Calc Page Break Preview."
 sections:
