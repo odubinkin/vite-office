@@ -1,0 +1,147 @@
+/** @fileoverview Native RangeFinder editing through the actual Calc grid and multiline input window. */
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, assert, expect, it, vi } from "vitest";
+import { ScInputMode } from "../../inc/global";
+import { createCalcSession } from "../composition/calc-module";
+import { CalcGridAxis, calcGridInsets } from "./calc-grid-axis";
+import { CalcWorkbench } from "./calc-workbench";
+
+afterEach(
+  /** Removes platform tracking and restores the original application setting. @returns Nothing. */
+  () => {
+    cleanup();
+    vi.restoreAllMocks();
+    localStorage.removeItem("org.openoffice.Office.Calc/Input/ShowReference");
+  },
+);
+
+/** Mounts a worksheet with known device bounds and an existing formula. @returns Production Calc session, editor and device mapping. */
+function setup() {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(520);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(900);
+  const session = createCalcSession();
+  const { controller } = session;
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 900, 520));
+  act(
+    /** Creates an existing native document formula with multiple references. @returns Nothing. */
+    () => {
+      controller.Select(5, 5);
+      controller.EnterString("=SUM($A$1:B2)+C3");
+    },
+  );
+
+  /** Resolves a pointer within the actual displayed native cell. @param col - Cell column. @param row - Cell row. @param scale - Fraction within the cell. @returns Screen pointer address. */
+  function point(col: number, row: number, scale = 0.5) {
+    const { viewport, viewData } = controller;
+    const doc = controller.shell.GetDocument();
+    const sheet = doc.FetchTable(0);
+    assert(sheet);
+    const factor = viewData.GetZoomedPixelsPerTwip();
+    const x = new CalcGridAxis(sheet, viewport, true, doc.MaxCol(), factor);
+    const y = new CalcGridAxis(sheet, viewport, false, doc.MaxRow(), factor);
+    const [xb] = x.bands;
+    const [yb] = y.bands;
+    assert(xb && yb);
+    const { left, top } = calcGridInsets(viewData, viewport.rowHeight);
+    return {
+      clientX: left + x.Position(xb, col) + scale * x.Extent(col, col),
+      clientY: top + y.Position(yb, row) + scale * y.Extent(row, row),
+      pointerId: 21,
+    };
+  }
+  return { ...session, grid, point };
+}
+
+/** Reads the colored references in the mirrored formula line. @returns Native source lexemes. */
+function tokens() {
+  return Array.from(
+    document.querySelectorAll("[data-calc-range-token]"),
+    /** Reads the painted lexeme. @param element - Colored token. @returns Text content. */
+    (element) => element.textContent,
+  );
+}
+
+it("colors the existing formula, resizes the source reference and preserves native tracking cancellation", /** Checks actual draft edits, grips and same-editor focus. @returns Nothing. */ () => {
+  const { controller, grid, point, Close } = setup();
+  try {
+    const editor = screen.getByRole("textbox", { name: "Input line" });
+    fireEvent.focus(editor);
+    expect(tokens()).toEqual(["$A$1:B2", "C3"]);
+    expect(document.querySelectorAll("[data-calc-range-finder]")).toHaveLength(2);
+    const from = point(1, 1, 0.92);
+    fireEvent.pointerMove(grid, from);
+    expect(grid).toHaveStyle({ cursor: "crosshair" });
+    fireEvent.pointerDown(grid, { ...from, button: 0 });
+    fireEvent.pointerMove(window, point(3, 3));
+    expect(editor).toHaveValue("=SUM($A$1:D4)+C3");
+    expect(tokens()).toEqual(["$A$1:D4", "C3"]);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(editor).toHaveValue("=SUM($A$1:D4)+C3");
+
+    fireEvent.pointerDown(grid, { ...point(2, 2), button: 0 });
+    fireEvent.pointerMove(window, point(4, 3));
+    fireEvent.pointerUp(window, point(4, 3));
+    expect(editor).toHaveValue("=SUM($A$1:D4)+E4");
+    expect(controller.Position().GetVars()).toEqual([5, 5, 0]);
+    fireEvent.change(editor, { target: { value: "=SUM($A$1:D4)+E4+1" } });
+    expect(document.querySelector("[data-calc-range-finder]")).toBeNull();
+    expect(tokens()).toEqual([]);
+  } finally {
+    cleanup();
+    Close();
+  }
+});
+
+it("opens the native View option and honors the stored Show references in color flag", /** Exercises original checkbox placement and current workbook input state. @returns Completion. */ async () => {
+  const { controller, Close } = setup();
+  try {
+    fireEvent.click(screen.getByRole("menuitem", { name: "Tools" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Options/ }));
+    const options = within(screen.getByRole("dialog", { name: "Options" }));
+    fireEvent.click(options.getByRole("treeitem", { name: "View" }));
+    const toggle = options.getByRole("checkbox", { name: "Show references in color" });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    await act(
+      /** Accepts the original View page item. @returns Completion. */
+      async () => fireEvent.click(options.getByRole("button", { name: "OK" })),
+    );
+    expect(controller.scModule.GetInputOptions().GetRangeFinder()).toBe(false);
+    act(
+      /** Edits the existing formula in the worksheet. @returns Nothing. */
+      () => {
+        controller.StartInput(ScInputMode.SC_INPUT_TABLE);
+      },
+    );
+    expect(screen.getByRole("textbox", { name: "Edit cell F6" })).toBeInTheDocument();
+    expect(document.querySelector("[data-calc-range-finder]")).toBeNull();
+  } finally {
+    cleanup();
+    Close();
+  }
+});
+
+it("projects source marks in both frozen panes and colors the in-cell edit", /** Checks the same RangeFinder owner in the split worksheet and inline editor. @returns Nothing. */ () => {
+  const { controller, frame, Close } = setup();
+  try {
+    act(
+      /** Freezes the first rows above part of the formula's true reference. @returns Nothing. */
+      () => {
+        controller.Select(0, 1);
+        frame.GetDispatcher().Execute(".uno:FreezePanes");
+        controller.Select(5, 5);
+        controller.StartInput(ScInputMode.SC_INPUT_TABLE);
+      },
+    );
+    expect(document.querySelectorAll("[data-calc-range-finder='0']")).toHaveLength(2);
+    const editor = screen.getByRole("textbox", { name: "Edit cell F6" });
+    expect(within(editor).getByText("$A$1:B2")).toHaveStyle({ color: "rgb(0, 0, 255)" });
+    fireEvent.keyDown(editor, { key: "Escape" });
+    expect(document.querySelector("[data-calc-range-finder]")).toBeNull();
+  } finally {
+    cleanup();
+    Close();
+  }
+});

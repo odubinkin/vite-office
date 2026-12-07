@@ -10,7 +10,9 @@
       "ScInputHandler",
       "FormulaPreview",
       "PasteManualTip",
-      "SetMode"
+      "SetMode",
+      "GetRangeFindList",
+      "UpdateRange"
     ],
     "upstreamSymbols": [
       "ScInputHandler::StartOrToggleEditMode",
@@ -21,7 +23,10 @@
       "ScInputHandler::FormulaPreview",
       "ScInputHandler::PasteManualTip",
       "ScInputHandler::EnterHandler",
-      "Disable paste mode when edit mode starts."
+      "Disable paste mode when edit mode starts.",
+      "ScInputHandler::InitRangeFinder(",
+      "ScInputHandler::UpdateRange(",
+      "ScInputHandler::RemoveRangeFinder("
     ],
     "preservedResponsibilities": [
       "TaskQXFX41 ports original ScInputMode NONE0 TYPE1 TABLE2 TOP3 and bounded ScInputHandler mode predicates/toggle at native source boundaries. Browser scalar input shares one draft:TYPE arrows commit/move,TABLE and TOP keep caret navigation. Original SID_SETINPUTMODE26552 and F2 use the same shared-menu dispatcher;TYPE/TABLE toggles preserve draft/history,TOP commits before TABLE and rejected input retains mode/error. GetMode is a read-only browser projection of eMode,not an upstream method. EditEngine,protection,formula reference selection,autocomplete and VCL synchronization remain unported;no full native input parity is claimed.",
@@ -34,7 +39,8 @@
       "Disables view paste mode during ordinary edit activation.",
       "Owns the original column candidate lifecycle for both edit surfaces.",
       "Owns the native formula candidate lifecycle and dispatch alongside scalar AutoInput, reference selection and manual quick help.",
-      "Applies the original function template, argument selection and automatic parentheses through the active native edit owner."
+      "Applies the original function template, argument selection and automatic parentheses through the active native edit owner.",
+      "Owns the native reference list while editing, preserves the original draft replacement and following offsets, and removes colors on ordinary text edits."
     ],
     "omittedResponsibilities": [
       "Complete native EditEngine,active VCL views,protection,external/3D reference editing,autocomplete,multiline and full SetMode/synchronization services remain unported. Local single-line OOO reference insertion,selection replacement,equals protection and continuation are now represented."
@@ -84,6 +90,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-functions-sidebar.test.tsx",
           "marker": "shows the Functions deck from View"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "GetRangeFindList"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ],
       "upstream": [
@@ -118,6 +132,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
           "marker": "ScInputHandler::InsertFunction"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::InitRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UpdateRange("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::RemoveRangeFinder("
         }
       ]
     }

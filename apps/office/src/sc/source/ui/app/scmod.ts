@@ -8,7 +8,7 @@ import {
   type ScInputValues,
 } from "../../core/tool/inputopt";
 import { inputBooleanItems, SID_SC_INPUT_SELECTIONPOS } from "../optdlg/tplayout";
-import { SID_SC_OPT_SYNCZOOM } from "../optdlg/tpview";
+import { SID_SC_INPUT_RANGEFINDER, SID_SC_OPT_SYNCZOOM } from "../optdlg/tpview";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
@@ -182,7 +182,9 @@ export class ScModule {
       if (slot === SID_SC_INPUT_SELECTIONPOS && item instanceof SfxUInt16Item) {
         const direction = item.GetValue();
         if (IsInputMoveDirection(direction)) changes.MoveSelectionDirection = direction;
-      } else if (item instanceof SfxBoolItem) {
+      } else if (slot === SID_SC_INPUT_RANGEFINDER && item instanceof SfxBoolItem)
+        changes.ShowReference = item.GetValue();
+      else if (item instanceof SfxBoolItem) {
         const property = inputBooleanItems.find(
           /** Finds the original source slot. @param entry - Property and slot pair. @returns Match. */ (
             entry,

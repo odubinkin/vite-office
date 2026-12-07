@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-input",
+    "capabilityIds": [
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx"
+      ],
+      "justification": "Retains source within-cell corner tolerance, reverse-reference hit order, moving offset and endpoint order and native horizontal overflow arithmetic.",
+      "knownViolations": [],
+      "localSymbols": [
+        "HitRangeFinder",
+        "RFMouseMove"
+      ],
+      "upstreamFile": "sc/source/ui/view/gridwin.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::HitRangeFinder",
+        "ScGridWindow::RFMouseMove"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

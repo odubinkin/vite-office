@@ -326,6 +326,18 @@ function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () =
         >
           Column/Row highlighting
         </Check>
+        <Check
+          checked={model.GetRangeFinder()}
+          set={
+            /** Stages the native formula reference display preference. @param checked - New checked state. @returns Nothing. */
+            (checked) => {
+              model.SetRangeFinder(checked);
+              refresh();
+            }
+          }
+        >
+          Show references in color
+        </Check>
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Window</legend>

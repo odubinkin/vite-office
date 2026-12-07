@@ -4,6 +4,9 @@ import { ScTpViewItem, ScViewOptions, ViewOption } from "../../../inc/viewopti";
 
 export const SID_SC_OPT_SYNCZOOM = 26098;
 
+/** Native boolean option item for colored references in the input page. */
+export const SID_SC_INPUT_RANGEFINDER = 26077;
+
 /** View flags edited by the represented native Display group. */
 export const viewDisplayOptions = [
   [ViewOption.FORMULAS, "Formulas"],
@@ -32,17 +35,20 @@ export class ScTpContentOptions {
   private readonly saved: ScViewOptions;
   private columnRowHighlighting: boolean;
   private synchronizeZoom: boolean;
+  private showReference: boolean;
 
-  /** Copies the current view item into the page. @param options - Initial native view options. @param savedHighlighting - Application-level cursor-axis preference. @param savedSynchronizeZoom - Application-level zoom synchronization. @returns Page model. */
+  /** Copies the current view item into the page. @param options - Initial native view options. @param savedHighlighting - Application-level cursor-axis preference. @param savedSynchronizeZoom - Application-level zoom synchronization. @param savedShowReference - Native RangeFinder preference. @returns Page model. */
   constructor(
     options: ScViewOptions,
     private readonly savedHighlighting = false,
     private readonly savedSynchronizeZoom = true,
+    private readonly savedShowReference = true,
   ) {
     this.saved = new ScViewOptions(options);
     this.options = new ScViewOptions(options);
     this.columnRowHighlighting = savedHighlighting;
     this.synchronizeZoom = savedSynchronizeZoom;
+    this.showReference = savedShowReference;
   }
 
   /** Original InitGridOpt precedence when GRID and GRID_ONTOP differ. @returns Active list index. */
@@ -62,6 +68,7 @@ export class ScTpContentOptions {
     this.options.copy_assign(this.saved);
     this.columnRowHighlighting = this.savedHighlighting;
     this.synchronizeZoom = this.savedSynchronizeZoom;
+    this.showReference = this.savedShowReference;
   }
 
   /** Reads the staged application highlight checkbox. @returns Draft checkbox value. */
@@ -96,6 +103,23 @@ export class ScTpContentOptions {
     return this.synchronizeZoom === this.savedSynchronizeZoom
       ? undefined
       : new SfxBoolItem(SID_SC_OPT_SYNCZOOM, this.synchronizeZoom);
+  }
+
+  /** Reads the staged formula-reference checkbox. @returns Whether to display source reference colors. */
+  GetRangeFinder(): boolean {
+    return this.showReference;
+  }
+
+  /** Updates the native checkbox on the current View page. @param value - Draft checked state. @returns Nothing. */
+  SetRangeFinder(value: boolean): void {
+    this.showReference = value;
+  }
+
+  /** Returns the original distinct Input option item when accepted. @returns Changed option, if present. */
+  FillRangeFinderItem(): SfxBoolItem | undefined {
+    return this.showReference === this.savedShowReference
+      ? undefined
+      : new SfxBoolItem(SID_SC_INPUT_RANGEFINDER, this.showReference);
   }
 
   /** Emits the changed view options for application to the active view. @returns Changed options, if any. */

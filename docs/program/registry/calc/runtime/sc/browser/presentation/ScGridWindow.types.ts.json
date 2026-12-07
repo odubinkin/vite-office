@@ -9,7 +9,8 @@
     "subsystem": "page-breaks",
     "capabilityIds": [
       "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174",
-      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737",
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
         "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
       ],
-      "justification": "Keeps the browser grid's original view and available input and paint contracts in one shared type.\nC8DFJM: Carries the native view bindings for the worksheet fill handle.",
+      "justification": "Keeps the browser grid's original view and available input and paint contracts in one shared type.\nC8DFJM: Carries the native view bindings for the worksheet fill handle.\nKTB3ME: Transports the original active edit reference owner into the worksheet presenter.",
       "knownViolations": [],
       "localSymbols": [
         "ScGridWindowProps"

@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-input",
+    "capabilityIds": [
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
+      ],
+      "justification": "Projects native reverse-order reference hit testing, source resize and movement and timed autoscroll onto browser pointer tracking.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useScRangeFinder"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

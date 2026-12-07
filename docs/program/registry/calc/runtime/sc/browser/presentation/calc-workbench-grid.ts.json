@@ -1,0 +1,32 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-input",
+    "capabilityIds": [
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
+      ],
+      "justification": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.",
+      "knownViolations": [],
+      "localSymbols": [
+        "calcWorkbenchGrid"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

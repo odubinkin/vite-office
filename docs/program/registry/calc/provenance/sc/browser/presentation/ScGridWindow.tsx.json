@@ -61,7 +61,8 @@
       "Applies the active zoom to paint and pointer hits across the original pane geometry.",
       "Paints the native non-printed background without moving worksheet cells or pane geometry.",
       "Uses browser pointer capture and visible pane geometry when preview state owns a page boundary gesture.",
-      "Hosts the original fill handle alongside the same worksheet rendering and admits it when grid gestures are available."
+      "Hosts the original fill handle alongside the same worksheet rendering and admits it when grid gestures are available.",
+      "Gives the native RangeFinder pointer admission and paint frames the original worksheet gesture priority."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -236,6 +237,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
           "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ],
       "upstream": [

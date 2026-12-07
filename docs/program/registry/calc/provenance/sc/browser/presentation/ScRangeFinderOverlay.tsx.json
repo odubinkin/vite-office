@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/ScRangeFinderOverlay.tsx",
+    "status": "local-only",
+    "rationale": "Paints original outlines and clipped corner grips in the active worksheet panes using the source eligibility and merge geometry. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Paints original outlines and clipped corner grips in the active worksheet panes using the source eligibility and merge geometry."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Paints original outlines and clipped corner grips in the active worksheet panes using the source eligibility and merge geometry."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRangeFinderOverlay.tsx",
+          "marker": "ScRangeFinderOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

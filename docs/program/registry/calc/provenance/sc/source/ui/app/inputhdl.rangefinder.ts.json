@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InitRangeFinder",
+      "RangeFinderOffset"
+    ],
+    "upstreamPath": "sc/source/ui/app/inputhdl.cxx",
+    "upstreamSymbols": [
+      "ScInputHandler::InitRangeFinder"
+    ],
+    "preservedResponsibilities": [
+      "Scans the original formula delimiters, quotes, source reference bits and EditEngine positions with the native 128 entry limit."
+    ],
+    "omittedResponsibilities": [
+      "Browser editor paint and pointer capture replace platform EditView and VCL paint services; the actual shared controlled formula remains the only editable text."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native formula reference responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+          "marker": "InitRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::InitRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "ScEditUtil::ModifyDelimiters("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "ScRange::ParseAny("
+        }
+      ]
+    }
+  }
+}

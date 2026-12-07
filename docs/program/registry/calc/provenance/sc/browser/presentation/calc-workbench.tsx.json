@@ -76,7 +76,8 @@
       "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes.",
       "Binds calculated source preview ranges to the mounted worksheet grid.",
       "Binds page-break drag to the existing native view actions and browser pane tracking.",
-      "Routes the mounted handle to the actual cell-shell command, original quick-help and view operations, and current scroll tracking."
+      "Routes the mounted handle to the actual cell-shell command, original quick-help and view operations, and current scroll tracking.",
+      "Connects existing formula line and in-cell edit surfaces to the same borrowed reference colors and worksheet gesture owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -331,6 +332,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
           "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ],
       "upstream": [

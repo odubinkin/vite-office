@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/editor/calc-range-finder-text.ts",
+    "status": "local-only",
+    "rationale": "Projects original paragraph/index ranges to native browser editor offsets and layers transient source colors without changing stored formatting. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects original paragraph/index ranges to native browser editor offsets and layers transient source colors without changing stored formatting."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects original paragraph/index ranges to native browser editor offsets and layers transient source colors without changing stored formatting."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/editor/calc-range-finder-text.ts",
+          "marker": "rangeFinderTextRuns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

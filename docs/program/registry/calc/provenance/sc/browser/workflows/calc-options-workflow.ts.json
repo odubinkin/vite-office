@@ -11,7 +11,8 @@
       "Stages the General option page in the source options invocation, applying its typed items on acceptance.",
       "Persists the accepted display preference while preserving existing worksheet options ownership.",
       "Connects the original Calc Options page to the active worksheet and commits its typed list payload after acceptance.",
-      "Applies the native synchronization preference after accepting the View tab page."
+      "Applies the native synchronization preference after accepting the View tab page.",
+      "Routes the original distinct RangeFinder input option from the View page into the same module settings."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +43,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ]
     }

@@ -7,6 +7,10 @@ import { ScRefType } from "../../source/ui/inc/viewdata";
 export function BindReferenceInput(this: CalcViewController): void {
   if (this.scModule.GetAppOptions().GetAutoComplete())
     this.inputHandler.GetColData(this.shell.GetDocument(), this.Position());
+  this.inputHandler.SetRangeFinderContext(
+    this.shell.GetTitle(),
+    this.scModule.GetInputOptions().GetRangeFinder(),
+  );
   this.inputHandler.BindReferenceInput(
     {
       /** Reads the sole actual editor draft. @returns Draft. */ GetText: () => this.inputText,

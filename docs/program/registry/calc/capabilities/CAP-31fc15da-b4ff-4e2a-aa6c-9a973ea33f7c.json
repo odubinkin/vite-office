@@ -1,0 +1,253 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c",
+    "capabilityId": "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c",
+    "suite": "calc",
+    "subsystem": "formula-input",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc colors and edits native RangeFinder references in existing formula drafts",
+    "assertions": [
+      "Initial formula editing scans the native address convention, flags, quoted text, original spans and reference marker limit.",
+      "The native default ShowReference preference gates transient formula and worksheet display.",
+      "Typed input uses the same draft and caret while the overlay paints source colors across visible panes.",
+      "A RangeFinder gesture chooses and edits the original reference, preserving flags and the offsets of later references.",
+      "Native cancellation finalizes the current reference replacement and ordinary text edits clear the range finder."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The original view and model ownership is projected onto browser textarea paint, the actual grid and native browser pointer tracking."
+    },
+    "gaps": [
+      "Browser editor paint and pointer capture replace platform EditView and VCL paint services; the actual shared controlled formula remains the only editable text.",
+      "External Excel references and workbook-spanning headers depend on unrepresented address APIs. Existing document parsing rules apply to those references.",
+      "LibreOfficeKit callback surfaces and desktop dark document theme configuration remain outside the current browser presentation."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "SCINPUTOPT_RANGEFIND"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::InitRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+          "marker": "ScEditUtil::ModifyDelimiters("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "ScRange::ParseAny("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::UpdateRange("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+          "marker": "ScInputHandler::RemoveRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/rfindlst.cxx",
+          "marker": "ScRangeFindList::Insert("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/rfindlst.cxx",
+          "marker": "ScRangeFindList::FindColor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/scmod.cxx",
+          "marker": "SID_SC_INPUT_RANGEFINDER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "SID_SC_INPUT_RANGEFINDER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
+          "marker": "SID_SC_INPUT_RANGEFINDER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::HitRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::RFMouseMove("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+          "marker": "pHdl->GetRangeFindList()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
+          "marker": "ScOutputData::DrawRefMark("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "Not possible to cancel properly"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_range.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScRangeTest, testAddressParsing)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_range.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScRangeTest, testTdf147451)"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/tpviewpage.ui",
+          "marker": "Show references in color"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
+          "marker": "oor:name=\"ShowReference\""
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-reference-input.ts",
+          "marker": "BindReferenceInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/editor/calc-range-finder-text.ts",
+          "marker": "rangeFinderTextRuns"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
+          "marker": "ScGridWindowProps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScInputWindow.tsx",
+          "marker": "ScInputWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScRangeFinderOverlay.tsx",
+          "marker": "ScRangeFinderOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+          "marker": "calcWorkbenchGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/optdlg/ScCalcOptionsDialog.tsx",
+          "marker": "ViewPage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts",
+          "marker": "useScRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-options-workflow.ts",
+          "marker": "CalcOptionsWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "GetRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+          "marker": "InitRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.ts",
+          "marker": "GetRangeFindList"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/rfindlst.ts",
+          "marker": "ScRangeFindData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/scmod.ts",
+          "marker": "ModifyInputOptions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/optdlg/tpview.ts",
+          "marker": "GetRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+          "marker": "HitRangeFinder"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "opens the native View option"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "projects source marks in both frozen panes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts",
+          "marker": "colors original distinct and repeated references"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts",
+          "marker": "retains native negative R1C1 positions"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts",
+          "marker": "uses reverse paint order"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts",
+          "marker": "ignores numeric tokens and overflowing columns"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071519-KTB3ME/README.md",
+          "marker": "Connect Calc native formula RangeFinder highlights and drag editing"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1079"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1080"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1081"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-formula-range-finder",
+    "scopeLimitations": [
+      "Browser editor paint and pointer capture replace platform EditView and VCL paint services; the actual shared controlled formula remains the only editable text.",
+      "External Excel references and workbook-spanning headers depend on unrepresented address APIs. Existing document parsing rules apply to those references.",
+      "LibreOfficeKit callback surfaces and desktop dark document theme configuration remain outside the current browser presentation."
+    ]
+  }
+}

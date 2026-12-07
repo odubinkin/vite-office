@@ -66,13 +66,15 @@ export class CalcOptionsWorkflow {
     if (!this.canOpen() || !this.controller.Commit()) return false;
     const { shell } = this.controller;
     const doc = shell.GetDocument();
-    const layout = new ScTpLayoutOptions(this.controller.scModule.GetInputOptions());
+    const input = this.controller.scModule.GetInputOptions();
+    const layout = new ScTpLayoutOptions(input);
     const display = this.controller.scModule.GetDisplayConfig();
     const app = this.controller.scModule.GetAppOptions();
     const view = new ScTpContentOptions(
       this.controller.viewData.GetOptions(),
       display.GetColumnRowHighlighting(),
       app.GetSynchronizeZoom(),
+      input.GetRangeFinder(),
     );
     const calculate = new ScTpCalcOptions(doc.GetDocOptions());
     const formula = new ScTpFormulaOptions(
@@ -105,7 +107,10 @@ export class CalcOptionsWorkflow {
         formula.GetChangedConfig(),
         formula.GetChangedWriteConfig(),
       );
-      const inputChanged = this.controller.scModule.ModifyInputOptions(doc, layout.FillItemSet());
+      const items = layout.FillItemSet();
+      const rangeFinder = view.FillRangeFinderItem();
+      if (rangeFinder) items.push(rangeFinder);
+      const inputChanged = this.controller.scModule.ModifyInputOptions(doc, items);
       const highlighting = view.GetChangedColumnRowHighlighting();
       const displayChanged =
         highlighting !== undefined && display.SetColumnRowHighlighting(highlighting);

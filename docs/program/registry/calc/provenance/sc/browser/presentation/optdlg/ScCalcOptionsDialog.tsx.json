@@ -12,7 +12,8 @@
       "Places General before View in the options tree and routes its page Reset.",
       "Shows the original Column/Row highlighting checkbox in the View page display group.",
       "Hosts the Sort Lists page beside other Calc preferences and displays the source secondary modal over the inert Options tree.",
-      "Shows Synchronize sheets in the native Zoom group in the Calc View options page."
+      "Shows Synchronize sheets in the native Zoom group in the Calc View options page.",
+      "Places the original Show references in color checkbox in the Calc View page Display group."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -51,6 +52,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ]
     }

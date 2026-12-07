@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "formula-input",
+    "capabilityIds": [
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/app/inputhdl.rangefinder.ts",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/app/inputhdl.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/editutil.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/address.cxx"
+      ],
+      "justification": "Scans the original formula delimiters, quotes, source reference bits and EditEngine positions with the native 128 entry limit.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InitRangeFinder",
+        "RangeFinderOffset"
+      ],
+      "upstreamFile": "sc/source/ui/app/inputhdl.cxx",
+      "upstreamSymbols": [
+        "ScInputHandler::InitRangeFinder"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

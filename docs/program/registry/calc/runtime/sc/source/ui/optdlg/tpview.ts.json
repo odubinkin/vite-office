@@ -12,7 +12,8 @@
       "CAP-0d2cd7a8-7d90-4bde-9811-ba3f72d639d3",
       "CAP-5d773e34-ce52-4910-b56f-e48be72c5c07",
       "CAP-97570cbe-54cb-46f0-8de7-07422800593f",
-      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -24,9 +25,11 @@
         "apps/office/src/sc/browser/presentation/calc-options.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/optdlg/tpview.cxx",
         "apps/office/src/sc/browser/presentation/calc-worksheet-aids.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+        "vendor/libreoffice-reference/sc/inc/sc.hrc"
       ],
-      "justification": "Copies the active ScViewOptions for the represented Display controls and supplies the changed view value to ScModule when accepted.\nH0PMSZ: Stages the original synchronize sheets setting alongside the source View page options.",
+      "justification": "Copies the active ScViewOptions for the represented Display controls and supplies the changed view value to ScModule when accepted.\nH0PMSZ: Stages the original synchronize sheets setting alongside the source View page options.\nKTB3ME: Keeps native view-page draft, accepted boolean item, reset and original preference default.",
       "knownViolations": [],
       "localSymbols": [
         "ScTpContentOptions",
@@ -34,7 +37,9 @@
         "GetGridMode",
         "SetGridMode",
         "GetChangedColumnRowHighlighting",
-        "FillSynchronizeZoomItem"
+        "FillSynchronizeZoomItem",
+        "GetRangeFinder",
+        "FillRangeFinderItem"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/optdlg/tpview.cxx",

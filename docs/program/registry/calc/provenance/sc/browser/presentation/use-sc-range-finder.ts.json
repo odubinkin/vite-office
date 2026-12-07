@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts",
+    "status": "local-only",
+    "rationale": "Projects native reverse-order reference hit testing, source resize and movement and timed autoscroll onto browser pointer tracking. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects native reverse-order reference hit testing, source resize and movement and timed autoscroll onto browser pointer tracking."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects native reverse-order reference hit testing, source resize and movement and timed autoscroll onto browser pointer tracking."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts",
+          "marker": "useScRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

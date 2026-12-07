@@ -10606,3 +10606,33 @@ next position while the applied series writes 30.
 - [Source legacy preview analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1359)
 - [Source merged fill analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L239)
 - [Calc merged quick-help regression](../../apps/office/src/sc/source/core/data/table4.fill-auto.test.ts)
+
+## CALC-1079: Moving a formula reference beyond the last column uses the maximum row
+
+The source RangeFinder caps the right endpoint at the last column. It
+uses the maximum row when correcting the left endpoint. On sheets with
+different row and column limits this can move the first column outside
+the original range or through the signed column domain.
+
+- [Source horizontal RangeFinder correction](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L5826)
+- [Calc overflow regression](../../apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts)
+
+## CALC-1080: Cancelling a RangeFinder drag can keep the edited reference
+
+The source updates the formula while the pointer moves. Its cancelled
+tracking branch finalizes the current RangeFinder coordinates. Escape
+can therefore leave the latest reference text in the pending formula
+draft. Calc retains this behavior.
+
+- [Source cancelled tracking branch](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L3184)
+- [Calc native edit cancellation regression](../../apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx)
+
+## CALC-1081: A multi-sheet RangeFinder reference can be hit without a colored outline
+
+The worksheet drawing loop requires the ordered reference's first sheet
+to be at or after the current sheet and its last sheet at or before it.
+This paints only single-sheet references. Hit detection uses range
+containment, which can include every sheet in a multi-sheet reference.
+
+- [Source draw eligibility](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx#L1063)
+- [Source HitRangeFinder](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L5538)

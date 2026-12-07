@@ -33,6 +33,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx",
           "marker": "saves a declined overwrite's checkbox to General and clears the Enter paste transfer"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/inputopt.ts",
+          "marker": "GetRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ],
       "upstream": [
@@ -51,6 +59,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
           "marker": "EnterPasteMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/inputopt.cxx",
+          "marker": "SCINPUTOPT_RANGEFIND"
         }
       ]
     },
@@ -60,18 +72,21 @@
       "ScInputOptions::ScInputOptions",
       "ScInputCfg::GetPropertyNames",
       "ReplaceCellsWarning",
-      "EnterPasteMode"
+      "EnterPasteMode",
+      "SCINPUTOPT_RANGEFIND"
     ],
     "localSymbols": [
       "ScInputOptions",
       "ScInputCfg",
       "IsInputMoveDirection",
       "GetReplaceCellsWarn",
-      "GetEnterPasteMode"
+      "GetEnterPasteMode",
+      "GetRangeFinder"
     ],
     "preservedResponsibilities": [
       "Owns native constructor defaults and the application profile keys for represented worksheet input properties.",
-      "Owns application settings and defaults for the paste warning and Enter paste mode."
+      "Owns application settings and defaults for the paste warning and Enter paste mode.",
+      "Retains native default true and Office.Calc/Input/ShowReference configuration through the actual input option owner."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented Calc General input preferences and their worksheet consumers."

@@ -10,7 +10,8 @@
       "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported.",
       "Uses the same native cursor protection inputs for formula reference movement.",
       "Uses the native Shift reference motion owner for formula movement while continuing to bind the original browser draft and reference selection.",
-      "Captures native text candidates when either browser edit view enters the original edit."
+      "Captures native text candidates when either browser edit view enters the original edit.",
+      "Connects the native input reference handler with the active workbook title and current source display preference."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -33,6 +34,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
           "marker": "ports tdf144308"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-reference-input.ts",
+          "marker": "BindReferenceInput"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ]
     }

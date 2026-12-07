@@ -61,6 +61,8 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
+import { useScRangeFinder } from "./use-sc-range-finder";
 import { ScAutoFillOverlay } from "./ScAutoFillOverlay";
 import { useScPageBreakDrag } from "./use-sc-page-break-drag";
 export type { ScGridWindowProps } from "./ScGridWindow.types";
@@ -140,11 +142,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     rowOutline,
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
+  const geometry = { xAxis, yAxis, headerWidth, headerHeight };
+  const rangeFinder = useScRangeFinder(grid, viewData, geometry, props.rangeFinder);
   const pageBreakDrag = useScPageBreakDrag(
     grid,
     viewData,
     props.pageBreakData,
-    { xAxis, yAxis, headerWidth, headerHeight },
+    geometry,
     props.pageBreakDrag,
     !editing && !props.referenceMode && !props.paintbrush && !props.auditCell,
   );
@@ -361,12 +365,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             "--calc-grid-color": gridColor,
             cursor: props.paintbrush
               ? "copy"
-              : (pageBreakDrag.cursor ??
+              : (rangeFinder.cursor ??
+                pageBreakDrag.cursor ??
                 (props.auditCell || themedCursor ? "crosshair" : undefined)),
           } as CSSProperties
         }
         tabIndex={0}
-        {...pageBreakDrag.handlers}
+        {...(props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers)}
         onScroll={props.onScroll}
         onKeyDown={
           /** Leaves nested editor and header keys with their owners. @param event - Platform key. @returns Nothing. */ (
@@ -894,10 +899,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           style={{ width: rowGutter, height: columnGutter }}
         />
       )}
+      {props.rangeFinder && (
+        <ScRangeFinderOverlay list={props.rangeFinder.list} view={viewData} geometry={geometry} />
+      )}
       <ScAutoFillOverlay
         grid={grid}
         view={viewData}
-        geometry={{ xAxis, yAxis, headerWidth, headerHeight }}
+        geometry={geometry}
         bindings={props.autoFill}
         enabled={!editing && !props.referenceMode && !props.auditCell && !props.paintbrush}
       />
