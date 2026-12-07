@@ -73,7 +73,10 @@ import {
 } from "../../core/undo/unattr";
 import type { SwUndoCursorState, SwUndoRedoContext } from "../../core/undo/undobj";
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
-import type { WriterBookmarkDialogResult } from "../dialog/writer-dialog-controller";
+import type {
+  WriterBookmarkDialogResult,
+  WriterBreakDialogResult,
+} from "../dialog/writer-dialog-controller";
 import { getWriterINetFormatStateAtCursor } from "../../core/edit/edattr";
 import { getParagraphAttributeNodes } from "../../core/edit/edattr-paragraph";
 import { createWriterHyperlinkAction, getWriterHyperlinkAtCursor } from "../../core/edit/editsh";
@@ -88,6 +91,7 @@ import { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwPaM } from "../../core/crsr/pam";
 import { isWriterParagraphListKind, type WriterParagraphListKind } from "../../core/doc/list";
 import type { SwEditShell } from "../../core/edit/edattr";
+import type { SwFEShell } from "../../core/frmedt/fetab";
 export type { WriterParagraphFormatValue } from "./txtattr-paragraph";
 /** Cursor/model primitives consumed by the text shell without importing SwWrtShell. */
 export interface SwTextShellTarget extends Pick<
@@ -115,6 +119,7 @@ export interface SwTextShellTarget extends Pick<
   readonly GetView: () => import("../uiview/view").SwView;
   readonly GetViewOptions: () => import("../../../inc/viewopt").SwViewOption;
   readonly IsTableMode: () => boolean;
+  readonly SetTableAttr: SwFEShell["SetTableAttr"];
   readonly GetDefaultFontFamily: () => string;
   readonly GetDefaultFontSizePt: () => number;
   readonly GetSelectedFlyFrame: () =>
@@ -320,9 +325,9 @@ export class SwTextShell extends SwBaseShell {
   public ApplyBookmarkOperation(result: WriterBookmarkDialogResult): boolean {
     return applyBookmarkOperation(this.target, result);
   }
-  /** Inserts a hard page boundary through Writer paragraph structure. @returns Whether inserted. */
-  public InsertHardPageBreak(): boolean {
-    return InsertPageBreak(this.target, this);
+  /** Inserts a hard page boundary through Writer paragraph structure. @param result - Optional selected page style and offset. @returns Whether inserted. */
+  public InsertHardPageBreak(result?: WriterBreakDialogResult): boolean {
+    return InsertPageBreak(this.target, this, result);
   }
   /** Applies or removes a hyperlink through the text shell. @param hyperlink - Link metadata. @param text - Optional inserted text. @param range - Optional resolved range. @returns Whether changed. */
   public SetHyperlink(

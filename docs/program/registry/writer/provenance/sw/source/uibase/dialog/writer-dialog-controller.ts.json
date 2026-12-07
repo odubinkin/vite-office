@@ -60,6 +60,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer Manual Break assigns a page style"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/dialog/writer-dialog-controller.ts",
+          "marker": "RequestBreakDialog"
         }
       ]
     },
@@ -75,7 +83,8 @@
       "Transports the shared graphic check dialog's original rows and Mark and Properties actions.",
       "Returns an owned native mirror delta through the original graphic properties exchange.",
       "Transports the Image Properties angle independently of frame format attributes.",
-      "Exchanges the original graphic crop and view-local scale preference with the shell."
+      "Exchanges the original graphic crop and view-local scale preference with the shell.",
+      "Carries available page styles and returns the optional restart with the original accepted break choice."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

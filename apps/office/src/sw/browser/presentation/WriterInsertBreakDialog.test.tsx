@@ -6,12 +6,12 @@ afterEach(cleanup);
 it("focuses the actual choice and retains native form/cancel keyboard ownership", /** No document mutation occurs before the original request completes. @returns Nothing. */ () => {
   const cancel = vi.fn(),
     submit = vi.fn();
-  render(<WriterInsertBreakDialog onCancel={cancel} onSubmit={submit} />);
+  render(<WriterInsertBreakDialog pageStyles={[]} onCancel={cancel} onSubmit={submit} />);
   const choice = screen.getByRole("radio");
   expect(choice).toHaveFocus();
   fireEvent.keyDown(choice, { key: "ArrowDown" });
   fireEvent.submit(choice.closest("form") as HTMLFormElement);
-  expect(submit).toHaveBeenCalledOnce();
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ breakKind: "page" });
   fireEvent.keyDown(choice, { key: "Escape" });
   expect(cancel).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -20,7 +20,7 @@ it("focuses the actual choice and retains native form/cancel keyboard ownership"
 it("keeps backdrop pointer presses from stealing the mounted break choice", /** The same guard permits actual widget presses and never accepts or cancels a request. @returns Nothing. */ () => {
   const cancel = vi.fn(),
     submit = vi.fn();
-  render(<WriterInsertBreakDialog onCancel={cancel} onSubmit={submit} />);
+  render(<WriterInsertBreakDialog pageStyles={[]} onCancel={cancel} onSubmit={submit} />);
   const choice = screen.getByRole("radio");
   expect(fireEvent.mouseDown(screen.getByRole("dialog"))).toBe(false);
   expect(fireEvent.mouseDown(choice)).toBe(true);

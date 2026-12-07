@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 441
+revision: 442
 origin:
   system: "manual"
 depends_on:
@@ -890,6 +890,14 @@ comments:
       Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
 
       Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: connected Manual Break's page-style and restart controls to Writer's owned page descriptors and grouped page break command. Existing and builtin styles are listed without materializing them during dialog opening. The dialog applies the original left/even and right/odd folio checks. The page item belongs to the outer table when the cursor is in a table. An empty directly numbered paragraph before a page break uses ClearLineNumAttrs and the existing SwUndoDelNum replay.
+
+      Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
+
+      Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
 
 events:
   -
@@ -1912,9 +1920,19 @@ events:
       Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
 
       Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-07T17:16:21.024Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: connected Manual Break's page-style and restart controls to Writer's owned page descriptors and grouped page break command. Existing and builtin styles are listed without materializing them during dialog opening. The dialog applies the original left/even and right/odd folio checks. The page item belongs to the outer table when the cursor is in a table. An empty directly numbered paragraph before a page break uses ClearLineNumAttrs and the existing SwUndoDelNum replay.
+
+      Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
+
+      Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T17:05:50.367Z"
+doc_updated_at: "2026-12-07T17:16:21.024Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -440,6 +440,7 @@ export function WriterDialogPresenter({
       {request?.request.kind !== "insert-break" ? null : (
         <WriterInsertBreakDialog
           key={request.id}
+          pageStyles={request.request.pageStyles}
           onCancel={
             /** Cancels Insert Break. @returns Nothing. */
             () => {
@@ -448,9 +449,9 @@ export function WriterDialogPresenter({
             }
           }
           onSubmit={
-            /** Inserts a hard page break. @returns Nothing. */
-            () => {
-              controller.Complete(request.id, { breakKind: "page" });
+            /** Completes the manually configured break. @param result - Accepted options. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
               focusDocument();
             }
           }

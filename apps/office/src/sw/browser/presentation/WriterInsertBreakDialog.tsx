@@ -1,15 +1,30 @@
 /** @fileoverview Browser counterpart of pinned Writer insertbreak.ui for the supported hard page break. */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { UseOnPage } from "../../source/core/layout/pagedesc";
+import type {
+  WriterBreakDialogResult,
+  WriterBreakPageStyle,
+} from "../../source/uibase/dialog/writer-dialog-controller";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 
-/** Presents the page-break choice while keeping imported soft hints separate. @param props - Completion callbacks. @returns Accessible modal. */
+/** Presents the page-break controls from Insert Break. @param props - Available styles and completion callbacks. @returns Accessible modal. */
 export function WriterInsertBreakDialog({
+  pageStyles,
   onCancel,
   onSubmit,
-}: Readonly<{ onCancel: () => void; onSubmit: () => void }>): React.JSX.Element {
+}: Readonly<{
+  pageStyles: readonly WriterBreakPageStyle[];
+  onCancel: () => void;
+  onSubmit: (result: WriterBreakDialogResult) => void;
+}>): React.JSX.Element {
   const choice = useRef<HTMLInputElement>(null);
+  const numberInput = useRef<HTMLInputElement>(null);
+  const [styleName, setStyleName] = useState("");
+  const [changeNumber, setChangeNumber] = useState(false);
+  const [numberText, setNumberText] = useState("");
+  const [invalidPage, setInvalidPage] = useState(false);
   useEffect(
     /** Focuses this mounted represented break choice. @returns Nothing. */ () => {
       choice.current?.focus();
@@ -45,10 +60,28 @@ export function WriterInsertBreakDialog({
         data-writer-modal-panel="true"
         className="w-full max-w-sm bg-white"
         onSubmit={
-          /** Accepts the supported page break. @param event - Submit event. @returns Nothing. */
+          /** Validates the selected style's page parity before accepting the break. @param event - Submit event. @returns Nothing. */
           (event) => {
             event.preventDefault();
-            onSubmit();
+            const style = pageStyles.find(
+              /** Finds the active style's usage. @param option - Available style. @returns Whether selected. */
+              (option) => option.name === styleName,
+            );
+            const pageNumber = style && changeNumber ? Number(numberText) : undefined;
+            if (
+              pageNumber !== undefined &&
+              ((style?.useOn === UseOnPage.Left && pageNumber % 2 !== 0) ||
+                (style?.useOn === UseOnPage.Right && pageNumber % 2 !== 1))
+            ) {
+              setInvalidPage(true);
+              numberInput.current?.focus();
+              return;
+            }
+            onSubmit({
+              breakKind: "page",
+              ...(styleName ? { pageStyleName: styleName } : {}),
+              ...(pageNumber === undefined ? {} : { pageNumber }),
+            });
           }
         }
       >
@@ -65,6 +98,77 @@ export function WriterInsertBreakDialog({
               <input ref={choice} checked readOnly type="radio" />
               {localization.GetText("writer.insert-break.page", "Page break")}
             </label>
+            <label className="mt-3 flex items-center justify-between gap-2 text-sm">
+              {localization.GetText("writer.insert-break.style", "Page Style:")}
+              <select
+                className="min-w-32 rounded border border-slate-300 px-2 py-1"
+                value={styleName}
+                onChange={
+                  /** Selects a style and clears any page-number validation message. @param event - Native select change. @returns Nothing. */
+                  (event) => {
+                    setStyleName(event.currentTarget.value);
+                    setInvalidPage(false);
+                  }
+                }
+              >
+                <option value="">
+                  {localization.GetText("writer.insert-break.none", "[None]")}
+                </option>
+                {pageStyles.map(
+                  /** Renders an available page style. @param style - Native style choice. @returns Option. */
+                  (style) => (
+                    <option key={style.name}>{style.name}</option>
+                  ),
+                )}
+              </select>
+            </label>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  disabled={!styleName}
+                  checked={!!styleName && changeNumber}
+                  onChange={
+                    /** Toggles restarting and applies the native default of one. @param event - Native checkbox change. @returns Nothing. */
+                    (event) => {
+                      const checked = event.currentTarget.checked;
+                      setChangeNumber(checked);
+                      setNumberText(checked ? "1" : "");
+                      setInvalidPage(false);
+                    }
+                  }
+                />
+                {localization.GetText("writer.insert-break.change-number", "Change page number")}
+              </label>
+              <input
+                ref={numberInput}
+                type="number"
+                min={0}
+                max={55535}
+                step={1}
+                aria-label={localization.GetText("writer.insert-break.number", "New page number")}
+                aria-invalid={invalidPage}
+                disabled={!styleName}
+                value={styleName ? numberText : ""}
+                className="w-24 rounded border border-slate-300 px-2 py-1 text-sm"
+                onChange={
+                  /** Typing a page number activates the restart checkbox. @param event - Native number change. @returns Nothing. */
+                  (event) => {
+                    setNumberText(event.currentTarget.value);
+                    setChangeNumber(true);
+                    setInvalidPage(false);
+                  }
+                }
+              />
+            </div>
+            {invalidPage && (
+              <p role="alert" className="mt-2 text-sm text-red-700">
+                {localization.GetText(
+                  "writer.insert-break.illegal-number",
+                  "Page numbers cannot be applied to the current page. Even numbers can be used on left pages, odd numbers on right pages.",
+                )}
+              </p>
+            )}
           </fieldset>
         </div>
         <div className="writer-dialog-actions">

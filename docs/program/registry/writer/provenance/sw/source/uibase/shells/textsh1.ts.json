@@ -168,6 +168,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
           "marker": "reflows the section page break when hiding and showing it as in tdf140863"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer Manual Break assigns a page style"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "applies a named page descriptor to the next paragraph"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.ts",
+          "marker": "InsertHardPageBreak"
         }
       ],
       "upstream": [
@@ -254,12 +266,17 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
           "marker": "SwWrtShell::InsertPageBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx",
+          "marker": "void InsertBreak(SwWrtShell"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/uibase/shells/textsh1.ts",
     "localSymbols": [
-      "SwTextShell"
+      "SwTextShell",
+      "InsertHardPageBreak"
     ],
     "omittedResponsibilities": [
       "Native-only text-shell slots and unsupported Writer feature families remain omitted."
@@ -289,7 +306,8 @@
       "Original paragraph control concrete values replace generic Writer split and signed16 line-count items. Split preserves false factory versus true Writer pool default; widow/orphan preserve unsigned8 storage, signed8 Any projection and zero global/two-line document overlays. Concrete copy/Clone and vertical signed16 QueryValue/0..4 PutValue use actual Sfx/Any owners. Actual pool, snapshot reconstruction, CSS/RTF producers and paragraph UI commands use the correct concrete values. DOCX emits original split/widow boolean normalization, script-space/hanging/forbidden/grid booleans, vertical mapping, page-break spelling and outline clamp through the real exporter/serializer and native ZIP output. No fake exporter, direction/version provider or complete main-text/paragraph/style orchestration is introduced. Localized EditResId GetPresentation, original instance managers, native allocator/physical ABI and full DOCX text/model/filter/UI acceptance remain unported or unqualified. Current keep/line-number snapshot factories retain their existing separately bounded scalar domains; no full item-pool parity is claimed.",
       "Preserves each selected paragraph's restart when its participation setting changes.",
       "Admits Character formatting only for an editable native range.",
-      "Groups the hard page break and its native paragraph split, including when the caret is at offset zero."
+      "Groups the hard page break and its native paragraph split, including when the caret is at offset zero.",
+      "Forwards manual break style and restart parameters through the same shell entry point used by the toolbar."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

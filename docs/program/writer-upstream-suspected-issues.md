@@ -7947,3 +7947,29 @@ frame takes up the page. After saving and reopening as DOCX, the same test
 expects the table to occupy a second page. This is an upstream format-dependent
 layout result. The browser applies text-frame exclusions to body text lines.
 ODT body tables use the table placement path.
+
+## WRITER-051: Redoing a page break can remove more list attributes than the original command
+
+[SwDoc::ClearLineNumAttrs](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/docnode/ndtbl.cxx#L4523)
+replaces the direct list rule on the now-empty preceding paragraph with an
+explicit empty rule. It leaves the direct list ID, level and restart items in
+place. The registered [SwUndoDelNum::RedoImpl](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unnum.cxx#L188)
+calls [SwDoc::DelNumRules](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/doc/docnum.cxx#L1432),
+which can instead reset the direct rule and clear the other list items. If a
+numbering style is inherited under the direct rule, resetting the direct rule
+can also expose that inherited numbering again.
+
+The Writer shell test inserts a break at the beginning of a numbered paragraph
+with a direct list ID and restart value. It checks that the initial insertion
+retains those direct items on the empty paragraph, Undo restores the numbered
+paragraph, and Redo clears those direct items from the empty paragraph. The
+observation comes from the pinned source and this represented local scenario.
+Writer uses the original deletion action for Redo.
+
+## WRITER-052: Insert Break limits the page number to 55,535
+
+[The Insert Break spin adjustment](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/uiconfig/swriter/ui/insertbreak.ui#L5)
+sets its upper bound to 55,535. [SwBreakDlg::rememberResult](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/chrdlg/break.cxx#L40)
+stores the value as an unsigned 16-bit number, whose upper bound is 65,535.
+The widget resource does not explain the lower limit. Writer preserves the
+widget limit and the item type's separate range.

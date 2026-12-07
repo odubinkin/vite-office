@@ -1,6 +1,6 @@
 /** @fileoverview Verifies represented native paragraph page break controls through actual command,history and ODT owners. */
 import { expect, test } from "@playwright/test";
-import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 import { readFile } from "node:fs/promises";
 import { DocumentArchive } from "../src/package/source/zippackage/document-archive";
 for (const width of [1280, 390])
@@ -85,3 +85,55 @@ for (const width of [1280, 390])
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(errors).toEqual([]);
   });
+
+test("Writer Manual Break assigns a page style and validates the restarted folio", /** Checks the actual Insert menu, physical page, grouped history and ODT export. @param fixtures - Browser fixtures. @param fixtures.page - Active browser page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const paragraph = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await paragraph.fill("Move to a left page");
+  await paragraph.press("Home");
+  await openBrowserMenu(page, "Insert");
+  await hoverBrowserMenuItem(
+    page,
+    page.getByRole("menuitem", { name: "More Breaks", exact: true }),
+  );
+  await page.getByRole("menuitem", { name: /^Manual Break/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Break", exact: true });
+  const styles = dialog.getByRole("combobox", { name: "Page Style:", exact: true });
+  const restart = dialog.getByRole("checkbox", { name: "Change page number", exact: true });
+  const folio = dialog.getByRole("spinbutton", { name: "New page number", exact: true });
+  const insert = dialog.getByRole("button", { name: "Insert", exact: true });
+  await expect(restart).toBeDisabled();
+  await expect(folio).toBeDisabled();
+  await styles.selectOption({ label: "Left Page" });
+  await restart.check();
+  await expect(folio).toHaveValue("1");
+  await insert.click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(folio).toBeFocused();
+  await expect(page.getByRole("document", { name: "Page 2", exact: true })).toHaveCount(0);
+  await folio.fill("8");
+  await insert.click();
+
+  const second = page.getByRole("document", { name: "Page 2", exact: true });
+  await expect(second.getByRole("textbox", { name: "Writer paragraph 2", exact: true })).toHaveText(
+    "Move to a left page",
+  );
+  const standard = page.getByRole("toolbar", { name: "Writer standard toolbar", exact: true });
+  await standard.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(second).toHaveCount(0);
+  await standard.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(second.getByText("Move to a left page", { exact: true })).toBeVisible();
+
+  const pending = page.waitForEvent("download");
+  await openBrowserMenu(page, "File");
+  await page.getByRole("menuitem", { name: "Export…", exact: true }).click();
+  await page.getByRole("button", { name: "Download ODT", exact: true }).click();
+  const file = await (await pending).path();
+  if (file === null) throw Error("Missing ODT");
+  const archive = await DocumentArchive.open(new Uint8Array(await readFile(file)));
+  const xml = await archive.readTextEntry("content.xml");
+  expect(xml).toContain('style:page-number="8"');
+  expect(xml).toMatch(/style:master-page-name="Left(?:_20_| )Page"/);
+});

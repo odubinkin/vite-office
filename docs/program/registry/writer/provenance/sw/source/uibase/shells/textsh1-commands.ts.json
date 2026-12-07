@@ -72,6 +72,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterInsertSectionDialog.test.tsx",
           "marker": "reflows the section page break when hiding and showing it as in tdf140863"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "clears the direct rule of an empty list item"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "applies a named page descriptor to the next paragraph"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "places a manual page break at the table frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer Manual Break assigns a page style"
         }
       ],
       "upstream": [
@@ -130,6 +146,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
           "marker": "SwWrtShell::InsertPageBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx",
+          "marker": "void InsertBreak(SwWrtShell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "Tables now also know line breaks"
         }
       ]
     },
@@ -158,7 +182,8 @@
       "Dispatches the pinned DeleteSections slot with its optional FN_PARAM_1 prefix.",
       "Registers native Edit Region and Edit Current Region with the active Writer text commands.",
       "Registers the native InsertSection slot from the section dialog owner.",
-      "Executes the grouped native paragraph split and PageBefore item for represented hard page breaks."
+      "Executes the grouped native paragraph split and PageBefore item for represented hard page breaks.",
+      "Manual and toolbar page breaks share grouped splitting, empty-list handling and routing of the page descriptor or break item to a paragraph or table owner."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

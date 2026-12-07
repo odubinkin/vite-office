@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/docnode/ndtbl-list-numbering.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-core",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/docnode/ndtbl-list-numbering.ts#ClearLineNumAttrs",
+        "apps/office/src/sw/source/uibase/shells/textsh1.test.ts#clears the direct rule of an empty list item",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx#SwDoc::ClearLineNumAttrs",
+        "vendor/libreoffice-reference/sw/source/core/undo/unnum.cxx#SwUndoDelNum::RedoImpl"
+      ],
+      "justification": "Clears a directly numbered empty paragraph at the original preceding position and records the existing numbering deletion action. ClearBoxNumAttrs and broader numbering and table parity are outside this module.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ClearLineNumAttrs"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/docnode/ndtbl.cxx",
+      "upstreamSymbols": [
+        "SwDoc::ClearLineNumAttrs"
+      ]
+    }
+  }
+}

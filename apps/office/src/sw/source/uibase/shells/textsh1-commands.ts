@@ -3,9 +3,14 @@ import { createInsertFrameSlot, createInsertFrameInteractSlot } from "../frmdlg/
 import { LANGUAGE_HUNGARIAN } from "../../../../i18nlangtag/inc/lang";
 import { NfIndexTableOffset, SvNumFormatType } from "../../../../svl/inc/zforlist";
 import { SwDateTimeSubType } from "../../../inc/fldbas";
+import { SwPoolFormatId } from "../../../inc/poolfmt";
+import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
+import { UseOnPage } from "../../core/layout/pagedesc";
+import { FindPageDescByName, GetPageStyleNames } from "../../core/doc/poolfmt-page";
+import type { SwDoc } from "../../core/doc/doc";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import { SwChapterField } from "../../core/fields/chpfld";
-import { SvxNumType } from "../../../../editeng/inc/svxenum";
+import { SvxBreak, SvxNumType } from "../../../../editeng/inc/svxenum";
 import { SwDocInfoSubType, SwDocStatSubType, SwPostItField } from "../../core/fields/docufld";
 import { SwJumpEditField } from "../../core/fields/docufld.jumpedit";
 import { SwPageNumberField } from "../../core/fields/docufld.pagenumber";
@@ -64,6 +69,8 @@ import type { SwTextShell, SwTextShellTarget, WriterParagraphFormatValue } from 
 import type {
   WriterDialogController,
   WriterBookmarkDialogResult,
+  WriterBreakDialogResult,
+  WriterBreakPageStyle,
 } from "../dialog/writer-dialog-controller";
 import type { WriterCharacterFormat } from "../../core/txtnode/ndtxt";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
@@ -76,21 +83,28 @@ import {
   SID_ATTR_PARA_LRSPACE,
 } from "../../../../editeng/inc/editids";
 
-/** Inserts a native page break and its preceding split as one history group. @param target - Active Writer editing shell. @param shell - Text shell attribute owner. @returns Whether a page break was inserted. */
+/** Inserts a native page break and its preceding split as one history group. @param target - Active Writer editing shell. @param shell - Text shell attribute owner. @param result - Accepted optional page style and offset. @returns Whether a page break was inserted. */
 export function InsertPageBreak(
   target: SwTextShellTarget,
   shell: Pick<SwTextShell, "CanFormatCharacters" | "SetParagraphItem">,
+  result?: WriterBreakDialogResult,
 ): boolean {
   if (!shell.CanFormatCharacters() || target.GetSelectedFlyFrame()) return false;
   const doc = target.GetDoc();
+  const name = result?.pageStyleName;
+  const style = name ? FindPageDescByName(doc, name) : undefined;
+  const number = result?.pageNumber;
+  if (number !== undefined && (!Number.isInteger(number) || number < 0 || number > 65535))
+    return false;
   return doc.RunModelTransaction(
-    /** Groups the native split and PageBefore item in one action. @returns Whether a break was inserted. */
+    /** Groups the native split and page assignment in one action. @returns Whether a break was inserted. */
     () => {
       const cursor = target.GetCursor();
       const undo = doc.GetUndoManager();
       undo.StartUndo("Insert Page Break");
       try {
-        const split = cursor.GetPoint().GetNode().FindTableNode() === null;
+        const table = cursor.GetPoint().GetNode().FindTableNode();
+        const split = table === null;
         if (split) {
           if (
             cursor.HasMark() &&
@@ -99,13 +113,68 @@ export function InsertPageBreak(
           )
             return false;
           if (!target.SplitNode()) return false;
+          const state = target.CaptureCursorState();
+          try {
+            doc.ClearLineNumAttrs(target.GetCursor().GetPoint(), state);
+          } finally {
+            state.pendingCharacterItems.Dispose();
+          }
         }
-        return shell.SetParagraphItem(new SfxInt16Item(RES_BREAK, 4)) || split;
+        const descriptor =
+          typeof style === "number"
+            ? doc.getIDocumentStylePoolAccess().GetPageDescFromPool(style)
+            : style;
+        const item = descriptor
+          ? new SwFormatPageDesc(descriptor.GetName(), number)
+          : new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+        try {
+          if (!table) return shell.SetParagraphItem(item) || split;
+          let outer = table;
+          for (
+            let parent = outer.StartOfSectionNode().FindTableNode();
+            parent;
+            parent = outer.StartOfSectionNode().FindTableNode()
+          )
+            outer = parent;
+          const items = new SfxItemSet(doc.GetAttrPool(), [[item.Which(), item.Which()]]);
+          try {
+            items.Put(item);
+            return target.SetTableAttr(items, outer.GetTable());
+          } finally {
+            items.Dispose();
+          }
+        } finally {
+          item.Dispose();
+        }
       } finally {
         undo.EndUndo();
       }
     },
   );
+}
+
+/** Lists owned and available pool page styles for Insert Break without creating descriptors. @param doc - Active document. @returns Sorted style options and page-number rules. */
+function GetBreakPageStyles(doc: SwDoc): readonly WriterBreakPageStyle[] {
+  return [...GetPageStyleNames(doc)]
+    .sort(
+      /** Sorts style names for selection. @param a - First display name. @param b - Second display name. @returns Locale sort order. */
+      (a, b) => a.localeCompare(b),
+    )
+    .map(
+      /** Resolves the native left/right condition without materializing a built-in style. @param name - Style display name. @returns Dialog choice. */
+      (name) => {
+        const style = FindPageDescByName(doc, name);
+        const useOn =
+          typeof style !== "number"
+            ? (style?.GetUseOn() ?? UseOnPage.All)
+            : style === SwPoolFormatId.PAGE_LEFT
+              ? UseOnPage.Left
+              : style === SwPoolFormatId.PAGE_RIGHT
+                ? UseOnPage.Right
+                : UseOnPage.All;
+        return { name, useOn };
+      },
+    );
 }
 
 /** Applies a bookmark operation using the native mark and history owners. @param target - Active Writer text shell primitives. @param result - Selected bookmark operation. @returns Whether the operation changed Writer. */
@@ -728,12 +797,18 @@ export function createWriterTextCommandRegistry(
       capabilityId: "CAP-0112",
       /** Opens Insert Break and inserts a hard page break after acceptance. @param _context - Bound shell. @param arguments_ - Optional direct break kind. @returns Operation result. */
       execute: (_context, arguments_: unknown): boolean | Promise<boolean> => {
-        const args = getWriterCommandArguments<{ breakKind?: "page" }>(arguments_);
-        if (args?.breakKind === "page") return target.InsertHardPageBreak();
-        return dialogController.RequestBreakDialog(WRITER_COMMAND_IDS.insertBreak).then(
-          /** Applies the supported break kind. @param result - Dialog result. @returns Whether changed. */
-          (result) => result?.breakKind === "page" && target.InsertHardPageBreak(),
-        );
+        const args = getWriterCommandArguments<WriterBreakDialogResult>(arguments_);
+        if (args?.breakKind === "page") return target.InsertHardPageBreak(args);
+        const document = editShell.GetDoc();
+        return dialogController
+          .RequestBreakDialog(WRITER_COMMAND_IDS.insertBreak, GetBreakPageStyles(document))
+          .then(
+            /** Applies the accepted break to the same document. @param result - Dialog result. @returns Whether changed. */
+            (result) =>
+              result?.breakKind === "page" &&
+              editShell.GetDoc() === document &&
+              target.InsertHardPageBreak(result),
+          );
       },
       id: WRITER_COMMAND_IDS.insertBreak,
     },

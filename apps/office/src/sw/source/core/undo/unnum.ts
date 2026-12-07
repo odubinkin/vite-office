@@ -177,6 +177,11 @@ export class SwUndoDelNum extends SwUndo {
   public override GetPayloadSize(): number {
     return 4 + this.nodes.length * 7;
   }
+  /** Releases the retained numbering attributes when the action leaves history. @returns Nothing. */
+  public override Dispose(): void {
+    for (const entry of this.nodes) entry.items.Dispose();
+    super.Dispose();
+  }
   /** Restores recorded list attributes and actual levels. @param context - Active document context. @returns Nothing. */
   protected override UndoImpl(context: SwUndoRedoContext): void {
     for (const entry of this.nodes) {

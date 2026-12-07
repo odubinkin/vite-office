@@ -605,9 +605,11 @@ export abstract class SwFEShell extends SwEditShell {
       },
     );
   }
-  /** Changes table-frame attributes through native attribute history. @param value - Represented frame attributes. @returns Whether admitted. */
-  public SetTableAttr(value: SwTableFormat | SfxItemSet): boolean {
-    const table = this.IsCursorInTable()?.GetTable();
+  /** Changes table-frame attributes through native attribute history. @param value - Represented frame attributes. @param table - Explicit table owner, otherwise the table at the cursor. @returns Whether admitted. */
+  public SetTableAttr(
+    value: SwTableFormat | SfxItemSet,
+    table = this.IsCursorInTable()?.GetTable(),
+  ): boolean {
     if (table === undefined) return false;
     return this.ChangeTable(
       table,
