@@ -220,6 +220,14 @@
         {
           "path": "apps/office/src/sw/source/core/txtnode/atrflyin.test.ts",
           "marker": "SwTextFlyCnt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_MIRRORGRF"
         }
       ],
       "upstream": [
@@ -334,6 +342,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
           "marker": "CH_TXTATR_BREAKWORD"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_MIRRORGRF"
         }
       ]
     },
@@ -365,7 +377,8 @@
       "RES_TBX_DUMMY",
       "HINT_END",
       "INVALID_HINT",
-      "RES_WHICHHINT_END"
+      "RES_WHICHHINT_END",
+      "RES_GRFATR_MIRRORGRF"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT and the bounded RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE contract remain intentionally omitted.",
@@ -414,7 +427,8 @@
       "Original filter-private exclusive bound and final hint/Which sentinel aliases complete the range comparison required by native Writer/EditEngine pool translation. No pool defaults or serialized document items are invented by adding these source declarations.",
       "Admits the existing original RES_CHRATR_GRABBAG to the represented paragraph and automatic text format ranges.",
       "Uses native frame-attribute identities RES_HEADER106 and RES_FOOTER107.",
-      "Defines the original point fly identity and word-breaking dummy code unit."
+      "Defines the original point fly identity and word-breaking dummy code unit.",
+      "Exposes the pinned first graphic attribute identity for the mirror item."
     ],
     "status": "mapped",
     "upstreamPath": "sw/inc/hintids.hxx",

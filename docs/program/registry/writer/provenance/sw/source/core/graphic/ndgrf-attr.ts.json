@@ -1,0 +1,53 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
+          "marker": "ApplyGraphicMirror"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/edatmisc.cxx",
+          "marker": "SwEditShell::SetAttrItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx",
+          "marker": "SwUndoAttr::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case SID_FLIP_HORIZONTAL:"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
+    "localSymbols": [
+      "ApplyGraphicMirror"
+    ],
+    "omittedResponsibilities": [
+      "Broader text and non-graphic SwUndoAttr history continues through its existing owner."
+    ],
+    "preservedResponsibilities": [
+      "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/edit/edatmisc.cxx",
+    "upstreamSymbols": [
+      "SwEditShell::SetAttrItem"
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original graphic item responsibility separate from neighboring Writer operations under the authored source file size limit."
+    }
+  }
+}

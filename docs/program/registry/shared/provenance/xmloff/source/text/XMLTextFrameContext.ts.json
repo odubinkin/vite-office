@@ -23,7 +23,8 @@
       "Imports inline PNG/JPEG files and the older direct-text form into original anchored graphic nodes.",
       "Reads the named bitmap fill and individual graphic-style deltas for inherited frame properties.",
       "Collects the original frame brush color, transparency and background child states separately from the modern DrawingLayer fields.",
-      "Reads the original text:anchor-page-number on the supported page-bound text box."
+      "Reads the original text:anchor-page-number on the supported page-bound text box.",
+      "Reads the three original graphic mirror properties from a single style attribute."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -77,6 +78,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
         }
       ],
       "upstream": [
@@ -103,6 +108,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
           "marker": "XML_ANCHOR_PAGE_NUMBER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
         }
       ]
     }

@@ -23,9 +23,11 @@
         "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts#uses the physical frame page for native Page reanchoring",
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case FN_FORMAT_GRAFIC_DLG:",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui#PictureDialog",
-        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
       ],
-      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page.",
+      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page. Passes the actual graphic raster and effective graphic mirror item to its original properties page.",
       "knownViolations": [],
       "localSymbols": [
         "ResetFramePage",

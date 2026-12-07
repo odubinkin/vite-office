@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 422
+revision: 423
 origin:
   system: "manual"
 depends_on:
@@ -723,6 +723,19 @@ comments:
       - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
       - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
       - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores the original graphic mirror mode and alternating page flag in a pooled graphic node item. The original Image properties Rotation tab exposes its Flip group, physical page options and preview. Format > Rotate or Flip dispatches the original horizontal and vertical slots. Both attached and inline image paint use the physical page side. Image properties group graphic and frame changes in one undo action. ODT style:mirror and browser graph transport preserve the stored flags, including the native reread/undo default and left-page toggle behavior recorded in WRITER-039 and WRITER-041.
+
+      - Command: `npm run test:writer -- WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: pass. 56 tests in 10 files. The mounted graphic tests cover the flip page, original command state, floating and inline paint, even/odd flags, undo, replacement and restoration from ODT and Worker records.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. 140 native Writer WhichId identities validated. The existing gutter, fly split, follow-text-flow and wrap-influence registrations retain their behavior after extraction.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
 
 events:
   -
@@ -1540,9 +1553,24 @@ events:
       - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
       - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
       - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:40:21.397Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores the original graphic mirror mode and alternating page flag in a pooled graphic node item. The original Image properties Rotation tab exposes its Flip group, physical page options and preview. Format > Rotate or Flip dispatches the original horizontal and vertical slots. Both attached and inline image paint use the physical page side. Image properties group graphic and frame changes in one undo action. ODT style:mirror and browser graph transport preserve the stored flags, including the native reread/undo default and left-page toggle behavior recorded in WRITER-039 and WRITER-041.
+
+      - Command: `npm run test:writer -- WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: pass. 56 tests in 10 files. The mounted graphic tests cover the flip page, original command state, floating and inline paint, even/odd flags, undo, replacement and restoration from ODT and Worker records.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. 140 native Writer WhichId identities validated. The existing gutter, fly split, follow-text-flow and wrap-influence registrations retain their behavior after extraction.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T13:25:00.686Z"
+doc_updated_at: "2026-12-07T13:40:21.397Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

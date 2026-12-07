@@ -17,9 +17,12 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/editor/WriterPageStories.tsx#WriterPageStories",
-        "apps/office/e2e/writer-docx-styles.spec.ts"
+        "apps/office/e2e/writer-docx-styles.spec.ts",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
+        "vendor/libreoffice-reference/sw/source/core/inc/frame.hxx#bool OnRightPage() const",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
       ],
-      "justification": "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry.",
+      "justification": "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry. Passes the physical page side to native story graphic painting.",
       "knownViolations": [],
       "localSymbols": [
         "WriterPageStories"

@@ -7817,9 +7817,9 @@ For an embedded image with a horizontal mirror mode before replacement,
 the [original replacement operation](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/doc/DocumentContentOperationsManager.cxx#L3329)
 saves the old mode and resets it. On undo, the old raster is restored and the
 non-default saved mode triggers another assignment of `Dont`. This follows
-from the pinned expressions. The represented Writer graphic currently has
-only the default mirror state. The embedded reread path leaves that state at
-`Dont`.
+from the pinned expressions. The browser replacement path applies the same default. The
+[graphic mirror test](../../apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx)
+checks undo with an original non-default setting.
 
 ## WRITER-040: Graphic Size Check assumes positive frame dimensions
 
@@ -7834,3 +7834,19 @@ The source establishes the unchecked arithmetic. A desktop interaction that
 reaches the check with those values remains unverified. Writer preserves the
 calculation for positive resolved sizes and leaves images with unresolved
 sizes out of the results.
+
+## WRITER-041: Turning horizontal flip off can retain a left-page reflection
+
+[SwGrfExtPage::MirrorHdl](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/frmdlg/frmpage.cxx#L2762)
+disables the page-side choices when horizontal flip is unchecked and keeps
+the existing radio selection. [FillItemSet](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/frmdlg/frmpage.cxx#L2661)
+sets the alternating flag whenever the stored selection differs from all
+pages, independently of the checkbox.
+
+Select horizontal flip on left pages and uncheck horizontal flip before
+submitting. With vertical flip unchecked, the written mode is
+`MirrorGraph::Dont` with the alternating flag set. The
+[native graphic paint](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/ndgrf.cxx#L760)
+inverts the image horizontally on left pages for that combination. Writer
+preserves the saved radio value and the resulting page-side mirror. This is
+a source-based observation of the native path.

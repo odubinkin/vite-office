@@ -20,9 +20,13 @@
         "apps/office/e2e/writer-frame-properties.spec.ts#edits a selected frame",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui#PictureDialog",
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case FN_FORMAT_GRAFIC_DLG:",
-        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances"
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#flipframe",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
       ],
-      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages.",
+      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages. Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFramePropertiesDialog"

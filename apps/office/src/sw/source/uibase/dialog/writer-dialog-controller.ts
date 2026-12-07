@@ -9,6 +9,7 @@ import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-co
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
 import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import type { SwMirrorGrf } from "../../core/graphic/grfatr";
 import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
@@ -315,6 +316,7 @@ export type WriterDialogRequest =
     }>;
 /** Selected frame tab dialog output and requested anchor category. */
 export interface WriterFramePropertiesResult {
+  readonly graphicMirror?: SwMirrorGrf;
   readonly frameName?: string;
   readonly attributes: SfxItemSet;
   readonly anchor: RndStdIds;

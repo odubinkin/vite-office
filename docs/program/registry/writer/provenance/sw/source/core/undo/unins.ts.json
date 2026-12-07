@@ -76,6 +76,10 @@
         {
           "path": "apps/office/src/sw/source/core/undo/unins.ts",
           "marker": "SwUndoReRead"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "preserves the original reread history default"
         }
       ],
       "upstream": [
@@ -181,7 +185,8 @@
       "Captures separate pre- and post-insertion numeric cursor boundaries for labels before the editing position.",
       "Retains the actual native graphic and its anchor through insertion undo and redo.",
       "Retains the actual native graphic, tracked as-character marker and insertion redline through undo and redo.",
-      "Swaps the original and replacement raster on the existing graphic node and restores its fly selection during history navigation."
+      "Swaps the original and replacement raster on the existing graphic node and restores its fly selection during history navigation.",
+      "Reread history stores the previous native mirror mode and applies the original default for a saved non-default mode."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unins.cxx",

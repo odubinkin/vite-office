@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts#ResetGraphicMirror",
+        "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts#FillGraphicMirror",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#keeps the source left-page toggle",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::ActivatePage",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage, MirrorHdl"
+      ],
+      "justification": "Maps flip controls and page-side choices to the original mirror mode and alternating flag. The image link and graphic rotation fields and native crop page remain outside this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ResetGraphicMirror",
+        "FillGraphicMirror"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/ui/frmdlg/frmpage.cxx",
+      "upstreamSymbols": [
+        "SwGrfExtPage::ActivatePage",
+        "SwGrfExtPage::FillItemSet",
+        "SwGrfExtPage, MirrorHdl"
+      ]
+    }
+  }
+}

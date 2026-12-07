@@ -252,6 +252,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-page-style-errors.test.ts",
           "marker": "testPageStyleLayoutDefault"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
         }
       ],
       "upstream": [
@@ -446,6 +450,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/odfimport/odfimport.cxx",
           "marker": "testPageStyleLayoutDefault"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
         }
       ]
     },
@@ -505,7 +517,8 @@
       "Applies named styles before master-page text and restores the normal cursor and page layout association.",
       "Applies global line settings with the original character style lookup after the common style pool is populated.",
       "Prefers the common numbering style to an automatic definition of the same raw name and creates fallback rules through the original Writer NumberingRules service.",
-      "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references."
+      "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references.",
+      "Resolves inherited image mirror properties across the original graphic style chain."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmlimp.cxx",

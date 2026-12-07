@@ -14,7 +14,8 @@
       "Presents the pending caption slot with the application modal lifecycle.",
       "Provides the active Writer view to the Insert Caption child options.",
       "Presents the native Insert Image request and resolves its embedded raster and frame-style result.",
-      "Presents Graphic Size Check and routes its image properties request through the native frame pages."
+      "Presents Graphic Size Check and routes its image properties request through the native frame pages.",
+      "Exchanges the native image flip item with the selected Image properties command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
           "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
         }
       ],
       "upstream": [

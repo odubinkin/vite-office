@@ -25,12 +25,13 @@ import {
 import { XMLTextPropertySetContext } from "./XMLTextPropertySetContext";
 import { importStyleHidden } from "../style/xmlstyle";
 import { importWritingDirection } from "../style/prhdlfac";
-import { importTextConstant } from "./txtprhdl";
+import { importGraphicMirror, importTextConstant, type OdfGraphicMirror } from "./txtprhdl";
 
 /** Represented ODF automatic graphic style values shared with text-frame export. */
 export interface XMLTextFrameStyle
   extends OdfFillProperties, OdfBitmapFillProperties, OdfBoxProperties, OdfBackgroundColor {
   readonly autoUpdate?: boolean;
+  readonly mirror?: OdfGraphicMirror | undefined;
   readonly anchor?: XMLTextFrameAttributes["anchor"] | undefined;
   readonly frameSize?:
     | Pick<
@@ -203,6 +204,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       ...fill,
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
+      mirror: importGraphicMirror(attrs.get(T.STYLE_MIRROR)),
       ...background,
       protection: protection?.[0]
         ? {

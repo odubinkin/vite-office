@@ -556,7 +556,10 @@ export function WriterDialogPresenter({
           onSubmit={
             /** Completes the request with one cumulative frame change. @param result - Native properties output. @returns Nothing. */
             (result) => {
-              if (!controller.Complete(request.id, result)) result.attributes.Dispose();
+              if (!controller.Complete(request.id, result)) {
+                result.attributes.Dispose();
+                result.graphicMirror?.Dispose();
+              }
               focusDocument();
             }
           }

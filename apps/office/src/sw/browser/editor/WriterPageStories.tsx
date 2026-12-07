@@ -50,6 +50,7 @@ export function WriterPageStories({
             page={story.page}
             body={page.descriptor}
             pageNumber={page.number}
+            physicalPageNumber={page.physicalNumber ?? page.number}
             width={width}
             height={story.height}
             node={node}

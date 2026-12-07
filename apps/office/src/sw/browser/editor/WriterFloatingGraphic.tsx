@@ -1,5 +1,6 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
 import { useEffect, useRef } from "react";
+import type { SwMirrorGrf } from "../../source/core/graphic/grfatr";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
@@ -49,6 +50,7 @@ export function WriterAnchoredGraphics({
               node={node}
               page={page.descriptor}
               pageNumber={page.number}
+              physicalPageNumber={page.physicalNumber ?? page.number}
               width={width}
               height={height}
             />
@@ -65,6 +67,7 @@ export function WriterFloatingGraphic({
   page,
   body = page,
   pageNumber,
+  physicalPageNumber = pageNumber,
   width,
   height,
   node,
@@ -74,6 +77,7 @@ export function WriterFloatingGraphic({
   page: WriterPageDescriptorValue;
   body?: WriterPageDescriptorValue;
   pageNumber: number;
+  physicalPageNumber?: number;
   width: number;
   height: number;
   node?: SwTextNode;
@@ -124,6 +128,7 @@ export function WriterFloatingGraphic({
           maxWidth: "none",
           top: top / 15,
           left: left / 15,
+          transform: mirrorTransform(graphic.GetMirrorGrf(), physicalPageNumber),
           width: size.width / 15,
           height: size.height / 15,
           pointerEvents: "auto",
@@ -138,7 +143,12 @@ export function WriterFloatingGraphic({
 export function WriterInlineGraphic({
   value,
   marker,
-}: Readonly<{ value: WriterInlineGraphicProjection; marker: string }>): React.JSX.Element {
+  physicalPageNumber = 1,
+}: Readonly<{
+  value: WriterInlineGraphicProjection;
+  marker: string;
+  physicalPageNumber?: number;
+}>): React.JSX.Element {
   const raster = useRaster(value.image);
   return (
     <span
@@ -157,6 +167,7 @@ export function WriterInlineGraphic({
         ref={raster}
         style={{
           display: "block",
+          transform: mirrorTransform(value.mirror, physicalPageNumber),
           width: value.width / 15,
           height: value.height / 15,
           maxWidth: "none",
@@ -167,6 +178,13 @@ export function WriterInlineGraphic({
       </span>
     </span>
   );
+}
+
+/** Applies native X/Y inversion without changing frame dimensions or caret geometry. @param mirror - Original item. @param page - Physical page number. @returns Device raster transform. */
+function mirrorTransform(mirror: SwMirrorGrf | undefined, page: number): string | undefined {
+  const x = mirror?.IsHorizontal(page % 2 !== 0) ? -1 : 1;
+  const y = mirror?.IsVertical() ? -1 : 1;
+  return x === 1 && y === 1 ? undefined : `scale(${x}, ${y})`;
 }
 
 /** Binds encoded graphic pixels to a browser device image. @param image - Native raster value. @returns Mounted browser raster reference. */

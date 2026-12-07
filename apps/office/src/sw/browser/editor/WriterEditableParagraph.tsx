@@ -520,7 +520,11 @@ export function WriterTextPortionProjection({
       ? field.ExpandAtPage(story.page, story.root)
       : (run.field?.expansion ?? run.text);
   let content: React.ReactNode = run.inlineGraphic ? (
-    <WriterInlineGraphic value={run.inlineGraphic} marker={run.text} />
+    <WriterInlineGraphic
+      value={run.inlineGraphic}
+      marker={run.text}
+      physicalPageNumber={story?.page.physicalNumber ?? story?.page.number ?? 1}
+    />
   ) : (
     renderCaseText(run.attributes.caseMap, displayText, precedingCharacter)
   );

@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/editor/WriterPageStories.tsx",
     "rationale": "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry.",
     "responsibilities": [
-      "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry."
+      "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry.",
+      "Passes the physical page side to native story graphic painting."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/e2e/writer-docx-styles.spec.ts",
           "marker": "Writer paints a floating DOCX header picture"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
         }
       ],
       "upstream": []

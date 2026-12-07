@@ -8,6 +8,7 @@ import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { InsertLabel, MakeFlySection, type SwLabelOptions } from "../doc/doclay";
 import { GetCaptionFlyMarker, InsertGraphicLabel, type SwCaptionFly } from "../doc/doclay-caption";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
+import { MirrorGraph, SwMirrorGrf } from "../graphic/grfatr";
 import type { SwGrfNode } from "../graphic/ndgrf";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
@@ -40,12 +41,14 @@ import {
 export class SwUndoReRead extends SwUndo {
   private readonly position: number;
   private graphic: Graphic;
+  private mirror: MirrorGraph;
 
   /** Saves original graphic data before rereading it. @param range - Native selected graphic range. @param node - Actual original graphic node. @returns Nothing. */
   public constructor(range: SwPaM, node: SwGrfNode) {
     super("Replace Image");
     this.position = range.GetPoint().GetNodeIndex();
     this.graphic = node.GetGraphic();
+    this.mirror = node.GetMirrorGrf().GetValue();
   }
 
   /** Exchanges the saved and current embedded image and restores its native fly selection. @param context - Writer history context. @returns Nothing. */
@@ -55,8 +58,11 @@ export class SwUndoReRead extends SwUndo {
     const node = nodes.at(this.position).GetGrfNode();
     if (!node) return;
     const previous = this.graphic;
+    const oldMirror = this.mirror;
     this.graphic = node.GetGraphic();
+    this.mirror = node.GetMirrorGrf().GetValue();
     node.ReRead(previous);
+    if (oldMirror !== MirrorGraph.Dont) node.SetAttr(new SwMirrorGrf());
     const fly = node.GetFlyFormat();
     if (fly instanceof SwFlyFrameFormat) context.RestoreFlySelection?.(fly);
   }

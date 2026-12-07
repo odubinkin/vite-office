@@ -1,23 +1,18 @@
 /**
  * @fileoverview Reimplements bounded SwAttrPool and SwAttrSet behavior from pinned `sw/source/core/attr/swatrset.cxx`.
  */
-import { SwFormatFlySplit } from "../../../inc/formatflysplit";
-import { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
+import { registerWriterFlyItems } from "./swatrset.fly";
 import type { SwFormatLineNumber } from "../../../inc/fmtline";
 import {
   RES_ANCHOR,
   RES_CNTNT,
   RES_FILL_ORDER,
-  RES_FLY_SPLIT,
-  RES_FOLLOW_TEXT_FLOW,
   RES_FOOTER,
   RES_FRAMEDIR,
   RES_HEADER,
   RES_LINENUMBER,
   RES_OPAQUE,
-  RES_RTL_GUTTER,
   RES_SURROUND,
-  RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
 import type { SvxOpaqueItem } from "../../../../editeng/inc/opaqitem";
 import type { SwFormatContent } from "../../../inc/fmtcntnt";
@@ -201,25 +196,7 @@ export class SwAttrPool extends SfxItemPool {
       RES_SURROUND,
     ])
       register(which, writerCharacterItemFactory(which));
-    register(
-      RES_FLY_SPLIT,
-      /** Restores the original boolean fly split item. @param value - Native wire value. @returns Actual item. */
-      (value) => new SwFormatFlySplit(Boolean(value)),
-    );
-    register(
-      RES_FOLLOW_TEXT_FLOW,
-      /** Restores the original native containment item. @param value - Native wire value. @returns Actual item. */
-      (value) => new SwFormatFollowTextFlow(Boolean(value)),
-    );
-    register(RES_WRAP_INFLUENCE_ON_OBJPOS);
-    register(
-      RES_RTL_GUTTER,
-      /** Restores the original binding direction item. @param value - Serialized flag. @returns Native item. */
-      (value) => {
-        if (typeof value !== "boolean") throw new Error("Writer gutter direction is invalid.");
-        return new SfxBoolItem(RES_RTL_GUTTER, value);
-      },
-    );
+    registerWriterFlyItems(register);
     register(WriterWhich.RES_PARATR_LIST_AUTOFMT);
     register(WriterWhich.RES_TXTATR_AUTOFMT);
     register(

@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+          "marker": "SwMirrorGrf"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+          "marker": "MirrorGraph"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "keeps the source left-page toggle"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwMirrorGrf::QueryValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwMirrorGrf::PutValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
+          "marker": "rMirror.IsGrfToggle()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_MIRRORGRF"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+    "localSymbols": [
+      "SwMirrorGrf",
+      "MirrorGraph"
+    ],
+    "omittedResponsibilities": [
+      "Other native graphic item classes are outside this owner."
+    ],
+    "preservedResponsibilities": [
+      "Stores the original mirror mode and alternating flag, including the native three UNO member conversions."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/graphic/grfatr.cxx",
+    "upstreamSymbols": [
+      "SwMirrorGrf::QueryValue",
+      "SwMirrorGrf::PutValue"
+    ]
+  }
+}

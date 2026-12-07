@@ -13,7 +13,7 @@ import type { XMLTextExportBlock } from "../table/XMLTableExport";
 import { escapeXml, exportOdfLength } from "./txtparae";
 import { XMLShadowPropHdl } from "../style/shadwhdl";
 import { exportWritingDirection } from "../style/prhdlfac";
-import { exportTextConstant } from "./txtprhdl";
+import { exportGraphicMirror, exportTextConstant } from "./txtprhdl";
 import type { XMLTextFrameAttributes, XMLTextFrameStyle } from "./XMLTextFrameContext";
 
 /** Neutral text-frame properties supplied by Writer at an actual paragraph anchor. */
@@ -149,6 +149,7 @@ export function exportTextFrameStyle(
       attribute(`fo:border-${suffix}`, style[`border${side}`]) +
       attribute(`style:border-line-width-${suffix}`, style[`borderLineWidth${side}`]);
   }
+  values += attribute("style:mirror", exportGraphicMirror(style.mirror));
   const parent = attribute("style:parent-style-name", frame.parentStyle || undefined);
   const properties = frame.backgroundImage
     ? `<style:graphic-properties${values}>${exportBackgroundImage(frame.backgroundImage)}</style:graphic-properties>`

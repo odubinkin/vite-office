@@ -20,6 +20,8 @@ import {
 } from "../../source/ui/frmdlg/frmpage";
 import { FillWrapItemSet, ResetWrapPage } from "../../source/ui/frmdlg/wrap";
 import { bitmapFillStyle } from "../editor/page-background";
+import { FillGraphicMirror, ResetGraphicMirror } from "../../source/ui/frmdlg/frmpage-graphic";
+import { WriterGraphicMirrorPage } from "./WriterGraphicMirrorPage";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { WriterFrameBorderPage } from "./WriterFrameBorderPage";
 import { WriterFramePositionPage } from "./WriterFramePositionPage";
@@ -36,6 +38,8 @@ const pages = [
 ] as const;
 /** Source page identity for the represented frame notebook. */
 export type WriterFrameTemplatePage = "organizer" | (typeof pages)[number][0];
+/** Original tabs available to a selected graphic or text frame. */
+type WriterFrameDialogPage = WriterFrameTemplatePage | "picture";
 /** Native named template actions supported by the frame pages. */
 export type WriterFrameTemplateAction = "reset" | "inherit" | "parent" | "accept" | "apply";
 /** Presents named format General and exchanges the selected tab's draft. */
@@ -51,6 +55,11 @@ export interface WriterFrameStyleBinding {
     parent?: string,
   ) => void;
 }
+const graphicPages = [
+  ...pages.slice(0, 3),
+  ["picture", "Rotation"] as const,
+  ...pages.slice(3),
+] as const;
 const stylePages = [
   ["organizer", "General"],
   pages[0],
@@ -86,8 +95,12 @@ export function WriterFramePropertiesDialog({
   const id = useId();
   const tabs = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const [page, setPage] = useState<WriterFrameTemplatePage>(style?.page ?? "type");
+  const [page, setPage] = useState<WriterFrameDialogPage>(style?.page ?? "type");
   const [resetKey, resetControls] = useState(0);
+  const [mirror, setMirror] = useState(
+    /** Loads the original graphic flip controls. @returns Native draft. */
+    () => input.graphic && ResetGraphicMirror(input.graphic.mirror),
+  );
   const [draft, setDraft] = useState(
     /** Loads the exact native initial frame state. @returns Position and Options values. */ () =>
       ResetFramePage(input),
@@ -157,7 +170,8 @@ export function WriterFramePropertiesDialog({
       exchangeStyle("reset");
       return;
     }
-    if (page === "wrap") setWrap(originalWrap);
+    if (page === "picture") setMirror(input.graphic && ResetGraphicMirror(input.graphic.mirror));
+    else if (page === "wrap") setWrap(originalWrap);
     else if (page === "borders") {
       borderOutput.ClearItem(RES_BOX);
       borderOutput.ClearItem(RES_SHADOW);
@@ -198,8 +212,14 @@ export function WriterFramePropertiesDialog({
     } finally {
       wrapItems?.Dispose();
     }
+    let graphicMirror = mirror && input.graphic ? FillGraphicMirror(mirror) : undefined;
+    if (graphicMirror && input.graphic && graphicMirror.equals(input.graphic.mirror)) {
+      graphicMirror.Dispose();
+      graphicMirror = undefined;
+    }
     return {
       attributes,
+      ...(graphicMirror ? { graphicMirror } : {}),
       anchor: draft.anchor,
       ...(draft.frameName === input.frameName ? {} : { frameName: draft.frameName }),
     };
@@ -207,7 +227,7 @@ export function WriterFramePropertiesDialog({
 
   /** Gives a named style action its page output and releases the temporary item set. @param action - Current template action. @param parent - Newly selected inheritance source. @returns Nothing. */
   function exchangeStyle(action: WriterFrameTemplateAction, parent?: string): void {
-    if (!style) return;
+    if (!style || page === "picture") return;
     const result = collect();
     try {
       style.exchange(action, page, result, parent);
@@ -290,7 +310,7 @@ export function WriterFramePropertiesDialog({
             }
           }
         >
-          {(style ? stylePages : pages).map(
+          {(style ? stylePages : input.graphic ? graphicPages : pages).map(
             /** Renders the represented source tab in native order. @param entry - Page identity and label. @returns Notebook tab. */
             ([key, fallback]) => (
               <button
@@ -342,6 +362,14 @@ export function WriterFramePropertiesDialog({
               draft={wrap}
               setDraft={setWrap}
               resetKey={resetKey}
+            />
+          )}
+          {page === "picture" && mirror && input.graphic && (
+            <WriterGraphicMirrorPage
+              draft={mirror}
+              image={input.graphic.image}
+              change={setMirror}
+              disabled={draft.protectContent || input.wrap.htmlMode}
             />
           )}
           {page === "borders" && (

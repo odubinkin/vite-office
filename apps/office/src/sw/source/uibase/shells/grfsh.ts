@@ -1,4 +1,6 @@
 /** @fileoverview Original selected graphic shell's image insertion, replacement and properties slots. */
+import { MirrorGraph, SwMirrorGrf } from "../../core/graphic/grfatr";
+import { ApplyGraphicMirror } from "../../core/graphic/ndgrf-attr";
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { createFramePropertiesSlot } from "./frmsh";
@@ -31,8 +33,41 @@ export function createGraphicSlots(
       };
     },
   );
+  const flipSlots = [
+    [WRITER_COMMAND_IDS.flipHorizontal, MirrorGraph.Vertical],
+    [WRITER_COMMAND_IDS.flipVertical, MirrorGraph.Horizontal],
+  ] as const;
   return [
     ...insertionSlots,
+    ...flipSlots.map(
+      /** Binds the same native graphic item to either original axis command. @param entry - Slot and native axis. @returns Flip command. */
+      ([id, axis]): WriterSlotHandler<unknown> => ({
+        id,
+        capabilityId: "CAP-0112",
+        /** Reports the original graphic content protection admission. @returns Whether enabled. */
+        isEnabled: () => GetGraphicReplacementTarget(shell, true) !== undefined,
+        /** Returns the stored native mirror axis independently of the current page. @returns Whether the axis is selected. */
+        isChecked: () =>
+          Boolean(
+            (GetGraphicReplacementTarget(shell, true)?.GetMirrorGrf().GetValue() ?? 0) & axis,
+          ),
+        /** Toggles the original axis while retaining the alternating flag. @returns Whether the item changed. */
+        execute: () => {
+          const node = GetGraphicReplacementTarget(shell, true);
+          if (!node) return false;
+          const old = node.GetMirrorGrf();
+          const item = new SwMirrorGrf(old.GetValue() ^ axis, old.IsGrfToggle());
+          try {
+            return node.GetDoc().RunModelTransaction(
+              /** Publishes one graphic formatting delta. @returns Whether changed. */
+              () => ApplyGraphicMirror(node, item),
+            );
+          } finally {
+            item.Dispose();
+          }
+        },
+      }),
+    ),
     createFramePropertiesSlot(
       shell,
       target.GetDialogController(),

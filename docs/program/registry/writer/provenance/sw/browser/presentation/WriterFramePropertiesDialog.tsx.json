@@ -8,7 +8,8 @@
     "rationale": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
     "responsibilities": [
       "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
-      "Uses the original Image title for the common supported fly property pages."
+      "Uses the original Image title for the common supported fly property pages.",
+      "Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -27,6 +28,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
           "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
         }
       ],
       "upstream": []

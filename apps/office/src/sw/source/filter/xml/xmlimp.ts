@@ -12,7 +12,6 @@ import type { SfxDocumentProperties } from "../../../../sfx2/source/doc/sfxbasem
 import { SwPoolFormatId, WRITER_CHARACTER_STYLE_POOL } from "../../../inc/poolfmt";
 import { isOpenOffice2Generator } from "../../../../xmloff/source/core/xmlimp";
 import { getDocumentMetaImportInfo } from "../../../../xmloff/source/meta/xmlmetai";
-import type { OdfBitmapGeometry } from "../../../../xmloff/source/draw/fill-properties";
 import { hasDrawingFrameFill, importPageBackground } from "./xmlimpit";
 import { type SwFrameFormat } from "../../core/layout/atrfrm";
 import type { OdfPageBackground } from "../../../../xmloff/source/style/PageMasterStyleMap";
@@ -32,6 +31,7 @@ import type { SwXTextCursor } from "../../core/unocore/unoobj";
 import { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
 import {
   importGraphicFrame,
+  resolveTextFrameStyleProperties,
   importNamedFrameStyle,
   importTextFrame,
   endTextFrame,
@@ -379,34 +379,22 @@ export class SwXMLImport
     const chain: XMLTextFrameStyle[] = [];
     const visited = new Set<string>();
     let parent: SwFrameFormat | undefined;
+    let named = false;
+    let inheritedMirror: XMLTextFrameStyle["mirror"];
     let name: string | undefined = styleName;
     while (name !== undefined && !visited.has(name)) {
       visited.add(name);
       const entry = this.textFrameStyles.get(name);
       if (!entry) break;
-      if (entry.displayName !== undefined) {
+      if (!named && entry.displayName !== undefined) {
         parent = this.getNamedFrameFormat(name);
-        break;
+        named = true;
       }
-      chain.unshift(entry.style);
+      if (named) inheritedMirror ??= entry.style.mirror;
+      else chain.unshift(entry.style);
       name = entry.parent;
     }
-    const style: XMLTextFrameStyle = Object.fromEntries(
-      chain.flatMap(
-        /** Retains only the actual style deltas, allowing parent properties to survive. @param entry - Current style. @returns Defined values. */
-        (entry) =>
-          Object.entries(entry).filter(
-            /** Omits unauthored values. @param pair - Property tuple. @returns Whether present. */
-            ([, value]) => value !== undefined,
-          ),
-      ),
-    );
-    const bitmapGeometry: OdfBitmapGeometry = {};
-    for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
-    return {
-      style: Object.keys(bitmapGeometry).length ? { ...style, bitmapGeometry } : style,
-      parent,
-    };
+    return { style: resolveTextFrameStyleProperties(chain, inheritedMirror), parent };
   }
 
   /** Closes the original Writer text frame content section. @param cursor - Active frame text cursor. @returns Nothing. */

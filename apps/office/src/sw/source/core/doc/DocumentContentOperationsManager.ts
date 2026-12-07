@@ -3,6 +3,7 @@
  * LibreOffice `sw/source/core/doc/DocumentContentOperationsManager.cxx` ownership boundary.
  */
 
+import { MirrorGraph, SwMirrorGrf } from "../graphic/grfatr";
 import { SwUndoDelete } from "../undo/undel";
 import { SwUndoDeleteTable } from "../undo/undel-table";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
@@ -116,6 +117,7 @@ export class DocumentContentOperationsManager {
       return false;
     const undo = this.document.GetUndoManager();
     if (undo.DoesUndo()) undo.AddUndoAction(new SwUndoReRead(range, node));
+    if (node.GetMirrorGrf().GetValue() !== MirrorGraph.Dont) node.SetAttr(new SwMirrorGrf());
     node.ReRead(graphic);
     this.document.GetDocumentStateManager().SetModified();
     return true;

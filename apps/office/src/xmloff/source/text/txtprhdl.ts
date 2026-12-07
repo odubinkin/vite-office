@@ -451,3 +451,31 @@ export function exportRubyStyle(name: string, adjustment: RubyAdjust, position: 
   const extended = rubyPositions[position] ?? "above";
   return `<style:style style:name="${name}" style:family="ruby"><style:ruby-properties style:ruby-align="${align}" style:ruby-position="${legacy}" loext:ruby-position="${extended}"/></style:style>`;
 }
+
+/** Three merged properties carried by one style:mirror attribute. */
+export interface OdfGraphicMirror {
+  readonly even: boolean;
+  readonly odd: boolean;
+  readonly vertical: boolean;
+}
+
+/** Reads the original horizontal and vertical mirror tokens. @param value - ODF attribute spelling. @returns Merged source flags or no property for an empty attribute. */
+export function importGraphicMirror(value: string | null): OdfGraphicMirror | undefined {
+  if (!value?.trim()) return undefined;
+  const words = value.trim().split(/ +/u);
+  const all = words.includes("horizontal");
+  return {
+    even: all || words.includes("horizontal-on-even"),
+    odd: all || words.includes("horizontal-on-odd"),
+    vertical: words.includes("vertical"),
+  };
+}
+
+/** Writes the original mirror token in even, odd and vertical property map order. @param value - Source mirror flags. @returns Merged attribute or absence. */
+export function exportGraphicMirror(value: OdfGraphicMirror | undefined): string | undefined {
+  if (!value) return undefined;
+  const { even, odd, vertical } = value;
+  const horizontal =
+    even && odd ? "horizontal" : even ? "horizontal-on-even" : odd ? "horizontal-on-odd" : "";
+  return [horizontal, vertical ? "vertical" : ""].filter(Boolean).join(" ") || "none";
+}

@@ -1,4 +1,6 @@
 /** @fileoverview Pooled exchange for the represented Writer Frame Position and Size and Options pages. */
+import type { Graphic } from "../../../../vcl/source/gdi/graph";
+import type { SwMirrorGrf } from "../../core/graphic/grfatr";
 import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
 import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import type { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
@@ -32,6 +34,8 @@ import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
 
 /** Effective native format and layout context captured by the issuing shell. */
 export interface SwFramePageInput {
+  readonly graphic?: Readonly<{ image: Graphic; mirror: SwMirrorGrf }>;
+
   readonly attributes: SfxItemSet;
   readonly frameName: string;
   readonly wrap: SwWrapPageInput;
@@ -80,16 +84,24 @@ export function CreateFramePageInput(
   canAnchorToFrame: boolean,
   graphic = false,
 ): SwFramePageInput {
-  return CreateFramePageInputFromSet(
-    format.GetAttrSet(),
-    format.GetAnchor().GetAnchorId(),
-    page,
-    canAnchorToFrame,
-    format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
-    GetFlySingleTable(format) !== undefined,
-    format.GetName(),
-    graphic,
-  );
+  const start = graphic ? format.GetContent().GetContentIdx()?.GetNode() : undefined;
+  const node = start
+    ?.GetNodes()
+    .at(start.GetIndex() + 1)
+    .GetGrfNode();
+  return {
+    ...CreateFramePageInputFromSet(
+      format.GetAttrSet(),
+      format.GetAnchor().GetAnchorId(),
+      page,
+      canAnchorToFrame,
+      format.GetDoc().GetDocumentSettingManager().get("HTML_MODE"),
+      GetFlySingleTable(format) !== undefined,
+      format.GetName(),
+      graphic,
+    ),
+    ...(node ? { graphic: { image: node.GetGraphic(), mirror: node.GetMirrorGrf() } } : {}),
+  };
 }
 
 /** Builds the shared dialog input from frame items and anchor context. @param set - Effective native attributes. @param anchor - Dialog anchor selection. @param page - Original anchor page. @param canAnchorToFrame - Whether a containing fly exists. @param htmlMode - HTML document mode. @param showFlySplit - Whether the frame contains or will receive only one table. @param frameName - Current or proposed name. @param graphic - Whether to use Image Wrap behavior. @returns Owned page input. */

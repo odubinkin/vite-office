@@ -1,4 +1,6 @@
 /** @fileoverview Writer embedded graphical content node from ndgrf.cxx. */
+import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
+import type { SwMirrorGrf } from "./grfatr";
 import type { Size } from "../../../../tools/inc/gen";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwGrfFormatColl } from "../../../inc/fmtcol";
@@ -21,6 +23,11 @@ export class SwGrfNode extends SwNoTextNode {
   /** Borrows the immutable embedded graphic value. @returns Graphic. */
   GetGraphic(): Graphic {
     return this.graphic;
+  }
+
+  /** Reads the effective native mirror item owned by the graphic. @returns Borrowed mirror attributes. */
+  GetMirrorGrf(): SwMirrorGrf {
+    return this.GetAttr(RES_GRFATR_MIRRORGRF) as SwMirrorGrf;
   }
 
   /** Rereads the represented embedded graphic and invalidates its native content layout. @param graphic - Replacement raster. @returns Nothing. */

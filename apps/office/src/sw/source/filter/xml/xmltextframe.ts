@@ -1,4 +1,5 @@
 /** @fileoverview Writer native frame properties and fly text cursor at the shared ODF SAX boundary. */
+import type { OdfBitmapGeometry } from "../../../../xmloff/source/draw/fill-properties";
 import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
 import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import { Graphic } from "../../../../vcl/source/gdi/graph";
@@ -67,6 +68,8 @@ import type { SwSectionBlock } from "../../core/docnode/nodes";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { XMLTextParagraphMarker } from "../../../../xmloff/source/text/txtparae";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
+import { MirrorGraph, SwMirrorGrf } from "../../core/graphic/grfatr";
+import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
 import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
 import { SwPosition } from "../../core/crsr/pam";
 import { MakeFlySection } from "../../core/doc/doclay";
@@ -160,6 +163,23 @@ function importFrame(
       embedded === undefined
         ? MakeFlySection(doc, type, position, set)
         : doc.GetDocumentContentOperationsManager().InsertGraphic(parent.GetPaM(), embedded, set);
+    if (embedded && style.mirror) {
+      const { even, odd, vertical } = style.mirror;
+      const start = format.GetContent().GetContentIdx()?.GetNode();
+      const node = start
+        ?.GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetGrfNode();
+      const mirror = new SwMirrorGrf(
+        (odd ? MirrorGraph.Vertical : 0) | (vertical ? MirrorGraph.Horizontal : 0),
+        odd !== even,
+      );
+      try {
+        node?.SetAttr(mirror);
+      } finally {
+        mirror.Dispose();
+      }
+    }
     if (namedStyle) format.SetDerivedFrom(namedStyle);
     if (value.name && !doc.GetSpzFrameFormats().FindFormatByName(value.name))
       format.SetFormatName(value.name);
@@ -167,6 +187,30 @@ function importFrame(
   } finally {
     set.Dispose();
   }
+}
+
+/** Merges the actual graphic properties in inheritance order. @param chain - Original automatic style chain. @param inheritedMirror - Effective named graphic mirror property. @returns Combined direct frame props. */
+export function resolveTextFrameStyleProperties(
+  chain: readonly XMLTextFrameStyle[],
+  inheritedMirror?: XMLTextFrameStyle["mirror"],
+): XMLTextFrameStyle {
+  const style: XMLTextFrameStyle = Object.fromEntries(
+    chain.flatMap(
+      /** Retains only the actual style deltas, allowing parent properties to survive. @param entry - Current style. @returns Defined values. */
+      (entry) =>
+        Object.entries(entry).filter(
+          /** Omits unauthored values. @param pair - Property tuple. @returns Whether present. */
+          ([, value]) => value !== undefined,
+        ),
+    ),
+  );
+  const bitmapGeometry: OdfBitmapGeometry = {};
+  for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
+  return {
+    ...style,
+    mirror: style.mirror ?? inheritedMirror,
+    ...(Object.keys(bitmapGeometry).length ? { bitmapGeometry } : {}),
+  };
 }
 
 /** Maps the original graphic-property fields to pooled items for either named or automatic styles. @param set - Destination native format attributes. @param defaults - Effective parent values. @param style - Direct source properties. @param bitmap - Named fill. @param value - Optional frame element. @param legacy - Supplies existing dimension defaults for frames without a resolved named parent. @returns Owned size, if authored. */
@@ -576,10 +620,23 @@ export function projectFrame(
     const mediaType = picture.mediaType;
     const href = anchored.graphicHelper.saveGraphic({ bytes: picture.GetNativeData(), mediaType });
     const frame = exportTextFrame(format, [], anchored.bitmapStyles);
+    const mirror = child.graphic.GetMirrorGrf();
+    const reflected = {
+      even: mirror.IsHorizontal(false),
+      odd: mirror.IsHorizontal(true),
+      vertical: mirror.IsVertical(),
+    };
+    const authored = child.graphic.GetpSwAttrSet()?.GetItemIfSet(RES_GRFATR_MIRRORGRF, false);
     return {
       ...frame,
       graphic: { href, mediaType },
-      style: { ...frame.style, opaque: format.GetOpaque().GetValue() },
+      style: {
+        ...frame.style,
+        opaque: format.GetOpaque().GetValue(),
+        ...(reflected.even || reflected.odd || reflected.vertical || authored
+          ? { mirror: reflected }
+          : {}),
+      },
     };
   }
   const start = format.GetContent().GetContentIdx()?.GetNode();

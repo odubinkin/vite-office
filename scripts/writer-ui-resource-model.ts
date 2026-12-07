@@ -240,3 +240,33 @@ export async function checkWriterResourceAdapters(): Promise<void> {
       throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
   }
 }
+
+/** Original Writer image command controls and slot semantics. */
+export const writerGraphicSpecs: readonly CommandSpec[] = [
+  { commandUrl: ".uno:InsertGraphic", showsDialog: true },
+  { commandUrl: ".uno:FlipHorizontal", semantics: "check" },
+  { commandUrl: ".uno:FlipVertical", semantics: "check" },
+  { commandUrl: ".uno:ChangePicture", showsDialog: true, popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:GraphicSizeCheck", showsDialog: true },
+  { commandUrl: ".uno:GraphicDialog", showsDialog: true },
+];
+
+/** Public identities of represented native image commands. */
+export const writerGraphicCommands = {
+  insertGraphic: ".uno:InsertGraphic",
+  flipHorizontal: ".uno:FlipHorizontal",
+  flipVertical: ".uno:FlipVertical",
+  changePicture: ".uno:ChangePicture",
+  graphicSizeCheck: ".uno:GraphicSizeCheck",
+  graphicDialog: ".uno:GraphicDialog",
+} as const;
+
+/** Native image commands implemented by Writer's editing view and graphic shell. */
+export const writerGraphicCapabilities = {
+  ".uno:InsertGraphic": "CAP-0112",
+  ".uno:FlipHorizontal": "CAP-0112",
+  ".uno:FlipVertical": "CAP-0112",
+  ".uno:ChangePicture": "CAP-0112",
+  ".uno:GraphicSizeCheck": "CAP-0112",
+  ".uno:GraphicDialog": "CAP-0112",
+} as const;

@@ -363,6 +363,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     frame={child}
                     page={descriptor}
                     pageNumber={page.number}
+                    physicalPageNumber={page.physicalNumber ?? page.number}
                     width={childWidth}
                     height={childHeight}
                   />

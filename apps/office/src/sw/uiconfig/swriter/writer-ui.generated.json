@@ -89,6 +89,8 @@
     "autoSum": ".uno:AutoSum",
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
     "insertGraphic": ".uno:InsertGraphic",
+    "flipHorizontal": ".uno:FlipHorizontal",
+    "flipVertical": ".uno:FlipVertical",
     "changePicture": ".uno:ChangePicture",
     "graphicSizeCheck": ".uno:GraphicSizeCheck",
     "graphicDialog": ".uno:GraphicDialog",
@@ -1386,6 +1388,36 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 10241
+    },
+    ".uno:FlipHorizontal": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Flip Horizontally",
+      "label": "Flip Horizontally",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11127
+    },
+    ".uno:FlipVertical": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Flip Vertically",
+      "label": "Flip Vertically",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ],
+      "semantics": "check",
+      "showsDialog": false,
+      "shortcuts": [],
+      "slotId": 11128
     },
     ".uno:ChangePicture": {
       "browserOwned": false,
@@ -4192,6 +4224,22 @@
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
         "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:FlipHorizontal",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
+      "commandUrl": ".uno:FlipVertical",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/popupmenu/graphic.xml"
       ]
     },
     {
@@ -7303,30 +7351,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FlipVertical",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FlipHorizontal",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:FormatMenu"],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:RotateFlipMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
       "context": [".uno:FormatMenu", ".uno:GroupMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:FormatGroup",
@@ -9863,30 +9887,6 @@
     },
     {
       "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FlipVertical",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:RotateFlipMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:FlipHorizontal",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "menu",
-      "sourceUrl": ".uno:RotateFlipMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/popupmenu/graphic.xml"
-    },
-    {
-      "classification": "X",
       "context": [],
       "entryKind": "command",
       "sourceUrl": ".uno:ModifiedStatus",
@@ -10264,6 +10264,15 @@
             ],
             "kind": "menu",
             "label": "Wrap"
+          },
+          {
+            "id": ".uno:RotateFlipMenu",
+            "items": [
+              { "commandUrl": ".uno:FlipVertical", "kind": "command", "visible": true },
+              { "commandUrl": ".uno:FlipHorizontal", "kind": "command", "visible": true }
+            ],
+            "kind": "menu",
+            "label": "Rotate or Flip"
           }
         ],
         "kind": "menu",
@@ -10672,6 +10681,15 @@
         ],
         "kind": "menu",
         "label": "Align Objects"
+      },
+      {
+        "id": ".uno:RotateFlipMenu",
+        "items": [
+          { "commandUrl": ".uno:FlipVertical", "kind": "command", "visible": true },
+          { "commandUrl": ".uno:FlipHorizontal", "kind": "command", "visible": true }
+        ],
+        "kind": "menu",
+        "label": "Rotate or Flip"
       },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertCaptionDialog", "kind": "command", "visible": true },
@@ -12323,24 +12341,6 @@
         "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:RotateReset"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FlipVertical"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu", ".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FlipHorizontal"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:FormatMenu"],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:RotateFlipMenu"
       },
       {
         "classification": "X",
@@ -14194,24 +14194,6 @@
         "context": [".uno:RotateFlipMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:RotateReset"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FlipVertical"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:RotateFlipMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:FlipHorizontal"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "menu",
-        "sourceUrl": ".uno:RotateFlipMenu"
       }
     ],
     "sw/uiconfig/swriter/popupmenu/anchor.xml": [],

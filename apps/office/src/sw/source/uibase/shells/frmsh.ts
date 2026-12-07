@@ -1,4 +1,6 @@
 /** @fileoverview Selected Writer fly alignment and Wrap dialog branches of SwFrameShell::Execute and GetState. */
+import { ApplyGraphicMirror } from "../../core/graphic/ndgrf-attr";
+import { GetGraphicReplacementTarget } from "../wrtsh/wrtsh1-graphic";
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
 import { SfxItemSet } from "../../../../svl/source/items/itemset";
@@ -274,14 +276,32 @@ export function createFramePropertiesSlot(
           return shell.RunNotificationTransaction(
             /** Applies the pooled changes before the native fly name. @returns Whether anything changed. */
             () => {
-              const changed = applyFrameDialogAttributes(shell, format, result.attributes);
-              const renamed =
-                result.frameName !== undefined && SetFlyName(format, result.frameName);
-              return changed || renamed;
+              const doc = format.GetDoc();
+              const undo = doc.GetUndoManager();
+              if (result.graphicMirror) undo.StartUndo("Image Properties");
+              try {
+                return doc.RunModelTransaction(
+                  /** Applies the original graphic and frame attribute groups together. @returns Whether changed. */
+                  () => {
+                    const node = result.graphicMirror && GetGraphicReplacementTarget(shell, true);
+                    const flipped =
+                      node && result.graphicMirror
+                        ? ApplyGraphicMirror(node, result.graphicMirror)
+                        : false;
+                    const changed = applyFrameDialogAttributes(shell, format, result.attributes);
+                    const renamed =
+                      result.frameName !== undefined && SetFlyName(format, result.frameName);
+                    return flipped || changed || renamed;
+                  },
+                );
+              } finally {
+                if (result.graphicMirror) undo.EndUndo();
+              }
             },
           );
         } finally {
           result.attributes.Dispose();
+          result.graphicMirror?.Dispose();
         }
       } finally {
         input.attributes.Dispose();

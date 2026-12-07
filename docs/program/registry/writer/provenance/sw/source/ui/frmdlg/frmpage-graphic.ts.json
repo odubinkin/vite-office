@@ -1,0 +1,64 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+    "upstreamPath": "sw/source/ui/frmdlg/frmpage.cxx",
+    "localSymbols": [
+      "ResetGraphicMirror",
+      "FillGraphicMirror"
+    ],
+    "upstreamSymbols": [
+      "SwGrfExtPage::ActivatePage",
+      "SwGrfExtPage::FillItemSet",
+      "SwGrfExtPage, MirrorHdl"
+    ],
+    "preservedResponsibilities": [
+      "Maps flip controls and page-side choices to the original mirror mode and alternating flag."
+    ],
+    "omittedResponsibilities": [
+      "The image link and graphic rotation fields and native crop page remain outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+          "marker": "ResetGraphicMirror"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+          "marker": "FillGraphicMirror"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "keeps the source left-page toggle"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::ActivatePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage, MirrorHdl"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/ui/frmdlg/frmpage-graphic.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original graphic item responsibility separate from neighboring Writer operations under the authored source file size limit."
+    }
+  }
+}

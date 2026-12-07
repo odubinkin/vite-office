@@ -20,6 +20,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
           "marker": "ReRead"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
+          "marker": "GetMirrorGrf"
         }
       ],
       "upstream": [
@@ -34,6 +42,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
           "marker": "bool SwGrfNode::ReRead"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
+          "marker": "rMirror.IsGrfToggle()"
         }
       ]
     },
@@ -42,14 +54,16 @@
       "SwGrfNode",
       "GetTwipSize",
       "GetGraphic",
-      "ReRead"
+      "ReRead",
+      "GetMirrorGrf"
     ],
     "omittedResponsibilities": [
       "Linked images, swap-in, inaccessible data recovery and metafile processing remain open."
     ],
     "preservedResponsibilities": [
       "Owns embedded image content in the Writer node array and supplies the native image fly extent.",
-      "Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update."
+      "Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update.",
+      "Reads the original mirror attribute of graphical content."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/ndgrf.cxx",

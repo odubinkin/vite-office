@@ -406,6 +406,9 @@ export const RES_FRMATR_END = 146 as const;
 /** Original RES_GRFATR_BEGIN range boundary from hintids.hxx. */
 export const RES_GRFATR_BEGIN = 146 as const;
 
+/** Native graphic mirror item identity. */
+export const RES_GRFATR_MIRRORGRF = RES_GRFATR_BEGIN;
+
 /** Original RES_GRFATR_END range boundary from hintids.hxx. */
 export const RES_GRFATR_END = 160 as const;
 

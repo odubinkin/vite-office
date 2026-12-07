@@ -8,6 +8,7 @@ import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 export interface WriterInlineGraphicProjection {
   readonly image: import("../../../vcl/source/gdi/graph").Graphic;
   readonly name: string;
+  readonly mirror: ReturnType<SwGrfNode["GetMirrorGrf"]>;
   readonly width: number;
   readonly height: number;
   readonly left: number;
@@ -48,6 +49,7 @@ function projectInlineGraphic(
   const vertical = format.GetULSpace();
   return Object.freeze({
     image: graphic.GetGraphic(),
+    mirror: graphic.GetMirrorGrf(),
     name: format.GetName(),
     width: size.GetWidth(),
     height: size.GetHeight(),

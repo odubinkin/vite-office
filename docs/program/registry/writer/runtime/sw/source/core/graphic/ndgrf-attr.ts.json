@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts#ApplyGraphicMirror",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/edit/edatmisc.cxx#SwEditShell::SetAttrItem",
+        "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#SwUndoAttr::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_FLIP_HORIZONTAL:"
+      ],
+      "justification": "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change. Broader text and non-graphic SwUndoAttr history continues through its existing owner.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ApplyGraphicMirror"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/edit/edatmisc.cxx",
+      "upstreamSymbols": [
+        "SwEditShell::SetAttrItem"
+      ]
+    }
+  }
+}

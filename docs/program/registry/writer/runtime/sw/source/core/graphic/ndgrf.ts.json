@@ -20,15 +20,18 @@
         "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#bool SwGrfNode::ReRead",
-        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command"
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
       ],
-      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update.",
+      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update. Reads the original mirror attribute of graphical content.",
       "knownViolations": [],
       "localSymbols": [
         "SwGrfNode",
         "GetTwipSize",
         "GetGraphic",
-        "ReRead"
+        "ReRead",
+        "GetMirrorGrf"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/graphic/ndgrf.cxx",

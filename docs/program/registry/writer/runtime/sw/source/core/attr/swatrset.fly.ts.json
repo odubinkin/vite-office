@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/attr/swatrset.fly.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/attr/swatrset.fly.ts#registerWriterFlyItems",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/attr/swatrset.cxx#SwAttrPool::SwAttrPool",
+        "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#new SwMirrorGrf"
+      ],
+      "justification": "Registers the native fly item defaults and their typed transfer factories including the original graphic mirror item. Other Writer attribute groups remain with their original pool registration owners.",
+      "knownViolations": [],
+      "localSymbols": [
+        "registerWriterFlyItems"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/attr/swatrset.cxx",
+      "upstreamSymbols": [
+        "SwAttrPool::SwAttrPool"
+      ]
+    }
+  }
+}
