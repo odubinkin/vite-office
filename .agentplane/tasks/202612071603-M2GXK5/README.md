@@ -4,7 +4,7 @@ title: "Connect Calc native insertion and link actions for block drops"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -20,11 +20,30 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-07T16:15:55.749Z"
+  updated_by: "CODER"
+  note: "149 Calc, one shared and 15 Writer tests passed across 23 affected suites; all scoped static and provenance checks passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-07T16:15:56.687Z"
+  updated_by: "EVALUATOR"
+  note: "Native Calc insertion and link drops verified."
+  evaluated_sha: "58eca1a43f3d9e3b2b519e08e876d70e0c29778b"
+  blueprint_digest: "94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb"
+  evidence_refs:
+    - ".agentplane/tasks/202612071603-M2GXK5/README.md"
+    - ".agentplane/tasks/202612071603-M2GXK5/quality/20261207-161556687-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612071603-M2GXK5/quality/20261207-161556687-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612071603-M2GXK5/quality/20261207-161556687-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612071603-M2GXK5/blueprint/resolved-snapshot.json"
+    - "output/calc-next/drag-insert-related-tests.log"
+    - "output/calc-next/drag-insert-shared-tests.log"
+    - "output/calc-next/drag-insert-writer-tests.log"
+    - "output/calc-next/drag-insert-provenance.log"
+  findings:
+    - "Actual grid exercises modifier preview and grouped shifts; LinkBlock creates absolute references for empty and populated cells, with native return boundaries and history. Affected shared VCL and Writer suites pass."
 commit: null
 comments:
   -
@@ -38,8 +57,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-07T16:15:55.749Z"
+    author: "CODER"
+    state: "ok"
+    note: "149 Calc, one shared and 15 Writer tests passed across 23 affected suites; all scoped static and provenance checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-07T16:03:30.242Z"
+doc_updated_at: "2026-12-07T16:15:55.810Z"
 doc_updated_by: "CODER"
 description: "Connect original same-worksheet insertion and link actions through native range transfer, bounded cell shifts and linked paste, including view and compound history behavior."
 sections:
@@ -57,11 +82,51 @@ sections:
     3. Run only affected pointer, structural edit, block drag, clipboard, formula-reference, history and pane suites with one Vitest worker. Run typecheck, scoped ESLint and Prettier, resources, dependencies, source tree, file size, docs, whitespace and provenance.
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-07T16:15:55.749Z — VERIFY — ok
+
+    By: CODER
+
+    Note: 149 Calc, one shared and 15 Writer tests passed across 23 affected suites; all scoped static and provenance checks passed.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-07T16:15:54.947Z, excerpt_hash=sha256:db632535e7452eb7517eea9904d1f09abf2113ca188b771d6e885d94895f98b5
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612071603-M2GXK5/blueprint/resolved-snapshot.json
+    - old_digest: 94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb
+    - current_digest: 94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612071603-M2GXK5
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612071603-M2GXK5
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Command: from apps/office, `NODE_OPTIONS=--max-old-space-size=1536 ../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose src/sc/browser/presentation/{calc-block-drag,calc-pointer-selection,calc-pane-commands,calc-cell-shift-dialog,calc-paste-shift,calc-cell-clipboard,calc-filtered-clipboard,calc-merged-clipboard,calc-matrix-clipboard,calc-range-finder,calc-auto-fill,calc-page-break-drag}.test.tsx src/sc/source/ui/{operation/MoveBlockOperation,view/gridwin.drag-drop,view/paste-block}.test.ts src/sc/source/core/data/{document.reference-shift,column.structural,column.shift,clipboard-block,clipboard-undo-copy}.test.ts src/vcl/browser/use-window-tracking.test.tsx src/sw/browser/presentation/{use-ruler-tracking,writer-view-ruler-tracking}.test.tsx`.
+      Result: 149 passed across 20 Calc suites. Calc project selection excluded shared/Writer targets. Coverage: Alt direction and toggle paint, accepted and rejected stripe moves, insertion-copy, absolute linked formulas in both populated and empty source cells, grouped Undo/Redo, protection, original partial-completion and link paste result, and Calc pointer/clipboard regressions. The pinned testCopyPasteAsLink source values and cross-sheet references pass through LinkBlock.
+    - Commands: same environment, worker and reporter using `--config ../../output/calc-next/drag-insert-shared-vitest.config.ts src/vcl/browser/use-window-tracking.test.tsx` and then `--config ../../output/calc-next/drag-insert-writer-vitest.config.ts src/sw/browser/presentation/use-ruler-tracking.test.tsx src/sw/browser/presentation/writer-view-ruler-tracking.test.tsx`.
+      Result: 1 shared and 15 Writer scenarios passed. Combined: 165 tests across 23 affected suites. The optional VCL modifier change callback leaves existing toolbar and ruler capture intact.
+    - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:calc-resources`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:source-tree`, `git diff --check`.
+      Result: pass. Native resource check covers 520 generated commands.
+    - Command: `node_modules/.bin/tsx output/calc-next/drag-insert-provenance.ts`.
+      Result: pass. Evidence: 14 runtime and provenance modules, one capability, 44 resolved markers and zero semantic violations.
+    - The first linked paste run had one exception during the history setup after cell writes. The admitted native ALL-as-Link flag now reaches the original paste history and a mounted test verifies complete undo/redo. Drop history no longer falls through to generic cursor reset. CALC-1084 and CALC-1085 retain original partial structural completion and the return value after a refused paste.
+    - Scope: normal local worksheet block drop, browser Alt insertion and primary-modifier-plus-Shift link action, native clip/protection/history and formula ownership. Grouped/alternate sheets, desktop file URLs and external transfer, pivot/chart and drawing-object drops are separate. The full suite was excluded per user instruction.
 id_source: "generated"
 ---
 ## Summary
@@ -88,6 +153,36 @@ Complete same-worksheet private block drop modifiers using the existing native m
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-07T16:15:55.749Z — VERIFY — ok
+
+By: CODER
+
+Note: 149 Calc, one shared and 15 Writer tests passed across 23 affected suites; all scoped static and provenance checks passed.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-07T16:15:54.947Z, excerpt_hash=sha256:db632535e7452eb7517eea9904d1f09abf2113ca188b771d6e885d94895f98b5
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office-calc/.agentplane/tasks/202612071603-M2GXK5/blueprint/resolved-snapshot.json
+- old_digest: 94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb
+- current_digest: 94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612071603-M2GXK5
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612071603-M2GXK5
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -96,3 +191,14 @@ Complete same-worksheet private block drop modifiers using the existing native m
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Command: from apps/office, `NODE_OPTIONS=--max-old-space-size=1536 ../../node_modules/.bin/vitest run --config ../../output/calc-next/XDPBX1-vitest.config.ts --maxWorkers=1 --testTimeout=90000 --reporter=verbose src/sc/browser/presentation/{calc-block-drag,calc-pointer-selection,calc-pane-commands,calc-cell-shift-dialog,calc-paste-shift,calc-cell-clipboard,calc-filtered-clipboard,calc-merged-clipboard,calc-matrix-clipboard,calc-range-finder,calc-auto-fill,calc-page-break-drag}.test.tsx src/sc/source/ui/{operation/MoveBlockOperation,view/gridwin.drag-drop,view/paste-block}.test.ts src/sc/source/core/data/{document.reference-shift,column.structural,column.shift,clipboard-block,clipboard-undo-copy}.test.ts src/vcl/browser/use-window-tracking.test.tsx src/sw/browser/presentation/{use-ruler-tracking,writer-view-ruler-tracking}.test.tsx`.
+  Result: 149 passed across 20 Calc suites. Calc project selection excluded shared/Writer targets. Coverage: Alt direction and toggle paint, accepted and rejected stripe moves, insertion-copy, absolute linked formulas in both populated and empty source cells, grouped Undo/Redo, protection, original partial-completion and link paste result, and Calc pointer/clipboard regressions. The pinned testCopyPasteAsLink source values and cross-sheet references pass through LinkBlock.
+- Commands: same environment, worker and reporter using `--config ../../output/calc-next/drag-insert-shared-vitest.config.ts src/vcl/browser/use-window-tracking.test.tsx` and then `--config ../../output/calc-next/drag-insert-writer-vitest.config.ts src/sw/browser/presentation/use-ruler-tracking.test.tsx src/sw/browser/presentation/writer-view-ruler-tracking.test.tsx`.
+  Result: 1 shared and 15 Writer scenarios passed. Combined: 165 tests across 23 affected suites. The optional VCL modifier change callback leaves existing toolbar and ruler capture intact.
+- Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:calc-resources`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:source-tree`, `git diff --check`.
+  Result: pass. Native resource check covers 520 generated commands.
+- Command: `node_modules/.bin/tsx output/calc-next/drag-insert-provenance.ts`.
+  Result: pass. Evidence: 14 runtime and provenance modules, one capability, 44 resolved markers and zero semantic violations.
+- The first linked paste run had one exception during the history setup after cell writes. The admitted native ALL-as-Link flag now reaches the original paste history and a mounted test verifies complete undo/redo. Drop history no longer falls through to generic cursor reset. CALC-1084 and CALC-1085 retain original partial structural completion and the return value after a refused paste.
+- Scope: normal local worksheet block drop, browser Alt insertion and primary-modifier-plus-Shift link action, native clip/protection/history and formula ownership. Grouped/alternate sheets, desktop file URLs and external transfer, pivot/chart and drawing-object drops are separate. The full suite was excluded per user instruction.

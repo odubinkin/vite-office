@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071603-M2GXK5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T16:15:56.687Z",
+  "verdict": "pass",
+  "summary": "Native Calc insertion and link drops verified.",
+  "evaluated_sha": "58eca1a43f3d9e3b2b519e08e876d70e0c29778b",
+  "blueprint_digest": "94a06e019d599b6e098f8733458f08732f8fdf9d83498a492a3a0bdf2cb546fb",
+  "findings": [
+    "Actual grid exercises modifier preview and grouped shifts; LinkBlock creates absolute references for empty and populated cells, with native return boundaries and history. Affected shared VCL and Writer suites pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071603-M2GXK5/README.md",
+    "output/calc-next/drag-insert-related-tests.log",
+    "output/calc-next/drag-insert-shared-tests.log",
+    "output/calc-next/drag-insert-writer-tests.log",
+    "output/calc-next/drag-insert-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
