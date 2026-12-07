@@ -12,7 +12,8 @@
       "STR_PASTE_ERROR",
       "STR_PASTE_BIGGER",
       "STR_ERR_NOREF",
-      "scFillResourcesEnglish"
+      "scFillResourcesEnglish",
+      "scMergeResourcesEnglish"
     ],
     "upstreamSymbols": [
       "STR_STYLENAME_STANDARD",
@@ -23,14 +24,16 @@
       "STR_PASTE_BIGGER",
       "STR_ERR_NOREF",
       "STR_TIP_RESIZEMATRIX",
-      "STR_QUICKHELP_DELETE"
+      "STR_QUICKHELP_DELETE",
+      "STR_MSSG_MOVEBLOCKTO_0"
     ],
     "preservedResponsibilities": [
       "TaskB9WXKD ports original ScStyleNameConversion ordered cell/page/frame maps,stable programmatic constants,legacy alias priority,exact UTF16 user suffix escaping,suffix-first decoding,invalid-family fallthrough and independent native string returns. Default English resources are actual pinned globstr.hrc values at the existing English UI boundary;alternate resolved labels are explicit borrowed read-site values. Native default maps retain lazy static lifetime and scoped alternate map handles are released. No ScModule/gettext/locale/cache service is emulated. ScDocumentPool static metadata is extended contiguously from152 through176 with original Which/slot/flags and existing real native shared shadow,validation,conditional,hyperlink,spacing,page,tray,size,bool,object-mode and unsigned items. Earlier identities remain unchanged;rich-header177+ defaults are not fabricated. Source alias and pool-versus-style default asymmetries remain(CALC241). Actual ScStyleSheet/ScStyleSheetPool/ScPoolHelper,standard-style construction,full named-style UI/history/ODS,rich edit/header services and automatic wrapped-height remain required and unported. Full UI/global resource localization/device/UNO/ABI parity remains unverified.",
       "Native default-content PasteFromClip/EnterBlock/EnterAutoSum now use one genuine clipboard formula,original context/store cloning,actual marks,CONTENT/ATTRIB/NOCAPTIONS normalization,real Undo documents,merge refresh,row-height and shared Sfx list/paste history. No repeated EnterData fill,formula reparse,alternate workbook or fake provider is used. Current active normal-sheet enabled-Undo profile preserves source defaults;cut,multi-range paste,positive matrix/merged-source unmerge,filtered paste,nondefault arithmetic/link/transpose/insert,rich input,drawings/UNO/OLE and dialog families remain explicit unavailable boundaries. Source single-cell multi-mark fallback is implemented. Native first-used-sheet HasClipFilteredRows uses actual compressed segments,including all-filtered one-cell ranges that dimension differences cannot detect. Numeric compatibility retains actual General formatter and canonical cached run application;native pure IsCompatible includes same-type equality,so the redundant side-effect-free caller equality test is erased without changing results. Pattern formatter/context overloads admit original default-language branch;nondefault language conversion stays unported. Native ErrorMessage uses pinned resolved English resources and the active browser host for real EndPointer/error presentation,including document replacement;no VCL/gettext service is simulated. Existing SetAllFormulasDirty/getCellAttributeHelper bodies partition unchanged for strict source-size gates. Native rectangular references,styles,Undo/Redo,ODS reopen,full-axis empty content and actual Chromium/Worker execution are tested. Task76 final verification and task74 visible availability/UI acceptance remain pending;no complete parity claim.",
       "Supplies the pinned matrix-fragment error text through the actual Calc resource boundary.",
       "Resolves the original English no-reference message for the worksheet view.",
-      "Uses the original localized-resource text for fixed-array size and the native shrink action."
+      "Uses the original localized-resource text for fixed-array size and the native shrink action.",
+      "Resolves the original move-block merged destination conflict message."
     ],
     "omittedResponsibilities": [
       "Native ScModule/gettext/locale service and global locale reinitialization are not implemented;actual resolved resource values are borrowed explicitly. Full Calc style owner/application and standard styles remain unported."
@@ -72,6 +75,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
           "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scMergeResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [
@@ -114,6 +125,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
           "marker": "STR_QUICKHELP_DELETE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_MOVEBLOCKTO_0"
         }
       ]
     }

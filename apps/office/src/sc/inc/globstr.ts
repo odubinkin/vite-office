@@ -49,6 +49,7 @@ export const scMergeResourcesEnglish = Object.freeze({
   STR_UNDO_MERGE: "Merge",
   STR_UNDO_REMERGE: "Split",
   STR_MSSG_MERGECELLS_0: "Cell merge not possible if cells already merged",
+  STR_MSSG_MOVEBLOCKTO_0: "Cell merge not possible if cells already merged!",
   STR_NOMULTISELECT: "This function cannot be used with multiple selections.",
 });
 

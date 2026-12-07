@@ -10636,3 +10636,25 @@ containment, which can include every sheet in a multi-sheet reference.
 
 - [Source draw eligibility](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx#L1063)
 - [Source HitRangeFinder](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L5538)
+
+## CALC-1082: A filtered row below the visible copy preview can reject a block drop
+
+When copying a selection that contains filtered rows, the drop rectangle uses
+the count of unfiltered rows. The initial target check uses the full original
+selection height. A filtered row outside the proposed compact result can
+therefore reject the drop. Calc preserves the original check and preview sizes.
+
+- [Source private drop admission](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4188)
+- [Calc hover footprint regression](../../apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts)
+
+## CALC-1083: A one-row filtered drag source can appear unfiltered
+
+The source clipboard calculation clamps a fully filtered range's row extent to
+zero. The drag transfer tests whether the clipboard extent is smaller than
+the original extent before adding one to represent a row count. A filtered
+single-row range therefore produces the same count and move admission as an
+unfiltered single-row range.
+
+- [Source clipboard size test](../../vendor/libreoffice-reference/sc/source/ui/app/transobj.cxx#L140)
+- [Source clipboard extent](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3288)
+- [Calc filtered-source regression](../../apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts)

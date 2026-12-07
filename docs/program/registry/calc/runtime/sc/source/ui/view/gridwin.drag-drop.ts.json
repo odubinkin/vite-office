@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "block-drag",
+    "capabilityIds": [
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx"
+      ],
+      "justification": "Retains native private drop dimensions, handle and cursor offsets, filtered admission, scenario checks and destination selection.",
+      "knownViolations": [],
+      "localSymbols": [
+        "AcceptPrivateDrop",
+        "DropTransferObj"
+      ],
+      "upstreamFile": "sc/source/ui/view/gridwin.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::AcceptPrivateDrop",
+        "ScGridWindow::DropTransferObj",
+        "lcl_MakeDropRange"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

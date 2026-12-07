@@ -61,6 +61,8 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { ScDragRectOverlay } from "./ScDragRectOverlay";
+import { useScBlockDrag } from "./use-sc-block-drag";
 import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
 import { useScRangeFinder } from "./use-sc-range-finder";
 import { ScAutoFillOverlay } from "./ScAutoFillOverlay";
@@ -151,6 +153,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     geometry,
     props.pageBreakDrag,
     !editing && !props.referenceMode && !props.paintbrush && !props.auditCell,
+  );
+  const blockDrag = useScBlockDrag(
+    grid,
+    viewData,
+    geometry,
+    props.blockDrag,
+    inputMode === ScInputMode.SC_INPUT_NONE &&
+      !props.referenceMode &&
+      !props.paintbrush &&
+      !props.auditCell,
   );
   const columnLayout = viewport.frozenColumns ? "grid grid-cols-1 grid-rows-1" : "";
   const activePart = viewData.GetActivePart();
@@ -309,6 +321,17 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       props.onActivatePane?.(pane);
       grid.current?.focus();
     }
+    if (
+      blockDrag.begin(
+        event,
+        position,
+        /** Completes an ordinary click inside the mark. @returns Nothing. */ () => {
+          props.onSelect(position, event);
+          props.onPointerEnd?.(false);
+        },
+      )
+    )
+      return;
     track(
       event,
       "cell",
@@ -365,7 +388,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             "--calc-grid-color": gridColor,
             cursor: props.paintbrush
               ? "copy"
-              : (rangeFinder.cursor ??
+              : (blockDrag.preview?.cursor ??
+                rangeFinder.cursor ??
                 pageBreakDrag.cursor ??
                 (props.auditCell || themedCursor ? "crosshair" : undefined)),
           } as CSSProperties
@@ -897,6 +921,13 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           aria-hidden="true"
           className="pointer-events-none absolute start-0 top-0 z-20 bg-slate-100"
           style={{ width: rowGutter, height: columnGutter }}
+        />
+      )}
+      {blockDrag.preview?.destination && (
+        <ScDragRectOverlay
+          range={blockDrag.preview.destination}
+          geometry={geometry}
+          rtl={sheetRtl}
         />
       )}
       {props.rangeFinder && (

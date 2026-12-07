@@ -47,7 +47,7 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
 }
 
 /** Copies one source rectangle with the native clipboard cell masks and cached formula results. @param doc - Source workbook. @param clip - Prepared clipboard storage. @param range - Single-sheet rectangle. @returns Nothing. */
-function CopyRangeToClipboard(doc: ScDocument, clip: ScDocument, range: ScRange): void {
+export function CopyRangeToClipboard(doc: ScDocument, clip: ScDocument, range: ScRange): void {
   const tab = range.aStart.Tab();
   if (doc.GetAutoCalc()) {
     const cells = new ScHorizontalCellIterator(
@@ -133,7 +133,7 @@ export function CopyToClipMultiRange(view: ScViewFunc): ScDocument | undefined {
 }
 
 /** Copies the source worksheet's filtered runs to the original clipboard coordinates. @param doc - Source workbook. @param clip - Clipboard workbook. @param tab - Source worksheet. @param top - First original row. @param bottom - Last original row. @returns Nothing. */
-function CopyClipboardFilteredRows(
+export function CopyClipboardFilteredRows(
   doc: ScDocument,
   clip: ScDocument,
   tab: number,

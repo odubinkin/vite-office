@@ -14,7 +14,8 @@
       "CAP-d8d35e19-1896-41c0-877c-fc3d735c711e",
       "CAP-63e53a7d-3829-4bac-aa51-5e5946e77575",
       "CAP-b3e818e7-b49b-4a73-9d6b-2829e7e26a27",
-      "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99"
+      "CAP-e3ac51ef-12fa-4c78-9979-c02f8aa50e99",
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -31,14 +32,19 @@
         "apps/office/src/sc/browser/presentation/calc-matrix-clipboard.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-disjoint-copy.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-filtered-clipboard.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx"
       ],
-      "justification": "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import. Task 51SY7G. A protected source sheet strips hidden cell content and converts hidden formulas to values in the actual clipboard document used for native and text transfers. Stores expanded matrix members in the source clipboard and restores the visible copy range. Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard. Keeps original clipboard coordinates and filter flags and emits visible rows in the portable copy text. Refreshes original clipboard overlap flags without expanding the selected clipboard geometry.",
+      "justification": "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import. Task 51SY7G. A protected source sheet strips hidden cell content and converts hidden formulas to values in the actual clipboard document used for native and text transfers. Stores expanded matrix members in the source clipboard and restores the visible copy range. Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard. Keeps original clipboard coordinates and filter flags and emits visible rows in the portable copy text. Refreshes original clipboard overlap flags without expanding the selected clipboard geometry.\nWN9WAT: Shares actual clipboard cell, attribute, formula and filter-run copying between selection transfers and native block moves.",
       "knownViolations": [],
       "localSymbols": [
         "CopyToClipSingleRange",
         "ExportClipboardText",
-        "ImportClipboardText"
+        "ImportClipboardText",
+        "CopyRangeToClipboard",
+        "CopyClipboardFilteredRows"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/view/viewfun3.cxx",

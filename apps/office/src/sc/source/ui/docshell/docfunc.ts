@@ -400,10 +400,18 @@ export class ScDocFunc {
     return true;
   }
 
-  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @param record - Whether to record copy history. @returns Whether copying completed. */
-  MoveBlock(source: ScRange, target: ScAddress, cut: false, record = true): boolean {
-    void cut;
-    return new MoveBlockOperation(this.shell, source, target, record).Run();
+  /** Runs the original MoveBlock operation for the represented native cells. @param source - Source area. @param target - Destination origin. @param cut - Whether to move instead of copy. @param record - Whether to record history. @param _paint - Native paint flag, consumed by the platform view. @param api - Suppress interactive errors. @returns Whether the block operation completed. */
+  MoveBlock(
+    source: ScRange,
+    target: ScAddress,
+    cut: boolean,
+    record = true,
+    _paint = true,
+    api = false,
+  ): boolean {
+    // Browser repaint follows the actual data and view notifications.
+    void _paint;
+    return new MoveBlockOperation(this.shell, source, target, cut, record, api).Run();
   }
 
   /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */

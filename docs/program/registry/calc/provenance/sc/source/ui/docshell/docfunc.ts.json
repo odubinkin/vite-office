@@ -87,7 +87,8 @@
       "Records a single original column's previous values and uses the native contiguous storage write.",
       "Provides the native addressed text and edit-cell operations consumed by statistical report writers.",
       "Writes one native formula column, evaluates interactive manual-mode cells and records compound typed output history.",
-      "Exposes native AutoFill and matrix resize on the actual document operation owner."
+      "Exposes native AutoFill and matrix resize on the actual document operation owner.",
+      "Uses the original document function to route both move and copy to the native operation and forward recording and API flags."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -305,6 +306,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
           "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [
@@ -419,6 +424,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
           "marker": "ScDocFunc::ResizeMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "MoveBlockOperation::runImplementation"
         }
       ]
     }

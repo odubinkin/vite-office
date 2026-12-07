@@ -15,6 +15,7 @@ import type { CalcGridHyperlinkProps } from "./calc-grid-hyperlink";
 import type { ScCellCornerMarksProps } from "./ScCellCornerMarks";
 import type { ScWorksheetVisualAids } from "./ScGridVisualAids";
 import type { ScHeaderSizing } from "./ScHeaderResizeHandle";
+import type { ScBlockDragBindings } from "./use-sc-block-drag";
 import type { ScAutoFillBindings } from "./ScAutoFillOverlay";
 import type { ScRangeFinderBindings } from "./use-sc-range-finder";
 import type { ScPageBreakDragBindings } from "./use-sc-page-break-drag";
@@ -38,6 +39,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly idPrefix: string;
   readonly viewData: ScViewData;
   readonly pageBreakData?: ScPageBreakData | undefined;
+  readonly blockDrag?: ScBlockDragBindings | undefined;
   readonly autoFill?: ScAutoFillBindings | undefined;
   readonly rangeFinder?: ScRangeFinderBindings | undefined;
   readonly pageBreakDrag?: ScPageBreakDragBindings | undefined;

@@ -1,0 +1,156 @@
+/** @fileoverview Browser window tracking for native Calc selected-block drag and drop. */
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
+import { ScAddress, type ScRange } from "../../inc/address";
+import type { ScViewData } from "../../source/ui/inc/viewdata";
+import { AcceptPrivateDrop } from "../../source/ui/view/gridwin.drag-drop";
+import type { ScCellDragSource } from "../../source/ui/view/select";
+import { calcGridInlineOffset } from "./calc-grid-axis";
+import {
+  calcGridScrollStep,
+  measureCalcGridPointer,
+  type CalcGridPointerGeometry,
+} from "./calc-grid-pointer";
+
+/** Native selection and drop callbacks borrowed from the mounted Calc view. */
+export interface ScBlockDragBindings {
+  readonly begin: (position: ScAddress) => ScCellDragSource | undefined;
+  readonly pan: (
+    grid: HTMLDivElement,
+    dx: number,
+    dy: number,
+    leadingX: boolean,
+    leadingY: boolean,
+  ) => void;
+  readonly drop: (source: ScCellDragSource, destination: ScRange, move: boolean) => void;
+}
+
+const dragThreshold = 4;
+const dropScrollSensitive = 20;
+
+/** Applies the native DropScroll sensitive edge in client pixels. @param position - Client position. @param extent - Visible pane client size. @returns Logical step. */
+function dropScrollDirection(position: number, extent: number): number {
+  if (extent <= dropScrollSensitive * 3) return 0;
+  if (position < dropScrollSensitive) return -1;
+  return position >= extent - dropScrollSensitive ? 1 : 0;
+}
+
+/** Borrows window tracking and latest pane geometry through the original marked-area wait and drag lifetime. @param gridRef - Mounted worksheet client. @param view - Actual view data. @param geometry - Current measured panel. @param bindings - Native selection callbacks. @param enabled - Gesture admission. @returns Drag start, cursor and accepted drop frame. */
+export function useScBlockDrag(
+  gridRef: Readonly<{ current: HTMLDivElement | null }>,
+  view: ScViewData,
+  geometry: CalcGridPointerGeometry,
+  bindings: ScBlockDragBindings | undefined,
+  enabled: boolean,
+) {
+  const tracking = useWindowTracking(enabled, view);
+  const latest = useRef(geometry);
+  const [preview, setPreview] = useState<{ destination?: ScRange; cursor: string }>();
+  useLayoutEffect(
+    /** Retains the current pane origins while native DropScroll changes them. @returns Nothing. */ () => {
+      latest.current = geometry;
+    },
+    [geometry],
+  );
+
+  /** Waits for a true drag while keeping the marked block on a possible interior click. @param event - Original pointer press. @param position - Pressed worksheet cell. @param select - Normal selection on mouseup without a drag. @returns Whether this gesture was admitted. */
+  function begin(
+    event: PointerEvent<HTMLElement>,
+    position: ScAddress,
+    select: () => void,
+  ): boolean {
+    if (!enabled || !bindings || event.altKey || event.shiftKey || event.metaKey || event.ctrlKey)
+      return false;
+    const source = bindings.begin(position);
+    if (!source) return false;
+    const actions = bindings;
+    const dragSource = source;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const tab = position.Tab();
+    let active = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    /** Maps the current browser drop action onto the source frame. @param pointer - Current pointer. @param grid - Worksheet client. @returns Candidate destination and copy or move mode. */
+    function destination(pointer: globalThis.PointerEvent, grid: HTMLDivElement) {
+      const measurement = measureCalcGridPointer(grid, pointer, latest.current, view);
+      const move = !(pointer.ctrlKey || pointer.metaKey || !dragSource.moveAllowed);
+      const point = new ScAddress(measurement.point.column, measurement.point.row, tab);
+      const target =
+        pointer.altKey || !measurement.inside || view.CurrentTabForData() !== tab
+          ? undefined
+          : AcceptPrivateDrop(view.GetDocument(), dragSource, point, move);
+      return { target, move, measurement };
+    }
+
+    /** Paints admitted drop geometry and repeats native scrolling near the client edges. @param pointer - Actual window motion. @returns Nothing. */
+    function movePointer(pointer: globalThis.PointerEvent): void {
+      clearTimeout(timer);
+      if (
+        !active &&
+        Math.max(Math.abs(pointer.clientX - startX), Math.abs(pointer.clientY - startY)) <
+          dragThreshold
+      )
+        return;
+      active = true;
+      const grid = gridRef.current;
+      if (!grid) return;
+      const { target, move, measurement } = destination(pointer, grid);
+      setPreview({
+        ...(target ? { destination: target } : {}),
+        cursor: target ? (move ? "move" : "copy") : "not-allowed",
+      });
+      const bounds = grid.getBoundingClientRect();
+      const dx = dropScrollDirection(
+        calcGridInlineOffset(grid, pointer.clientX),
+        grid.clientWidth || bounds.width,
+      );
+      const dy = dropScrollDirection(
+        pointer.clientY - bounds.top,
+        grid.clientHeight || bounds.height,
+      );
+      if (!measurement.inside || (!dx && !dy)) return;
+      const left = measurement.xBand.leading;
+      const top = measurement.yBand.leading;
+      actions.pan(
+        grid,
+        calcGridScrollStep(latest.current.xAxis, left, dx),
+        calcGridScrollStep(latest.current.yAxis, top, dy),
+        left,
+        top,
+      );
+      timer = setTimeout(
+        /** Refreshes the original pointer hit after scrolling. @returns Nothing. */ () =>
+          movePointer(pointer),
+        150,
+      );
+    }
+
+    return Boolean(
+      tracking.StartTracking(event, {
+        /** The source waits without changing selection until motion crosses the drag threshold. @returns Nothing. */
+        onStart: () => {},
+        onMove: movePointer,
+        /** Accepts the last pointer action only after actual dragging. @param cancelled - Window cancellation. @param pointer - Last pointer. @returns Nothing. */
+        onEnd: (cancelled, pointer) => {
+          clearTimeout(timer);
+          setPreview(undefined);
+          if (cancelled || !pointer) return;
+          const grid = gridRef.current;
+          if (!grid) return;
+          if (
+            !active &&
+            Math.max(Math.abs(pointer.clientX - startX), Math.abs(pointer.clientY - startY)) <
+              dragThreshold
+          ) {
+            select();
+            return;
+          }
+          const { target, move } = destination(pointer, grid);
+          if (target) actions.drop(dragSource, target, move);
+        },
+      }),
+    );
+  }
+  return { begin, preview };
+}

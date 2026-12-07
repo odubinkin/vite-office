@@ -25,7 +25,7 @@ import type { ScScenarioData } from "../dbgui/scendlg";
 import { CreateScenarioPattern } from "./viewfun2.scenario";
 import * as numberFormat from "./viewfunc.numformat";
 import { CutToClip } from "./viewfun3.cut";
-import { PasteFromClip } from "./viewfun3";
+import { MoveBlockTo, PasteFromClip } from "./viewfun3";
 import {
   EnterBlock,
   EnterAutoSum,
@@ -511,6 +511,8 @@ export class ScViewFunc extends ScTabView {
   PasteFromClip(...args: Parameters<typeof PasteFromClip>): boolean {
     return PasteFromClip.apply(this, args);
   }
+  /** Exposes the native block transfer through this active worksheet. */
+  MoveBlockTo = MoveBlockTo;
   /** Shows matching sheets via the native view function. @param names - Target names. @returns Nothing. */
   ShowTable(names: readonly OUStringConstReference[]): void {
     ShowTable(this, this.shell, names);

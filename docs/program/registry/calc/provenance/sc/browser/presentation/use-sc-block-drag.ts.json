@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+    "status": "local-only",
+    "rationale": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+          "marker": "useScBlockDrag"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

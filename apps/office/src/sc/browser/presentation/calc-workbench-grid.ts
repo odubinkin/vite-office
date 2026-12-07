@@ -1,5 +1,6 @@
 /** @fileoverview Binds Calc workbook grid gestures to their native view and dispatcher. */
 import type { SfxDispatcher } from "../../../sfx2/source/control/dispatch";
+import { DropTransferObj } from "../../source/ui/view/gridwin.drag-drop";
 import { FinishFillTracking } from "../../source/ui/view/gridwin.autofill";
 import { CommitPageBreakDrag } from "../../source/ui/view/gridwin2.page-break";
 import { GetFillQuickHelp } from "../../source/ui/view/tabview4";
@@ -12,7 +13,10 @@ import { scrollCalcGridPanes } from "./use-calc-grid-tracking";
 export function calcWorkbenchGrid(
   controller: CalcViewController,
   dispatcher: SfxDispatcher,
-): Pick<ScGridWindowProps, "pageBreakData" | "pageBreakDrag" | "autoFill" | "rangeFinder"> {
+): Pick<
+  ScGridWindowProps,
+  "pageBreakData" | "pageBreakDrag" | "autoFill" | "rangeFinder" | "blockDrag"
+> {
   const { shell, viewData, inputHandler } = controller;
   const view = controller.GetViewShell();
   const list = inputHandler.GetRangeFindList();
@@ -28,6 +32,18 @@ export function calcWorkbenchGrid(
         /** Applies actual native page break operations on release. @param hit - Original boundary. @param drag - Snapped destination. @returns Nothing. */
         (hit, drag) => {
           CommitPageBreakDrag(view, shell, hit, drag);
+        },
+    },
+    blockDrag: {
+      pan,
+      begin:
+        /** Resolves the original selected block. @param position - Native pointed cell. @returns Private drag source. */
+        (position) =>
+          view.GetLockedModifiers() === 0 ? view.GetFunctionSet().BeginDrag(position) : undefined,
+      drop:
+        /** Transfers the range and selects its actual destination. @param source - Source transfer. @param destination - Drop frame. @param move - Native move or copy action. @returns Nothing. */
+        (source, destination, move) => {
+          if (DropTransferObj(view, source, destination, move)) controller.SyncSheetView();
         },
     },
     autoFill: {

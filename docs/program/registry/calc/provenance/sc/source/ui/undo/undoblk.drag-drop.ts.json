@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoDragDrop",
+      "DoUndo",
+      "UndoAction",
+      "RedoAction"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
+    "upstreamSymbols": [
+      "ScUndoDragDrop::Undo",
+      "ScUndoDragDrop::Redo",
+      "ScUndoDragDrop::DoUndo"
+    ],
+    "preservedResponsibilities": [
+      "Owns the actual destination and optional source snapshots, restores moved formula references and replays the native block operation for redo."
+    ],
+    "omittedResponsibilities": [
+      "Browser window tracking and DOM pane clipping project original VCL and platform drag and drop interactions."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native block drag responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
+          "marker": "ScUndoDragDrop"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::DoUndo"
+        }
+      ]
+    }
+  }
+}

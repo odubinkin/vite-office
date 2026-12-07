@@ -1,7 +1,7 @@
 /** @fileoverview Native PasteFromClip copy orchestration for active normal sheets with single clipboard ranges and enabled Undo. The native disjoint-target path shares its history flags and clipboard owner. */
 import type { ScViewFunc } from "./viewfunc";
 import { ScDocument, ScDocumentMode } from "../../../inc/document";
-import { ScRange } from "../../../inc/address";
+import { ScRange, type ScAddress } from "../../../inc/address";
 import { ScRangeList } from "../../../inc/rangelst";
 import { HasAttrFlags, InsertDeleteFlags as F, ScPasteFunc, InsCellCmd } from "../../../inc/global";
 import { scPasteResourcesEnglish as R } from "../../../inc/globstr";
@@ -346,5 +346,31 @@ function PasteIntoSingleRange(
     manager.LeaveListAction();
   }
   shell.SetDocumentModified();
+  return true;
+}
+
+/** Original same-worksheet MoveBlockTo through the actual document function and view marks. @param this - Native worksheet view. @param source - Source cell range. @param position - Destination origin. @param cut - Whether this block is moved. @returns Whether the operation completed. */
+export function MoveBlockTo(
+  this: ScViewFunc,
+  source: ScRange,
+  position: ScAddress,
+  cut: boolean,
+): boolean {
+  if (!this["shell"].GetDocFunc().MoveBlock(source, position, cut, true, true, true)) return false;
+  const [left, top, tab, right, bottom] = source.GetVars();
+  const count = cut
+    ? bottom - top + 1
+    : Math.max(1, this.GetViewData().GetDocument().CountNonFilteredRows(top, bottom, tab));
+  this.MarkRange(
+    new ScRange(
+      position.Col(),
+      position.Row(),
+      position.Tab(),
+      position.Col() + right - left,
+      position.Row() + count - 1,
+      position.Tab(),
+    ),
+    false,
+  );
   return true;
 }

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "formula-input",
     "capabilityIds": [
-      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c",
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +18,10 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
-        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
       ],
-      "justification": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.",
+      "justification": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.\nWN9WAT: Routes block dragging through the active worksheet selection function set and native same-sheet drop.",
       "knownViolations": [],
       "localSymbols": [
         "calcWorkbenchGrid"

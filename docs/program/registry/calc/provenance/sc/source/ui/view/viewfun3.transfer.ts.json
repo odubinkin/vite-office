@@ -9,10 +9,13 @@
     "localSymbols": [
       "CopyToClipSingleRange",
       "ExportClipboardText",
-      "ImportClipboardText"
+      "ImportClipboardText",
+      "CopyRangeToClipboard",
+      "CopyClipboardFilteredRows"
     ],
     "upstreamSymbols": [
-      "ScViewFunc::CopyToClipSingleRange"
+      "ScViewFunc::CopyToClipSingleRange",
+      "ScViewFunc::CopyToClip"
     ],
     "preservedResponsibilities": [
       "Captures a same-workbook single-range clipboard document and stages the string transfer through Calc string export and native text import.",
@@ -20,7 +23,8 @@
       "Stores expanded matrix members in the source clipboard and restores the visible copy range.",
       "Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard.",
       "Keeps original clipboard coordinates and filter flags and emits visible rows in the portable copy text.",
-      "Refreshes original clipboard overlap flags without expanding the selected clipboard geometry."
+      "Refreshes original clipboard overlap flags without expanding the selected clipboard geometry.",
+      "Shares actual clipboard cell, attribute, formula and filter-run copying between selection transfers and native block moves."
     ],
     "omittedResponsibilities": [
       "Cut, selected-table copies, multi-range and desktop transferable formats remain outside this transfer path."
@@ -74,6 +78,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-merged-clipboard.test.tsx",
           "marker": "pastes a copied merge"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyRangeToClipboard"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [
@@ -104,6 +116,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
           "marker": "Make sure to mark overlapped cells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "rDoc.CopyToClip"
         }
       ]
     },

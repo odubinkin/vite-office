@@ -9,7 +9,8 @@
     "responsibilities": [
       "Keeps the browser grid's original view and available input and paint contracts in one shared type.",
       "Carries the native view bindings for the worksheet fill handle.",
-      "Transports the original active edit reference owner into the worksheet presenter."
+      "Transports the original active edit reference owner into the worksheet presenter.",
+      "Passes pure view-owned block drag admission and commit bindings to the browser grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -32,6 +33,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
           "marker": "colors the existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": []

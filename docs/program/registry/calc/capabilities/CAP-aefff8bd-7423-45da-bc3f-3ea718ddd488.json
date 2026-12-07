@@ -1,0 +1,233 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+    "capabilityId": "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+    "suite": "calc",
+    "subsystem": "block-drag",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc moves and copies a selected worksheet rectangle with native block drag",
+    "assertions": [
+      "The active selection engine admits the original marked rectangle and preserves its clicked-cell and active-cursor offsets.",
+      "The worksheet projects the accepted private drop frame to the actual panes and releases tracking without mutation on cancellation.",
+      "Move includes overlapping cells and updates dependent native references while copy rebases relative formulas and omits filtered source rows.",
+      "Protection and merge admission protect the live worksheet and history from failed drag changes.",
+      "Undo restores the native source, destination and dependent formulas; redo reapplies the block operation."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native clipboard and document block movement are committed through a browser window input and paint projection."
+    },
+    "gaps": [
+      "Browser window tracking and DOM pane clipping project original VCL and platform drag and drop interactions.",
+      "Grid drag is limited to one worksheet and a simple marked range. Active alternate sheet views, grouped sheets, chart and pivot drops, link and Alt insertion actions need their original separate owners.",
+      "Native drawing-object operations, desktop caption undo ownership and LibreOfficeKit reporting are not represented by this worksheet cell slice."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_MOVEBLOCKTO_0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::MoveBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "MoveBlockOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::GetClipArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::DoUndo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::AcceptPrivateDrop"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::DropTransferObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "lcl_MakeDropRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::BeginDrag"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::IsSelectionAtPoint"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::MoveBlockTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
+          "marker": "rDoc.CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::UpdateDragRectOverlay"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(TestCopyPaste, testMoveBlock)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(TestCopyPaste, testCopyPasteRelativeFormula)"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_MOVEBLOCKTO_0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/transobj.hxx",
+          "marker": "GetDragHandleX"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDragRectOverlay.tsx",
+          "marker": "ScDragRectOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
+          "marker": "ScGridWindowProps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+          "marker": "calcWorkbenchGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+          "marker": "useScBlockDrag"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scMergeResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "MoveBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.ts",
+          "marker": "MoveBlockOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
+          "marker": "ScUndoDragDrop"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+          "marker": "AcceptPrivateDrop"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/select.ts",
+          "marker": "BeginDrag"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "MoveBlockTo"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyRangeToClipboard"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "copies on the release modifier"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts",
+          "marker": "moves an overlapping block"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts",
+          "marker": "copies relative formulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts",
+          "marker": "checks the full original hover footprint"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts",
+          "marker": "rejects a protected target"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts",
+          "marker": "ports the original relative-formula paste"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071546-WN9WAT/README.md",
+          "marker": "Connect Calc native selected block drag, move and copy"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1082"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1083"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-selected-block-drag",
+    "scopeLimitations": [
+      "Browser window tracking and DOM pane clipping project original VCL and platform drag and drop interactions.",
+      "Grid drag is limited to one worksheet and a simple marked range. Active alternate sheet views, grouped sheets, chart and pivot drops, link and Alt insertion actions need their original separate owners.",
+      "Native drawing-object operations, desktop caption undo ownership and LibreOfficeKit reporting are not represented by this worksheet cell slice."
+    ]
+  }
+}
