@@ -41,9 +41,10 @@ export function calcWorkbenchGrid(
         (position) =>
           view.GetLockedModifiers() === 0 ? view.GetFunctionSet().BeginDrag(position) : undefined,
       drop:
-        /** Transfers the range and selects its actual destination. @param source - Source transfer. @param destination - Drop frame. @param move - Native move or copy action. @returns Nothing. */
-        (source, destination, move) => {
-          if (DropTransferObj(view, source, destination, move)) controller.SyncSheetView();
+        /** Transfers the range and selects its actual destination. @param source - Source transfer. @param drop - Accepted drop frame and action. @returns Nothing. */
+        (source, drop) => {
+          DropTransferObj(view, shell, source, drop);
+          controller.SyncSheetView();
         },
     },
     autoFill: {

@@ -105,18 +105,18 @@ it("checks the full original hover footprint before showing the compact copy des
       rowOffset: 0,
       moveAllowed: true,
     };
-    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 5, 0), true)).toBeUndefined();
-    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 5, 0), false)?.GetVars()).toEqual([
-      5, 5, 0, 6, 6, 0,
-    ]);
-    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 7, 0), false)).toBeUndefined();
+    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 5, 0), "move")).toBeUndefined();
+    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 5, 0), "copy")?.range.GetVars()).toEqual(
+      [5, 5, 0, 6, 6, 0],
+    );
+    expect(AcceptPrivateDrop(doc, source, new ScAddress(6, 7, 0), "copy")).toBeUndefined();
     const oneRow = {
       ...source,
       range: new ScRange(1, 1, 0, 2, 1, 0),
     };
-    expect(AcceptPrivateDrop(doc, oneRow, new ScAddress(6, 5, 0), true)?.GetVars()).toEqual([
-      5, 5, 0, 6, 5, 0,
-    ]);
+    expect(AcceptPrivateDrop(doc, oneRow, new ScAddress(6, 5, 0), "move")?.range.GetVars()).toEqual(
+      [5, 5, 0, 6, 5, 0],
+    );
   } finally {
     shell.Close();
   }

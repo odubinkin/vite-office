@@ -9,7 +9,7 @@ import type { ScDocShell } from "../docshell/docsh";
 import type { ScTabViewShell } from "../inc/tabvwsh";
 import { AdjustBlockHeight } from "../view/viewfun2";
 import type { ScRefUndoData } from "./refundo";
-import { ScSimpleUndo, ShowBlockRanges } from "./undobase";
+import { ScSimpleUndo } from "./undobase";
 
 /** Native cell and attribute data copied by the represented drag operation. */
 export const dragDropFlags = (InsertDeleteFlags.CONTENTS |
@@ -77,14 +77,9 @@ export class ScUndoDragDrop extends ScSimpleUndo {
     return this.cut ? "Move" : "Copy";
   }
 
-  /** Shows the affected native drop block. @param view - Actual worksheet view. @returns Nothing. */
-  RestoreView(view: ScTabViewShell): void {
-    ShowBlockRanges(view, [this.destination]);
-  }
-
-  /** Provides the native destination bounds to the browser history bridge. @returns A copy of the drop range. */
-  getAffectedRange(): ScRange {
-    return new ScRange(this.destination);
+  /** Original drag undo keeps the active worksheet and marks, while redo redisplays the destination sheet. @param view - Actual worksheet view. @param redo - Whether the transfer was replayed. @returns Nothing. */
+  RestoreView(view: ScTabViewShell, redo: boolean): void {
+    if (redo) view.SetTabNo(this.destination.aStart.Tab());
   }
 
   /** Releases native snapshot resources. @returns Nothing. */

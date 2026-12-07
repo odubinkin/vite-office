@@ -136,9 +136,15 @@ export class ScDocFunc {
     return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record, extra);
   }
 
-  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @returns Whether the document changed. */
-  ShiftCells(range: ScRange, marks: ScMarkData, command: ShiftCellCommand, record = true): boolean {
-    return RunShiftCellsOperation(this.shell, range, marks, command, record);
+  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @param api - Suppress interactive command errors. @returns Whether the document changed. */
+  ShiftCells(
+    range: ScRange,
+    marks: ScMarkData,
+    command: ShiftCellCommand,
+    record = true,
+    api = false,
+  ): boolean {
+    return RunShiftCellsOperation(this.shell, range, marks, command, record, api);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */

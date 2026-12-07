@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects the original private drop's inverted frame onto separately clipped browser panes. The browser adapter projects source view state onto the local platform.",
     "responsibilities": [
-      "Projects the original private drop's inverted frame onto separately clipped browser panes."
+      "Projects the original private drop's inverted frame onto separately clipped browser panes.",
+      "Paints the original three-pixel leading border for right or down insertion while clipping each actual pane independently."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

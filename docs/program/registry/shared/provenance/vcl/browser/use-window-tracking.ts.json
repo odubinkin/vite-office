@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/vcl/browser/use-window-tracking.ts",
     "rationale": "Task5678C0 moves the existing Writer ruler tracking implementation into shared VCL browser ownership,with Writer retaining a reexport boundary. The same window-global owner admits one left single-button gesture,isolates the initiating pointer or legacy mouse domain,owns all key input,accepts Enter,and cancels Escape,pointercancel,blur,disabled view,owner replacement and unmount. No application model state is stored here. This bounded browser projection does not certify complete native windows.",
     "responsibilities": [
-      "Task5678C0 moves the existing Writer ruler tracking implementation into shared VCL browser ownership,with Writer retaining a reexport boundary. The same window-global owner admits one left single-button gesture,isolates the initiating pointer or legacy mouse domain,owns all key input,accepts Enter,and cancels Escape,pointercancel,blur,disabled view,owner replacement and unmount. No application model state is stored here. This bounded browser projection does not certify complete native windows."
+      "Task5678C0 moves the existing Writer ruler tracking implementation into shared VCL browser ownership,with Writer retaining a reexport boundary. The same window-global owner admits one left single-button gesture,isolates the initiating pointer or legacy mouse domain,owns all key input,accepts Enter,and cancels Escape,pointercancel,blur,disabled view,owner replacement and unmount. No application model state is stored here. This bounded browser projection does not certify complete native windows.",
+      "Publishes native modifier transitions for a tracked window when a consumer owns a modifier-dependent gesture."
     ],
     "evidence": {
       "local": [
@@ -22,6 +23,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/use-ruler-tracking.test.tsx",
           "marker": "ownsPointer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ]
     },

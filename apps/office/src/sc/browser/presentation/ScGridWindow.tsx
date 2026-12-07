@@ -923,12 +923,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           style={{ width: rowGutter, height: columnGutter }}
         />
       )}
-      {blockDrag.preview?.destination && (
-        <ScDragRectOverlay
-          range={blockDrag.preview.destination}
-          geometry={geometry}
-          rtl={sheetRtl}
-        />
+      {blockDrag.preview?.drop && (
+        <ScDragRectOverlay drop={blockDrag.preview.drop} geometry={geometry} rtl={sheetRtl} />
       )}
       {props.rangeFinder && (
         <ScRangeFinderOverlay list={props.rangeFinder.list} view={viewData} geometry={geometry} />

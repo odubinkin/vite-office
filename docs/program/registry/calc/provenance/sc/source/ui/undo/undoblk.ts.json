@@ -32,7 +32,8 @@
       "Restores changed references outside the paste range when the paste belongs to a Cut.",
       "Restores the original paste selection after move and paste history.",
       "Publishes retained original paste options for a repeat using the current owned clipboard.",
-      "Retains Add Notes as an insertion option and copies the native complete content and note undo snapshot."
+      "Retains Add Notes as an insertion option and copies the native complete content and note undo snapshot.",
+      "Retains the original ALL link copy policy while undo and redo use their native full content and attribute snapshots."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -90,6 +91,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
           "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [
@@ -124,6 +129,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
           "marker": "ScUndoPaste::Repeat"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::ScUndoPaste"
         }
       ]
     }

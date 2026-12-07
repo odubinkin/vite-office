@@ -1,15 +1,16 @@
 /** @fileoverview Browser painting of the original private block drop rectangle. */
-import type { ScRange } from "../../inc/address";
+import { InsCellCmd } from "../../inc/global";
+import type { ScPrivateDrop } from "../../source/ui/view/gridwin.drag-drop";
 import { paneClip, type CalcPaintBand } from "./calc-grid-axis";
 import type { CalcGridPointerGeometry } from "./calc-grid-pointer";
 
 /** Draws the released source frame as a clipped invert outline in the worksheet's native panes. @param props - Live drop region and browser pane geometry. @returns Internal drop feedback. */
 export function ScDragRectOverlay({
-  range,
+  drop: { range, insert },
   geometry: { xAxis, yAxis, headerWidth, headerHeight },
   rtl,
 }: {
-  range: ScRange;
+  drop: ScPrivateDrop;
   geometry: CalcGridPointerGeometry;
   rtl: boolean;
 }): React.JSX.Element {
@@ -27,12 +28,16 @@ export function ScDragRectOverlay({
     return (
       <div
         key={`${xBand.leading}:${yBand.leading}`}
-        className="absolute border-[3px] border-white mix-blend-difference"
+        className="absolute border-solid border-white mix-blend-difference"
         style={{
           [rtl ? "right" : "left"]: headerWidth + x,
           top: headerHeight + y,
           width,
           height,
+          borderTopWidth: insert === InsCellCmd.INS_CELLSRIGHT ? 1 : 3,
+          borderBottomWidth: insert === InsCellCmd.INS_NONE ? 3 : 1,
+          borderInlineStartWidth: insert === InsCellCmd.INS_CELLSDOWN ? 1 : 3,
+          borderInlineEndWidth: insert === InsCellCmd.INS_NONE ? 3 : 1,
           clipPath: paneClip(clipTop, clipRight, clipBottom, clipLeft, rtl),
         }}
       />
@@ -43,6 +48,13 @@ export function ScDragRectOverlay({
     <div
       aria-hidden="true"
       data-calc-drag-rect=""
+      data-calc-drag-insert={
+        insert === InsCellCmd.INS_NONE
+          ? undefined
+          : insert === InsCellCmd.INS_CELLSDOWN
+            ? "down"
+            : "right"
+      }
       className="pointer-events-none absolute inset-0 z-[18] overflow-hidden"
     >
       {yAxis.bands.map(

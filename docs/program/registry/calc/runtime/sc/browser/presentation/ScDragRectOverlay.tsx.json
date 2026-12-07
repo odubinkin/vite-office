@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "block-drag",
     "capabilityIds": [
-      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,7 @@
         "apps/office/src/sc/browser/presentation/ScDragRectOverlay.tsx",
         "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
       ],
-      "justification": "Projects the original private drop's inverted frame onto separately clipped browser panes.",
+      "justification": "Projects the original private drop's inverted frame onto separately clipped browser panes.\nM2GXK5: Paints the original three-pixel leading border for right or down insertion while clipping each actual pane independently.",
       "knownViolations": [],
       "localSymbols": [
         "ScDragRectOverlay"

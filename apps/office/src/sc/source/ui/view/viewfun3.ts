@@ -20,6 +20,7 @@ import { GetSingleRangePasteTarget } from "./viewfun3.target";
 import { ScDocAttrIterator } from "../../../inc/dociter";
 import { ATTR_MERGE, ATTR_MERGE_FLAG } from "../../../inc/scitems";
 import type { ScMergeAttr, ScMergeFlagAttr } from "../../../inc/attrib";
+import { CopyTabToClip } from "./viewfun3.transfer";
 /** Original default-content PasteFromClip through real marks,clipboard,snapshots and history. Enabled Undo and the active normal view are current construction invariants;no fake native service supplies those defaults. Physical paint/OLE/UNO publication is projected by the shell's browser notification. @param this - Actual view. @param flags - Native paste flags. @param clip - Actual clipboard or null. @param operation - Optional arithmetic operation. @param skipEmpty - Native defaultfalse. @param transpose - Native defaultfalse. @param asLink - Native defaultfalse. @param move - Native defaultINS_NONE. @param undoExtra - Native defaultNONE. @param allowDialogs - Native defaultfalse. @param largerConfirmed - Browser continuation after the native larger-clipboard question. @returns Whether pasted. */
 export function PasteFromClip(
   this: ScViewFunc,
@@ -38,7 +39,7 @@ export function PasteFromClip(
   const data = this.GetViewData();
   if (data.SelectionForbidsPaste(clip)) return false;
   if (
-    (!IsClipboardPasteMask(flags) && !(asLink && flags === F.ALL)) ||
+    !IsClipboardPasteMask(flags) ||
     (undoExtra !== F.NONE && undoExtra !== F.ATTRIB) ||
     (move !== InsCellCmd.INS_NONE &&
       move !== InsCellCmd.INS_CELLSDOWN &&
@@ -47,7 +48,6 @@ export function PasteFromClip(
   )
     throw Error("Nondefault native paste services are not implemented");
   const transposeFlags = flags;
-  if (asLink && flags === F.ALL) flags = F.CONTENTS | F.ATTRIB;
   const parameter = clip.GetClipParam();
   if (!clip.IsClipboard()) throw Error("Native paste requires a clipboard document");
   // Undo saves complete contents and attributes when the paste affects them.
@@ -373,4 +373,32 @@ export function MoveBlockTo(
     false,
   );
   return true;
+}
+
+/** Links the original same-document range through native paste as link. @param this - Original worksheet view. @param source - Source rectangle. @param position - Destination origin. @returns Whether the original LinkBlock admitted the drop. */
+export function LinkBlock(this: ScViewFunc, source: ScRange, position: ScAddress): boolean {
+  const [left, top, tab, right, bottom] = source.GetVars();
+  const [column, row, target] = position.GetVars();
+  const targetRight = column + right - left;
+  const targetBottom = row + bottom - top;
+  if (
+    target === tab &&
+    left <= targetRight &&
+    column <= right &&
+    top <= targetBottom &&
+    row <= bottom
+  )
+    return false;
+  const doc = this.GetViewData().GetDocument();
+  const clip = new ScDocument(ScDocumentMode.SCDOCMODE_CLIP);
+  try {
+    CopyTabToClip(doc, clip, source);
+    if (this.GetViewData().CurrentTabForData() !== target) this.SetTabNo(target);
+    this.Unmark();
+    this.SetCursor(column, row);
+    this.PasteFromClip(F.ALL, clip, ScPasteFunc.NONE, false, false, true);
+    return true;
+  } finally {
+    clip.Dispose();
+  }
 }

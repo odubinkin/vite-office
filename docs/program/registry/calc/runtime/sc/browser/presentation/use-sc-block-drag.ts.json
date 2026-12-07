@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "block-drag",
     "capabilityIds": [
-      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,7 +20,7 @@
         "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
         "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
       ],
-      "justification": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking.",
+      "justification": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking.\nM2GXK5: Maps browser modifier transitions to the native move, copy, link and insertion state and reprojections while the pointer is stationary.",
       "knownViolations": [],
       "localSymbols": [
         "useScBlockDrag"

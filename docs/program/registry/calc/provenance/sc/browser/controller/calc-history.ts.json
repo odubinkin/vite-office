@@ -38,7 +38,8 @@
       "Restores the view and invalidates worksheet state after browser undo or redo of a grouped copy.",
       "Restores original marks on history and repeats worksheet reference conversion on the active selection.",
       "Repeats the original manual-break and print scale history actions on their current worksheet view.",
-      "Admits page-break child actions in their original order for worksheet Repeat."
+      "Admits page-break child actions in their original order for worksheet Repeat.",
+      "Reconciles the actual worksheet after native block history while retaining the original undo selection and switching to the destination sheet on redo."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -209,6 +210,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
           "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [

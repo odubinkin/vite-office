@@ -10658,3 +10658,25 @@ unfiltered single-row range.
 - [Source clipboard size test](../../vendor/libreoffice-reference/sc/source/ui/app/transobj.cxx#L140)
 - [Source clipboard extent](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3288)
 - [Calc filtered-source regression](../../apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts)
+
+## CALC-1084: A failed insertion drop can leave inserted cells
+
+The private drop handler inserts cells before rechecking the shifted source
+coordinates and moving or linking the block. A later failure can leave the
+insert step in the workbook and in the compound history. An empty source
+selection at the bottom of the sheet can expose this when the shifted source
+coordinates exceed the sheet limit.
+
+- [Source optional insertion and source correction](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4746)
+- [Source closure of the compound action](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4839)
+- [Calc insertion boundary regression](../../apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts)
+
+## CALC-1085: Link Block can report success after the paste refuses the destination
+
+After the overlap check, Link Block moves the cursor to the destination,
+calls the native paste function and returns true. Paste can refuse a
+protected destination, leaving the cursor moved and the cells unchanged.
+Calc preserves that return value and cursor behavior.
+
+- [Source Link Block paste and return](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2123)
+- [Calc protected destination regression](../../apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts)

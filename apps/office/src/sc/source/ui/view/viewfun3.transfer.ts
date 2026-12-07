@@ -46,6 +46,16 @@ export function CopyToClipSingleRange(view: ScViewData, cut = false): ScDocument
   }
 }
 
+/** Prepares the original one-sheet clip for link paste without changing the live workbook selection. @param doc - Source workbook. @param clip - Owned native clipboard. @param range - Source rectangle. @returns Nothing. */
+export function CopyTabToClip(doc: ScDocument, clip: ScDocument, range: ScRange): void {
+  const tab = range.aStart.Tab();
+  clip.ResetClip(doc, tab);
+  clip.SetGrammar(doc.GetGrammar());
+  clip.SetClipParam(new ScClipParam(range));
+  CopyRangeToClipboard(doc, clip, range);
+  CopyClipboardFilteredRows(doc, clip, tab, 0, range.aEnd.Row());
+}
+
 /** Copies one source rectangle with the native clipboard cell masks and cached formula results. @param doc - Source workbook. @param clip - Prepared clipboard storage. @param range - Single-sheet rectangle. @returns Nothing. */
 export function CopyRangeToClipboard(doc: ScDocument, clip: ScDocument, range: ScRange): void {
   const tab = range.aStart.Tab();

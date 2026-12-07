@@ -13,6 +13,7 @@ const trackingWindows = new WeakMap<Window, () => void>();
 export interface WindowTrackingCallbacks {
   readonly onStart: () => void;
   readonly onMove: (event: PointerEvent) => void;
+  readonly onModifierChange?: (event: KeyboardEvent) => void;
   readonly onEnd: (cancelled: boolean, event: PointerEvent | undefined) => void;
 }
 
@@ -61,6 +62,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
         host.removeEventListener("pointerup", finish);
         host.removeEventListener("pointercancel", cancelPointer);
         host.removeEventListener("keydown", keyInput, true);
+        host.removeEventListener("keyup", modifierInput, true);
         host.removeEventListener("blur", cancel);
         trackingWindows.delete(host);
         cancelCurrent.current = undefined;
@@ -97,6 +99,12 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
         key.stopImmediatePropagation();
         if (key.key === "Escape") cancel();
         else if (key.key === "Enter") EndTracking(false);
+        else modifierInput(key);
+      }
+      /** Projects native modifier changes while a drag remains stationary. @param event - Browser key transition. @returns Nothing. */
+      function modifierInput(event: KeyboardEvent): void {
+        if (!["Alt", "Control", "Meta", "Shift"].includes(event.key)) return;
+        callbacks.onModifierChange?.(event);
       }
       cancelCurrent.current = cancel;
       trackingWindows.set(host, cancel);
@@ -104,6 +112,7 @@ export function useWindowTracking(enabled = true, owner?: object): WindowTrackin
       host.addEventListener("pointerup", finish);
       host.addEventListener("pointercancel", cancelPointer);
       host.addEventListener("keydown", keyInput, true);
+      if (callbacks.onModifierChange) host.addEventListener("keyup", modifierInput, true);
       host.addEventListener("blur", cancel);
       callbacks.onStart();
       return cancel;

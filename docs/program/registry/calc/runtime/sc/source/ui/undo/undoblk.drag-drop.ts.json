@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "block-drag",
     "capabilityIds": [
-      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,15 +19,17 @@
       "evidence": [
         "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
         "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx"
       ],
-      "justification": "Owns the actual destination and optional source snapshots, restores moved formula references and replays the native block operation for redo.",
+      "justification": "Owns the actual destination and optional source snapshots, restores moved formula references and replays the native block operation for redo.\nM2GXK5: Completes the native worksheet's undo and redo view obligations without resetting the active cursor after normal drag undo.",
       "knownViolations": [],
       "localSymbols": [
         "ScUndoDragDrop",
         "DoUndo",
         "UndoAction",
-        "RedoAction"
+        "RedoAction",
+        "RestoreView"
       ],
       "upstreamFile": "sc/source/ui/undo/undoblk.cxx",
       "upstreamSymbols": [

@@ -7,7 +7,8 @@
     "status": "local-only",
     "rationale": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking. The browser adapter projects source view state onto the local platform.",
     "responsibilities": [
-      "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking."
+      "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking.",
+      "Maps browser modifier transitions to the native move, copy, link and insertion state and reprojections while the pointer is stationary."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

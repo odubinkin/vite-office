@@ -9,7 +9,8 @@
       "ScUndoDragDrop",
       "DoUndo",
       "UndoAction",
-      "RedoAction"
+      "RedoAction",
+      "RestoreView"
     ],
     "upstreamPath": "sc/source/ui/undo/undoblk.cxx",
     "upstreamSymbols": [
@@ -18,7 +19,8 @@
       "ScUndoDragDrop::DoUndo"
     ],
     "preservedResponsibilities": [
-      "Owns the actual destination and optional source snapshots, restores moved formula references and replays the native block operation for redo."
+      "Owns the actual destination and optional source snapshots, restores moved formula references and replays the native block operation for redo.",
+      "Completes the native worksheet's undo and redo view obligations without resetting the active cursor after normal drag undo."
     ],
     "omittedResponsibilities": [
       "Browser window tracking and DOM pane clipping project original VCL and platform drag and drop interactions."
@@ -51,6 +53,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
           "marker": "ScUndoDragDrop::DoUndo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScSimpleUndo::ShowTable"
         }
       ]
     }

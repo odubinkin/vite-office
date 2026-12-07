@@ -11,7 +11,8 @@
       "ExportClipboardText",
       "ImportClipboardText",
       "CopyRangeToClipboard",
-      "CopyClipboardFilteredRows"
+      "CopyClipboardFilteredRows",
+      "CopyTabToClip"
     ],
     "upstreamSymbols": [
       "ScViewFunc::CopyToClipSingleRange",
@@ -24,7 +25,8 @@
       "Stores aligned disjoint blocks and their filter metadata at source coordinates for the clipboard.",
       "Keeps original clipboard coordinates and filter flags and emits visible rows in the portable copy text.",
       "Refreshes original clipboard overlap flags without expanding the selected clipboard geometry.",
-      "Shares actual clipboard cell, attribute, formula and filter-run copying between selection transfers and native block moves."
+      "Shares actual clipboard cell, attribute, formula and filter-run copying between selection transfers and native block moves.",
+      "Prepares actual one-sheet link clipboard data, source-relative grammar and the original filter metadata."
     ],
     "omittedResponsibilities": [
       "Cut, selected-table copies, multi-range and desktop transferable formats remain outside this transfer path."
@@ -86,6 +88,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
           "marker": "moves the marked block from its interior"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyTabToClip"
         }
       ],
       "upstream": [
@@ -120,6 +126,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/operation/MoveBlockOperation.cxx",
           "marker": "rDoc.CopyToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyTabToClip"
         }
       ]
     },

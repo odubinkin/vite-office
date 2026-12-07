@@ -28,6 +28,7 @@ import {
   ScUndoRemoveAreaLink,
   ScUndoUpdateAreaLink,
 } from "../../source/ui/undo/undoblk.arealink";
+import { ScUndoDragDrop } from "../../source/ui/undo/undoblk.drag-drop";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
 import {
   CanExecuteStructuralCellCommand,
@@ -92,6 +93,11 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     return true;
   }
   if (cursorAction instanceof ScUndoSubTotals || cursorAction instanceof ScUndoRepeatDB) {
+    cursorAction.RestoreView(this.GetViewShell(), redo);
+    this.SyncSheetView();
+    return true;
+  }
+  if (cursorAction instanceof ScUndoDragDrop) {
     cursorAction.RestoreView(this.GetViewShell(), redo);
     this.SyncSheetView();
     return true;

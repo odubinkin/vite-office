@@ -88,7 +88,8 @@
       "Provides the native addressed text and edit-cell operations consumed by statistical report writers.",
       "Writes one native formula column, evaluates interactive manual-mode cells and records compound typed output history.",
       "Exposes native AutoFill and matrix resize on the actual document operation owner.",
-      "Uses the original document function to route both move and copy to the native operation and forward recording and API flags."
+      "Uses the original document function to route both move and copy to the native operation and forward recording and API flags.",
+      "Uses native bounded insertion and deletion without interactive command errors during a private drop."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."

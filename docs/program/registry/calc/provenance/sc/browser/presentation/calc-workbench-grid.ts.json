@@ -8,7 +8,8 @@
     "rationale": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft. The browser adapter projects source view state onto the local platform.",
     "responsibilities": [
       "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.",
-      "Routes block dragging through the active worksheet selection function set and native same-sheet drop."
+      "Routes block dragging through the active worksheet selection function set and native same-sheet drop.",
+      "Routes the actual private drop entry to native cells and refreshes the original view after a complete or partially applied drop."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

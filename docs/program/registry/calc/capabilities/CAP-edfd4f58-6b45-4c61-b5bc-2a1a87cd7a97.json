@@ -1,0 +1,233 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97",
+    "capabilityId": "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97",
+    "suite": "calc",
+    "subsystem": "block-drag",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc inserts or links a native worksheet block during a private drop",
+    "assertions": [
+      "Alt insertion chooses the native direction and rejects incompatible crossing placement while preserving live pane drop feedback.",
+      "Move insertion and optional source-gap removal run through the actual bounded structural commands and one compound Undo action.",
+      "Link drop uses the original same-workbook LinkBlock and ALL paste to create absolute references, including empty source cells.",
+      "Undo and redo retain native cursor and worksheet behavior and replay the represented links or cell shifts.",
+      "Verified source partial insertion and LinkBlock error results are retained."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser supplies native drop intent and observes modifier transitions while Calc retains the private transfer and paste contracts."
+    },
+    "gaps": [
+      "Browser pointer capture and supported platform modifier actions project original VCL and desktop drag-and-drop services.",
+      "The browser drag gesture operates on an ordinary worksheet and its actual bounded cell or link transfer. Chart/pivot, alternate and grouped views, drawing-object drop and cross-document transfer have separate source owners.",
+      "The internal clipboard bridge uses the represented Calc cell model. Desktop file URLs and transfer descriptors are outside same-workbook linked drops."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::InsertCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::DeleteCells"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
+          "marker": "InsertCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+          "marker": "DeleteCellsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoDragDrop::Redo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undobase.cxx",
+          "marker": "ScSimpleUndo::ShowTable"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoPaste::ScUndoPaste"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::AcceptPrivateDrop"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::DropTransferObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::LinkBlock"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::PasteFromClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::CopyTabToClip"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::UpdateDragRectOverlay"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/unx/gtk3/gtkframe.cxx",
+          "marker": "GdkToVcl"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_copypaste.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(TestCopyPaste, testCopyPasteAsLink)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(Test, testShiftCells)"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/global.hxx",
+          "marker": "INS_CELLSRIGHT"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewfunc.hxx",
+          "marker": "LinkBlock"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScDragRectOverlay.tsx",
+          "marker": "ScDragRectOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+          "marker": "calcWorkbenchGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+          "marker": "useScBlockDrag"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ShiftCells"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
+          "marker": "RunShiftCellsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.drag-drop.ts",
+          "marker": "ScUndoDragDrop"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ts",
+          "marker": "ScUndoPaste"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+          "marker": "AcceptPrivateDrop"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.ts",
+          "marker": "LinkBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "ScViewFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun3.transfer.ts",
+          "marker": "CopyTabToClip"
+        },
+        {
+          "path": "apps/office/src/vcl/browser/use-window-tracking.ts",
+          "marker": "useWindowTracking"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "inserts a block above its source"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves a block rightward"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "copies into a shifted strip"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts",
+          "marker": "moves down or left"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts",
+          "marker": "retains an already completed insertion"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts",
+          "marker": "reports an admitted LinkBlock"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts",
+          "marker": "ports the original link paste"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071603-M2GXK5/README.md",
+          "marker": "Connect Calc native insertion and link actions for block drops"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1084"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1085"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-block-insert-link-drop",
+    "scopeLimitations": [
+      "Browser pointer capture and supported platform modifier actions project original VCL and desktop drag-and-drop services.",
+      "The browser drag gesture operates on an ordinary worksheet and its actual bounded cell or link transfer. Chart/pivot, alternate and grouped views, drawing-object drop and cross-document transfer have separate source owners.",
+      "The internal clipboard bridge uses the represented Calc cell model. Desktop file URLs and transfer descriptors are outside same-workbook linked drops."
+    ]
+  }
+}

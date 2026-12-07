@@ -63,7 +63,8 @@
       "Uses browser pointer capture and visible pane geometry when preview state owns a page boundary gesture.",
       "Hosts the original fill handle alongside the same worksheet rendering and admits it when grid gestures are available.",
       "Gives the native RangeFinder pointer admission and paint frames the original worksheet gesture priority.",
-      "Gives authorized block dragging the original marked-grid priority after special gestures and before ordinary selection."
+      "Gives authorized block dragging the original marked-grid priority after special gestures and before ordinary selection.",
+      "Projects the active placement frame and action without moving ordinary input and selection owners."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

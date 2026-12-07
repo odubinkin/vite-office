@@ -75,7 +75,8 @@
       "Routes native manual-break functions through the existing worksheet view shell.",
       "Exposes the source print zoom adjustment on the live worksheet view.",
       "Exposes original AutoFill as a native view operation with workbook-shell ownership.",
-      "Exposes the original MoveBlockTo operation to the grid drop owner through the native view function class."
+      "Exposes the original MoveBlockTo operation to the grid drop owner through the native view function class.",
+      "Exposes the original same-document LinkBlock through the native sheet view owner."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -419,6 +420,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
           "marker": "ScViewFunc::MoveBlockTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::LinkBlock"
         }
       ]
     }

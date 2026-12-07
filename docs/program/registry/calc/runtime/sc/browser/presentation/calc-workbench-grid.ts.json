@@ -9,7 +9,8 @@
     "subsystem": "formula-input",
     "capabilityIds": [
       "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c",
-      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,7 +22,7 @@
         "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
       ],
-      "justification": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.\nWN9WAT: Routes block dragging through the active worksheet selection function set and native same-sheet drop.",
+      "justification": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.\nWN9WAT: Routes block dragging through the active worksheet selection function set and native same-sheet drop.\nM2GXK5: Routes the actual private drop entry to native cells and refreshes the original view after a complete or partially applied drop.",
       "knownViolations": [],
       "localSymbols": [
         "calcWorkbenchGrid"

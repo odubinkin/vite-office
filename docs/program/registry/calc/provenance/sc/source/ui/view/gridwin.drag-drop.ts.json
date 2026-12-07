@@ -16,7 +16,8 @@
       "lcl_MakeDropRange"
     ],
     "preservedResponsibilities": [
-      "Retains native private drop dimensions, handle and cursor offsets, filtered admission, scenario checks and destination selection."
+      "Retains native private drop dimensions, handle and cursor offsets, filtered admission, scenario checks and destination selection.",
+      "Preserves source direction, overlap and filtered-row admission, offset corrections, structural phase order and native compound history."
     ],
     "omittedResponsibilities": [
       "Browser window tracking and DOM pane clipping project original VCL and platform drag and drop interactions."

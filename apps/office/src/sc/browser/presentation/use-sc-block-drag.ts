@@ -1,9 +1,13 @@
 /** @fileoverview Browser window tracking for native Calc selected-block drag and drop. */
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
-import { ScAddress, type ScRange } from "../../inc/address";
+import { ScAddress } from "../../inc/address";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
-import { AcceptPrivateDrop } from "../../source/ui/view/gridwin.drag-drop";
+import {
+  AcceptPrivateDrop,
+  type ScDropAction,
+  type ScPrivateDrop,
+} from "../../source/ui/view/gridwin.drag-drop";
 import type { ScCellDragSource } from "../../source/ui/view/select";
 import { calcGridInlineOffset } from "./calc-grid-axis";
 import {
@@ -22,8 +26,14 @@ export interface ScBlockDragBindings {
     leadingX: boolean,
     leadingY: boolean,
   ) => void;
-  readonly drop: (source: ScCellDragSource, destination: ScRange, move: boolean) => void;
+  readonly drop: (source: ScCellDragSource, drop: ScPrivateDrop) => void;
 }
+
+/** Browser client coordinates and platform drag modifier state. */
+type BlockDragPointer = Pick<
+  globalThis.PointerEvent,
+  "clientX" | "clientY" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey"
+>;
 
 const dragThreshold = 4;
 const dropScrollSensitive = 20;
@@ -45,7 +55,7 @@ export function useScBlockDrag(
 ) {
   const tracking = useWindowTracking(enabled, view);
   const latest = useRef(geometry);
-  const [preview, setPreview] = useState<{ destination?: ScRange; cursor: string }>();
+  const [preview, setPreview] = useState<{ drop?: ScPrivateDrop; cursor: string }>();
   useLayoutEffect(
     /** Retains the current pane origins while native DropScroll changes them. @returns Nothing. */ () => {
       latest.current = geometry;
@@ -69,23 +79,27 @@ export function useScBlockDrag(
     const startY = event.clientY;
     const tab = position.Tab();
     let active = false;
+    let latestPointer: BlockDragPointer | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     /** Maps the current browser drop action onto the source frame. @param pointer - Current pointer. @param grid - Worksheet client. @returns Candidate destination and copy or move mode. */
-    function destination(pointer: globalThis.PointerEvent, grid: HTMLDivElement) {
+    function destination(pointer: BlockDragPointer, grid: HTMLDivElement) {
       const measurement = measureCalcGridPointer(grid, pointer, latest.current, view);
-      const move = !(pointer.ctrlKey || pointer.metaKey || !dragSource.moveAllowed);
+      const primary = pointer.ctrlKey || pointer.metaKey;
+      const action: ScDropAction =
+        primary && pointer.shiftKey ? "link" : primary || !dragSource.moveAllowed ? "copy" : "move";
       const point = new ScAddress(measurement.point.column, measurement.point.row, tab);
       const target =
-        pointer.altKey || !measurement.inside || view.CurrentTabForData() !== tab
+        !measurement.inside || view.CurrentTabForData() !== tab
           ? undefined
-          : AcceptPrivateDrop(view.GetDocument(), dragSource, point, move);
-      return { target, move, measurement };
+          : AcceptPrivateDrop(view.GetDocument(), dragSource, point, action, pointer.altKey);
+      return { target, measurement };
     }
 
     /** Paints admitted drop geometry and repeats native scrolling near the client edges. @param pointer - Actual window motion. @returns Nothing. */
-    function movePointer(pointer: globalThis.PointerEvent): void {
+    function movePointer(pointer: BlockDragPointer): void {
       clearTimeout(timer);
+      latestPointer = pointer;
       if (
         !active &&
         Math.max(Math.abs(pointer.clientX - startX), Math.abs(pointer.clientY - startY)) <
@@ -95,10 +109,10 @@ export function useScBlockDrag(
       active = true;
       const grid = gridRef.current;
       if (!grid) return;
-      const { target, move, measurement } = destination(pointer, grid);
+      const { target, measurement } = destination(pointer, grid);
       setPreview({
-        ...(target ? { destination: target } : {}),
-        cursor: target ? (move ? "move" : "copy") : "not-allowed",
+        ...(target ? { drop: target } : {}),
+        cursor: !target ? "not-allowed" : target.action === "link" ? "alias" : target.action,
       });
       const bounds = grid.getBoundingClientRect();
       const dx = dropScrollDirection(
@@ -131,6 +145,18 @@ export function useScBlockDrag(
         /** The source waits without changing selection until motion crosses the drag threshold. @returns Nothing. */
         onStart: () => {},
         onMove: movePointer,
+        /** Updates the applied drop mode even when the pointer is still. @param event - Modifier transition. @returns Nothing. */
+        onModifierChange: (event) => {
+          if (!active || !latestPointer) return;
+          movePointer({
+            clientX: latestPointer.clientX,
+            clientY: latestPointer.clientY,
+            altKey: event.altKey,
+            ctrlKey: event.ctrlKey,
+            metaKey: event.metaKey,
+            shiftKey: event.shiftKey,
+          });
+        },
         /** Accepts the last pointer action only after actual dragging. @param cancelled - Window cancellation. @param pointer - Last pointer. @returns Nothing. */
         onEnd: (cancelled, pointer) => {
           clearTimeout(timer);
@@ -146,8 +172,8 @@ export function useScBlockDrag(
             select();
             return;
           }
-          const { target, move } = destination(pointer, grid);
-          if (target) actions.drop(dragSource, target, move);
+          const { target } = destination(pointer, grid);
+          if (target) actions.drop(dragSource, target);
         },
       }),
     );

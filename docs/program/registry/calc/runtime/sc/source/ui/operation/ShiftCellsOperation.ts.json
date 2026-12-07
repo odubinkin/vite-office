@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "structural-editing",
     "capabilityIds": [
-      "CAP-363955d0-3f84-4993-9052-590b884b5541"
+      "CAP-363955d0-3f84-4993-9052-590b884b5541",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
         "apps/office/src/sc/source/ui/operation/ShiftCellsOperation.ts",
         "apps/office/src/sc/browser/presentation/calc-cell-shift-dialog.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/operation/InsertCellsOperation.cxx",
-        "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/operation/DeleteCellsOperation.cxx",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
       ],
-      "justification": "Applies original bounded-shift protection, merged-range checks and mutation to actual selected sheet stores.",
+      "justification": "Applies original bounded-shift protection, merged-range checks and mutation to actual selected sheet stores.\nM2GXK5: Preserves the original bounded shift operations and source API error-admission boundary.",
       "knownViolations": [],
       "localSymbols": [
         "RunShiftCellsOperation"

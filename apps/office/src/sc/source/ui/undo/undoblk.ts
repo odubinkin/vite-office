@@ -238,7 +238,8 @@ export class ScUndoPaste extends ScSimpleUndo {
       undoFlags !== (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.NOCAPTIONS) &&
       undoFlags !== (InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
       undoFlags !==
-        (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS)
+        (InsertDeleteFlags.CONTENTS | InsertDeleteFlags.ATTRIB | InsertDeleteFlags.NOCAPTIONS) &&
+      !(options?.bAsLink && undoFlags === (InsertDeleteFlags.ALL | InsertDeleteFlags.NOCAPTIONS))
     ) {
       // Original unique_ptr parameters/members are destroyed when construction cannot complete.
       undo.Dispose();

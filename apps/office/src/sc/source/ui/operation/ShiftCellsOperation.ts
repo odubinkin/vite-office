@@ -60,13 +60,14 @@ function MergesFitStrip(
   return true;
 }
 
-/** Applies a native bounded cell shift, recording one undo action for merge and content effects. @param shell - Workbook shell. @param selection - Ordered selected cells. @param selected - Original sheet marks. @param command - Native bounded shift. @param record - Retain history. @returns Whether the document changed. */
+/** Applies a native bounded cell shift, recording one undo action for merge and content effects. @param shell - Workbook shell. @param selection - Ordered selected cells. @param selected - Original sheet marks. @param command - Native bounded shift. @param record - Retain history. @param api - Suppress interactive command errors. @returns Whether the document changed. */
 export function RunShiftCellsOperation(
   shell: ScDocShell,
   selection: ScRange,
   selected: ScMarkData,
   command: ShiftCellCommand,
   record: boolean,
+  api = false,
 ): boolean {
   const doc = shell.GetDocument(),
     history = shell.GetUndoManager();
@@ -85,14 +86,14 @@ export function RunShiftCellsOperation(
   const strip = GetMovementStrip(doc, range, columns);
   const editError = GetStripEditError(doc, strip, marks);
   if (editError) {
-    shell.ErrorMessage(editError);
+    if (!api) shell.ErrorMessage(editError);
     return false;
   }
   const mergeError = insert
     ? "Inserting into merged ranges not possible"
     : "Deleting in merged ranges not possible";
   if (!MergesFitStrip(doc, strip, marks, columns)) {
-    shell.ErrorMessage(mergeError);
+    if (!api) shell.ErrorMessage(mergeError);
     return false;
   }
   for (const sheet of [...marks.GetSelectedTabs()])
@@ -115,7 +116,7 @@ export function RunShiftCellsOperation(
       (change) => change.after && GetShiftExtent(change.after, columns)[1] > max,
     )
   ) {
-    shell.ErrorMessage("Failed to insert cells");
+    if (!api) shell.ErrorMessage("Failed to insert cells");
     return false;
   }
   const undo =
@@ -126,7 +127,7 @@ export function RunShiftCellsOperation(
   if (!ShiftCells(doc, range, columns, marks, insert, undo?.refs.original)) {
     ApplyShiftMerges(doc, changes, true);
     undo?.Dispose();
-    shell.ErrorMessage("Failed to insert cells");
+    if (!api) shell.ErrorMessage("Failed to insert cells");
     return false;
   }
   ApplyShiftMerges(doc, changes, false);
