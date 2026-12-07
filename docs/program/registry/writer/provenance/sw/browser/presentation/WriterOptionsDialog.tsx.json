@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/browser/presentation/WriterOptionsDialog.tsx",
     "rationale": "React presents supported General and View metric controls over actual native page models and Sfx item exchange. Apply/Reset/Cancel and independent axes preserve page drafts. Full Options tree,other page controls and WriterWeb remain unported.",
     "responsibilities": [
-      "TaskXBHM4Z: React presents supported General and View metric controls over actual native page models and Sfx item exchange. Apply/Reset/Cancel and independent axes preserve page drafts. Full Options tree,other page controls and WriterWeb remain unported."
+      "TaskXBHM4Z: React presents supported General and View metric controls over actual native page models and Sfx item exchange. Apply/Reset/Cancel and independent axes preserve page drafts. Full Options tree,other page controls and WriterWeb remain unported.",
+      "Presents and commits the original AutoCaption page alongside the existing Writer preference pages."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -18,6 +19,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterOptionsDialog.tsx",
           "marker": "WriterOptionsDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
         }
       ]
     }

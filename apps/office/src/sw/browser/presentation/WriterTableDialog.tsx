@@ -40,6 +40,7 @@ import {
 } from "../../source/ui/table/tabledlg";
 import { HoriOrientation } from "../../../offapi/com/sun/star/text/HoriOrientation";
 
+import { AutoCaption } from "../../source/uibase/uiview/viewdlg2";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { SwInsertTableFlags } from "../../inc/itabenum";
 import { SwFormatVertOrient } from "../../inc/fmtornt";
@@ -62,7 +63,7 @@ export function ApplyWriterTableDialog(
   value: WriterTableDialogValue,
 ): void {
   if (insert) {
-    view.GetWrtShell().InsertTable(
+    const inserted = view.GetWrtShell().InsertTable(
       {
         mnInsMode:
           (value.headerRows > 0 ? SwInsertTableFlags.Headline : 0) |
@@ -77,6 +78,7 @@ export function ApplyWriterTableDialog(
         vertOrient: new SwFormatVertOrient(0, value.verticalAlign),
       },
     );
+    if (inserted) AutoCaption(view, "Table");
   } else if (value.items) {
     const items = value.items;
     ItemSetToTableParam(view.GetWrtShell(), items);

@@ -11,7 +11,8 @@
       "Completes the original Edit Sections dialog request or discards its draft.",
       "Passes the Writer metric and current default page width to the section indent preview.",
       "Binds the Insert Section notebook and its original request completion.",
-      "Presents the pending caption slot with the application modal lifecycle."
+      "Presents the pending caption slot with the application modal lifecycle.",
+      "Provides the active Writer view to the Insert Caption child options."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +43,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
         }
       ],
       "upstream": [

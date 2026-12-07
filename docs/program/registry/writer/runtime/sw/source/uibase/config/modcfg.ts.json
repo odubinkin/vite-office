@@ -22,13 +22,18 @@
         "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwTableConfig::ImplCommit",
         "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx",
         "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
-        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SplitVerticalByDefault"
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SplitVerticalByDefault",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwModuleOptions::GetCapOption",
+        "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Writer.xcs#oor:name=\"CaptionOrderNumberingFirst\"",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
       ],
-      "justification": "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths. Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false.",
+      "justification": "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths. Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false. Persists automatic caption activation, per-kind settings and the shared number-order preference under the original properties.",
       "knownViolations": [],
       "localSymbols": [
         "SwTableConfig",
-        "IsSplitVerticalByDefault"
+        "IsSplitVerticalByDefault",
+        "SwInsertConfig"
       ],
       "upstreamSymbols": [
         "SwTableConfig::SwTableConfig",

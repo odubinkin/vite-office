@@ -17,12 +17,17 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/ui/config/optload.ts#SwLoadOptPage",
-        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwLoadOptPage::FillItemSet"
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwLoadOptPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::InvalidatePreview",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
       ],
-      "justification": "TaskXBHM4Z bounded source measurement projection. Original General metric catalog,Reset and changed-only typed metric output;default-tab controls and other General settings remain unported.",
+      "justification": "TaskXBHM4Z bounded source measurement projection. Original General metric catalog,Reset and changed-only typed metric output;default-tab controls and other General settings remain unported. Owns the AutoCaption option drafts, their per-object activation and original current-sequence preview.",
       "knownViolations": [],
       "localSymbols": [
-        "SwLoadOptPage"
+        "SwLoadOptPage",
+        "SwCaptionOptPage"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/ui/config/optload.cxx",

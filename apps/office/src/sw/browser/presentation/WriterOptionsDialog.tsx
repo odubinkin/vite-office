@@ -3,7 +3,8 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import type { SwView } from "../../source/uibase/uiview/view";
 import { CreateWriterMetricItemSet } from "../../source/uibase/app/appopt";
-import { SwLoadOptPage } from "../../source/ui/config/optload";
+import { WriterAutoCaptionPage } from "./WriterAutoCaptionPage";
+import { SwCaptionOptPage, SwLoadOptPage } from "../../source/ui/config/optload";
 import { SwContentOptPage, SwTableOptionsTabPage } from "../../source/ui/config/optpage";
 import { SfxItemSet } from "../../../svl/source/items/itemset";
 import { FieldUnit } from "../../../tools/inc/fldunit";
@@ -29,15 +30,20 @@ export function WriterOptionsDialog({
           general: new SwLoadOptPage(input),
           content: new SwContentOptPage(input),
           table: new SwTableOptionsTabPage(view.GetWrtShell().GetDoc().GetTableConfig()),
+          caption: new SwCaptionOptPage(
+            view.GetModule().GetInsertConfig(),
+            view.GetWrtShell().GetDoc(),
+          ),
         };
       },
     ),
-    [active, setActive] = useState<"general" | "view" | "table">("general"),
+    [active, setActive] = useState<"general" | "view" | "table" | "caption">("general"),
     [, refresh] = useState(0),
     [error, setError] = useState<string>();
   const generalButton = useRef<HTMLButtonElement>(null),
     viewButton = useRef<HTMLButtonElement>(null),
-    tableButton = useRef<HTMLButtonElement>(null);
+    tableButton = useRef<HTMLButtonElement>(null),
+    captionButton = useRef<HTMLButtonElement>(null);
   /** Refreshes only browser projections of the actual page models. @returns Nothing. */
   function changed(): void {
     refresh(
@@ -56,6 +62,7 @@ export function WriterOptionsDialog({
       pages.content.FillItemSet(changedItems);
       onApply(changedItems);
       pages.table.FillItemSet();
+      pages.caption.FillItemSet();
       const input = CreateWriterMetricItemSet(
         view.GetModule(),
         view.GetDocShell().GetDoc().GetAttrPool(),
@@ -63,6 +70,7 @@ export function WriterOptionsDialog({
       );
       pages.general.Reset(input);
       pages.content.Reset(input);
+      pages.caption.Reset();
       setPages({ ...pages, input });
       changed();
       if (close) onClose();
@@ -74,7 +82,7 @@ export function WriterOptionsDialog({
   function navigate(event: KeyboardEvent<HTMLButtonElement>): void {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      const candidates = ["general", "view", "table"] as const;
+      const candidates = ["general", "view", "table", "caption"] as const;
       const index = candidates.indexOf(active);
       const next =
         event.key === "Home"
@@ -85,10 +93,12 @@ export function WriterOptionsDialog({
               ? Math.max(index - 1, 0)
               : Math.min(index + 1, 2);
       setActive(candidates[next] ?? "general");
-      [generalButton, viewButton, tableButton][next]?.current?.focus();
+      [generalButton, viewButton, tableButton, captionButton][next]?.current?.focus();
     }
   }
-  const pageName = active === "general" ? "General" : active === "view" ? "View" : "Table";
+  const pageName = { general: "General", view: "View", table: "Table", caption: "AutoCaption" }[
+    active
+  ];
   return (
     <div
       role="dialog"
@@ -171,6 +181,21 @@ export function WriterOptionsDialog({
                 >
                   Table
                 </button>
+                <button
+                  ref={captionButton}
+                  role="treeitem"
+                  aria-selected={active === "caption"}
+                  tabIndex={active === "caption" ? 0 : -1}
+                  onKeyDown={navigate}
+                  type="button"
+                  onClick={
+                    /** Opens the automatic caption settings. @returns Nothing. */
+                    () => setActive("caption")
+                  }
+                  className="rounded border px-2 py-1 text-left aria-selected:bg-indigo-100 aria-selected:font-semibold"
+                >
+                  AutoCaption
+                </button>
               </div>
             </div>
           </nav>
@@ -241,6 +266,8 @@ export function WriterOptionsDialog({
                   ),
                 )}
               </fieldset>
+            ) : active === "caption" ? (
+              <WriterAutoCaptionPage page={pages.caption} doc={view.GetWrtShell().GetDoc()} />
             ) : (
               <fieldset className="grid gap-3 rounded border p-3">
                 <legend className="px-1 font-semibold">Rulers</legend>
@@ -300,7 +327,8 @@ export function WriterOptionsDialog({
               /** Original Reset restores only the current page since last successful Apply. @returns Nothing. */ () => {
                 if (active === "general") pages.general.Reset(pages.input);
                 else if (active === "view") pages.content.Reset(pages.input);
-                else pages.table.Reset();
+                else if (active === "table") pages.table.Reset();
+                else pages.caption.Reset();
                 changed();
               }
             }

@@ -1,0 +1,59 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterAutoCaptionPage",
+      "WriterAutoCaptionDialog"
+    ],
+    "rationale": "Uses browser form controls and Writer modal semantics for the source AutoCaption settings page.",
+    "responsibilities": [
+      "Projects the native automatic caption options through editable per-object controls and the shared Writer dialog contract."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser form controls and Writer modal semantics for the source AutoCaption settings page."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx",
+          "marker": "WriterAutoCaptionPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx",
+          "marker": "WriterAutoCaptionDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/optcaptionpage.ui",
+          "marker": "Add captions automatically"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog, CaptionHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::InvalidatePreview"
+        }
+      ]
+    }
+  }
+}

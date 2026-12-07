@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-dialog",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx#WriterAutoCaptionPage",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.tsx#WriterAutoCaptionDialog",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/optcaptionpage.ui#Add captions automatically",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog, CaptionHdl",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::InvalidatePreview"
+      ],
+      "justification": "Projects the native automatic caption options through editable per-object controls and the shared Writer dialog contract.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterAutoCaptionPage",
+        "WriterAutoCaptionDialog"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

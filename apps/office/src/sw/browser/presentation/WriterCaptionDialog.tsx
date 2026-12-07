@@ -1,38 +1,33 @@
 /** @fileoverview Browser controls for the native Writer Insert Caption dialog. */
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { WRITER_MAX_LIST_LEVEL } from "../../source/core/doc/list";
-import { SvxNumType as N } from "../../../editeng/inc/svxenum";
 import {
   DrawCaptionSample,
+  WRITER_CAPTION_NUMBER_FORMATS,
   type SwCaptionDialogInput,
   type SwCaptionOptions,
   type SwSequenceOptions,
 } from "../../source/ui/frmdlg/cption";
+import { WriterAutoCaptionDialog } from "./WriterAutoCaptionPage";
+import type { SwView } from "../../source/uibase/uiview/view";
 import { WriterDialogHeader } from "./WriterDialogHeader";
-
-const formats = [
-  [N.SVX_NUM_CHARS_UPPER_LETTER, "A, B, C, …"],
-  [N.SVX_NUM_CHARS_LOWER_LETTER, "a, b, c, …"],
-  [N.SVX_NUM_ROMAN_UPPER, "I, II, III, …"],
-  [N.SVX_NUM_ROMAN_LOWER, "i, ii, iii, …"],
-  [N.SVX_NUM_ARABIC, "1, 2, 3, …"],
-  [N.SVX_NUM_NUMBER_NONE, "None"],
-  [N.SVX_NUM_CHARS_UPPER_LETTER_N, "A, …, AA, …"],
-  [N.SVX_NUM_CHARS_LOWER_LETTER_N, "a, …, aa, …"],
-] as const;
 
 /** Shows the original caption, properties and preview groups. @param props - Original dialog exchange. @returns Caption modal. */
 export function WriterCaptionDialog({
   input,
+  view,
   close,
 }: Readonly<{
   input: SwCaptionDialogInput;
+  view: SwView;
   close: (result?: SwCaptionOptions) => void;
 }>): React.JSX.Element {
   const [draft, setDraft] = useState(input.initial);
   const [options, setOptions] = useState<SwSequenceOptions>();
+  const [autoCaption, setAutoCaption] = useState(false);
+  const autoCaptionButton = useRef<HTMLButtonElement>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
-  const returnFocus = useRef(false);
+  const returnFocus = useRef<"options" | "auto" | undefined>(undefined);
   const caption = useRef<HTMLInputElement>(null);
   const categoryList = useId();
   const name = draft.category.trim();
@@ -56,12 +51,12 @@ export function WriterCaptionDialog({
   useLayoutEffect(
     /** Restores focus to the button that opened the child. @returns Nothing. */
     () => {
-      if (!options && returnFocus.current) {
-        returnFocus.current = false;
-        optionsButton.current?.focus();
+      if (!options && !autoCaption && returnFocus.current) {
+        (returnFocus.current === "auto" ? autoCaptionButton : optionsButton).current?.focus();
+        returnFocus.current = undefined;
       }
     },
-    [options],
+    [options, autoCaption],
   );
   /** Closes the child dialog and publishes only accepted settings. @param result - Accepted options. @returns Nothing. */
   function closeOptions(result?: SwSequenceOptions): void {
@@ -74,7 +69,7 @@ export function WriterCaptionDialog({
         copyAttributes: result.copyAttributes,
       });
     }
-    returnFocus.current = true;
+    returnFocus.current = "options";
     setOptions(undefined);
   }
   /** Updates an original caption property. @param key - Draft member. @param next - Authored value. @returns Nothing. */
@@ -85,8 +80,8 @@ export function WriterCaptionDialog({
     <>
       <div
         role="dialog"
-        inert={options !== undefined}
-        aria-hidden={options ? true : undefined}
+        inert={options !== undefined || autoCaption}
+        aria-hidden={options || autoCaption ? true : undefined}
         aria-modal="true"
         aria-label="Insert Caption"
         data-writer-modal="true"
@@ -156,7 +151,7 @@ export function WriterCaptionDialog({
                     (event) => update("numbering", Number(event.currentTarget.value))
                   }
                 >
-                  {formats.map(
+                  {WRITER_CAPTION_NUMBER_FORMATS.map(
                     /** Renders one original numbering choice. @param entry - Number format and sample. @returns Option. */
                     ([id, label]) => (
                       <option key={id} value={id}>
@@ -213,6 +208,17 @@ export function WriterCaptionDialog({
           <div className="writer-dialog-actions">
             <button
               type="button"
+              ref={autoCaptionButton}
+              className="rounded border px-3 py-1"
+              onClick={
+                /** Opens the native AutoCaption option page. @returns Nothing. */
+                () => setAutoCaption(true)
+              }
+            >
+              AutoCaption…
+            </button>
+            <button
+              type="button"
               ref={optionsButton}
               className="mr-auto rounded border px-3 py-1"
               disabled={!valid || !hasCategory || options !== undefined}
@@ -249,6 +255,18 @@ export function WriterCaptionDialog({
           </div>
         </form>
       </div>
+      {autoCaption && (
+        <WriterAutoCaptionDialog
+          view={view}
+          onClose={
+            /** Returns to the invoking button in the parent dialog. @returns Nothing. */
+            () => {
+              returnFocus.current = "auto";
+              setAutoCaption(false);
+            }
+          }
+        />
+      )}
       {options && (
         <WriterCaptionOptionsDialog
           initial={options}

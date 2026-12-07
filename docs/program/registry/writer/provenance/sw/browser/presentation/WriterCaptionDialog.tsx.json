@@ -13,7 +13,8 @@
     "responsibilities": [
       "Presents the native caption entry, properties, numbering order and preview through browser form controls.",
       "Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups.",
-      "Presents the graphic above and below placements and returns the native border-and-shadow option to label insertion."
+      "Presents the graphic above and below placements and returns the native border-and-shadow option to label insertion.",
+      "Opens the native AutoCaption options page as a child of the manual caption dialog."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -44,6 +45,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
         }
       ],
       "upstream": [

@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/config/caption.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "command-shell",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/config/caption.ts#CreateCaptionOption",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame",
+        "vendor/libreoffice-reference/sw/source/uibase/config/caption.cxx#InsCaptionOpt::InsCaptionOpt",
+        "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Writer.xcs#oor:name=\"CaptionOrderNumberingFirst\"",
+        "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx#SwModuleOptions::GetCapOption"
+      ],
+      "justification": "Defines the original automatic caption record for Writer object kinds and its configuration defaults. OLE identities have no represented automatic captions in this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CreateCaptionOption"
+      ],
+      "upstreamSymbols": [
+        "InsCaptionOpt::InsCaptionOpt"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/config/caption.cxx"
+    }
+  }
+}

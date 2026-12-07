@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 417
+revision: 418
 origin:
   system: "manual"
 depends_on:
@@ -646,6 +646,23 @@ comments:
       - Command: `npm run test:static` with the pinned reference directory temporarily absent.
       - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the source AutoCaption settings page both in Writer Options and as a child of Insert Caption. A Writer module preference owner retains the original Automatic, per-object settings, and CaptionOrderNumberingFirst properties and binds them to the browser profile. New tables and text frames invoke automatic label insertion through the actual Writer view. Frame creation and its caption share history, and browser tests exercise one-step undo and redo. Image preferences participate in the original profile and view contract. The Writer image file insertion command is a separate pending UI entry point.
+
+      WRITER-881 records that the options preview reads heading level and delimiter from the current document sequence, while automatic insertion consumes the accepted settings. Both native paths are retained.
+
+      - Command: `npm run test:writer -- WriterAutoCaptionPage WriterOptionsDialog WriterCaptionDialog WriterMenuBar WriterTableNumberFormatDialog native-table-properties native-insert-frame-dialog native-frame-properties-dialog WriterSearchRegex --maxWorkers=3`.
+      - Result: 72 tests passed in 12 files, including browser settings, independent child acceptance, profile reload, and real table and frame insertion.
+      - Commands: Scoped ESLint and Prettier, TypeScript compilation, JSDoc, module boundaries, file size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference temporarily absent.
+      - Result: TypeScript, production build and static checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: image insertion command and separate OLE and drawing caption owners.
 
 events:
   -
@@ -1376,9 +1393,28 @@ events:
       - Command: `npm run test:static` with the pinned reference directory temporarily absent.
       - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+  -
+    type: "comment"
+    at: "2026-12-07T12:21:47.992Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the source AutoCaption settings page both in Writer Options and as a child of Insert Caption. A Writer module preference owner retains the original Automatic, per-object settings, and CaptionOrderNumberingFirst properties and binds them to the browser profile. New tables and text frames invoke automatic label insertion through the actual Writer view. Frame creation and its caption share history, and browser tests exercise one-step undo and redo. Image preferences participate in the original profile and view contract. The Writer image file insertion command is a separate pending UI entry point.
+
+      WRITER-881 records that the options preview reads heading level and delimiter from the current document sequence, while automatic insertion consumes the accepted settings. Both native paths are retained.
+
+      - Command: `npm run test:writer -- WriterAutoCaptionPage WriterOptionsDialog WriterCaptionDialog WriterMenuBar WriterTableNumberFormatDialog native-table-properties native-insert-frame-dialog native-frame-properties-dialog WriterSearchRegex --maxWorkers=3`.
+      - Result: 72 tests passed in 12 files, including browser settings, independent child acceptance, profile reload, and real table and frame insertion.
+      - Commands: Scoped ESLint and Prettier, TypeScript compilation, JSDoc, module boundaries, file size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference temporarily absent.
+      - Result: TypeScript, production build and static checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: image insertion command and separate OLE and drawing caption owners.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T12:09:46.025Z"
+doc_updated_at: "2026-12-07T12:21:47.992Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

@@ -31,13 +31,18 @@
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#m_rView.GetOldGrfCat()",
         "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py#test_tdf116474_insert_caption_undo",
         "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
-        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#replaces split floating-table layout as part of one undoable leading caption"
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#replaces split floating-table layout as part of one undoable leading caption",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::AutoCaption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog, CaptionHdl",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
       ],
-      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE and drawing-object caption owners and unrelated view-dialog commands remain outside this slice. Reads native category settings on child open and applies sequence master and module-order options before parent acceptance. Admits a selected raster graphic, uses its original Figure or legacy Illustration category, and selects the connected wrapper after insertion. Delegates the caption's shell insertion and then applies the original sequence format and field updates.",
+      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE and drawing-object caption owners and unrelated view-dialog commands remain outside this slice. Reads native category settings on child open and applies sequence master and module-order options before parent acceptance. Admits a selected raster graphic, uses its original Figure or legacy Illustration category, and selects the connected wrapper after insertion. Delegates the caption's shell insertion and then applies the original sequence format and field updates. Applies accepted automatic sequence metadata and delegates caption insertion through the shared native view contract.",
       "knownViolations": [],
       "localSymbols": [
         "createCaptionSlot",
-        "InsertCaption"
+        "InsertCaption",
+        "AutoCaption"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/uibase/uiview/viewdlg2.cxx",

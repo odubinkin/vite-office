@@ -13,11 +13,12 @@ import {
   GetSequenceOptions,
   type SwCaptionOptions,
 } from "../../ui/frmdlg/cption";
+import type { SwCapObjType } from "../config/caption";
+import type { SwView } from "./view";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 
 const categories = new WeakMap<SwWrtShell, { table?: string; frame?: string; graphic?: string }>();
 let separator = ": ";
-let numberingFirst = false;
 
 /** Captures the actual table or text frame whose label will be inserted. @param shell - Current editing shell. @returns Native caption owner. */
 function GetCaptionTarget(shell: SwWrtShell): SwLabelTarget | undefined {
@@ -57,6 +58,7 @@ export function createCaptionSlot(
       const owner = GetCaptionTarget(shell);
       if (!owner) return false;
       const doc = shell.GetDoc();
+      const config = shell.GetView().GetModule().GetInsertConfig();
       const key = owner.table ? "table" : owner.graphic ? "graphic" : "frame";
       const saved = categories.get(shell) ?? {};
       const fields = doc.getIDocumentFieldsAccess();
@@ -74,7 +76,7 @@ export function createCaptionSlot(
           category,
           caption: "",
           separator,
-          numberingFirst,
+          numberingFirst: config.IsCaptionOrderNumberingFirst(),
           numberSeparator: ". ",
           characterStyle: "",
           copyAttributes: owner.graphic !== undefined,
@@ -92,7 +94,7 @@ export function createCaptionSlot(
         applySequenceOptions: (name, options) => {
           if (shell.GetDoc() !== doc || GetCaptionTarget(shell)?.start !== owner.start) return;
           ApplySequenceOptions(doc, name, options);
-          numberingFirst = options.numberingFirst;
+          config.SetCaptionOrderNumberingFirst(options.numberingFirst);
         },
         categories: Array.from(
           fields.GetSetExpFieldTypes(),
@@ -112,7 +114,10 @@ export function createCaptionSlot(
         return false;
       const active = GetCaptionTarget(shell);
       if (active?.start !== owner.start) return false;
-      InsertCaption(shell, owner, result);
+      InsertCaption(shell, owner, {
+        ...result,
+        numberingFirst: config.IsCaptionOrderNumberingFirst(),
+      });
       saved[key] = result.category;
       categories.set(shell, saved);
       separator = result.separator;
@@ -133,4 +138,31 @@ function InsertCaption(shell: SwWrtShell, owner: SwLabelTarget, options: SwCapti
       fields.UpdateRefFields();
     },
   );
+}
+
+/** Applies the profile's original automatic caption contract after a Writer insertion. @param view - Inserting Writer view. @param type - Inserted object. @returns Whether the object received a caption. */
+export function AutoCaption(view: SwView, type: SwCapObjType): boolean {
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const config = view.GetModule().GetInsertConfig();
+  if (!config.IsInsWithCaption(doc.GetDocumentSettingManager().get("HTML_MODE"))) return false;
+  const options = config.GetCapOption(type);
+  if (!options.enabled) return false;
+  const owner = GetCaptionTarget(shell);
+  if (!owner || (owner.table ? "Table" : owner.graphic ? "Graphic" : "Frame") !== type)
+    return false;
+  const fields = doc.getIDocumentFieldsAccess();
+  if (options.category) {
+    const sequence = fields.GetSequenceFieldType(options.category);
+    if (sequence.GetType() !== SwGetSetExpType.Sequence) return false;
+    sequence.SetOutlineLvl(options.level);
+    sequence.SetDelimiter(options.delimiter);
+  }
+  InsertCaption(shell, owner, {
+    ...options,
+    before: options.position === 0,
+    numberingFirst: config.IsCaptionOrderNumberingFirst(),
+    separator: "",
+  });
+  return true;
 }

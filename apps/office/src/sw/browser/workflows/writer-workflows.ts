@@ -19,7 +19,10 @@ import type {
   WriterFieldNameConfiguration,
 } from "../../source/uibase/dialog/writer-dialog-controller";
 import type { SwWrtShell } from "../../source/uibase/wrtsh/wrtsh1";
-import type { SwTableConfiguration } from "../../source/uibase/config/modcfg";
+import type {
+  SwInsertConfiguration,
+  SwTableConfiguration,
+} from "../../source/uibase/config/modcfg";
 import type { NavigatorConfiguration } from "../../source/uibase/utlui/navicfg";
 import { createWriterInterface } from "../../sdi/swriter";
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
@@ -30,6 +33,7 @@ export interface WriterSessionServices {
   readonly searchOptions?: SearchOptionsConfiguration;
   readonly navigatorConfiguration?: NavigatorConfiguration;
   readonly tableConfiguration?: SwTableConfiguration;
+  readonly insertConfiguration?: SwInsertConfiguration;
   readonly commentDeleteConfiguration?: WriterCommentDeleteConfiguration;
   readonly fieldNameConfiguration?: WriterFieldNameConfiguration;
   readonly copyRichText: (selection: WriterClipboardSelection) => Promise<void>;

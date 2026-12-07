@@ -7,13 +7,15 @@
     "localPath": "apps/office/src/sw/source/ui/config/optload.ts",
     "upstreamPath": "sw/source/ui/config/optload.cxx",
     "localSymbols": [
-      "SwLoadOptPage"
+      "SwLoadOptPage",
+      "SwCaptionOptPage"
     ],
     "upstreamSymbols": [
       "SwLoadOptPage::FillItemSet"
     ],
     "preservedResponsibilities": [
-      "TaskXBHM4Z: Original General metric catalog,Reset and changed-only typed metric output;default-tab controls and other General settings remain unported."
+      "TaskXBHM4Z: Original General metric catalog,Reset and changed-only typed metric output;default-tab controls and other General settings remain unported.",
+      "Owns the AutoCaption option drafts, their per-object activation and original current-sequence preview."
     ],
     "omittedResponsibilities": [
       "Only the explicitly consumed measurement responsibilities are represented;full native module and broad parity remain unverified."
@@ -23,12 +25,32 @@
         {
           "path": "apps/office/src/sw/source/ui/config/optload.ts",
           "marker": "SwLoadOptPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/config/optload.ts",
+          "marker": "SwCaptionOptPage"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
           "marker": "SwLoadOptPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::InvalidatePreview"
         }
       ]
     }

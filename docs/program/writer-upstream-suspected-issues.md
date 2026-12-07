@@ -7773,3 +7773,16 @@ source.
 - [Sequence options Apply](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L484)
 - [OUString index access](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L852)
 - [OUString single-character constructor](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L274)
+
+### WRITER-881 — AutoCaption preview reads the current document sequence
+
+The AutoCaption options preview looks up the selected category's outline
+level and delimiter on the active document's existing sequence type.
+Changing those controls in the options draft therefore leaves the sample
+using the older sequence settings. An automatic insertion later applies the
+accepted settings before it inserts the caption. Writer preserves both
+paths. The discrepancy was traced in the pinned source.
+
+- [AutoCaption preview](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1436)
+- [Saving the level and delimiter](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1356)
+- [Applying the automatic sequence settings](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L254)

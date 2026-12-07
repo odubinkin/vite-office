@@ -11,7 +11,8 @@
       "GetSequenceOptions",
       "ApplySequenceOptions",
       "GetCaptionCharacterStyles",
-      "DrawChapterSample"
+      "DrawChapterSample",
+      "CaptionNumberSample"
     ],
     "upstreamSymbols": [
       "SwCaptionDialog::DrawSample",
@@ -21,10 +22,11 @@
     "preservedResponsibilities": [
       "Exchanges the native caption draft and derives the original numbering sample.",
       "Applies heading level and delimiter to the original sequence master at child acceptance, lists native styles, and uses the document outline rule for the preview.",
-      "Exchanges graphic label positions and the native paragraph-label options with the original caption dialog."
+      "Exchanges graphic label positions and the native paragraph-label options with the original caption dialog.",
+      "Shares native caption numbering choices and previews between the two child dialogues."
     ],
     "omittedResponsibilities": [
-      "Automatic caption setup remains outside the represented options."
+      "Office-object-specific automatic caption setup remains outside the represented options."
     ],
     "evidence": {
       "local": [
@@ -63,6 +65,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "CaptionNumberSample"
         }
       ],
       "upstream": [
@@ -109,6 +123,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf153244.py",
           "marker": "test_tdf153244"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::InvalidatePreview"
         }
       ]
     }

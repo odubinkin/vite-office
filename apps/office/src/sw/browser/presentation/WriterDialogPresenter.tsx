@@ -228,6 +228,7 @@ export function WriterDialogPresenter({
       {request?.request.kind === "caption" && (
         <WriterCaptionDialog
           key={request.id}
+          view={view}
           input={request.request.input}
           close={
             /** Completes the original caption modal and restores editor focus. @param result - Accepted caption. @returns Nothing. */

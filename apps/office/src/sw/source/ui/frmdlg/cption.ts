@@ -90,9 +90,20 @@ export function DrawChapterSample(doc: SwDoc, category: string): string {
   return chapter ? chapter + delimiter : "";
 }
 
-/** Builds the original one-number sample. @param value - Caption draft. @param chapter - Formatted heading sample. @returns Dialog preview. */
-export function DrawCaptionSample(value: SwCaptionOptions, chapter = ""): string {
-  if (value.category === "") return value.caption;
+/** Original sequence formats offered by both caption dialogs. */
+export const WRITER_CAPTION_NUMBER_FORMATS = [
+  [SvxNumType.SVX_NUM_CHARS_UPPER_LETTER, "A, B, C, …"],
+  [SvxNumType.SVX_NUM_CHARS_LOWER_LETTER, "a, b, c, …"],
+  [SvxNumType.SVX_NUM_ROMAN_UPPER, "I, II, III, …"],
+  [SvxNumType.SVX_NUM_ROMAN_LOWER, "i, ii, iii, …"],
+  [SvxNumType.SVX_NUM_ARABIC, "1, 2, 3, …"],
+  [SvxNumType.SVX_NUM_NUMBER_NONE, "None"],
+  [SvxNumType.SVX_NUM_CHARS_UPPER_LETTER_N, "A, …, AA, …"],
+  [SvxNumType.SVX_NUM_CHARS_LOWER_LETTER_N, "a, …, aa, …"],
+] as const;
+
+/** Returns the original single-number sample for a sequence format. @param numbering - Native numbering identifier. @returns Representative value. */
+export function CaptionNumberSample(numbering: number): string {
   const samples: Readonly<Record<number, string>> = {
     [SvxNumType.SVX_NUM_CHARS_UPPER_LETTER]: "A",
     [SvxNumType.SVX_NUM_CHARS_UPPER_LETTER_N]: "A",
@@ -101,7 +112,13 @@ export function DrawCaptionSample(value: SwCaptionOptions, chapter = ""): string
     [SvxNumType.SVX_NUM_ROMAN_UPPER]: "I",
     [SvxNumType.SVX_NUM_ROMAN_LOWER]: "i",
   };
-  const number = samples[value.numbering] ?? "1";
+  return samples[numbering] ?? "1";
+}
+
+/** Builds the original one-number sample. @param value - Caption draft. @param chapter - Formatted heading sample. @returns Dialog preview. */
+export function DrawCaptionSample(value: SwCaptionOptions, chapter = ""): string {
+  if (value.category === "") return value.caption;
+  const number = CaptionNumberSample(value.numbering);
   const prefix =
     value.numbering === SvxNumType.SVX_NUM_NUMBER_NONE
       ? ""

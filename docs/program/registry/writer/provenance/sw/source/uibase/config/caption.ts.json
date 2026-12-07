@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/config/caption.ts",
+    "upstreamPath": "sw/source/uibase/config/caption.cxx",
+    "localSymbols": [
+      "CreateCaptionOption"
+    ],
+    "upstreamSymbols": [
+      "InsCaptionOpt::InsCaptionOpt"
+    ],
+    "preservedResponsibilities": [
+      "Defines the original automatic caption record for Writer object kinds and its configuration defaults."
+    ],
+    "omittedResponsibilities": [
+      "OLE identities have no represented automatic captions in this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/config/caption.ts",
+          "marker": "CreateCaptionOption"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/caption.cxx",
+          "marker": "InsCaptionOpt::InsCaptionOpt"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Writer.xcs",
+          "marker": "oor:name=\"CaptionOrderNumberingFirst\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwModuleOptions::GetCapOption"
+        }
+      ]
+    }
+  }
+}
