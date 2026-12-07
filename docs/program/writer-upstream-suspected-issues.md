@@ -7928,3 +7928,13 @@ uses the same test. Neither branch checks the preceding SVG command family.
 Consequently a smooth cubic after a quadratic, or a smooth quadratic after
 a cubic, can reflect the previous segment's handle. Writer preserves this
 source behavior before it converts the contour to flattened UNO property points.
+
+## WRITER-049: A contour in a line's spacing band can start at an unsigned-short sentinel
+
+[The native contour sweep](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/editeng/source/misc/txtrange.cxx#L320)
+initializes the minimum occupied coordinate to `USHRT_MAX` when the first
+vertex lies in an adjacent spacing band. The sweep then lowers that minimum
+as needed. If the entire contour stays in that band and its occupied
+coordinates exceed 65535 twips, the returned interval can begin at the
+sentinel rather than at the contour. Writer preserves this starting condition
+and covers it in the line-range test.

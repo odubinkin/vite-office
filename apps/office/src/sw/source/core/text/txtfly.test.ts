@@ -9,7 +9,12 @@ import { SwDoc } from "../doc/doc";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetObjRectWithSpaces } from "../layout/anchoredobject";
 import { TransformFrameArea } from "../layout/wsfrm";
-import { AnchoredObjToRect, GetSurroundForTextWrap } from "./txtfly";
+import {
+  AnchoredObjToRect,
+  CreateTextFlyContourRanger,
+  GetSurroundForTextWrap,
+  GetTextFlyContourRanges,
+} from "./txtfly";
 
 /** Represents the native LR horizontal master around one fly. */
 const master = { printLeft: 0, printRight: 3499, rightToLeft: false, atAnchor: true };
@@ -56,6 +61,38 @@ it("resolves wrap sides around transformed bounds and admits the original ideal-
   } finally {
     surround.Dispose();
     anchor.Dispose();
+    frame.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("retains the native contour intervals before extending the chosen wrap side", /** Checks the line exclusion shared by full, one-sided and no-side text wrapping. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const frame = new SwFlyFrameFormat(doc.GetAttrPool(), "Compound", doc.GetDfltFrameFormat());
+  try {
+    const ranger = CreateTextFlyContourRanger(frame, [
+      [
+        [100, 20],
+        [200, 20],
+        [200, 90],
+        [100, 90],
+      ],
+      [
+        [300, 20],
+        [360, 20],
+        [360, 90],
+        [300, 90],
+      ],
+    ]);
+    const context = { ...master, printLeft: 120, printRight: 550 };
+    expect(GetTextFlyContourRanges(ranger, [35, 45], Wrap.PARALLEL, context)).toEqual([
+      [120, 200],
+      [300, 360],
+    ]);
+    expect(GetTextFlyContourRanges(ranger, [35, 45], Wrap.LEFT, context)).toEqual([[120, 550]]);
+    expect(GetTextFlyContourRanges(ranger, [35, 45], Wrap.RIGHT, context)).toEqual([[120, 360]]);
+    expect(GetTextFlyContourRanges(ranger, [95, 105], Wrap.NONE, context)).toEqual([]);
+  } finally {
     frame.Dispose();
     doc.Dispose();
   }

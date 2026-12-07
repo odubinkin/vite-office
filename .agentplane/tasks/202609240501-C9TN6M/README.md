@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 431
+revision: 432
 origin:
   system: "manual"
 depends_on:
@@ -821,6 +821,17 @@ comments:
       - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
       - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer uses the native outer TextRanger sweep for compound contour exclusions. Its line-band intervals preserve separate ranges, hole parity, the outside-only mode, and independent distances on all four edges. The browser projector uses the resulting intervals to keep separated occupied bands in its edge-attached float and lets lines fill the vertical gaps. The source's large-coordinate starting condition in an adjacent spacing band is preserved and recorded as WRITER-049.
+
+      - Shared: `npm run test:shared -- txtrange --maxWorkers=2` passed three tests for parity, outside limits, independent directional distances, vertical writing axes, the cache and the documented large-coordinate behavior.
+      - Writer: `npm run test:writer -- writer-graphic-wrap txtfly odt-image-contour native-frame-wrap --maxWorkers=2` passed 15 tests in five files. The focused coverage includes opposite wrap sides, compound CSS bands, asymmetric spacing, and existing ODT contour and frame commands.
+      - Differential: 1600 deterministic band cases matched the pinned C++ SvxBoundArgs sweep compiled locally in a standalone harness. The cases varied ring shapes, ring counts, closed and implicit-closed representations, spacing, line bands, vertical axes and outside mode.
+      - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
+      - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
 
 events:
   -
@@ -1754,9 +1765,22 @@ events:
       - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
       - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
+  -
+    type: "comment"
+    at: "2026-12-07T15:41:32.453Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer uses the native outer TextRanger sweep for compound contour exclusions. Its line-band intervals preserve separate ranges, hole parity, the outside-only mode, and independent distances on all four edges. The browser projector uses the resulting intervals to keep separated occupied bands in its edge-attached float and lets lines fill the vertical gaps. The source's large-coordinate starting condition in an adjacent spacing band is preserved and recorded as WRITER-049.
+
+      - Shared: `npm run test:shared -- txtrange --maxWorkers=2` passed three tests for parity, outside limits, independent directional distances, vertical writing axes, the cache and the documented large-coordinate behavior.
+      - Writer: `npm run test:writer -- writer-graphic-wrap txtfly odt-image-contour native-frame-wrap --maxWorkers=2` passed 15 tests in five files. The focused coverage includes opposite wrap sides, compound CSS bands, asymmetric spacing, and existing ODT contour and frame commands.
+      - Differential: 1600 deterministic band cases matched the pinned C++ SvxBoundArgs sweep compiled locally in a standalone harness. The cases varied ring shapes, ring counts, closed and implicit-closed representations, spacing, line bands, vertical axes and outside mode.
+      - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
+      - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T15:28:36.442Z"
+doc_updated_at: "2026-12-07T15:41:32.453Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

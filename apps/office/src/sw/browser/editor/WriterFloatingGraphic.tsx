@@ -167,6 +167,7 @@ export function WriterFloatingGraphic({
         contourEnabled && graphic.HasContour()
           ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
           : undefined,
+        height,
       )
     : undefined;
   const reservesShape = wrap && wrap.width > 0;

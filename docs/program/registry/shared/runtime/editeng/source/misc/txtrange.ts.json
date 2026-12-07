@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/editeng/source/misc/txtrange.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "text-contour-ranges",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/editeng/source/misc/txtrange.ts#TextRanger",
+        "apps/office/src/editeng/source/misc/txtrange.ts#GetTextRanges",
+        "apps/office/src/editeng/source/misc/txtrange.ts#TextRangeSpacing",
+        "apps/office/src/editeng/source/misc/txtrange.ts#TextRangePolygon",
+        "apps/office/src/editeng/source/misc/txtrange.test.ts#keeps holes and disconnected intervals",
+        "apps/office/src/editeng/source/misc/txtrange.test.ts#applies the independent upper, lower and inline shoulders",
+        "apps/office/src/editeng/source/misc/txtrange.test.ts#retains the native unsigned-short minimum seed",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#TextRanger::GetTextRanges",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#SvxBoundArgs::Calc",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#SvxBoundArgs::NoteFarPoint_",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#SvxBoundArgs::NoteRange"
+      ],
+      "justification": "Sweeps original contour boundaries over native text-line bands, retaining exterior collapse, parity crossings, directional spacing and the bounded range cache. Inner EditEngine text areas and separate line-stroke polygons are outside the Writer outer-range slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "TextRanger",
+        "GetTextRanges",
+        "TextRangeSpacing",
+        "TextRangePolygon"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "editeng/source/misc/txtrange.cxx",
+      "upstreamSymbols": [
+        "TextRanger::GetTextRanges",
+        "SvxBoundArgs::Calc",
+        "SvxBoundArgs::NoteFarPoint_",
+        "SvxBoundArgs::NoteRange"
+      ]
+    }
+  }
+}

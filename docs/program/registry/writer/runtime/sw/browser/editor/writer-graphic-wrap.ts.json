@@ -26,9 +26,12 @@
         "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::GetContour",
         "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
         "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#regenerates a saved automatic contour",
-        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#distinguishes an empty generated contour"
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#distinguishes an empty generated contour",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#SvxBoundArgs::NoteFarPoint_",
+        "apps/office/src/sw/browser/editor/writer-graphic-wrap.test.ts#projects separate occupied line bands",
+        "apps/office/src/sw/browser/editor/writer-graphic-wrap.test.ts#attaches a physical left wrap to the right float"
       ],
-      "justification": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter. Projects a single authored contour with uniform text spacing into an edge-touching browser float shape. Keeps an available empty contour from reserving a rectangular text exclusion.",
+      "justification": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter. Projects a single authored contour with uniform text spacing into an edge-touching browser float shape. Keeps an available empty contour from reserving a rectangular text exclusion. Compiles native contour line intervals and four unequal spacing values into distinct occupied bands on an edge-attached browser float.",
       "knownViolations": [],
       "localSymbols": [
         "UsesGraphicFloatWrap",

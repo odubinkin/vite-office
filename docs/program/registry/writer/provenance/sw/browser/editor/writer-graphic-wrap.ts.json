@@ -9,7 +9,8 @@
     "responsibilities": [
       "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape.",
       "Projects a single authored contour with uniform text spacing into an edge-touching browser float shape.",
-      "Keeps an available empty contour from reserving a rectangular text exclusion."
+      "Keeps an available empty contour from reserving a rectangular text exclusion.",
+      "Compiles native contour line intervals and four unequal spacing values into distinct occupied bands on an edge-attached browser float."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -44,6 +45,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "distinguishes an empty generated contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-graphic-wrap.test.ts",
+          "marker": "projects separate occupied line bands"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-graphic-wrap.test.ts",
+          "marker": "attaches a physical left wrap to the right float"
         }
       ],
       "upstream": [

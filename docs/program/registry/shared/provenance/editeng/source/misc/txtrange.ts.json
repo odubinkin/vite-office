@@ -1,0 +1,78 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/editeng/source/misc/txtrange.ts",
+    "upstreamPath": "editeng/source/misc/txtrange.cxx",
+    "localSymbols": [
+      "TextRanger",
+      "GetTextRanges",
+      "TextRangeSpacing",
+      "TextRangePolygon"
+    ],
+    "upstreamSymbols": [
+      "TextRanger::GetTextRanges",
+      "SvxBoundArgs::Calc",
+      "SvxBoundArgs::NoteFarPoint_",
+      "SvxBoundArgs::NoteRange"
+    ],
+    "preservedResponsibilities": [
+      "Sweeps original contour boundaries over native text-line bands, retaining exterior collapse, parity crossings, directional spacing and the bounded range cache."
+    ],
+    "omittedResponsibilities": [
+      "Inner EditEngine text areas and separate line-stroke polygons are outside the Writer outer-range slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.ts",
+          "marker": "TextRanger"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.ts",
+          "marker": "GetTextRanges"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.ts",
+          "marker": "TextRangeSpacing"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.ts",
+          "marker": "TextRangePolygon"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.test.ts",
+          "marker": "keeps holes and disconnected intervals"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.test.ts",
+          "marker": "applies the independent upper, lower and inline shoulders"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.test.ts",
+          "marker": "retains the native unsigned-short minimum seed"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx",
+          "marker": "TextRanger::GetTextRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx",
+          "marker": "SvxBoundArgs::Calc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx",
+          "marker": "SvxBoundArgs::NoteFarPoint_"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx",
+          "marker": "SvxBoundArgs::NoteRange"
+        }
+      ]
+    }
+  }
+}

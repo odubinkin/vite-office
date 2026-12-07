@@ -22,13 +22,19 @@
         "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts#rotating a wrapped graphic updates the shaped line",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect",
-        "vendor/libreoffice-reference/sw/source/core/layout/anchoredobject.cxx#SwAnchoredObject::GetObjRectWithSpaces"
+        "vendor/libreoffice-reference/sw/source/core/layout/anchoredobject.cxx#SwAnchoredObject::GetObjRectWithSpaces",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect",
+        "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#TextRanger::GetTextRanges",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the native contour intervals",
+        "apps/office/src/editeng/source/misc/txtrange.test.ts#keeps holes and disconnected intervals"
       ],
-      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation.",
+      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation. Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals.",
       "knownViolations": [],
       "localSymbols": [
         "GetSurroundForTextWrap",
-        "AnchoredObjToRect"
+        "AnchoredObjToRect",
+        "CreateTextFlyContourRanger",
+        "GetTextFlyContourRanges"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/text/txtfly.cxx",
