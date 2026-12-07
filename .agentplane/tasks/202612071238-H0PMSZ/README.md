@@ -1,10 +1,11 @@
 ---
 id: "202612071238-H0PMSZ"
 title: "Connect Calc worksheet zoom controls and persisted view geometry"
-status: "DOING"
+result_summary: "Calc worksheet zoom is connected from the View and status controls to the live sheet geometry and native persisted settings."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/zoom-provenance.log"
   findings:
     - "The upstream sequence, typed zoom state, frozen crossing and ODS fallback are exercised. The recorded print-layout and desktop service limits are explicit."
-commit: null
+commit:
+  hash: "9935cf8c7589e6681190c9ba6474bfcbfc8dbadd"
+  message: "✨ H0PMSZ calc: connect worksheet zoom and native view settings"
 comments:
   -
     author: "CODER"
     body: "Start: port worksheet zoom state, native controls, and scaled Calc grid geometry."
+  -
+    author: "CODER"
+    body: "Verified: Original Calc zoom controls, pane geometry, application synchronization and native ODS values pass targeted checks."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified pinned Calc zoom behavior, real frozen-pane selection, application synchronization, Worker/ODS history and 32 focused plus 18 final tests with one worker. All static and traceability checks passed."
+  -
+    type: "status"
+    at: "2026-12-07T13:28:25.720Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Original Calc zoom controls, pane geometry, application synchronization and native ODS values pass targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-07T13:27:04.091Z"
+doc_updated_at: "2026-12-07T13:28:25.721Z"
 doc_updated_by: "CODER"
 description: "Expose native Calc zoom controls in View and the status bar. Preserve native sheet and application zoom options, pane and scroll geometry, source zoom modes and ODS view state."
 sections:
