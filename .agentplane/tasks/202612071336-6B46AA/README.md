@@ -1,10 +1,11 @@
 ---
 id: "202612071336-6B46AA"
 title: "Implement Calc Page Break Preview and native print pagination"
-status: "DOING"
+result_summary: "Calc exposes original Page Break Preview with native automatic boundaries and connects the corresponding view and worksheet commands."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - "output/calc-next/pagebreak-provenance.log"
   findings:
     - "The unchanged source fixture and focused UI tests cover hidden and repeat geometry, page commands, view zoom and ODS. Printer metrics and drag interaction limits are recorded."
-commit: null
+commit:
+  hash: "4028a05fcd3bb0cb977c83dba52242db85ec7a44"
+  message: "✨ 6B46AA calc: connect native Page Break Preview and print pagination"
 comments:
   -
     author: "CODER"
     body: "Start: implement native pagination, page-break view mode and existing print controls."
+  -
+    author: "CODER"
+    body: "Verified: Native Calc page pagination, preview, context actions, undo history and saved view settings pass all scoped checks."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "77 affected tests and 8 final tests passed with one worker. Verified original print bounds, page preview, context and history, saved view mode, pinned fixture, and static/provenance checks."
+  -
+    type: "status"
+    at: "2026-12-07T14:08:29.877Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Native Calc page pagination, preview, context actions, undo history and saved view settings pass all scoped checks."
 doc_version: 3
-doc_updated_at: "2026-12-07T14:05:36.655Z"
+doc_updated_at: "2026-12-07T14:08:29.879Z"
 doc_updated_by: "CODER"
 description: "Implement original Calc Page Break Preview, automatic page boundaries, preview zoom, ODS view state and page-break context controls using the existing print range and manual break owners."
 sections:
