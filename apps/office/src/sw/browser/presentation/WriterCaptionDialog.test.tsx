@@ -15,6 +15,8 @@ import { SwInsertTableFlags } from "../../inc/itabenum";
 import { SwPaM, SwPosition } from "../../source/core/crsr/pam";
 import { createWriterNumFormat } from "../../source/core/doc/number";
 import { SwTextCharFormat } from "../../source/core/txtnode/txtatr2";
+import { CollectSplitFlyTables, GetFlySingleTable } from "../../source/core/layout/flycnt";
+import { FillFramePageItemSet, ResetFramePage } from "../../source/ui/frmdlg/frmpage";
 import { MakeFlySection } from "../../source/core/doc/doclay";
 import { SwStartNode } from "../../source/core/docnode/node";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
@@ -455,3 +457,80 @@ it.each([
     }
   },
 );
+
+it("replaces split floating-table layout as part of one undoable leading caption", /** Checks the native shell's split item and original cell cursor. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const nodes = doc.GetNodes();
+  const table = nodes.MakeTableNode("Floating", { width: 3600, align: "left" });
+  table.AddColumnWidth(3600);
+  const cell = nodes.AppendTableRow(table, 1, {}).GetTabBoxes()[0]?.GetParagraphs()[0];
+  assert(cell);
+  cell.SetText("Original cell");
+  shell.FocusNode(cell);
+  shell.SelTable();
+  const dialogs = view.GetDialogController();
+  try {
+    const started = view.Execute(WRITER_COMMAND_IDS.insertFrame);
+    const pending = dialogs.GetSnapshot();
+    assert(started.status === "executed" && pending?.request.kind === "frame-properties");
+    const input = pending.request.input;
+    const frameItems = input.attributes.Clone(false);
+    FillFramePageItemSet(input, { ...ResetFramePage(input), flySplit: true }, frameItems);
+    dialogs.Complete(pending.id, { attributes: frameItems, anchor: input.anchor });
+    await expect(started.value).resolves.toBe(true);
+
+    const frame = shell.GetSelectedFlyFrame();
+    assert(frame);
+    const tableNode = table.GetTableNode();
+    expect(GetFlySingleTable(frame)).toBe(tableNode);
+    expect(
+      CollectSplitFlyTables(doc).map(
+        /** Reads the native table owner. @param fly - Split fly registration. @returns Table node. */
+        (fly) => fly.table,
+      ),
+    ).toEqual([tableNode]);
+    shell.UnselectFrame();
+    shell.FocusNode(cell);
+    const history = doc.GetUndoManager().GetUndoActionCount();
+    const workspace = render(<WriterWorkbench isActive view={view} />);
+    try {
+      await caption(
+        view,
+        "Wrapped Table",
+        /** Chooses a clean caption separator for this fixture. @param dialog - Caption controls. @returns Nothing. */
+        (dialog) => {
+          fireEvent.change(dialog.getByRole("textbox", { name: "Before caption" }), {
+            target: { value: ": " },
+          });
+        },
+      );
+      const label = nodes.at(tableNode.GetIndex() - 1).GetTextNode();
+      assert(label);
+      expect(label.GetFlyFormat()).toBe(frame);
+      expect(displayedCaption(workspace.container, label)).toBe("Table 1: Wrapped Table");
+      expect(frame.GetFlySplit().GetValue()).toBe(false);
+      expect(CollectSplitFlyTables(doc)).toHaveLength(0);
+      expect(doc.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
+      act(
+        /** Restores the split policy, original table and its cell cursor together. @returns Nothing. */
+        () => {
+          expect(shell.Undo()).toBe(true);
+          expect(frame.GetFlySplit().GetValue()).toBe(true);
+          expect(GetFlySingleTable(frame)).toBe(tableNode);
+          expect(shell.GetCursor().GetPoint().GetNode()).toBe(cell);
+          expect(shell.Redo()).toBe(true);
+        },
+      );
+      expect(frame.GetFlySplit().GetValue()).toBe(false);
+      expect(nodes.at(tableNode.GetIndex() - 1)).toBe(label);
+      expect(shell.GetCursor().GetPoint().GetNode()).toBe(cell);
+    } finally {
+      workspace.unmount();
+    }
+  } finally {
+    session.Close();
+  }
+});

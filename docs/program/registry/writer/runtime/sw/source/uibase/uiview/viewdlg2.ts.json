@@ -30,9 +30,10 @@
         "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::InsertLabel",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#m_rView.GetOldGrfCat()",
         "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py#test_tdf116474_insert_caption_undo",
-        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo"
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#replaces split floating-table layout as part of one undoable leading caption"
       ],
-      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE and drawing-object caption owners and unrelated view-dialog commands remain outside this slice. Reads native category settings on child open and applies sequence master and module-order options before parent acceptance. Admits a selected raster graphic, uses its original Figure or legacy Illustration category, and selects the connected wrapper after insertion.",
+      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE and drawing-object caption owners and unrelated view-dialog commands remain outside this slice. Reads native category settings on child open and applies sequence master and module-order options before parent acceptance. Admits a selected raster graphic, uses its original Figure or legacy Illustration category, and selects the connected wrapper after insertion. Delegates the caption's shell insertion and then applies the original sequence format and field updates.",
       "knownViolations": [],
       "localSymbols": [
         "createCaptionSlot",

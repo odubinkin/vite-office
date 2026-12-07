@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/frmedt/fews.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/frmedt/fews.ts#InsertLabel",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#replaces split floating-table layout as part of one undoable leading caption",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::InsertLabel",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::IsFlySplitAllowed",
+        "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx#SwUndoInsertLabel::UndoImpl"
+      ],
+      "justification": "Applies the original shell label undo group and disables splitting for the table's admitted floating frame before adding its caption. Unrepresented layout split admission paths and the remainder of the pinned frame editing source are outside this owner.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InsertLabel"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/frmedt/fews.cxx",
+      "upstreamSymbols": [
+        "SwFEShell::InsertLabel"
+      ]
+    }
+  }
+}

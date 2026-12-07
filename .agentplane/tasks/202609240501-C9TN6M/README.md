@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 416
+revision: 417
 origin:
   system: "manual"
 depends_on:
@@ -632,6 +632,20 @@ comments:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
       - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Split floating tables now drop their split permission when a caption is inserted. Writer uses the existing floating-table layout admission, applies the native fly item, and retains both changes in one shell undo group. Reverting the group restores the original fly format, table identity, and cell cursor. The view delegates label insertion to the native frame-editing shell owner and separately updates sequence fields. Table and ordinary frame labels capture cursor positions before and after insertion.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog native-insert-frame-dialog native-frame-content-history native-frame-properties-dialog WriterTableBackground native-fly-anchor odt-inline-graphics --maxWorkers=3`.
+      - Result: 33 tests passed in 7 files. The mounted regression inserts a native split table frame, inserts its heading, verifies the original table remains inside that frame, and checks one-step undo and redo with the original editing position.
+      - Commands: Scoped ESLint and Prettier, JSDoc and dependency-boundary checks, file-size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
 
 events:
   -
@@ -1346,9 +1360,25 @@ events:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
       - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:09:46.025Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Split floating tables now drop their split permission when a caption is inserted. Writer uses the existing floating-table layout admission, applies the native fly item, and retains both changes in one shell undo group. Reverting the group restores the original fly format, table identity, and cell cursor. The view delegates label insertion to the native frame-editing shell owner and separately updates sequence fields. Table and ordinary frame labels capture cursor positions before and after insertion.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog native-insert-frame-dialog native-frame-content-history native-frame-properties-dialog WriterTableBackground native-fly-anchor odt-inline-graphics --maxWorkers=3`.
+      - Result: 33 tests passed in 7 files. The mounted regression inserts a native split table frame, inserts its heading, verifies the original table remains inside that frame, and checks one-step undo and redo with the original editing position.
+      - Commands: Scoped ESLint and Prettier, JSDoc and dependency-boundary checks, file-size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T12:04:28.021Z"
+doc_updated_at: "2026-12-07T12:09:46.025Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

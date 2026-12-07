@@ -5,7 +5,7 @@ import { RES_KEEP } from "../../../inc/hintids";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
-import { MakeFlySection, type SwLabelOptions } from "../doc/doclay";
+import { InsertLabel, MakeFlySection, type SwLabelOptions } from "../doc/doclay";
 import { InsertGraphicLabel, type SwCaptionFly } from "../doc/doclay-caption";
 import type { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
@@ -543,15 +543,21 @@ export class SwUndoInsLayFormat extends SwUndo {
 export class SwUndoInsertLabel extends SwUndo {
   private detached = false;
 
-  /** Captures the inserted paragraph and the original table keep item. @param node - Inserted label. @param boundary - Original insertion boundary. @param before - Displayed cursor. @param table - Table with a following caption. @param keep - Prior explicit table keep item. @returns Nothing. */
+  private readonly node: SwTextNode;
+
+  /** Captures cursor indices before inserting the label and retains the old keep item. @param doc - Document owner. @param boundary - Original insertion boundary. @param options - Accepted label. @param keepWithTable - Keep a leading label with its table. @param before - Displayed cursor. @param table - Table with a following caption. @param keep - Prior explicit table keep item. @returns Nothing. */
   public constructor(
-    private readonly node: SwTextNode,
+    doc: SwDoc,
     private readonly boundary: SwNode,
+    options: SwLabelOptions,
+    keepWithTable: boolean,
     before: SwUndoCursorState,
     private readonly table?: SwTableNode,
     private readonly keep?: SfxPoolItem,
   ) {
-    super("Insert Caption", before, before);
+    super("Insert Caption", before);
+    this.node = InsertLabel(doc, boundary, options, keepWithTable);
+    this.SetAfterCursor(before);
   }
 
   /** Removes the label and restores original table formatting. @param context - Writer history context. @returns Nothing. */

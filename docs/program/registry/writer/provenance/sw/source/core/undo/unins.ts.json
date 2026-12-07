@@ -52,6 +52,10 @@
         {
           "path": "apps/office/src/sw/source/core/undo/unins.ts",
           "marker": "SwUndoInsertObjectLabel"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "replaces split floating-table layout as part of one undoable leading caption"
         }
       ],
       "upstream": [
@@ -102,6 +106,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py",
           "marker": "test_tdf116474_insert_caption_undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::InsertLabel"
         }
       ]
     },
@@ -131,7 +139,8 @@
       "Allocates or restores the same Writer text fly and moves represented native text ranges within one insertion history action. Supplies the layout undo entry from undobj1.cxx alongside existing Writer insertion history.",
       "Relocates the original complete table section using MoveNodeRange, clears the seeded fly paragraph and restores the original table structure and selection on undo.",
       "Retains the original inserted label through undo and redo and restores the previous explicit table keep item.",
-      "Restores both the original graphic attributes and caption wrapper in one action without duplicating the as-character marker."
+      "Restores both the original graphic attributes and caption wrapper in one action without duplicating the as-character marker.",
+      "Captures separate pre- and post-insertion numeric cursor boundaries for labels before the editing position."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unins.cxx",

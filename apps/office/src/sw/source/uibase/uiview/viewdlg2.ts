@@ -1,14 +1,9 @@
 /** @fileoverview Writer caption dialog admission and native InsertCaption routing. */
-import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
-import { RES_KEEP } from "../../../inc/hintids";
 import { GetCaptionFlyMarker } from "../../core/doc/doclay-caption";
-import type { SwFlyFrameFormat } from "../../core/layout/atrfrm";
-import { InsertLabel } from "../../core/doc/doclay";
-import type { SwNode, SwTableNode } from "../../core/docnode/node";
 import { SwGetSetExpType } from "../../core/fields/expfld";
-import { SwUndoInsertLabel, SwUndoInsertObjectLabel } from "../../core/undo/unins";
+import { InsertLabel, type SwLabelTarget } from "../../core/frmedt/fews";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
 import {
@@ -20,14 +15,12 @@ import {
 } from "../../ui/frmdlg/cption";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 
-/** Native section boundary of the active table or text frame. */
-type CaptionTarget = Readonly<{ start: SwNode; table?: SwTableNode; graphic?: SwFlyFrameFormat }>;
 const categories = new WeakMap<SwWrtShell, { table?: string; frame?: string; graphic?: string }>();
 let separator = ": ";
 let numberingFirst = false;
 
 /** Captures the actual table or text frame whose label will be inserted. @param shell - Current editing shell. @returns Native caption owner. */
-function GetCaptionTarget(shell: SwWrtShell): CaptionTarget | undefined {
+function GetCaptionTarget(shell: SwWrtShell): SwLabelTarget | undefined {
   if (shell.GetViewOptions().IsReadonly() || shell.HasReadonlySel() || shell.IsTableMode())
     return undefined;
   const node = shell.GetCursor().GetPoint().GetNode();
@@ -128,55 +121,16 @@ export function createCaptionSlot(
   };
 }
 
-/** Applies a Table/Fly caption as one original label history operation. @param shell - Editing shell. @param owner - Captured native target. @param options - Accepted caption. @returns Nothing. */
-function InsertCaption(shell: SwWrtShell, owner: CaptionTarget, options: SwCaptionOptions): void {
+/** Applies a caption through the native shell and updates its document sequence. @param shell - Active Writer shell. @param owner - Captured label owner. @param options - Accepted caption. @returns Nothing. */
+function InsertCaption(shell: SwWrtShell, owner: SwLabelTarget, options: SwCaptionOptions): void {
   const doc = shell.GetDoc();
-  const nodes = doc.GetNodes();
-  const start = owner.start;
-  const boundary = nodes.at(
-    options.before
-      ? start.GetIndex() + (owner.table ? 0 : 1)
-      : start.EndOfSectionIndex() + (owner.table ? 1 : 0),
+  const fields = doc.getIDocumentFieldsAccess();
+  doc.RunModelTransaction(
+    /** Inserts the native label and refreshes the original sequence fields. @returns Nothing. */
+    () => {
+      InsertLabel(shell, owner, options);
+      fields.FindSetExpFieldType(options.category)?.SetSeqFormat(options.numbering);
+      fields.UpdateRefFields();
+    },
   );
-  const table = options.before ? undefined : owner.table;
-  const tableFormat = table?.GetTable().GetFrameFormat();
-  const keep = tableFormat?.GetAttrSet().Get(RES_KEEP);
-  const changesKeep = keep instanceof SfxBoolItem && !keep.GetValue();
-  const afterTable = changesKeep ? table : undefined;
-  const format = changesKeep ? tableFormat : undefined;
-  const before = shell.CaptureCursorState();
-  try {
-    doc.RunModelTransaction(
-      /** Publishes the new paragraph, field, keep item and repaint together. @returns Nothing. */
-      () => {
-        const undo = doc.GetUndoManager();
-        if (owner.graphic) {
-          const action = new SwUndoInsertObjectLabel(owner.graphic, options, before);
-          if (undo.DoesUndo()) undo.AddUndoAction(action);
-          else action.Dispose();
-          shell.SelectFlyFrame(action.GetFormat());
-        } else {
-          const label = InsertLabel(doc, boundary, options, Boolean(owner.table && options.before));
-          if (undo.DoesUndo())
-            undo.AddUndoAction(
-              new SwUndoInsertLabel(
-                label,
-                boundary,
-                before,
-                afterTable,
-                format?.GetAttrSet().GetItemIfSet(RES_KEEP, false)?.Clone() ?? undefined,
-              ),
-            );
-          format?.SetFormatAttr(new SfxBoolItem(RES_KEEP, true));
-        }
-        doc
-          .getIDocumentFieldsAccess()
-          .FindSetExpFieldType(options.category)
-          ?.SetSeqFormat(options.numbering);
-        doc.getIDocumentFieldsAccess().UpdateRefFields();
-      },
-    );
-  } finally {
-    before.pendingCharacterItems.Dispose();
-  }
 }
