@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "cursor-navigation",
     "capabilityIds": [
-      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312"
+      "CAP-79d5b0e7-589c-4d2e-95de-1a290e3db312",
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,13 +18,17 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/source/core/data/table1.cursor.ts",
-        "apps/office/src/sc/source/core/data/table1.cursor.test.ts"
+        "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table1.cxx"
       ],
-      "justification": "Combines printable cell, note and attribute bounds and implements hidden-span data-area motion.",
+      "justification": "Combines printable cell, note and attribute bounds and implements hidden-span data-area motion.\n6B46AA: Scans original row and column spans to derive printable bounds independently of the browser viewport.",
       "knownViolations": [],
       "localSymbols": [
         "GetPrintArea",
-        "FindAreaPos"
+        "FindAreaPos",
+        "GetPrintAreaHor",
+        "GetPrintAreaVer"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "sc/source/core/data/table1.cxx",

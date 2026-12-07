@@ -58,7 +58,8 @@
       "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane.",
       "Places the preview within the original grid panes without changing the user's marked range.",
       "Projects active brush pointer feedback and forwards cancellation with the original completed capture.",
-      "Applies the active zoom to paint and pointer hits across the original pane geometry."
+      "Applies the active zoom to paint and pointer hits across the original pane geometry.",
+      "Paints the native non-printed background without moving worksheet cells or pane geometry."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -221,6 +222,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [

@@ -10514,3 +10514,25 @@ current data tab's column and row geometry.
 
 - [Source marked-tab check](../../vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx#L1431)
 - [Calc optimal zoom geometry](../../apps/office/src/sc/source/ui/view/tabview2.zoom.ts)
+
+## CALC-1071: Reset Print Scaling retains fit-width and fit-height settings
+
+The native reset stores 100% and clears the total-page limit. The separate
+fit-width and fit-height item remains present. Print pagination gives that
+item precedence over percentage scaling, while the command's availability
+checks only the two reset items. Calc preserves the resulting disabled
+reset command and active fit dimensions.
+
+- [Native print reset](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L479)
+- [Source scale and page-count update](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx#L2003)
+- [Source pagination precedence](../../vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx#L2887)
+- [Calc context command regression](../../apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx)
+
+## CALC-1072: Preview equality only compares print ranges
+
+The native page-break data equality operator compares the count and cell
+bounds of print ranges. It treats records with the same bounds and changed
+page boundaries as equal. Calc preserves the original range-only comparison.
+
+- [Source equality contract](../../vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx#L74)
+- [Calc native page-boundary regression](../../apps/office/src/sc/source/core/data/table5.page-breaks.test.ts)

@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414"
+      "CAP-b1aaeed5-a8f2-42ee-89e7-44902ca6a414",
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -21,16 +22,20 @@
         "apps/office/src/sc/browser/presentation/calc-page-style.test.tsx",
         "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
         "apps/office/src/sc/browser/presentation/calc-recalculation.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx"
       ],
-      "justification": "Applies original Page Style slot output, rebinds renamed shared style usages, and invalidates their page geometry. Routes ordinary and hard recalculation through the document and publishes source refresh hints. Adjusts used row heights and invalidates sheets with the changed cell style.",
+      "justification": "Applies original Page Style slot output, rebinds renamed shared style usages, and invalidates their page geometry. Routes ordinary and hard recalculation through the document and publishes source refresh hints. Adjusts used row heights and invalidates sheets with the changed cell style.\n6B46AA: Updates the two native reset items on the current page style and refreshes print geometry and history.",
       "knownViolations": [],
       "localSymbols": [
         "CreatePageStyleRequest",
         "ApplyPageStyle",
         "PageStyleModified",
         "DoRecalc",
-        "DoHardRecalc"
+        "DoHardRecalc",
+        "SetPrintZoom",
+        "ApplyPrintZoom",
+        "GetPrintZoom"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/docshell/docsh4.cxx",

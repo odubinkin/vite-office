@@ -1,4 +1,5 @@
 /** @fileoverview Bounded ScDocShell lifecycle,ODS filter and shared Sfx history ownership. Browser primary media use existing Sfx acknowledgement/generation contracts;native drawing/formatting services remain unported. */
+import { SetPrintZoom } from "./docsh4";
 import { DoConsolidate } from "./docsh5.consolidate";
 import { UpdateTableLinks } from "./tablink";
 import { ResolveSpilledOutputs } from "./docsh5.spill";
@@ -200,6 +201,7 @@ export class ScDocShell extends SfxObjectShell {
   GetDocument(): ScDocument {
     return this.document;
   }
+  SetPrintZoom = SetPrintZoom;
   GetChangeAction = GetChangeAction.bind(null, this);
 
   /** Sets the original tracked change comment and marks the workbook modified. @param action - Tracked action. @param comment - Entered text. @returns Nothing. */

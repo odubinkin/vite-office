@@ -73,7 +73,8 @@
       "Exposes the source modeless reference request to the actual worksheet canvas.",
       "Lets the existing sheet canvas pick references for the active statistical child.",
       "Binds original slot mode and worksheet pointer completion to the mounted grid.",
-      "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes."
+      "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes.",
+      "Binds calculated source preview ranges to the mounted worksheet grid."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -316,6 +317,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [

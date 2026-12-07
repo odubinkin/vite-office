@@ -237,6 +237,7 @@ export class ScTabViewShell extends ScViewFunc {
       const active = document.GetVisibleTab();
       this.SetTabNo(document.FetchTable(active) ? active : 0, true);
     }
+    this.UpdatePageBreakData();
   }
   /** Original borrowed frame-line pointer. @returns Actual default line or absence. */
   GetDefaultFrameLine(): SvxBorderLine | undefined {

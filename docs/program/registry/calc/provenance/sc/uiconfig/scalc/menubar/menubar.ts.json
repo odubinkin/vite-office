@@ -15,7 +15,8 @@
       "calcAuditingPopupItems",
       "calcCellEditPopupItems",
       "calcRowHeaderPopupItems",
-      "calcColumnHeaderPopupItems"
+      "calcColumnHeaderPopupItems",
+      "calcPageBreakPopupItems"
     ],
     "upstreamSymbols": [
       ".uno:"
@@ -26,7 +27,8 @@
       "Projects the pinned auditing popup placements, separators and command URLs through the normal popup presenter.",
       "Projects the pinned celledit resource's native Character and Reset Attributes placement.",
       "Projects the generated source row-header resource into the shared browser menu.",
-      "Projects the generated source column-header resource into the shared browser menu."
+      "Projects the generated source column-header resource into the shared browser menu.",
+      "Hosts the generated native Page Break Preview context menu resources in the browser dispatcher."
     ],
     "omittedResponsibilities": [
       "Unported native operations remain unavailable; this task adds source resource projection, not new spreadsheet execution services.",
@@ -73,6 +75,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/menubar/menubar.ts",
+          "marker": "calcPageBreakPopupItems"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -91,6 +101,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/celledit.xml",
           "marker": ".uno:FontDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/pagebreak.xml",
+          "marker": ".uno:ResetPrintZoom"
         }
       ]
     }

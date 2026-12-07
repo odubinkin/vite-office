@@ -1,4 +1,10 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
+import {
+  DeletePageBreak,
+  InsertPageBreak,
+  RemoveManualBreaks,
+  SetPrintZoom,
+} from "./viewfun2.page-break";
 import { ImportTables } from "./viewfun2.import-tables";
 import { FillSimple } from "./viewfun2";
 import { FillSeries, type FillSeriesOptions } from "./viewfun2.fill-series";
@@ -452,28 +458,10 @@ export class ScViewFunc extends ScTabView {
     this.ErrorMessage(tester.GetMessageId());
     return false;
   }
-  /** Inserts the manual break at the original view cursor, or the supplied address. @param columns - Column axis. @param record - Record history. @param position - Explicit cursor override. @param setModified - Mark the document modified. @returns Success. */
-  InsertPageBreak(
-    columns: boolean,
-    record = true,
-    position = this.PageBreakCursor(),
-    setModified = true,
-  ): boolean {
-    return this.shell.GetDocFunc().InsertPageBreak(columns, position, record, setModified);
-  }
-  /** Deletes the manual break at the original view cursor, or the supplied address. @param columns - Column axis. @param record - Record history. @param position - Explicit cursor override. @param setModified - Mark the document modified. @returns Success. */
-  DeletePageBreak(
-    columns: boolean,
-    record = true,
-    position = this.PageBreakCursor(),
-    setModified = true,
-  ): boolean {
-    return this.shell.GetDocFunc().RemovePageBreak(columns, position, record, setModified);
-  }
-  /** Obtains the break position independently of the marked cell range. @returns Native address. */
-  private PageBreakCursor(): ScAddress {
-    return new ScAddress(this.data.GetCurX(), this.data.GetCurY(), this.data.CurrentTabForData());
-  }
+  InsertPageBreak = InsertPageBreak;
+  DeletePageBreak = DeletePageBreak;
+  RemoveManualBreaks = RemoveManualBreaks;
+  SetPrintZoom = SetPrintZoom;
   /** Applies native ranges and optional repeated titles to the marked sheets. @param entire - Whole sheet. @param print - Print range string or current selection. @param columns - Repeated columns when supplied. @param rows - Repeated rows when supplied. @param add - Append print areas. @returns Nothing. */
   SetPrintRanges(
     entire: boolean,

@@ -27,7 +27,8 @@
       "AppendTable",
       "ToggleSheetRTL",
       "DeleteContents",
-      "FillSeries"
+      "FillSeries",
+      "RemoveManualBreaks"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -68,7 +69,8 @@
       "Forwards native protect and unprotect view operations to the document function.",
       "Applies the original cursor or mark through the worksheet view.",
       "Attaches the native import to the actual worksheet view.",
-      "Exposes the original Fill Series method through the active Calc view."
+      "Exposes the original Fill Series method through the active Calc view.",
+      "Routes native manual-break functions through the existing worksheet view shell."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -270,6 +272,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -368,6 +378,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::RemoveManualBreaks("
         }
       ]
     }

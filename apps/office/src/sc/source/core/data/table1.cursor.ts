@@ -1,6 +1,6 @@
 /** @fileoverview Cursor data boundaries and printable endpoints from Calc table1.cxx. */
 import { element_type_empty } from "../../../inc/mtvelements";
-import { GetLastVisibleAttr, IsVisibleAttrEqual } from "./attarray.visible";
+import { GetLastVisibleAttr, HasVisibleAttrIn, IsVisibleAttrEqual } from "./attarray.visible";
 import type { ScColumn } from "./column";
 import type { ScTable } from "./table";
 
@@ -53,6 +53,54 @@ export function GetPrintArea(
   col[0] = endCol;
   row[0] = endRow;
   return found || visibleEnds.size > 0;
+}
+
+/** Reads the source printable column bound for a fixed row span. @param table - Actual sheet. @param first - First printed row. @param last - Last printed row. @returns Last printable column when data or format exists. */
+export function GetPrintAreaHor(table: ScTable, first: number, last: number): number | undefined {
+  const columns = table["aCol"];
+  let end: number | undefined;
+  for (const [col, column] of columns.entries())
+    if (HasVisibleAttrIn(column["pAttrArray"], first, last)) end = col;
+  if (end === table.GetDoc().MaxCol()) {
+    --end;
+    while (
+      end > 0 &&
+      IsVisibleAttrEqual(
+        (columns[end] as ScColumn)["pAttrArray"],
+        (columns[end + 1] as ScColumn)["pAttrArray"],
+        last,
+        first,
+      )
+    )
+      --end;
+  }
+  for (const [col, column] of columns.entries())
+    if (!column.IsEmptyData(first, last)) end = Math.max(end ?? 0, col);
+  return end;
+}
+
+/** Reads the source printable row bound for a fixed column span. @param table - Actual sheet. @param first - First printed column. @param last - Last printed column. @param notes - Whether notes count as print contents. @returns Last printable row when data or format exists. */
+export function GetPrintAreaVer(
+  table: ScTable,
+  first: number,
+  last: number,
+  notes: boolean,
+): number | undefined {
+  const columns = table["aCol"];
+  const maxRow = table.GetDoc().MaxRow();
+  let end: number | undefined;
+  for (let col = first; col <= last && col < columns.length; col++) {
+    const column = columns[col] as ScColumn;
+    const data = column.IsEmptyData() ? undefined : column.GetLastDataPos();
+    const format = GetLastVisibleAttr(column["pAttrArray"], data ?? 0, maxRow);
+    if (data !== undefined) end = Math.max(end ?? 0, data);
+    if (format !== undefined) end = Math.max(end ?? 0, format);
+    if (notes) {
+      const note = column.GetCellNotesMaxRow();
+      if (note > (end ?? 0)) end = note;
+    }
+  }
+  return end;
 }
 
 /** Compares visible format runs in two allocated columns. @param columns - Native allocated columns. @param first - First column. @param second - Second column. @param maxRow - Sheet end. @returns Whether visually equal. */

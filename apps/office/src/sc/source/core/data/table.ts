@@ -19,6 +19,7 @@ import { SharedString, type SharedStringConstReference } from "../../../../svl/i
 import type { SvtBroadcaster } from "../../../../svl/source/notify/broadcast";
 import { INITIALCOLCOUNT, ScAddress, ScRange } from "../../../inc/address";
 import type { ScMergePatternState } from "../../../inc/attarray";
+import type { Size } from "../../../../tools/inc/gen";
 import { ScRefCellValue } from "../../../inc/cellvalue";
 import { ScColumn, ScColumnData } from "../../../inc/column";
 import {
@@ -216,16 +217,18 @@ export class ScTable {
   declare private aTabBgColor: Color;
   declare private maRowManualBreaks: Set<number>;
   declare private maColManualBreaks: Set<number>;
-  private readonly maRowPageBreaks = new Set<number>();
-  private readonly maColPageBreaks = new Set<number>();
-  /** Original validated page-break query. @param row - Native index. @returns Membership. */
-  HasRowPageBreak(row: number): boolean {
-    return this.rDocument.ValidRow(row) && this.maRowPageBreaks.has(row);
-  }
-  /** Original validated page-break query. @param col - Native index. @returns Membership. */
-  HasColPageBreak(col: number): boolean {
-    return this.rDocument.ValidCol(col) && this.maColPageBreaks.has(col);
-  }
+  declare private aPageSizeTwips: Size;
+  declare private bPageSizeValid: boolean;
+  declare private repeatArea: readonly [number, number, number, number];
+  declare private mbForceBreaks: boolean;
+  declare private maRowPageBreaks: Set<number>;
+  declare private maColPageBreaks: Set<number>;
+  HasRowPageBreak = table5.HasRowPageBreak;
+  HasColPageBreak = table5.HasColPageBreak;
+  GetTab = table5.GetTab;
+  SetPageSize = table5.SetPageSize;
+  SetRepeatArea = table5.SetRepeatArea;
+  UpdatePageBreaks = table5.UpdatePageBreaks;
   HasRowManualBreak = table5.HasRowManualBreak;
   HasColManualBreak = table5.HasColManualBreak;
   /** Original stream validity query. @returns Whether valid. */
@@ -634,8 +637,7 @@ export class ScTable {
     this.bVisible = true;
     this.aTabBgColor = new Color(COL_AUTO);
     this.aPageStyle = table5.DEFAULT_PAGE_STYLE;
-    this.maRowManualBreaks = new Set<number>();
-    this.maColManualBreaks = new Set<number>();
+    table5.InitPageBreaks.call(this);
     this.aDefaultColData = new ScColumnData(rDocument);
     this.aDefaultColData.Init(-1, nTab);
     this.CreateColumnIfNotExists(INITIALCOLCOUNT - 1);
@@ -714,7 +716,7 @@ export class ScTable {
   }
   /** Original ShowRows visibility mutation retains heights. @param first - First row. @param last - Last row. @param show - Visible state. @returns Nothing. */
   ShowRows(first: number, last: number, show: boolean): void {
-    this.SetRowHidden(first, last, !show);
+    if (this.SetRowHidden(first, last, !show)) this.InvalidatePageBreaks();
     if (show) this.maFilterData.setRowFiltered(first, last, false);
   }
   CopyRowHeight = table5.CopyRowHeight;

@@ -1,4 +1,6 @@
 /** @fileoverview Reconciles browser view and selection after native Calc history is applied. */
+import { ScUndoRemoveBreaks } from "../../source/ui/undo/undoblk.page-break";
+import { ScUndoPrintZoom } from "../../source/ui/undo/undocell.print-zoom";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { ScAddress } from "../../inc/address";
@@ -215,6 +217,8 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
         entry,
       ) =>
         entry instanceof ScUndoRefConversion ||
+        entry instanceof ScUndoRemoveBreaks ||
+        entry instanceof ScUndoPrintZoom ||
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoFillTable ||
@@ -232,7 +236,12 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       } else if (entry instanceof ScUndoFillTable) {
         if (FillViewTabs(view, controller.shell, entry.options)) controller.SyncSheetView();
       } else if (entry instanceof ScUndoRefConversion) controller.ToggleRelative();
-      else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
+      else if (
+        entry instanceof ScUndoLayoutRTL ||
+        entry instanceof ScUndoAutoFill ||
+        entry instanceof ScUndoRemoveBreaks ||
+        entry instanceof ScUndoPrintZoom
+      )
         entry.Repeat(view);
     }
   return true;

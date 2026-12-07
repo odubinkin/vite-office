@@ -11,10 +11,12 @@
     "upstreamPath": "sc/source/ui/view/tabvwsh3.cxx",
     "upstreamSymbols": [
       "case SID_ATTR_ZOOM: // status row",
-      "case SID_ATTR_ZOOMSLIDER:"
+      "case SID_ATTR_ZOOMSLIDER:",
+      "if (!GetViewData().IsPagebreakMode())"
     ],
     "preservedResponsibilities": [
-      "Runs native command modes, synchronized changes, layout preferences and resize updates through the live worksheet."
+      "Runs native command modes, synchronized changes, layout preferences and resize updates through the live worksheet.",
+      "Keeps application defaults independent from the preview-only sheet zoom."
     ],
     "omittedResponsibilities": [
       "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
@@ -33,6 +35,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -55,6 +61,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
           "marker": "ScTabView::UpdateVarZoom()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "if (!GetViewData().IsPagebreakMode())"
         }
       ]
     }

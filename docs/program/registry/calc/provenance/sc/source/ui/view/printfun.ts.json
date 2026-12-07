@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/printfun.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScPrintFunc",
+      "GetDocPageSize",
+      "GetDataSize"
+    ],
+    "upstreamPath": "sc/source/ui/view/printfun.cxx",
+    "upstreamSymbols": [
+      "ScPrintFunc::CalcZoom",
+      "ScPrintFunc::GetDocPageSize",
+      "ScPrintFunc::GetDataSize",
+      "ScPrintFunc::AdjustPrintArea"
+    ],
+    "preservedResponsibilities": [
+      "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data."
+    ],
+    "omittedResponsibilities": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/printfun.ts",
+          "marker": "ScPrintFunc"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::CalcZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDocPageSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDataSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::AdjustPrintArea("
+        }
+      ]
+    }
+  }
+}

@@ -17,6 +17,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
           "marker": "ports testFindAreaPosColRight with the original hidden column and unallocated limit"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+          "marker": "GetPrintAreaHor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -27,6 +35,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
           "marker": "ScTable::FindAreaPos"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintAreaHor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintAreaVer("
         }
       ]
     },
@@ -34,14 +50,19 @@
     "upstreamPath": "sc/source/core/data/table1.cxx",
     "upstreamSymbols": [
       "ScTable::GetPrintArea",
-      "ScTable::FindAreaPos"
+      "ScTable::FindAreaPos",
+      "ScTable::GetPrintAreaHor(",
+      "ScTable::GetPrintAreaVer("
     ],
     "localSymbols": [
       "GetPrintArea",
-      "FindAreaPos"
+      "FindAreaPos",
+      "GetPrintAreaHor",
+      "GetPrintAreaVer"
     ],
     "preservedResponsibilities": [
-      "Combines printable cell, note and attribute bounds and implements hidden-span data-area motion."
+      "Combines printable cell, note and attribute bounds and implements hidden-span data-area motion.",
+      "Scans original row and column spans to derive printable bounds independently of the browser viewport."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented row, document and contiguous-data cursor commands and storage."

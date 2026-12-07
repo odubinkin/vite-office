@@ -172,6 +172,7 @@ export function CalcWorkbench({
     setSheetPopup(undefined);
   const paneLayoutRevision = view.GetPaneLayoutRevision();
   const zoomRevision = view.GetZoomRevision();
+  const pageBreakData = controller.GetViewShell().GetPageBreakData();
   const cursorColumn = view.GetCurX(),
     cursorRow = view.GetCurY(),
     activeTab = view.GetTabNumber(),
@@ -642,6 +643,7 @@ export function CalcWorkbench({
             auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}
+            pageBreakData={pageBreakData}
             viewport={controller.viewport}
             inputMode={controller.mode}
             inputText={controller.inputText}

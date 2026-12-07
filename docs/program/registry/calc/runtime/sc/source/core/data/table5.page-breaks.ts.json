@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/table5.cxx"
+      ],
+      "justification": "Distributes native page breaks across columns and compressed row geometry with repeated areas and source fit options.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UpdatePageBreaks",
+        "SetPageSize",
+        "SetRepeatArea"
+      ],
+      "upstreamFile": "sc/source/core/data/table5.cxx",
+      "upstreamSymbols": [
+        "ScTable::UpdatePageBreaks",
+        "ScTable::SetPageSize",
+        "ScTable::SetRepeatArea"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

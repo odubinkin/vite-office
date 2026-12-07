@@ -480,6 +480,7 @@ export class CalcViewController {
   /** Publishes source/controller changes once per input operation. @param publishOrigin - Whether a scroll changed the view origin. @returns Nothing. */
   Changed(publishOrigin = false): void {
     this.commandStateRevision++;
+    this.viewShell.UpdatePageBreakData();
     this.PublishView(publishOrigin);
   }
   /** Updates the browser projection without modifying the command target. @param publishOrigin - Whether to store the browser scroll origin. @returns Nothing. */

@@ -1,4 +1,5 @@
 /** @fileoverview Serializes the Calc document model for browser worker transfer and restores its sheets, cells and workbook settings. */
+import { SetDocumentPageBreakPreview } from "../../../source/ui/view/viewdata.page-break";
 import { SetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { DecodeDetectiveOperations, type CalcDetectiveRecord } from "./calc-detective-codec";
 import type { ScDetectiveArrow } from "../../../source/core/data/drwlayer";
@@ -348,6 +349,7 @@ export interface CalcDocumentRecord {
   readonly validations?: readonly CalcValidationRecord[];
   readonly visibleTab?: number;
   readonly formulaBarLines?: number;
+  readonly pageBreakPreview?: boolean;
   readonly showGrid?: boolean;
   readonly showFormulas?: boolean;
   readonly showHeaders?: boolean;
@@ -569,6 +571,7 @@ function* decodeSteps(record: CalcDocumentRecord): Generator<void, ScDocument> {
     }
     if (record.formulaBarLines !== undefined)
       SetDocumentFormulaBarLines(document, record.formulaBarLines);
+    if (record.pageBreakPreview === true) SetDocumentPageBreakPreview(document, true);
     if (record.visibleTab !== undefined && document.FetchTable(record.visibleTab))
       document.SetVisibleTab(record.visibleTab);
     const view = document.GetViewOptions();

@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/docshell/pagedata.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScPageBreakData",
+      "ScPrintRangeData"
+    ],
+    "upstreamPath": "sc/source/ui/docshell/pagedata.cxx",
+    "upstreamSymbols": [
+      "ScPageBreakData::AddPages",
+      "ScPageBreakData::operator=="
+    ],
+    "preservedResponsibilities": [
+      "Owns the native printed ranges, original inclusive page endings, numbering order and range-only equality."
+    ],
+    "omittedResponsibilities": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/pagedata.ts",
+          "marker": "ScPageBreakData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx",
+          "marker": "ScPageBreakData::AddPages("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx",
+          "marker": "ScPageBreakData::operator=="
+        }
+      ]
+    }
+  }
+}

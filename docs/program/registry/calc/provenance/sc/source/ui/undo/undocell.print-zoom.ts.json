@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoPrintZoom"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undocell.cxx",
+    "upstreamSymbols": [
+      "ScUndoPrintZoom::DoChange"
+    ],
+    "preservedResponsibilities": [
+      "Replays the source two-item print scale before and after values through the actual shared page style."
+    ],
+    "omittedResponsibilities": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native zoom responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+          "marker": "ScUndoPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoPrintZoom::DoChange("
+        }
+      ]
+    }
+  }
+}

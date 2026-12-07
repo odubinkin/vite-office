@@ -14,7 +14,9 @@
       "LockModifiers",
       "MoveCursorKeepingSelection",
       "ResetBrushDocument",
-      "HasPaintBrush"
+      "HasPaintBrush",
+      "GetPageBreakData",
+      "UpdatePageBreakData"
     ],
     "upstreamSymbols": [
       "ScTabView::SelectNextTab",
@@ -46,7 +48,8 @@
       "Applies native cell and header locks, preserves actual marks when moving in Add mode and resets the cell engine when switching sheets.",
       "Marks the matrix without moving the active cursor.",
       "Sets the native cursor to the marked range start with merged-cell adjustment.",
-      "Stores the original current brush and keeps its lifetime with the tab view."
+      "Stores the original current brush and keeps its lifetime with the tab view.",
+      "Borrows original page-break data owned by the actual tab view."
     ],
     "omittedResponsibilities": [
       "The current core supports visible/unmerged local-reference and normal selection profiles. Hidden sheets,alternate/split/protected views,fill/transfer,VCL drawing/window/focus services and whole-module parity remain unported.",
@@ -117,6 +120,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
           "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "GetPageBreakData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -183,6 +194,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
           "marker": "ScTabView::ResetBrushDocument()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::UpdatePageBreakData("
         }
       ]
     }

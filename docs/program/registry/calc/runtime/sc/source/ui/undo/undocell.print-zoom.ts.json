@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx"
+      ],
+      "justification": "Replays the source two-item print scale before and after values through the actual shared page style.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoPrintZoom"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undocell.cxx",
+      "upstreamSymbols": [
+        "ScUndoPrintZoom::DoChange"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

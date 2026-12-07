@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/printfun.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/printfun.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx"
+      ],
+      "justification": "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScPrintFunc",
+        "GetDocPageSize",
+        "GetDataSize"
+      ],
+      "upstreamFile": "sc/source/ui/view/printfun.cxx",
+      "upstreamSymbols": [
+        "ScPrintFunc::CalcZoom",
+        "ScPrintFunc::GetDocPageSize",
+        "ScPrintFunc::GetDataSize",
+        "ScPrintFunc::AdjustPrintArea"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

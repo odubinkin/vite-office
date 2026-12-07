@@ -58,6 +58,7 @@ import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems
 import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
 import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
+import type { ScPageBreakData } from "../../source/ui/docshell/pagedata";
 import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScGridOverlays } from "./ScGridOverlays";
 import { ScGridRangeHighlight, type ScWorksheetVisualAids } from "./ScGridVisualAids";
@@ -97,6 +98,7 @@ export interface ScGridWindowProps extends CalcGridHyperlinkProps {
   readonly headerSizing?: ScHeaderSizing;
   readonly idPrefix: string;
   readonly viewData: ScViewData;
+  readonly pageBreakData?: ScPageBreakData | undefined;
   readonly onOutline?: (control: ScOutlineControl) => void;
   readonly viewport: CalcGridViewport;
   readonly inputMode: ScInputMode;
@@ -629,6 +631,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         conditionalInfo?.mxColorScale ??
                         (pattern.GetItem(148, conditional) as SvxBrushItem).GetColor();
                     }
+                    if (props.pageBreakData && !props.pageBreakData.Contains(visible))
+                      background = COL_LIGHTGRAY;
                     const type =
                       syntaxMode || showFormulaMarks
                         ? document.GetCellType(position)
@@ -953,6 +957,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         headerHeight={headerHeight}
         rtl={sheetRtl}
         showBreaks={viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS)}
+        pageBreakData={props.pageBreakData}
       />
       {editing && editorStyle && props.inputTips?.length ? (
         <ScInputTips

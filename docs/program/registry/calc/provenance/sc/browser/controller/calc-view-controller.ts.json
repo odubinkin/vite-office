@@ -79,7 +79,8 @@
       "Routes the native Repeat command to the active worksheet database owner after Refresh Range.",
       "Connects native reference conversion to the browser view controller.",
       "Binds brush state to the original edit, workbook replacement and Escape lifecycle.",
-      "Connects native zoom requests and lifecycle to the live view and measured grid device."
+      "Connects native zoom requests and lifecycle to the live view and measured grid device.",
+      "Refreshes tab-owned page data on workbook commands independently from viewport-only scrolling."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -366,6 +367,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [

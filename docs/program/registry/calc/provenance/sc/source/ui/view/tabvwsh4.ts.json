@@ -27,7 +27,8 @@
       "Applies module layout preferences when document shell identity changes, together with native document view options.",
       "Uses the inherited cursor command owners instead of a pane-specific GoToStart calculation.",
       "Hides the Show Sheet action for a protected workbook.",
-      "Starts the mounted view with native application zoom defaults and loaded sheet view data."
+      "Starts the mounted view with native application zoom defaults and loaded sheet view data.",
+      "Builds source preview data once the app profile and restored sheet are bound."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -77,6 +78,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [

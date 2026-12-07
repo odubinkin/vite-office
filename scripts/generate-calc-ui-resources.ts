@@ -22,6 +22,7 @@ const surfaces = {
   cell: "sc/uiconfig/scalc/popupmenu/cell.xml",
   celledit: "sc/uiconfig/scalc/popupmenu/celledit.xml",
   audit: "sc/uiconfig/scalc/popupmenu/audit.xml",
+  pagebreak: "sc/uiconfig/scalc/popupmenu/pagebreak.xml",
   rowheader: "sc/uiconfig/scalc/popupmenu/rowheader.xml",
   colheader: "sc/uiconfig/scalc/popupmenu/colheader.xml",
   sheettab: "sc/uiconfig/scalc/popupmenu/sheettab.xml",
@@ -159,7 +160,10 @@ const commands = Object.fromEntries(
               "com.sun.star.sheet.SpreadsheetDocument",
             ),
             semantics:
-              targetUrl?.startsWith(".uno:StyleApply?") && radioCommands.has(url)
+              radioCommands.has(url) &&
+              (targetUrl?.startsWith(".uno:StyleApply?") ||
+                url === ".uno:NormalViewMode" ||
+                url === ".uno:PagebreakMode")
                 ? "radio"
                 : (findCommandPropertyBits(url, ...catalogs) & 8) !== 0
                   ? "check"

@@ -10,10 +10,12 @@
     ],
     "upstreamPath": "sc/source/ui/view/tabview2.cxx",
     "upstreamSymbols": [
-      "ScTabView::CalcZoom"
+      "ScTabView::CalcZoom",
+      "ScTabView::CalcZoom("
     ],
     "preservedResponsibilities": [
-      "Fits the native selection or page geometry and shifts the original split pane origins."
+      "Fits the native selection or page geometry and shifts the original split pane origins.",
+      "Shares the represented ScPrintFunc page data size with worksheet fit zoom."
     ],
     "omittedResponsibilities": [
       "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
@@ -32,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [

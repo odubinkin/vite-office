@@ -1,4 +1,5 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
+import { GetDocumentPageBreakPreview } from "../../../source/ui/view/viewdata.page-break";
 import { GetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { EncodeDetectiveOperations } from "./calc-detective-codec";
 import { WriteChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
@@ -520,6 +521,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(areaLinks.length ? { areaLinks } : {}),
     ...(persons.length ? { persons } : {}),
     formulaBarLines: GetDocumentFormulaBarLines(document),
+    ...(GetDocumentPageBreakPreview(document) ? { pageBreakPreview: true } : {}),
     ...(document.GetVisibleTab() ? { visibleTab: document.GetVisibleTab() } : {}),
     ...(view.GetOption(ViewOption.GRID) ? {} : { showGrid: false }),
     ...(view.GetOption(ViewOption.FORMULAS) ? { showFormulas: true } : {}),

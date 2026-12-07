@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
           "marker": "preserves the frozen inline start when scrolling an RTL worksheet"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
     "responsibilities": [
-      "Paints the native break and split boundaries on the correct physical side of the worksheet client."
+      "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
+      "Draws preview borders and normal-view page guides in their corresponding native view modes."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

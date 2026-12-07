@@ -2,8 +2,7 @@
 import { SvxZoomType, zoomPercentFromFraction } from "../../../../sfx2/inc/zoomitem";
 import { ScRange } from "../../../inc/address";
 import { SheetSplitMode } from "../../core/data/document.sheet-visibility";
-import { ScHFPage } from "../pagedlg/tphf";
-import { GetPageStyleGeometry } from "../styleui/styledlg";
+import { GetDataSize } from "./printfun";
 import { ScHSplitPos, ScMarkType, ScVSplitPos, type ScViewData } from "./viewdata";
 import type { ScGridWindowSize } from "./viewdata.page";
 
@@ -91,14 +90,9 @@ export function CalcZoom(data: ScViewData, type: SvxZoomType, size: ScGridWindow
   if (type !== SvxZoomType.WHOLEPAGE && type !== SvxZoomType.PAGEWIDTH) return 100;
   const style = doc.GetStyleSheetPool()?.GetPageStyle(doc.GetPageStyle(tab));
   if (!style) return 100;
-  const items = style.GetItemSet();
-  const page = GetPageStyleGeometry(items);
-  let pageWidth = page.width - page.leftMargin - page.rightMargin;
-  let pageHeight = page.height - page.topMargin - page.bottomMargin;
-  for (const header of [true, false]) {
-    const part = new ScHFPage(items, header).initial;
-    if (part.enabled) pageHeight -= part.height + part.spacing;
-  }
+  const pageSize = GetDataSize(style.GetItemSet());
+  let pageWidth = pageSize.Width();
+  let pageHeight = pageSize.Height();
   for (let col = data.GetPosX(ScHSplitPos.SC_SPLIT_LEFT); col < fixCol; ++col)
     pageWidth += doc.GetColWidth(col, tab);
   if (fixRow) {

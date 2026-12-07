@@ -23,10 +23,12 @@ import {
   SheetSplitMode,
 } from "../../core/data/document.sheet-visibility";
 
+import { GetDocumentPageBreakPreview, SetDocumentPageBreakPreview } from "./viewdata.page-break";
 import { ReadZoomSettings, WriteZoomSettings } from "./viewdata.zoom-settings";
 import { GetDocumentFormulaBarLines, SetDocumentFormulaBarLines } from "./viewdata.formula-bar";
 
 const SC_FORMULABARHEIGHT = "FormulaBarHeight";
+const SC_SHOWPAGEBREAKPREVIEW = "ShowPageBreakPreview";
 const SC_ACTIVETABLE = "ActiveTable";
 const SC_TABLES = "Tables";
 const SC_TABLESELECTED = "TableSelected";
@@ -53,6 +55,7 @@ export function ReadUserDataSequence(document: ScDocument, views: ViewSettings):
   const grid = new ScGridOptions(options.GetGridOptions());
   const primary = views[0] ?? [];
   const defaultZoom = ReadZoomSettings(primary);
+  let pageBreakPreview = false;
   for (const [key, value, type] of primary) {
     const option = viewOptions.get(key);
     if (key === SC_ACTIVETABLE && typeof value === "string") {
@@ -65,6 +68,8 @@ export function ReadUserDataSequence(document: ScDocument, views: ViewSettings):
       }
     } else if (key === SC_FORMULABARHEIGHT && type === "short" && typeof value === "number") {
       SetDocumentFormulaBarLines(document, value);
+    } else if (key === SC_SHOWPAGEBREAKPREVIEW) {
+      pageBreakPreview = value === true;
     } else if (option !== undefined) {
       options.SetOption(option, value === true);
     } else if (key === SC_TABLES && typeof value === "object") {
@@ -103,6 +108,7 @@ export function ReadUserDataSequence(document: ScDocument, views: ViewSettings):
   if (defaultZoom)
     for (let tab = 0; tab < document.GetTableCount(); tab++)
       if (!getSheetZoom(document, tab)) setSheetZoom(document, tab, defaultZoom);
+  if (primary.length) SetDocumentPageBreakPreview(document, pageBreakPreview);
   options.SetGridOptions(grid);
 }
 
@@ -167,6 +173,7 @@ export function WriteUserDataSequence(document: ScDocument): ViewSettings {
         [SC_ACTIVETABLE, active],
         [SC_FORMULABARHEIGHT, GetDocumentFormulaBarLines(document), "short"],
         ...WriteZoomSettings(getSheetZoom(document, tab) ?? defaultSheetZoom),
+        [SC_SHOWPAGEBREAKPREVIEW, GetDocumentPageBreakPreview(document)],
         ...Array.from(
           viewOptions,
           /** Reads one supported view boolean. @param entry - Name and native option. @returns View property. */

@@ -1,4 +1,8 @@
 /** @fileoverview Page style setup and application from the native Calc document shell. */
+import { SfxUInt16Item } from "../../../../svl/source/items/intitem";
+import { ATTR_PAGE_SCALE, ATTR_PAGE_SCALETOPAGES } from "../../../inc/scitems";
+import { ScUndoPrintZoom } from "../undo/undocell.print-zoom";
+import { ScPrintFunc } from "../view/printfun";
 import type { ScDocument } from "../../../inc/document";
 import { ScFlatBoolRowSegments } from "../../core/data/segmenttree";
 import { ScAddress, ScRange } from "../../../inc/address";
@@ -51,6 +55,53 @@ export function PageStyleModified(shell: ScDocShell, oldName: string, newName: s
     sheet.SetStreamValid(false);
     sheet.InvalidatePageBreaks();
   }
+}
+
+/** Gets the original two print zoom items of the current sheet's page style. @param shell - Workbook shell. @param tab - Data tab. @returns Print scale and scale-to-pages values. */
+export function GetPrintZoom(
+  shell: ScDocShell,
+  tab: number,
+): readonly [number, number] | undefined {
+  const document = shell.GetDocument();
+  if (!document.FetchTable(tab)) return undefined;
+  const items = document
+    .GetStyleSheetPool()
+    ?.GetPageStyle(document.GetPageStyle(tab))
+    ?.GetItemSet();
+  if (!items) return undefined;
+  return [
+    (items.Get(ATTR_PAGE_SCALE) as SfxUInt16Item).GetValue(),
+    (items.Get(ATTR_PAGE_SCALETOPAGES) as SfxUInt16Item).GetValue(),
+  ];
+}
+
+/** Applies the source percentage and number-of-pages items, retaining the distinct fit dimensions item. @param shell - Workbook shell. @param tab - Data tab. @param scale - New print scale. @param pages - Target page count. @returns Whether the style exists. */
+export function ApplyPrintZoom(
+  shell: ScDocShell,
+  tab: number,
+  scale: number,
+  pages: number,
+): boolean {
+  const document = shell.GetDocument();
+  const name = document.GetPageStyle(tab);
+  const items = document.GetStyleSheetPool()?.GetPageStyle(name)?.GetItemSet();
+  const table = document.FetchTable(tab);
+  if (!items || !table) return false;
+  items.Put(new SfxUInt16Item(ATTR_PAGE_SCALE, scale));
+  items.Put(new SfxUInt16Item(ATTR_PAGE_SCALETOPAGES, pages));
+  PageStyleModified(shell, name, name);
+  new ScPrintFunc(table).UpdatePages();
+  return true;
+}
+
+/** Records the native print zoom operation and updates the shared page style. @param this - Workbook shell. @param tab - Data tab. @param scale - New print scale. @param pages - Target page count. @returns Whether applied. */
+export function SetPrintZoom(this: ScDocShell, tab: number, scale: number, pages: number): boolean {
+  const before = GetPrintZoom(this, tab);
+  if (!before) return false;
+  this.GetUndoManager().AddUndoAction(new ScUndoPrintZoom(tab, before, [scale, pages]));
+  ApplyPrintZoom(this, tab, scale, pages);
+  this.SetDocumentModified();
+  return true;
 }
 
 /** Updates the source style name and respects the pool's collision checks. @param style - Actual style. @param name - Requested name. @returns Whether accepted. */

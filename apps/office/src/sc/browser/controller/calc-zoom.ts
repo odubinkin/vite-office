@@ -131,7 +131,7 @@ export class CalcZoomController {
   private Apply(zoom: number, remember: boolean): boolean {
     const { viewData, scModule } = this.controller;
     const options = scModule.GetAppOptions();
-    if (remember) {
+    if (remember && !viewData.IsPagebreakMode()) {
       options.SetZoom(zoom);
       options.SetZoomType(viewData.GetZoomType());
     }

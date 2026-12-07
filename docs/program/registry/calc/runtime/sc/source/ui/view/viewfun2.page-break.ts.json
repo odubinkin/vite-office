@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx"
+      ],
+      "justification": "Implements original cursor admission, all-break clearing and one history action for both axes.",
+      "knownViolations": [],
+      "localSymbols": [
+        "RemoveManualBreaks",
+        "InsertPageBreak",
+        "DeletePageBreak"
+      ],
+      "upstreamFile": "sc/source/ui/view/viewfun2.cxx",
+      "upstreamSymbols": [
+        "ScViewFunc::RemoveManualBreaks",
+        "ScViewFunc::InsertPageBreak"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

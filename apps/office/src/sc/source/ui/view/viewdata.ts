@@ -1,4 +1,5 @@
 /** @fileoverview Document-bound ScViewData cursor, pane and zoom settings. */
+import { GetDocumentPageBreakPreview, SetDocumentPageBreakPreview } from "./viewdata.page-break";
 import type { SvxZoomType } from "../../../../sfx2/inc/zoomitem";
 import { ScViewOptions, ViewOption } from "../../../inc/viewopti";
 import type { ScTabViewShell } from "../inc/tabvwsh";
@@ -271,6 +272,7 @@ export class ScViewData {
   private nFormulaBarLines: number;
   private defaultZoom: SheetZoomSettings;
   private zoomRevision = 0;
+  private bPagebreak: boolean;
 
   /** Reads the formula bar height for this view. @returns Number of visible lines. */
   GetFormulaBarLines(): number {
@@ -287,6 +289,7 @@ export class ScViewData {
     zoom: SheetZoomSettings = defaultSheetZoom,
   ) {
     this.defaultZoom = zoom;
+    this.bPagebreak = GetDocumentPageBreakPreview(mrDoc);
     this.pThisTab.zoom = getSheetZoom(mrDoc, 0) ?? zoom;
     this.nFormulaBarLines = GetDocumentFormulaBarLines(mrDoc);
     this.maOptions = new ScViewOptions(mrDoc.GetViewOptions());
@@ -314,9 +317,23 @@ export class ScViewData {
     }
     this.maMarkData.SetSelectedTabs(selected);
   }
-  /** Reads the active worksheet's normal-grid zoom. @returns Percentage. */
+  /** Reads whether the worksheet is in the native Page Break Preview. @returns Current mode. */
+  IsPagebreakMode(): boolean {
+    return this.bPagebreak;
+  }
+
+  /** Switches the primary view and activates its corresponding native zoom fraction. @param enabled - Preview mode to apply. @returns Nothing. */
+  SetPagebreakMode(enabled: boolean): void {
+    if (enabled === this.bPagebreak) return;
+    this.bPagebreak = enabled;
+    SetDocumentPageBreakPreview(this.mrDoc, enabled);
+    this.zoomRevision++;
+  }
+
+  /** Reads the active worksheet's zoom in its selected view mode. @returns Percentage. */
   GetZoomPercent(): number {
-    return this.pThisTab.zoom.value;
+    const { value, pageValue } = this.pThisTab.zoom;
+    return this.bPagebreak ? pageValue : value;
   }
 
   /** Reads the current native view mode. @returns Zoom type. */
@@ -326,7 +343,7 @@ export class ScViewData {
 
   /** Reads the browser device factor for the original grid values. @returns CSS pixels per twip. */
   GetZoomedPixelsPerTwip(): number {
-    return (1 / 15) * (this.pThisTab.zoom.value / 100);
+    return (1 / 15) * (this.GetZoomPercent() / 100);
   }
 
   /** Identifies application of native zoom, including reapplying the current factor after a fitted origin changes. @returns Zoom revision. */
@@ -336,7 +353,7 @@ export class ScViewData {
 
   /** Applies the native view zoom factor. @param value - New percentage. @param synchronize - Target every sheet or the selected sheets. @returns Nothing. */
   SetZoom(value: number, synchronize: boolean): void {
-    this.UpdateZoom({ value }, synchronize);
+    this.UpdateZoom(this.bPagebreak ? { pageValue: value } : { value }, synchronize);
     this.zoomRevision++;
   }
 

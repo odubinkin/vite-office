@@ -1,4 +1,6 @@
 /** @fileoverview ScTabView sheet navigation/selection subset from tabview3.cxx and tabview2.cxx over canonical ScViewData. The browser binds geometry and cursor painting to native view state. */
+import type { ScPageBreakData } from "../docshell/pagedata";
+import { UpdatePageBreakData } from "./tabview2.page-break";
 import type { ScDocument } from "../../../inc/document";
 import { SetBrushDocument } from "./tabview5.brush";
 import { SelectionEngine } from "../../../../vcl/source/window/seleng";
@@ -21,6 +23,14 @@ export function TestHintWindow(data: ScViewData) {
 
 /** Native view navigation,reference and selection owner for the represented visible/unmerged document slice. */
 export class ScTabView {
+  private pPageBreakData: ScPageBreakData | undefined;
+  UpdatePageBreakData = UpdatePageBreakData;
+
+  /** Borrows calculated native preview data for the grid. @returns Print ranges when preview is active. */
+  GetPageBreakData(): ScPageBreakData | undefined {
+    return this.pPageBreakData;
+  }
+
   private pBrushDocument: ScDocument | undefined;
   private bLockPaintBrush = false;
   SetBrushDocument = SetBrushDocument;
