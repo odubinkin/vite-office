@@ -853,6 +853,7 @@ export class XMLTextImportHelper {
           {
             beginTextFrame: target.beginTextFrame.bind(target),
             endTextFrame: target.endTextFrame.bind(target),
+            ...(target.buildId === undefined ? {} : { buildId: target.buildId }),
             ...(target.insertGraphicFrame === undefined
               ? {}
               : { insertGraphicFrame: target.insertGraphicFrame.bind(target) }),

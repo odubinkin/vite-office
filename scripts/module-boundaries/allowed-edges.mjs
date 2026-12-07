@@ -315,6 +315,8 @@ export const allowedEdges = new Map([
   [
     "svx",
     new Set([
+      // Native Library_svx.mk links basegfx for paths and Bézier conversion.
+      "basegfx",
       // Native xcolit.hxx owns docmodel ComplexColor; Library_svxcore links docmodel.
       "docmodel",
       "i18nlangtag",
@@ -450,6 +452,8 @@ export const allowedEdges = new Map([
   [
     "xmloff",
     new Set([
+      // Native Library_xo.mk links basegfx for paths and Bézier conversion.
+      "basegfx",
       "comphelper",
       "udkapi",
       "cppu",

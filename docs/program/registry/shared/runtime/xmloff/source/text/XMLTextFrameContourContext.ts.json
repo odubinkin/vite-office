@@ -23,9 +23,13 @@
         "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#reads linear contour paths",
         "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx#XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl",
         "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx#XMLTextParagraphExport::exportContour",
-        "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#CTF_WRAP_CONTOUR_MODE"
+        "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#CTF_WRAP_CONTOUR_MODE",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx#B2DPolygonToUnoPointSequence",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dsvgpolypolygon.cxx#bool importFromSvgD",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#flattens curved ODT contours after the view-box transform",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#uses the historical post-close relative origin"
       ],
-      "justification": "Reads authored polygon and linear contour path geometry with native view box conversion, and writes the matching OpenDocument contour. Curved SVG contour paths and automatic contour reconstruction remain outside the represented source slice.",
+      "justification": "Reads authored polygon and linear contour path geometry with native view box conversion, and writes the matching OpenDocument contour. Automatic contour reconstruction belongs to the raster device and the Writer node. Transforms curved SVG contours before the native point-sequence subdivision and writes the resulting linear ODF contour.",
       "knownViolations": [],
       "localSymbols": [
         "importGraphicContour",

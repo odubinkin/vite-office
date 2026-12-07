@@ -27,7 +27,8 @@
       "Reads the three original graphic mirror properties from a single style attribute.",
       "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents.",
       "Reads the original graphic clip from frame style properties.",
-      "Recognizes original contour siblings and sends contour geometry to the actual imported graphic."
+      "Recognizes original contour siblings and sends contour geometry to the actual imported graphic.",
+      "Passes the document's original post-close origin flag to the contour child context."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -101,6 +102,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
         }
       ],
       "upstream": [
@@ -159,6 +164,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
+          "marker": "SvXMLImport::needFixPositionAfterZ"
         }
       ]
     }

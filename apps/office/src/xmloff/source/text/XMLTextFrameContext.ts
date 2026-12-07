@@ -15,7 +15,7 @@ import type { OdfBoxProperties } from "../style/bordrhdl";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
 import type { XMLTextCursor } from "../../inc/txtimp";
-import { FastAttributeList, SvXMLImportContext } from "../core/xmlimp";
+import { FastAttributeList, needFixPositionAfterZ, SvXMLImportContext } from "../core/xmlimp";
 import { XMLToken as T } from "../core/xmltoken";
 import { SvXMLUnitConverter } from "../core/xmluconv";
 import type { XMLTextImportHelper } from "./txtimp";
@@ -95,6 +95,7 @@ export interface XMLTextFrameAttributes {
 
 /** Shared SAX calls into the native Writer frame and text ownership. */
 export interface XMLTextFrameImportTarget {
+  readonly buildId?: string;
   insertGraphicFrame?(
     value: XMLTextFrameAttributes,
     source: XMLGraphicSource,
@@ -332,7 +333,11 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     attrs: FastAttributeList,
   ): SvXMLImportContext | null {
     if (element === T.DRAW_CONTOUR_POLYGON || element === T.DRAW_CONTOUR_PATH) {
-      this.contour = importGraphicContour(attrs, element === T.DRAW_CONTOUR_PATH);
+      this.contour = importGraphicContour(
+        attrs,
+        element === T.DRAW_CONTOUR_PATH,
+        needFixPositionAfterZ(this.target.buildId ?? ""),
+      );
       if (this.contour) this.graphicTarget?.(this.contour);
       return null;
     }

@@ -22,6 +22,22 @@ export function isOpenOffice2Generator(buildId: string): boolean {
   return build !== -1 && toInt32(buildId.slice(0, build)) === 680;
 }
 
+/** Selects the original relative-after-close behavior for historical SVG path writers. @param buildId - Parsed document generator build ID. @returns Whether to retain the point before close. */
+export function needFixPositionAfterZ(buildId: string): boolean {
+  const delimiter = buildId.indexOf("$");
+  if (delimiter < 0) return false;
+  const update = toInt32(buildId.slice(0, delimiter));
+  const version = buildId.indexOf(";", delimiter);
+  const build = toInt32(buildId.slice(delimiter + 1, version === -1 ? undefined : version));
+  const aoo40 =
+    (update === 400 || update === 401) && (version === -1 || version === buildId.length - 1);
+  return (
+    [641, 645, 680, 300, 310, 320, 330, 340].includes(update) ||
+    (update === 350 && build < 202) ||
+    aoo40
+  );
+}
+
 /** ODF import's SAX resource ceilings. */
 export type OdfXmlLimits = FastXmlLimits;
 export const DEFAULT_ODF_XML_LIMITS = DEFAULT_FAST_XML_LIMITS;

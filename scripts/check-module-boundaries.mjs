@@ -15,6 +15,7 @@ import { isOriginalInlineDateImport } from "./module-boundaries/inline-date-impo
 import { isOriginalInlineSequenceImport } from "./module-boundaries/inline-sequence-imports.mjs";
 const sourceRoot = path.resolve("apps/office/src");
 const moduleNames = [
+  "basegfx",
   "comphelper",
   "configmgr",
   "cppu",

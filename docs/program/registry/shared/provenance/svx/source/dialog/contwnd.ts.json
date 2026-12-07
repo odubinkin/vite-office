@@ -17,7 +17,8 @@
       "ContourWindow::MouseButtonUp"
     ],
     "preservedResponsibilities": [
-      "Combines linear contour editing with the native circle segment order and adaptive angle subdivision for ellipses."
+      "Combines linear contour editing with the native circle segment order and adaptive angle subdivision for ellipses.",
+      "Shares original basegfx ellipse segments and angle subdivision between imported and authored contours."
     ],
     "omittedResponsibilities": [
       "Generic Sdr curve control editing is outside this native contour window's device path model."
@@ -47,6 +48,10 @@
         {
           "path": "apps/office/src/svx/source/dialog/contwnd.test.ts",
           "marker": "edits the nearest closed edge"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "flattens curved ODT contours after the view-box transform"
         }
       ],
       "upstream": [
@@ -65,6 +70,14 @@
         {
           "path": "vendor/libreoffice-reference/basegfx/source/curve/b2dcubicbezier.cxx",
           "marker": "ImpSubDivAngleStart"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx",
+          "marker": "createPolygonFromUnitEllipseSegment"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/curve/b2dcubicbezier.cxx",
+          "marker": "B2DCubicBezier::adaptiveSubdivideByAngle"
         }
       ]
     }

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 430
+revision: 431
 origin:
   system: "manual"
 depends_on:
@@ -811,6 +811,16 @@ comments:
       - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
       - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer imports cubic, quadratic and elliptical SVG segments in ODT image contours. The ODF importer transforms the control points to the original property metric, then uses the native basegfx adaptive subdivision to supply integer vertices to ContourPolyPolygon. The same geometry is available to layout, the contour editor, Worker state and ODT output. The SVX ellipse tool reuses the shared native ellipse sectors and subdivision. Relative commands after SVG close use the existing ODF generator metadata to select the historical origin when appropriate. WRITER-048 records the native smooth-curve behavior across command families.
+
+      - Writer: `npm run test:writer -- odt-image-contour WriterContourEditor native-frame-wrap odt-inline-graphics --maxWorkers=2` passed 15 tests in five files. Coverage includes the transformed cubic contour apex, Worker preservation, layout projection, ODT export and reopen, and old-generator closing compatibility.
+      - Shared: `npm run test:shared -- b2dsvgpolypolygon contwnd --maxWorkers=2` passed six tests in two files, including the four geometry cases adapted from `SvgPathImportExport::testImportExport`, shorthand curve controls, compact arc flags, sweep, and the SVX ellipse path.
+      - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
+      - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
 
 events:
   -
@@ -1732,9 +1742,21 @@ events:
       - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
       - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
       - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
+  -
+    type: "comment"
+    at: "2026-12-07T15:28:36.442Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer imports cubic, quadratic and elliptical SVG segments in ODT image contours. The ODF importer transforms the control points to the original property metric, then uses the native basegfx adaptive subdivision to supply integer vertices to ContourPolyPolygon. The same geometry is available to layout, the contour editor, Worker state and ODT output. The SVX ellipse tool reuses the shared native ellipse sectors and subdivision. Relative commands after SVG close use the existing ODF generator metadata to select the historical origin when appropriate. WRITER-048 records the native smooth-curve behavior across command families.
+
+      - Writer: `npm run test:writer -- odt-image-contour WriterContourEditor native-frame-wrap odt-inline-graphics --maxWorkers=2` passed 15 tests in five files. Coverage includes the transformed cubic contour apex, Worker preservation, layout projection, ODT export and reopen, and old-generator closing compatibility.
+      - Shared: `npm run test:shared -- b2dsvgpolypolygon contwnd --maxWorkers=2` passed six tests in two files, including the four geometry cases adapted from `SvgPathImportExport::testImportExport`, shorthand curve controls, compact arc flags, sweep, and the SVX ellipse path.
+      - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
+      - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T15:16:40.487Z"
+doc_updated_at: "2026-12-07T15:28:36.442Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

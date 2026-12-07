@@ -26,8 +26,8 @@ const ns = `xmlns:office="${NS.office}" xmlns:text="${NS.text}" xmlns:style="${N
 const polygon =
   '<draw:contour-polygon svg:width="80px" svg:height="40px" svg:viewBox="0 0 80 40" draw:points="0,0 80,0 0,40"/>';
 
-/** Builds a native Writer picture using an original draw:contour sibling. @param contour - Source element. @param before - Whether the contour precedes its image. @returns Original Writer document. */
-function fixture(contour: string, before = false): SwDoc {
+/** Builds a native Writer picture using an original draw:contour sibling. @param contour - Source element. @param before - Whether the contour precedes its image. @param generator - Optional ODF generator. @returns Original Writer document. */
+function fixture(contour: string, before = false, generator?: string): SwDoc {
   const image = `<draw:image draw:mime-type="image/png"><office:binary-data>${png}</office:binary-data></draw:image>`;
   const body = `<office:document-content ${ns}><office:automatic-styles>
     <style:style style:name="GraphicContour" style:family="graphic">
@@ -36,7 +36,11 @@ function fixture(contour: string, before = false): SwDoc {
       <draw:frame draw:style-name="GraphicContour" draw:name="Triangle" text:anchor-type="paragraph" svg:width="2.1167cm" svg:height="1.0583cm">
       ${before ? contour + image : image + contour}</draw:frame>Wrap around the triangle.
     </text:p></office:text></office:body></office:document-content>`;
-  return importWriterXml(undefined, body, metadata).document;
+  const meta =
+    generator === undefined
+      ? undefined
+      : `<office:document-meta ${ns} xmlns:meta="${NS.meta}"><office:meta><meta:generator>${generator}</meta:generator></office:meta></office:document-meta>`;
+  return importWriterXml(undefined, body, metadata, meta).document;
 }
 
 /** Resolves the actual image node in the fixture. @param doc - Imported document. @returns Original frame and image node. */
@@ -156,11 +160,13 @@ it("reads linear contour paths and discards saved vertices marked recreate on ed
         [0, 0],
         [20, 0],
         [20, 20],
+        [0, 0],
       ],
       [
         [40, 0],
         [60, 0],
         [60, 20],
+        [40, 0],
       ],
     ]);
     expect(picture(automatic).node.GetContourAPI()).toEqual({
@@ -232,7 +238,7 @@ it("regenerates a saved automatic contour when the Writer layout first needs it"
     const archive = await writeOdtDocument(doc, metadata);
     const xml = await (await DocumentArchive.open(archive)).readTextEntry("content.xml");
     expect(xml).toContain('draw:recreate-on-edit="true"');
-    expect(xml).toContain('draw:points="8,4 8,14 22,14 42,4 8,4"');
+    expect(xml).toContain('draw:points="8,4 8,14 22,14 42,4"');
     await act(
       /** Disables contour wrapping through the original selected-frame command. @returns Nothing. */ async () => {
         expect(session.view.GetWrtShell().GotoFly(frame)).toBe(true);
@@ -269,5 +275,62 @@ it("distinguishes an empty generated contour from an unavailable contour", /** C
     expect(ProjectGraphicWrapFloat(frame, area, context, 5000, contour)).toBeUndefined();
   } finally {
     doc.Dispose();
+  }
+});
+
+it("flattens curved ODT contours after the view-box transform for layout and persistence", /** Checks the original UNO boundary, Worker snapshots, projected shape and flattening on ODT export. @returns Completion. */ async () => {
+  const doc = fixture(
+    '<draw:contour-path svg:width="80px" svg:height="40px" svg:viewBox="10 20 40 20" svg:d="M10 20 C10 40 50 40 50 20 Z"/>',
+  );
+  const snapshot = decodeWriterDocument(structuredClone(encodeWriterDocument(doc)));
+  try {
+    const { node, frame } = picture(doc);
+    const points = node.GetContourAPI()?.polygons[0];
+    expect(points?.[0]).toEqual([0, 0]);
+    expect(points).toContainEqual([40, 30]);
+    expect(points?.at(-1)).toEqual([0, 0]);
+    expect(picture(snapshot).node.GetContourAPI()).toEqual(node.GetContourAPI());
+    const area = new SwRect(0, 0, 1200, 600);
+    const projected = GetGraphicFrameContour(node, area, true);
+    const wrap = ProjectGraphicWrapFloat(
+      frame,
+      area,
+      {
+        printLeft: 0,
+        printRight: 4999,
+        rightToLeft: false,
+        atAnchor: true,
+      },
+      5000,
+      projected,
+    );
+    expect(wrap?.shapeOutside).toContain("40px 30px");
+    const archive = await writeOdtDocument(doc, metadata);
+    const xml = await (await DocumentArchive.open(archive)).readTextEntry("content.xml");
+    expect(xml).toContain("<draw:contour-polygon");
+    expect(xml).not.toContain("<draw:contour-path");
+    const reopened = (await readOdtDocument(archive, metadata)).document;
+    try {
+      expect(picture(reopened).node.GetContourAPI()?.polygons[0]).toEqual(points?.slice(0, -1));
+    } finally {
+      reopened.Dispose();
+    }
+  } finally {
+    snapshot.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("uses the historical post-close relative origin only for old ODF generators", /** Exercises the native metadata choice with the same SVG path. @returns Nothing. */ () => {
+  const path =
+    '<draw:contour-path svg:width="80px" svg:height="40px" svg:viewBox="0 0 80 40" svg:d="M0 0 L20 0 V20 Z m40 0 h10 v10 z"/>';
+  const current = fixture(path);
+  const legacy = fixture(path, false, "OpenOffice.org 1.1");
+  try {
+    expect(picture(current).node.GetContourAPI()?.polygons[1]?.[0]).toEqual([40, 0]);
+    expect(picture(legacy).node.GetContourAPI()?.polygons[1]?.[0]).toEqual([60, 20]);
+  } finally {
+    current.Dispose();
+    legacy.Dispose();
   }
 });

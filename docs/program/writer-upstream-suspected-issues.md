@@ -7918,3 +7918,13 @@ makes a binary color-key mask and combines it with the old alpha mask through
 The output is opaque only where both masks are fully opaque. A previously
 semitransparent pixel outside the selected color tolerance still becomes fully
 transparent. Writer preserves this behavior in the contour pipette.
+
+## WRITER-048: Smooth SVG contour commands can reflect another curve type's control point
+
+[The SVG path reader](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/basegfx/source/polygon/b2dsvgpolypolygon.cxx#L240)
+chooses the starting handle for a smooth cubic by checking the previous point's
+incoming control. [Smooth quadratic import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/basegfx/source/polygon/b2dsvgpolypolygon.cxx#L397)
+uses the same test. Neither branch checks the preceding SVG command family.
+Consequently a smooth cubic after a quadratic, or a smooth quadratic after
+a cubic, can reflect the previous segment's handle. Writer preserves this
+source behavior before it converts the contour to flattened UNO property points.

@@ -52,6 +52,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-annotation.test.ts",
           "marker": "original Writer annotation list"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
         }
       ],
       "upstream": [
@@ -70,6 +74,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtimp.cxx",
           "marker": "pNumberedParagraph->GetNumRules"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
+          "marker": "SvXMLImport::needFixPositionAfterZ"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
         }
       ]
     },
@@ -94,7 +106,8 @@
       "Ordinary ODF bookmarks use live registered selections that can extend to later paragraphs.",
       "Allows the native HeaderFooter context to operate before the original body text cursor exists.",
       "Dispatches numbered-paragraph wrappers at represented text locations and applies their independent rule, level and list identity via the native paragraph properties.",
-      "Uses the original paragraph, numbered paragraph and list contexts for editable annotation text, including loext:p."
+      "Uses the original paragraph, numbered paragraph and list contexts for editable annotation text, including loext:p.",
+      "Carries the text import target's SVG path compatibility query to the graphic frame context."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/text/txtimp.cxx",

@@ -1,4 +1,12 @@
 /** @fileoverview Original ODF text frame contour geometry exchange. */
+import {
+  adaptiveSubdivideCubic,
+  type B2DPoint,
+} from "../../../basegfx/source/curve/b2dcubicbezier";
+import {
+  importFromSvgD,
+  type SvgContourSubpath,
+} from "../../../basegfx/source/polygon/b2dsvgpolypolygon";
 import type { FastAttributeList } from "../core/xmlimp";
 import { XMLToken as T } from "../core/xmltoken";
 import { SvXMLUnitConverter } from "../core/xmluconv";
@@ -20,53 +28,49 @@ function readNumbers(value: string): number[] | undefined {
   return values.every(Number.isFinite) ? values : undefined;
 }
 
-/** Reads linear contour paths, including the relative commands emitted for multiple polygons. @param value - Original SVG path. @returns Original contours or absence. */
-function readPath(value: string): XMLGraphicContour["polygons"] | undefined {
-  const tokens = value.match(/[mMlLhHvVzZ]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/gu) ?? [];
-  if (value.replace(/[mMlLhHvVzZ]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[\s,]/gu, ""))
-    return undefined;
-  const polygons: [number, number][][] = [];
-  let points: [number, number][] | undefined;
-  let current: [number, number] = [0, 0];
-  let command = "";
-  for (let i = 0; i < tokens.length;) {
-    const token = tokens[i] ?? "";
-    if (/^[a-z]$/iu.test(token)) {
-      command = token;
-      i++;
-      if (command.toLowerCase() === "z") {
-        if (!points?.length) return undefined;
-        current = points[0] ?? current;
-        command = "";
-        continue;
-      }
-    }
-    const operation = command.toLowerCase();
-    const relative = command === operation;
-    if (operation !== "m" && (!points || !operation)) return undefined;
-    const first = Number(tokens[i++]);
-    const second = operation === "h" || operation === "v" ? 0 : Number(tokens[i++]);
-    if (!Number.isFinite(first) || !Number.isFinite(second)) return undefined;
-    const x = operation === "v" ? current[0] : first + (relative ? current[0] : 0);
-    const y =
-      operation === "h"
-        ? current[1]
-        : (operation === "v" ? first : second) + (relative ? current[1] : 0);
-    current = [x, y];
-    if (operation === "m") {
-      points = [];
-      polygons.push(points);
-      command = relative ? "l" : "L";
-    }
-    points?.push(current);
+/** Converts a native SVG subpath to the Writer point-sequence property after transforming its controls. @param path - Original SVG geometry. @param place - View box transformation. @returns Flattened polygon in the property metric. */
+function pathPoints(path: SvgContourSubpath, place: (point: B2DPoint) => B2DPoint): B2DPoint[] {
+  const first = place(path.start);
+  const result = [first];
+  for (const edge of path.edges) {
+    if (edge.length === 2) result.push(place(edge[1]));
+    else
+      result.push(
+        ...adaptiveSubdivideCubic([place(edge[0]), place(edge[1]), place(edge[2]), place(edge[3])]),
+      );
   }
-  return polygons.length ? polygons : undefined;
+  const last = result.at(-1);
+  if (
+    path.closed &&
+    last &&
+    (Math.abs(first[0] - last[0]) > 1e-9 || Math.abs(first[1] - last[1]) > 1e-9)
+  )
+    result.push(first);
+  return result;
 }
 
-/** Imports the native contour element with its original view box and metric. @param attrs - Original contour attributes. @param isPath - Whether the source is a path. @returns Contour or absence. */
+/** Rounds one property point after subdivision. @param point - Device-independent vertex. @returns Original integer point. */
+function roundPoint([x, y]: B2DPoint): B2DPoint {
+  return [Math.sign(x) * Math.round(Math.abs(x)) || 0, Math.sign(y) * Math.round(Math.abs(y)) || 0];
+}
+
+/** Omits a duplicated closing vertex in the SVG representation. @param ring - Original property points. @returns SVG vertices and the native closure marker. */
+function contourVertices(ring: readonly B2DPoint[]): {
+  readonly points: readonly B2DPoint[];
+  readonly closed: boolean;
+} {
+  const first = ring[0],
+    last = ring.at(-1);
+  const closed =
+    !!first && !!last && ring.length > 1 && first[0] === last[0] && first[1] === last[1];
+  return { points: closed ? ring.slice(0, -1) : ring, closed };
+}
+
+/** Imports the native contour element with its original view box and metric. @param attrs - Original contour attributes. @param isPath - Whether the source is a path. @param legacyOrigin - Historical relative origin after close. @returns Contour or absence. */
 export function importGraphicContour(
   attrs: FastAttributeList,
   isPath: boolean,
+  legacyOrigin = false,
 ): XMLGraphicContour | undefined {
   const source = attrs.get(isPath ? T.SVG_PATH_D : T.DRAW_POINTS);
   const widthAttr = attrs.get(T.SVG_WIDTH);
@@ -87,41 +91,42 @@ export function importGraphicContour(
     return undefined;
   const automatic = attrs.get(T.DRAW_RECREATE_ON_EDIT) === "true";
   if (automatic) return { polygons: [], automatic, pixel };
-  let polygons: XMLGraphicContour["polygons"] | undefined;
-  if (isPath) polygons = readPath(source);
-  else {
-    const values = readNumbers(source);
-    if (!values || values.length % 2 !== 0) return undefined;
-    const points: [number, number][] = [];
-    for (let i = 0; i < values.length; i += 2) points.push([values[i] ?? 0, values[i + 1] ?? 0]);
-    polygons = [points];
-  }
-  if (
-    !polygons ||
-    !polygons.every(
-      /** Requires an original polygon area. @param ring - Contour vertices. @returns Whether three vertices exist. */
-      (ring) => ring.length >= 3,
-    )
-  )
-    return undefined;
   const viewBox = readNumbers(attrs.get(T.SVG_VIEW_BOX) ?? "");
   const [x = 0, y = 0, sourceWidth = 1000, sourceHeight = 1000] = viewBox ?? [];
   if (sourceWidth <= 0 || sourceHeight <= 0) return undefined;
-  return {
-    pixel,
-    automatic,
-    polygons: polygons.map(
-      /** Converts an original polygon into native property coordinates. @param ring - Source contour. @returns Scaled points. */
-      (ring) =>
-        ring.map(
-          /** Rounds a native point from the viewBox mapping. @param point - Source vertex. @returns Stored vertex. */
-          ([px, py]): [number, number] => [
-            Math.sign(px - x) * Math.round(Math.abs(((px - x) * width) / sourceWidth)),
-            Math.sign(py - y) * Math.round(Math.abs(((py - y) * height) / sourceHeight)),
-          ],
-        ),
-    ),
-  };
+  const sx = width / sourceWidth;
+  const sy = height / sourceHeight;
+  /** Converts original vertices and controls into the property metric. @param point - Source view-box point. @returns Scaled point. */
+  function place([px, py]: B2DPoint): B2DPoint {
+    return [(px - x) * sx, (py - y) * sy];
+  }
+  let polygons: XMLGraphicContour["polygons"];
+  if (isPath) {
+    const paths = importFromSvgD(source, legacyOrigin);
+    if (!paths?.length) return undefined;
+    polygons = paths.map(
+      /** Resolves the native point sequence after transforming curves. @param path - Original subpath. @returns Property vertices. */
+      (path) => pathPoints(path, place).map(roundPoint),
+    );
+  } else {
+    const values = readNumbers(source);
+    if (!values || values.length % 2 !== 0) return undefined;
+    const points: B2DPoint[] = [];
+    for (let i = 0; i < values.length; i += 2)
+      points.push(roundPoint(place([values[i] ?? 0, values[i + 1] ?? 0])));
+    polygons = [points];
+  }
+  return polygons.every(
+    /** Checks the supported property polygon and its integer coordinates. @param ring - Candidate. @returns Whether transferable. */
+    (ring) =>
+      ring.length >= 3 &&
+      ring.every(
+        /** Checks one point after metric conversion. @param point - Candidate. @returns Whether finite and integral. */
+        ([px, py]) => Number.isSafeInteger(px) && Number.isSafeInteger(py),
+      ),
+  )
+    ? { pixel, automatic, polygons }
+    : undefined;
 }
 
 /** Writes authored contour geometry as polygon or linear paths using its native unit. @param contour - Original native contour. @returns ODF contour element. */
@@ -147,21 +152,26 @@ export function exportGraphicContour(contour: XMLGraphicContour | undefined): st
     ): string => (contour.pixel ? `${size}px` : mm100.convertMeasureToXML(size));
   const attrs = `svg:width="${unit(width)}" svg:height="${unit(height)}" svg:viewBox="0 0 ${width} ${height}" draw:recreate-on-edit="${contour.automatic}"`;
   const paths = contour.polygons.map(
-    /** Writes one ring as original coordinate pairs. @param polygon - Contour ring. @returns Numeric pairs. */
-    (polygon) =>
-      polygon
-        .map(
-          /** Emits one native vertex. @param point - Coordinates in the contour metric. @returns SVG coordinate pair. */
-          ([x, y]) => `${x},${y}`,
-        )
-        .join(" "),
+    /** Writes a point sequence in native order and keeps the explicit close separately. @param polygon - Contour ring. @returns Original SVG path data. */
+    (polygon) => {
+      const { points, closed } = contourVertices(polygon);
+      return {
+        closed,
+        values: points
+          .map(
+            /** Emits one original coordinate pair. @param point - Property point. @returns SVG coordinate pair. */
+            ([x, y]) => `${x},${y}`,
+          )
+          .join(" "),
+      };
+    },
   );
   return paths.length === 1
-    ? `<draw:contour-polygon ${attrs} draw:points="${paths[0]}"/>`
+    ? `<draw:contour-polygon ${attrs} draw:points="${paths[0]?.values}"/>`
     : `<draw:contour-path ${attrs} svg:d="${paths
         .map(
-          /** Closes one original contour ring. @param polygon - Numeric path. @returns Closed path. */
-          (polygon) => `M${polygon}Z`,
+          /** Writes the original subpath and preserves its explicit close. @param path - Original SVG data. @returns SVG subpath. */
+          ({ values, closed }) => `M${values}${closed ? "Z" : ""}`,
         )
         .join(" ")}"/>`;
 }

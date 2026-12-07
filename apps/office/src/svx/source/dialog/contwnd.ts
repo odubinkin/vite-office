@@ -1,4 +1,9 @@
 /** @fileoverview Portable SVX ContourWindow path operations over original device geometry. */
+import {
+  adaptiveSubdivideCubic,
+  type B2DPoint,
+} from "../../../basegfx/source/curve/b2dcubicbezier";
+import { unitEllipseSegments } from "../../../basegfx/source/polygon/b2dpolygontools";
 import type {
   BitmapContourPoint,
   BitmapContourRect,
@@ -78,54 +83,7 @@ export function openContourRing(
   return first && last && first[0] === last[0] && first[1] === last[1] ? ring.slice(0, -1) : ring;
 }
 
-/** A cubic segment and its control points. */
-type Cubic = readonly [
-  BitmapContourPoint,
-  BitmapContourPoint,
-  BitmapContourPoint,
-  BitmapContourPoint,
-];
-
-/** Computes the midpoint of two control points. @param a - Earlier point. @param b - Later point. @returns Midpoint. */
-function midpoint([ax, ay]: BitmapContourPoint, [bx, by]: BitmapContourPoint): BitmapContourPoint {
-  return [(ax + bx) / 2, (ay + by) / 2];
-}
-
-/** Splits one cubic at one half using the native De Casteljau construction. @param cubic - Original cubic. @returns Left and right halves. */
-function split([a, u, v, b]: Cubic): readonly [Cubic, Cubic] {
-  const l = midpoint(a, u);
-  const m = midpoint(u, v);
-  const r = midpoint(v, b);
-  const lm = midpoint(l, m);
-  const mr = midpoint(m, r);
-  const center = midpoint(lm, mr);
-  return [
-    [a, l, lm, center],
-    [center, mr, r, b],
-  ];
-}
-
-/** Tests whether the chord already approximates its cubic by the native tangent angle bound. @param cubic - Original cubic. @param angle - Angle limit in radians. @returns Whether no further split is needed. */
-function flat([a, u, v, b]: Cubic, angle: number): boolean {
-  const dx = u[0] - a[0];
-  const dy = u[1] - a[1];
-  const ex = v[0] - b[0];
-  const ey = v[1] - b[1];
-  return Math.abs(Math.atan2(dx * ey - dy * ex, dx * ex + dy * ey)) > Math.PI - angle;
-}
-
-/** Appends the native adaptive subdivision of one ellipse segment. @param path - Current closed polygon. @param cubic - Segment to flatten. @param angle - Original tangent limit. @param depth - Remaining recursion depth. @returns Nothing. */
-function appendCubic(path: BitmapContourPoint[], cubic: Cubic, angle: number, depth: number): void {
-  if (!depth || flat(cubic, angle)) {
-    path.push(cubic[3]);
-    return;
-  }
-  const [left, right] = split(cubic);
-  appendCubic(path, left, angle * 1.6, depth - 1);
-  appendCubic(path, right, angle * 1.6, depth - 1);
-}
-
-/** Builds the native 12 cubic ellipse segments and applies the ContourWindow angle subdivision. @param left - Left bound. @param top - Top bound. @param right - Right bound. @param bottom - Bottom bound. @returns Flattened device polygon. */
+/** Builds the native ellipse segments and applies the ContourWindow angle subdivision. @param left - Left bound. @param top - Top bound. @param right - Right bound. @param bottom - Bottom bound. @returns Flattened device polygon. */
 function ellipseContour(
   left: number,
   top: number,
@@ -134,30 +92,13 @@ function ellipseContour(
 ): BitmapContourPoint[] {
   const rx = (right - left) / 2;
   const ry = (bottom - top) / 2;
-  const step = Math.PI / 6;
-  const kappa = (4 / 3) * Math.tan(step / 4);
-  const limit = (2.25 * Math.PI) / 180;
   const path: BitmapContourPoint[] = [[left + rx, bottom]];
-  for (let i = 0; i < 12; i++) {
-    const a = Math.PI / 2 + i * step;
-    const b = a + step;
-    const start: BitmapContourPoint = [left + rx + rx * Math.cos(a), top + ry + ry * Math.sin(a)];
-    const end: BitmapContourPoint = [left + rx + rx * Math.cos(b), top + ry + ry * Math.sin(b)];
-    const u: BitmapContourPoint = [
-      start[0] - rx * kappa * Math.sin(a),
-      start[1] + ry * kappa * Math.cos(a),
-    ];
-    const v: BitmapContourPoint = [
-      end[0] + rx * kappa * Math.sin(b),
-      end[1] - ry * kappa * Math.cos(b),
-    ];
-    const [first, second] = split([start, u, v, end]);
-    if (flat(first, limit) && flat(second, limit)) path.push(end);
-    else {
-      appendCubic(path, first, limit, 8);
-      appendCubic(path, second, limit, 8);
-    }
+  /** Scales an original unit circle point to the selected rectangle. @param point - Unit point. @returns Device point. */
+  function place([x, y]: B2DPoint): B2DPoint {
+    return [left + rx + rx * x, top + ry + ry * y];
   }
+  for (const [a, u, v, b] of unitEllipseSegments(Math.PI / 2, (5 * Math.PI) / 2))
+    path.push(...adaptiveSubdivideCubic([place(a), place(u), place(v), place(b)]));
   path.pop();
   return path.map(
     /** Stores the flattened vertices in device pixels. @param point - Original vertex. @returns Rounded coordinate. */
