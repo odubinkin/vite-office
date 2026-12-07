@@ -1,10 +1,11 @@
 ---
 id: "202612071700-MG8GYM"
 title: "Connect Calc native Multiple Operations dialog and table formulas"
-status: "DOING"
+result_summary: "Connected native Multiple Operations dialog, persistent table formulas, live reference substitution and undo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -45,11 +46,16 @@ quality_review:
   findings:
     - "The workbench exercises both original UI cases, protected selection admission, reference pointing, and native worksheet history."
     - "The live document uses native reference substitution, normal result restoration and dynamically recalculated ODS table formulas."
-commit: null
+commit:
+  hash: "1593d5033cd88522bbb9035963bbea738f19b1b3"
+  message: "✨ MG8GYM calc: connect native Multiple Operations"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: 194 targeted scenarios in 33 Calc and shared formula suites, static checks and scoped provenance passed."
 events:
   -
     type: "status"
@@ -64,8 +70,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Passed 194 targeted scenarios in 33 Calc and shared formula suites, with one worker. Pinned direct and indirect document case, both source UI cases, history, protection, row and two-input geometry, live ODS reload, source quirks and regressions passed. Typecheck, ESLint, Prettier, JSDoc, resources, module boundaries, source layout, file-size, whitespace and scoped provenance passed."
+  -
+    type: "status"
+    at: "2026-12-07T17:33:51.384Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 194 targeted scenarios in 33 Calc and shared formula suites, static checks and scoped provenance passed."
 doc_version: 3
-doc_updated_at: "2026-12-07T17:31:25.863Z"
+doc_updated_at: "2026-12-07T17:33:51.385Z"
 doc_updated_by: "CODER"
 description: "Connect the original Data Multiple Operations view, typed ScTabOp item and persisted native table-operation formulas with live temporary dependency substitution, source restoration and undo."
 sections:
