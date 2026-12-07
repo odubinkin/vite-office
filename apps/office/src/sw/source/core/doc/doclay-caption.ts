@@ -44,7 +44,6 @@ export interface SwCaptionFly {
   readonly label: SwTextNode;
   readonly oldItems: SfxItemSet;
   readonly newItems: SfxItemSet;
-  readonly marker: SwFormatFlyCnt | undefined;
 }
 
 /** Gets the marker that stays in the original paragraph throughout graphic caption insertion. @param format - Anchored image. @returns Its original point item. */
@@ -146,7 +145,7 @@ export function InsertGraphicLabel(
     marker?.SetFlyFormat(format);
     graphic.SetFormatAttrSet(newItems);
     newItems.ClearItem(RES_ANCHOR);
-    return { format, graphic, label, oldItems, newItems, marker };
+    return { format, graphic, label, oldItems, newItems };
   } finally {
     outer.Dispose();
     labelPosition.Dispose();

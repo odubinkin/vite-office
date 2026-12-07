@@ -36,6 +36,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "inserts a Table sequence above or below"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
         }
       ],
       "upstream": [
@@ -74,6 +78,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/tableobjectbar.xml",
           "marker": ".uno:InsertCaptionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/standardbar.xml",
+          "marker": ".uno:InsertGraphic"
         }
       ]
     },
@@ -96,7 +108,8 @@
       "Uses the Insert Section context label on the native Insert menu placement.",
       "Admits the pinned table-cell background toolbar command in the generated Writer command alias and capability manifest.",
       "Includes the original AutoSum command identity in the generated Writer resource aliases and table toolbar placements.",
-      "Exposes the original Insert Caption command identity and generated surface placements."
+      "Exposes the original Insert Caption command identity and generated surface placements.",
+      "Exposes the original generated Insert Image command identity, menu and toolbar placements."
     ],
     "status": "mapped",
     "upstreamPath": "sw/uiconfig/swriter/menubar/menubar.xml",

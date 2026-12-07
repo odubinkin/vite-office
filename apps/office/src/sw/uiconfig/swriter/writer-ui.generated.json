@@ -88,6 +88,7 @@
     "insertFormula": ".uno:InsertFormula",
     "autoSum": ".uno:AutoSum",
     "insertCaptionDialog": ".uno:InsertCaptionDialog",
+    "insertGraphic": ".uno:InsertGraphic",
     "insertTable": ".uno:InsertTable",
     "insertRowDialog": ".uno:InsertRowDialog",
     "insertColumnDialog": ".uno:InsertColumnDialog",
@@ -1360,6 +1361,28 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20310
+    },
+    ".uno:InsertGraphic": {
+      "browserOwned": false,
+      "argumentSchema": [
+        "FileName:SfxStringItem",
+        "FilterName:SfxStringItem",
+        "AsLink:SfxBoolItem",
+        "Style:SfxStringItem"
+      ],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Image",
+      "label": "Image",
+      "popupLabel": "Insert Image",
+      "iconName": "lc_insertgraphic.svg",
+      "placements": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ],
+      "semantics": "action",
+      "showsDialog": true,
+      "shortcuts": [],
+      "slotId": 10241
     },
     ".uno:InsertTable": {
       "browserOwned": false,
@@ -4117,6 +4140,14 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertGraphic",
+      "sources": [
+        "sw/uiconfig/swriter/menubar/menubar.xml",
+        "sw/uiconfig/swriter/toolbar/standardbar.xml"
+      ]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:InsertTable",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -6014,14 +6045,6 @@
       "context": [".uno:InsertMenu", ".uno:BreaksMenu"],
       "entryKind": "command",
       "sourceUrl": ".uno:InsertLandscapePage",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertGraphic",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -8477,14 +8500,6 @@
       "classification": "X",
       "context": [],
       "entryKind": "command",
-      "sourceUrl": ".uno:InsertGraphic",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [],
-      "entryKind": "command",
       "sourceUrl": ".uno:InsertObjectChart",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/toolbar/standardbar.xml"
@@ -10075,6 +10090,8 @@
             "label": "More Breaks"
           },
           { "kind": "separator" },
+          { "commandUrl": ".uno:InsertGraphic", "kind": "command", "visible": true },
+          { "kind": "separator" },
           { "commandUrl": ".uno:InsertSection", "kind": "command", "visible": true },
           { "kind": "separator" },
           { "commandUrl": ".uno:InsertAnnotation", "kind": "command", "visible": true },
@@ -10646,6 +10663,7 @@
       { "commandUrl": ".uno:Navigator", "kind": "command", "visible": false },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertTable", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:InsertGraphic", "kind": "command", "visible": true },
       { "kind": "separator" },
       { "commandUrl": ".uno:InsertPagebreak", "kind": "command", "visible": true },
       { "commandUrl": ".uno:InsertFieldCtrl", "kind": "command", "visible": true },
@@ -11382,12 +11400,6 @@
         "context": [".uno:InsertMenu", ".uno:BreaksMenu"],
         "entryKind": "command",
         "sourceUrl": ".uno:InsertLandscapePage"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertGraphic"
       },
       {
         "classification": "X",
@@ -13196,12 +13208,6 @@
         "context": [],
         "entryKind": "command",
         "sourceUrl": ".uno:ControlCodes"
-      },
-      {
-        "classification": "X",
-        "context": [],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertGraphic"
       },
       {
         "classification": "X",

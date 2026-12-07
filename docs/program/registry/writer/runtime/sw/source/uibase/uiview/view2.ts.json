@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/uiview/view2.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/uiview/view2.ts#createInsertGraphicSlot",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#keeps the document unchanged when a selected file cannot be opened",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#SwView::InsertGraphicDlg",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx#case SID_INSERT_GRAPHIC:",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::InsertGraphic",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#pFrameMgr->SetAnchor( RndStdIds::FLY_AS_CHAR );",
+        "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::AutoCaption"
+      ],
+      "justification": "Admits the original Writer image command, groups native raster insertion and styling, records the original inline marker when tracking changes, and applies the automatic image caption setting. Desktop URL dispatch, linked images, and replacing an already selected object remain outside this embedded-image slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "createInsertGraphicSlot"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/uiview/view2.cxx",
+      "upstreamSymbols": [
+        "SwView::InsertGraphicDlg",
+        "case SID_INSERT_GRAPHIC:"
+      ]
+    }
+  }
+}

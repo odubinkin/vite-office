@@ -16,6 +16,7 @@ import type { SwDocInfoFieldEditData } from "../fldui/flddinf";
 import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { SwNumFormatDialogInput } from "../utlui/numfmtlb";
+import type { SwInsertGraphicInput, SwInsertGraphicResult } from "../uiview/view2";
 import type { SwCaptionDialogInput, SwCaptionOptions } from "../../ui/frmdlg/cption";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
@@ -276,6 +277,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
   | Readonly<{ kind: "convert-text-to-table" | "convert-table-to-text"; commandUrl: string }>
   | Readonly<{ kind: "caption"; commandUrl: string; input: SwCaptionDialogInput }>
+  | Readonly<{ kind: "insert-graphic"; commandUrl: string; input: SwInsertGraphicInput }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -331,6 +333,7 @@ export interface WriterSplitCellsResult {
 
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
+  | SwInsertGraphicResult
   | SwCaptionOptions
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
@@ -661,6 +664,20 @@ export class WriterDialogController {
       kind: "split-cells-error",
       commandUrl: WRITER_COMMAND_IDS.splitCell,
     });
+  }
+
+  /** Requests the original embedded image dialog. @param input - Available frame styles. @returns Selected graphic and style or absence. */
+  public async RequestInsertGraphic(
+    input: SwInsertGraphicInput,
+  ): Promise<SwInsertGraphicResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "insert-graphic",
+      commandUrl: WRITER_COMMAND_IDS.insertGraphic,
+      input,
+    });
+    return completion.kind === "accepted" && "graphic" in completion.result
+      ? completion.result
+      : undefined;
   }
 
   /** Requests the original Insert Caption modal. @param input - Active target and remembered state. @returns Accepted caption or absence. */

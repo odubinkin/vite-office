@@ -16,6 +16,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
         }
       ],
       "upstream": [
@@ -38,6 +42,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py",
           "marker": "test_tdf116474_insert_caption_undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoFlyBase::InsFly"
         }
       ]
     },
@@ -50,7 +58,8 @@
       "Embedded OLE and drawing objects retain separate unported owner paths."
     ],
     "preservedResponsibilities": [
-      "Transfers original graphic frame attributes and the inline marker to the native caption fly and anchors the unchanged raster to its label paragraph."
+      "Transfers original graphic frame attributes and the inline marker to the native caption fly and anchors the unchanged raster to its label paragraph.",
+      "Uses the actual live graphic marker when its original insertion has been replayed in the same undo group."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/doclay.cxx",

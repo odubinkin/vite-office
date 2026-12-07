@@ -56,6 +56,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "replaces split floating-table layout as part of one undoable leading caption"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/undo/unins.ts",
+          "marker": "SwUndoInsGraphic"
         }
       ],
       "upstream": [
@@ -110,6 +118,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
           "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoFlyBase::InsFly"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "pFrameMgr->SetAnchor( RndStdIds::FLY_AS_CHAR );"
         }
       ]
     },
@@ -122,7 +142,8 @@
       "SwUndoReplaceImpl",
       "SwUndoInsLayFormat",
       "SwUndoInsertLabel",
-      "SwUndoInsertObjectLabel"
+      "SwUndoInsertObjectLabel",
+      "SwUndoInsGraphic"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwUndoInsert, SwUndoInsert::GetTextFromDoc, SwUndoInsert::Init, SwUndoInsert::SwUndoInsert and the bounded SwUndoInsertGroup, SwUndoInsert contract remain intentionally omitted."
@@ -140,7 +161,9 @@
       "Relocates the original complete table section using MoveNodeRange, clears the seeded fly paragraph and restores the original table structure and selection on undo.",
       "Retains the original inserted label through undo and redo and restores the previous explicit table keep item.",
       "Restores both the original graphic attributes and caption wrapper in one action without duplicating the as-character marker.",
-      "Captures separate pre- and post-insertion numeric cursor boundaries for labels before the editing position."
+      "Captures separate pre- and post-insertion numeric cursor boundaries for labels before the editing position.",
+      "Retains the actual native graphic and its anchor through insertion undo and redo.",
+      "Retains the actual native graphic, tracked as-character marker and insertion redline through undo and redo."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/unins.cxx",

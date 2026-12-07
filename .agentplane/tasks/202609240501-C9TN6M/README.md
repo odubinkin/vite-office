@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 418
+revision: 419
 origin:
   system: "manual"
 depends_on:
@@ -663,6 +663,21 @@ comments:
       - Result: TypeScript, production build and static checks passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
       - Scope pending: image insertion command and separate OLE and drawing caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Image command in the Insert menu and standard toolbar. The browser dialog selects a local raster, optionally previews it, and chooses the original frame style. PNG and JPEG signatures match the existing Writer ODT storage boundary, and the browser decoder supplies the preferred size. The view inserts the native graphic fly and applies the chosen style and configured automatic image caption in one undo group. Tracked image insertion uses its original as-character marker and redline, including when automatic captioning moves its graphic into a wrapper. Mounted tests verify image bytes, the captioned wrapper, ODT reopening, and invalid-file rejection without modifying the original document.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCommandToolbar WriterCaptionDialog WriterAutoCaptionPage WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-frame-content-history --maxWorkers=3`.
+      - Result: 48 tests passed in 10 files.
+      - Commands: scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 Writer resource tests passed. Generated commands are fresh, source provenance is valid, and the Writer registry reports zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily absent.
+      - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
+      - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
 
 events:
   -
@@ -1412,9 +1427,26 @@ events:
       - Result: TypeScript, production build and static checks passed. The reference directory was restored.
       - Skipped: full repository tests and coverage under the user direction to run only affected modules.
       - Scope pending: image insertion command and separate OLE and drawing caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:38:44.812Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Image command in the Insert menu and standard toolbar. The browser dialog selects a local raster, optionally previews it, and chooses the original frame style. PNG and JPEG signatures match the existing Writer ODT storage boundary, and the browser decoder supplies the preferred size. The view inserts the native graphic fly and applies the chosen style and configured automatic image caption in one undo group. Tracked image insertion uses its original as-character marker and redline, including when automatic captioning moves its graphic into a wrapper. Mounted tests verify image bytes, the captioned wrapper, ODT reopening, and invalid-file rejection without modifying the original document.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCommandToolbar WriterCaptionDialog WriterAutoCaptionPage WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-frame-content-history --maxWorkers=3`.
+      - Result: 48 tests passed in 10 files.
+      - Commands: scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 Writer resource tests passed. Generated commands are fresh, source provenance is valid, and the Writer registry reports zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily absent.
+      - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
+      - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T12:21:47.992Z"
+doc_updated_at: "2026-12-07T12:38:44.812Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

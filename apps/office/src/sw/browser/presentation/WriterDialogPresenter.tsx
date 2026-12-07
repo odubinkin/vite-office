@@ -1,6 +1,7 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { WriterInsertGraphicDialog } from "./WriterInsertGraphicDialog";
 import { WriterCaptionDialog } from "./WriterCaptionDialog";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -220,6 +221,20 @@ export function WriterDialogPresenter({
                   columnPositions ? { ...result, columnPositions } : result,
                 );
               }
+              focusDocument();
+            }
+          }
+        />
+      )}
+      {request?.request.kind === "insert-graphic" && (
+        <WriterInsertGraphicDialog
+          key={request.id}
+          input={request.request.input}
+          close={
+            /** Completes the original image slot and restores editor focus. @param result - Accepted image and style. @returns Nothing. */
+            (result) => {
+              if (result) controller.Complete(request.id, result);
+              else controller.Cancel(request.id);
               focusDocument();
             }
           }

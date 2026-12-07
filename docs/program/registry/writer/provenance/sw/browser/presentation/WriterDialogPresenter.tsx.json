@@ -12,7 +12,8 @@
       "Passes the Writer metric and current default page width to the section indent preview.",
       "Binds the Insert Section notebook and its original request completion.",
       "Presents the pending caption slot with the application modal lifecycle.",
-      "Provides the active Writer view to the Insert Caption child options."
+      "Provides the active Writer view to the Insert Caption child options.",
+      "Presents the native Insert Image request and resolves its embedded raster and frame-style result."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -47,6 +48,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
           "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "keeps the document unchanged when a selected file cannot be opened"
         }
       ],
       "upstream": [

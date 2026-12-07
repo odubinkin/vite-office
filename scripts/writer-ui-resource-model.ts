@@ -1,4 +1,5 @@
 /** @fileoverview Compatibility exports for the Writer generator over shared office resource helpers. */
+import { readFile } from "node:fs/promises";
 
 /** One supported command and any explicit browser-bound divergence. */
 export interface CommandSpec {
@@ -215,3 +216,27 @@ export const writerTrackedChangesCapabilities = {
   ".uno:PreviousTrackedChange": "CAP-0104",
   ".uno:CommentChangeTracking": "CAP-0104",
 } as const;
+
+/** Validates that Writer's runtime adapters only consume generated command identities. @returns Completion of the runtime source check. */
+export async function checkWriterResourceAdapters(): Promise<void> {
+  const runtimeResourcePaths = [
+    "apps/office/src/sw/uiconfig/swriter/menubar/menubar-commands.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/standardbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/textobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/numobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/tableobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/writer-command-resources.ts",
+  ] as const;
+  for (const [index, text] of (
+    await Promise.all(
+      runtimeResourcePaths.map(
+        /** Reads one runtime adapter. @param path - Adapter path. @returns Source text. */ (
+          path,
+        ) => readFile(path, "utf8"),
+      ),
+    )
+  ).entries()) {
+    if (/['"]\.uno:/.test(text))
+      throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
+  }
+}

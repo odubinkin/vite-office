@@ -15,6 +15,7 @@ import {
 } from "./office-ui-slot-catalog";
 import {
   assertGeneratedResourceFresh,
+  checkWriterResourceAdapters,
   buildResourceGraph,
   collectResourceCommands,
   expandWriterPopupController,
@@ -93,6 +94,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:AutoSum" },
   { commandUrl: ".uno:InsertCaptionDialog", showsDialog: true },
+  { commandUrl: ".uno:InsertGraphic", showsDialog: true },
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
   { commandUrl: ".uno:InsertColumnDialog", showsDialog: true },
@@ -314,6 +316,7 @@ const commandAliases = {
   insertFormula: ".uno:InsertFormula",
   autoSum: ".uno:AutoSum",
   insertCaptionDialog: ".uno:InsertCaptionDialog",
+  insertGraphic: ".uno:InsertGraphic",
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
   insertColumnDialog: ".uno:InsertColumnDialog",
@@ -485,6 +488,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:InsertFormula": "CAP-0137",
   ".uno:AutoSum": "CAP-0137",
   ".uno:InsertCaptionDialog": "CAP-0137",
+  ".uno:InsertGraphic": "CAP-0112",
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
   ".uno:InsertColumnDialog": "CAP-0137",
@@ -974,25 +978,7 @@ const generated = await format(
   }),
   { parser: "json", printWidth: 100 },
 );
-const runtimeResourcePaths = [
-  "apps/office/src/sw/uiconfig/swriter/menubar/menubar-commands.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/standardbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/textobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/numobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/tableobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/writer-command-resources.ts",
-] as const;
-for (const [index, text] of (
-  await Promise.all(
-    runtimeResourcePaths.map(
-      /** Reads one runtime adapter. @param path - Adapter path. @returns Source text. */ (path) =>
-        readFile(path, "utf8"),
-    ),
-  )
-).entries()) {
-  if (/['"]\.uno:/.test(text))
-    throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
-}
+await checkWriterResourceAdapters();
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);
