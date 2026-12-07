@@ -21,7 +21,7 @@ export interface WriterGraphicWrapFloat {
   readonly shapeMargin?: number;
 }
 
-/** Maps an exclusion touching a print-area edge to a device float. @param format - Original fly. @param object - Transformed bounds including spaces. @param context - Text frame context. @param availableWidth - Width of the containing block. @param contour - Original projected contour rings. @returns Device float or absence. */
+/** Maps an exclusion touching a print-area edge to a device float. @param format - Original fly. @param object - Transformed bounds including spaces. @param context - Text frame context. @param availableWidth - Width of the containing block. @param contour - Original projected contour rings, including an explicitly empty exclusion. @returns Device float or absence. */
 export function ProjectGraphicWrapFloat(
   format: SwFlyFrameFormat,
   object: ReadonlySwRect,
@@ -29,6 +29,7 @@ export function ProjectGraphicWrapFloat(
   availableWidth: number,
   contour?: SwFrameContour,
 ): WriterGraphicWrapFloat | undefined {
+  if (contour?.length === 0) return undefined;
   const exclusion = AnchoredObjToRect(format, object, context);
   if (!exclusion) return undefined;
   const start = Math.max(0, exclusion.Top());

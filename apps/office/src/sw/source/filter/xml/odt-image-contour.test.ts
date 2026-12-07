@@ -1,5 +1,8 @@
 /** @fileoverview Native Writer image contours through OpenDocument, Worker state and layout. */
-import { assert, expect, it } from "vitest";
+import { act, render, waitFor } from "@testing-library/react";
+import { createElement } from "react";
+import { assert, expect, it, vi } from "vitest";
+import { WriterWorkbench } from "../../../browser/presentation/writer-view";
 import { createWriterDocumentSession } from "../../../browser/composition/writer-module";
 import {
   decodeWriterDocument,
@@ -168,5 +171,102 @@ it("reads linear contour paths and discards saved vertices marked recreate on ed
   } finally {
     paths.Dispose();
     automatic.Dispose();
+  }
+});
+
+it("regenerates a saved automatic contour when the Writer layout first needs it", /** Exercises lazy device decoding, alpha wrapping and regenerated ODT output. @returns Completion. */ async () => {
+  const doc = fixture(polygon.replace("/>", ' draw:recreate-on-edit="true"/>'));
+  const session = createWriterDocumentSession();
+  const pixels = new Uint8ClampedArray(80 * 40 * 4);
+  for (const [x, y, alpha] of [
+    [8, 4, 255],
+    [42, 4, 1],
+    [8, 14, 255],
+    [22, 14, 255],
+  ] as const)
+    pixels[(y * 80 + x) * 4 + 3] = alpha;
+  const close = vi.fn();
+  const decode = vi.fn().mockResolvedValue({ width: 80, height: 40, close });
+  vi.stubGlobal("createImageBitmap", decode);
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    drawImage: vi.fn(),
+    getImageData: vi.fn().mockReturnValue({ data: pixels }),
+  } as unknown as CanvasRenderingContext2D);
+  const { frame, node } = picture(doc);
+  session.docShell.ReplaceDocument(doc, session.docShell.GetDocumentState(), {
+    kind: "input",
+    name: "automatic.odt",
+    mediaType: "application/vnd.oasis.opendocument.text",
+    filterId: "writer8",
+    source: { kind: "external", reference: new Uint8Array() },
+  });
+  const workbench = render(createElement(WriterWorkbench, { isActive: true, view: session.view }));
+  try {
+    expect(
+      workbench.container.querySelector<HTMLElement>("[data-writer-graphic-wrap]")?.style
+        .shapeOutside,
+    ).toMatch(/^inset\(/u);
+    await waitFor(
+      /** Waits for device geometry to reach the mounted float. @returns Nothing. */ () => {
+        const float = workbench.container.querySelector<HTMLElement>("[data-writer-graphic-wrap]");
+        expect(float?.style.shapeOutside).toMatch(/^polygon\(/u);
+      },
+    );
+    expect(node.GetContourAPI()).toEqual({
+      pixel: true,
+      automatic: true,
+      polygons: [
+        [
+          [8, 4],
+          [8, 14],
+          [22, 14],
+          [42, 4],
+          [8, 4],
+        ],
+      ],
+    });
+    expect(close).toHaveBeenCalledOnce();
+    expect(decode).toHaveBeenCalledOnce();
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    const archive = await writeOdtDocument(doc, metadata);
+    const xml = await (await DocumentArchive.open(archive)).readTextEntry("content.xml");
+    expect(xml).toContain('draw:recreate-on-edit="true"');
+    expect(xml).toContain('draw:points="8,4 8,14 22,14 42,4 8,4"');
+    await act(
+      /** Disables contour wrapping through the original selected-frame command. @returns Nothing. */ async () => {
+        expect(session.view.GetWrtShell().GotoFly(frame)).toBe(true);
+        session.view.Execute(WRITER_COMMAND_IDS.wrapOff);
+      },
+    );
+    expect(node.HasContour()).toBe(false);
+    await act(
+      /** Restores the wrap flag and lets layout regenerate its automatic geometry. @returns Completion. */
+      async () => expect(session.view.GetWrtShell().Undo()).toBe(true),
+    );
+    expect(node.HasContour()).toBe(true);
+    expect(decode).toHaveBeenCalledOnce();
+  } finally {
+    workbench.unmount();
+    session.Close();
+    canvas.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("distinguishes an empty generated contour from an unavailable contour", /** Checks the native no-exclusion result after a successful empty scan. @returns Nothing. */ () => {
+  const doc = fixture("");
+  try {
+    const { frame, node } = picture(doc);
+    const area = new SwRect(0, 0, 1200, 600);
+    const context = { printLeft: 0, printRight: 4999, rightToLeft: false, atAnchor: true };
+    expect(node.HasContour()).toBe(false);
+    expect(ProjectGraphicWrapFloat(frame, area, context, 5000)).toMatchObject({ side: "left" });
+    node.CreateContour([]);
+    const contour = GetGraphicFrameContour(node, area, true);
+    expect(node.HasContour()).toBe(true);
+    expect(contour).toEqual([]);
+    expect(ProjectGraphicWrapFloat(frame, area, context, 5000, contour)).toBeUndefined();
+  } finally {
+    doc.Dispose();
   }
 });

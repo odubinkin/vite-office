@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/vcl/source/bitmap/bitmap-contour.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "complex-color",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/vcl/source/bitmap/bitmap-contour.ts#GetBitmapContour",
+        "apps/office/src/vcl/source/bitmap/bitmap-contour.ts#DetectEdges",
+        "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts#includes partially transparent pixels",
+        "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts#uses the original Sobel threshold",
+        "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx#static Bitmap DetectEdges",
+        "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx#Bitmap::GetContour",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxContourDlg::CreateAutoContour"
+      ],
+      "justification": "Scans interior bitmap rows in the original order and preserves the VCL luminance, alpha and opaque edge rules. The browser caller supplies the whole decoded still raster and uses the original pixel grid.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetBitmapContour",
+        "DetectEdges"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "vcl/source/bitmap/bitmap.cxx",
+      "upstreamSymbols": [
+        "static Bitmap DetectEdges",
+        "Bitmap::GetContour"
+      ]
+    }
+  }
+}

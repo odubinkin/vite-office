@@ -29,6 +29,21 @@ export interface SwNoTextContour {
 /** Native content with physical extent and no text span. */
 export abstract class SwNoTextNode extends SwContentNode {
   private contour: SwNoTextContour | undefined;
+  private automaticContourCreated = false;
+
+  /** An imported regeneration flag alone does not provide a usable native contour. @returns Whether the node has an authored or computed contour. */
+  HasContour(): boolean {
+    return this.automaticContourCreated || Boolean(this.contour?.polygons.length);
+  }
+
+  /** Stores the generated contour on the same owner as an authored contour. @param polygon - Original bitmap polygon. @returns Nothing. */
+  CreateContour(polygon: SwNoTextContour["polygons"][number]): void {
+    if (this.HasContour()) return;
+    this.SetContour(
+      { automatic: true, pixel: true, polygons: polygon.length ? [polygon] : [] },
+      true,
+    );
+  }
 
   /** Borrows the native contour in its stored property metric. @returns Stored contour and flags. */
   GetContourAPI(): SwNoTextContour | undefined {
@@ -37,6 +52,12 @@ export abstract class SwNoTextNode extends SwContentNode {
 
   /** Stores independently owned contour vertices and coordinate flags. @param value - Original contour data or absence. @returns Nothing. */
   SetContourAPI(value: SwNoTextContour | undefined): void {
+    this.SetContour(value, false);
+  }
+
+  /** Updates geometry and generation state together before invalidating the view. @param value - Original contour data. @param generated - Whether the graphics device supplied the contour. @returns Nothing. */
+  private SetContour(value: SwNoTextContour | undefined, generated: boolean): void {
+    this.automaticContourCreated = generated;
     this.contour =
       value &&
       Object.freeze({

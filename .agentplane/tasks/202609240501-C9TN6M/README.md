@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 428
+revision: 429
 origin:
   system: "manual"
 depends_on:
@@ -791,6 +791,16 @@ comments:
       - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
       - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer creates missing automatic contours for still PNG and JPEG graphics when the visible text layout requests contour wrapping. The browser device decodes the immutable image and passes pixels to the portable VCL scan. Alpha contours admit all nontransparent interior pixels, including partial alpha. Opaque contours preserve the original luminance, Sobel threshold, and shifted output row. The same non-text node owns authored and generated geometry, an available empty contour leaves no exclusion, and the generated geometry participates in the existing crop, mirror, rotation, and ODF paths. The computation leaves the undo stack unchanged.
+
+      - Writer: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics native-frame-wrap WriterGraphicMirror WriterGraphicRotation --maxWorkers=2` passed 20 tests in seven files. Mounted tests cover stale imported automatic geometry, lazy decoding, closed polygon placement and ODF output, Wrap Off and undo. The empty result and rectangular fallback are distinguished.
+      - Shared VCL: `npm run test:shared -- bitmap-contour --maxWorkers=2` passed two tests. The cases exercise partial alpha and border exclusion from tdf161833 and the original opaque edge result documented in WRITER-046.
+      - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
+      - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
 
 events:
   -
@@ -1688,9 +1698,21 @@ events:
       - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
       - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
+  -
+    type: "comment"
+    at: "2026-12-07T14:58:44.266Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer creates missing automatic contours for still PNG and JPEG graphics when the visible text layout requests contour wrapping. The browser device decodes the immutable image and passes pixels to the portable VCL scan. Alpha contours admit all nontransparent interior pixels, including partial alpha. Opaque contours preserve the original luminance, Sobel threshold, and shifted output row. The same non-text node owns authored and generated geometry, an available empty contour leaves no exclusion, and the generated geometry participates in the existing crop, mirror, rotation, and ODF paths. The computation leaves the undo stack unchanged.
+
+      - Writer: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics native-frame-wrap WriterGraphicMirror WriterGraphicRotation --maxWorkers=2` passed 20 tests in seven files. Mounted tests cover stale imported automatic geometry, lazy decoding, closed polygon placement and ODF output, Wrap Off and undo. The empty result and rectangular fallback are distinguished.
+      - Shared VCL: `npm run test:shared -- bitmap-contour --maxWorkers=2` passed two tests. The cases exercise partial alpha and border exclusion from tdf161833 and the original opaque edge result documented in WRITER-046.
+      - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
+      - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T14:47:51.596Z"
+doc_updated_at: "2026-12-07T14:58:44.266Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

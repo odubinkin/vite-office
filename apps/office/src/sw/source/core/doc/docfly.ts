@@ -121,7 +121,7 @@ export function SetFlyFrameAttr(format: SwFlyFrameFormat, items: SfxItemSet): bo
         ?.GetNodes()
         .at(start.GetIndex() + 1)
         .GetGrfNode();
-      if (node?.GetContourAPI()?.polygons.length) node.SetContourAPI(undefined);
+      if (node?.HasContour()) node.SetContourAPI(undefined);
     }
     const action = helper?.ReleaseUndo();
     if (action) undo.AddUndoAction(action);

@@ -15,7 +15,8 @@
       "Clips the original image in the frame's local coordinates before mirroring or rotating it.",
       "Paints an uncropped ghost and the clipped raster with native crop geometry and ordinary mirroring.",
       "Uses the transformed fly rectangle with native spaces for no-wrap height and one-sided text exclusion.",
-      "Supplies authored contour geometry for edge-admitted graphic text wrapping."
+      "Supplies authored contour geometry for edge-admitted graphic text wrapping.",
+      "Requests missing still bitmap contours when wrapping needs them and publishes decoded geometry to the original graphic owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -70,6 +71,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "regenerates a saved automatic contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "distinguishes an empty generated contour"
         }
       ],
       "upstream": []

@@ -8,7 +8,8 @@
     "rationale": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter.",
     "responsibilities": [
       "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape.",
-      "Projects a single authored contour with uniform text spacing into an edge-touching browser float shape."
+      "Projects a single authored contour with uniform text spacing into an edge-touching browser float shape.",
+      "Keeps an available empty contour from reserving a rectangular text exclusion."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -35,6 +36,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "regenerates a saved automatic contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "distinguishes an empty generated contour"
         }
       ],
       "upstream": [

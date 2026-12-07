@@ -28,6 +28,22 @@
         {
           "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
           "marker": "SwNoTextContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "regenerates a saved automatic contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "HasContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "CreateContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "distinguishes an empty generated contour"
         }
       ],
       "upstream": [
@@ -38,6 +54,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
           "marker": "SwNoTextNode::SetContourAPI"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::CreateContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SwFlyFrame::GetContour"
         }
       ]
     },
@@ -47,14 +71,17 @@
       "GetTwipSize",
       "GetContourAPI",
       "SetContourAPI",
-      "SwNoTextContour"
+      "SwNoTextContour",
+      "HasContour",
+      "CreateContour"
     ],
     "omittedResponsibilities": [
       "Contour and native layout support remain open."
     ],
     "preservedResponsibilities": [
       "Supplies a native non-text content owner with the original frame and graphic ranges.",
-      "Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node."
+      "Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node.",
+      "Owns one lazily created automatic contour and distinguishes an imported regeneration request from an empty computed result."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndnotxt.cxx",

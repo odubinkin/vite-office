@@ -10,6 +10,7 @@ import { WriterGraphicCropContext } from "./writer-graphic-crop-context";
 import type { GraphicCropValues } from "../../../svx/source/items/grfitem";
 import type { SwMirrorGrf } from "../../source/core/graphic/grfatr";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
+import { readBitmapContour } from "../../../vcl/browser/bitmap-contour-device";
 import { graphicImageSource } from "../../../vcl/browser/graphic-image-source";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
 import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
@@ -112,28 +113,62 @@ export function WriterFloatingGraphic({
 
   const surround = format.GetSurround().GetSurround();
   const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
+  const image = graphic.GetGraphic();
+  const wraps = !atFly && node !== undefined && UsesGraphicFloatWrap(format);
+  const contourEnabled = wraps && format.GetSurround().IsContour();
+  const pendingContour = graphic.GetContourAPI();
+  const needsContour = contourEnabled && !graphic.HasContour() && !image.IsNone();
+  useEffect(
+    /** Resolves the original bitmap for layout and publishes it only while its native owner still requests it. @returns Cleanup for obsolete layouts. */
+    () => {
+      if (!needsContour) return;
+      let current = true;
+      void readBitmapContour(image).then(
+        /** Applies the generated contour to the original graphic owner. @param polygon - Original raster envelope. @returns Nothing. */
+        (polygon) => {
+          if (
+            current &&
+            polygon &&
+            format.GetSurround().IsContour() &&
+            UsesGraphicFloatWrap(format) &&
+            graphic.GetGraphic() === image &&
+            graphic.GetContourAPI() === pendingContour &&
+            graphic.GetNodes().indexOfOrUndefined(graphic) !== undefined
+          ) {
+            graphic.CreateContour(polygon);
+          }
+        },
+      );
+      return (
+        /** Prevents asynchronous geometry from outliving the mounted layout. @returns Nothing. */
+        () => {
+          current = false;
+        }
+      );
+    },
+    [format, graphic, image, needsContour, pendingContour],
+  );
   const reservesHeight = !atFly && surround === WrapTextMode.NONE;
   const angle = graphic.GetRotationGrf().GetValue();
   const frameArea = new SwRect(left, top, size.width, size.height);
   const bounds = TransformFrameArea(frameArea, angle);
   const spacedBounds = GetObjRectWithSpaces(format, bounds, { x: -page.leftMargin, y: -Infinity });
-  const wrap =
-    !atFly && node && UsesGraphicFloatWrap(format)
-      ? ProjectGraphicWrapFloat(
-          format,
-          spacedBounds,
-          {
-            printLeft: paragraphLeft,
-            printRight: width - paragraphRight - 1,
-            rightToLeft,
-            atAnchor: true,
-          },
-          width,
-          format.GetSurround().IsContour()
-            ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
-            : undefined,
-        )
-      : undefined;
+  const wrap = wraps
+    ? ProjectGraphicWrapFloat(
+        format,
+        spacedBounds,
+        {
+          printLeft: paragraphLeft,
+          printRight: width - paragraphRight - 1,
+          rightToLeft,
+          atAnchor: true,
+        },
+        width,
+        contourEnabled && graphic.HasContour()
+          ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
+          : undefined,
+      )
+    : undefined;
   const reservesShape = wrap && wrap.width > 0;
   return (
     <div
@@ -166,7 +201,7 @@ export function WriterFloatingGraphic({
       )}
       <WriterGraphicRaster
         name={format.GetName()}
-        image={graphic.GetGraphic()}
+        image={image}
         crop={graphic.GetCropGrf().QueryValue()}
         angle={angle}
         mirror={graphic.GetMirrorGrf()}

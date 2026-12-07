@@ -29,9 +29,12 @@
         "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#Delete contour in the Node if necessary",
         "vendor/libreoffice-reference/sw/source/core/undo/unattr.cxx#SwUndoFormatAttr::UndoImpl",
         "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter6.cxx#testTdf143760WrapContourToOff",
-        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state"
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::GetContour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#regenerates a saved automatic contour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#distinguishes an empty generated contour"
       ],
-      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections. Applies the existing registered frame-name transition with Navigator uniqueness and modification state. Applies the native fly wrap items with original format attribute undo capture. Applies selected-fly orientation through the same retained format attribute undo as Wrap. Follows the native live fly's clearing of the authored polygon when a changed surround item disables contours.",
+      "justification": "Enumerates connected Writer text frames and graphics from the original fly formats and their content sections. Applies the existing registered frame-name transition with Navigator uniqueness and modification state. Applies the native fly wrap items with original format attribute undo capture. Applies selected-fly orientation through the same retained format attribute undo as Wrap. Follows the native live fly's clearing of the authored polygon when a changed surround item disables contours. Clears any calculated contour when the surround attribute disables contour wrapping.",
       "knownViolations": [],
       "localSymbols": [
         "GetFlyFrameFormats"

@@ -4,7 +4,7 @@ import { ReadEncodedRasterSize } from "../graphic/impgraph-raster";
 
 /** Owns the original encoded image and its physical preferred size. */
 export class Graphic {
-  private readonly data: Uint8Array;
+  private readonly data: Uint8Array<ArrayBuffer>;
   private readonly prefSize: Size;
   private readonly pixelSize: Size;
 
@@ -39,7 +39,7 @@ export class Graphic {
   }
 
   /** Copies the image bytes for package output or Worker transfer. @returns Owned byte array. */
-  GetNativeData(): Uint8Array {
+  GetNativeData(): Uint8Array<ArrayBuffer> {
     return this.data.slice();
   }
 

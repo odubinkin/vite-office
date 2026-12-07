@@ -1,0 +1,63 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/vcl/source/bitmap/bitmap-contour.ts",
+    "upstreamPath": "vcl/source/bitmap/bitmap.cxx",
+    "localSymbols": [
+      "GetBitmapContour",
+      "DetectEdges"
+    ],
+    "upstreamSymbols": [
+      "static Bitmap DetectEdges",
+      "Bitmap::GetContour"
+    ],
+    "preservedResponsibilities": [
+      "Scans interior bitmap rows in the original order and preserves the VCL luminance, alpha and opaque edge rules."
+    ],
+    "omittedResponsibilities": [
+      "The browser caller supplies the whole decoded still raster and uses the original pixel grid."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmap-contour.ts",
+          "marker": "GetBitmapContour"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmap-contour.ts",
+          "marker": "DetectEdges"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts",
+          "marker": "includes partially transparent pixels"
+        },
+        {
+          "path": "apps/office/src/vcl/source/bitmap/bitmap-contour.test.ts",
+          "marker": "uses the original Sobel threshold"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx",
+          "marker": "static Bitmap DetectEdges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/bitmap/bitmap.cxx",
+          "marker": "Bitmap::GetContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxContourDlg::CreateAutoContour"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/vcl/source/bitmap/bitmap-contour.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original bitmap contour and edge calculations separate from asynchronous browser devices and the rest of VCL Bitmap."
+    }
+  }
+}

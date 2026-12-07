@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/vcl/browser/bitmap-contour-device.ts",
+          "marker": "readBitmapContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "regenerates a saved automatic contour"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/vcl/browser/bitmap-contour-device.ts",
+    "rationale": "Decodes original still PNG and JPEG bytes with browser image and canvas APIs and shares the immutable pixel contour between views. Animated, vector, and other encoded formats remain outside this device mapping.",
+    "responsibilities": [
+      "Decodes original still PNG and JPEG bytes with browser image and canvas APIs and shares the immutable pixel contour between views."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser DOM, React, Worker, storage, or lifecycle APIs replace the corresponding native platform boundary."
+    },
+    "status": "local-only"
+  }
+}

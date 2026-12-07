@@ -7898,3 +7898,14 @@ restores the format item. It does not restore the polygon owned by the graphic
 node. Writer preserves the separate lifetimes of the format flag and polygon
 on the selected fly's attribute path. The ODT contour test covers disabling
 the contour, saving the document, and undoing the format change.
+
+## WRITER-046: Opaque bitmap contour edges are drawn one row above their sample center
+
+[DetectEdges](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/bitmap.cxx#L2600)
+uses three consecutive source rows and writes the resulting edge into the
+top row of the sample window. It also overwrites the initialized top border
+and leaves the interior of the second-to-last row white.
+[Bitmap::GetContour](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/bitmap.cxx#L2690)
+then excludes the top and bottom rows when scanning. Writer preserves the
+original row placement and scan bounds. The bitmap contour test covers the
+resulting vertical extent for a straight edge.
