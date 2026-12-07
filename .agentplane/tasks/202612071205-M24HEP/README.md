@@ -1,10 +1,11 @@
 ---
 id: "202612071205-M24HEP"
 title: "Connect Calc cycle cell reference types in the grid and formula editor"
-status: "DOING"
+result_summary: "Calc switches reference types from the Sheet menu and F4 using native commands and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "40 validated markers across 11 runtime modules"
   findings:
     - "Pinned reference cycles and editing selections pass; original no-reference history and string scan behavior are retained."
-commit: null
+commit:
+  hash: "50845ca0ff0a09bbc543fa097f7716e7c11388e6"
+  message: "✨ M24HEP calc: connect native formula reference cycling"
 comments:
   -
     author: "CODER"
     body: "Start: port native ScRefFinder and connect grid and edit-view reference cycling."
+  -
+    author: "CODER"
+    body: "Verified: original address cycles and Calc worksheet, editor and history contracts."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "160 distinct tests across 16 affected suites with one worker; 40 provenance markers and all static checks passed."
+  -
+    type: "status"
+    at: "2026-12-07T12:20:13.438Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original address cycles and Calc worksheet, editor and history contracts."
 doc_version: 3
-doc_updated_at: "2026-12-07T12:18:07.845Z"
+doc_updated_at: "2026-12-07T12:20:13.440Z"
 doc_updated_by: "CODER"
 description: "Expose native Toggle Relative from Sheet and the assigned keyboard accelerator. Reuse Calc address conventions, selected-range editing, the live input edit owner, matrix mode and native history. Add the source reference finder and worksheet command glue."
 sections:
