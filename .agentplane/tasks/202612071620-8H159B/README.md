@@ -1,10 +1,11 @@
 ---
 id: "202612071620-8H159B"
 title: "Connect Calc native Goal Seek dialog and document solver"
-status: "DOING"
+result_summary: "Connected native Goal Seek with exact pinned workbook cases, live calculation precision, remembered input and accepted-value Undo; retained CALC-1086 through CALC-1088."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -43,11 +44,16 @@ quality_review:
     - "output/calc-next/goalseek-provenance.log"
   findings:
     - "Original four model tests and mounted goalSeek.ods source UI pass, including exact long-chain value; restored scalar and formula precision-as-shown paths, worksheet reference ownership, confirmation and numeric Undo."
-commit: null
+commit:
+  hash: "93691331f8f0635803162198c65a28bd1b1f2171"
+  message: "✨ 8H159B calc: connect native Goal Seek"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: original Goal Seek solver, dialog, native reference projection and XGoalSeek; 120 affected tests and all scoped checks."
 events:
   -
     type: "status"
@@ -62,8 +68,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "120 latest cases in 23 affected suites; 35 passed in the final seven suites, including all pinned Goal Seek cases. All scoped static and provenance checks passed."
+  -
+    type: "status"
+    at: "2026-12-07T16:59:09.009Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: original Goal Seek solver, dialog, native reference projection and XGoalSeek; 120 affected tests and all scoped checks."
 doc_version: 3
-doc_updated_at: "2026-12-07T16:57:32.353Z"
+doc_updated_at: "2026-12-07T16:59:09.010Z"
 doc_updated_by: "CODER"
 description: "Connect the original Tools Goal Seek through the native formula dependency calculation, document-owned dialog settings and reference picking, result confirmation, undo and XGoalSeek model interface."
 sections:
