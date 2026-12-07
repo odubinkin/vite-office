@@ -75,7 +75,7 @@ import type { SwUndoCursorState, SwUndoRedoContext } from "../../core/undo/undob
 import type { WriterDialogController } from "../dialog/writer-dialog-controller";
 import type {
   WriterBookmarkDialogResult,
-  WriterBreakDialogResult,
+  WriterPageBreakOptions,
 } from "../dialog/writer-dialog-controller";
 import { getWriterINetFormatStateAtCursor } from "../../core/edit/edattr";
 import { getParagraphAttributeNodes } from "../../core/edit/edattr-paragraph";
@@ -155,6 +155,7 @@ export interface SwTextShellTarget extends Pick<
   readonly Redo: () => boolean;
   readonly SetPaM: (point: SwPosition, mark?: SwPosition) => boolean;
   readonly SplitNode: () => boolean;
+  readonly InsertLineBreak: () => boolean;
   readonly DeleteSelection: () => boolean;
   readonly SetPaintLineNumbers: (paint: boolean) => boolean;
   readonly SetPendingCharacterItems: (items: SfxItemSet) => void;
@@ -326,7 +327,7 @@ export class SwTextShell extends SwBaseShell {
     return applyBookmarkOperation(this.target, result);
   }
   /** Inserts a hard page boundary through Writer paragraph structure. @param result - Optional selected page style and offset. @returns Whether inserted. */
-  public InsertHardPageBreak(result?: WriterBreakDialogResult): boolean {
+  public InsertHardPageBreak(result?: WriterPageBreakOptions): boolean {
     return InsertPageBreak(this.target, this, result);
   }
   /** Applies or removes a hyperlink through the text shell. @param hyperlink - Link metadata. @param text - Optional inserted text. @param range - Optional resolved range. @returns Whether changed. */

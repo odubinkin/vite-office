@@ -516,6 +516,11 @@ export class SwEditWin {
     return this.Complete(this.m_rView.GetWrtShell().Insert(text));
   }
 
+  /** Inserts a line break through the native Writer shell. @returns Whether the document changed. */
+  public InsertLineBreak(): boolean {
+    return this.Complete(this.m_rView.GetWrtShell().InsertLineBreak());
+  }
+
   /** Replaces the current selection. @param text - Replacement text. @returns Whether the document changed. */
   public ReplaceSelection(text: string): boolean {
     return this.Complete(this.m_rView.GetWrtShell().Replace(text));

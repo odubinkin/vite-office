@@ -71,6 +71,7 @@ import type {
   WriterBookmarkDialogResult,
   WriterBreakDialogResult,
   WriterBreakPageStyle,
+  WriterPageBreakOptions,
 } from "../dialog/writer-dialog-controller";
 import type { WriterCharacterFormat } from "../../core/txtnode/ndtxt";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
@@ -87,7 +88,7 @@ import {
 export function InsertPageBreak(
   target: SwTextShellTarget,
   shell: Pick<SwTextShell, "CanFormatCharacters" | "SetParagraphItem">,
-  result?: WriterBreakDialogResult,
+  result?: WriterPageBreakOptions,
 ): boolean {
   if (!shell.CanFormatCharacters() || target.GetSelectedFlyFrame()) return false;
   const doc = target.GetDoc();
@@ -799,18 +800,27 @@ export function createWriterTextCommandRegistry(
       execute: (_context, arguments_: unknown): boolean | Promise<boolean> => {
         const args = getWriterCommandArguments<WriterBreakDialogResult>(arguments_);
         if (args?.breakKind === "page") return target.InsertHardPageBreak(args);
+        if (args?.breakKind === "line") return editShell.InsertLineBreak();
         const document = editShell.GetDoc();
         return dialogController
           .RequestBreakDialog(WRITER_COMMAND_IDS.insertBreak, GetBreakPageStyles(document))
           .then(
             /** Applies the accepted break to the same document. @param result - Dialog result. @returns Whether changed. */
-            (result) =>
-              result?.breakKind === "page" &&
-              editShell.GetDoc() === document &&
-              target.InsertHardPageBreak(result),
+            (result) => {
+              if (!result || editShell.GetDoc() !== document) return false;
+              return result.breakKind === "line"
+                ? editShell.InsertLineBreak()
+                : target.InsertHardPageBreak(result);
+            },
           );
       },
       id: WRITER_COMMAND_IDS.insertBreak,
+    },
+    {
+      capabilityId: "CAP-0112",
+      /** Inserts a line break directly from More Breaks. @returns Whether inserted. */
+      execute: (): boolean => editShell.InsertLineBreak(),
+      id: WRITER_COMMAND_IDS.insertLineBreak,
     },
     createInsertFrameSlot(editShell, dialogController),
     createInsertFrameInteractSlot(editShell),

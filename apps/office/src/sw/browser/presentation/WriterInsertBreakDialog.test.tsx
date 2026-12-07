@@ -7,7 +7,7 @@ it("focuses the actual choice and retains native form/cancel keyboard ownership"
   const cancel = vi.fn(),
     submit = vi.fn();
   render(<WriterInsertBreakDialog pageStyles={[]} onCancel={cancel} onSubmit={submit} />);
-  const choice = screen.getByRole("radio");
+  const choice = screen.getByRole("radio", { name: "Page break" });
   expect(choice).toHaveFocus();
   fireEvent.keyDown(choice, { key: "ArrowDown" });
   fireEvent.submit(choice.closest("form") as HTMLFormElement);
@@ -21,7 +21,7 @@ it("keeps backdrop pointer presses from stealing the mounted break choice", /** 
   const cancel = vi.fn(),
     submit = vi.fn();
   render(<WriterInsertBreakDialog pageStyles={[]} onCancel={cancel} onSubmit={submit} />);
-  const choice = screen.getByRole("radio");
+  const choice = screen.getByRole("radio", { name: "Page break" });
   expect(fireEvent.mouseDown(screen.getByRole("dialog"))).toBe(false);
   expect(fireEvent.mouseDown(choice)).toBe(true);
   expect(choice).toHaveFocus();

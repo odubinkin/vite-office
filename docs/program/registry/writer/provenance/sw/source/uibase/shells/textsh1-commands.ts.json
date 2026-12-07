@@ -88,6 +88,14 @@
         {
           "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
           "marker": "Writer Manual Break assigns a page style"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "inserts ordinary line breaks through both Insert Break slots"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
         }
       ],
       "upstream": [
@@ -154,6 +162,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
           "marker": "Tables now also know line breaks"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:InsertLinebreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:InsertLinebreak"
         }
       ]
     },
@@ -183,7 +199,8 @@
       "Registers native Edit Region and Edit Current Region with the active Writer text commands.",
       "Registers the native InsertSection slot from the section dialog owner.",
       "Executes the grouped native paragraph split and PageBefore item for represented hard page breaks.",
-      "Manual and toolbar page breaks share grouped splitting, empty-list handling and routing of the page descriptor or break item to a paragraph or table owner."
+      "Manual and toolbar page breaks share grouped splitting, empty-list handling and routing of the page descriptor or break item to a paragraph or table owner.",
+      "Dispatches direct InsertLinebreak and the ordinary line variant of Insert Break to the same native shell operation."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

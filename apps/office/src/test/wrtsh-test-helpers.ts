@@ -71,6 +71,7 @@ export function handleTestInput(
     case "insertReplacementText":
       return data === null || data.length === 0 || shell.Replace(data);
     case "insertLineBreak":
+      return shell.InsertLineBreak();
     case "insertParagraph":
       return shell.SplitNode();
     case "deleteContentBackward":

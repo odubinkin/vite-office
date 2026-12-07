@@ -1,4 +1,4 @@
-/** @fileoverview Browser counterpart of pinned Writer insertbreak.ui for the supported hard page break. */
+/** @fileoverview Browser counterpart of pinned Writer insertbreak.ui for line and page breaks. */
 
 import { useEffect, useRef, useState } from "react";
 import { UseOnPage } from "../../source/core/layout/pagedesc";
@@ -9,7 +9,7 @@ import type {
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 
-/** Presents the page-break controls from Insert Break. @param props - Available styles and completion callbacks. @returns Accessible modal. */
+/** Presents line and page break controls. @param props - Available styles and completion callbacks. @returns Accessible modal. */
 export function WriterInsertBreakDialog({
   pageStyles,
   onCancel,
@@ -21,6 +21,7 @@ export function WriterInsertBreakDialog({
 }>): React.JSX.Element {
   const choice = useRef<HTMLInputElement>(null);
   const numberInput = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<WriterBreakDialogResult["breakKind"]>("page");
   const [styleName, setStyleName] = useState("");
   const [changeNumber, setChangeNumber] = useState(false);
   const [numberText, setNumberText] = useState("");
@@ -32,6 +33,7 @@ export function WriterInsertBreakDialog({
     [],
   );
   const localization = useBrowserLocalization();
+  const pageBreak = kind === "page";
   return (
     <div
       aria-label={localization.GetText("writer.insert-break.title", "Insert Break")}
@@ -63,6 +65,10 @@ export function WriterInsertBreakDialog({
           /** Validates the selected style's page parity before accepting the break. @param event - Submit event. @returns Nothing. */
           (event) => {
             event.preventDefault();
+            if (!pageBreak) {
+              onSubmit({ breakKind: "line" });
+              return;
+            }
             const style = pageStyles.find(
               /** Finds the active style's usage. @param option - Available style. @returns Whether selected. */
               (option) => option.name === styleName,
@@ -95,7 +101,38 @@ export function WriterInsertBreakDialog({
               {localization.GetText("writer.insert-break.type", "Type")}
             </legend>
             <label className="flex items-center gap-2 text-sm">
-              <input ref={choice} checked readOnly type="radio" />
+              <input
+                checked={!pageBreak}
+                name="break-kind"
+                type="radio"
+                onChange={
+                  /** Selects a break within the paragraph. @returns Nothing. */ () => {
+                    setKind("line");
+                    setInvalidPage(false);
+                  }
+                }
+              />
+              {localization.GetText("writer.insert-break.line", "Line break")}
+            </label>
+            <label className="mb-3 mt-2 flex items-center justify-between gap-2 text-sm">
+              {localization.GetText("writer.insert-break.restart-location", "Restart Location:")}
+              <select
+                className="min-w-32 rounded border border-slate-300 px-2 py-1"
+                disabled={pageBreak}
+              >
+                <option>
+                  {localization.GetText("writer.insert-break.next-line", "Next Line")}
+                </option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                ref={choice}
+                checked={pageBreak}
+                name="break-kind"
+                type="radio"
+                onChange={/** Selects a page break. @returns Nothing. */ () => setKind("page")}
+              />
               {localization.GetText("writer.insert-break.page", "Page break")}
             </label>
             <label className="mt-3 flex items-center justify-between gap-2 text-sm">
@@ -103,6 +140,7 @@ export function WriterInsertBreakDialog({
               <select
                 className="min-w-32 rounded border border-slate-300 px-2 py-1"
                 value={styleName}
+                disabled={!pageBreak}
                 onChange={
                   /** Selects a style and clears any page-number validation message. @param event - Native select change. @returns Nothing. */
                   (event) => {
@@ -126,7 +164,7 @@ export function WriterInsertBreakDialog({
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  disabled={!styleName}
+                  disabled={!pageBreak || !styleName}
                   checked={!!styleName && changeNumber}
                   onChange={
                     /** Toggles restarting and applies the native default of one. @param event - Native checkbox change. @returns Nothing. */
@@ -148,7 +186,7 @@ export function WriterInsertBreakDialog({
                 step={1}
                 aria-label={localization.GetText("writer.insert-break.number", "New page number")}
                 aria-invalid={invalidPage}
-                disabled={!styleName}
+                disabled={!pageBreak || !styleName}
                 value={styleName ? numberText : ""}
                 className="w-24 rounded border border-slate-300 px-2 py-1 text-sm"
                 onChange={

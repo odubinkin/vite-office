@@ -56,6 +56,7 @@ import { SvxFontHeightItem, SvxFontItem } from "../../../../editeng/source/items
 import { WriterDialogController } from "../dialog/writer-dialog-controller";
 import {
   InsertAtCursor,
+  InsertText,
   DeleteAtCursor,
   DeleteCurrentTable,
   DeleteSelectedFly,
@@ -537,14 +538,16 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Inserts text at the persistent Writer cursor, matching the bounded SwWrtShell insertion boundary. @param text - Text to insert or replace the selection with. @returns Whether the document changed. */
   public Insert(text: string): boolean {
-    if (text.length === 0 || this.GetSelectedFlyFrame()) return false;
-    return this.RunNotificationTransaction(
-      /** Clears Insert2 label affinity before final publication. @returns Whether text changed. */ () => {
-        const changed = InsertAtCursor(this, text, true);
-        this.SetInFrontOfLabel(false);
-        return changed;
-      },
-    );
+    return InsertText(this, text);
+  }
+  /** Inserts a line break inside the current paragraph. @returns Whether a line break was inserted. */
+  public InsertLineBreak(): boolean {
+    if (this.HasReadonlySel() || this.GetSelectedFlyFrame()) return false;
+    this.ResetCursorStack();
+    const cursor = this.GetCursor();
+    if (cursor.HasMark() && cursor.Start().compare(cursor.End()) !== 0 && !this.DelRight())
+      return false;
+    return this.Insert("\n");
   }
   /** Replaces the current Writer selection without joining ordinary typing undo groups. @param text - Replacement text. @returns Whether content changed. */
   public Replace(text: string): boolean {

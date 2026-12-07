@@ -821,7 +821,7 @@ export class BrowserWriterEditWindow {
         if (text !== null && text.length > 0) this.editWindow.ReplaceSelection(text);
         break;
       case "insertLineBreak":
-        this.editWindow.SplitNode();
+        this.editWindow.InsertLineBreak();
         break;
       case "insertParagraph":
         this.editWindow.InsertParagraph();

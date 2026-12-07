@@ -475,7 +475,7 @@ describe("Writer canonical input shell", /** Registers canonical cursor and inpu
             paragraph,
           ) => paragraph.GetText(),
         ),
-    ).toEqual(["A", "b"]);
+    ).toEqual(["A\nb"]);
   });
 
   it("groups consecutive formatted typing without serializing native hints", /** Verifies pooled hint comparison, grouped undo, and redo for pending caret formatting. @returns Nothing. */ function groupsFormattedTyping(): void {

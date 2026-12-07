@@ -180,6 +180,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/textsh1.ts",
           "marker": "InsertHardPageBreak"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "inserts ordinary line breaks through both Insert Break slots"
         }
       ],
       "upstream": [
@@ -270,6 +274,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh1.cxx",
           "marker": "void InsertBreak(SwWrtShell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertLineBreak"
         }
       ]
     },
@@ -307,7 +315,8 @@
       "Preserves each selected paragraph's restart when its participation setting changes.",
       "Admits Character formatting only for an editable native range.",
       "Groups the hard page break and its native paragraph split, including when the caret is at offset zero.",
-      "Forwards manual break style and restart parameters through the same shell entry point used by the toolbar."
+      "Forwards manual break style and restart parameters through the same shell entry point used by the toolbar.",
+      "Accepts native line insertion through the shared text-shell command target and keeps optional page options on the page-break method."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/shells/textsh1.cxx",

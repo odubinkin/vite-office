@@ -131,16 +131,16 @@ for (const width of [1280, 390])
     }
     await breakDialog();
     dialog = page.getByRole("dialog", { name: "Insert Break", exact: true });
-    await expect(dialog.getByRole("radio")).toBeFocused();
+    await expect(dialog.getByRole("radio", { name: "Page break", exact: true })).toBeFocused();
     await dialog.click({ position: { x: 2, y: 2 } });
-    await expect(dialog.getByRole("radio")).toBeFocused();
+    await expect(dialog.getByRole("radio", { name: "Page break", exact: true })).toBeFocused();
     await dialog.press("Escape");
     await expect(dialog).toBeHidden();
     await page.keyboard.type("B");
     await expect(editor).toHaveText("Keyboard!?PSB");
     await breakDialog();
     dialog = page.getByRole("dialog", { name: "Insert Break", exact: true });
-    await dialog.getByRole("radio").press("Enter");
+    await dialog.getByRole("radio", { name: "Page break", exact: true }).press("Enter");
     await expect(dialog).toBeHidden();
     await page.keyboard.type("After");
     await expect(page.getByRole("textbox", { name: "Writer paragraph 2", exact: true })).toHaveText(

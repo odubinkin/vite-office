@@ -240,6 +240,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/browser-writer-edit-window.test.ts",
+          "marker": "routes native editing intents"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/docvw/edtwin.ts",
+          "marker": "InsertLineBreak"
         }
       ],
       "upstream": [
@@ -454,6 +466,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/docvw/edtwin.cxx",
           "marker": "SwEditWin::InsFrame"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertLineBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/Accelerators.xcu",
+          "marker": ".uno:InsertLinebreak"
         }
       ]
     },
@@ -466,7 +486,8 @@
       "SetCursorTextFrames",
       "SelectMenuPosition",
       "ContextMenu",
-      "InsFrame"
+      "InsFrame",
+      "InsertLineBreak"
     ],
     "omittedResponsibilities": [
       "Native VCL painting, accessibility, drag services, and platform event classes remain in the browser adapter."
@@ -505,7 +526,8 @@
       "Checks cell protection before editing-window changes.",
       "Processes Backspace in frame mode before ordinary text deletion.",
       "Owns and cancels the platform-neutral frame creation session and forwards the original centered geometry to the same history entry.",
-      "Uses section-aware selection protection for editing-window keyboard and transfer paths."
+      "Uses section-aware selection protection for editing-window keyboard and transfer paths.",
+      "Routes the editing gesture for a line break into the native Writer shell with the ordinary cursor completion boundary."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/docvw/edtwin.cxx",

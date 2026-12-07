@@ -232,6 +232,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
           "marker": "enters Crop from the native graphic context menu"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/browser-writer-edit-window.test.ts",
+          "marker": "routes native editing intents"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
         }
       ],
       "upstream": [
@@ -396,7 +404,8 @@
       "Task202610102109-06E9V7 replaces singular cursor-frame publication with one actual device fragment chain owned by the native root. Browser Home/End gathers all current body fragments of the same original node in physical order from the same editing host; a current cell/repeated header occurrence remains an independent single master, because current table text follows are not represented. SwEditWin forwards only original node coordinates and device lines/ranges. SwRootFrame creates original registered SwTextFrames and reciprocal source SetFollow links, returns the original master and releases every member on measurement replacement, document switch and close. Native model/view adjacency now selects actual follows, and RightMargin trims trailing spaces only with actual next line or GetFollow; the end-less-than-node-length continuation proxy and singular API are removed. Actual core ownership and literal native margins plus mounted device-port and real-Chromium page editing/history cover this integration. The measured cursor-frame registry, duplicate measurement versus body formatting clients, native full layout hierarchy/GetFrameOfModify/query/geometry, formatting/re-entrant stabilization/scroll/merged/vertical/empty-frame semantics and complete table text-flow/portion/font/script/root/Doc factory/Undo remain unported or unverified. Browser device measurement composition is not claimed as complete native formatter or query architecture. Historical classifications/status/default/responsibility/evidence and registered IO/recovery boundaries retained without broad promotion.",
       "Resolves a mounted nested table through its native node coordinate for the existing device geometry path.",
       "Selects the native graphic object under browser mouse input before resolving the original graphic popup resource.",
-      "Routes Escape through the native selected-image Crop mode."
+      "Routes Escape through the native selected-image Crop mode.",
+      "Translates the browser insertLineBreak intent to the separate Writer line-break operation."
     ],
     "browserResponsibilities": [
       "Iteration188: device rectangles and mouse events are supplied by the browser; actual table/box/cursor selection belongs to native shell owners.",

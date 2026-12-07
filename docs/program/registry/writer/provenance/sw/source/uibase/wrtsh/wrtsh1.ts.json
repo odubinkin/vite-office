@@ -388,6 +388,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamedActions.test.tsx",
           "marker": "toggles section visibility and protection with cursor relocation and undo"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "inserts ordinary line breaks through both Insert Break slots"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1.ts",
+          "marker": "InsertLineBreak"
         }
       ],
       "upstream": [
@@ -642,6 +654,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/delete.cxx",
           "marker": "DelSelectedObj"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertLineBreak"
         }
       ]
     },
@@ -650,7 +666,8 @@
       "SwWrtShell",
       "SwWrtShellHistory",
       "WriterCompositionState",
-      "WriterParagraphIndentValue"
+      "WriterParagraphIndentValue",
+      "InsertLineBreak"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwWrtShell, UITestLogger::getInstance, SvxAutoCorrCfg::Get, SwWrtShell::NoEdit and the bounded SwWrtShell contract remain intentionally omitted."
@@ -703,7 +720,8 @@
       "Uses native cell read-only state for clipboard, paragraph and composition ingress.",
       "Returns to ordinary cursor selection when the Writer PaM changes.",
       "Routes shell Delete and Backspace to the active object selection.",
-      "Uses the native section-aware protection check at editor boundaries and supplies the active cursor to layout-changing history."
+      "Uses the native section-aware protection check at editor boundaries and supplies the active cursor to layout-changing history.",
+      "Inserts the ordinary line separator as LF in the existing text node, deletes the selection first and preserves distinct deletion and insertion history."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

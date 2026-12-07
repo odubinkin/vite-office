@@ -224,6 +224,18 @@ function applyTextAndDirection(
   );
 }
 
+/** Inserts ordinary text in the shell and clears numbering-label affinity before publishing. @param shell - Active Writer editing shell. @param text - Inserted text. @returns Whether the document changed. */
+export function InsertText(shell: SwWrtShell, text: string): boolean {
+  if (text.length === 0 || shell.GetSelectedFlyFrame()) return false;
+  return shell.RunNotificationTransaction(
+    /** Clears Insert2 label affinity before final publication. @returns Whether text changed. */ () => {
+      const changed = InsertAtCursor(shell, text, true);
+      shell.SetInFrontOfLabel(false);
+      return changed;
+    },
+  );
+}
+
 /** Inserts text at the persistent point, replacing any selection. @param text - Inserted text. @param allowGrouping - Whether typing may merge with the preceding action. @param shell - Actual native cursor, document and history owner. @returns Whether changed. */
 export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: boolean): boolean {
   if (shell.HasReadonlySel()) return false;

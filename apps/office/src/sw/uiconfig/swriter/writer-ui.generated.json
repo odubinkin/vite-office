@@ -66,6 +66,7 @@
     "fontPositionDialog": ".uno:FontPositionDialog",
     "insertBookmark": ".uno:InsertBookmark",
     "insertBreak": ".uno:InsertBreak",
+    "insertLineBreak": ".uno:InsertLinebreak",
     "insertPageBreak": ".uno:InsertPagebreak",
     "entireCell": ".uno:EntireCell",
     "entireRow": ".uno:EntireRow",
@@ -283,6 +284,7 @@
     { "capabilityId": "CAP-0111", "commandUrl": ".uno:FontPositionDialog" },
     { "capabilityId": "CAP-0113", "commandUrl": ".uno:InsertBookmark" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:InsertBreak" },
+    { "capabilityId": "CAP-0112", "commandUrl": ".uno:InsertLinebreak" },
     { "capabilityId": "CAP-0112", "commandUrl": ".uno:InsertPagebreak" },
     { "capabilityId": "CAP-0137", "commandUrl": ".uno:EntireCell" },
     { "capabilityId": "CAP-0137", "commandUrl": ".uno:EntireRow" },
@@ -1175,6 +1177,19 @@
       "showsDialog": true,
       "shortcuts": [],
       "slotId": 20304
+    },
+    ".uno:InsertLinebreak": {
+      "browserOwned": false,
+      "argumentSchema": [],
+      "capabilityId": "CAP-0112",
+      "controlLabel": "Insert Manual Row Break",
+      "label": "Insert Manual Row Break",
+      "iconName": "lc_insertlinebreak.svg",
+      "placements": ["sw/uiconfig/swriter/menubar/menubar.xml"],
+      "semantics": "action",
+      "showsDialog": false,
+      "shortcuts": ["Shift+Enter"],
+      "slotId": 20318
     },
     ".uno:InsertPagebreak": {
       "browserOwned": false,
@@ -4242,6 +4257,11 @@
     },
     {
       "classification": "supported-upstream",
+      "commandUrl": ".uno:InsertLinebreak",
+      "sources": ["sw/uiconfig/swriter/menubar/menubar.xml"]
+    },
+    {
+      "classification": "supported-upstream",
       "commandUrl": ".uno:InsertPagebreak",
       "sources": [
         "sw/uiconfig/swriter/menubar/menubar.xml",
@@ -6307,14 +6327,6 @@
       "context": [".uno:ViewMenu"],
       "entryKind": "menu",
       "sourceUrl": ".uno:ZoomMenu",
-      "reason": "outside-p1-supported-command-slice",
-      "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
-    },
-    {
-      "classification": "X",
-      "context": [".uno:InsertMenu", ".uno:BreaksMenu"],
-      "entryKind": "command",
-      "sourceUrl": ".uno:InsertLinebreak",
       "reason": "outside-p1-supported-command-slice",
       "sourcePath": "sw/uiconfig/swriter/menubar/menubar.xml"
     },
@@ -10171,7 +10183,11 @@
           { "commandUrl": ".uno:InsertPagebreak", "kind": "command", "visible": true },
           {
             "id": ".uno:BreaksMenu",
-            "items": [{ "commandUrl": ".uno:InsertBreak", "kind": "command", "visible": true }],
+            "items": [
+              { "commandUrl": ".uno:InsertLinebreak", "kind": "command", "visible": true },
+              { "kind": "separator" },
+              { "commandUrl": ".uno:InsertBreak", "kind": "command", "visible": true }
+            ],
             "kind": "menu",
             "label": "More Breaks"
           },
@@ -11516,12 +11532,6 @@
         "context": [".uno:ViewMenu"],
         "entryKind": "menu",
         "sourceUrl": ".uno:ZoomMenu"
-      },
-      {
-        "classification": "X",
-        "context": [".uno:InsertMenu", ".uno:BreaksMenu"],
-        "entryKind": "command",
-        "sourceUrl": ".uno:InsertLinebreak"
       },
       {
         "classification": "X",

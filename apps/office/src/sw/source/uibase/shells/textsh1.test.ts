@@ -229,6 +229,37 @@ describe("Writer text-shell commands", /** Groups Writer text-shell commands. @r
     shell.GetDocShell().Close();
   });
 
+  it("inserts ordinary line breaks through both Insert Break slots", /** Exercises plain native line breaks, selection deletion and history in one paragraph. @returns Completion. */ async () => {
+    const { dialogs, runValue, shell } = createFixture();
+    shell.Insert("one two three");
+    const paragraph = shell.GetActiveParagraph();
+    const point = new SwPosition(paragraph, 3);
+    const mark = new SwPosition(paragraph, 8);
+    try {
+      shell.SetPaM(point, mark);
+      expect(runValue(WRITER_COMMAND_IDS.insertLineBreak)).toBe(true);
+      expect(shell.GetDoc().paragraphs).toEqual([paragraph]);
+      expect(paragraph.GetText()).toBe("one\nthree");
+      expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(4);
+      expect(shell.Undo()).toBe(true);
+      expect(paragraph.GetText()).toBe("onethree");
+      expect(shell.Undo()).toBe(true);
+      expect(paragraph.GetText()).toBe("one two three");
+      expect(shell.Redo()).toBe(true);
+      expect(shell.Redo()).toBe(true);
+      expect(paragraph.GetText()).toBe("one\nthree");
+      const pending = runValue(WRITER_COMMAND_IDS.insertBreak) as Promise<boolean>;
+      expect(dialogs.Complete(dialogs.GetSnapshot()!.id, { breakKind: "line" })).toBe(true);
+      expect(await pending).toBe(true);
+      expect(shell.GetDoc().paragraphs).toEqual([paragraph]);
+      expect(paragraph.GetText()).toBe("one\n\nthree");
+    } finally {
+      point.Dispose();
+      mark.Dispose();
+      shell.GetDocShell().Close();
+    }
+  });
+
   it("creates, navigates, renames and removes bookmarks and inserts a hard break through Writer slots", /** Checks the generated bookmark and break commands against canonical positions. @returns Completion. */ async () => {
     const { dialogs, runValue, shell } = createFixture();
     shell.Insert("AlphaBeta");

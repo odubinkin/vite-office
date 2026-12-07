@@ -20,9 +20,11 @@
         "vendor/libreoffice-reference/sw/source/ui/chrdlg/break.cxx#SwBreakDlg::rememberResult",
         "vendor/libreoffice-reference/sw/source/ui/chrdlg/break.cxx#Page description not found.",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertbreak.ui#Change page number",
-        "apps/office/e2e/writer-paragraph-break-controls.spec.ts#Writer Manual Break assigns a page style"
+        "apps/office/e2e/writer-paragraph-break-controls.spec.ts#Writer Manual Break assigns a page style",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertbreak.ui#Restart Location:",
+        "apps/office/e2e/writer-paragraph-break-controls.spec.ts#Writer inserts a line break within the paragraph"
       ],
-      "justification": "Adapts pinned insertbreak.ui for the supported hard page-break command. TaskVBNV75 connects consumed native formatting dialog tab/default-button/Escape and mounted control/frame focus semantics through actual keyed requests;full toolkit/modal services remain unported. Presents original page-style and folio controls with native selection defaults, range and left/right admission.",
+      "justification": "Adapts pinned insertbreak.ui for the supported hard page-break command. TaskVBNV75 connects consumed native formatting dialog tab/default-button/Escape and mounted control/frame focus semantics through actual keyed requests;full toolkit/modal services remain unported. Presents original page-style and folio controls with native selection defaults, range and left/right admission. Exposes the ordinary line break and its Next Line restart location. Page controls follow the selected break kind.",
       "knownViolations": [],
       "localSymbols": [
         "WriterInsertBreakDialog"

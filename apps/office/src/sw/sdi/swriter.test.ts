@@ -66,6 +66,7 @@ describe("generated Writer slots", /** Exercises generated SDI identities and or
       ".uno:SearchDialog",
       ".uno:Navigator",
       ".uno:InsertTable",
+      ".uno:InsertGraphic",
       ".uno:InsertPagebreak",
       ".uno:InsertFieldCtrl",
       ".uno:HyperlinkDialog",

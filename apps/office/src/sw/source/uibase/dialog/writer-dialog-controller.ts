@@ -56,12 +56,14 @@ export interface WriterBreakDialogRequest {
   readonly kind: "insert-break";
   readonly pageStyles: readonly WriterBreakPageStyle[];
 }
-/** Accepted break kind. */
-export interface WriterBreakDialogResult {
-  readonly breakKind: "page";
+/** Page break parameters passed to the Writer shell. */
+export interface WriterPageBreakOptions {
   readonly pageStyleName?: string;
   readonly pageNumber?: number;
 }
+/** Accepted line or page break. */
+export type WriterBreakDialogResult =
+  Readonly<{ breakKind: "line" }> | Readonly<{ breakKind: "page" } & WriterPageBreakOptions>;
 /** Original General page exchange for a named page style. */
 export interface WriterPageStyleOrganizer {
   readonly name: string;

@@ -137,3 +137,75 @@ test("Writer Manual Break assigns a page style and validates the restarted folio
   expect(xml).toContain('style:page-number="8"');
   expect(xml).toMatch(/style:master-page-name="Left(?:_20_| )Page"/);
 });
+
+test("Writer inserts a line break within the paragraph from the keyboard and both menus", /** Exercises the shared native line insertion, browser layout and ODT persistence. @param fixtures - Browser fixtures. @param fixtures.page - Active page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const paragraph = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await paragraph.fill("Alpha");
+  await paragraph.press("End");
+  await paragraph.press("Shift+Enter");
+  await page.keyboard.type("Beta");
+  await expect(paragraph).toHaveText("Alpha Beta");
+  await expect(page.getByRole("textbox", { name: "Writer paragraph 2", exact: true })).toHaveCount(
+    0,
+  );
+  const tops = await paragraph.evaluate(
+    /** Reads the painted baselines on opposite sides of the line break. @param element - Editing surface. @returns Vertical glyph positions. */
+    (element) => {
+      const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const positions: number[] = [];
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        for (const character of ["A", "B"]) {
+          const offset = (node.textContent ?? "").indexOf(character);
+          if (offset < 0) continue;
+          range.setStart(node, offset);
+          range.setEnd(node, offset + 1);
+          positions.push(range.getBoundingClientRect().top);
+        }
+      }
+      return positions;
+    },
+  );
+  expect(tops).toHaveLength(2);
+  expect(tops[1]).toBeGreaterThan(tops[0] ?? 0);
+
+  /** Opens the actual menu group rather than invoking a test command. @returns Completion. */
+  async function openBreaks(): Promise<void> {
+    await openBrowserMenu(page, "Insert");
+    await hoverBrowserMenuItem(
+      page,
+      page.getByRole("menuitem", { name: "More Breaks", exact: true }),
+    );
+  }
+  await openBreaks();
+  await page.getByRole("menuitem", { name: /^Insert Manual Row Break/ }).click();
+  await page.keyboard.type("Gamma");
+  await expect(paragraph).toHaveText("Alpha Beta Gamma");
+  await openBreaks();
+  await page.getByRole("menuitem", { name: /^Manual Break/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Break", exact: true });
+  await dialog.getByRole("radio", { name: "Line break", exact: true }).check();
+  await expect(
+    dialog.getByRole("combobox", { name: "Restart Location:", exact: true }),
+  ).toHaveValue("Next Line");
+  await expect(dialog.getByRole("combobox", { name: "Page Style:", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await page.keyboard.type("Delta");
+  await expect(paragraph).toHaveText("Alpha Beta Gamma Delta");
+  await expect(page.getByRole("textbox", { name: "Writer paragraph 2", exact: true })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("document", { name: "Page 2", exact: true })).toHaveCount(0);
+  const pending = page.waitForEvent("download");
+  await openBrowserMenu(page, "File");
+  await page.getByRole("menuitem", { name: "Export…", exact: true }).click();
+  await page.getByRole("button", { name: "Download ODT", exact: true }).click();
+  const file = await (await pending).path();
+  if (file === null) throw Error("Missing ODT");
+  const archive = await DocumentArchive.open(new Uint8Array(await readFile(file)));
+  const xml = await archive.readTextEntry("content.xml");
+  expect(xml.match(/<text:line-break\/>/g)).toHaveLength(3);
+});

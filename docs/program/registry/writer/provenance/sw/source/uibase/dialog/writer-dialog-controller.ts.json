@@ -68,6 +68,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/dialog/writer-dialog-controller.ts",
           "marker": "RequestBreakDialog"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "inserts ordinary line breaks through both Insert Break slots"
         }
       ]
     },
@@ -84,7 +88,8 @@
       "Returns an owned native mirror delta through the original graphic properties exchange.",
       "Transports the Image Properties angle independently of frame format attributes.",
       "Exchanges the original graphic crop and view-local scale preference with the shell.",
-      "Carries available page styles and returns the optional restart with the original accepted break choice."
+      "Carries available page styles and returns the optional restart with the original accepted break choice.",
+      "Carries the accepted ordinary line break as a distinct alternative to a page break with page-style options."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

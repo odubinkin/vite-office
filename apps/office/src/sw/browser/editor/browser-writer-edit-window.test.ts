@@ -49,7 +49,7 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
       InsertText: vi.fn(),
       ReplaceSelection: vi.fn(),
       InsertParagraph: vi.fn(),
-      SplitNode: vi.fn(),
+      InsertLineBreak: vi.fn(),
       DeleteLeft: vi.fn(),
       DeleteRight: vi.fn(),
       DeleteSelection: vi.fn(),
@@ -119,7 +119,7 @@ describe("browser Writer edit window links", /** Groups browser Writer edit wind
     expect(editWindow.InsertText).toHaveBeenCalledWith("cell");
     expect(editWindow.ReplaceSelection).toHaveBeenCalledWith("x");
     expect(editWindow.InsertParagraph).toHaveBeenCalledOnce();
-    expect(editWindow.SplitNode).toHaveBeenCalledOnce();
+    expect(editWindow.InsertLineBreak).toHaveBeenCalledOnce();
     expect(editWindow.DeleteSelection).toHaveBeenCalledOnce();
     expect(editWindow.ToggleCharacterFormat).toHaveBeenCalledTimes(3);
     expect(editWindow.SetParagraphListKind).toHaveBeenCalledTimes(2);

@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 442
+revision: 443
 origin:
   system: "manual"
 depends_on:
@@ -898,6 +898,12 @@ comments:
       Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
 
       Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
+
+      Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
 
 events:
   -
@@ -1930,9 +1936,17 @@ events:
       Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
 
       Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-07T17:23:30.334Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
+
+      Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T17:16:21.024Z"
+doc_updated_at: "2026-12-07T17:23:30.334Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
