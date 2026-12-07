@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
       "CAP-3cbac797-04eb-4913-9e8e-399955420584",
-      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,12 +23,14 @@
         "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
         "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx"
       ],
-      "justification": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.\nH0PMSZ: Routes browser Control-wheel events to the original Calc zoom step.",
+      "justification": "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.\nH0PMSZ: Routes browser Control-wheel events to the original Calc zoom step.\nF3N2A5: Shares DOM scroll projection and current native pane origins between wheel input and drag autoscroll.",
       "knownViolations": [],
       "localSymbols": [
-        "useCalcGridTracking"
+        "useCalcGridTracking",
+        "scrollCalcGridPanes"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

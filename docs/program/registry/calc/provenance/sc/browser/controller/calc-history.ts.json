@@ -37,7 +37,8 @@
       "Preserves the original active worksheet selection during compound numeric history.",
       "Restores the view and invalidates worksheet state after browser undo or redo of a grouped copy.",
       "Restores original marks on history and repeats worksheet reference conversion on the active selection.",
-      "Repeats the original manual-break and print scale history actions on their current worksheet view."
+      "Repeats the original manual-break and print scale history actions on their current worksheet view.",
+      "Admits page-break child actions in their original order for worksheet Repeat."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -204,6 +205,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [

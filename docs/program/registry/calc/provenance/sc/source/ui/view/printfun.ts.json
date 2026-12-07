@@ -8,17 +8,20 @@
     "localSymbols": [
       "ScPrintFunc",
       "GetDocPageSize",
-      "GetDataSize"
+      "GetDataSize",
+      "GetScaleData"
     ],
     "upstreamPath": "sc/source/ui/view/printfun.cxx",
     "upstreamSymbols": [
       "ScPrintFunc::CalcZoom",
       "ScPrintFunc::GetDocPageSize",
       "ScPrintFunc::GetDataSize",
-      "ScPrintFunc::AdjustPrintArea"
+      "ScPrintFunc::AdjustPrintArea",
+      "ScPrintFunc::GetScaleData("
     ],
     "preservedResponsibilities": [
-      "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data."
+      "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data.",
+      "Shares source physical page size and separate header/footer extents between print zoom and the existing fitted worksheet zoom calculation."
     ],
     "omittedResponsibilities": [
       "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
@@ -32,6 +35,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/printfun.ts",
+          "marker": "GetScaleData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [
@@ -50,6 +61,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
           "marker": "ScPrintFunc::AdjustPrintArea("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetScaleData("
         }
       ]
     }

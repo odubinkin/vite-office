@@ -10,10 +10,12 @@
     ],
     "upstreamPath": "sc/source/ui/view/tabvwsh3.cxx",
     "upstreamSymbols": [
-      "case FID_PAGEBREAKMODE:"
+      "case FID_PAGEBREAKMODE:",
+      "case FID_ADJUST_PRINTZOOM:"
     ],
     "preservedResponsibilities": [
-      "Binds original mode radio slots and context commands using the actual current data tab and Sfx arguments."
+      "Binds original mode radio slots and context commands using the actual current data tab and Sfx arguments.",
+      "Registers the original direct Adjust Scale Sfx slot on the active worksheet view and preserves its source dispatch behavior."
     ],
     "omittedResponsibilities": [
       "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
@@ -32,6 +34,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [
@@ -46,6 +52,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
           "marker": "FID_DEL_MANUALBREAKS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_ADJUST_PRINTZOOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "AdjustPrintZoom FID_ADJUST_PRINTZOOM"
         }
       ]
     }

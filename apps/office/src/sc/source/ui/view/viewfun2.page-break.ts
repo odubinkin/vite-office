@@ -1,6 +1,6 @@
 /** @fileoverview Native Calc view functions for manual page boundary operations. */
-import { ScAddress } from "../../../inc/address";
-import type { ScViewData } from "./viewdata";
+import { ScAddress, ScRange } from "../../../inc/address";
+import { ScMarkType, type ScViewData } from "./viewdata";
 import type { ScViewFunc } from "./viewfunc";
 import { ScUndoRemoveBreaks } from "../undo/undoblk.page-break";
 
@@ -51,4 +51,13 @@ export function RemoveManualBreaks(this: ScViewFunc): boolean {
 /** Changes print scaling through the original document shell and current data tab. @param this - Actual view shell. @param scale - New print percentage. @param pages - New print page count. @returns Whether the style was updated. */
 export function SetPrintZoom(this: ScViewFunc, scale: number, pages = 0): boolean {
   return this["shell"].SetPrintZoom(this.GetViewData().CurrentTabForData(), scale, pages);
+}
+
+/** Fits the native marked area or cursor through the actual document print style. @param this - Active view. @returns Whether the print zoom changed. */
+export function AdjustPrintZoom(this: ScViewFunc): boolean {
+  const data = this.GetViewData();
+  const range = new ScRange();
+  if (data.GetSimpleArea(range) !== ScMarkType.SC_MARK_SIMPLE)
+    range.assign(data.GetMarkData().GetMultiMarkArea());
+  return this["shell"].AdjustPrintZoom(range);
 }

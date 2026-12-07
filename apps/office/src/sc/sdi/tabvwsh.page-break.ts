@@ -65,6 +65,21 @@ export function createCalcPageBreakInterface(
         (target) => canOpen() && target.GetViewShell().RemoveManualBreaks(),
     },
     {
+      commandUrl: ".uno:AdjustPrintZoom",
+      slotId: 26652,
+      label: "Adjust Scale",
+      getState:
+        /** Applies the common frame command admission. @returns Whether the original slot is available. */
+        () => ({ enabled: canOpen() }),
+      execute:
+        /** Fits the current selection through the source view command. @param target - Active worksheet. @returns Whether the native request was handled. */
+        (target) => {
+          if (!canOpen()) return false;
+          target.GetViewShell().AdjustPrintZoom();
+          return true;
+        },
+    },
+    {
       commandUrl: ".uno:ResetPrintZoom",
       slotId: 26653,
       label: "Reset Print Scaling",

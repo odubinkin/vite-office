@@ -26,9 +26,9 @@ import { ScPageBreakData, ScPrintRangeData } from "../docshell/pagedata";
 import { ScHFPage } from "../pagedlg/tphf";
 import { GetPageStyleGeometry } from "../styleui/styledlg";
 
-const ZOOM_MIN = 10;
-const PRINT_HEADER_WIDTH = 567;
-const PRINT_HEADER_HEIGHT = 256;
+export const ZOOM_MIN = 10;
+export const PRINT_HEADER_WIDTH = 567;
+export const PRINT_HEADER_HEIGHT = 256;
 
 /** Reads the configured outer header or footer dimensions used by print pagination. @param items - Effective page style. @param header - Header rather than footer. @returns Height in twips. */
 function headerFooterHeight(items: SfxItemSet, header: boolean): number {
@@ -36,17 +36,24 @@ function headerFooterHeight(items: SfxItemSet, header: boolean): number {
   return part.enabled ? part.height + part.spacing : 0;
 }
 
+/** Separates the physical print area and native header/footer height for print zoom adjustment. @param items - Effective page style. @returns Physical page data size and header/footer extent. */
+export function GetScaleData(items: SfxItemSet) {
+  const page = GetPageStyleGeometry(items);
+  return {
+    size: new Size(
+      page.width - page.leftMargin - page.rightMargin,
+      page.height - page.topMargin - page.bottomMargin,
+    ),
+    header: headerFooterHeight(items, true),
+    footer: headerFooterHeight(items, false),
+  };
+}
+
 /** Reads the native page data size at physical scale for worksheet zoom-to-page. @param items - Effective page style. @returns Page data area in twips. */
 export function GetDataSize(items: SfxItemSet): Size {
-  const page = GetPageStyleGeometry(items);
-  return new Size(
-    page.width - page.leftMargin - page.rightMargin,
-    page.height -
-      page.topMargin -
-      page.bottomMargin -
-      headerFooterHeight(items, true) -
-      headerFooterHeight(items, false),
-  );
+  const { size, header, footer } = GetScaleData(items);
+  size.AdjustHeight(-(header + footer));
+  return size;
 }
 
 /** Computes native document-twip page dimensions from the actual print scale. @param items - Effective page style. @param zoom - Print percentage. @returns Page capacity per axis. */

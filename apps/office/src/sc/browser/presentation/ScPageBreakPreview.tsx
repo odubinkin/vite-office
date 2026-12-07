@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import type { ScTable } from "../../inc/table";
 import type { ScPageBreakData, ScPrintRangeData } from "../../source/ui/docshell/pagedata";
+import type { ScPageBreakDrag } from "../../source/ui/view/gridwin2.page-break";
 import type { CalcGridAxis, CalcPaintBand } from "./calc-grid-axis";
 
 /** Visible paint-band geometry and original sheet coordinates. */
@@ -23,7 +24,7 @@ function offset({ axis, band }: PrintAxis, index: number): number {
 }
 
 /** Checks whether a native printed range intersects this pane. @param pane - Active pane. @param range - Computed page layout. @returns Whether to draw the range. */
-function intersects(pane: PrintPane, { range }: ScPrintRangeData): boolean {
+function intersects(pane: PrintPane, { range }: Pick<ScPrintRangeData, "range">): boolean {
   return (
     range.aStart.Col() <= pane.x.band.last + 1 &&
     range.aEnd.Col() + 1 >= pane.x.band.first &&
@@ -139,9 +140,32 @@ function PrintRange({
   );
 }
 
+/** Paints the current native drag line or print range outline inside a pane. @param props - Snapped range and pane projection. @returns Visible drag feedback. */
+function DragOutline({ drag, pane }: { readonly drag: ScPageBreakDrag; readonly pane: PrintPane }) {
+  if (drag.hidden || !intersects(pane, drag)) return null;
+  const { aStart, aEnd } = drag.range;
+  const left = offset(pane.x, aStart.Col());
+  const top = offset(pane.y, aStart.Row());
+  const width = offset(pane.x, aEnd.Col() + 1) - left;
+  const height = offset(pane.y, aEnd.Row() + 1) - top;
+  return (
+    <div
+      data-calc-page-break-drag=""
+      className="absolute border-2 border-indigo-700"
+      style={{
+        [pane.rtl ? "right" : "left"]: left,
+        top,
+        width: Math.max(2, width),
+        height: Math.max(2, height),
+      }}
+    />
+  );
+}
+
 /** Hosts original page rules inside each independently scrolled grid pane. @param props - Calculated native data and browser pane geometry. @returns Worksheet preview overlays. */
 export function ScPageBreakPreview({
   data,
+  drag,
   table,
   xAxis,
   yAxis,
@@ -150,6 +174,7 @@ export function ScPageBreakPreview({
   rtl,
 }: {
   readonly data: ScPageBreakData;
+  readonly drag?: ScPageBreakDrag | undefined;
   readonly table: ScTable;
   readonly xAxis: CalcGridAxis;
   readonly yAxis: CalcGridAxis;
@@ -191,6 +216,7 @@ export function ScPageBreakPreview({
                     <PrintRange key={index} data={area} {...{ table, pane }} />
                   ) : null,
               )}
+              {drag && <DragOutline {...{ drag, pane }} />}
             </div>
           );
         },

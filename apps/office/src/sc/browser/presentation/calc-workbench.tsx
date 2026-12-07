@@ -1,5 +1,6 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
-import { useCalcGridTracking } from "./use-calc-grid-tracking";
+import { CommitPageBreakDrag } from "../../source/ui/view/gridwin2.page-break";
+import { scrollCalcGridPanes, useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
 import type { ScTable } from "../../inc/table";
 import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
@@ -644,6 +645,17 @@ export function CalcWorkbench({
             idPrefix="calc"
             viewData={view}
             pageBreakData={pageBreakData}
+            pageBreakDrag={{
+              commit:
+                /** Applies the native page break release through the current worksheet view. @param hit - Original dragged edge. @param drag - Snapped destination. @returns Nothing. */
+                (hit, drag) => {
+                  CommitPageBreakDrag(controller.GetViewShell(), controller.shell, hit, drag);
+                },
+              pan:
+                /** Advances the logical axes of the tracked page preview pane. @param grid - DOM worksheet. @param dx - Logical horizontal pixels. @param dy - Vertical pixels. @param leadingX - Use left pane. @param leadingY - Use top pane. @returns Nothing. */
+                (grid, dx, dy, leadingX, leadingY) =>
+                  scrollCalcGridPanes(grid, controller, dx, dy, leadingX, leadingY),
+            }}
             viewport={controller.viewport}
             inputMode={controller.mode}
             inputText={controller.inputText}

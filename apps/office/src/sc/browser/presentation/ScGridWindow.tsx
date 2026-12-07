@@ -1,7 +1,5 @@
 /** @fileoverview Controlled browser rendering of ScGridWindow headers, visible cells and inline input; canonical cell/selection/input state stays with the view controller. */
-import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
 import { ScInputTips } from "./ScInputTips";
-import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import {
   createCalcGridFrames,
@@ -9,9 +7,8 @@ import {
   calcCellEdgeStyle,
   calcMergedBorderStyle,
 } from "./calc-grid-borders";
-import { ScHeaderResizeHandle, type ScHeaderSizing } from "./ScHeaderResizeHandle";
+import { ScHeaderResizeHandle } from "./ScHeaderResizeHandle";
 import { ScOutlineWindow } from "./ScOutlineWindow";
-import type { ScOutlineControl } from "../../source/ui/docshell/olinefun";
 import { ScCellDiagonalBorders } from "./ScCellDiagonalBorders";
 import { ScCellDataBar } from "./ScCellDataBar";
 import { ScCellIconSet } from "./ScCellIconSet";
@@ -34,43 +31,26 @@ import {
   getGridHeaderMark,
   paneClip,
   CalcGridAxis,
-  type CalcGridViewport,
   type CalcPaintBand,
 } from "./calc-grid-axis";
 import { ScViewData as NativeViewData } from "../../source/ui/inc/viewdata";
 import type { ScPatternAttr } from "../../inc/patattr";
-import {
-  useLayoutEffect,
-  type SyntheticEvent,
-  useRef,
-  type KeyboardEvent,
-  type CSSProperties,
-  type MouseEvent,
-  type PointerEvent,
-  type UIEvent,
-} from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { ViewOption } from "../../inc/viewopti";
 import { CellType, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
 import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems";
-import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
-import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
+import { ScCellCornerMarks } from "./ScCellCornerMarks";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
-import type { ScPageBreakData } from "../../source/ui/docshell/pagedata";
 import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScGridOverlays } from "./ScGridOverlays";
-import { ScGridRangeHighlight, type ScWorksheetVisualAids } from "./ScGridVisualAids";
+import { ScGridRangeHighlight } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
-import type { CalcCellPresentation } from "../editor/cell-input";
-import { hasCellRunEffects, type ScCellTextRun } from "../editor/cell-text-runs";
-import {
-  calcGridHyperlinkClick,
-  hitCalcGridHyperlink,
-  type CalcGridHyperlinkProps,
-} from "./calc-grid-hyperlink";
+import { hasCellRunEffects } from "../editor/cell-text-runs";
+import { calcGridHyperlinkClick, hitCalcGridHyperlink } from "./calc-grid-hyperlink";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -78,54 +58,11 @@ import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
-import { ScAddress, type ScRange } from "../../inc/address";
-import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
-/** Controller contracts corresponding to native grid painting and input routing. */
-export interface ScGridWindowProps extends CalcGridHyperlinkProps {
-  readonly autoFilter?: ScCellCornerMarksProps["workflow"];
-  readonly showNoteAuthor?: boolean;
-  readonly highlightHeaders?: boolean;
-  readonly noteEditor?: ScNoteEditor;
-  readonly sortHighlight?: ScRange | undefined;
-  readonly referenceRange?: ScRange | null;
-  readonly copySource?: Iterable<ScRange> | undefined;
-  readonly visualAids?: ScWorksheetVisualAids;
-  readonly onPointerEnd?: (cancelled: boolean) => void;
-  readonly paintbrush?: boolean;
-  readonly onActivatePane?: (part: ScSplitPos) => void;
-  readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
-  readonly onDrag?: (position: ScAddress, kind?: "cell" | "column" | "row") => void;
-  readonly headerSizing?: ScHeaderSizing;
-  readonly idPrefix: string;
-  readonly viewData: ScViewData;
-  readonly pageBreakData?: ScPageBreakData | undefined;
-  readonly onOutline?: (control: ScOutlineControl) => void;
-  readonly viewport: CalcGridViewport;
-  readonly inputMode: ScInputMode;
-  readonly inputText: string;
-  readonly inputSelection?: readonly [number, number];
-  readonly inputRuns?: readonly ScCellTextRun[] | undefined;
-  readonly inputTips?: readonly ScInputTip[] | undefined;
-  readonly getCell: (position: ScAddress) => CalcCellPresentation;
-  readonly onSelect: (position: ScAddress, event: PointerEvent<HTMLDivElement>) => void;
-  readonly onHeader: (
-    kind: "all" | "column" | "row",
-    index: number,
-    event: MouseEvent<HTMLButtonElement>,
-  ) => void;
-  readonly onEdit: (position: ScAddress) => void;
-  readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-  readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
-  readonly onInput: (
-    value: string,
-    selection: readonly [number, number],
-    typed?: ScInputTyping,
-  ) => void;
-  readonly onInputPointerDown?: () => void;
-  readonly onInputCommand?: (event: SyntheticEvent<HTMLElement>) => void;
-  readonly onInputSelection?: (start: number, end: number, text: string) => void;
-  readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-}
+import { ScAddress } from "../../inc/address";
+import type { ScSplitPos } from "../../source/ui/inc/viewdata";
+import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { useScPageBreakDrag } from "./use-sc-page-break-drag";
+export type { ScGridWindowProps } from "./ScGridWindow.types";
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
@@ -202,6 +139,14 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     rowOutline,
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
+  const pageBreakDrag = useScPageBreakDrag(
+    grid,
+    viewData,
+    props.pageBreakData,
+    { xAxis, yAxis, headerWidth, headerHeight },
+    props.pageBreakDrag,
+    !editing && !props.referenceMode && !props.paintbrush && !props.auditCell,
+  );
   const columnLayout = viewport.frozenColumns ? "grid grid-cols-1 grid-rows-1" : "";
   const activePart = viewData.GetActivePart();
   /** Combines left/right and top/bottom view identities. @param x - Horizontal band. @param y - Vertical band. @returns Native pane. */
@@ -415,12 +360,12 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             "--calc-grid-color": gridColor,
             cursor: props.paintbrush
               ? "copy"
-              : props.auditCell || themedCursor
-                ? "crosshair"
-                : undefined,
+              : (pageBreakDrag.cursor ??
+                (props.auditCell || themedCursor ? "crosshair" : undefined)),
           } as CSSProperties
         }
         tabIndex={0}
+        {...pageBreakDrag.handlers}
         onScroll={props.onScroll}
         onKeyDown={
           /** Leaves nested editor and header keys with their owners. @param event - Platform key. @returns Nothing. */ (
@@ -958,6 +903,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         rtl={sheetRtl}
         showBreaks={viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS)}
         pageBreakData={props.pageBreakData}
+        drag={pageBreakDrag.drag}
       />
       {editing && editorStyle && props.inputTips?.length ? (
         <ScInputTips

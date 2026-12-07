@@ -1,5 +1,6 @@
 /** @fileoverview ScUndoSetCell typed-content and ScUndoCursorAttr scalar-attribute subset from undocell.cxx. Source value/range ownership is retained;ScSimpleUndo/change tracking,format metadata,sheet views,spill resolution and VCL cursor/painting services remain unported. Browser cursor adaptation uses native getAffectedRange. */
 import { CellAttributeHolder, ScPatternAttr } from "../../../inc/patattr";
+import type { ScViewFunc } from "../view/viewfunc";
 import type { ScViewData } from "../inc/viewdata";
 import { ScMarkData } from "../../../inc/markdata";
 import { AdjustBlockHeight } from "../view/viewfun2";
@@ -271,6 +272,11 @@ export class ScUndoPageBreak extends ScSimpleUndo {
     const funcs = shell.GetDocFunc();
     if (insert) funcs.InsertPageBreak(this.columns, this.position, false, false);
     else funcs.RemovePageBreak(this.columns, this.position, false, false);
+  }
+  /** Repeats the original break operation at the current worksheet cursor. @param view - Native view repeat target. @returns Nothing. */
+  Repeat(view: ScViewFunc): void {
+    if (this.insert) view.InsertPageBreak(this.columns);
+    else view.DeletePageBreak(this.columns);
   }
   /** Returns the original native cursor for interactive history. @returns Affected cursor. */
   getAffectedRange(): ScRange {

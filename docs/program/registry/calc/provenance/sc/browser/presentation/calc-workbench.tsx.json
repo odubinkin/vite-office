@@ -74,7 +74,8 @@
       "Lets the existing sheet canvas pick references for the active statistical child.",
       "Binds original slot mode and worksheet pointer completion to the mounted grid.",
       "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes.",
-      "Binds calculated source preview ranges to the mounted worksheet grid."
+      "Binds calculated source preview ranges to the mounted worksheet grid.",
+      "Binds page-break drag to the existing native view actions and browser pane tracking."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -321,6 +322,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [

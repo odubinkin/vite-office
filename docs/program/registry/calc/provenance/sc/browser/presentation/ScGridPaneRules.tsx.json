@@ -17,6 +17,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ]
     },
@@ -24,7 +28,8 @@
     "rationale": "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
     "responsibilities": [
       "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
-      "Draws preview borders and normal-view page guides in their corresponding native view modes."
+      "Draws preview borders and normal-view page guides in their corresponding native view modes.",
+      "Routes native preview drag feedback through the existing pane overlay owner."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

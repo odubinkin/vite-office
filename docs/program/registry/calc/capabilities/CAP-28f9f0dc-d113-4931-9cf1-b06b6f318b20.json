@@ -137,7 +137,7 @@
           "marker": "GetInputTyping(native)"
         },
         {
-          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
           "marker": "typed?: ScInputTyping"
         },
         {

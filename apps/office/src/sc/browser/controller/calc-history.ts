@@ -219,6 +219,7 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
         entry instanceof ScUndoRefConversion ||
         entry instanceof ScUndoRemoveBreaks ||
         entry instanceof ScUndoPrintZoom ||
+        entry instanceof ScUndoPageBreak ||
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoFillTable ||
@@ -240,7 +241,8 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoRemoveBreaks ||
-        entry instanceof ScUndoPrintZoom
+        entry instanceof ScUndoPrintZoom ||
+        entry instanceof ScUndoPageBreak
       )
         entry.Repeat(view);
     }

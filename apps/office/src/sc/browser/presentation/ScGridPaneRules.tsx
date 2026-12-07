@@ -1,6 +1,7 @@
 /** @fileoverview Native page break and pane divider overlays in the worksheet client. */
 import { ScPageBreakPreview } from "./ScPageBreakPreview";
 import type { ScPageBreakData } from "../../source/ui/docshell/pagedata";
+import type { ScPageBreakDrag } from "../../source/ui/view/gridwin2.page-break";
 import type { ScTable } from "../../inc/table";
 import { CALC_SPLIT_HANDLE_SIZE, type CalcGridViewport, type CalcGridAxis } from "./calc-grid-axis";
 import { calcGridPageBreaks } from "./calc-grid-borders";
@@ -16,6 +17,7 @@ export function ScGridPaneRules({
   rtl,
   showBreaks,
   pageBreakData,
+  drag,
 }: {
   readonly table: ScTable;
   readonly xAxis: CalcGridAxis;
@@ -25,6 +27,7 @@ export function ScGridPaneRules({
   readonly headerHeight: number;
   readonly rtl: boolean;
   readonly showBreaks: boolean;
+  readonly drag?: ScPageBreakDrag | undefined;
   readonly pageBreakData?: ScPageBreakData | undefined;
 }): React.JSX.Element {
   const inline = rtl ? "right" : "left";
@@ -33,6 +36,7 @@ export function ScGridPaneRules({
       {pageBreakData && (
         <ScPageBreakPreview
           data={pageBreakData}
+          drag={drag}
           {...{ table, xAxis, yAxis, headerWidth, headerHeight, rtl }}
         />
       )}

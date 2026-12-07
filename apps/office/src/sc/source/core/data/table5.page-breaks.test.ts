@@ -158,3 +158,22 @@ it("crops an intentionally near-whole print column using the original 966-row al
     shell.Close();
   }
 });
+
+it("retains an existing terminal automatic row break for multiple print ranges", /** Pins the native cleanup endpoint at MaxRow minus one. @returns Nothing. */ () => {
+  const shell = new ScDocShell();
+  const doc = shell.GetDocument();
+  const table = doc.FetchTable(0);
+  assert(table);
+  try {
+    table.SetPageSize(new Size(1000, 1000));
+    table.AddPrintRange(new ScRange(0, 0, 0, 3, 8, 0));
+    table.AddPrintRange(new ScRange(5, 10, 0, 8, 20, 0));
+    table.SetRowBreak(4, true, false);
+    table.SetRowBreak(doc.MaxRow(), true, false);
+    table.UpdatePageBreaks();
+    expect(table.HasRowPageBreak(4)).toBe(false);
+    expect(table.HasRowPageBreak(doc.MaxRow())).toBe(true);
+  } finally {
+    shell.Close();
+  }
+});

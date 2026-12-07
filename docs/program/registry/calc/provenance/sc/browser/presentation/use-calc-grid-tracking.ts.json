@@ -21,6 +21,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
+          "marker": "scrollCalcGridPanes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ]
     },
@@ -29,7 +37,8 @@
     "responsibilities": [
       "Adapts signed RTL browser scrolling and physical pointer coordinates to the active logical grid pane.",
       "Applies queued native page-follow scroll positions to the actual DOM track before cursor reveal.",
-      "Routes browser Control-wheel events to the original Calc zoom step."
+      "Routes browser Control-wheel events to the original Calc zoom step.",
+      "Shares DOM scroll projection and current native pane origins between wheel input and drag autoscroll."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

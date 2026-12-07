@@ -28,7 +28,8 @@
       "ToggleSheetRTL",
       "DeleteContents",
       "FillSeries",
-      "RemoveManualBreaks"
+      "RemoveManualBreaks",
+      "AdjustPrintZoom"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -70,7 +71,8 @@
       "Applies the original cursor or mark through the worksheet view.",
       "Attaches the native import to the actual worksheet view.",
       "Exposes the original Fill Series method through the active Calc view.",
-      "Routes native manual-break functions through the existing worksheet view shell."
+      "Routes native manual-break functions through the existing worksheet view shell.",
+      "Exposes the source print zoom adjustment on the live worksheet view."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -280,6 +282,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [
@@ -382,6 +392,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::RemoveManualBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::AdjustPrintZoom("
         }
       ]
     }

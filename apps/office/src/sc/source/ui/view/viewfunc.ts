@@ -1,5 +1,6 @@
 /** @fileoverview Consumed native ScViewFunc selection formatting,frame operations and explicit sheet geometry;device/rich-edit/alternate-view services remain unported. */
 import {
+  AdjustPrintZoom,
   DeletePageBreak,
   InsertPageBreak,
   RemoveManualBreaks,
@@ -462,6 +463,7 @@ export class ScViewFunc extends ScTabView {
   DeletePageBreak = DeletePageBreak;
   RemoveManualBreaks = RemoveManualBreaks;
   SetPrintZoom = SetPrintZoom;
+  AdjustPrintZoom = AdjustPrintZoom;
   /** Applies native ranges and optional repeated titles to the marked sheets. @param entire - Whole sheet. @param print - Print range string or current selection. @param columns - Repeated columns when supplied. @param rows - Repeated rows when supplied. @param add - Append print areas. @returns Nothing. */
   SetPrintRanges(
     entire: boolean,

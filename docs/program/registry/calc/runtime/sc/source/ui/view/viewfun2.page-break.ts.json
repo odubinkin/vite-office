@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "page-breaks",
     "capabilityIds": [
-      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,14 +19,16 @@
       "evidence": [
         "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
         "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx"
       ],
-      "justification": "Implements original cursor admission, all-break clearing and one history action for both axes.",
+      "justification": "Implements original cursor admission, all-break clearing and one history action for both axes.\nF3N2A5: Uses the original simple or multi-mark area from the actual worksheet selection.",
       "knownViolations": [],
       "localSymbols": [
         "RemoveManualBreaks",
         "InsertPageBreak",
-        "DeletePageBreak"
+        "DeletePageBreak",
+        "AdjustPrintZoom"
       ],
       "upstreamFile": "sc/source/ui/view/viewfun2.cxx",
       "upstreamSymbols": [

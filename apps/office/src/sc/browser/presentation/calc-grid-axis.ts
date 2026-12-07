@@ -173,9 +173,14 @@ export class CalcGridAxis {
     return [Math.max(0, band.clipStart - start), Math.max(0, start + extent - end)];
   }
 
+  /** Returns the original leading or trailing pane for an axis position. @param pixel - Physical coordinate within the grid body. @returns Active paint band. */
+  BandAt(pixel: number): CalcPaintBand {
+    return this.leading && pixel < this.moving.clipStart ? this.leading : this.moving;
+  }
+
   /** Maps a physical body point to the cell in its own visible pane. @param pixel - Pointer coordinate within the body. @returns Actual source index. */
   Hit(pixel: number): number {
-    const band = this.leading && pixel < this.moving.clipStart ? this.leading : this.moving;
+    const band = this.BandAt(pixel);
     const start = band.cells[0] ?? this.first;
     const locked = band.leading && band.clipEnd === undefined;
     const last = band.leading ? (band.cells.at(-1) ?? start) : this.maximum;

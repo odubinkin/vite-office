@@ -11,7 +11,8 @@
       "Projects independently displaced normal panes and clips their cells at the native split handle.",
       "Translates native worksheet inline positions into browser hit coordinates, scrolling and pane clipping.",
       "Projects the actual simple selection or cursor to a grid header mark with the source input preference.",
-      "Uses a single native scale for clipped panes and coordinate conversion."
+      "Uses a single native scale for clipped panes and coordinate conversion.",
+      "Uses the same logical sheet pane geometry for native page-break hit tests and worksheet rendering."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -58,6 +59,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
           "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "BandAt"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ]
     }

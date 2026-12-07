@@ -10536,3 +10536,38 @@ page boundaries as equal. Calc preserves the original range-only comparison.
 
 - [Source equality contract](../../vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx#L74)
 - [Calc native page-boundary regression](../../apps/office/src/sc/source/core/data/table5.page-breaks.test.ts)
+
+## CALC-1073: Multiple print ranges retain a computed break in the last row
+
+The normal page-break refresh clears computed column breaks and removes
+computed row breaks through `MaxRow() - 1` before returning for multiple
+print ranges. A previously computed break at `MaxRow()` survives. Calc
+keeps the same endpoint.
+
+- [Source multiple-range cleanup](../../vendor/libreoffice-reference/sc/source/core/data/table5.cxx#L98)
+- [Calc terminal row regression](../../apps/office/src/sc/source/core/data/table5.page-breaks.test.ts)
+
+## CALC-1074: Resizing a preview edge can leave whole-sheet printing active
+
+Dragging a print area edge calculates replacement coordinates and forwards
+the current whole-sheet flag to `SetPrintRanges`. With the flag set, that
+routine clears explicit ranges and reselects whole-sheet printing. The
+preview accepts the drag and continues to use the occupied sheet area.
+
+- [Source preview drop](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx#L1280)
+- [Source whole-sheet branch](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1064)
+- [Calc whole-sheet pointer regression](../../apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx)
+
+## CALC-1075: RTL preview hit testing can treat a cell interior as a column edge
+
+In desktop RTL sheet layout, `GetScrPos` mirrors the start of the
+pointed cell and the start of the following column. The hit test applies
+the same device-coordinate inequalities as LTR. A pointer inside a column
+that starts at a page boundary can therefore hit that boundary even away
+from the painted edge. Drag snapping separately uses the RTL layout sign.
+Calc preserves both behaviors.
+
+- [Source horizontal hit test](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx#L944)
+- [Source device-coordinate mirroring](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L2758)
+- [Source RTL quadrant test](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L3115)
+- [Calc mirrored pointer regression](../../apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts)

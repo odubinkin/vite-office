@@ -6,14 +6,16 @@
     "localPath": "apps/office/src/sc/browser/presentation/ScPageBreakPreview.tsx",
     "status": "mapped",
     "localSymbols": [
-      "ScPageBreakPreview"
+      "ScPageBreakPreview",
+      "DragOutline"
     ],
     "upstreamPath": "sc/source/ui/view/gridwin4.cxx",
     "upstreamSymbols": [
       "ScGridWindow::DrawPagePreview"
     ],
     "preservedResponsibilities": [
-      "Projects manual and automatic print outlines and page labels into the independently clipped panes."
+      "Projects manual and automatic print outlines and page labels into the independently clipped panes.",
+      "Paints the snapped original drag boundary and area inside each visible preview clip."
     ],
     "omittedResponsibilities": [
       "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
@@ -32,12 +34,20 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
           "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
           "marker": "ScGridWindow::DrawPagePreview("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::UpdateDragRectOverlay("
         }
       ]
     }

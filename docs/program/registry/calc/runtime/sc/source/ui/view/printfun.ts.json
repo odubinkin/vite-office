@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "page-breaks",
     "capabilityIds": [
-      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,14 +19,16 @@
       "evidence": [
         "apps/office/src/sc/source/ui/view/printfun.ts",
         "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
-        "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx"
+        "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx"
       ],
-      "justification": "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data.",
+      "justification": "Uses native paper geometry, print-style item priorities and calculated sheet breaks to produce worksheet preview data.\nF3N2A5: Shares source physical page size and separate header/footer extents between print zoom and the existing fitted worksheet zoom calculation.",
       "knownViolations": [],
       "localSymbols": [
         "ScPrintFunc",
         "GetDocPageSize",
-        "GetDataSize"
+        "GetDataSize",
+        "GetScaleData"
       ],
       "upstreamFile": "sc/source/ui/view/printfun.cxx",
       "upstreamSymbols": [

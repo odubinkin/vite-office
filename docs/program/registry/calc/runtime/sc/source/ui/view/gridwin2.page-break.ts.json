@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/inc/gridwin.hxx"
+      ],
+      "justification": "Owns native preview hit precedence and tolerance, source drag coordinates, print-range replacement and grouped manual-break and page scaling operations.",
+      "knownViolations": [],
+      "localSymbols": [
+        "HitPageBreak",
+        "PagebreakMove",
+        "CommitPageBreakDrag"
+      ],
+      "upstreamFile": "sc/source/ui/view/gridwin2.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::HitPageBreak",
+        "ScGridWindow::PagebreakMove"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}
