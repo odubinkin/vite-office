@@ -1,10 +1,11 @@
 ---
 id: "202612071546-WN9WAT"
 title: "Connect Calc native selected block drag, move and copy"
-status: "DOING"
+result_summary: "Connected same-sheet marked-range dragging, MoveBlock and reference-aware undo/redo; preserved CALC-1082 and CALC-1083."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -42,11 +43,16 @@ quality_review:
     - "output/calc-next/blockdrag-provenance.log"
   findings:
     - "Mounted drag and release preserve native source admission, destination marks and source-offset cursor; native clipboard update and Undo/Redo cover overlap, formulas, notes and failed target protection."
-commit: null
+commit:
+  hash: "04589cd33ac9c7d66a32075c396552e704e8769d"
+  message: "✨ WN9WAT calc: connect native worksheet block drag"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native Calc selected-block drag, movement and copy, 155 affected tests, static checks and scoped provenance."
 events:
   -
     type: "status"
@@ -61,8 +67,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "155 tests across 18 affected suites, including 56 final targeted checks; scoped static, resource and provenance validation passed."
+  -
+    type: "status"
+    at: "2026-12-07T16:02:33.500Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Calc selected-block drag, movement and copy, 155 affected tests, static checks and scoped provenance."
 doc_version: 3
-doc_updated_at: "2026-12-07T16:00:45.072Z"
+doc_updated_at: "2026-12-07T16:02:33.501Z"
 doc_updated_by: "CODER"
 description: "Connect the source selection drag engine and worksheet drop feedback for local move and copy. Complete the needed MoveBlockOperation and ScUndoDragDrop owners including reference updates, overlap, filtered-row and protection behavior."
 sections:
