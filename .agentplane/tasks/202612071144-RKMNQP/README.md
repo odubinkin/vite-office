@@ -1,10 +1,11 @@
 ---
 id: "202612071144-RKMNQP"
 title: "Connect native Calc Duplicate Sheet and grouped sheet-copy history"
-status: "DOING"
+result_summary: "Calc duplicates marked worksheets and their represented document state from both original menus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -41,11 +42,16 @@ quality_review:
     - "docs/program/calc-upstream-suspected-issues.md#calc-1065"
   findings:
     - "Persistent scenario settings and view data follow the original initial copy and redo lookup rules."
-commit: null
+commit:
+  hash: "2f9b6af05a5d9eb872cc9d8509c2fbccfc05b11e"
+  message: "✨ RKMNQP calc: connect native sheet duplication and history"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: native duplicate command, grouped history, Navigator and preservation of the source copy/redo behavior."
 events:
   -
     type: "status"
@@ -60,8 +66,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "85 affected tests across 13 suites with one worker; static checks and 42 provenance markers passed. Pinned Navigator sequence and two source copy/redo differences verified."
+  -
+    type: "status"
+    at: "2026-12-07T12:05:21.891Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native duplicate command, grouped history, Navigator and preservation of the source copy/redo behavior."
 doc_version: 3
-doc_updated_at: "2026-12-07T12:03:29.676Z"
+doc_updated_at: "2026-12-07T12:05:21.892Z"
 doc_updated_by: "CODER"
 description: "Expose the existing sheet-copy mechanisms through Duplicate Sheet, with source multi-selection, valid copy names, formula and sheet metadata, selection, and undo and redo."
 sections:
