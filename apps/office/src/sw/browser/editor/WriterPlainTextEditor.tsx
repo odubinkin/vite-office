@@ -30,6 +30,7 @@ import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
 import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
+import { UsesGraphicFloatWrap } from "./writer-graphic-wrap";
 import { WriterAnchoredGraphics, WriterFloatingGraphic } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
 import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
@@ -843,7 +844,12 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                       isolation: "isolate",
                       display: page.textFrames.some(
                         /** Chooses native-flow paint when the page contains a text anchor. @param frame - Actual page text frame. @returns Whether native float paint applies. */
-                        (frame) => anchored.has(frame.GetTextNodeFirst()),
+                        (frame) =>
+                          anchored.has(frame.GetTextNodeFirst()) ||
+                          graphics.get(frame.GetTextNodeFirst())?.some(
+                            /** Admits one-sided graphic exclusions in the same block flow. @param graphic - Graphics attached to this anchor. @returns Whether graphic wrapping needs flow. */
+                            ({ format }) => UsesGraphicFloatWrap(format),
+                          ),
                       )
                         ? "flow-root"
                         : undefined,

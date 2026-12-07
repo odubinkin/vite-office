@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/writer-graphic-wrap.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/writer-graphic-wrap.ts#UsesGraphicFloatWrap",
+        "apps/office/src/sw/browser/editor/writer-graphic-wrap.ts#ProjectGraphicWrapFloat",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#resolves wrap sides around transformed bounds",
+        "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts#rotating a wrapped graphic updates the shaped line",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::GetSurroundForTextWrap",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect"
+      ],
+      "justification": "Admits one-sided native wrap exclusions in browser text flow and projects the vertical offset to the CSS exclusion shape. A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter.",
+      "knownViolations": [],
+      "localSymbols": [
+        "UsesGraphicFloatWrap",
+        "ProjectGraphicWrapFloat"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "GetSurroundForTextWrap"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "AnchoredObjToRect"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "resolves wrap sides around transformed bounds"
+        },
+        {
+          "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
+          "marker": "rotating a wrapped graphic updates the shaped line"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::GetSurroundForTextWrap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::AnchoredObjToRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/anchoredobject.cxx",
+          "marker": "SwAnchoredObject::GetObjRectWithSpaces"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/text/txtfly.ts",
+    "localSymbols": [
+      "GetSurroundForTextWrap",
+      "AnchoredObjToRect"
+    ],
+    "omittedResponsibilities": [
+      "Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation."
+    ],
+    "preservedResponsibilities": [
+      "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/text/txtfly.cxx",
+    "upstreamSymbols": [
+      "SwTextFly::GetSurroundForTextWrap",
+      "SwTextFly::AnchoredObjToRect"
+    ]
+  }
+}

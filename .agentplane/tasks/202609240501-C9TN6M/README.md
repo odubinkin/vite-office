@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 426
+revision: 427
 origin:
   system: "manual"
 depends_on:
@@ -771,6 +771,16 @@ comments:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
       - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
       - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer calculates the transformed fly rectangle from its original rotation center and adds native text distances to the resulting bounds. Native single-object wrap mode selection includes both explicit physical sides, the anchor-only rule, and the ideal-wrap thresholds. The browser uses exclusions touching a print edge to shape adjacent text. The existing no-wrap reservation uses the rotated bottom edge, while the raster maintains its authored size.
+
+      - Command: `npm run test:writer -- txtfly anchoredobjectposition WriterGraphicRotation WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicMirror native-frame-wrap-dialog native-frame-wrap native-independent-column-render odt-inline-graphics --maxWorkers=2`. Result: passed, 30 tests in 10 files. The frame calculation adapts the pinned tdf145542 rotated and stretched geometry regression.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
+      - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
+      - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
 
 events:
   -
@@ -1644,9 +1654,21 @@ events:
       - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
       - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
       - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
+  -
+    type: "comment"
+    at: "2026-12-07T14:34:54.827Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer calculates the transformed fly rectangle from its original rotation center and adds native text distances to the resulting bounds. Native single-object wrap mode selection includes both explicit physical sides, the anchor-only rule, and the ideal-wrap thresholds. The browser uses exclusions touching a print edge to shape adjacent text. The existing no-wrap reservation uses the rotated bottom edge, while the raster maintains its authored size.
+
+      - Command: `npm run test:writer -- txtfly anchoredobjectposition WriterGraphicRotation WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicMirror native-frame-wrap-dialog native-frame-wrap native-independent-column-render odt-inline-graphics --maxWorkers=2`. Result: passed, 30 tests in 10 files. The frame calculation adapts the pinned tdf145542 rotated and stretched geometry regression.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
+      - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
+      - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T14:22:42.853Z"
+doc_updated_at: "2026-12-07T14:34:54.827Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

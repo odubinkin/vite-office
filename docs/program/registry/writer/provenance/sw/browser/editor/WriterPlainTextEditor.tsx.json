@@ -184,6 +184,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
           "marker": "enters Crop from the native graphic context menu"
+        },
+        {
+          "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
+          "marker": "rotating a wrapped graphic updates the shaped line"
         }
       ],
       "upstream": [
@@ -266,7 +270,8 @@
       "Paints native anchored text frames at their actual body or cell occurrence and registers their content in the shared editor cursor surface.",
       "Reuses native fly anchors when painting nested graphics before or after their caption paragraph.",
       "Supplies the physical page number when painting graphics bound to a parent fly.",
-      "Projects the selected native fly's Crop input into the mounted editing view."
+      "Projects the selected native fly's Crop input into the mounted editing view.",
+      "Admits anchored graphic wrapping in the browser body block flow."
     ]
   },
   "legacyOrder": 79

@@ -1,4 +1,8 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
+import { SwRect } from "../../inc/swrect";
+import { GetObjRectWithSpaces } from "../../source/core/layout/anchoredobject";
+import { TransformFrameArea } from "../../source/core/layout/wsfrm";
+import { ProjectGraphicWrapFloat, UsesGraphicFloatWrap } from "./writer-graphic-wrap";
 import { useContext, useEffect, useRef, type CSSProperties } from "react";
 import { WriterGraphicCropHandles } from "./WriterGraphicCropHandles";
 import { WriterGraphicCropContext } from "./writer-graphic-crop-context";
@@ -90,14 +94,17 @@ export function WriterFloatingGraphic({
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
   const size = CalcFlyRelativeSize(format.GetFrameSize(), { width, height }, page);
+  const paragraphLeft = node?.GetParagraphTextLeftMargin() ?? 0;
+  const paragraphRight = node?.GetParagraphRightMargin() ?? 0;
+  const rightToLeft =
+    node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB;
   const left = CalcRelPosX(format, size.width, {
     availableWidth: width,
     page,
     pageNumber,
-    paragraphLeft: node?.GetParagraphTextLeftMargin() ?? 0,
-    paragraphRight: node?.GetParagraphRightMargin() ?? 0,
-    rightToLeft:
-      node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB,
+    paragraphLeft,
+    paragraphRight,
+    rightToLeft,
   }).left;
 
   const top = useFlyVerticalPosition(paint, format, page, body, size.height, afterAnchor);
@@ -105,6 +112,25 @@ export function WriterFloatingGraphic({
   const surround = format.GetSurround().GetSurround();
   const atFly = format.GetAnchor().GetAnchorId() === RndStdIds.FLY_AT_FLY;
   const reservesHeight = !atFly && surround === WrapTextMode.NONE;
+  const angle = graphic.GetRotationGrf().GetValue();
+  const frameArea = new SwRect(left, top, size.width, size.height);
+  const bounds = TransformFrameArea(frameArea, angle);
+  const spacedBounds = GetObjRectWithSpaces(format, bounds, { x: -page.leftMargin, y: -Infinity });
+  const wrap =
+    !atFly && node && UsesGraphicFloatWrap(format)
+      ? ProjectGraphicWrapFloat(
+          format,
+          spacedBounds,
+          {
+            printLeft: paragraphLeft,
+            printRight: width - paragraphRight - 1,
+            rightToLeft,
+            atAnchor: true,
+          },
+          width,
+        )
+      : undefined;
+  const reservesShape = wrap && wrap.width > 0;
   return (
     <div
       contentEditable={false}
@@ -112,9 +138,7 @@ export function WriterFloatingGraphic({
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       ref={paint}
       style={{
-        height: reservesHeight
-          ? Math.max(0, top + size.height + format.GetULSpace().GetLower()) / 15
-          : 0,
+        height: reservesHeight ? Math.max(0, spacedBounds.Top() + spacedBounds.Height()) / 15 : 0,
         flexShrink: 0,
         position: atFly ? "absolute" : "relative",
         top: atFly ? 0 : undefined,
@@ -122,11 +146,24 @@ export function WriterFloatingGraphic({
         pointerEvents: "none",
       }}
     >
+      {reservesShape && (
+        <span
+          aria-hidden="true"
+          data-writer-graphic-wrap={wrap.side}
+          style={{
+            display: "block",
+            float: wrap.side,
+            width: wrap.width / 15,
+            height: wrap.end / 15,
+            shapeOutside: `inset(${wrap.start / 15}px 0 0 0)`,
+          }}
+        />
+      )}
       <WriterGraphicRaster
         name={format.GetName()}
         image={graphic.GetGraphic()}
         crop={graphic.GetCropGrf().QueryValue()}
-        angle={graphic.GetRotationGrf().GetValue()}
+        angle={angle}
         mirror={graphic.GetMirrorGrf()}
         rightPage={physicalPageNumber % 2 !== 0}
         style={{
@@ -136,6 +173,9 @@ export function WriterFloatingGraphic({
           left: left / 15,
           width: size.width / 15,
           height: size.height / 15,
+          transformOrigin: angle
+            ? `${(frameArea.Center().X() - frameArea.Left()) / 15}px ${(frameArea.Center().Y() - frameArea.Top()) / 15}px`
+            : undefined,
           pointerEvents: "auto",
           zIndex: !reservesHeight && !format.GetOpaque().GetValue() ? -1 : 1,
         }}
