@@ -48,6 +48,10 @@
         {
           "path": "apps/office/src/sw/source/core/doc/doclay.ts",
           "marker": "InsertLabel"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "applies chapter settings in the child and styles only the native caption label"
         }
       ],
       "upstream": [
@@ -70,6 +74,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
           "marker": "SwView::InsertCaption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
+          "marker": "if(!rCharacterStyle.isEmpty())"
         }
       ]
     },
@@ -89,7 +97,8 @@
       "S3HW1E HTML73: The direction query consumes the physical content-frame result first, then a real fly-format anchor walk, the actual page master's item and the user/pool default.",
       "Creates the represented HTML-import text fly on actual start/end, content, style and anchor owners, including the source default width argument (WRITER386). Native no-text/as-character producers, desktop frame creation and independent editing undo remain unverified.",
       "V4DQJW as-character graphic checkpoint. MakeFlySection_ inserts the FLYCNT marker at the actual cursor position before completing the raster frame size, using the existing dummy when restoring a Worker graph.",
-      "Inserts native Table and Fly label paragraphs and keeps numbered fields attached to the actual text model."
+      "Inserts native Table and Fly label paragraphs and keeps numbered fields attached to the actual text model.",
+      "Applies the actual character-format item to the category, sequence field and separator of an inserted label."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/doclay.cxx",

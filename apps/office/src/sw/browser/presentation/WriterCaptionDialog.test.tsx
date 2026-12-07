@@ -2,9 +2,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { SvxNumType } from "../../../editeng/inc/svxenum";
-import { RES_KEEP } from "../../inc/hintids";
+import { RES_KEEP, RES_TXTATR_CHARFMT } from "../../inc/hintids";
 import { SwInsertTableFlags } from "../../inc/itabenum";
 import { SwPosition } from "../../source/core/crsr/pam";
+import { createWriterNumFormat } from "../../source/core/doc/number";
+import { SwTextCharFormat } from "../../source/core/txtnode/txtatr2";
 import { MakeFlySection } from "../../source/core/doc/doclay";
 import { SwStartNode } from "../../source/core/docnode/node";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
@@ -163,6 +165,123 @@ it("keeps Text captions and changes to the separator inside the original frame",
         },
       ),
     ).toEqual(["Text 1: Caption", "Text 2-: Caption2", "Text 3--: Caption3"]);
+  } finally {
+    workspace.unmount();
+    session.Close();
+  }
+});
+
+it("applies chapter settings in the child and styles only the native caption label", /** Verifies independent modal acceptance, chapter sample and real character hint. @returns Completion. */ async () => {
+  const session = createWriterDocumentSession();
+  const { view } = session;
+  const shell = view.GetWrtShell();
+  const doc = shell.GetDoc();
+  const heading = doc.paragraphs[0];
+  assert(heading);
+  heading.SetText("Inventory chapter");
+  heading.ChgFormatColl(doc.GetTextFormatColl("heading-1"));
+  doc.GetOutlineNumRule().Set(0, createWriterNumFormat("numbered", ""));
+  const end = new SwPosition(heading, heading.Len());
+  try {
+    shell.SetPaM(end);
+  } finally {
+    end.Dispose();
+  }
+  shell.InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 1 }, 2, 2);
+  const table = shell.IsCursorInTable();
+  assert(table);
+  const style = doc.MakeCharFormat("Caption marker", doc.GetDfltCharFormat());
+  const workspace = render(<WriterWorkbench isActive view={view} />);
+  const sequence = doc.getIDocumentFieldsAccess().FindSetExpFieldType("Table");
+  assert(sequence);
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "Caption" }));
+    let parent = within(screen.getByRole("dialog", { name: "Insert Caption" }));
+    fireEvent.click(parent.getByRole("button", { name: "Options…" }));
+    let child = within(screen.getByRole("dialog", { name: "Caption Options" }));
+    fireEvent.change(child.getByRole("combobox", { name: "Up to level" }), {
+      target: { value: "0" },
+    });
+    fireEvent.keyDown(child.getByRole("combobox", { name: "Up to level" }), { key: "Escape" });
+    expect(sequence.GetOutlineLvl()).toBe(255);
+    expect(parent.getByRole("button", { name: "Options…" })).toHaveFocus();
+    fireEvent.click(parent.getByRole("button", { name: "Options…" }));
+    child = within(screen.getByRole("dialog", { name: "Caption Options" }));
+    fireEvent.change(child.getByRole("combobox", { name: "Up to level" }), {
+      target: { value: "0" },
+    });
+    fireEvent.change(child.getByRole("textbox", { name: "Separator" }), {
+      target: { value: "- discarded" },
+    });
+    fireEvent.click(child.getByRole("button", { name: "OK" }));
+    expect(parent.getByRole("status")).toHaveTextContent("Table 1-1");
+    fireEvent.click(parent.getByRole("button", { name: "Cancel" }));
+    expect(sequence.GetOutlineLvl()).toBe(0);
+    expect(sequence.GetDelimiter()).toBe("-");
+    expect(doc.nodes.at(table.GetIndex() - 1)).toBe(heading);
+
+    await caption(
+      view,
+      "Totals",
+      /** Accepts a document character style before inserting. @param dialog - Parent controls. @returns Nothing. */
+      (dialog) => {
+        parent = dialog;
+        fireEvent.change(parent.getByRole("textbox", { name: "Before caption" }), {
+          target: { value: ": " },
+        });
+        fireEvent.click(parent.getByRole("button", { name: "Options…" }));
+        child = within(screen.getByRole("dialog", { name: "Caption Options" }));
+        expect(child.getByRole("combobox", { name: "Up to level" })).toHaveValue("0");
+        expect(child.getByRole("textbox", { name: "Separator" })).toHaveValue("-");
+        fireEvent.change(child.getByRole("combobox", { name: "Character style" }), {
+          target: { value: "Caption marker" },
+        });
+        fireEvent.click(child.getByRole("button", { name: "OK" }));
+      },
+    );
+    const label = doc.nodes.at(table.GetIndex() - 1).GetTextNode();
+    assert(label);
+    expect(displayedCaption(workspace.container, label)).toBe("Table 1-1: Totals");
+    const hint = label.GetTextAttrAt(1, RES_TXTATR_CHARFMT);
+    assert(hint instanceof SwTextCharFormat);
+    expect(hint.GetAttr().GetCharFormat()).toBe(style);
+    expect(hint.GetEnd()).toBe(label.GetText().indexOf("Totals"));
+    expect(label.GetTextAttrAt(hint.GetEnd(), RES_TXTATR_CHARFMT)).toBeUndefined();
+    fireEvent.click(screen.getByRole("button", { name: "Caption" }));
+    parent = within(screen.getByRole("dialog", { name: "Insert Caption" }));
+    fireEvent.click(parent.getByRole("button", { name: "Options…" }));
+    child = within(screen.getByRole("dialog", { name: "Caption Options" }));
+    fireEvent.change(child.getByRole("textbox", { name: "Separator" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(child.getByRole("button", { name: "OK" }));
+    await act(
+      /** Allows the asynchronous parent slot to release its command lock. @returns Completion. */
+      async () => {
+        fireEvent.click(parent.getByRole("button", { name: "Cancel" }));
+      },
+    );
+    expect(sequence.GetDelimiter()).toBe("\0");
+    expect(label.GetpSwpHints()?.GetSequenceFields()[0]?.GetAttr().GetField().Expand()).toBe(
+      "1\u00001",
+    );
+    session.docShell.ResetModified();
+    fireEvent.click(screen.getByRole("button", { name: "Caption" }));
+    parent = within(screen.getByRole("dialog", { name: "Insert Caption" }));
+    fireEvent.change(parent.getByRole("combobox", { name: "Category" }), {
+      target: { value: "CustomSequence" },
+    });
+    fireEvent.click(parent.getByRole("button", { name: "Options…" }));
+    child = within(screen.getByRole("dialog", { name: "Caption Options" }));
+    expect(child.getByRole("combobox", { name: "Up to level" })).toHaveValue("-1");
+    expect(child.getByRole("textbox", { name: "Separator" })).toHaveValue(": ");
+    fireEvent.click(child.getByRole("button", { name: "OK" }));
+    fireEvent.click(parent.getByRole("button", { name: "Cancel" }));
+    expect(
+      doc.getIDocumentFieldsAccess().FindSetExpFieldType("CustomSequence")?.GetDelimiter(),
+    ).toBe(":");
+    expect(session.docShell.IsModified()).toBe(true);
+    expect(doc.nodes.at(table.GetIndex() - 1)).toBe(label);
   } finally {
     workspace.unmount();
     session.Close();

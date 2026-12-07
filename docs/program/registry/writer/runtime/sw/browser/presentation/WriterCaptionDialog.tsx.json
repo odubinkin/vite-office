@@ -21,12 +21,17 @@
         "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#keeps Text captions and changes to the separator",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::SwCaptionDialog",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui#id=\"InsertCaptionDialog\"",
-        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#id=\"CaptionOptionsDialog\"",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::SwSequenceOptionDialog",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label"
       ],
-      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls.",
+      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls. Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups.",
       "knownViolations": [],
       "localSymbols": [
-        "WriterCaptionDialog"
+        "WriterCaptionDialog",
+        "WriterCaptionOptionsDialog"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

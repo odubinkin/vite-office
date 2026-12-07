@@ -23,12 +23,21 @@
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::SwCaptionDialog",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::Apply",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui#id=\"InsertCaptionDialog\"",
-        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#id=\"CaptionOptionsDialog\"",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::SwSequenceOptionDialog",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/uitool.cxx#void FillCharStyleListBox",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label"
       ],
-      "justification": "Exchanges the native caption draft and derives the original numbering sample. Chapter numbering, automatic caption setup and character styles remain outside the represented caption options.",
+      "justification": "Exchanges the native caption draft and derives the original numbering sample. Automatic caption setup remains outside the represented options. Applies heading level and delimiter to the original sequence master at child acceptance, lists native styles, and uses the document outline rule for the preview.",
       "knownViolations": [],
       "localSymbols": [
-        "DrawCaptionSample"
+        "DrawCaptionSample",
+        "GetSequenceOptions",
+        "ApplySequenceOptions",
+        "GetCaptionCharacterStyles",
+        "DrawChapterSample"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/ui/frmdlg/cption.cxx",

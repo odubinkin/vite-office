@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 414
+revision: 415
 origin:
   system: "manual"
 depends_on:
@@ -600,6 +600,23 @@ comments:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
       - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the Writer Caption Options child dialog. Its original groups expose caption order, character style, border and shadow, heading level, and chapter separator. The accepted child applies chapter metadata to the document's actual sequence master. A new master marks the document modified. Closing the parent with Cancel retains those changes. The preview uses the owning outline rule. The inserted label applies the selected character style as a native ranged hint over its category, sequence field, and separator.
+
+      WRITER-880 records the pinned empty separator index assertion and release NUL behavior. The related mounted test verifies the first-code-unit rule, the release value for empty input, native sequence expansion, independent acceptance, style range, and modified state.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterCrossReferencesPage odt-sequence-fields chapter-numbering native-outline-movement character-pool native-frame-content-history WriterFieldInsertion WriterAutoSum --maxWorkers=3`.
+      - Result: 78 tests passed in 11 files.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Writer registry had zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production build and smoke checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
+      - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
 
 events:
   -
@@ -1278,9 +1295,28 @@ events:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
       - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
+  -
+    type: "comment"
+    at: "2026-12-07T11:51:31.496Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the Writer Caption Options child dialog. Its original groups expose caption order, character style, border and shadow, heading level, and chapter separator. The accepted child applies chapter metadata to the document's actual sequence master. A new master marks the document modified. Closing the parent with Cancel retains those changes. The preview uses the owning outline rule. The inserted label applies the selected character style as a native ranged hint over its category, sequence field, and separator.
+
+      WRITER-880 records the pinned empty separator index assertion and release NUL behavior. The related mounted test verifies the first-code-unit rule, the release value for empty input, native sequence expansion, independent acceptance, style range, and modified state.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterCrossReferencesPage odt-sequence-fields chapter-numbering native-outline-movement character-pool native-frame-content-history WriterFieldInsertion WriterAutoSum --maxWorkers=3`.
+      - Result: 78 tests passed in 11 files.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Writer registry had zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production build and smoke checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
+      - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T09:22:29.701Z"
+doc_updated_at: "2026-12-07T11:51:31.496Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

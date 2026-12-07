@@ -15,7 +15,8 @@
       "case FN_INSERT_CAPTION:"
     ],
     "preservedResponsibilities": [
-      "Admits the native caption slot over active tables and text frames and delegates native label insertion."
+      "Admits the native caption slot over active tables and text frames and delegates native label insertion.",
+      "Reads native category settings on child open and applies sequence master and module-order options before parent acceptance."
     ],
     "omittedResponsibilities": [
       "OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice."
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "applies chapter settings in the child and styles only the native caption label"
         }
       ],
       "upstream": [
@@ -55,6 +60,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
           "marker": "test_insert_caption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "OptionHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwSequenceOptionDialog::Apply"
         }
       ]
     }

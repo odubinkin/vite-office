@@ -8,7 +8,13 @@ import { SwGetSetExpType } from "../../core/fields/expfld";
 import { SwUndoInsertLabel } from "../../core/undo/unins";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import type { WriterSlotHandler, WriterViewCommandTarget } from "../../../sdi/swriter";
-import type { SwCaptionOptions } from "../../ui/frmdlg/cption";
+import {
+  ApplySequenceOptions,
+  DrawChapterSample,
+  GetCaptionCharacterStyles,
+  GetSequenceOptions,
+  type SwCaptionOptions,
+} from "../../ui/frmdlg/cption";
 import type { SwWrtShell } from "../wrtsh/wrtsh1";
 
 /** Native section boundary of the active table or text frame. */
@@ -58,11 +64,23 @@ export function createCaptionSlot(
           separator,
           numberingFirst,
           numberSeparator: ". ",
+          characterStyle: "",
           before: owner.table !== undefined,
           numbering:
             fields.FindSetExpFieldType(category)?.GetSeqFormat() ?? SvxNumType.SVX_NUM_ARABIC,
         },
         table: owner.table !== undefined,
+        characterStyles: GetCaptionCharacterStyles(doc),
+        /** Reads the sample from the current native sequence. @param name - Category. @returns Chapter sample. */
+        chapterSample: (name) => DrawChapterSample(doc, name),
+        /** Reads the sequence options on child dialog opening. @param name - Category. @returns Original settings. */
+        getSequenceOptions: (name) => GetSequenceOptions(doc, name),
+        /** Accepts the native child dialog even if its parent will later be cancelled. @param name - Category. @param options - Accepted child draft. @returns Nothing. */
+        applySequenceOptions: (name, options) => {
+          if (shell.GetDoc() !== doc || GetCaptionTarget(shell)?.start !== owner.start) return;
+          ApplySequenceOptions(doc, name, options);
+          numberingFirst = options.numberingFirst;
+        },
         categories: Array.from(
           fields.GetSetExpFieldTypes(),
           /** Projects original category names and sequence status to the dialog. @param type - Native expression master. @returns Dialog entry. */
@@ -85,7 +103,6 @@ export function createCaptionSlot(
       saved[key] = result.category;
       categories.set(shell, saved);
       separator = result.separator;
-      numberingFirst = result.numberingFirst;
       return true;
     },
   };

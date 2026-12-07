@@ -6,11 +6,13 @@
     "classification": "browser-adaptation",
     "status": "local-only",
     "localSymbols": [
-      "WriterCaptionDialog"
+      "WriterCaptionDialog",
+      "WriterCaptionOptionsDialog"
     ],
     "rationale": "Uses browser form controls and the existing Writer modal presenter for the native caption dialog.",
     "responsibilities": [
-      "Presents the native caption entry, properties, numbering order and preview through browser form controls."
+      "Presents the native caption entry, properties, numbering order and preview through browser form controls.",
+      "Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -29,6 +31,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "applies chapter settings in the child and styles only the native caption label"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.tsx",
+          "marker": "WriterCaptionOptionsDialog"
         }
       ],
       "upstream": [

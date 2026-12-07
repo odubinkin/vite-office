@@ -7,7 +7,11 @@
     "localPath": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
     "upstreamPath": "sw/source/ui/frmdlg/cption.cxx",
     "localSymbols": [
-      "DrawCaptionSample"
+      "DrawCaptionSample",
+      "GetSequenceOptions",
+      "ApplySequenceOptions",
+      "GetCaptionCharacterStyles",
+      "DrawChapterSample"
     ],
     "upstreamSymbols": [
       "SwCaptionDialog::DrawSample",
@@ -15,10 +19,11 @@
       "SwCaptionDialog::Apply"
     ],
     "preservedResponsibilities": [
-      "Exchanges the native caption draft and derives the original numbering sample."
+      "Exchanges the native caption draft and derives the original numbering sample.",
+      "Applies heading level and delimiter to the original sequence master at child acceptance, lists native styles, and uses the document outline rule for the preview."
     ],
     "omittedResponsibilities": [
-      "Chapter numbering, automatic caption setup and character styles remain outside the represented caption options."
+      "Automatic caption setup remains outside the represented options."
     ],
     "evidence": {
       "local": [
@@ -33,6 +38,26 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "applies chapter settings in the child and styles only the native caption label"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "GetSequenceOptions"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "ApplySequenceOptions"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "GetCaptionCharacterStyles"
+        },
+        {
+          "path": "apps/office/src/sw/source/ui/frmdlg/cption.ts",
+          "marker": "DrawChapterSample"
         }
       ],
       "upstream": [
@@ -55,6 +80,22 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
           "marker": "test_insert_caption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwSequenceOptionDialog::Apply"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui",
+          "marker": "id=\"CaptionOptionsDialog\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwSequenceOptionDialog::SwSequenceOptionDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/utlui/uitool.cxx",
+          "marker": "void FillCharStyleListBox"
         }
       ]
     }

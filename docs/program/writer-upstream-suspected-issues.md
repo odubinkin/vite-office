@@ -7758,3 +7758,18 @@ comes from the pinned source. Native desktop execution remains unverified.
 - [Preview](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L380)
 - [Label insertion](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L888)
 - [Sequence format update](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L289)
+
+### WRITER-880 — Caption Options reads the first code unit of an empty separator
+
+The separator entry accepts an empty string. On confirmation, the dialog
+reads offset zero and constructs an OUString of length one. A native debug
+build asserts on that index. With assertions disabled, the read accesses
+the string buffer terminator, so the stored separator is a single NUL.
+Writer retains that release behavior and the first-code-unit rule for
+nonempty values. The debug and release paths were traced in the pinned
+source.
+
+- [Separator control](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#L269)
+- [Sequence options Apply](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L484)
+- [OUString index access](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L852)
+- [OUString single-character constructor](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L274)

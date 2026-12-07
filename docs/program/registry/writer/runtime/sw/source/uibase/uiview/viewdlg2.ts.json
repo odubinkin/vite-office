@@ -23,9 +23,12 @@
         "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#SwView::InsertCaption",
         "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#case FN_INSERT_CAPTION:",
         "vendor/libreoffice-reference/sw/source/uibase/uiview/viewstat.cxx#case FN_INSERT_CAPTION:",
-        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#OptionHdl",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label"
       ],
-      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice.",
+      "justification": "Admits the native caption slot over active tables and text frames and delegates native label insertion. OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice. Reads native category settings on child open and applies sequence master and module-order options before parent acceptance.",
       "knownViolations": [],
       "localSymbols": [
         "createCaptionSlot",
