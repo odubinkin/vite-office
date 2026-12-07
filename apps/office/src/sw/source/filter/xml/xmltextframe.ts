@@ -770,6 +770,7 @@ export function compareParagraphMarkers(
       case "change-start":
       case "change":
         return 4;
+      case "line-break":
       case "annotation-end":
       case "index-mark":
       case "reference-mark":

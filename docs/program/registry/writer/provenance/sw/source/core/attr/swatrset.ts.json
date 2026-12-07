@@ -256,6 +256,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "inserts the native line-break hint and its LF as one text point"
         }
       ],
       "upstream": [
@@ -354,6 +358,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
           "marker": "SwMirrorGrf::QueryValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/attr/swatrset.cxx",
+          "marker": "SwAttrPool::SwAttrPool"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
+          "marker": "new SwFormatLineBreak"
         }
       ]
     },
@@ -437,7 +449,8 @@
       "Keeps primitive color reconstruction in the adjoining attribute-transport module and re-exports the existing public function identity through SwAttrSet; color and item semantics are unchanged.",
       "Registers the original fly-content item in each document pool from the shared default owner.",
       "Provides the original inherited lookup of the paragraph line-number item.",
-      "Registers the original Writer mirror item and restores both members through the existing item factory."
+      "Registers the original Writer mirror item and restores both members through the existing item factory.",
+      "Registers the native clearing line-break default in the document attribute pool."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/attr/swatrset.cxx",

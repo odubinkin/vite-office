@@ -1,4 +1,5 @@
 /** @fileoverview Projects Writer bookmark and annotation portions for ODF paragraph export. */
+import { XML_LINE_BREAK_CLEARS } from "../../../../xmloff/source/text/txtparae";
 import {
   EE_FEATURE_LINEBR,
   EE_FEATURE_START,
@@ -125,6 +126,14 @@ export function projectParagraphMarkers(
     if (marker.kind === "frame" && marker.frame.anchor !== "as-char")
       floatingOffsets.add(marker.offset);
   const markers: XMLTextParagraphMarker[] = [
+    ...(node.GetpSwpHints()?.GetLineBreaks() ?? []).map(
+      /** Exports the line break at its original LF. @param hint - Native line break. @returns ODF marker. */
+      (hint): XMLTextParagraphMarker => ({
+        kind: "line-break",
+        offset: hint.GetStart(),
+        clear: XML_LINE_BREAK_CLEARS[hint.GetAttr().GetValue()],
+      }),
+    ),
     ...frames,
     ...projectAnnotationMarkers(node),
     ...projectIndexMarks(node),

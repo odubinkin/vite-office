@@ -208,6 +208,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -378,6 +382,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clear\""
         }
       ]
     },
@@ -437,7 +445,8 @@
       "Recognizes style:mirror with its original namespace and token.",
       "Resolves the native graphic frame transform in its draw namespace.",
       "Dispatches fo:clip to the original graphic style property.",
-      "Resolves the original OpenDocument contour tag, coordinate and wrap attributes by namespace."
+      "Resolves the original OpenDocument contour tag, coordinate and wrap attributes by namespace.",
+      "Resolves the namespace-qualified clear attribute used by Writer."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/core/xmltoken.cxx",

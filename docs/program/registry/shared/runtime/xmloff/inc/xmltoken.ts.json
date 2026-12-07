@@ -27,12 +27,15 @@
         "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"contour-polygon\"",
         "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#CTF_WRAP_CONTOUR_MODE",
         "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
-        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#reads linear contour paths"
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#reads linear contour paths",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"clear\"",
+        "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts#round-trips plain and clearing line breaks without duplicating their LF"
       ],
-      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained. Declares the original graphic mirror XML attribute token. Declares the original draw:transform token. Declares the original fo:clip identity. Provides the original ODF contour shape and wrap attribute tokens.",
+      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained. Declares the original graphic mirror XML attribute token. Declares the original draw:transform token. Declares the original fo:clip identity. Provides the original ODF contour shape and wrap attribute tokens. Represents the LibreOffice extension clear attribute for a line break.",
       "knownViolations": [],
       "localSymbols": [
-        "XMLToken"
+        "XMLToken",
+        "LOEXT_CLEAR"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "include/xmloff/xmltoken.hxx",

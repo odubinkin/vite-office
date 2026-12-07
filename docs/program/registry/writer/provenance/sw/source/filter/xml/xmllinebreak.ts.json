@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/filter/xml/xmllinebreak.ts",
+    "localSymbols": [
+      "attachLineBreak"
+    ],
+    "upstreamPath": "xmloff/source/text/xmllinebreakcontext.cxx",
+    "upstreamSymbols": [
+      "SvXMLLineBreakContext::startFastElement"
+    ],
+    "preservedResponsibilities": [
+      "Attaches the imported clearing line break at the LF inserted by the shared XML context."
+    ],
+    "omittedResponsibilities": [
+      "The browser writer binds the content directly to its active native cursor."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/filter/xml/xmllinebreak.ts",
+          "marker": "attachLineBreak"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/xmllinebreakcontext.cxx",
+          "marker": "SvXMLLineBreakContext::startFastElement"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/filter/xml/xmllinebreak.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "The streaming TypeScript XML importer owns dispatch and character formatting. This Writer adapter owns the typed line-break hint and attaches it to the active native cursor."
+    }
+  }
+}

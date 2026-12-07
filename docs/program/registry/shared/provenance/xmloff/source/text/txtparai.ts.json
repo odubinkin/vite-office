@@ -224,6 +224,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/native-odt-writer-api.test.ts",
           "marker": "keeps Writer list-rule overrides and numbered paragraphs in their native lists"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -434,6 +438,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtparai.cxx",
           "marker": "XMLNumberedParaContext::XMLNumberedParaContext"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparai.cxx",
+          "marker": "case XML_ELEMENT(TEXT, XML_LINE_BREAK)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/xmllinebreakcontext.cxx",
+          "marker": "SvXMLLineBreakContext::startFastElement"
         }
       ]
     },
@@ -474,7 +486,8 @@
       "Resolves named and automatic ODF text styles in their respective families and preserves the nesting order through spaces, tabs, line breaks and hyperlinks.",
       "Resolves the marker through the import automatic text style context and applies the interned name to ListAutoFormat at paragraph completion.",
       "Carries the parsed standard tab distance alongside an ODF paragraph default style until model application.",
-      "Parses numbered-paragraph list IDs, style references, levels and starts in the native wrapper context."
+      "Parses numbered-paragraph list IDs, style references, levels and starts in the native wrapper context.",
+      "Distinguishes plain LF from a line break carrying the original clear extension and retains formatting."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/text/txtparai.cxx",

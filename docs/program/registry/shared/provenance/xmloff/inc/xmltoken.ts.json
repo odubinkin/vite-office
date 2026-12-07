@@ -7,7 +7,8 @@
     "status": "mapped",
     "upstreamPath": "include/xmloff/xmltoken.hxx",
     "localSymbols": [
-      "XMLToken"
+      "XMLToken",
+      "LOEXT_CLEAR"
     ],
     "upstreamSymbols": [
       "XMLTokenEnum"
@@ -17,7 +18,8 @@
       "Declares the original graphic mirror XML attribute token.",
       "Declares the original draw:transform token.",
       "Declares the original fo:clip identity.",
-      "Provides the original ODF contour shape and wrap attribute tokens."
+      "Provides the original ODF contour shape and wrap attribute tokens.",
+      "Represents the LibreOffice extension clear attribute for a line break."
     ],
     "omittedResponsibilities": [
       "The browser keeps the represented subset and does not share the C++ enum ordinal ABI."
@@ -47,6 +49,14 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
+        },
+        {
+          "path": "apps/office/src/xmloff/inc/xmltoken.ts",
+          "marker": "LOEXT_CLEAR"
         }
       ],
       "upstream": [
@@ -73,6 +83,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clear\""
         }
       ]
     }

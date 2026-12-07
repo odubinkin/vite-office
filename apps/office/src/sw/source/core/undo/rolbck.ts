@@ -1,4 +1,6 @@
 /** @fileoverview Restores Writer node and attribute state from edit history. */
+import { SwFormatLineBreak } from "../../../inc/formatlinebreak";
+import { SwTextLineBreak } from "../txtnode/attrlinebreak";
 import type { SwFormatRuby } from "../txtnode/fmtatr2";
 import { isTextFormatHint } from "../txtnode/txatbase";
 /** @fileoverview Restores bounded native text-attribute history from sw/source/core/undo/rolbck.cxx. */
@@ -12,6 +14,7 @@ import {
   RES_BOXATR_VALUE,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FIELD,
+  RES_TXTATR_LINEBREAK,
 } from "../../../inc/hintids";
 import { SetAttrMode } from "../../../inc/swtypes";
 import type { SwDoc } from "../doc/doc";
@@ -245,16 +248,16 @@ export class SwHistoryChangeFormatColl extends SwHistoryHint {
 /** Cloned native item and original coordinates,retaining only format-ignore flags. */
 export class SwHistorySetText extends SwHistoryHint {
   private readonly m_pAttr:
-    SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby;
+    SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby | SwFormatLineBreak;
   private readonly m_nStart: number;
   private readonly m_nEnd: number;
   private readonly m_bFormatIgnoreStart: boolean;
   private readonly m_bFormatIgnoreEnd: boolean;
   /** Records the old item independently of subsequent edits. @param hint - Original attribute. @param m_nNodeIndex - Native node index. @returns Nothing. */
   public constructor(
-    hint: SwTextAttrEnd<
-      SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby
-    >,
+    hint:
+      | SwTextAttrEnd<SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby>
+      | SwTextLineBreak,
     private readonly m_nNodeIndex: number,
   ) {
     super(HISTORY_HINT.HSTRY_SETTXTHNT);
@@ -276,15 +279,28 @@ export class SwHistorySetText extends SwHistoryHint {
     }
     const node = doc.GetNodes().at(this.m_nNodeIndex);
     if (!(node instanceof SwTextNode)) return;
-    const attr = node.InsertItem(
-      this.m_pAttr,
-      this.m_nStart,
-      this.m_nEnd,
-      SetAttrMode.NOTXTATRCHR | SetAttrMode.NOHINTADJUST,
-    );
+    const mode = SetAttrMode.NOTXTATRCHR | SetAttrMode.NOHINTADJUST;
+    const attr =
+      this.m_pAttr instanceof SwFormatLineBreak
+        ? this.RestoreLineBreak(node, this.m_pAttr, mode)
+        : node.InsertItem(this.m_pAttr, this.m_nStart, this.m_nEnd, mode);
     if (attr === undefined) return;
     if (this.m_bFormatIgnoreStart) attr.SetFormatIgnoreStart(true);
     if (this.m_bFormatIgnoreEnd) attr.SetFormatIgnoreEnd(true);
+  }
+  /** Restores the line-break item at the retained LF. @param node - Text owner. @param item - Saved line-break format. @param mode - Native insertion flags. @returns Restored point. */
+  private RestoreLineBreak(
+    node: SwTextNode,
+    item: SwFormatLineBreak,
+    mode: SetAttrMode,
+  ): SwTextLineBreak | undefined {
+    const existing = node.GetpSwpHints()?.GetTextAttrForCharAt(this.m_nStart, RES_TXTATR_LINEBREAK);
+    if (existing) {
+      existing.GetAttr().SetValue(item.GetValue());
+      return existing;
+    }
+    const hint = new SwTextLineBreak(item.Clone(), this.m_nStart);
+    return node.InsertHint(hint, mode) ? hint : undefined;
   }
   /** Native unique ranged-item destruction releases its automatic style. @returns Nothing. */
   public override Dispose(): void {
@@ -529,9 +545,9 @@ export class SwHistory {
   }
   /** Captures old values or original new-attribute reset entries. @param hint - Attribute. @param nodeIndex - Original node index. @param newAttr - Whether record the new family/range reset. @returns Nothing. */
   public AddTextAttr(
-    hint: SwTextAttrEnd<
-      SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby
-    >,
+    hint:
+      | SwTextAttrEnd<SwFormatAutoFormat | SwFormatINetFormat | SwFormatCharFormat | SwFormatRuby>
+      | SwTextLineBreak,
     nodeIndex: number,
     newAttr: boolean,
   ): void {
@@ -569,7 +585,7 @@ export class SwHistory {
           this.m_SwpHstry.push(new SwHistorySetTextField(hint, nodeIndex));
         continue;
       }
-      if (!isTextFormatHint(hint)) continue;
+      if (!isTextFormatHint(hint) && !(hint instanceof SwTextLineBreak)) continue;
       if (start <= attrStart) {
         if (end > attrStart) this.AddTextAttr(hint, nodeIndex, false);
       } else if (start < hint.GetAnyEnd()) this.AddTextAttr(hint, nodeIndex, false);

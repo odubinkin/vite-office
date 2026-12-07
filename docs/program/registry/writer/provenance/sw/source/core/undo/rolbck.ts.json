@@ -100,6 +100,10 @@
         {
           "path": "apps/office/src/sw/source/core/crsr/native-search-replace.test.ts",
           "marker": "moves a covered character anchor and restores the original offset"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "keeps clearing points through native split, join, copy and deletion history"
         }
       ],
       "upstream": [
@@ -134,6 +138,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx",
           "marker": "SwHistoryChangeFlyAnchor::SetInDoc"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx",
+          "marker": "SwHistory::CopyAttr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/rolbck.cxx",
+          "marker": "SwHistorySetText::SetInDoc"
         }
       ]
     },
@@ -146,7 +158,8 @@
       "S3HW1E: Original SwHistoryResetText/new AddTextAttr branch and SwRegHistory AddHint forwarding are connected. SwHistorySetText retains the original fresh character-item constructor and actual document character-table membership check before restoration. Native registration, reset coordinate payloads and source temporary/destructive rollback work on real owners. Field/fly/structured history and general SwUndoAttr insertion composition remain unported.",
       "Original SwRegHistory::InsertItems registers history only when present, invokes actual node range SetAttr, refetches the surviving map and deregisters it; return is the original insertion result.",
       "Native lifetime checkpoint: logical history/action destructors release unique item, item-set and automatic-style owners on rollback, discard and replacement; temporary fragment snapshots and reduced reset-style handles are balanced in represented editing paths. Real font collection observes undo-held styles until the final owner is discarded. Browser fragment and disconnected-node ID carriers remain explicit bindings, not native SwNodes undo sections or full C++ ABI. Complete UNO/import/cache/temporary-owner closure and native item-instance interning remain unverified; no whole-filter parity promotion.",
-      "For the represented Replace ranges, SwHistoryChangeFlyAnchor records and restores live floating frame anchor coordinates. The first and last paragraphs retain their frames, and the direction-specific mark placement follows the pinned replacement and redo code (WRITER-733)."
+      "For the represented Replace ranges, SwHistoryChangeFlyAnchor records and restores live floating frame anchor coordinates. The first and last paragraphs retain their frames, and the direction-specific mark placement follows the pinned replacement and redo code (WRITER-733).",
+      "Captures and restores the line-break item through original text-attribute history."
     ],
     "omittedResponsibilities": [
       "Native field/footnote/fly/structured mark variants, general insertion SwUndoAttr/lcl_InsAttr composition and full native lifetime remain unimplemented/unverified. Registered reset entries and SwRegHistory forwarding are now represented as documented in preserved responsibilities; broader history parity is not promoted."

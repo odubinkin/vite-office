@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/inc/formatlinebreak.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "text-search",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/inc/formatlinebreak.ts#SwFormatLineBreak",
+        "apps/office/src/sw/inc/formatlinebreak.ts#SwLineBreakClear",
+        "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts#inserts the native line-break hint and its LF as one text point",
+        "vendor/libreoffice-reference/sw/inc/formatlinebreak.hxx#class SW_DLLPUBLIC SwFormatLineBreak"
+      ],
+      "justification": "A non-shareable Writer item with the original clear enumeration and a text-attribute backlink. UNO content identity and anchor services are outside this module.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwFormatLineBreak",
+        "SwLineBreakClear"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/inc/formatlinebreak.hxx",
+      "upstreamSymbols": [
+        "class SW_DLLPUBLIC SwFormatLineBreak"
+      ]
+    }
+  }
+}

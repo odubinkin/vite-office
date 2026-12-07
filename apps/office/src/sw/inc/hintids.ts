@@ -160,6 +160,10 @@ export const RES_TXTATR_FIELD = 60 as const;
 export const RES_TXTATR_FLYCNT = 61 as const;
 /** Original point text identity for an annotation field. */
 export const RES_TXTATR_ANNOTATION = 63 as const;
+/** Original point attribute carrying the text-wrapping restart location of an LF. */
+export const RES_TXTATR_LINEBREAK = 64 as const;
+/** Original marker for a line-break text attribute. */
+export const CH_TXTATR_NEWLINE = "\n";
 
 /** Original word-breaking marker for a text attribute without literal text. */
 export const CH_TXTATR_BREAKWORD = "\u0001";

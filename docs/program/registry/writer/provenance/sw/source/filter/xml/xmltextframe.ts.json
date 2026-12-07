@@ -27,7 +27,8 @@
       "Transfers the node's rotation item through the original ODF graphic transform.",
       "Routes ODF graphic clip through the original UNO crop item while using raster header dimensions for represented images.",
       "Translates contour geometry and surround flags between OpenDocument properties and native graphic and frame owners.",
-      "Shares the native object projection for page-owned and frame-bound raster or text content."
+      "Shares the native object projection for page-owned and frame-bound raster or text content.",
+      "Orders the consuming line-break portion alongside other point portions."
     ],
     "omittedResponsibilities": [
       "Graphic and embedded objects, other anchor types, full UNO frame descriptors and physical layout are outside this text-frame slice."
@@ -113,6 +114,10 @@
         {
           "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
           "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -179,6 +184,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
           "marker": "exportPageFrames"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "AddAttribute(XML_NAMESPACE_LO_EXT, XML_CLEAR"
         }
       ]
     },

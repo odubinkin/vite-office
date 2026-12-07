@@ -268,6 +268,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
           "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -482,6 +486,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
           "marker": "SwNoTextNode::SetContourAPI"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/xmllinebreakcontext.cxx",
+          "marker": "SvXMLLineBreakContext::startFastElement"
         }
       ]
     },
@@ -544,7 +552,8 @@
       "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references.",
       "Resolves inherited image mirror properties across the original graphic style chain.",
       "Retains effective named graphic crop properties for native image import.",
-      "Binds the frame's sibling contour element to the imported graphic node."
+      "Binds the frame's sibling contour element to the imported graphic node.",
+      "Connects the xmloff clearing line-break callback to the Writer paragraph."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmlimp.cxx",

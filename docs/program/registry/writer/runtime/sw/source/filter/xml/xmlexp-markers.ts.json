@@ -21,9 +21,11 @@
         "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
         "vendor/libreoffice-reference/xmloff/source/text/txtflde.cxx",
         "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx#SwDoc::InsertSwSection",
-        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips"
+        "apps/office/src/sw/browser/presentation/WriterSectionRedlines.test.tsx#retains a terminal inserted section through Worker and ODT roundtrips",
+        "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx#AddAttribute(XML_NAMESPACE_LO_EXT, XML_CLEAR",
+        "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts#round-trips plain and clearing line breaks without duplicating their LF"
       ],
-      "justification": "Projects native annotation, bookmark and frame portions in the source coordinates of the owning paragraph. Projects the original empty or populated annotation date through the common date-time converter. Projects the change end of a complete tracked section when its following story sentinel has no XML paragraph owner.",
+      "justification": "Projects native annotation, bookmark and frame portions in the source coordinates of the owning paragraph. Projects the original empty or populated annotation date through the common date-time converter. Projects the change end of a complete tracked section when its following story sentinel has no XML paragraph owner. Projects the original line-break points as ODF portions without replacing their clear values.",
       "knownViolations": [],
       "localSymbols": [
         "projectParagraphMarkers",

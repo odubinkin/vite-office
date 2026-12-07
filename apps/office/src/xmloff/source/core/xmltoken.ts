@@ -704,6 +704,7 @@ const entries: readonly (readonly [string, string, XMLToken])[] = [
   [ODF_NAMESPACES.table, "print", XMLToken.TABLE_PRINT],
   [ODF_NAMESPACES.table, "print-ranges", XMLToken.TABLE_PRINT_RANGES],
   [ODF_NAMESPACES.loext, "marker-style-name", XMLToken.LOEXT_MARKER_STYLE_NAME],
+  [ODF_NAMESPACES.loext, "clear", XMLToken.LOEXT_CLEAR],
   [ODF_NAMESPACES.table, "table-column", XMLToken.TABLE_TABLE_COLUMN],
   ...createSheetDataTokens(ODF_NAMESPACES.table),
   [ODF_NAMESPACES.loext, "summary-below", XMLToken.LOEXT_SUMMARY_BELOW],

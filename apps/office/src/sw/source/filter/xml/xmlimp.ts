@@ -43,6 +43,7 @@ import { cppu_detail_getUnoType as indexReplaceType } from "../../../../cppu/inc
 import { text } from "../../core/unocore/unocrsrhelper";
 import type { SwXStyle } from "../../core/unocore/unostyle";
 import { SwXTextDocument } from "../../uibase/uno/unotxdoc";
+import { attachLineBreak } from "./xmllinebreak";
 import { XMLTextImportHelper } from "../../../../xmloff/source/text/txtimp";
 import { applyTextImportProperties, xmlTextString } from "../../../../xmloff/source/text/txtprmap";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
@@ -578,6 +579,8 @@ export class SwXMLImport
       items.Dispose();
     }
   }
+  attachLineBreak = attachLineBreak;
+
   /** Supplies the shared text import owner used by every paragraph and table cell. @returns Active native helper. */
   public GetTextImport(): XMLTextImportHelper {
     return this.textImport as XMLTextImportHelper;

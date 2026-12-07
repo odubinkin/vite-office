@@ -357,6 +357,7 @@ export class SwAttrPool extends SfxItemPool {
     register(WriterWhich.RES_TXTATR_CHARFMT);
     register(WriterWhich.RES_TXTATR_CJK_RUBY);
     register(WriterWhich.RES_TXTATR_FLYCNT);
+    register(WriterWhich.RES_TXTATR_LINEBREAK);
     register(WriterWhich.RES_TXTATR_TOXMARK);
     register(
       WriterWhich.RES_PARATR_CONNECT_BORDER,

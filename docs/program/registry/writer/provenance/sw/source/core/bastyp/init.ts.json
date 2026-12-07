@@ -31,7 +31,8 @@
       "Registers the native paragraph item as the pool default.",
       "Initializes the original no-mirror static pool default.",
       "Creates the original zero-angle rotation item as a static pool default.",
-      "Installs the native all-zero graphic crop default."
+      "Installs the native all-zero graphic crop default.",
+      "Creates the native NONE default of the typed line-break item."
     ],
     "omittedResponsibilities": [
       "Unrepresented native item classes are absent rather than replaced by stand-ins. Existing generic paragraph bool/count/break carriers and complete native typed defaults remain unverified; complete InitCore/shutdown/native ABI are not represented by this package profile."
@@ -113,6 +114,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
           "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "inserts the native line-break hint and its LF as one text point"
         }
       ],
       "upstream": [
@@ -175,6 +180,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
           "marker": "new SwCropGrf"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
+          "marker": "new SwFormatLineBreak"
         }
       ]
     }

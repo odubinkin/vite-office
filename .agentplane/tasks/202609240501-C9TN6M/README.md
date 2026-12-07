@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 443
+revision: 444
 origin:
   system: "manual"
 depends_on:
@@ -904,6 +904,12 @@ comments:
       Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
 
       Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: added the native non-shareable line-break item and LF point hint, including the original NONE default in the item pool. Point ownership survives split, join, copying and deletion history. Writer ODT imports and exports the original loext:clear spelling, retains ordinary LF without an extra hint, and preserves all clear modes across Worker graph transport. Unknown explicit values use the original NONE default. This checkpoint covers the document model and persistence. Clearing layout, the corresponding dialog options and the full UNO service remain separate.
+
+      Verification: 76 targeted Writer cases for the model, history and ODT plus 10 Writer XML paragraph cases, nine shared XML paragraph cases, one Chrome ordinary line-break regression, and production build. Scoped ESLint and Prettier, file-size, JSDoc, dependencies, hint IDs, source tree, provenance, Writer inventory parity, policy routing and git diff checks pass. The native testLineBreakInsert model assertions were adapted to the native Writer point and pool owners.
 
 events:
   -
@@ -1944,9 +1950,17 @@ events:
       Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
 
       Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
+  -
+    type: "comment"
+    at: "2026-12-07T17:34:51.048Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: added the native non-shareable line-break item and LF point hint, including the original NONE default in the item pool. Point ownership survives split, join, copying and deletion history. Writer ODT imports and exports the original loext:clear spelling, retains ordinary LF without an extra hint, and preserves all clear modes across Worker graph transport. Unknown explicit values use the original NONE default. This checkpoint covers the document model and persistence. Clearing layout, the corresponding dialog options and the full UNO service remain separate.
+
+      Verification: 76 targeted Writer cases for the model, history and ODT plus 10 Writer XML paragraph cases, nine shared XML paragraph cases, one Chrome ordinary line-break regression, and production build. Scoped ESLint and Prettier, file-size, JSDoc, dependencies, hint IDs, source tree, provenance, Writer inventory parity, policy routing and git diff checks pass. The native testLineBreakInsert model assertions were adapted to the native Writer point and pool owners.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T17:23:30.334Z"
+doc_updated_at: "2026-12-07T17:34:51.048Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:
