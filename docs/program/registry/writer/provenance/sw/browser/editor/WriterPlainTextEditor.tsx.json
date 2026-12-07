@@ -208,6 +208,10 @@
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "restores a parity page's header while a fly is anchored to it"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors text frames and floating graphics by physical page"
         }
       ],
       "upstream": [
@@ -297,7 +301,8 @@
       "Keeps positioned anchor geometry and device line measurements together through layout and enables the frame clearance in body paint.",
       "Supplies the active native body anchor fragment to its editable text fly.",
       "Paints the original text and raster objects on their assigned physical pages and connects their line geometry to the body.",
-      "Uses core page-story admission to paint the headers and footers of revived parity pages."
+      "Uses core page-story admission to paint the headers and footers of revived parity pages.",
+      "Passes physical page identity to frame positioning independently of visible folio numbering."
     ]
   },
   "legacyOrder": 79

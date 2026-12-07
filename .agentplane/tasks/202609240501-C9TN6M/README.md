@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 438
+revision: 439
 origin:
   system: "manual"
 depends_on:
@@ -872,6 +872,12 @@ comments:
       Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
 
       Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
+
+      Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
 
 events:
   -
@@ -1870,9 +1876,17 @@ events:
       Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
 
       Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:48:09.265Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
+
+      Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T16:39:33.925Z"
+doc_updated_at: "2026-12-07T16:48:09.265Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

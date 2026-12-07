@@ -20,9 +20,13 @@
         "apps/office/e2e/writer-docx-styles.spec.ts",
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
         "vendor/libreoffice-reference/sw/source/core/inc/frame.hxx#bool OnRightPage() const",
-        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog"
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx#SwAnchoredObjectPosition::ToggleHoriOrientAndAlign",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx#SwAnchoredObjectPosition::GetHoriAlignmentValues",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx#GetAnchorFrame().FindPageFrame()->OnRightPage()",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#mirrors text frames and floating graphics by physical page"
       ],
-      "justification": "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry. Passes the physical page side to native story graphic painting.",
+      "justification": "Paints connected native header and footer sections inside each browser page and leaves their text outside the body cursor registry. Passes the physical page side to native story graphic painting. Supplies the physical page to graphical object positioning inside repeated page stories.",
       "knownViolations": [],
       "localSymbols": [
         "WriterPageStories"

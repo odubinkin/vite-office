@@ -1,7 +1,7 @@
 /** @fileoverview Production shaping and source offsets around an interior Writer fly. */
 import { expect, test } from "@playwright/test";
 import { decodeBase64 } from "../src/comphelper/source/misc/base64";
-import { SvxBreak } from "../src/editeng/inc/svxenum";
+import { SvxBreak, SvxNumType } from "../src/editeng/inc/svxenum";
 import { HoriOrientation } from "../src/offapi/com/sun/star/text/HoriOrientation";
 import { RelOrientation } from "../src/offapi/com/sun/star/text/RelOrientation";
 import { VertOrientation } from "../src/offapi/com/sun/star/text/VertOrientation";
@@ -15,11 +15,18 @@ import { SwFormatHoriOrient, SwFormatVertOrient } from "../src/sw/inc/fmtornt";
 import { SwFormatAnchor } from "../src/sw/inc/fmtanchr";
 import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
 import { SwFormatSurround } from "../src/sw/inc/fmtsrnd";
-import { RES_BREAK } from "../src/sw/inc/hintids";
+import { SwFormatField } from "../src/sw/inc/fmtfld";
+import { RES_BREAK, RES_TXTATR_FIELD } from "../src/sw/inc/hintids";
+import { SwFormatPageDesc } from "../src/sw/source/core/attr/fmtpdsc";
 import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPaM, SwPosition } from "../src/sw/source/core/crsr/pam";
 import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
+import {
+  SwPageNumberField,
+  SwPageNumSubType,
+} from "../src/sw/source/core/fields/docufld.pagenumber";
+import { SwTextField } from "../src/sw/inc/txtfld";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 
 const content = "Wrap on both sides of the centered image ".repeat(45);
@@ -473,4 +480,117 @@ test("admits an ODT text frame and graphic only against the text on their own ph
   await menu.getByRole("menuitemcheckbox", { name: "Through", exact: true }).click();
   await expect(graphicBody.locator("[data-writer-fly-line]")).toHaveCount(0);
   await expect(frameBody.locator("[data-writer-fly-line]").first()).toBeVisible();
+});
+
+/** Makes physically odd and even pages with the opposite visible folio parity. @returns Original ODT with native mirror attributes. */
+async function mirroredFlyOdt(): Promise<Buffer> {
+  const doc = new SwDoc();
+  const first = doc.paragraphs[0];
+  if (!first) throw new Error("Missing test body.");
+  first.SetText("Physical page one. Folio ");
+  const second = doc.GetNodes().MakeTextNode("Physical page two. Folio ");
+  const folio = new SwFormatPageDesc(doc.GetPageDesc().GetName(), 2);
+  const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    first.SetAttr(folio);
+    second.SetAttr(pageBreak);
+    items.Put(new SwFormatFrameSize(SwFrameSize.Fixed, 600, 600), true);
+    items.Put(
+      new SwFormatHoriOrient(300, HoriOrientation.NONE, RelOrientation.PAGE_LEFT, true),
+      true,
+    );
+    items.Put(new SwFormatSurround(WrapTextMode.THROUGH), true);
+    for (const [physicalPage, node] of [
+      [1, first],
+      [2, second],
+    ] as const) {
+      const field = new SwPageNumberField(
+        doc.getIDocumentFieldsAccess().GetPageNumberFieldType(),
+        SwPageNumSubType.Random,
+        SvxNumType.SVX_NUM_ARABIC,
+        0,
+        "",
+      );
+      if (!node.InsertHint(new SwTextField(new SwFormatField(field, RES_TXTATR_FIELD), node.Len())))
+        throw new Error("Missing test page-number field.");
+      const position = new SwPosition(node);
+      const selection = new SwPaM(position);
+      const textAnchor = new SwFormatAnchor(RndStdIds.FLY_AT_PARA);
+      try {
+        items.Put(new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, physicalPage), true);
+        items.Put(
+          new SwFormatVertOrient(2400, VertOrientation.NONE, RelOrientation.PAGE_FRAME),
+          true,
+        );
+        const fly = MakeFlySection(doc, RndStdIds.FLY_AT_PAGE, position, items);
+        const start = fly.GetContent().GetContentIdx()?.GetNode();
+        const text =
+          start &&
+          doc
+            .GetNodes()
+            .at(start.GetIndex() + 1)
+            .GetTextNode();
+        if (!text) throw new Error("Missing editable mirror frame.");
+        text.SetText("Fly");
+        textAnchor.SetAnchor(position);
+        items.Put(textAnchor);
+        items.Put(new SwFormatVertOrient(0, VertOrientation.TOP, RelOrientation.FRAME), true);
+        doc
+          .GetDocumentContentOperationsManager()
+          .InsertGraphic(
+            selection,
+            new Graphic(decodeBase64(imageBytes), "image/png", new Size(600, 600)),
+            items,
+          );
+      } finally {
+        textAnchor.Dispose();
+        selection.Dispose();
+        position.Dispose();
+      }
+    }
+    return Buffer.from(await writeOdtDocument(doc, { title: "Physical mirror placement" }));
+  } finally {
+    items.Dispose();
+    pageBreak.Dispose();
+    folio.Dispose();
+    doc.Dispose();
+  }
+}
+
+test("mirrors text frames and floating graphics by physical page after a folio restart", /** Checks horizontal object positions independently of visible folio numbering. @param fixtures - Browser fixtures. @param fixtures.page - Active Chrome page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "physical-mirror-placement.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await mirroredFlyOdt(),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Physical mirror placement", exact: true }),
+  ).toBeVisible();
+  for (const physicalPage of [1, 2]) {
+    const owner = page.getByRole("document", { name: `Page ${physicalPage}`, exact: true });
+    const frame = owner.locator(
+      `[data-writer-fly-frame][data-writer-fly-anchor-page="${physicalPage}"]`,
+    );
+    const graphic = owner.locator("[data-writer-graphic-fly] img");
+    await expect(owner.locator("[data-writer-field-expansion]")).toHaveText(
+      String(physicalPage + 1),
+    );
+    await expect(frame).toBeVisible();
+    await expect(graphic).toBeVisible();
+    const bounds = await owner.boundingBox();
+    if (!bounds) throw new Error("Missing physical page geometry.");
+    for (const object of [frame, graphic]) {
+      const rect = await object.boundingBox();
+      if (!rect) throw new Error("Missing mirrored object geometry.");
+      const gap =
+        physicalPage === 1 ? rect.x - bounds.x : bounds.x + bounds.width - rect.x - rect.width;
+      expect(gap).toBeCloseTo(300 / 15, 0);
+    }
+  }
 });

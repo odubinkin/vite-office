@@ -487,7 +487,7 @@ test("Writer paints the seven page-bound frames from the upstream tdf156077 fixt
     [1, 3],
     [2, 1],
     [3, 3],
-  ]) {
+  ] as const) {
     const owner = page.getByRole("document", { name: `Page ${physical}`, exact: true });
     await expect(owner.locator(`[data-writer-fly-anchor-page="${physical}"]`)).toHaveCount(frames);
   }

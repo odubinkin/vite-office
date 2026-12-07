@@ -11,10 +11,26 @@ import type { WriterPageDescriptorValue } from "../layout/pagedesc";
 export interface SwFlyHoriEnvironment {
   readonly availableWidth: number;
   readonly page: WriterPageDescriptorValue;
-  readonly pageNumber: number;
+  readonly physicalPageNumber: number;
   readonly paragraphLeft: number;
   readonly paragraphRight: number;
   readonly rightToLeft: boolean;
+}
+
+/** Mirrors the horizontal reference at an even physical page. @param relation - Authored alignment reference. @returns Effective reference for this occurrence. */
+function ToggleHoriAlign(relation: number): number {
+  switch (relation) {
+    case R.PAGE_LEFT:
+      return R.PAGE_RIGHT;
+    case R.PAGE_RIGHT:
+      return R.PAGE_LEFT;
+    case R.FRAME_LEFT:
+      return R.FRAME_RIGHT;
+    case R.FRAME_RIGHT:
+      return R.FRAME_LEFT;
+    default:
+      return relation;
+  }
 }
 
 /** Computes native manual/center/right/left offsets using the represented page and paragraph alignments. @param format - Actual fly format. @param width - Resolved native width. @param environment - Native anchor's alignment extent. @returns Left position and resolved orientation. */
@@ -24,40 +40,49 @@ export function CalcRelPosX(
   environment: SwFlyHoriEnvironment,
 ): { readonly left: number; readonly orientation: number } {
   const item = format.GetHoriOrient();
-  const toggle = item.IsPosToggle() && environment.pageNumber % 2 === 0;
+  const toggle = item.IsPosToggle() && environment.physicalPageNumber % 2 === 0;
   let orientation = item.GetHoriOrient();
   if (toggle && orientation === H.LEFT) orientation = H.RIGHT;
   else if (toggle && orientation === H.RIGHT) orientation = H.LEFT;
   const originalRelation = item.GetRelationOrient();
+  const relation = toggle ? ToggleHoriAlign(originalRelation) : originalRelation;
   const anchor = format.GetAnchor();
   const atPage = anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE && anchor.GetPageNum() > 0;
-  const relation =
-    atPage && toggle && originalRelation === R.PAGE_LEFT
-      ? R.PAGE_RIGHT
-      : atPage && toggle && originalRelation === R.PAGE_RIGHT
-        ? R.PAGE_LEFT
-        : originalRelation;
   const { page, paragraphLeft, paragraphRight, availableWidth } = environment;
+  const anchorPageStart = atPage ? 0 : page.leftMargin;
+  const frameWidth = atPage ? page.width : availableWidth;
+  const frameLeft = atPage ? page.leftMargin : paragraphLeft;
+  const frameRight = atPage ? page.rightMargin : paragraphRight;
   let offset = 0;
-  let alignmentWidth = availableWidth;
-  if (atPage) {
-    alignmentWidth = page.width;
-    if (relation === R.PAGE_LEFT) alignmentWidth = page.leftMargin;
-    else if (relation === R.PAGE_RIGHT) {
+  let alignmentWidth = frameWidth;
+  switch (relation) {
+    case R.PAGE_LEFT:
+      offset = -anchorPageStart;
+      alignmentWidth = page.leftMargin;
+      break;
+    case R.PAGE_RIGHT:
+      offset = page.width - page.rightMargin - anchorPageStart;
       alignmentWidth = page.rightMargin;
-      offset = page.width - page.rightMargin;
-    } else if (relation === R.PRINT_AREA || relation === R.PAGE_PRINT_AREA) {
-      offset = page.leftMargin;
-      alignmentWidth -= page.leftMargin + page.rightMargin;
-    }
-  } else if (relation === R.PAGE_FRAME) {
-    offset = -page.leftMargin;
-    alignmentWidth = page.width;
-  } else if (relation === R.PAGE_PRINT_AREA)
-    alignmentWidth = page.width - page.leftMargin - page.rightMargin;
-  else if (relation === R.PRINT_AREA) {
-    offset = paragraphLeft;
-    alignmentWidth -= paragraphLeft + paragraphRight;
+      break;
+    case R.FRAME_LEFT:
+      alignmentWidth = frameLeft;
+      break;
+    case R.FRAME_RIGHT:
+      offset = frameWidth - frameRight;
+      alignmentWidth = frameRight;
+      break;
+    case R.PAGE_FRAME:
+      offset = -anchorPageStart;
+      alignmentWidth = page.width;
+      break;
+    case R.PAGE_PRINT_AREA:
+      offset = page.leftMargin - anchorPageStart;
+      alignmentWidth = page.width - page.leftMargin - page.rightMargin;
+      break;
+    case R.PRINT_AREA:
+      offset = frameLeft;
+      alignmentWidth = frameWidth - frameLeft - frameRight;
+      break;
   }
   const spacing = format.GetLRSpace();
   if (orientation === H.NONE)
@@ -69,7 +94,7 @@ export function CalcRelPosX(
     offset += Math.trunc(alignmentWidth / 2) - Math.trunc(width / 2);
   else if (orientation === H.RIGHT) offset += alignmentWidth - width - spacing.ResolveRight();
   else offset += spacing.ResolveLeft();
-  return { left: offset, orientation };
+  return { left: atPage ? Math.max(0, offset) : offset, orientation };
 }
 
 /** Printable reference geometry for vertical placement relative to an actual paragraph. */

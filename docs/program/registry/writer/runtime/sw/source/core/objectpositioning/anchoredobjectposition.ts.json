@@ -27,9 +27,14 @@
         "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#retains frame-bound center and bottom alignment",
         "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#uses native physical page margin widths",
         "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx#case text::VertOrientation::BOTTOM:",
-        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo"
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx#SwAnchoredObjectPosition::ToggleHoriOrientAndAlign",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx#SwAnchoredObjectPosition::GetHoriAlignmentValues",
+        "vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx#GetAnchorFrame().FindPageFrame()->OnRightPage()",
+        "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts#mirrors page and paragraph margin references for a text-bound fly",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#mirrors text frames and floating graphics by physical page"
       ],
-      "justification": "Uses original horizontal position arithmetic for the represented native text fly and page/paragraph references. Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents. Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection. Shares native no-wrap bottom placement admission with browser flow for graphics inside a fly.",
+      "justification": "Uses original horizontal position arithmetic for the represented native text fly and page/paragraph references. Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents. Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection. Shares native no-wrap bottom placement admission with browser flow for graphics inside a fly. Uses physical page parity for native horizontal toggling and resolves mirrored page and frame edge references.",
       "knownViolations": [],
       "localSymbols": [
         "CalcRelPosX",

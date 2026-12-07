@@ -21,7 +21,8 @@
       "Reports actual mounted graphic exclusions for body line layout and yields to explicit fly-separated lines when the native frame has them.",
       "Shares the mounted wrapper origin for page-local exclusion calculations.",
       "Uses the shared anchored-object line contract for raster and contour geometry.",
-      "Paints page-owned raster flies with their original frame geometry and registers their surrounding line exclusion."
+      "Paints page-owned raster flies with their original frame geometry and registers their surrounding line exclusion.",
+      "Uses one physical page for a graphic's mirrored position, contour geometry and raster mirror."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -108,6 +109,10 @@
         {
           "path": "apps/office/src/sw/browser/editor/WriterFloatingGraphic.tsx",
           "marker": "WriterPositionedFlies"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors text frames and floating graphics by physical page"
         }
       ],
       "upstream": []

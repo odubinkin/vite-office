@@ -72,7 +72,6 @@ export function WriterAnchoredGraphics({
               afterAnchor={placement === "after"}
               node={node}
               page={page.descriptor}
-              pageNumber={page.number}
               physicalPageNumber={page.physicalNumber ?? page.number}
               width={width}
               height={height}
@@ -145,7 +144,6 @@ function WriterPositionedGraphic({
     <WriterFloatingGraphic
       frame={frame}
       page={page.descriptor}
-      pageNumber={page.number}
       physicalPageNumber={page.physicalNumber ?? page.number}
       width={width}
       height={height}
@@ -159,8 +157,7 @@ export function WriterFloatingGraphic({
   frame,
   page,
   body = page,
-  pageNumber,
-  physicalPageNumber = pageNumber,
+  physicalPageNumber,
   width,
   height,
   node,
@@ -170,8 +167,7 @@ export function WriterFloatingGraphic({
   frame: BoundGraphicFrame;
   page: WriterPageDescriptorValue;
   body?: WriterPageDescriptorValue;
-  pageNumber: number;
-  physicalPageNumber?: number;
+  physicalPageNumber: number;
   width: number;
   height: number;
   node?: SwTextNode;
@@ -195,7 +191,7 @@ export function WriterFloatingGraphic({
   const left = CalcRelPosX(format, size.width, {
     availableWidth: width,
     page,
-    pageNumber,
+    physicalPageNumber,
     paragraphLeft,
     paragraphRight,
     rightToLeft,

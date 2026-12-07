@@ -28,7 +28,7 @@ export function WriterEditableFlyFrame({
   tableFrame,
   lineAnchor,
   page,
-  pageNumber,
+  physicalPageNumber,
   availableWidth,
   paragraphLeft,
   paragraphRight,
@@ -47,7 +47,7 @@ export function WriterEditableFlyFrame({
   tableFrame?: SwTableFrame | undefined;
   lineAnchor?: WriterFlyLineAnchor | undefined;
   page: WriterPageDescriptorValue;
-  pageNumber: number;
+  physicalPageNumber: number;
   availableWidth: number;
   paragraphLeft: number;
   paragraphRight: number;
@@ -104,7 +104,7 @@ export function WriterEditableFlyFrame({
     {
       availableWidth,
       page,
-      pageNumber,
+      physicalPageNumber,
       paragraphLeft,
       paragraphRight,
       rightToLeft,

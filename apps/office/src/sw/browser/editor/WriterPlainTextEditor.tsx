@@ -364,7 +364,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             : undefined
         }
         page={descriptor}
-        pageNumber={page?.number ?? 1}
+        physicalPageNumber={page?.physicalNumber ?? page?.number ?? 1}
         availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
         paragraphLeft={node?.GetParagraphTextLeftMargin() ?? 0}
         paragraphRight={node?.GetParagraphRightMargin() ?? 0}

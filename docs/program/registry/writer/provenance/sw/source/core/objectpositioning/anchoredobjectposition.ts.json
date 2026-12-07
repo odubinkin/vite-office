@@ -19,7 +19,8 @@
       "Resolves vertical offsets for the represented paragraph and page references from the pooled fly format and physical page extents.",
       "Retains the original fixed-anchor or through-wrap admission for frame-bound vertical alignment.",
       "Positions page-bound frames in the original page margins and mirrors the side on even pages.",
-      "Shares native no-wrap bottom placement admission with browser flow for graphics inside a fly."
+      "Shares native no-wrap bottom placement admission with browser flow for graphics inside a fly.",
+      "Uses physical page parity for native horizontal toggling and resolves mirrored page and frame edge references."
     ],
     "omittedResponsibilities": [
       "Character and line-fragment geometry, draw-aside collision and full native alignment environment remain outside the current browser projection."
@@ -57,6 +58,14 @@
         {
           "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.ts",
           "marker": "IsFlyBelowAnchor"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/objectpositioning/anchoredobjectposition.test.ts",
+          "marker": "mirrors page and paragraph margin references for a text-bound fly"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors text frames and floating graphics by physical page"
         }
       ],
       "upstream": [
@@ -79,6 +88,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/tocntntanchoredobjectposition.cxx",
           "marker": "case text::VertOrientation::BOTTOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx",
+          "marker": "SwAnchoredObjectPosition::ToggleHoriOrientAndAlign"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/anchoredobjectposition.cxx",
+          "marker": "SwAnchoredObjectPosition::GetHoriAlignmentValues"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/objectpositioning/tolayoutanchoredobjectposition.cxx",
+          "marker": "GetAnchorFrame().FindPageFrame()->OnRightPage()"
         }
       ]
     }
