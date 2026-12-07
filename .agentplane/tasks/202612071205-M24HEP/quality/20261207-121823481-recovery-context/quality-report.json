@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071205-M24HEP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T12:18:23.481Z",
+  "verdict": "pass",
+  "summary": "The original reference finder and worksheet and edit-shell paths are connected and tested.",
+  "evaluated_sha": "50845ca0ff0a09bbc543fa097f7716e7c11388e6",
+  "blueprint_digest": "5df88dc6e08ff0990eedea4f2cb172a2a2d9495fb99131140fe6a1b15f386e12",
+  "findings": [
+    "Pinned reference cycles and editing selections pass; original no-reference history and string scan behavior are retained."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071205-M24HEP/README.md",
+    "160 distinct tests across 16 affected suites, each run with one worker",
+    "40 validated markers across 11 runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Unrepresented external workbook headers, live change-track recording and legacy key-binding profiles are outside the current slice."
+  ]
+}
