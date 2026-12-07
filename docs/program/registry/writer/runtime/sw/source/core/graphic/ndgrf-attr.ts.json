@@ -23,13 +23,17 @@
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#case SID_FLIP_HORIZONTAL:",
         "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::SetRotation",
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::ExecuteRotation",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwCropGrf::Clone",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SID_ATTR_GRAF_FRMSIZE_PERCENT",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change. Broader text and non-graphic SwUndoAttr history continues through its existing owner. Shares graphic history between rotation and mirroring while keeping the unrotated frame size.",
+      "justification": "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change. Broader text and non-graphic SwUndoAttr history continues through its existing owner. Shares graphic history between rotation and mirroring while keeping the unrotated frame size. Records native crop, mirror and rotation item changes through the same graphic history owner.",
       "knownViolations": [],
       "localSymbols": [
         "ApplyGraphicMirror",
-        "SetGraphicRotation"
+        "SetGraphicRotation",
+        "ApplyGraphicCrop"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/edit/edatmisc.cxx",

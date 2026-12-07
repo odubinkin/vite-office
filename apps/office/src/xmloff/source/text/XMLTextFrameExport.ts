@@ -1,4 +1,5 @@
 /** @fileoverview Native Writer text-frame element and graphic style export from txtparae.cxx. */
+import { exportGraphicClip } from "../style/XMLClipPropertyHandler";
 import { exportGraphicRotation } from "../draw/xexptran";
 import { exportStyleAutoUpdate, exportStyleHidden } from "../style/styleexp";
 import { exportBitmapFillProperties, exportFillProperties } from "../draw/fill-properties";
@@ -150,6 +151,7 @@ export function exportTextFrameStyle(
       attribute(`fo:border-${suffix}`, style[`border${side}`]) +
       attribute(`style:border-line-width-${suffix}`, style[`borderLineWidth${side}`]);
   }
+  values += attribute("fo:clip", exportGraphicClip(style.crop));
   values += attribute("style:mirror", exportGraphicMirror(style.mirror));
   const parent = attribute("style:parent-style-name", frame.parentStyle || undefined);
   const properties = frame.backgroundImage

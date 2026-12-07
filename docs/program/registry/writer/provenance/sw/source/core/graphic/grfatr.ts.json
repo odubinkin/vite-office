@@ -32,6 +32,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
           "marker": "SwRotationGrf"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+          "marker": "SwCropGrf"
         }
       ],
       "upstream": [
@@ -58,6 +66,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
           "marker": "SwRotationGrf::QueryValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwCropGrf::Clone"
         }
       ]
     },
@@ -65,14 +77,16 @@
     "localSymbols": [
       "SwMirrorGrf",
       "MirrorGraph",
-      "SwRotationGrf"
+      "SwRotationGrf",
+      "SwCropGrf"
     ],
     "omittedResponsibilities": [
       "Other native graphic item classes are outside this owner."
     ],
     "preservedResponsibilities": [
       "Stores the original mirror mode and alternating flag, including the native three UNO member conversions.",
-      "Owns the original rotation correction, unrotated size and signed UNO short conversion."
+      "Owns the original rotation correction, unrotated size and signed UNO short conversion.",
+      "Supplies Writer's concrete Svx crop item and its typed clone."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/grfatr.cxx",

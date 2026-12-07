@@ -409,6 +409,9 @@ export const RES_GRFATR_BEGIN = 146 as const;
 /** Native graphic mirror item identity. */
 export const RES_GRFATR_MIRRORGRF = RES_GRFATR_BEGIN;
 
+/** Native graphic crop item identity. */
+export const RES_GRFATR_CROPGRF = 147 as const;
+
 /** Native image rotation item identity. */
 export const RES_GRFATR_ROTATION = 148 as const;
 

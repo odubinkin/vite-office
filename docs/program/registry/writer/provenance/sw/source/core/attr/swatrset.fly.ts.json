@@ -16,6 +16,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": [
@@ -34,6 +38,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
           "marker": "new SwRotationGrf"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwCropGrf::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx",
+          "marker": "new SwCropGrf"
         }
       ]
     },
@@ -46,7 +58,8 @@
     ],
     "preservedResponsibilities": [
       "Registers the native fly item defaults and their typed transfer factories including the original graphic mirror item.",
-      "Registers the original graphic rotation default and a complete typed restore factory."
+      "Registers the original graphic rotation default and a complete typed restore factory.",
+      "Restores the original signed crop edges as a native typed item."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/attr/swatrset.cxx",

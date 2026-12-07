@@ -24,9 +24,11 @@
         "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::getLocalFrameRotation",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::GetGrfArea",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update. Reads the original mirror attribute of graphical content. Borrows the graphic node's effective native rotation item.",
+      "justification": "Owns embedded image content in the Writer node array and supplies the native image fly extent. Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update. Reads the original mirror attribute of graphical content. Borrows the graphic node's effective native rotation item. Provides the original graphic node crop item to paint and properties.",
       "knownViolations": [],
       "localSymbols": [
         "SwGrfNode",
@@ -34,7 +36,8 @@
         "GetGraphic",
         "ReRead",
         "GetMirrorGrf",
-        "GetRotationGrf"
+        "GetRotationGrf",
+        "GetCropGrf"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/graphic/ndgrf.cxx",

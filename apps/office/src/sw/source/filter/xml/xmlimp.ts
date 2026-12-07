@@ -381,6 +381,7 @@ export class SwXMLImport
     let parent: SwFrameFormat | undefined;
     let named = false;
     let inheritedMirror: XMLTextFrameStyle["mirror"];
+    let inheritedCrop: XMLTextFrameStyle["crop"];
     let name: string | undefined = styleName;
     while (name !== undefined && !visited.has(name)) {
       visited.add(name);
@@ -390,11 +391,19 @@ export class SwXMLImport
         parent = this.getNamedFrameFormat(name);
         named = true;
       }
-      if (named) inheritedMirror ??= entry.style.mirror;
-      else chain.unshift(entry.style);
+      if (named) {
+        inheritedMirror ??= entry.style.mirror;
+        inheritedCrop ??= entry.style.crop;
+      } else chain.unshift(entry.style);
       name = entry.parent;
     }
-    return { style: resolveTextFrameStyleProperties(chain, inheritedMirror), parent };
+    return {
+      style: resolveTextFrameStyleProperties(chain, {
+        mirror: inheritedMirror,
+        crop: inheritedCrop,
+      }),
+      parent,
+    };
   }
 
   /** Closes the original Writer text frame content section. @param cursor - Active frame text cursor. @returns Nothing. */

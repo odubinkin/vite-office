@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts",
+    "status": "mapped",
+    "upstreamPath": "offapi/com/sun/star/text/GraphicCrop.idl",
+    "localSymbols": [
+      "GraphicCrop",
+      "cppu_detail_getUnoType_GraphicCrop"
+    ],
+    "upstreamSymbols": [
+      "GraphicCrop",
+      "long Top",
+      "long Bottom",
+      "long Left",
+      "long Right"
+    ],
+    "preservedResponsibilities": [
+      "Binds the original four signed long members in their declared order and the shared CPPU type."
+    ],
+    "omittedResponsibilities": [
+      "The existing compound accessor provides member cells without native binary ABI."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts",
+          "marker": "GraphicCrop"
+        },
+        {
+          "path": "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts",
+          "marker": "cppu_detail_getUnoType_GraphicCrop"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl",
+          "marker": "GraphicCrop"
+        },
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl",
+          "marker": "long Top"
+        },
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl",
+          "marker": "long Bottom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl",
+          "marker": "long Left"
+        },
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl",
+          "marker": "long Right"
+        }
+      ]
+    }
+  }
+}

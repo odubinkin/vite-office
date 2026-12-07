@@ -1,5 +1,9 @@
 /** @fileoverview Selected Writer fly alignment and Wrap dialog branches of SwFrameShell::Execute and GetState. */
-import { ApplyGraphicMirror, SetGraphicRotation } from "../../core/graphic/ndgrf-attr";
+import {
+  ApplyGraphicCrop,
+  ApplyGraphicMirror,
+  SetGraphicRotation,
+} from "../../core/graphic/ndgrf-attr";
 import { GetGraphicReplacementTarget } from "../wrtsh/wrtsh1-graphic";
 import { HoriOrientation as H } from "../../../../offapi/com/sun/star/text/HoriOrientation";
 import { VertOrientation as V } from "../../../../offapi/com/sun/star/text/VertOrientation";
@@ -7,7 +11,7 @@ import { SfxItemSet } from "../../../../svl/source/items/itemset";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { RES_ANCHOR, RES_CHAIN, RES_CNTNT, RES_FRM_SIZE, RES_SURROUND } from "../../../inc/hintids";
-import { SwFrameSize } from "../../../inc/fmtfsize";
+import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import type { WriterSlotHandler } from "../../../sdi/swriter";
 import { WRITER_COMMAND_IDS as ids } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { getWriterCommandResource } from "../../../uiconfig/swriter/writer-command-resources";
@@ -258,6 +262,7 @@ export function createFramePropertiesSlot(
         getFramePage(shell, format),
         shell.IsFlyInFly() !== undefined,
         graphic,
+        shell.GetViewOptions().IsGrfKeepZoom(),
       );
       try {
         const result = await dialogs.RequestFramePropertiesDialog(input, command);
@@ -273,19 +278,44 @@ export function createFramePropertiesSlot(
               anchor.Dispose();
             }
           }
+          if (result.graphicFrameSize) {
+            const {
+              size: [width, height],
+              relative,
+            } = result.graphicFrameSize;
+            const size = new SwFormatFrameSize(SwFrameSize.Variable, width, height);
+            if (relative) {
+              const reference = result.attributes.GetItemIfSet(RES_FRM_SIZE, false) as
+                SwFormatFrameSize | undefined;
+              const relation = reference ?? format.GetFrameSize();
+              size.SetWidthPercent(relative[0]);
+              size.SetHeightPercent(relative[1]);
+              size.SetWidthPercentRelation(relation.GetWidthPercentRelation());
+              size.SetHeightPercentRelation(relation.GetHeightPercentRelation());
+            }
+            result.attributes.Put(size, true);
+          }
           return shell.RunNotificationTransaction(
             /** Applies the pooled changes before the native fly name. @returns Whether anything changed. */
             () => {
               const doc = format.GetDoc();
               const undo = doc.GetUndoManager();
               const imageChange =
-                result.graphicMirror !== undefined || result.graphicRotation !== undefined;
+                result.graphicMirror !== undefined ||
+                result.graphicRotation !== undefined ||
+                result.graphicCrop !== undefined;
+              if (result.graphicKeepZoom !== undefined)
+                shell.GetViewOptions().SetGrfKeepZoom(result.graphicKeepZoom);
               if (imageChange) undo.StartUndo("Image Properties");
               try {
                 return doc.RunModelTransaction(
                   /** Applies the original graphic and frame attribute groups together. @returns Whether changed. */
                   () => {
                     const node = imageChange && GetGraphicReplacementTarget(shell, true);
+                    const cropped =
+                      node && result.graphicCrop
+                        ? ApplyGraphicCrop(node, result.graphicCrop)
+                        : false;
                     const rotated =
                       node && result.graphicRotation !== undefined
                         ? SetGraphicRotation(node, result.graphicRotation)
@@ -297,7 +327,7 @@ export function createFramePropertiesSlot(
                     const changed = applyFrameDialogAttributes(shell, format, result.attributes);
                     const renamed =
                       result.frameName !== undefined && SetFlyName(format, result.frameName);
-                    return rotated || flipped || changed || renamed;
+                    return cropped || rotated || flipped || changed || renamed;
                   },
                 );
               } finally {
@@ -307,6 +337,7 @@ export function createFramePropertiesSlot(
           );
         } finally {
           result.attributes.Dispose();
+          result.graphicCrop?.Dispose();
           result.graphicMirror?.Dispose();
         }
       } finally {

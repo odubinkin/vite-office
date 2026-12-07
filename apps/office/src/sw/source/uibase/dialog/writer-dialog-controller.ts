@@ -9,7 +9,7 @@ import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-co
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
 import type { RndStdIds } from "../../../../svx/inc/swframetypes";
-import type { SwMirrorGrf } from "../../core/graphic/grfatr";
+import type { SwCropGrf, SwMirrorGrf } from "../../core/graphic/grfatr";
 import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
@@ -316,6 +316,12 @@ export type WriterDialogRequest =
     }>;
 /** Selected frame tab dialog output and requested anchor category. */
 export interface WriterFramePropertiesResult {
+  readonly graphicCrop?: SwCropGrf;
+  readonly graphicFrameSize?: {
+    readonly size: readonly [width: number, height: number];
+    readonly relative?: readonly [width: number, height: number];
+  };
+  readonly graphicKeepZoom?: boolean;
   readonly graphicMirror?: SwMirrorGrf;
   readonly graphicRotation?: number;
   readonly frameName?: string;

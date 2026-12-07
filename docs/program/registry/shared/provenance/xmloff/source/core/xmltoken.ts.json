@@ -196,6 +196,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
         }
       ],
       "upstream": [
@@ -350,6 +354,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
           "marker": "TOKEN( \"transform\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clip\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
         }
       ]
     },
@@ -407,7 +419,8 @@
       "Recognizes the original text namespace line-number attribute.",
       "Resolves the LibreOffice Calc extension names for conditional data bars and their threshold elements.",
       "Recognizes style:mirror with its original namespace and token.",
-      "Resolves the native graphic frame transform in its draw namespace."
+      "Resolves the native graphic frame transform in its draw namespace.",
+      "Dispatches fo:clip to the original graphic style property."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/core/xmltoken.cxx",

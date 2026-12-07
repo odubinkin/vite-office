@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 424
+revision: 425
 origin:
   system: "manual"
 depends_on:
@@ -749,6 +749,17 @@ comments:
       - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
       - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
       - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Image Properties now exposes the shared native Crop tab with four crop edges, Keep scale and Keep image size, editable axis zoom and dimensions, live preview, Original Size, and Reset Crop. The crop page exchanges frame dimensions with Position and Size; the shell applies the original graphic crop and frame settings through the same undo action. The native preference starts in Keep scale and remains view-local. Signed crop edges survive the browser graph and ODT clip transport. Floating and inline images use the clipped viewport before rotation and mirroring.
+
+      - Command: `npm run test:writer -- WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 63 tests passed in 12 files. The mounted tests verify both crop modes, Crop Reset, Original Size, tab exchanges, painted geometry, grouped undo, and ODT and browser graph round trips. ODT test adaptations cover the source data of LibreOffice tdf138953 and the shared testVideoSnapshot clip contract.
+      - Commands: `npm run typecheck`, ESLint and Prettier over the changed TypeScript owners, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed, including 142 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
+      - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
+      - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
 
 events:
   -
@@ -1596,9 +1607,22 @@ events:
       - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
       - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
       - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
+  -
+    type: "comment"
+    at: "2026-12-07T14:09:36.957Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Image Properties now exposes the shared native Crop tab with four crop edges, Keep scale and Keep image size, editable axis zoom and dimensions, live preview, Original Size, and Reset Crop. The crop page exchanges frame dimensions with Position and Size; the shell applies the original graphic crop and frame settings through the same undo action. The native preference starts in Keep scale and remains view-local. Signed crop edges survive the browser graph and ODT clip transport. Floating and inline images use the clipped viewport before rotation and mirroring.
+
+      - Command: `npm run test:writer -- WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 63 tests passed in 12 files. The mounted tests verify both crop modes, Crop Reset, Original Size, tab exchanges, painted geometry, grouped undo, and ODT and browser graph round trips. ODT test adaptations cover the source data of LibreOffice tdf138953 and the shared testVideoSnapshot clip contract.
+      - Commands: `npm run typecheck`, ESLint and Prettier over the changed TypeScript owners, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed, including 142 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
+      - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
+      - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T13:54:19.557Z"
+doc_updated_at: "2026-12-07T14:09:36.957Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

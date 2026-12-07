@@ -26,9 +26,11 @@
         "vendor/libreoffice-reference/sw/source/core/inc/frame.hxx#bool OnRightPage() const",
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::getLocalFrameRotation",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::GetGrfArea",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Binds embedded native raster bytes to a browser image resource and paints it at the actual mounted Writer fly anchor. V4DQJW as-character graphic checkpoint. WriterInlineGraphic shares the object URL lifecycle with floating raster paint and retains the text unit for the existing selection surface. Paints the actual native floating graphic at its anchor flow position and admits pointer events only on the raster. Reflects native graphics on their original physical page without changing their displayed frame extent. Paints the actual original graphic angle around its unrotated frame center.",
+      "justification": "Binds embedded native raster bytes to a browser image resource and paints it at the actual mounted Writer fly anchor. V4DQJW as-character graphic checkpoint. WriterInlineGraphic shares the object URL lifecycle with floating raster paint and retains the text unit for the existing selection surface. Paints the actual native floating graphic at its anchor flow position and admits pointer events only on the raster. Reflects native graphics on their original physical page without changing their displayed frame extent. Paints the actual original graphic angle around its unrotated frame center. Clips the original image in the frame's local coordinates before mirroring or rotating it.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFloatingGraphic",

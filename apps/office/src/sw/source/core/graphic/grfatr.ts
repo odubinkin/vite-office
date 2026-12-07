@@ -4,7 +4,12 @@ import { Size, type ReadonlySize } from "../../../../tools/inc/gen";
 import type { Degree10 } from "../../../../tools/inc/degree";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
 import { CONVERT_TWIPS, SfxPoolItem } from "../../../../svl/inc/poolitem";
-import { RES_GRFATR_MIRRORGRF, RES_GRFATR_ROTATION } from "../../../inc/hintids";
+import { SvxGrfCrop } from "../../../../svx/source/items/grfitem";
+import {
+  RES_GRFATR_CROPGRF,
+  RES_GRFATR_MIRRORGRF,
+  RES_GRFATR_ROTATION,
+} from "../../../inc/hintids";
 
 /** Native reflection axes. The enumerators name the axis, rather than the coordinate negated. */
 export enum MirrorGraph {
@@ -167,5 +172,18 @@ export class SwRotationGrf extends SfxUInt16Item {
     }
     this.SetValue(SwRotationGrf.checkAndCorrectValue(angle[0]));
     return true;
+  }
+}
+
+/** Writer's concrete graphic crop attribute. */
+export class SwCropGrf extends SvxGrfCrop {
+  /** Creates native no-crop defaults or stores four signed twip extents. @param left - Left crop. @param right - Right crop. @param top - Top crop. @param bottom - Bottom crop. @returns Item. */
+  constructor(left = 0, right = 0, top = 0, bottom = 0) {
+    super(RES_GRFATR_CROPGRF, [left | 0, right | 0, top | 0, bottom | 0]);
+  }
+
+  /** Copies all four sides. @returns Independent crop. */
+  override Clone(): SwCropGrf {
+    return new SwCropGrf(...this.QueryValue());
   }
 }

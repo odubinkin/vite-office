@@ -7,12 +7,13 @@ import { SwFormatFollowTextFlow } from "../../../inc/fmtfollowtextflow";
 import {
   RES_FLY_SPLIT,
   RES_FOLLOW_TEXT_FLOW,
+  RES_GRFATR_CROPGRF,
   RES_GRFATR_MIRRORGRF,
   RES_GRFATR_ROTATION,
   RES_RTL_GUTTER,
   RES_WRAP_INFLUENCE_ON_OBJPOS,
 } from "../../../inc/hintids";
-import { SwMirrorGrf, SwRotationGrf } from "../graphic/grfatr";
+import { SwCropGrf, SwMirrorGrf, SwRotationGrf } from "../graphic/grfatr";
 
 /** Binds the section's consumed default items through the original Writer pool. @param register - Pool's native registration callback. @returns Nothing. */
 export function registerWriterFlyItems(
@@ -34,6 +35,15 @@ export function registerWriterFlyItems(
     (value) => {
       const item = new SwMirrorGrf();
       if (!item.PutValue(value)) throw new Error("Stored Writer graphic mirror is invalid.");
+      return item;
+    },
+  );
+  register(
+    RES_GRFATR_CROPGRF,
+    /** Restores an original crop item. @param value - Browser edge values. @returns Native item. */
+    (value) => {
+      const item = new SwCropGrf();
+      if (!item.PutValue(value)) throw new Error("Stored Writer graphic crop is invalid.");
       return item;
     },
   );

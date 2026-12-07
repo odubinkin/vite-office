@@ -11,7 +11,8 @@
       "V4DQJW as-character graphic checkpoint. WriterInlineGraphic shares the object URL lifecycle with floating raster paint and retains the text unit for the existing selection surface.",
       "Paints the actual native floating graphic at its anchor flow position and admits pointer events only on the raster.",
       "Reflects native graphics on their original physical page without changing their displayed frame extent.",
-      "Paints the actual original graphic angle around its unrotated frame center."
+      "Paints the actual original graphic angle around its unrotated frame center.",
+      "Clips the original image in the frame's local coordinates before mirroring or rotating it."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -46,6 +47,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": []

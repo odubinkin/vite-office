@@ -24,7 +24,8 @@
       "Reuses the actual fly-frame attributes around the native embedded Graphic node and projects native image frames in the owning text section.",
       "V4DQJW as-character graphic checkpoint. The writer bridge maps AS_CHARACTER to ODF as-char and orders the picture after other markers at the same text position.",
       "Exchanges the native graphic node mirror flags with original XML style properties during Writer image import and export.",
-      "Transfers the node's rotation item through the original ODF graphic transform."
+      "Transfers the node's rotation item through the original ODF graphic transform.",
+      "Routes ODF graphic clip through the original UNO crop item while using raster header dimensions for represented images."
     ],
     "omittedResponsibilities": [
       "Graphic and embedded objects, other anchor types, full UNO frame descriptors and physical layout are outside this text-frame slice."
@@ -86,6 +87,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "keeps the tdf138953 cropped and rotated image"
         }
       ],
       "upstream": [
@@ -120,6 +133,22 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
           "marker": "XMLTextParagraphExport::_exportTextGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx",
+          "marker": "SwNoTextFrame::GetGrfArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport16.cxx",
+          "marker": "testTdf138953"
         }
       ]
     },

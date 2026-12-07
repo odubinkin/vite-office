@@ -1,5 +1,6 @@
 /** @fileoverview Browser painting of a native anchored Writer graphic and its encoded raster. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import type { GraphicCropValues } from "../../../svx/source/items/grfitem";
 import type { SwMirrorGrf } from "../../source/core/graphic/grfatr";
 import type { Graphic } from "../../../vcl/source/gdi/graph";
 import type { WriterInlineGraphicProjection } from "../presentation/writer-view-projection";
@@ -85,7 +86,6 @@ export function WriterFloatingGraphic({
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
-  const raster = useRaster(graphic.GetGraphic());
   const size = CalcFlyRelativeSize(format.GetFrameSize(), { width, height }, page);
   const left = CalcRelPosX(format, size.width, {
     availableWidth: width,
@@ -119,10 +119,10 @@ export function WriterFloatingGraphic({
         pointerEvents: "none",
       }}
     >
-      <img
-        alt={format.GetName()}
-        draggable={false}
-        ref={raster}
+      <WriterGraphicRaster
+        name={format.GetName()}
+        image={graphic.GetGraphic()}
+        crop={graphic.GetCropGrf().QueryValue()}
         style={{
           position: "absolute",
           maxWidth: "none",
@@ -153,7 +153,6 @@ export function WriterInlineGraphic({
   marker: string;
   physicalPageNumber?: number;
 }>): React.JSX.Element {
-  const raster = useRaster(value.image);
   return (
     <span
       contentEditable={false}
@@ -165,10 +164,10 @@ export function WriterInlineGraphic({
         padding: `${Math.max(0, value.upper) / 15}px ${Math.max(0, value.right) / 15}px ${Math.max(0, value.lower) / 15}px ${Math.max(0, value.left) / 15}px`,
       }}
     >
-      <img
-        alt={value.name}
-        draggable={false}
-        ref={raster}
+      <WriterGraphicRaster
+        name={value.name}
+        image={value.image}
+        crop={value.crop.QueryValue()}
         style={{
           display: "block",
           transform: graphicTransform(value.mirror, physicalPageNumber, value.rotation),
@@ -180,6 +179,50 @@ export function WriterInlineGraphic({
       <span aria-hidden="true" style={{ fontSize: 0, position: "absolute" }}>
         {marker}
       </span>
+    </span>
+  );
+}
+
+/** Paints an image through its original frame clip. @param props - Raster, crop and applied frame geometry. @returns Drawable graphic. */
+function WriterGraphicRaster({
+  name,
+  image,
+  crop,
+  style,
+}: Readonly<{
+  name: string;
+  image: Graphic;
+  crop: GraphicCropValues;
+  style: CSSProperties;
+}>): React.JSX.Element {
+  const raster = useRaster(image);
+  const [left, right, top, bottom] = crop;
+  if (!left && !right && !top && !bottom)
+    return <img alt={name} draggable={false} ref={raster} style={style} />;
+
+  const size = image.GetPrefSize();
+  const width = size.Width() || Number(style.width) * 15;
+  const height = size.Height() || Number(style.height) * 15;
+  const retainedWidth = Math.max(1, width - left - right);
+  const retainedHeight = Math.max(1, height - top - bottom);
+  return (
+    <span
+      data-writer-cropped-graphic=""
+      style={{ position: "relative", ...style, overflow: "hidden" }}
+    >
+      <img
+        alt={name}
+        draggable={false}
+        ref={raster}
+        style={{
+          position: "absolute",
+          maxWidth: "none",
+          width: `${(width / retainedWidth) * 100}%`,
+          height: `${(height / retainedHeight) * 100}%`,
+          left: `${(-left / retainedWidth) * 100}%`,
+          top: `${(-top / retainedHeight) * 100}%`,
+        }}
+      />
     </span>
   );
 }

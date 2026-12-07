@@ -1,5 +1,18 @@
 /** @fileoverview Presents native selected Writer FrameDialog tabs around a single pooled item exchange. */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { MetricSpinButton } from "../../../svtools/browser/control/MetricSpinButton";
+import { MetricSpinBinding } from "../../../svtools/browser/control/metric-spin-binding";
+import {
+  getSystemDecimalSeparator,
+  getSystemDecimalSeparatorAlternate,
+} from "../../../unotools/source/misc/syslocale";
+import { GraphicCropTabPage } from "../../../cui/browser/tabpages/GraphicCropTabPage";
+import {
+  ActivateGraphicCropPage,
+  type GraphicCropPageState,
+} from "../../../cui/source/tabpages/grfpage";
+import { SwFormatFrameSize } from "../../inc/fmtfsize";
+import { SwCropGrf } from "../../source/core/graphic/grfatr";
 import { AreaTabPage } from "../../../cui/browser/tabpages/AreaTabPage";
 import { TransparencyTabPage } from "../../../cui/browser/tabpages/TransparencyTabPage";
 import { SvxBorderTabPage } from "../../../cui/source/tabpages/border";
@@ -43,7 +56,7 @@ const pages = [
 /** Source page identity for the represented frame notebook. */
 export type WriterFrameTemplatePage = "organizer" | (typeof pages)[number][0];
 /** Original tabs available to a selected graphic or text frame. */
-type WriterFrameDialogPage = WriterFrameTemplatePage | "picture";
+type WriterFrameDialogPage = WriterFrameTemplatePage | "picture" | "crop";
 /** Native named template actions supported by the frame pages. */
 export type WriterFrameTemplateAction = "reset" | "inherit" | "parent" | "accept" | "apply";
 /** Presents named format General and exchanges the selected tab's draft. */
@@ -62,6 +75,7 @@ export interface WriterFrameStyleBinding {
 const graphicPages = [
   ...pages.slice(0, 3),
   ["picture", "Rotation"] as const,
+  ["crop", "Crop"] as const,
   ...pages.slice(3),
 ] as const;
 const stylePages = [
@@ -111,6 +125,12 @@ export function WriterFramePropertiesDialog({
     /** Loads the exact native initial frame state. @returns Position and Options values. */ () =>
       ResetFramePage(input),
   );
+  const cropInput = input.graphic?.crop;
+  const [crop, setCrop] = useState<GraphicCropPageState>();
+  const [cropEntrySize, setCropEntrySize] = useState<readonly [number, number]>();
+  const [cropSizedFrame, setCropSizedFrame] = useState(false);
+  const [positionSizedFrame, setPositionSizedFrame] = useState(false);
+  const [originalCropSize, setOriginalCropSize] = useState(false);
   const [originalWrap] = useState(
     /** Loads native Wrap state. @returns Initial values. */ () => ResetWrapPage(input.wrap),
   );
@@ -162,6 +182,40 @@ export function WriterFramePropertiesDialog({
       ) => ({ ...current, ...values }),
     );
   }
+  /** Exchanges changed crop dimensions with the existing native Position and Size page. @returns Position draft with pending crop geometry. */
+  function cropFrameDraft(): SwFramePageValues {
+    if (
+      !crop ||
+      !cropEntrySize ||
+      (crop.size[0] === cropEntrySize[0] && crop.size[1] === cropEntrySize[1])
+    )
+      return draft;
+    return {
+      ...draft,
+      width: crop.size[0],
+      height: crop.size[1],
+      ...(crop.originalSize ? { widthPercent: 0, heightPercent: 0 } : {}),
+    };
+  }
+
+  /** Activates a tab after the shared Crop page exchanges its current values. @param next - Tab identifier. @returns Nothing. */
+  function activate(next: WriterFrameDialogPage): void {
+    if (next === page) return;
+    if (page === "crop") {
+      const exchanged = cropFrameDraft();
+      if (exchanged !== draft) {
+        setDraft(exchanged);
+        setCropSizedFrame(true);
+        setOriginalCropSize(crop?.originalSize ?? false);
+      }
+    } else if (next === "crop" && cropInput) {
+      const size = [draft.width, draft.height] as const;
+      setCropEntrySize(size);
+      setCrop(ActivateGraphicCropPage(cropInput, size, crop));
+    }
+    setPage(next);
+  }
+
   /** Refreshes a mutable original fill-page owner. @returns Nothing. */
   function refresh(): void {
     redraw(
@@ -176,7 +230,9 @@ export function WriterFramePropertiesDialog({
       exchangeStyle("reset");
       return;
     }
-    if (page === "picture") {
+    if (page === "crop" && cropInput && cropEntrySize) {
+      setCrop(ActivateGraphicCropPage(cropInput, cropEntrySize));
+    } else if (page === "picture") {
       setMirror(input.graphic && ResetGraphicMirror(input.graphic.mirror));
       setAngle(originalAngle);
     } else if (page === "wrap") setWrap(originalWrap);
@@ -193,7 +249,12 @@ export function WriterFramePropertiesDialog({
         page === "options" ? original : draft;
       const options = { frameName, print, contentAlignment, direction };
       if (page === "options") change(options);
-      else setDraft({ ...original, ...options });
+      else {
+        setDraft({ ...original, ...options });
+        setCropSizedFrame(false);
+        setPositionSizedFrame(false);
+        setOriginalCropSize(false);
+      }
     }
     resetControls(resetKey + 1);
   }
@@ -203,13 +264,15 @@ export function WriterFramePropertiesDialog({
     horizontal: draft.horizontal,
     relation: draft.horizontalRelation,
   };
+  const selectedPages = style ? stylePages : input.graphic ? graphicPages : pages;
   const bitmap = area.GetFillStyle() === FillStyle.BITMAP ? area.bitmap : undefined;
   /** Collects cumulative native deltas for the frame or its named template. @returns Owned formatting output. */
   function collect(): WriterFramePropertiesResult {
     const attributes = new SfxItemSet(input.attributes.GetPool(), aFrameFormatSetRange);
     const wrapItems = wrap === originalWrap ? undefined : FillWrapItemSet(wrapInput, wrap);
+    const exchanged = page === "crop" ? cropFrameDraft() : draft;
     try {
-      FillFramePageItemSet(input, draft, attributes);
+      FillFramePageItemSet(input, exchanged, attributes);
       if (wrapItems) attributes.PutSet(wrapItems);
       attributes.PutSet(borderOutput);
       area.FillItemSet(attributes);
@@ -227,6 +290,36 @@ export function WriterFramePropertiesDialog({
     }
     return {
       attributes,
+      ...(crop &&
+      cropInput &&
+      crop.crop.some(
+        /** Compares the captured crop edges. @param value - Draft edge. @param index - Native side. @returns Whether changed. */
+        (value, index) => value !== cropInput.crop[index],
+      )
+        ? { graphicCrop: new SwCropGrf(...crop.crop) }
+        : {}),
+      ...(crop && cropInput && crop.keepScale !== cropInput.keepScale
+        ? { graphicKeepZoom: crop.keepScale }
+        : {}),
+      ...(cropSizedFrame || exchanged !== draft
+        ? {
+            graphicFrameSize: {
+              size: [exchanged.width, exchanged.height] as const,
+              ...(positionSizedFrame || originalCropSize || (page === "crop" && crop?.originalSize)
+                ? {
+                    relative: [
+                      exchanged.widthPercent === SwFormatFrameSize.SYNCED
+                        ? 0
+                        : exchanged.widthPercent,
+                      exchanged.heightPercent === SwFormatFrameSize.SYNCED
+                        ? 0
+                        : exchanged.heightPercent,
+                    ] as const,
+                  }
+                : {}),
+            },
+          }
+        : {}),
       ...(graphicMirror ? { graphicMirror } : {}),
       ...(angle !== originalAngle ? { graphicRotation: FillGraphicRotation(angle) } : {}),
       anchor: draft.anchor,
@@ -234,9 +327,21 @@ export function WriterFramePropertiesDialog({
     };
   }
 
+  /** Formats an original image dimension using the same units and separators as Writer's fields. @param value - Original twips. @returns Locale-aware measure. */
+  function formatCropExtent(value: number): string {
+    return new MetricSpinBinding({
+      value,
+      unit,
+      minimum: 0,
+      maximum: 2147483646,
+      decimal: getSystemDecimalSeparator(),
+      alternate: getSystemDecimalSeparatorAlternate(),
+    }).GetSnapshot().text;
+  }
+
   /** Gives a named style action its page output and releases the temporary item set. @param action - Current template action. @param parent - Newly selected inheritance source. @returns Nothing. */
   function exchangeStyle(action: WriterFrameTemplateAction, parent?: string): void {
-    if (!style || page === "picture") return;
+    if (!style || page === "picture" || page === "crop") return;
     const result = collect();
     try {
       style.exchange(action, page, result, parent);
@@ -319,25 +424,30 @@ export function WriterFramePropertiesDialog({
             }
           }
         >
-          {(style ? stylePages : input.graphic ? graphicPages : pages).map(
-            /** Renders the represented source tab in native order. @param entry - Page identity and label. @returns Notebook tab. */
-            ([key, fallback]) => (
-              <button
-                key={key}
-                id={`${id}-tab-${key}`}
-                aria-controls={`${id}-panel-${key}`}
-                role="tab"
-                aria-selected={page === key}
-                type="button"
-                tabIndex={page === key ? 0 : -1}
-                onClick={/** Activates the source page. @returns Nothing. */ () => setPage(key)}
-              >
-                {key === "organizer"
-                  ? localization.GetText("writer.style.general", "General")
-                  : label(key, fallback)}
-              </button>
-            ),
-          )}
+          {selectedPages
+            .filter(
+              /** Hides the native Crop tab in HTML mode. @param entry - Source page. @returns Whether shown. */
+              ([key]) => key !== "crop" || !input.wrap.htmlMode,
+            )
+            .map(
+              /** Renders the represented source tab in native order. @param entry - Page identity and label. @returns Notebook tab. */
+              ([key, fallback]) => (
+                <button
+                  key={key}
+                  id={`${id}-tab-${key}`}
+                  aria-controls={`${id}-panel-${key}`}
+                  role="tab"
+                  aria-selected={page === key}
+                  type="button"
+                  tabIndex={page === key ? 0 : -1}
+                  onClick={/** Activates the source page. @returns Nothing. */ () => activate(key)}
+                >
+                  {key === "organizer"
+                    ? localization.GetText("writer.style.general", "General")
+                    : label(key, fallback)}
+                </button>
+              ),
+            )}
         </div>
         <section
           role="tabpanel"
@@ -353,7 +463,22 @@ export function WriterFramePropertiesDialog({
               unit={unit}
               resetKey={resetKey}
               formatUsed={!!style}
-              change={change}
+              change={
+                /** Exchanges an explicit position page change. @param values - Edited fields. @returns Nothing. */
+                (values) => {
+                  if (
+                    values.width !== undefined ||
+                    values.height !== undefined ||
+                    values.widthPercent !== undefined ||
+                    values.heightPercent !== undefined
+                  ) {
+                    setCropSizedFrame(false);
+                    setOriginalCropSize(false);
+                    setPositionSizedFrame(true);
+                  }
+                  change(values);
+                }
+              }
             />
           )}
           {page === "options" && (
@@ -381,6 +506,18 @@ export function WriterFramePropertiesDialog({
               angle={angle}
               changeAngle={setAngle}
               disabled={draft.protectContent || input.wrap.htmlMode}
+            />
+          )}
+          {page === "crop" && crop && cropInput && input.graphic && (
+            <GraphicCropTabPage
+              input={cropInput}
+              state={crop}
+              image={input.graphic.image}
+              unit={unit}
+              change={setCrop}
+              MetricField={MetricSpinButton}
+              formatExtent={formatCropExtent}
+              disabled={draft.protectContent}
             />
           )}
           {page === "borders" && (

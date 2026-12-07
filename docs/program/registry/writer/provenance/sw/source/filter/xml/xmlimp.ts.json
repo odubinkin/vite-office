@@ -256,6 +256,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
           "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
         }
       ],
       "upstream": [
@@ -458,6 +462,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
           "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
         }
       ]
     },
@@ -518,7 +526,8 @@
       "Applies global line settings with the original character style lookup after the common style pool is populated.",
       "Prefers the common numbering style to an automatic definition of the same raw name and creates fallback rules through the original Writer NumberingRules service.",
       "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references.",
-      "Resolves inherited image mirror properties across the original graphic style chain."
+      "Resolves inherited image mirror properties across the original graphic style chain.",
+      "Retains effective named graphic crop properties for native image import."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmlimp.cxx",

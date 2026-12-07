@@ -25,7 +25,8 @@
       "Collects the original frame brush color, transparency and background child states separately from the modern DrawingLayer fields.",
       "Reads the original text:anchor-page-number on the supported page-bound text box.",
       "Reads the three original graphic mirror properties from a single style attribute.",
-      "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents."
+      "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents.",
+      "Reads the original graphic clip from frame style properties."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -87,6 +88,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
         }
       ],
       "upstream": [
@@ -129,6 +134,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
           "marker": "testTdf145542_imageSizeRotatedAndStretched"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
         }
       ]
     }

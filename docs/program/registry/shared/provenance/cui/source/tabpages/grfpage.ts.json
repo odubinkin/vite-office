@@ -1,0 +1,87 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/cui/source/tabpages/grfpage.ts",
+    "status": "mapped",
+    "upstreamPath": "cui/source/tabpages/grfpage.cxx",
+    "localSymbols": [
+      "ActivateGraphicCropPage",
+      "ChangeGraphicCrop",
+      "ChangeGraphicCropScale",
+      "ChangeGraphicCropSize",
+      "ResetGraphicCrop",
+      "SetOriginalGraphicCropSize"
+    ],
+    "upstreamSymbols": [
+      "SvxGrfCropPage::CalcZoom",
+      "SvxGrfCropPage::CalcMinMaxBorder",
+      "SvxGrfCropPage::FillItemSet"
+    ],
+    "preservedResponsibilities": [
+      "Owns the shared crop page's native image size, zoom and crop field exchange."
+    ],
+    "omittedResponsibilities": [
+      "The adapter uses intrinsic twip dimensions of supported raster images; other shared crop dialog consumers are outside this Writer slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "ActivateGraphicCropPage"
+        },
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "ChangeGraphicCrop"
+        },
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "ChangeGraphicCropScale"
+        },
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "ChangeGraphicCropSize"
+        },
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "ResetGraphicCrop"
+        },
+        {
+          "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+          "marker": "SetOriginalGraphicCropSize"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "normalizes oversized negative crop margins"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx",
+          "marker": "SvxGrfCropPage::CalcZoom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx",
+          "marker": "SvxGrfCropPage::CalcMinMaxBorder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx",
+          "marker": "SvxGrfCropPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui",
+          "marker": "CropPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx",
+          "marker": "SvxGrfCropPage::GraphicHasChanged"
+        }
+      ]
+    }
+  }
+}

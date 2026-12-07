@@ -22,7 +22,8 @@
       "Normalizes the page anchor relation map for its controls while retaining unchanged stored items.",
       "Passes the selected Image dialog family to the original Wrap page.",
       "Passes the actual graphic raster and effective graphic mirror item to its original properties page.",
-      "Exposes the graphic's actual original rotation in Image Properties."
+      "Exposes the graphic's actual original rotation in Image Properties.",
+      "Provides original frame, intrinsic image and crop input to the native tab carrier."
     ],
     "omittedResponsibilities": [
       "Full desktop frame validation, frame chaining, and unrepresented property pages.",
@@ -61,6 +62,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": [
@@ -107,6 +112,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
           "marker": "SwGrfShell::GetAttrStateForRotation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmdlg.cxx",
+          "marker": "RID_SVXPAGE_GRFCROP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SID_ATTR_GRAF_FRMSIZE_PERCENT"
         }
       ]
     }

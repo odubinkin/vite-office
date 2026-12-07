@@ -21,9 +21,11 @@
         "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"mirror\"",
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"transform\"",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#imports the stretched 30-degree image geometry"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#imports the stretched 30-degree image geometry",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"clip\"",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order"
       ],
-      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained. Declares the original graphic mirror XML attribute token. Declares the original draw:transform token.",
+      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained. Declares the original graphic mirror XML attribute token. Declares the original draw:transform token. Declares the original fo:clip identity.",
       "knownViolations": [],
       "localSymbols": [
         "XMLToken"

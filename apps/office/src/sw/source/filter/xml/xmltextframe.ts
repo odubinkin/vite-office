@@ -68,7 +68,13 @@ import type { SwSectionBlock } from "../../core/docnode/nodes";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { XMLTextParagraphMarker } from "../../../../xmloff/source/text/txtparae";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
-import { MirrorGraph, SwMirrorGrf, SwRotationGrf } from "../../core/graphic/grfatr";
+import {
+  GraphicCrop,
+  cppu_detail_getUnoType_GraphicCrop,
+} from "../../../../offapi/com/sun/star/text/GraphicCrop";
+import { CONVERT_TWIPS } from "../../../../svl/inc/poolitem";
+import { ReadEncodedRasterSize } from "../../../../vcl/source/graphic/impgraph-raster";
+import { MirrorGraph, SwCropGrf, SwMirrorGrf, SwRotationGrf } from "../../core/graphic/grfatr";
 import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
 import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
 import { SwPosition } from "../../core/crsr/pam";
@@ -153,10 +159,7 @@ function importFrame(
         : new Graphic(
             graphic.bytes,
             graphic.mediaType,
-            new Size(
-              (size ?? defaults.GetFrameSize()).GetWidth(),
-              (size ?? defaults.GetFrameSize()).GetHeight(),
-            ),
+            GetOdfGraphicSize(graphic, size ?? defaults.GetFrameSize()),
           );
     if (size) set.Put(size, true);
     const format =
@@ -174,6 +177,16 @@ function importFrame(
         node.SetAttr(rotation);
       } finally {
         rotation.Dispose();
+      }
+    }
+    if (node && style.crop) {
+      const crop = new SwCropGrf();
+      const value = new Any(style.crop, cppu_detail_getUnoType_GraphicCrop);
+      try {
+        if (crop.PutValue(value, CONVERT_TWIPS)) node.SetAttr(crop);
+      } finally {
+        value.dispose();
+        crop.Dispose();
       }
     }
     if (node && style.mirror) {
@@ -197,10 +210,17 @@ function importFrame(
   }
 }
 
-/** Merges the actual graphic properties in inheritance order. @param chain - Original automatic style chain. @param inheritedMirror - Effective named graphic mirror property. @returns Combined direct frame props. */
+/** Resolves intrinsic raster dimensions independently of the authored ODF frame. @param graphic - Encoded image. @param frame - Fallback for formats without header dimensions. @returns Preferred raster extent in twips. */
+function GetOdfGraphicSize(graphic: XMLGraphic, frame: SwFormatFrameSize): Size {
+  const pixels = ReadEncodedRasterSize(graphic.bytes, graphic.mediaType);
+  if (pixels.Width() && pixels.Height()) return new Size(pixels.Width() * 15, pixels.Height() * 15);
+  return new Size(frame.GetWidth(), frame.GetHeight());
+}
+
+/** Merges the actual graphic properties in inheritance order. @param chain - Original automatic style chain. @param inherited - Effective named graphic node properties. @returns Combined direct frame props. */
 export function resolveTextFrameStyleProperties(
   chain: readonly XMLTextFrameStyle[],
-  inheritedMirror?: XMLTextFrameStyle["mirror"],
+  inherited?: Pick<XMLTextFrameStyle, "mirror" | "crop">,
 ): XMLTextFrameStyle {
   const style: XMLTextFrameStyle = Object.fromEntries(
     chain.flatMap(
@@ -216,7 +236,8 @@ export function resolveTextFrameStyleProperties(
   for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
   return {
     ...style,
-    mirror: style.mirror ?? inheritedMirror,
+    mirror: style.mirror ?? inherited?.mirror,
+    crop: style.crop ?? inherited?.crop,
     ...(Object.keys(bitmapGeometry).length ? { bitmapGeometry } : {}),
   };
 }
@@ -628,6 +649,14 @@ export function projectFrame(
     const mediaType = picture.mediaType;
     const href = anchored.graphicHelper.saveGraphic({ bytes: picture.GetNativeData(), mediaType });
     const frame = exportTextFrame(format, [], anchored.bitmapStyles);
+    const crop = new GraphicCrop();
+    const cropValue = new Any();
+    try {
+      child.graphic.GetCropGrf().QueryValue(cropValue, CONVERT_TWIPS);
+      cropValue.extract(crop, cppu_detail_getUnoType_GraphicCrop);
+    } finally {
+      cropValue.dispose();
+    }
     const mirror = child.graphic.GetMirrorGrf();
     const reflected = {
       even: mirror.IsHorizontal(false),
@@ -642,6 +671,7 @@ export function projectFrame(
       style: {
         ...frame.style,
         opaque: format.GetOpaque().GetValue(),
+        crop,
         ...(reflected.even || reflected.odd || reflected.vertical || authored
           ? { mirror: reflected }
           : {}),

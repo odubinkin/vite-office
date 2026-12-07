@@ -21,7 +21,8 @@
       "Emits compatible brush color and background image properties alongside the represented drawing fill.",
       "Writes the physical page number for a page-bound text frame.",
       "Writes the original merged style:mirror property on graphic styles.",
-      "Writes the original graphics rotation transform around the authored frame center."
+      "Writes the original graphics rotation transform around the authored frame center.",
+      "Writes the original clip property on graphic styles."
     ],
     "omittedResponsibilities": [
       "Full frame property-map coverage and measured fallback size from native desktop fly layout remain outside this slice."
@@ -71,6 +72,14 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
         }
       ],
       "upstream": [
@@ -105,6 +114,14 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx",
           "marker": "SdXMLImExTransform2D::GetExportString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::exportXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
         }
       ]
     },

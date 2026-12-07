@@ -7877,3 +7877,14 @@ ODF graphic rotation follows the compatibility sign described beside
 and [the original frame transform import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/xmloff/source/text/XMLTextFrameContext.cxx#L1061).
 Writer keeps that sign in the ODF transform list and applies the original
 opposite sign when painting on the browser's screen coordinates.
+
+## WRITER-044: Opening Crop can normalize an existing negative crop
+
+[SvxGrfCropPage::Reset](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/cui/source/tabpages/grfpage.cxx#L126)
+saves the stored crop fields before calling
+[GraphicHasChanged](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/cui/source/tabpages/grfpage.cxx#L625).
+When two negative crop edges expand an axis by more than its original
+extent, that method replaces both edges with negative one third of the
+original extent. Accepting Image Properties after visiting Crop can thus
+save different crop values without a manual field edit. Writer retains
+the native correction and covers it in the graphic crop tests.

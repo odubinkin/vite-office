@@ -3,7 +3,7 @@ import type { SfxPoolItem } from "../../../../svl/inc/poolitem";
 import type { Degree10 } from "../../../../tools/inc/degree";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { SwUndo, type SwUndoRedoContext } from "../undo/undobj";
-import { SwRotationGrf, type SwMirrorGrf } from "./grfatr";
+import { SwRotationGrf, type SwCropGrf, type SwMirrorGrf } from "./grfatr";
 import type { SwGrfNode } from "./ndgrf";
 
 /** Retains the graphic content's direct item across a native undo action. */
@@ -50,6 +50,11 @@ export function ApplyGraphicMirror(node: SwGrfNode, mirror: SwMirrorGrf): boolea
   return ApplyGraphicAttr(node, mirror, "Image Flip");
 }
 
+/** Applies the graphic crop and retains it in native undo. @param node - Graphic node. @param crop - Accepted crop. @returns Whether changed. */
+export function ApplyGraphicCrop(node: SwGrfNode, crop: SwCropGrf): boolean {
+  return ApplyGraphicAttr(node, crop, "Image Crop");
+}
+
 /** Applies the original frame manager rotation update without changing authored frame dimensions. @param node - Graphic node. @param angle - Requested tenths of a degree. @returns Whether changed. */
 export function SetGraphicRotation(node: SwGrfNode, angle: Degree10): boolean {
   const old = node.GetRotationGrf();
@@ -65,7 +70,7 @@ export function SetGraphicRotation(node: SwGrfNode, angle: Degree10): boolean {
 /** Applies the original graphic attribute through its document history owner. @param node - Graphic node. @param item - Accepted item. @param comment - History description. @returns Whether changed. */
 function ApplyGraphicAttr(
   node: SwGrfNode,
-  item: SwMirrorGrf | SwRotationGrf,
+  item: SwMirrorGrf | SwRotationGrf | SwCropGrf,
   comment: string,
 ): boolean {
   const which = item.Which();

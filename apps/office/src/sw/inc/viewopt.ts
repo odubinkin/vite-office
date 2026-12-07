@@ -37,6 +37,7 @@ export class SwViewOption {
   private verticalRulerVisible = true;
   private sidebarVisible = true;
   private statusBarVisible = true;
+  private graphicKeepZoom = true;
   private postIts = true;
   private resolvedPostIts = true;
 
@@ -47,6 +48,16 @@ export class SwViewOption {
     private showHiddenPara = false,
     private fieldName = false,
   ) {}
+
+  /** Reads the native Crop tab's Keep scale preference. @returns Whether scale stays fixed. */
+  IsGrfKeepZoom(): boolean {
+    return this.graphicKeepZoom;
+  }
+
+  /** Remembers the accepted Crop tab behavior for this view. @param value - Whether scale stays fixed. @returns Nothing. */
+  SetGrfKeepZoom(value: boolean): void {
+    this.graphicKeepZoom = value;
+  }
 
   /** Copies the initial color configuration for subsequently created views. @param colors - Native color values. @returns Nothing. */
   public static SetInitialColorConfig(colors: Readonly<SwViewColors>): void {

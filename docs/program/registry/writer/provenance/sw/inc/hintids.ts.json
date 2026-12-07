@@ -236,6 +236,14 @@
         {
           "path": "apps/office/src/sw/inc/hintids.ts",
           "marker": "RES_GRFATR_ROTATION"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_CROPGRF"
         }
       ],
       "upstream": [
@@ -358,6 +366,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
           "marker": "RES_GRFATR_ROTATION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_CROPGRF"
         }
       ]
     },
@@ -391,7 +403,8 @@
       "INVALID_HINT",
       "RES_WHICHHINT_END",
       "RES_GRFATR_MIRRORGRF",
-      "RES_GRFATR_ROTATION"
+      "RES_GRFATR_ROTATION",
+      "RES_GRFATR_CROPGRF"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT and the bounded RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE contract remain intentionally omitted.",
@@ -442,7 +455,8 @@
       "Uses native frame-attribute identities RES_HEADER106 and RES_FOOTER107.",
       "Defines the original point fly identity and word-breaking dummy code unit.",
       "Exposes the pinned first graphic attribute identity for the mirror item.",
-      "Exposes the original graphic rotation attribute identity."
+      "Exposes the original graphic rotation attribute identity.",
+      "Declares the original Writer graphic crop Which identity."
     ],
     "status": "mapped",
     "upstreamPath": "sw/inc/hintids.hxx",

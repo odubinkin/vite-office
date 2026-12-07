@@ -20,6 +20,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
           "marker": "SetGraphicRotation"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
+          "marker": "ApplyGraphicCrop"
         }
       ],
       "upstream": [
@@ -42,20 +50,30 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
           "marker": "SwGrfShell::ExecuteRotation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwCropGrf::Clone"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SID_ATTR_GRAF_FRMSIZE_PERCENT"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/graphic/ndgrf-attr.ts",
     "localSymbols": [
       "ApplyGraphicMirror",
-      "SetGraphicRotation"
+      "SetGraphicRotation",
+      "ApplyGraphicCrop"
     ],
     "omittedResponsibilities": [
       "Broader text and non-graphic SwUndoAttr history continues through its existing owner."
     ],
     "preservedResponsibilities": [
       "Applies the native graphic-node mirror item and records a reversible direct graphic attribute change.",
-      "Shares graphic history between rotation and mirroring while keeping the unrotated frame size."
+      "Shares graphic history between rotation and mirroring while keeping the unrotated frame size.",
+      "Records native crop, mirror and rotation item changes through the same graphic history owner."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/edit/edatmisc.cxx",

@@ -10,7 +10,8 @@
       "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
       "Uses the original Image title for the common supported fly property pages.",
       "Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages.",
-      "Returns the original Rotation tab angle alongside its accepted flip and frame deltas."
+      "Returns the original Rotation tab angle alongside its accepted flip and frame deltas.",
+      "Maintains native Crop tab order, temporary crop frame size and shared Position and Size exchange."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -37,6 +38,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": []

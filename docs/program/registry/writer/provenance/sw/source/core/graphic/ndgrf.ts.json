@@ -36,6 +36,14 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
           "marker": "GetRotationGrf"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/graphic/ndgrf.ts",
+          "marker": "GetCropGrf"
         }
       ],
       "upstream": [
@@ -58,6 +66,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx",
           "marker": "SwNoTextFrame::getLocalFrameRotation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx",
+          "marker": "SwNoTextFrame::GetGrfArea"
         }
       ]
     },
@@ -68,7 +80,8 @@
       "GetGraphic",
       "ReRead",
       "GetMirrorGrf",
-      "GetRotationGrf"
+      "GetRotationGrf",
+      "GetCropGrf"
     ],
     "omittedResponsibilities": [
       "Linked images, swap-in, inaccessible data recovery and metafile processing remain open."
@@ -77,7 +90,8 @@
       "Owns embedded image content in the Writer node array and supplies the native image fly extent.",
       "Replaces the existing native graphic node's encoded raster and preferred size and publishes a graphic layout update.",
       "Reads the original mirror attribute of graphical content.",
-      "Borrows the graphic node's effective native rotation item."
+      "Borrows the graphic node's effective native rotation item.",
+      "Provides the original graphic node crop item to paint and properties."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/graphic/ndgrf.cxx",

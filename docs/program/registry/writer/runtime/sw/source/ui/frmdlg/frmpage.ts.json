@@ -28,9 +28,12 @@
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
         "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrStateForRotation",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmdlg.cxx#RID_SVXPAGE_GRFCROP",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SID_ATTR_GRAF_FRMSIZE_PERCENT",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page. Passes the actual graphic raster and effective graphic mirror item to its original properties page. Exposes the graphic's actual original rotation in Image Properties.",
+      "justification": "Exchanges represented size, orientation, protection and text direction through effective native frame attributes. Passes the selected Image dialog family to the original Wrap page. Passes the actual graphic raster and effective graphic mirror item to its original properties page. Exposes the graphic's actual original rotation in Image Properties. Provides original frame, intrinsic image and crop input to the native tab carrier.",
       "knownViolations": [],
       "localSymbols": [
         "ResetFramePage",

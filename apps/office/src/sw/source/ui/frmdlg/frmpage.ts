@@ -1,4 +1,5 @@
 /** @fileoverview Pooled exchange for the represented Writer Frame Position and Size and Options pages. */
+import type { GraphicCropPageInput } from "../../../../cui/source/tabpages/grfpage";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwMirrorGrf } from "../../core/graphic/grfatr";
 import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
@@ -34,7 +35,12 @@ import { CreateWrapPageInputFromSet, type SwWrapPageInput } from "./wrap";
 
 /** Effective native format and layout context captured by the issuing shell. */
 export interface SwFramePageInput {
-  readonly graphic?: Readonly<{ image: Graphic; mirror: SwMirrorGrf; rotation: number }>;
+  readonly graphic?: Readonly<{
+    image: Graphic;
+    mirror: SwMirrorGrf;
+    rotation: number;
+    crop: GraphicCropPageInput;
+  }>;
 
   readonly attributes: SfxItemSet;
   readonly frameName: string;
@@ -77,18 +83,20 @@ export interface SwFramePageValues {
   readonly direction: SvxFrameDirection;
 }
 
-/** Copies the actual format while retaining its native defaults loader. @param format - Original selected fly. @param page - Original anchor page. @param canAnchorToFrame - Whether the layout admits a containing fly. @param graphic - Whether the Image dialog owns the fly. @returns Owned page input. */
+/** Copies the actual format while retaining its native defaults loader. @param format - Original selected fly. @param page - Original anchor page. @param canAnchorToFrame - Whether the layout admits a containing fly. @param graphic - Whether the Image dialog owns the fly. @param keepScale - Native image crop view preference. @returns Owned page input. */
 export function CreateFramePageInput(
   format: SwFlyFrameFormat,
   page: WriterPageDescriptorValue,
   canAnchorToFrame: boolean,
   graphic = false,
+  keepScale = true,
 ): SwFramePageInput {
   const start = graphic ? format.GetContent().GetContentIdx()?.GetNode() : undefined;
   const node = start
     ?.GetNodes()
     .at(start.GetIndex() + 1)
     .GetGrfNode();
+  const inherent = node?.GetTwipSize();
   return {
     ...CreateFramePageInputFromSet(
       format.GetAttrSet(),
@@ -100,12 +108,18 @@ export function CreateFramePageInput(
       format.GetName(),
       graphic,
     ),
-    ...(node
+    ...(node && inherent
       ? {
           graphic: {
             image: node.GetGraphic(),
             mirror: node.GetMirrorGrf(),
             rotation: node.GetRotationGrf().GetValue(),
+            crop: {
+              crop: node.GetCropGrf().QueryValue(),
+              original: [inherent.Width(), inherent.Height()],
+              paper: [page.width, page.height],
+              keepScale,
+            },
           },
         }
       : {}),

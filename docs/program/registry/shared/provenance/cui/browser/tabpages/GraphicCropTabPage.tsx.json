@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/cui/browser/tabpages/GraphicCropTabPage.tsx",
+    "rationale": "Presents the original Crop, Scale, Image Size and preview controls with the shared native crop state.",
+    "responsibilities": [
+      "Presents the original Crop, Scale, Image Size and preview controls with the shared native crop state."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/cui/browser/tabpages/GraphicCropTabPage.tsx",
+          "marker": "GraphicCropTabPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui",
+          "marker": "CropPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui",
+          "marker": "origsize"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui",
+          "marker": "uncrop"
+        },
+        {
+          "path": "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx",
+          "marker": "SvxGrfCropPage::FillItemSet"
+        }
+      ]
+    },
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser controls replace the native weld widget binding."
+    },
+    "localSymbols": [
+      "GraphicCropTabPage"
+    ]
+  }
+}

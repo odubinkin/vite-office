@@ -26,9 +26,13 @@
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx#SwGrfExtPage::FillItemSet",
         "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui#NF_ANGLE",
-        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments"
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmdlg.cxx#RID_SVXPAGE_GRFCROP",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SID_ATTR_GRAF_FRMSIZE_PERCENT",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::FillItemSet",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages. Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages. Returns the original Rotation tab angle alongside its accepted flip and frame deltas.",
+      "justification": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request. Uses the original Image title for the common supported fly property pages. Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages. Returns the original Rotation tab angle alongside its accepted flip and frame deltas. Maintains native Crop tab order, temporary crop frame size and shared Position and Size exchange.",
       "knownViolations": [],
       "localSymbols": [
         "WriterFramePropertiesDialog"

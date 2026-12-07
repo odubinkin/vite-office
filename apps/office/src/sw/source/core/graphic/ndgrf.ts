@@ -1,6 +1,10 @@
 /** @fileoverview Writer embedded graphical content node from ndgrf.cxx. */
-import { RES_GRFATR_MIRRORGRF, RES_GRFATR_ROTATION } from "../../../inc/hintids";
-import type { SwMirrorGrf, SwRotationGrf } from "./grfatr";
+import {
+  RES_GRFATR_CROPGRF,
+  RES_GRFATR_MIRRORGRF,
+  RES_GRFATR_ROTATION,
+} from "../../../inc/hintids";
+import type { SwCropGrf, SwMirrorGrf, SwRotationGrf } from "./grfatr";
 import type { Size } from "../../../../tools/inc/gen";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwGrfFormatColl } from "../../../inc/fmtcol";
@@ -28,6 +32,11 @@ export class SwGrfNode extends SwNoTextNode {
   /** Reads the effective native mirror item owned by the graphic. @returns Borrowed mirror attributes. */
   GetMirrorGrf(): SwMirrorGrf {
     return this.GetAttr(RES_GRFATR_MIRRORGRF) as SwMirrorGrf;
+  }
+
+  /** Reads the original graphic crop attribute. @returns Borrowed crop item. */
+  GetCropGrf(): SwCropGrf {
+    return this.GetAttr(RES_GRFATR_CROPGRF) as SwCropGrf;
   }
 
   /** Reads the effective native image rotation item. @returns Borrowed rotation attributes. */

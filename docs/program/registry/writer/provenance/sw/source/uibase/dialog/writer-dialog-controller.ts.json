@@ -56,6 +56,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
           "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ]
     },
@@ -70,7 +74,8 @@
       "Exchanges the Insert Image view's raster result and chosen frame style through the established modal request.",
       "Transports the shared graphic check dialog's original rows and Mark and Properties actions.",
       "Returns an owned native mirror delta through the original graphic properties exchange.",
-      "Transports the Image Properties angle independently of frame format attributes."
+      "Transports the Image Properties angle independently of frame format attributes.",
+      "Exchanges the original graphic crop and view-local scale preference with the shell."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

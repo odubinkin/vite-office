@@ -5,6 +5,8 @@ import {
   type OdfBitmapFillProperties,
   type OdfFillProperties,
 } from "../draw/fill-properties";
+import { importGraphicClip } from "../style/XMLClipPropertyHandler";
+import type { GraphicCrop } from "../../../offapi/com/sun/star/text/GraphicCrop";
 import { importGraphicRotation } from "../draw/xexptran";
 import type { ShadowFormat } from "../../../offapi/com/sun/star/table/ShadowFormat";
 import { XMLShadowPropHdl } from "../style/shadwhdl";
@@ -32,6 +34,7 @@ import { importGraphicMirror, importTextConstant, type OdfGraphicMirror } from "
 export interface XMLTextFrameStyle
   extends OdfFillProperties, OdfBitmapFillProperties, OdfBoxProperties, OdfBackgroundColor {
   readonly autoUpdate?: boolean;
+  readonly crop?: GraphicCrop | undefined;
   readonly mirror?: OdfGraphicMirror | undefined;
   readonly anchor?: XMLTextFrameAttributes["anchor"] | undefined;
   readonly frameSize?:
@@ -206,6 +209,7 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       ...fill,
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
+      crop: importGraphicClip(attrs.get(T.FO_CLIP)),
       mirror: importGraphicMirror(attrs.get(T.STYLE_MIRROR)),
       ...background,
       protection: protection?.[0]
