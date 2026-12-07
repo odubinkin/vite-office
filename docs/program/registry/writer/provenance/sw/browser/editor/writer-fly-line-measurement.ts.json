@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Wrap across independently anchored paragraphs, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice.",
+    "responsibilities": [
+      "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "measureWriterFlyTextLines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "useWriterFlyLineMeasurement"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "useWriterGraphicLineExclusion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "WriterGraphicLineExclusion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "WriterGraphicLineAnchor"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "finds all free portions between merged fly exclusions"
+        }
+      ]
+    }
+  }
+}

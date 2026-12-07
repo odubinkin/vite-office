@@ -14,6 +14,7 @@ import {
   CreateTextFlyContourRanger,
   GetSurroundForTextWrap,
   GetTextFlyContourRanges,
+  GetTextFlyLineSpans,
 } from "./txtfly";
 
 /** Represents the native LR horizontal master around one fly. */
@@ -96,4 +97,23 @@ it("retains the native contour intervals before extending the chosen wrap side",
     frame.Dispose();
     doc.Dispose();
   }
+});
+
+it("finds all free portions between merged fly exclusions in native reading order", /** Exercises the core inline-fly spans and orthogonal line admission. @returns Nothing. */ () => {
+  const left = { mode: Wrap.PARALLEL, bounds: new SwRect(400, 20, 200, 80) };
+  const overlapping = { mode: Wrap.PARALLEL, bounds: new SwRect(550, 30, 150, 80) };
+  const right = { mode: Wrap.PARALLEL, bounds: new SwRect(900, 0, 200, 100) };
+  const behind = { mode: Wrap.THROUGH, bounds: new SwRect(0, 0, 3500, 100) };
+  const objects = [right, overlapping, left, behind];
+  const spans = [
+    [0, 400],
+    [700, 900],
+    [1100, 3500],
+  ];
+  expect(GetTextFlyLineSpans(master, [40, 55], objects)).toEqual(spans);
+  expect(GetTextFlyLineSpans({ ...master, rightToLeft: true }, [40, 55], objects)).toEqual(
+    [...spans].reverse(),
+  );
+  expect(GetTextFlyLineSpans(master, [110, 130], objects)).toEqual([[0, 3500]]);
+  expect(GetTextFlyLineSpans(master, [40, 55], [{ ...left, mode: Wrap.NONE }])).toEqual([]);
 });

@@ -102,9 +102,18 @@ export function GetTextFlyContourRanges(
   mode: WrapTextMode,
   context: SwTextFlyContext,
 ): readonly TextRange[] {
+  return ApplyTextFlySurround(ranger.GetTextRanges(band), mode, context);
+}
+
+/** Applies Writer's wrap side to the actual original line exclusions. @param original - Native inclusive intervals. @param mode - Resolved surround. @param context - Printable edges for the text line. @returns Printable exclusion intervals. */
+function ApplyTextFlySurround(
+  original: readonly TextRange[],
+  mode: WrapTextMode,
+  context: SwTextFlyContext,
+): readonly TextRange[] {
   if (mode === WrapTextMode.THROUGH) return [];
   const { printLeft, printRight } = context;
-  const ranges = ranger.GetTextRanges(band).filter(
+  const ranges = original.filter(
     /** Admits contours that overlap the current printable area. @param range - Native interval. @returns Whether it affects this line. */
     ([left, right]) => right >= printLeft && left <= printRight,
   );
@@ -118,4 +127,39 @@ export function GetTextFlyContourRanges(
     /** Clips the original interval to the active object's printable surface. @param range - Native exclusion. @returns Printable exclusion. */
     ([left, right]) => [Math.max(printLeft, left), Math.min(printRight, right)],
   );
+}
+
+/** Resolved geometry of one anchored object participating in a text line. */
+export interface SwTextFlyLineObject {
+  readonly bounds: ReadonlySwRect;
+  readonly mode: WrapTextMode;
+  readonly ranger?: TextRanger | undefined;
+}
+
+/** Returns usable text spans in reading order around the anchored objects. @param context - Native line's printable area. @param band - Active line's cross-axis extent. @param objects - Original wrap geometry. @returns Half-open physical text spans. */
+export function GetTextFlyLineSpans(
+  context: SwTextFlyContext,
+  [top, bottom]: TextRange,
+  objects: readonly SwTextFlyLineObject[],
+): readonly TextRange[] {
+  const blocked: TextRange[] = [];
+  for (const { bounds, mode, ranger } of objects) {
+    if (bounds.Top() >= bottom || bounds.Bottom() < top || !bounds.HasArea()) continue;
+    const ranges = ranger
+      ? GetTextFlyContourRanges(ranger, [top, bottom], mode, context)
+      : ApplyTextFlySurround([[bounds.Left(), bounds.Right()]], mode, context);
+    blocked.push(...ranges);
+  }
+  blocked.sort(
+    /** Consumes the same physical ordering used by the text-fly lookup. @param a - Prior interval. @param b - Following interval. @returns Physical comparison. */
+    ([a], [b]) => a - b,
+  );
+  const spans: TextRange[] = [];
+  let current = context.printLeft;
+  for (const [start, end] of blocked) {
+    if (start > current) spans.push([current, start]);
+    current = Math.max(current, end + 1);
+  }
+  if (current <= context.printRight) spans.push([current, context.printRight + 1]);
+  return context.rightToLeft ? spans.reverse() : spans;
 }

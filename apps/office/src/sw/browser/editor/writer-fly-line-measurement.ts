@@ -1,0 +1,381 @@
+/** @fileoverview Device shaping of Writer line portions on both sides of an anchored graphic. */
+import { useCallback, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import { measureBrowserTextLines } from "../../../vcl/browser/text-line-measurement";
+import type { TextRange } from "../../../editeng/source/misc/txtrange";
+import { SwRect, type ReadonlySwRect } from "../../inc/swrect";
+import type { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
+import type { SwFrameContour } from "../../source/core/doc/notxtfrm";
+import {
+  CreateTextFlyContourRanger,
+  GetSurroundForTextWrap,
+  GetTextFlyLineSpans,
+  type SwTextFlyContext,
+  type SwTextFlyLineObject,
+} from "../../source/core/text/txtfly";
+import type { SwTextFrame, SwTextLine, SwTextLineSegment } from "../../source/core/text/txtfrm";
+import { WrapTextMode } from "../../../offapi/com/sun/star/text/WrapTextMode";
+import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { measureDevicePortion, measureWriterTextLines } from "./writer-line-measurement";
+import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
+
+/** One mounted paragraph's device-relative wrap request from the graphic layout owner. */
+export interface WriterGraphicLineExclusion {
+  readonly id: string;
+  readonly fragmentStart: number;
+  readonly needsLineSpans: boolean;
+  readonly box: SwRect;
+  readonly mode: WrapTextMode;
+  readonly contour?: SwFrameContour | undefined;
+  readonly format: SwFlyFrameFormat;
+  readonly context: SwTextFlyContext;
+  readonly stamp: string;
+}
+
+/** Publishes and invalidates the actual body fly geometry seen by the measurement surface. */
+export type ReportWriterGraphicLineExclusion = (
+  format: SwFlyFrameFormat,
+  value: WriterGraphicLineExclusion | undefined,
+) => void;
+
+/** Identifies the body fragment that owns an anchored graphic's contribution to line layout. */
+export interface WriterGraphicLineAnchor {
+  readonly fragment: SwTextFrame;
+  readonly report: ReportWriterGraphicLineExclusion;
+}
+
+/** Publishes the actual body graphic geometry for the original text-fly path. @param lineAnchor - Mounted native body fragment. @param format - Original fly format. @param spacedBounds - Actual painted bounds and outer distances. @param contour - Transformed graphic rings. @param context - Native printable area. @param horizontal - Whether the source uses horizontal writing. @param admitted - Whether this anchored object is in front of its text flow. @returns Whether the fragment already has explicit measured line spans. */
+export function useWriterGraphicLineExclusion(
+  lineAnchor: WriterGraphicLineAnchor | undefined,
+  format: SwFlyFrameFormat,
+  spacedBounds: ReadonlySwRect,
+  contour: SwFrameContour | undefined,
+  context: SwTextFlyContext,
+  horizontal: boolean,
+  admitted: boolean,
+): boolean {
+  const mode = GetSurroundForTextWrap(format, spacedBounds, context);
+  const report = lineAnchor?.report;
+  const fragment = lineAnchor?.fragment;
+  const inlineFormatted =
+    fragment?.GetDeviceTextLines().some(
+      /** Detects a body fragment already positioned by native fly portions. @param line - Original formatted line. @returns Whether an explicit physical line was measured. */
+      (line) => line.segments !== undefined,
+    ) ?? false;
+  useLayoutEffect(
+    /** Registers the real frame geometry with the same device that measures the paragraph. @returns Nothing. */
+    () => {
+      if (!report || !fragment) return;
+      if (!admitted || mode === WrapTextMode.THROUGH) {
+        report(format, undefined);
+        return;
+      }
+      const y = fragment.topSpacing;
+      const box = new SwRect(
+        spacedBounds.Left(),
+        spacedBounds.Top() - y,
+        spacedBounds.Width(),
+        spacedBounds.Height(),
+      );
+      const polygon = contour?.map(
+        /** Expresses a ring in the native paragraph's local coordinates. @param ring - Originally transformed graphic ring. @returns Paragraph contour. */
+        (ring) =>
+          ring.map(
+            /** Removes preceding paragraph spacing. @param point - Graphic point. @returns Paragraph point. */
+            ([x, top]) => [x, top - y] as const,
+          ),
+      );
+      const id = fragment.nodeId;
+      const start = fragment.start;
+      const spacing = format.GetULSpace();
+      const sideSpacing = format.GetLRSpace();
+      const stamp = JSON.stringify([
+        id,
+        start,
+        box.Left(),
+        box.Top(),
+        box.Width(),
+        box.Height(),
+        polygon,
+        mode,
+        context,
+        spacing.GetUpper(),
+        spacing.GetLower(),
+        sideSpacing.ResolveLeft(),
+        sideSpacing.ResolveRight(),
+        horizontal,
+        format.GetSurround().IsOutside(),
+      ]);
+      report(format, {
+        id,
+        fragmentStart: start,
+        box,
+        mode,
+        contour: polygon,
+        context,
+        format,
+        stamp,
+        needsLineSpans:
+          horizontal &&
+          mode === WrapTextMode.PARALLEL &&
+          box.Left() > context.printLeft &&
+          box.Right() < context.printRight,
+      });
+    },
+  );
+  useLayoutEffect(
+    /** Releases the measurement record when the original graphic unmounts. @returns Registry cleanup if attached. */
+    () =>
+      report
+        ? /** Removes the original graphic's paint record. @returns Nothing. */ () =>
+            report(format, undefined)
+        : undefined,
+    [format, report],
+  );
+  return inlineFormatted;
+}
+
+/** Maps a source UTF-16 offset to a point in device shaping text. @param nodes - Original ordered owned DOM text. @param offset - Offset relative to this suffix. @returns Physical source position. */
+function boundary(nodes: readonly Text[], offset: number): readonly [Text, number] | undefined {
+  for (const [index, text] of nodes.entries()) {
+    if (offset < text.length || (offset === text.length && index === nodes.length - 1))
+      return [text, offset];
+    offset -= text.length;
+  }
+  return undefined;
+}
+
+/** Keeps one device text projection and successively shapes suffixes at native line widths. */
+class WriterTextPortionDevice {
+  readonly element: HTMLElement;
+  private offset = 0;
+  private width: number;
+  private readonly indent: string;
+
+  /** Creates a hidden clone with the already projected formatting and portions. @param source - Original offscreen paragraph. @param text - Original projected UTF-16 text. @param height - Original default line pitch in twips. @returns Browser shaping owner. */
+  constructor(
+    source: HTMLElement,
+    private readonly text: string,
+    readonly height: number,
+  ) {
+    const probe = source.cloneNode(true) as HTMLElement;
+    this.element = probe;
+    this.width = source.getBoundingClientRect().width * 15;
+    this.indent = source.style.textIndent;
+    probe.removeAttribute("data-writer-paragraph-id");
+    probe.removeAttribute("role");
+    probe.style.position = "absolute";
+    probe.style.visibility = "hidden";
+    probe.style.margin = "0";
+    probe.style.boxSizing = "content-box";
+    probe.style.textAlign = "start";
+    probe.style.textAlignLast = "start";
+    source.parentElement?.append(probe);
+  }
+
+  /** Shapes the rest of the original text at a requested width. @param offset - Original source offset. @param width - Available writing dimension in twips. @param first - Whether only the first width-limited span is required. @returns The browser's native lines. */
+  Shape(offset: number, width = this.width, first = false): readonly SwTextLine[] {
+    const element = this.element;
+    if (offset > this.offset) {
+      const position = boundary([...getWriterParagraphTextNodes(element)], offset - this.offset);
+      if (!position) return [];
+      const cut = element.ownerDocument.createRange();
+      cut.setStart(element, 0);
+      cut.setEnd(...position);
+      cut.deleteContents();
+      this.offset = offset;
+    }
+    element.style.width = `${width / 15}px`;
+    element.style.textIndent = offset === 0 ? this.indent : "0";
+    return measureBrowserTextLines(
+      element,
+      this.text.slice(offset),
+      this.height,
+      offset,
+      measureDevicePortion,
+      getWriterParagraphTextNodes(element),
+      first ? 1 : undefined,
+    );
+  }
+
+  /** Checks for a browser overflow caused by an indivisible word in a narrow span. @param line - Original shaped line. @param width - Available span in twips. @returns Whether the browser placed text across the fly edge. */
+  Overflows(line: SwTextLine, width: number): boolean {
+    const nodes = [...getWriterParagraphTextNodes(this.element)];
+    const visible = this.text.slice(line.start, line.end).replace(/[ \t\r\n]+$/u, "").length;
+    if (!visible) return false;
+    const start = boundary(nodes, line.start - this.offset);
+    const end = boundary(nodes, line.start - this.offset + visible);
+    if (!start || !end) return false;
+    const range = this.element.ownerDocument.createRange();
+    range.setStart(...start);
+    range.setEnd(...end);
+    return range.getBoundingClientRect().width * 15 > width + 1;
+  }
+
+  /** Removes the device subtree and its cloned formatting. @returns Nothing. */
+  Dispose(): void {
+    this.element.remove();
+  }
+}
+
+/** Transfers mounted native graphic bounds into paragraph-relative line coordinates. @param flow - One mounted graphic geometry. @param lines - Previous device line layout. @returns Original surround geometry shifted to the source paragraph. */
+function lineObject(
+  flow: WriterGraphicLineExclusion,
+  lines: readonly SwTextLine[],
+): SwTextFlyLineObject {
+  let prefix = 0;
+  for (const line of lines) {
+    if (line.end > flow.fragmentStart || line.start >= flow.fragmentStart) break;
+    prefix += line.height;
+  }
+  const box = flow.box;
+  const contour = flow.contour?.map(
+    /** Shifts one ring to the full source paragraph's line coordinates. @param ring - Local polygon. @returns Paragraph polygon. */
+    (ring) =>
+      ring.map(
+        /** Applies a common shift in the cross-line dimension. @param point - Original device coordinates. @returns Paragraph point. */
+        ([x, y]) => [x, y + prefix] as const,
+      ),
+  );
+  return {
+    bounds: new SwRect(box.Left(), box.Top() + prefix, box.Width(), box.Height()),
+    mode: flow.mode,
+    ...(contour === undefined ? {} : { ranger: CreateTextFlyContourRanger(flow.format, contour) }),
+  };
+}
+
+/** Advances one physical line through all available text spans in reading order. @param device - Original browser text shaping surface. @param text - Full Writer text. @param start - Original line start. @param spans - Native allowed intervals around fly portions. @param printLeft - Paragraph origin in the writing surface. @returns One visual line including its device segment placements. */
+function shapeLine(
+  device: WriterTextPortionDevice,
+  text: string,
+  start: number,
+  spans: readonly TextRange[],
+  printLeft: number,
+): SwTextLine {
+  const segments: SwTextLineSegment[] = [];
+  let end = start;
+  let height = device.height;
+  for (const [left, right] of spans) {
+    const width = right - left;
+    const line = device.Shape(end, width, true)[0];
+    if (!line || line.end <= end || device.Overflows(line, width)) continue;
+    segments.push({ start: end, end: line.end, left: left - printLeft, width });
+    height = Math.max(height, line.height);
+    end = line.end;
+    if (end === text.length || text[end - 1] === "\n") break;
+  }
+  return { start, end, height, segments };
+}
+
+/** Measures the body paragraph around the actual interior graphic exclusions. @param paragraph - Current projected source node. @param element - Original offscreen styled projection. @param natural - Lines from the ordinary browser formatter. @param previous - Earlier device line placement for fragment origins. @param exclusions - Mounted paragraph graphic requests. @returns Original or fly-formatted device lines. */
+export function measureWriterFlyTextLines(
+  paragraph: WriterParagraphProjection,
+  element: HTMLElement,
+  natural: readonly SwTextLine[],
+  previous: readonly SwTextLine[],
+  exclusions: readonly WriterGraphicLineExclusion[],
+): readonly SwTextLine[] {
+  const interior = exclusions.find(
+    /** Uses native line spans when a float cannot represent both sides. @param flow - Actual graphic geometry. @returns Whether this graphic requires line spans. */
+    (flow) => flow.needsLineSpans,
+  );
+  const range = element.ownerDocument.createRange();
+  if (
+    !interior ||
+    !element.getBoundingClientRect().width ||
+    typeof range.getClientRects !== "function"
+  )
+    return natural;
+  const objects = exclusions.map(
+    /** Resolves each object against its actual fragment's native offset. @param flow - Mounted object. @returns Model geometry. */
+    (flow) => lineObject(flow, previous),
+  );
+  const first = Math.min(
+    ...objects.map(
+      /** Reads the first potential intersecting line band. @param object - Wrap shape. @returns Native top. */
+      (object) => object.bounds.Top(),
+    ),
+  );
+  const last = Math.max(
+    ...objects.map(
+      /** Reads the last potential line band. @param object - Wrap shape. @returns Native bottom. */
+      (object) => object.bounds.Bottom() + 1,
+    ),
+  );
+  const height = paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20;
+  if (!Number.isFinite(height) || height <= 0 || paragraph.list.kind !== "none") return natural;
+  const lines: SwTextLine[] = [];
+  let y = 0;
+  let current = 0;
+  for (const line of natural) {
+    if (y + line.height > first) break;
+    y += line.height;
+    current = line.end;
+    lines.push(line);
+  }
+  if (current === paragraph.text.length || y >= last) return natural;
+  const device = new WriterTextPortionDevice(element, paragraph.text, height);
+  try {
+    while (current < paragraph.text.length && y < last) {
+      const spans = GetTextFlyLineSpans(interior.context, [y, y + height], objects);
+      const line = shapeLine(device, paragraph.text, current, spans, interior.context.printLeft);
+      lines.push(line);
+      current = line.end;
+      y += line.height;
+    }
+    if (current < paragraph.text.length) lines.push(...device.Shape(current));
+    return lines;
+  } finally {
+    device.Dispose();
+  }
+}
+
+/** Connects mounted graphics to the active body's browser shaping pass. @param invalidate - Advances the existing measurement revision. @returns Registration and per-paragraph measurement. */
+export function useWriterFlyLineMeasurement(invalidate: Dispatch<SetStateAction<number>>) {
+  const geometry = useRef(new Map<SwFlyFrameFormat, WriterGraphicLineExclusion>());
+  const report = useCallback<ReportWriterGraphicLineExclusion>(
+    /** Rechecks the native line device when a graphic changes an interior exclusion. @param format - Original fly identity. @param value - Paint geometry or absence. @returns Nothing. */
+    (format, value) => {
+      const previous = geometry.current.get(format);
+      if (previous?.stamp === value?.stamp) return;
+      if (value) geometry.current.set(format, value);
+      else geometry.current.delete(format);
+      const id = value?.id ?? previous?.id;
+      if (
+        value?.needsLineSpans ||
+        previous?.needsLineSpans ||
+        [...geometry.current.values()].some(
+          /** Checks whether this graphic shares a source paragraph with an interior fly. @param object - Other mounted fly. @returns Whether native line spans are active. */
+          (object) => object.id === id && object.needsLineSpans,
+        )
+      )
+        invalidate(
+          /** Advances the current device geometry revision. @param revision - Previous revision. @returns Updated revision. */
+          (revision) => revision + 1,
+        );
+    },
+    [invalidate],
+  );
+  const measure = useCallback(
+    /** Measures the original paragraph with its current fly bounds. @param paragraph - Current projection. @param element - Offscreen source device. @param previous - Earlier line placement. @returns Current native line geometry. */
+    (
+      paragraph: WriterParagraphProjection,
+      element: HTMLElement,
+      previous?: readonly SwTextLine[],
+    ) => {
+      const natural = measureWriterTextLines(paragraph, element);
+      const exclusions = [...geometry.current.values()].filter(
+        /** Finds original body graphics owned by this source paragraph. @param flow - Mounted graphic geometry. @returns Whether owned. */
+        (flow) => flow.id === paragraph.id,
+      );
+      return measureWriterFlyTextLines(
+        paragraph,
+        element,
+        natural,
+        previous ?? natural,
+        exclusions,
+      );
+    },
+    [],
+  );
+  return { report, measure };
+}

@@ -26,15 +26,19 @@
         "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect",
         "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx#TextRanger::GetTextRanges",
         "apps/office/src/sw/source/core/text/txtfly.test.ts#retains the native contour intervals",
-        "apps/office/src/editeng/source/misc/txtrange.test.ts#keeps holes and disconnected intervals"
+        "apps/office/src/editeng/source/misc/txtrange.test.ts#keeps holes and disconnected intervals",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#finds all free portions between merged fly exclusions",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour"
       ],
-      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation. Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals.",
+      "justification": "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object. Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation. Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals. Resolves all free physical spans in native text reading order from the relevant overlapping graphic exclusions.",
       "knownViolations": [],
       "localSymbols": [
         "GetSurroundForTextWrap",
         "AnchoredObjToRect",
         "CreateTextFlyContourRanger",
-        "GetTextFlyContourRanges"
+        "GetTextFlyContourRanges",
+        "GetTextFlyLineSpans",
+        "SwTextFlyLineObject"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/text/txtfly.cxx",

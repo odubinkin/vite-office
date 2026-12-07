@@ -53,7 +53,8 @@ import {
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
 import type { SwTextFrame, SwTextFrameSettings, SwTextLine } from "../../source/core/text/txtfrm";
 import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
-import { createWriterLineMeasurements, measureWriterTextLines } from "./writer-line-measurement";
+import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
+import { createWriterLineMeasurements } from "./writer-line-measurement";
 
 /** Defines immutable render values plus the persistent Writer edit-window owner. */
 export interface WriterPlainTextEditorProps {
@@ -250,6 +251,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const [measuredLines, setMeasuredLines] = useState<ReadonlyMap<string, readonly SwTextLine[]>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
   );
+  const { report: reportLineExclusion, measure: measureGraphicLines } =
+    useWriterFlyLineMeasurement(setMeasurementRevision);
   const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
@@ -439,6 +442,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
             width={width}
             fragment={fragment}
             placement={placement}
+            reportLineExclusion={fragment ? reportLineExclusion : undefined}
           />
         )}
       </>
@@ -499,8 +503,11 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       const next = new Map<string, readonly SwTextLine[]>();
       for (const paragraph of props.paragraphs) {
         const element = measurementElements.get(paragraph.id);
-        if (element !== undefined)
-          next.set(paragraph.id, measureWriterTextLines(paragraph, element));
+        if (element)
+          next.set(
+            paragraph.id,
+            measureGraphicLines(paragraph, element, measuredLines.get(paragraph.id)),
+          );
       }
       const nextTableRows = new Map<string, readonly number[]>();
       for (const [name, element] of tableMeasurementElements) {
@@ -545,6 +552,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [
       measuredLines,
+      measureGraphicLines,
       measuredTableRows,
       measurementElements,
       tableMeasurementElements,
@@ -949,6 +957,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                               topSpacingPt={frame.topSpacing / 20}
                               isFollow={frame.IsFollow()}
                               lineNumbers={lineNumbers}
+                              deviceLines={frame.GetDeviceTextLines()}
                               retainElement={
                                 /** Retains the DOM identity used by SwEditWin. @param paragraphId - Projection identity. @param element - Mounted paragraph or null. @returns Nothing. */ (
                                   paragraphId,

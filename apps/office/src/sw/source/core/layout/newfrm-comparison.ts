@@ -110,7 +110,30 @@ function textLinesEqual(left: readonly SwTextLine[], right: readonly SwTextLine[
         ) =>
           line.start === right[index]?.start &&
           line.end === right[index]?.end &&
-          line.height === right[index]?.height,
+          line.height === right[index]?.height &&
+          textSegmentsEqual(line.segments, right[index]?.segments),
+      ))
+  );
+}
+
+/** Compares the physical placements inside one shaped line. @param left - Previous device spans. @param right - Current device spans. @returns Whether placements and UTF-16 ranges match. */
+function textSegmentsEqual(left: SwTextLine["segments"], right: SwTextLine["segments"]): boolean {
+  return (
+    left === right ||
+    (!!left &&
+      !!right &&
+      left.length === right.length &&
+      left.every(
+        /** Compares one source range and its physical position. @param span - Earlier device span. @param index - Span ordinal. @returns Whether equal. */
+        ({ start, end, left: offset, width }, index) => {
+          const next = right[index];
+          return (
+            next?.start === start &&
+            next.end === end &&
+            next.left === offset &&
+            next.width === width
+          );
+        },
       ))
   );
 }

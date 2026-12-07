@@ -17,7 +17,8 @@
       "Uses the transformed fly rectangle with native spaces for no-wrap height and one-sided text exclusion.",
       "Supplies authored contour geometry for edge-admitted graphic text wrapping.",
       "Requests missing still bitmap contours when wrapping needs them and publishes decoded geometry to the original graphic owner.",
-      "Provides the current printable height when rendering original compound contour geometry into a browser float."
+      "Provides the current printable height when rendering original compound contour geometry into a browser float.",
+      "Reports actual mounted graphic exclusions for body line layout and yields to explicit fly-separated lines when the native frame has them."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -84,6 +85,10 @@
         {
           "path": "apps/office/src/sw/browser/editor/writer-graphic-wrap.test.ts",
           "marker": "projects separate occupied line bands"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
         }
       ],
       "upstream": []

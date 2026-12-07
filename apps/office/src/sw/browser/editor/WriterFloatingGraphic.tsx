@@ -28,6 +28,12 @@ import type { SwTextFrame } from "../../source/core/text/txtfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 
+import {
+  useWriterGraphicLineExclusion,
+  type ReportWriterGraphicLineExclusion,
+  type WriterGraphicLineAnchor,
+} from "./writer-fly-line-measurement";
+
 /** Paints native graphic children at their anchoring fragment and flow position. @param props - Original graphic list and layout owner. @returns Graphic paints. */
 export function WriterAnchoredGraphics({
   frames,
@@ -36,6 +42,7 @@ export function WriterAnchoredGraphics({
   width,
   fragment,
   placement,
+  reportLineExclusion,
 }: Readonly<{
   frames: readonly BoundGraphicFrame[];
   node: SwTextNode;
@@ -43,6 +50,7 @@ export function WriterAnchoredGraphics({
   width: number;
   fragment?: SwTextFrame | undefined;
   placement?: "before" | "after" | undefined;
+  reportLineExclusion?: ReportWriterGraphicLineExclusion | undefined;
 }>): React.JSX.Element {
   const height = page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin;
   return (
@@ -63,6 +71,11 @@ export function WriterAnchoredGraphics({
               physicalPageNumber={page.physicalNumber ?? page.number}
               width={width}
               height={height}
+              lineAnchor={
+                fragment && reportLineExclusion
+                  ? { fragment, report: reportLineExclusion }
+                  : undefined
+              }
             />
           );
         },
@@ -82,6 +95,7 @@ export function WriterFloatingGraphic({
   height,
   node,
   afterAnchor = false,
+  lineAnchor,
 }: Readonly<{
   frame: BoundGraphicFrame;
   page: WriterPageDescriptorValue;
@@ -92,14 +106,20 @@ export function WriterFloatingGraphic({
   height: number;
   node?: SwTextNode;
   afterAnchor?: boolean;
+  lineAnchor?: WriterGraphicLineAnchor | undefined;
 }>): React.JSX.Element {
   const paint = useRef<HTMLDivElement | null>(null);
   const { format, graphic } = frame;
   const size = CalcFlyRelativeSize(format.GetFrameSize(), { width, height }, page);
   const paragraphLeft = node?.GetParagraphTextLeftMargin() ?? 0;
   const paragraphRight = node?.GetParagraphRightMargin() ?? 0;
-  const rightToLeft =
-    node?.GetSwAttrSet().GetFrameDir().GetValue() === SvxFrameDirection.Horizontal_RL_TB;
+  const direction = node?.GetSwAttrSet().GetFrameDir().GetValue();
+  const rightToLeft = direction === SvxFrameDirection.Horizontal_RL_TB;
+  const horizontal =
+    rightToLeft ||
+    direction === SvxFrameDirection.Horizontal_LR_TB ||
+    direction === SvxFrameDirection.Environment ||
+    direction === SvxFrameDirection.Unknown;
   const left = CalcRelPosX(format, size.width, {
     availableWidth: width,
     page,
@@ -153,23 +173,29 @@ export function WriterFloatingGraphic({
   const frameArea = new SwRect(left, top, size.width, size.height);
   const bounds = TransformFrameArea(frameArea, angle);
   const spacedBounds = GetObjRectWithSpaces(format, bounds, { x: -page.leftMargin, y: -Infinity });
-  const wrap = wraps
-    ? ProjectGraphicWrapFloat(
-        format,
-        spacedBounds,
-        {
-          printLeft: paragraphLeft,
-          printRight: width - paragraphRight - 1,
-          rightToLeft,
-          atAnchor: true,
-        },
-        width,
-        contourEnabled && graphic.HasContour()
-          ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
-          : undefined,
-        height,
-      )
-    : undefined;
+  const context = {
+    printLeft: paragraphLeft,
+    printRight: width - paragraphRight - 1,
+    rightToLeft,
+    atAnchor: true,
+  };
+  const contour =
+    contourEnabled && graphic.HasContour()
+      ? GetGraphicFrameContour(graphic, frameArea, physicalPageNumber % 2 !== 0)
+      : undefined;
+  const inlineFormatted = useWriterGraphicLineExclusion(
+    lineAnchor,
+    format,
+    spacedBounds,
+    contour,
+    context,
+    horizontal,
+    !atFly && !afterAnchor,
+  );
+  const wrap =
+    wraps && !inlineFormatted
+      ? ProjectGraphicWrapFloat(format, spacedBounds, context, width, contour, height)
+      : undefined;
   const reservesShape = wrap && wrap.width > 0;
   return (
     <div
@@ -178,7 +204,10 @@ export function WriterFloatingGraphic({
       data-writer-fly-anchor={format.GetAnchor().GetAnchorNode()?.GetIndex()}
       ref={paint}
       style={{
-        height: reservesHeight ? Math.max(0, spacedBounds.Top() + spacedBounds.Height()) / 15 : 0,
+        height:
+          reservesHeight && !inlineFormatted
+            ? Math.max(0, spacedBounds.Top() + spacedBounds.Height()) / 15
+            : 0,
         flexShrink: 0,
         position: atFly ? "absolute" : "relative",
         top: atFly ? 0 : undefined,

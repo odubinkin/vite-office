@@ -14,7 +14,7 @@ import { browserCaseStyle, getTitleCaseParts } from "../presentation/writer-case
 import { FontItalic, FontWeight } from "../../../tools/inc/fontenum";
 
 import { StrikeoutText } from "../../../vcl/browser/strikeout-text";
-import { Fragment, useLayoutEffect, useRef, useContext } from "react";
+import { Fragment, useLayoutEffect, useRef, useContext, type ReactNode } from "react";
 import { resolveSwNumberingTabPosition } from "../../source/core/text/txttab";
 import {
   browserFontPaint,
@@ -25,6 +25,7 @@ import { splitWordLineText } from "../presentation/writer-view-projection";
 import { browserFontFamily } from "./writer-font-family";
 import { FontLineStyle } from "../../../editeng/source/items/textitem";
 
+import type { SwTextLine } from "../../source/core/text/txtfrm";
 import type {
   WriterParagraphProjection as WriterParagraph,
   WriterTextLineProjection,
@@ -45,6 +46,7 @@ export interface WriterEditableParagraphProps {
   readonly fragmentStart?: number;
   readonly topSpacingPt?: number;
   readonly isFollow?: boolean;
+  readonly deviceLines?: readonly SwTextLine[];
   readonly lineNumbers?: readonly Readonly<{ number: number; topPt: number }>[];
   readonly retainElement: (paragraphId: string, element: HTMLElement | null) => void;
 }
@@ -64,6 +66,7 @@ export function WriterEditableParagraph({
   topSpacingPt,
   isFollow = false,
   lineNumbers,
+  deviceLines,
   retainElement,
 }: WriterEditableParagraphProps): React.JSX.Element {
   const renderInline = useContext(WriterInlineFrameRenderer);
@@ -171,6 +174,53 @@ export function WriterEditableParagraph({
       /** Checks the width-changing uppercase mapping before drawing a fragment. @param part - Case portion. @returns Whether the number of code units changes. */
       (part) => part.uppercase && part.text.toUpperCase().length !== part.text.length,
     );
+  /** Paints an original source range with unchanged run formatting and inline marker ownership. @param start - First visible UTF-16 index. @param end - End UTF-16 index. @returns React-owned text portions. */
+  function renderPortions(start: number, end: number): ReactNode {
+    return paragraph.runs
+      .filter(
+        /** Keeps runs intersecting this text-frame fragment. @param run - Source run. @returns Whether the run is visible. */
+        (run) => run.startOffset < end && run.startOffset + run.text.length > start,
+      )
+      .map(
+        /** Projects one canonical text run with a deterministic view key.
+         * @param run - Immutable run.
+         * @param index - Run index in the visible fragment.
+         * @param runs - Runs intersecting the visible fragment.
+         * @returns Semantic run projection.
+         */ (run, index, runs) => (
+          <Fragment key={getWriterPortionProjectionKey(paragraph.id, run)}>
+            {run.inlineTextFrame && renderInline ? (
+              renderInline(
+                run.inlineTextFrame,
+                run.text,
+                inlineFrameWidth,
+                readOnly || protectedContent,
+              )
+            ) : (
+              <WriterTextPortionProjection
+                inheritedBold={paragraph.computedStyle.fontWeight === 700}
+                inheritedFontFamily={paragraph.computedStyle.fontFamily}
+                inheritedItalic={paragraph.computedStyle.fontStyle === "italic"}
+                precedingCharacter={
+                  expandingTitleCase
+                    ? undefined
+                    : paragraph.text[Math.max(start, run.startOffset) - 1]
+                }
+                joinLeftBorder={index > 0 && run.attributes.joinsPreviousCharacterBox === true}
+                joinRightBorder={runs[index + 1]?.attributes.joinsPreviousCharacterBox === true}
+                run={{
+                  ...run,
+                  text: run.text.slice(
+                    Math.max(0, start - run.startOffset),
+                    Math.min(run.text.length, end - run.startOffset),
+                  ),
+                }}
+              />
+            )}
+          </Fragment>
+        ),
+      );
+  }
   return (
     <div
       className="relative shrink-0"
@@ -386,60 +436,74 @@ export function WriterEditableParagraph({
           }}
           tabIndex={-1}
         >
-          {paragraph.runs
-            .filter(
-              /** Keeps runs intersecting this text-frame fragment. @param run - Source run. @returns Whether the run is visible. */
-              (run) =>
-                run.startOffset < fragmentEnd && run.startOffset + run.text.length > fragmentStart,
-            )
-            .map(
-              /** Projects one canonical text run with a deterministic view key.
-               * @param run - Immutable run.
-               * @param index - Run index in the visible fragment.
-               * @param runs - Runs intersecting the visible fragment.
-               * @returns Semantic run projection.
-               */ (run, index, runs) => (
-                <Fragment key={getWriterPortionProjectionKey(paragraph.id, run)}>
-                  {run.inlineTextFrame && renderInline ? (
-                    renderInline(
-                      run.inlineTextFrame,
-                      run.text,
-                      inlineFrameWidth,
-                      readOnly || protectedContent,
-                    )
-                  ) : (
-                    <WriterTextPortionProjection
-                      inheritedBold={paragraph.computedStyle.fontWeight === 700}
-                      inheritedFontFamily={paragraph.computedStyle.fontFamily}
-                      inheritedItalic={paragraph.computedStyle.fontStyle === "italic"}
-                      precedingCharacter={
-                        expandingTitleCase
-                          ? undefined
-                          : paragraph.text[Math.max(fragmentStart, run.startOffset) - 1]
-                      }
-                      joinLeftBorder={
-                        index > 0 && run.attributes.joinsPreviousCharacterBox === true
-                      }
-                      joinRightBorder={
-                        runs[index + 1]?.attributes.joinsPreviousCharacterBox === true
-                      }
-                      run={{
-                        ...run,
-                        text: run.text.slice(
-                          Math.max(0, fragmentStart - run.startOffset),
-                          Math.min(run.text.length, fragmentEnd - run.startOffset),
-                        ),
-                      }}
-                    />
-                  )}
-                </Fragment>
-              ),
-            )}
+          {paintWriterFlyLines(deviceLines, fragmentStart, fragmentEnd, renderPortions)}
           {cellPosition !== undefined && paragraph.text.length === 0 ? <br /> : null}
         </ParagraphTag>
       </div>
     </div>
   );
+}
+
+/** Lays out the device lines that contain fly portions without adding text or caret positions. @param lines - Original master or follow lines. @param start - First fragment offset. @param end - End of the fragment. @param paint - Existing native run painter. @returns Normal and compound text flow. */
+function paintWriterFlyLines(
+  lines: readonly SwTextLine[] | undefined,
+  start: number,
+  end: number,
+  paint: (start: number, end: number) => ReactNode,
+): ReactNode {
+  const compound = lines?.filter(
+    /** Selects only lines with explicit device positions around a fly. @param line - Native device line. @returns Whether a custom line is needed. */
+    (line) => line.segments !== undefined,
+  );
+  if (!compound?.length) return paint(start, end);
+  const content: ReactNode[] = [];
+  let cursor = start;
+  for (const [index, line] of compound.entries()) {
+    if (line.start > cursor)
+      content.push(
+        <span
+          key={`normal:${cursor}`}
+          style={{ display: "block", textIndent: cursor === start ? undefined : 0 }}
+        >
+          {paint(cursor, line.start)}
+        </span>,
+      );
+    content.push(
+      <span
+        key={`line:${index}`}
+        data-writer-fly-line
+        style={{ display: "block", position: "relative", height: line.height / 15 }}
+      >
+        {line.segments?.map(
+          /** Renders the native text span without inserting a synthetic character into the document. @param segment - Actual line span. @returns Original styled content. */
+          ({ start, end, left, width }) => (
+            <span
+              key={start}
+              data-writer-fly-line-segment
+              style={{
+                position: "absolute",
+                top: 0,
+                left: left / 15,
+                width: width / 15,
+                whiteSpace: "pre",
+                textIndent: start === 0 ? undefined : 0,
+              }}
+            >
+              {paint(start, end)}
+            </span>
+          ),
+        )}
+      </span>,
+    );
+    cursor = line.end;
+  }
+  if (cursor < end)
+    content.push(
+      <span key={`normal:${cursor}`} style={{ display: "block", textIndent: 0 }}>
+        {paint(cursor, end)}
+      </span>,
+    );
+  return content;
 }
 
 /** Paints one selected decoration independently from the other line. @param line - Decoration position. @param value - Native line projection. @param content - Existing text portion. @returns Platform decoration. */

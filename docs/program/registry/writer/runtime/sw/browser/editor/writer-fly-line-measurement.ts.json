@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#measureWriterFlyTextLines",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#useWriterFlyLineMeasurement",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#useWriterGraphicLineExclusion",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterGraphicLineExclusion",
+        "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts#WriterGraphicLineAnchor",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour",
+        "apps/office/src/sw/source/core/text/txtfly.test.ts#finds all free portions between merged fly exclusions",
+        "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx#SwTextFormatter::CalcFlyWidth",
+        "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx#SwFlyPortion::Format",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwTextFly::AnchoredObjToRect",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect"
+      ],
+      "justification": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Wrap across independently anchored paragraphs, vertical and list line formatting, non-body stories and text-frame object exclusions remain outside this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "measureWriterFlyTextLines",
+        "useWriterFlyLineMeasurement",
+        "useWriterGraphicLineExclusion",
+        "WriterGraphicLineExclusion",
+        "WriterGraphicLineAnchor"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

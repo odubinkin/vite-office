@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 432
+revision: 433
 origin:
   system: "manual"
 depends_on:
@@ -832,6 +832,16 @@ comments:
       - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
       - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
       - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: body text lines can use the space on both sides of a centrally positioned Writer graphic with parallel wrapping. The native text-fly path returns the original free intervals around all matching line exclusions. The browser device shapes actual text in those intervals using the original run tree, carries the source spans through master and follow formatting, and paints them under the original editable paragraph. Switching to Through releases explicit fly-separated lines and preserves the source text and cursor offsets.
+
+      - Writer: `npm run test:writer -- native-frame-wrap writer-graphic-wrap txtfly odt-image-contour native-independent-column-render --maxWorkers=2` passed 22 tests in six files. Coverage includes native range unions, directional reading order, frame-wrap slots, ODT contours and the existing browser renderer.
+      - Shared: `npm run test:shared -- text-line-measurement txtrange --maxWorkers=2` passed six tests in two files, including the browser line-limited UTF-16 device read.
+      - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
+      - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
 
 events:
   -
@@ -1778,9 +1788,21 @@ events:
       - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
       - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
       - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
+  -
+    type: "comment"
+    at: "2026-12-07T15:57:44.773Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: body text lines can use the space on both sides of a centrally positioned Writer graphic with parallel wrapping. The native text-fly path returns the original free intervals around all matching line exclusions. The browser device shapes actual text in those intervals using the original run tree, carries the source spans through master and follow formatting, and paints them under the original editable paragraph. Switching to Through releases explicit fly-separated lines and preserves the source text and cursor offsets.
+
+      - Writer: `npm run test:writer -- native-frame-wrap writer-graphic-wrap txtfly odt-image-contour native-independent-column-render --maxWorkers=2` passed 22 tests in six files. Coverage includes native range unions, directional reading order, frame-wrap slots, ODT contours and the existing browser renderer.
+      - Shared: `npm run test:shared -- text-line-measurement txtrange --maxWorkers=2` passed six tests in two files, including the browser line-limited UTF-16 device read.
+      - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
+      - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
 
 doc_version: 3
-doc_updated_at: "2026-12-07T15:41:32.453Z"
+doc_updated_at: "2026-12-07T15:57:44.773Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

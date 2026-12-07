@@ -90,11 +90,20 @@ export function projectSwLineNumbers(
   );
 }
 
+/** One visible text span separated from its neighbors by fly portions. */
+export interface SwTextLineSegment {
+  readonly start: number;
+  readonly end: number;
+  readonly left: number;
+  readonly width: number;
+}
+
 /** One shaped visual line, in source-node UTF-16 coordinates and Writer twips. */
 export interface SwTextLine {
   readonly end: number;
   readonly height: number;
   readonly start: number;
+  readonly segments?: readonly SwTextLineSegment[];
 }
 
 /** Measurement of one text node supplied by the active device. */
@@ -276,7 +285,7 @@ export class SwTextFrame extends SwContentFrame {
     public readonly start: number,
     public readonly end: number,
     public readonly topSpacing: number,
-    lines: readonly SwTextLine[],
+    private readonly lines: readonly SwTextLine[],
     sibling?: SwFrame,
     private readonly hidden = false,
     private readonly merged?: MergedPara,
@@ -284,6 +293,10 @@ export class SwTextFrame extends SwContentFrame {
     super(node, sibling);
     this.mnFrameType = SwFrameType.Txt;
     this.#para = createSwParaPortion(lines);
+  }
+  /** Returns the measured device lines of this master or follow. @returns Physical lines, including their optional fly-separated spans. */
+  public GetDeviceTextLines(): readonly SwTextLine[] {
+    return this.lines;
   }
   /** Reads the native visible text mapping. @returns Merged paragraph or absence. */
   public GetMergedPara(): MergedPara | undefined {

@@ -188,6 +188,10 @@
         {
           "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
           "marker": "rotating a wrapped graphic updates the shaped line"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
         }
       ],
       "upstream": [
@@ -271,7 +275,8 @@
       "Reuses native fly anchors when painting nested graphics before or after their caption paragraph.",
       "Supplies the physical page number when painting graphics bound to a parent fly.",
       "Projects the selected native fly's Crop input into the mounted editing view.",
-      "Admits anchored graphic wrapping in the browser body block flow."
+      "Admits anchored graphic wrapping in the browser body block flow.",
+      "Passes centered graphic exclusions to the original offscreen paragraph measurement and uses the resulting master/follow lines for paint."
     ]
   },
   "legacyOrder": 79

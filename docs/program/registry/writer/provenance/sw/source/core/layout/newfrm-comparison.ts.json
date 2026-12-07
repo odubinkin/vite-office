@@ -22,7 +22,8 @@
       "InsertNewPage"
     ],
     "preservedResponsibilities": [
-      "Keeps the existing layout comparison predicates together for Writer page and frame reuse when native model values and device measurements are unchanged."
+      "Keeps the existing layout comparison predicates together for Writer page and frame reuse when native model values and device measurements are unchanged.",
+      "Invalidates a formatted line when fly-separated text positions change while the source offsets and height remain fixed."
     ],
     "omittedResponsibilities": [
       "Original core frame creation and page-chain ownership remain in the existing layout root."
@@ -69,6 +70,10 @@
         {
           "path": "apps/office/src/sw/source/core/layout/newfrm-comparison.ts",
           "marker": "tableFramesEqual"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
         }
       ],
       "upstream": [
@@ -79,6 +84,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx",
           "marker": "InsertNewPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcFlyWidth"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx",
+          "marker": "SwFlyPortion::Format"
         }
       ]
     }

@@ -17,9 +17,12 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/core/layout/newfrm-comparison.ts#layoutDescriptorEqual",
-        "apps/office/src/sw/source/core/layout/newfrm.ts#SwRootFrame"
+        "apps/office/src/sw/source/core/layout/newfrm.ts#SwRootFrame",
+        "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx#SwTextFormatter::CalcFlyWidth",
+        "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx#SwFlyPortion::Format",
+        "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts#flows through both sides of a native contour"
       ],
-      "justification": "Keeps the existing layout comparison predicates together for Writer page and frame reuse when native model values and device measurements are unchanged.",
+      "justification": "Keeps the existing layout comparison predicates together for Writer page and frame reuse when native model values and device measurements are unchanged. Invalidates a formatted line when fly-separated text positions change while the source offsets and height remain fixed.",
       "knownViolations": [],
       "localSymbols": [
         "pageDescriptorEqual",

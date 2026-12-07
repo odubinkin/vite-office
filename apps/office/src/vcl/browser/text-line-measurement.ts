@@ -6,7 +6,7 @@ export interface BrowserTextLine {
   readonly height: number;
 }
 
-/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @returns Measured native lines. */
+/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @param lineLimit - Optional bounded device pass. @returns Measured native lines. */
 export function measureBrowserTextLines(
   element: HTMLElement,
   text: string,
@@ -14,6 +14,7 @@ export function measureBrowserTextLines(
   base: number,
   measurePortion?: (text: Text) => DOMRect | undefined,
   textNodes?: Iterable<Text>,
+  lineLimit = Infinity,
 ): readonly BrowserTextLine[] {
   const fallback = Object.freeze([{ start: base, end: base + text.length, height }]);
   if (text.length === 0) return fallback;
@@ -47,6 +48,7 @@ export function measureBrowserTextLines(
             end: offset,
             height: Math.max(lineHeight, (rect.top - lineTop) * 15),
           });
+          if (lines.length >= lineLimit) return freezeDeviceLines(lines);
           lineStart = offset;
           lineHeight = height;
           lineTop = rect.top;
@@ -64,6 +66,11 @@ export function measureBrowserTextLines(
   }
   if (lastTop === undefined || offset !== base + text.length) return fallback;
   lines.push({ start: lineStart, end: offset, height: lineHeight });
+  return freezeDeviceLines(lines);
+}
+
+/** Freezes the device observations before returning them to Writer. @param lines - Newly shaped line boundaries. @returns Immutable lines. */
+function freezeDeviceLines(lines: BrowserTextLine[]): readonly BrowserTextLine[] {
   return Object.freeze(
     lines.map(
       /** Freezes one measured line. @param line - Browser-shaped line. @returns Immutable line. */ (
