@@ -1,10 +1,13 @@
 ---
 id: "202612071331-VPH8AT"
-title: "Connect Calc Page Break Preview and native print pagination"
-status: "DOING"
+title: "Implement Calc Page Break Preview and native print pagination"
+result_summary: "Closed as duplicate of 202612071336-6B46AA."
+risk_level: "low"
+breaking: false
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -28,6 +31,12 @@ comments:
   -
     author: "CODER"
     body: "Start: connect the original page-break viewport, print pagination, preview zoom, persisted mode and context commands."
+  -
+    author: "ORCHESTRATOR"
+    body: |-
+      Verified: 202612071331-VPH8AT is a bookkeeping duplicate of 202612071336-6B46AA (Implement Calc Page Break Preview and native print pagination); no code/config changes are expected in this task and closure is recorded as no-op.
+
+      Reason: The implementation retains the approved scope under the canonical task with code blueprint metadata.
 events:
   -
     type: "status"
@@ -36,10 +45,20 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: connect the original page-break viewport, print pagination, preview zoom, persisted mode and context commands."
+  -
+    type: "status"
+    at: "2026-12-07T13:36:54.422Z"
+    author: "ORCHESTRATOR"
+    from: "DOING"
+    to: "DONE"
+    note: |-
+      Verified: 202612071331-VPH8AT is a bookkeeping duplicate of 202612071336-6B46AA (Implement Calc Page Break Preview and native print pagination); no code/config changes are expected in this task and closure is recorded as no-op.
+
+      Reason: The implementation retains the approved scope under the canonical task with code blueprint metadata.
 doc_version: 3
-doc_updated_at: "2026-12-07T13:34:51.367Z"
-doc_updated_by: "CODER"
-description: "Expose Calc's native Page Break Preview alongside automatic boundaries, preview zoom, ODS view state and page-break context controls. Reuse existing print ranges and manual break operations."
+doc_updated_at: "2026-12-07T13:36:54.422Z"
+doc_updated_by: "ORCHESTRATOR"
+description: "Implement Calc worksheet view and kernel pagination code for the native Page Break Preview, automatic boundaries, preview zoom, ODS view state and page-break context controls. Reuse existing print ranges and manual break operations."
 sections:
   Summary: |-
     Connect Calc Page Break Preview and native print pagination
