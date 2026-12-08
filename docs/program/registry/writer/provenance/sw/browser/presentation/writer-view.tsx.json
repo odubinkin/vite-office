@@ -376,6 +376,10 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterTableBackground.test.tsx",
           "marker": "applies, reapplies, and clears the cell color"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
         }
       ],
       "upstream": [
@@ -562,7 +566,8 @@
       "Iteration254 aligns workbench presentation with the current original native view and optional session store identity, replacing one-time captured state with current owner selection. Owned local store cleanup remains exact; borrowed session stores remain session-owned. Targeted verification pending. Render-time local store creation, native root frame-format/page/body/follows/lifetime and overall parity remain unverified. Last full247,next257 then verified failure repairs and requested goal pause. Historical statuses/defaults/classifications/evidence prefixes and protected I/O/recovery/settings preserved.",
       "Iteration254 verified:216 unique related cases including6 fresh actual workbench native view/store ownership cases PASS in one upstream-absent targeted profile,0 failures0 skips0 passing replay. Supplied and local stores now follow current original view, subsequent native text/cell format notifications and current shared root; borrowed/local transitions preserve document/history and close only owned stores. Existing store implementation/native observers/projections unchanged. Current-source changed1/app318 all-four100 uses actual changed owner-selection counters,317 entire byte-identical modules and81 complete unchanged declarations/bodies/enclosing conditions/all exact mapped locations from253; no changed outer function transfer or counter normalization.512 prior test files byte-identical. Two canonical records retain all historical statuses/defaults/classifications/evidence prefixes without promotion. Render-time local store creation and native root frame-format/page/body/follows/lifetime/overall parity remain unverified. No full254; next full257 then verified failure repair and requested goal pause.",
       "Restores the submitted line-number configuration against the active document so the dialog retains its existing character-style binding.",
-      "Captures table properties with the last accepted native background destination and binds the contextual palette to the active document."
+      "Captures table properties with the last accepted native background destination and binds the contextual palette to the active document.",
+      "Dispatches original auto captioning for the insertion size grid as well as dialog-based table creation."
     ]
   },
   "legacyOrder": 122

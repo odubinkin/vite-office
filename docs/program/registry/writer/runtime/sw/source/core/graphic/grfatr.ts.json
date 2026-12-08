@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/graphic/grfatr.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/graphic/grfatr.ts#SwMirrorGrf",
+        "apps/office/src/sw/source/core/graphic/grfatr.ts#MirrorGraph",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#keeps the source left-page toggle",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwMirrorGrf::QueryValue",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwMirrorGrf::PutValue",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
+        "vendor/libreoffice-reference/sw/inc/hintids.hxx#RES_GRFATR_MIRRORGRF",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwRotationGrf::checkAndCorrectValue",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwRotationGrf::QueryValue",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#keeps the native negative exact full turn",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwCropGrf::Clone",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order"
+      ],
+      "justification": "Stores the original mirror mode and alternating flag, including the native three UNO member conversions. Other native graphic item classes are outside this owner. Owns the original rotation correction, unrotated size and signed UNO short conversion. Supplies Writer's concrete Svx crop item and its typed clone.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SwMirrorGrf",
+        "MirrorGraph",
+        "SwRotationGrf",
+        "SwCropGrf"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/graphic/grfatr.cxx",
+      "upstreamSymbols": [
+        "SwMirrorGrf::QueryValue",
+        "SwMirrorGrf::PutValue"
+      ]
+    }
+  }
+}

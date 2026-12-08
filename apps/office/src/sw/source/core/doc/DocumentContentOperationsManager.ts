@@ -3,6 +3,7 @@
  * LibreOffice `sw/source/core/doc/DocumentContentOperationsManager.cxx` ownership boundary.
  */
 
+import { MirrorGraph, SwMirrorGrf } from "../graphic/grfatr";
 import { SwUndoDelete } from "../undo/undel";
 import { SwUndoDeleteTable } from "../undo/undel-table";
 import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
@@ -16,7 +17,7 @@ import { SwGetExpField, SwSetExpField } from "../fields/expfld";
 import type { SwRootFrame } from "../layout/newfrm";
 import { InsertItemSet } from "./DocumentContentOperationsManager.attr";
 import { SetAttrMode } from "../../../inc/swtypes";
-import { SwUndoInsert, SwUndoReplace } from "../undo/unins";
+import { SwUndoInsert, SwUndoReRead, SwUndoReplace } from "../undo/unins";
 import { SwInsertFlags, SwMoveFlags } from "../../../inc/IDocumentContentOperations";
 import { PaMCorrAbs } from "./doccorr";
 import {
@@ -90,7 +91,11 @@ export class DocumentContentOperationsManager {
       anchor.GetAnchorId() === RndStdIds.FLY_AT_FLY &&
       target.FindFlyStartNode() === target &&
       anchor.GetAnchorNode() === target;
-    if (target.GetDoc() !== doc || (!target.IsTextNode() && !atFly))
+    const atPage =
+      anchor instanceof SwFormatAnchor &&
+      anchor.GetAnchorId() === RndStdIds.FLY_AT_PAGE &&
+      anchor.GetPageNum() > 0;
+    if (target.GetDoc() !== doc || (!target.IsTextNode() && !atFly && !atPage))
       throw new Error("Writer graphic insertion requires a valid anchor in its document.");
     const parent = doc
       .getIDocumentStylePoolAccess()
@@ -102,6 +107,24 @@ export class DocumentContentOperationsManager {
     if (!format) throw new Error("Writer could not insert the graphic frame.");
     if (graphicItems) node.SetAttr(graphicItems);
     return format;
+  }
+
+  /** Rereads the embedded graphic in a single-node range through native graphic history. @param range - Native graphic selection. @param graphic - Replacement raster. @returns Whether the range admitted replacement. */
+  public ReRead(range: SwPaM, graphic: Graphic): boolean {
+    const point = range.GetPoint();
+    const node = point.GetNode().GetGrfNode();
+    if (
+      !node ||
+      node.GetNodes() !== this.document.GetNodes() ||
+      (range.HasMark() && range.GetMark().GetNode() !== node)
+    )
+      return false;
+    const undo = this.document.GetUndoManager();
+    if (undo.DoesUndo()) undo.AddUndoAction(new SwUndoReRead(range, node));
+    if (node.GetMirrorGrf().GetValue() !== MirrorGraph.Dont) node.SetAttr(new SwMirrorGrf());
+    node.ReRead(graphic);
+    this.document.GetDocumentStateManager().SetModified();
+    return true;
   }
 
   /** Moves a represented native interval with its complete named and table sections. @param range - Actual half-open source interval. @param destination - Actual insertion boundary. @returns Whether the native move occurred. */
@@ -638,10 +661,19 @@ export class DocumentContentOperationsManager {
     return removals;
   }
 
-  /** Splits a text node at one canonical position and inserts the trailing node. @param position - Split position. @returns Inserted trailing text node. */
-  public SplitNode(position: SwPosition): SwTextNode {
+  /** Splits a text node at one canonical position and inserts the trailing node. @param position - Split position. @param retained - Detached continuation retained by split history. @returns Inserted trailing text node. */
+  public SplitNode(position: SwPosition, retained?: SwTextNode): SwTextNode {
     const source = this.GetTextNode(position, "split");
-    const trailing = source.SplitContent(position.GetContentIndex());
+    if (retained) {
+      if (retained.GetDoc() !== this.document)
+        throw new Error("Writer split node belongs to another document.");
+      if (retained.GetNodes().indexOfOrUndefined(retained) !== undefined || retained.Len() !== 0)
+        throw new Error("Writer split requires an empty detached continuation.");
+    }
+    const trailing = source.SplitContent(
+      position.GetContentIndex(),
+      retained && { node: retained },
+    );
     source.GetNodes().insertTextNodeAfter(source, trailing);
     position.Assign(trailing, 0);
     return trailing;
@@ -674,23 +706,6 @@ export class DocumentContentOperationsManager {
       throw new Error("Writer join undo offset is outside its SwTextNode.");
     preceding.EraseText(offset);
     preceding.GetNodes().insertTextNodeAfter(preceding, trailing);
-  }
-
-  /** Applies the freshly reconstructed native split state before retaining the identity needed by existing undo callers. @param provisional - Newly connected split node. @param retained - Detached node retained by undo. @returns Nothing. */
-  public RestoreSplitTextNode(provisional: SwTextNode, retained: SwTextNode): void {
-    this.AssertConnectedTextNode(provisional, "split redo");
-    if (retained.GetDoc() !== this.document)
-      throw new Error("Writer split redo node belongs to another document.");
-    if (retained.GetNodes().indexOfOrUndefined(retained) !== undefined)
-      throw new Error("Writer split redo requires a detached retained SwTextNode.");
-    if (provisional.GetText() !== retained.GetText())
-      throw new Error("Writer split redo retained node does not match the provisional split.");
-    retained.ResetAllAttr();
-    retained.ChgFormatColl(provisional.GetTextFormatColl(), false);
-    const direct = provisional.GetpSwAttrSet();
-    if (direct !== undefined) retained.SetAttr(direct);
-    retained.SetTextHints(provisional.GetOrCreateSwpHints());
-    provisional.GetNodes().replaceTextNode(provisional, retained);
   }
 
   /** Copies a supported same-node range to one canonical insertion position. @param source - Source range. @param target - Destination position. @returns Inserted UTF-16 length. */

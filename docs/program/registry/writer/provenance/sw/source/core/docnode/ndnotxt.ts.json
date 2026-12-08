@@ -12,25 +12,85 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
           "marker": "inserts embedded graphics"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "GetContourAPI"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "SetContourAPI"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "SwNoTextContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "regenerates a saved automatic contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "HasContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
+          "marker": "CreateContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "distinguishes an empty generated contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
           "marker": "SwNoTextNode::NewAttrSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContourAPI"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::CreateContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SwFlyFrame::GetContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContour"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
     "localSymbols": [
       "SwNoTextNode",
-      "GetTwipSize"
+      "GetTwipSize",
+      "GetContourAPI",
+      "SetContourAPI",
+      "SwNoTextContour",
+      "HasContour",
+      "CreateContour"
     ],
     "omittedResponsibilities": [
       "Contour and native layout support remain open."
     ],
     "preservedResponsibilities": [
-      "Supplies a native non-text content owner with the original frame and graphic ranges."
+      "Supplies a native non-text content owner with the original frame and graphic ranges.",
+      "Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node.",
+      "Owns one lazily created automatic contour and distinguishes an imported regeneration request from an empty computed result.",
+      "Distinguishes an authored empty contour and invalidates computed contours without marking the document modified."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/docnode/ndnotxt.cxx",

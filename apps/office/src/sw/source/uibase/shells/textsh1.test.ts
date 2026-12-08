@@ -6,10 +6,25 @@ import { describe, expect, it, vi } from "vitest";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { createRequestArguments, SfxRequest } from "../../../../sfx2/source/control/request";
 import { createWriterDocument } from "../../core/doc/doc";
-import { SwPosition } from "../../core/crsr/pam";
+import { SwPaM, SwPosition } from "../../core/crsr/pam";
 import { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
-import { SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
-import { RES_BREAK } from "../../../inc/hintids";
+import { SvxBreak, SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
+import { SfxInt16Item } from "../../../../svl/source/items/intitem";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import { RndStdIds } from "../../../../svx/inc/swframetypes";
+import { Size } from "../../../../tools/inc/gen";
+import { Graphic } from "../../../../vcl/source/gdi/graph";
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
+import { aFrameFormatSetRange } from "../../core/bastyp/init";
+import {
+  RES_BREAK,
+  RES_PAGEDESC,
+  RES_PARATR_LIST_ID,
+  RES_PARATR_LIST_RESTARTVALUE,
+  RES_PARATR_NUMRULE,
+} from "../../../inc/hintids";
+import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
+import { SwNumRuleItem } from "../../core/para/paratr";
 import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-commands";
 import { SwDocShell } from "../app/docsh";
 import { WriterDialogController } from "../dialog/writer-dialog-controller";
@@ -47,6 +62,204 @@ import type { WriterParagraphFormatValue } from "./textsh1";
 }
 
 describe("Writer text-shell commands", /** Groups Writer text-shell commands. @returns Test callback result. */ () => {
+  it("undoes and redoes a toolbar page break before an inline graphic in an already broken paragraph", /** Checks one native history entry for the split, existing break and original image anchor. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const doc = shell.GetDoc();
+    const first = shell.GetActiveParagraph();
+    first.SetText("First");
+    const original = doc.GetNodes().MakeTextNode("Following image");
+    const pageBreak = new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore);
+    const where = new SwPosition(original, original.Len());
+    const beforeBreak = new SwPosition(original, 0);
+    const graphicSelection = new SwPaM(where);
+    const frameItems = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+    try {
+      original.SetAttr(pageBreak);
+      frameItems.Put(new SwFormatAnchor(RndStdIds.FLY_AS_CHAR), true);
+      const graphic = doc
+        .GetDocumentContentOperationsManager()
+        .InsertGraphic(
+          graphicSelection,
+          new Graphic(new Uint8Array([1]), "image/png", new Size(600, 600)),
+          frameItems,
+        );
+      const table = doc.GetNodes().MakeTableNode("After image", { width: 3600 }, original);
+      table.AddColumnWidth(3600);
+      doc.GetNodes().AppendTableRow(table, 1);
+      const before = [...doc.paragraphs];
+      const text = original.GetText();
+      shell.SetPaM(beforeBreak);
+      const undo = doc.GetUndoManager();
+      const undoCount = undo.GetUndoActionCount();
+      expect(runValue(WRITER_COMMAND_IDS.insertPageBreak)).toBe(true);
+      expect(doc.paragraphs).toHaveLength(before.length + 1);
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(shell.GetActiveParagraph());
+      expect(graphic.GetAnchor().GetAnchorContentOffset()).toBe("Following image".length);
+      expect(undo.GetUndoActionCount()).toBe(undoCount + 1);
+      expect(shell.Undo()).toBe(true);
+      expect(doc.paragraphs).toEqual(before);
+      expect(original.GetText()).toBe(text);
+      expect((original.GetAttr(RES_BREAK) as SfxInt16Item).GetValue()).toBe(SvxBreak.PageBefore);
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(original);
+      expect(shell.Redo()).toBe(true);
+      expect(doc.paragraphs).toHaveLength(before.length + 1);
+      expect((shell.GetActiveParagraph().GetAttr(RES_BREAK) as SfxInt16Item).GetValue()).toBe(
+        SvxBreak.PageBefore,
+      );
+      expect(graphic.GetAnchor().GetAnchorNode()).toBe(shell.GetActiveParagraph());
+      expect(graphic.GetAnchor().GetAnchorContentOffset()).toBe("Following image".length);
+    } finally {
+      frameItems.Dispose();
+      graphicSelection.Dispose();
+      beforeBreak.Dispose();
+      where.Dispose();
+      pageBreak.Dispose();
+    }
+  });
+
+  it("clears the direct rule of an empty list item when inserting a page break", /** Exercises native ClearLineNumAttrs and its DelNumRules redo path. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const doc = shell.GetDoc();
+    shell.Insert("Continue here");
+    const first = shell.GetActiveParagraph();
+    const direct = doc.EnsureNumRule("Break list", "numbered");
+    first.SetNumRule(direct.GetName());
+    first.SetListId(direct.GetDefaultListId());
+    first.SetListRestart(true);
+    first.SetAttrListRestartValue(4);
+    const originalList = first.GetListId();
+    shell.SetPaM(new SwPosition(first, 0));
+    expect(first.GetListLabel()).toBe("4.");
+
+    expect(runValue(WRITER_COMMAND_IDS.insertPageBreak)).toBe(true);
+    expect(first.GetText()).toBe("");
+    expect(first.GetListLabel()).toBeUndefined();
+    expect(first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_NUMRULE, false)?.QueryValue()).toBe("");
+    expect(first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_LIST_ID, false)).toBeDefined();
+    expect(first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_LIST_RESTARTVALUE, false)).toBeDefined();
+    const trailing = shell.GetActiveParagraph();
+    expect(trailing.GetListId()).toBe(originalList);
+    expect(trailing.GetListLabel()).toBe("1.");
+    expect(shell.Undo()).toBe(true);
+    expect(first.GetText()).toBe("Continue here");
+    expect(first.GetListLabel()).toBe("4.");
+    expect(shell.Redo()).toBe(true);
+    expect(first.GetListLabel()).toBeUndefined();
+    expect(first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_LIST_ID, false)).toBeUndefined();
+    expect(
+      first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_LIST_RESTARTVALUE, false),
+    ).toBeUndefined();
+    expect(shell.GetActiveParagraph()).toBe(trailing);
+    expect(trailing.GetListId()).toBe(originalList);
+    shell.GetDocShell().Close();
+  });
+
+  it("keeps numbering inherited from a paragraph style across the page break", /** Checks ClearLineNumAttrs requires a direct rule. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const first = shell.GetActiveParagraph();
+    const doc = shell.GetDoc();
+    const rule = doc.EnsureNumRule("Style list", "numbered");
+    const style = doc.MakeTextFormatColl("Break list style");
+    style.SetFormatAttr(new SwNumRuleItem(rule.GetName()));
+    first.ChgFormatColl(style);
+    expect(first.IsNumbered()).toBe(true);
+    expect(runValue(WRITER_COMMAND_IDS.insertPageBreak)).toBe(true);
+    expect(first.IsNumbered()).toBe(true);
+    expect(first.GetpSwAttrSet()?.GetItemIfSet(RES_PARATR_NUMRULE, false)).toBeUndefined();
+    shell.GetDocShell().Close();
+  });
+
+  it("applies a named page descriptor to the next paragraph and restores it on redo", /** Covers the page-break portion of native testPageDescCreate with optional restart. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const doc = shell.GetDoc();
+    const style = doc.MakePageDesc("Further pages");
+    shell.Insert("First page");
+    expect(
+      runValue(WRITER_COMMAND_IDS.insertBreak, {
+        breakKind: "page",
+        pageStyleName: style.GetName(),
+        pageNumber: 9,
+      }),
+    ).toBe(true);
+    const trailing = shell.GetActiveParagraph();
+    expect(trailing.GetAttr(RES_PAGEDESC).equals(new SwFormatPageDesc(style.GetName(), 9))).toBe(
+      true,
+    );
+    expect(trailing.GetpSwAttrSet()?.GetItemIfSet(RES_BREAK, false)).toBeUndefined();
+    expect(shell.Undo()).toBe(true);
+    expect(doc.paragraphs).toHaveLength(1);
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetActiveParagraph()).toBe(trailing);
+    expect((trailing.GetAttr(RES_PAGEDESC) as SwFormatPageDesc).GetNumOffset()).toBe(9);
+    shell.GetDocShell().Close();
+  });
+
+  it("places a manual page break at the table frame without splitting the cell paragraph", /** Exercises native RES_PAGEDESC and RES_BREAK table ownership. @returns Nothing. */ () => {
+    const { runValue, shell } = createFixture();
+    const doc = shell.GetDoc();
+    const table = doc
+      .GetNodes()
+      .MakeTableNode("Break table", { width: 3600 }, shell.GetActiveParagraph());
+    table.AddColumnWidth(3600);
+    doc.GetNodes().AppendTableRow(table, 1);
+    const cell = table.GetTabLines()[0]!.GetTabBoxes()[0]!.GetParagraphs()[0]!;
+    cell.SetText("Keep the cell");
+    shell.SetPaM(new SwPosition(cell, 4));
+    const style = doc.MakePageDesc("Table page");
+    expect(
+      runValue(WRITER_COMMAND_IDS.insertBreak, {
+        breakKind: "page",
+        pageStyleName: style.GetName(),
+        pageNumber: 12,
+      }),
+    ).toBe(true);
+    const attributes = table.GetFrameFormat();
+    expect(
+      attributes.GetAttrSet().Get(RES_PAGEDESC).equals(new SwFormatPageDesc(style.GetName(), 12)),
+    ).toBe(true);
+    expect(cell.GetpSwAttrSet()?.GetItemIfSet(RES_PAGEDESC, false)).toBeUndefined();
+    expect(cell.GetText()).toBe("Keep the cell");
+    expect(shell.Undo()).toBe(true);
+    expect(table.GetFrameFormat().GetAttrSet().GetItemIfSet(RES_PAGEDESC, false)).toBeUndefined();
+    expect(runValue(WRITER_COMMAND_IDS.insertPageBreak)).toBe(true);
+    expect(table.GetFrameFormat().GetAttrSet().Get(RES_BREAK).QueryValue()).toBe(
+      SvxBreak.PageBefore,
+    );
+    expect(cell.GetpSwAttrSet()?.GetItemIfSet(RES_BREAK, false)).toBeUndefined();
+    shell.GetDocShell().Close();
+  });
+
+  it("inserts ordinary line breaks through both Insert Break slots", /** Exercises plain native line breaks, selection deletion and history in one paragraph. @returns Completion. */ async () => {
+    const { dialogs, runValue, shell } = createFixture();
+    shell.Insert("one two three");
+    const paragraph = shell.GetActiveParagraph();
+    const point = new SwPosition(paragraph, 3);
+    const mark = new SwPosition(paragraph, 8);
+    try {
+      shell.SetPaM(point, mark);
+      expect(runValue(WRITER_COMMAND_IDS.insertLineBreak)).toBe(true);
+      expect(shell.GetDoc().paragraphs).toEqual([paragraph]);
+      expect(paragraph.GetText()).toBe("one\nthree");
+      expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(4);
+      expect(shell.Undo()).toBe(true);
+      expect(paragraph.GetText()).toBe("onethree");
+      expect(shell.Undo()).toBe(true);
+      expect(paragraph.GetText()).toBe("one two three");
+      expect(shell.Redo()).toBe(true);
+      expect(shell.Redo()).toBe(true);
+      expect(paragraph.GetText()).toBe("one\nthree");
+      const pending = runValue(WRITER_COMMAND_IDS.insertBreak) as Promise<boolean>;
+      expect(dialogs.Complete(dialogs.GetSnapshot()!.id, { breakKind: "line" })).toBe(true);
+      expect(await pending).toBe(true);
+      expect(shell.GetDoc().paragraphs).toEqual([paragraph]);
+      expect(paragraph.GetText()).toBe("one\n\nthree");
+    } finally {
+      point.Dispose();
+      mark.Dispose();
+      shell.GetDocShell().Close();
+    }
+  });
+
   it("creates, navigates, renames and removes bookmarks and inserts a hard break through Writer slots", /** Checks the generated bookmark and break commands against canonical positions. @returns Completion. */ async () => {
     const { dialogs, runValue, shell } = createFixture();
     shell.Insert("AlphaBeta");

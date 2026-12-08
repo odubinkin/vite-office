@@ -1,0 +1,68 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/core/frmedt/fews.ts",
+    "upstreamPath": "sw/source/core/frmedt/fews.cxx",
+    "localSymbols": [
+      "InsertLabel",
+      "GetGraphicDefaultSize"
+    ],
+    "upstreamSymbols": [
+      "SwFEShell::InsertLabel",
+      "SwFEShell::GetGraphicDefaultSize",
+      "SwFEShell::CalcBoundRect"
+    ],
+    "preservedResponsibilities": [
+      "Applies the original shell label undo group and disables splitting for the table's admitted floating frame before adding its caption.",
+      "Reads the graphic anchor print extent and applies page or as-character bounds for the represented paged layout."
+    ],
+    "omittedResponsibilities": [
+      "Unrepresented layout split admission paths and the remainder of the pinned frame editing source are outside this owner."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fews.ts",
+          "marker": "InsertLabel"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "replaces split floating-table layout as part of one undoable leading caption"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fews.ts",
+          "marker": "GetGraphicDefaultSize"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SwFlyFrame::IsFlySplitAllowed"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
+          "marker": "SwUndoInsertLabel::UndoImpl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::GetGraphicDefaultSize"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::CalcBoundRect"
+        }
+      ]
+    }
+  }
+}

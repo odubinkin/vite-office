@@ -188,6 +188,30 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-data-bars.test.ts",
           "marker": "preserves the data-bar rules from LibreOffice"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -330,6 +354,38 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
           "marker": "XML_DATA_BAR_ENTRY"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"mirror\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"transform\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clip\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"contour-polygon\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clear\""
         }
       ]
     },
@@ -385,7 +441,12 @@
       "Registers original Calc extension tokens date-is, date and style without changing existing token values.",
       "Recognizes the style namespace base-cell-address token used for automatic cell-style conditions.",
       "Recognizes the original text namespace line-number attribute.",
-      "Resolves the LibreOffice Calc extension names for conditional data bars and their threshold elements."
+      "Resolves the LibreOffice Calc extension names for conditional data bars and their threshold elements.",
+      "Recognizes style:mirror with its original namespace and token.",
+      "Resolves the native graphic frame transform in its draw namespace.",
+      "Dispatches fo:clip to the original graphic style property.",
+      "Resolves the original OpenDocument contour tag, coordinate and wrap attributes by namespace.",
+      "Resolves the namespace-qualified clear attribute used by Writer."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/core/xmltoken.cxx",

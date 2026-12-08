@@ -1,0 +1,48 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/layout/anchoredobject.ts",
+          "marker": "GetObjRectWithSpaces"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "resolves wrap sides around transformed bounds"
+        },
+        {
+          "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
+          "marker": "rotating a wrapped graphic updates the shaped line"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/anchoredobject.cxx",
+          "marker": "SwAnchoredObject::GetObjRectWithSpaces"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SwFlyFrame::GetObjBoundRect"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/layout/anchoredobject.ts",
+    "localSymbols": [
+      "GetObjRectWithSpaces"
+    ],
+    "omittedResponsibilities": [
+      "No global layout cache is introduced for browser-supplied frames."
+    ],
+    "preservedResponsibilities": [
+      "Expands the transformed object's bounds with the native text spacing, clamping its top and left against the page origin."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/layout/anchoredobject.cxx",
+    "upstreamSymbols": [
+      "SwAnchoredObject::GetObjRectWithSpaces"
+    ]
+  }
+}

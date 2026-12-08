@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/xmloff/source/draw/xexptran.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "native-fill-values",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/xmloff/source/draw/xexptran.ts#importGraphicRotation",
+        "apps/office/src/xmloff/source/draw/xexptran.ts#exportGraphicRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#imports the stretched 30-degree image geometry",
+        "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx#SdXMLImExTransform2D::SetString",
+        "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx#SdXMLImExTransform2D::GetFullTransform",
+        "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx#SdXMLImExTransform2D::GetExportString",
+        "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx#setPropertyValue( u\"GraphicRotation\"_ustr",
+        "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx#XMLTextParagraphExport::_exportTextGraphic",
+        "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx#testTdf145542_imageSizeRotatedAndStretched"
+      ],
+      "justification": "Projects the native ODF affine transform's graphic rotation and emits the original center-relative rotation sequence. Full drawings, affine translations as model values, and other ODF transform consumers remain outside this owner.",
+      "knownViolations": [],
+      "localSymbols": [
+        "importGraphicRotation",
+        "exportGraphicRotation"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "xmloff/source/draw/xexptran.cxx",
+      "upstreamSymbols": [
+        "SdXMLImExTransform2D::SetString",
+        "SdXMLImExTransform2D::GetFullTransform",
+        "SdXMLImExTransform2D::GetExportString"
+      ]
+    }
+  }
+}

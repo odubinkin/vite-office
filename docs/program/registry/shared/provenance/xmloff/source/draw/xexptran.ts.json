@@ -1,0 +1,71 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/xmloff/source/draw/xexptran.ts",
+    "upstreamPath": "xmloff/source/draw/xexptran.cxx",
+    "localSymbols": [
+      "importGraphicRotation",
+      "exportGraphicRotation"
+    ],
+    "upstreamSymbols": [
+      "SdXMLImExTransform2D::SetString",
+      "SdXMLImExTransform2D::GetFullTransform",
+      "SdXMLImExTransform2D::GetExportString"
+    ],
+    "preservedResponsibilities": [
+      "Projects the native ODF affine transform's graphic rotation and emits the original center-relative rotation sequence."
+    ],
+    "omittedResponsibilities": [
+      "Full drawings, affine translations as model values, and other ODF transform consumers remain outside this owner."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/xmloff/source/draw/xexptran.ts",
+          "marker": "importGraphicRotation"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/draw/xexptran.ts",
+          "marker": "exportGraphicRotation"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx",
+          "marker": "SdXMLImExTransform2D::SetString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx",
+          "marker": "SdXMLImExTransform2D::GetFullTransform"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/xexptran.cxx",
+          "marker": "SdXMLImExTransform2D::GetExportString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "setPropertyValue( u\"GraphicRotation\"_ustr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "XMLTextParagraphExport::_exportTextGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf145542_imageSizeRotatedAndStretched"
+        }
+      ]
+    }
+  }
+}

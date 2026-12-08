@@ -8,13 +8,23 @@
         {
           "marker": "WriterInsertBreakDialog",
           "path": "apps/office/src/sw/browser/presentation/WriterInsertBreakDialog.tsx"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer Manual Break assigns a page style"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
         }
       ]
     },
     "localPath": "apps/office/src/sw/browser/presentation/WriterInsertBreakDialog.tsx",
     "rationale": "Adapts the pinned insertbreak.ui to an accessible browser dialog for hard page breaks while retaining the authoritative break item in the Writer document model. TaskVBNV75 connects consumed native formatting dialog tab/default-button/Escape and mounted control/frame focus semantics through actual keyed requests;full toolkit/modal services remain unported.",
     "responsibilities": [
-      "Renders WriterInsertBreakDialog and forwards accepted commands to Writer shell ownership."
+      "Renders WriterInsertBreakDialog and forwards accepted commands to Writer shell ownership.",
+      "Presents original page-style and folio controls with native selection defaults, range and left/right admission.",
+      "Exposes the ordinary line break and its Next Line restart location. Page controls follow the selected break kind."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

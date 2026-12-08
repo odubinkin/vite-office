@@ -17,9 +17,15 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sw/browser/presentation/writer-inline-graphic-projection.ts#projectInlineGraphic",
-        "apps/office/src/sw/browser/presentation/writer-view-projection.ts"
+        "apps/office/src/sw/browser/presentation/writer-view-projection.ts",
+        "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx#rMirror.IsGrfToggle()",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::getLocalFrameRotation",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::GetGrfArea",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
       ],
-      "justification": "Resolves an as-character graphic and frame spacing from the original Writer paragraph hint for browser text layout.",
+      "justification": "Resolves an as-character graphic and frame spacing from the original Writer paragraph hint for browser text layout. Preserves the original graphic mirror item in each inline image projection. Carries the native graphic angle separately from the inline frame rect. Carries the actual crop item into inline image paint.",
       "knownViolations": [],
       "localSymbols": [
         "projectInlineGraphic"

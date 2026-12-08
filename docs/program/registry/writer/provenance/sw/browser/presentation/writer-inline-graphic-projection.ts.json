@@ -7,7 +7,10 @@
     "localPath": "apps/office/src/sw/browser/presentation/writer-inline-graphic-projection.ts",
     "rationale": "Resolves an as-character graphic and frame spacing from the original Writer paragraph hint for browser text layout.",
     "responsibilities": [
-      "Resolves an as-character graphic and frame spacing from the original Writer paragraph hint for browser text layout."
+      "Resolves an as-character graphic and frame spacing from the original Writer paragraph hint for browser text layout.",
+      "Preserves the original graphic mirror item in each inline image projection.",
+      "Carries the native graphic angle separately from the inline frame rect.",
+      "Carries the actual crop item into inline image paint."
     ],
     "evidence": {
       "local": [
@@ -18,6 +21,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/writer-view-projection.ts",
           "marker": "projectInlineFly"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ]
     },

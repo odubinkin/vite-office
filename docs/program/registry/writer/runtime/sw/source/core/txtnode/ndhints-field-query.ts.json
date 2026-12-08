@@ -19,9 +19,12 @@
       "divergenceClass": "none",
       "evidence": [
         "apps/office/src/sw/source/core/txtnode/ndhints-field-query.ts#GetOrdinaryFields",
-        "vendor/libreoffice-reference/sw/source/core/txtnode/ndhints.cxx#SwpHints::GetFirstPosSortedByWhichAndStart"
+        "vendor/libreoffice-reference/sw/source/core/txtnode/ndhints.cxx#SwpHints::GetFirstPosSortedByWhichAndStart",
+        "vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx#SwTextNode::GetTextAttrForCharAt",
+        "vendor/libreoffice-reference/sw/source/core/txtnode/attrlinebreak.cxx#SwTextLineBreak::SwTextLineBreak",
+        "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts#round-trips plain and clearing line breaks without duplicating their LF"
       ],
-      "justification": "Reads field and mark hints in the original text order and retains the represented native field type checks and visibility decisions.",
+      "justification": "Reads field and mark hints in the original text order and retains the represented native field type checks and visibility decisions. Enumerates owned line-break hints in native text order for serialization.",
       "knownViolations": [],
       "localSymbols": [
         "GetIndexMarks",
@@ -36,7 +39,8 @@
         "GetPageNumberFields",
         "GetDocStatFields",
         "GetDocInfoFields",
-        "GetDateTimeFields"
+        "GetDateTimeFields",
+        "GetLineBreaks"
       ],
       "upstreamSymbols": [
         "SwpHints::GetFirstPosSortedByWhichAndStart",

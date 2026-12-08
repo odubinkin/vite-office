@@ -1,6 +1,7 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
+import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
 import { GetRedlineMerge } from "../../source/core/text/redlnitr";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
@@ -296,7 +297,7 @@ export class BrowserWriterEditWindow {
       const shell = this.editWindow.GetView().GetWrtShell();
       if (shell.GetSelectedFlyFrame()) {
         if (event.key === "Escape") {
-          shell.UnselectFrame();
+          if (!shell.EndCropImage()) shell.UnselectFrame();
           event.preventDefault();
         } else if (event.key === "Backspace" || event.key === "Delete") {
           event.preventDefault();
@@ -480,6 +481,10 @@ export class BrowserWriterEditWindow {
     /** Prevents activation of semantic hyperlinks inside the editable surface. @param event - React click event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
+      if (this.SelectGraphicAtTarget(event.target)) {
+        event.preventDefault();
+        return;
+      }
       this.editWindow.GetView().GetWrtShell().UnselectFrame();
       if ((event.target as HTMLElement).closest("a[data-writer-hyperlink]") !== null)
         event.preventDefault();
@@ -494,7 +499,10 @@ export class BrowserWriterEditWindow {
       event.preventDefault();
       return true;
     }
-    if (event.target instanceof Element && event.target.closest("[data-writer-object-selected]")) {
+    if (
+      this.SelectGraphicAtTarget(event.target) ||
+      (event.target instanceof Element && event.target.closest("[data-writer-object-selected]"))
+    ) {
       const handled = this.editWindow.ContextMenu(
         undefined,
         /** Presents the native object context shelf. @param name - Native popup resource. @returns Nothing. */
@@ -513,6 +521,19 @@ export class BrowserWriterEditWindow {
     );
     if (handled) event.preventDefault();
     return handled;
+  }
+
+  /** Selects the native fly represented by a floating or inline graphic on the page. @param target - Browser input target. @returns Whether a graphic was found and selected. */
+  private SelectGraphicAtTarget(target: EventTarget): boolean {
+    if (!(target instanceof Element)) return false;
+    const graphic = target.closest<HTMLElement>(
+      "[data-writer-graphic-fly], [data-writer-inline-graphic]",
+    );
+    const name = graphic?.dataset.writerGraphicFly ?? graphic?.dataset.writerInlineGraphic;
+    if (name === undefined) return false;
+    const shell = this.editWindow.GetView().GetWrtShell();
+    const format = shell.GetDoc().GetSpzFrameFormats().FindFormatByName(name);
+    return format instanceof SwFlyFrameFormat && shell.SelectFlyFrame(format);
   }
 
   /** Opens keyboard context input at the live caret rectangle, retaining the original native PaM. @param event - Keyboard device request. @param execute - Final device presenter. @returns Whether handled. */
@@ -800,7 +821,7 @@ export class BrowserWriterEditWindow {
         if (text !== null && text.length > 0) this.editWindow.ReplaceSelection(text);
         break;
       case "insertLineBreak":
-        this.editWindow.SplitNode();
+        this.editWindow.InsertLineBreak();
         break;
       case "insertParagraph":
         this.editWindow.InsertParagraph();

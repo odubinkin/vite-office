@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svx/source/items/grfitem.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "page-values",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/svx/source/items/grfitem.ts#SvxGrfCrop",
+        "apps/office/src/svx/source/items/grfitem.ts#GraphicCropValues",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order",
+        "vendor/libreoffice-reference/svx/source/items/grfitem.cxx#SvxGrfCrop::QueryValue",
+        "vendor/libreoffice-reference/svx/source/items/grfitem.cxx#SvxGrfCrop::PutValue",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwCropGrf::Clone"
+      ],
+      "justification": "Stores the four original crop field values and implements the native UNO GraphicCrop and metric conversions. Unused localized item presentation and native pool hashing are outside this Writer slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SvxGrfCrop",
+        "GraphicCropValues"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "svx/source/items/grfitem.cxx",
+      "upstreamSymbols": [
+        "SvxGrfCrop::QueryValue",
+        "SvxGrfCrop::PutValue"
+      ]
+    }
+  }
+}

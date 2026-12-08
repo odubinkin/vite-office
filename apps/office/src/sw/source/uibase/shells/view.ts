@@ -1,6 +1,9 @@
 /** @fileoverview Owns the supported Writer view-shell execute/state handlers. */
 
+import { createGraphicSizeCheckSlot } from "./basesh-graphic-size";
+import { createInsertGraphicSlot } from "../uiview/view2";
 import { createCaptionSlot } from "../uiview/viewdlg2";
+import { createContourSlots } from "./basesh-contour";
 import { createWriterTableConversionSlots } from "./basesh-convert";
 import { createWriterFieldUpdateSlots, createWriterTableCellBackgroundSlot } from "./basesh";
 import {
@@ -56,10 +59,13 @@ export function createWriterViewCommandRegistry(
     /** Reads lifecycle command availability. @returns True outside a pending medium operation. */ (): boolean =>
       !target.IsStoragePending();
   return createWriterInterface([
+    ...createContourSlots(),
     ...createWriterFieldUpdateSlots(target.GetWrtShell()),
     createWriterTableCellBackgroundSlot(target.GetWrtShell()),
     ...createWriterTableConversionSlots(),
     createCaptionSlot(target),
+    createInsertGraphicSlot(target),
+    createGraphicSizeCheckSlot(target),
     {
       id: WRITER_COMMAND_IDS.tableNumberRecognition,
       capabilityId: "CAP-0137",

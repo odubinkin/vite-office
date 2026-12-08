@@ -13,7 +13,8 @@
       "CollectFlyAtFlyFrames",
       "GetFlySingleTable",
       "CollectSplitFlyTables",
-      "CollectPageTextFlyFrames"
+      "CollectPageFlyFrames",
+      "BoundFlyFrame"
     ],
     "upstreamSymbols": [
       "GetAnchorFrameContainingAnchPos"
@@ -24,7 +25,8 @@
       "V4DQJW as-character graphic checkpoint. Format collection can include as-character fly formats at their existing point attachments for package export.",
       "Indexes frame-bound text and raster dependants by the native parent section node.",
       "Admits a represented body-anchored split fly and borrows its exact single table section for native row pagination. The fly format remains the document owner.",
-      "Indexes text flies by physical page without manufacturing a paragraph anchor."
+      "Indexes text flies by physical page without manufacturing a paragraph anchor.",
+      "Enumerates all represented page-anchored fly sections, including raster owners, in native registration order."
     ],
     "omittedResponsibilities": [
       "Full fly frame formatting, contact registration and fly layout notification remain outside the represented projection."
@@ -66,6 +68,14 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/flycnt.ts",
+          "marker": "BoundFlyFrame"
         }
       ],
       "upstream": [
@@ -88,6 +98,18 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/layout/flylay.cxx",
           "marker": "SwPageFrame::AppendFlyToPage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::InitAnchoredObjList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/newfrm.cxx",
+          "marker": "AssertFlyPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx",
+          "marker": "SwRootFrame::AssertFlyPages"
         }
       ]
     }

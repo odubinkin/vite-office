@@ -252,6 +252,26 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-page-style-errors.test.ts",
           "marker": "testPageStyleLayoutDefault"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -446,6 +466,30 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/odfimport/odfimport.cxx",
           "marker": "testPageStyleLayoutDefault"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContourAPI"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/xmllinebreakcontext.cxx",
+          "marker": "SvXMLLineBreakContext::startFastElement"
         }
       ]
     },
@@ -505,7 +549,11 @@
       "Applies named styles before master-page text and restores the normal cursor and page layout association.",
       "Applies global line settings with the original character style lookup after the common style pool is populated.",
       "Prefers the common numbering style to an automatic definition of the same raw name and creates fallback rules through the original Writer NumberingRules service.",
-      "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references."
+      "Registers original master-page display names before resolving page-layout and follow links and applying deferred paragraph page-style references.",
+      "Resolves inherited image mirror properties across the original graphic style chain.",
+      "Retains effective named graphic crop properties for native image import.",
+      "Binds the frame's sibling contour element to the imported graphic node.",
+      "Connects the xmloff clearing line-break callback to the Writer paragraph."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/filter/xml/xmlimp.cxx",

@@ -1,6 +1,10 @@
 /** @fileoverview Ports the anonymous-namespace format-change numbering helpers from pinned sw/source/core/txtnode/ndtxt.cxx; split from ndtxt.ts to preserve the module-size gate. */
 import type { UpdateAttrHint } from "../../../inc/hints";
 import {
+  RES_BREAK,
+  RES_KEEP,
+  RES_PAGEDESC,
+  RES_PARATR_SPLIT,
   RES_PARATR_LIST_ID,
   RES_PARATR_LIST_LEVEL,
   RES_PARATR_LIST_ISRESTART,
@@ -23,12 +27,22 @@ export function CopyDirectListLevel(node: SwTextNode): boolean {
   );
 }
 
-/** Applies represented MakeNewTextNode and SplitContentNode list/style defaults to logical paragraphs. @param prefix - Leading paragraph retaining original items. @param suffix - Prepared continuation. @param atEnd - Whether the split reaches the original text end. @returns Nothing. */
+/** Applies represented MakeNewTextNode and SplitContentNode formatting defaults to logical paragraphs. @param prefix - Leading paragraph retaining original items. @param suffix - Prepared continuation. @param atEnd - Whether the split reaches the original text end. @param restoring - Whether redo is reusing a detached continuation. @returns Nothing. */
 export function PrepareSplitTextNodeFormat(
   prefix: SwTextNode,
   suffix: SwTextNode,
   atEnd: boolean,
+  restoring: boolean,
 ): void {
+  if (restoring) {
+    suffix.ResetAllAttr();
+    suffix.ChgFormatColl(prefix.GetTextFormatColl(), false);
+  }
+  const direct = prefix.GetpSwAttrSet();
+  if (direct) suffix.SetAttr(direct);
+  // Direct flow attributes belong to the leading paragraph after MakeNewTextNode.
+  for (const which of [RES_PAGEDESC, RES_BREAK, RES_KEEP, RES_PARATR_SPLIT])
+    suffix.ResetAttr(which);
   const collection = prefix.GetTextFormatColl(),
     parentIsOutline = prefix.IsOutline(),
     setListLevel = !CopyDirectListLevel(prefix);

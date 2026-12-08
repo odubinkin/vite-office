@@ -1,0 +1,73 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+    "rationale": "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection. Earlier paragraph exclusions from negative-positioned objects, vertical and list line formatting, and non-body stories remain outside this slice.",
+    "responsibilities": [
+      "Shapes actual formatted text on both sides of interior body graphics using browser geometry, and supplies source-ordered fly-separated segments to native paragraph pagination and editing projection.",
+      "Projects same-page graphics into following body masters, including anchor-only surround resolution against each receiving master.",
+      "Supplies mounted horizontal anchor-only object bounds to native frame sizing, including run-through graphics.",
+      "Shapes and invalidates lines around body text flies using the same page-local rectangles and surround resolution as graphics.",
+      "Projects page-owned fly bounds against body fragments on their own physical page, using that page's printable bottom."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "A CSS float represents an exclusion touching a print edge; centered objects with text on both sides still need a two-sided line formatter."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "measureWriterFlyTextLines"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "useWriterFlyLineMeasurement"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "useWriterFlyLineExclusion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "WriterFlyLineExclusion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "WriterFlyLineAnchor"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "finds all free portions between merged fly exclusions"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-fly-line-measurement.ts",
+          "marker": "neighborExclusions"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "retains the anchor-only inclusive bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        }
+      ]
+    }
+  }
+}

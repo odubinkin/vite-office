@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/browser/editor/writer-graphic-crop-context.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sw/browser/editor/writer-graphic-crop-context.ts#WriterGraphicCropContext",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx#enters Crop from the native graphic context menu",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx#SwFEShell::StartCropImage",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::addCropHandles"
+      ],
+      "justification": "Binds the selected native fly's Crop drag mode to the active graphic view. The browser passes the original crop input through React context into the mounted drawing surface.",
+      "knownViolations": [],
+      "localSymbols": [
+        "WriterGraphicCropContext"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

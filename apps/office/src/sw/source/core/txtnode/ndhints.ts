@@ -4,6 +4,7 @@
 
 import type { SwFormatRuby } from "./fmtatr2";
 import * as fields from "./ndhints-field-query";
+import { SwTextLineBreak } from "./attrlinebreak";
 import { SwTextTOXMark } from "./atrtox";
 import { SwTextRefMark } from "./atrref";
 import { RES_TXTATR_REFMARK, RES_TXTATR_TOXMARK } from "../../../inc/hintids";
@@ -35,12 +36,13 @@ import {
   RES_TXTATR_FIELD,
   RES_TXTATR_AUTOFMT,
   RES_TXTATR_FLYCNT,
+  RES_TXTATR_LINEBREAK,
   WRITER_CHARACTER_WHICH_RANGES,
 } from "../../../inc/hintids";
 import type { SwTextNode } from "./ndtxt";
 import type { SwAttrPool } from "../attr/swatrset";
 import { MakeTextAttr, MergeTextNodePortions } from "./thints";
-import { SwTextCharFormat, SwTextINetFormat, SwTextRuby } from "./txtatr2";
+import { SwTextCharFormat, SwTextINetFormat } from "./txtatr2";
 import { AdjustInsertTextHints, EraseTextHints, UpdateTextHints } from "./ndtxt-hint-update";
 import {
   NormalizeOwnedTextHints,
@@ -74,7 +76,13 @@ type RangedTextAttr = SwTextAttrEnd<
 >;
 /** Point and ranged attributes share the three native indexes. */
 export type TextNodeAttribute =
-  RangedTextAttr | SwTextFlyCnt | SwTextField | SwTextOrdinaryField | SwTextTOXMark | SwTextRefMark;
+  | RangedTextAttr
+  | SwTextFlyCnt
+  | SwTextField
+  | SwTextOrdinaryField
+  | SwTextTOXMark
+  | SwTextRefMark
+  | SwTextLineBreak;
 
 /** Stores directly formatted text portions in three native ordered maps. */
 export class SwpHints {
@@ -102,16 +110,7 @@ export class SwpHints {
     if (node !== undefined && node.GetDoc().GetAttrPool() !== this.pool)
       throw new Error("Writer hints require the owning document pool.");
     this.m_pTextNode = node;
-    for (const hint of this.m_HintsByStart)
-      if (
-        hint instanceof SwTextINetFormat ||
-        hint instanceof SwTextRuby ||
-        hint instanceof SwTextCharFormat ||
-        hint instanceof SwTextField ||
-        hint instanceof SwTextTOXMark ||
-        hint instanceof SwTextRefMark
-      )
-        hint.ChgTextNode(node);
+    for (const hint of this.m_HintsByStart) if ("ChgTextNode" in hint) hint.ChgTextNode(node);
   }
 
   private m_HintsByStart: TextNodeAttribute[] = [];
@@ -134,30 +133,14 @@ export class SwpHints {
   private set hintsByStart(hints: TextNodeAttribute[]) {
     for (const hint of this.m_HintsByStart) {
       hint.m_pHints = undefined;
-      if (
-        hint instanceof SwTextINetFormat ||
-        hint instanceof SwTextRuby ||
-        hint instanceof SwTextCharFormat ||
-        hint instanceof SwTextField ||
-        hint instanceof SwTextTOXMark ||
-        hint instanceof SwTextRefMark
-      )
-        hint.ChgTextNode(undefined);
+      if ("ChgTextNode" in hint) hint.ChgTextNode(undefined);
     }
     this.m_HintsByStart = hints;
     this.m_HintsByEnd = [...hints].sort(compareHintsByEnd);
     this.m_HintsByWhichAndStart = [...hints].sort(compareHintsByWhichAndStart);
     for (const hint of hints) {
       hint.m_pHints = this;
-      if (
-        hint instanceof SwTextINetFormat ||
-        hint instanceof SwTextRuby ||
-        hint instanceof SwTextCharFormat ||
-        hint instanceof SwTextField ||
-        hint instanceof SwTextTOXMark ||
-        hint instanceof SwTextRefMark
-      )
-        hint.ChgTextNode(this.m_pTextNode);
+      if ("ChgTextNode" in hint) hint.ChgTextNode(this.m_pTextNode);
     }
     this.m_StartMapNeedsSortingRange = [0x7fffffff, -1];
     this.m_EndMapNeedsSortingRange = [0x7fffffff, -1];
@@ -373,11 +356,16 @@ export class SwpHints {
     offset: number,
     which: typeof RES_TXTATR_REFMARK,
   ): SwTextRefMark | undefined;
+  /** Looks up a clearing line break at its dummy LF. @param offset - UTF-16 offset. @param which - Line-break identity. @returns Owning line-break hint. */
+  public GetTextAttrForCharAt(
+    offset: number,
+    which: typeof RES_TXTATR_LINEBREAK,
+  ): SwTextLineBreak | undefined;
   /** Queries an owned point of the requested family. @param offset - Text offset. @param which - Requested family. @returns Point or undefined. */
   public GetTextAttrForCharAt(
     offset: number,
     which: number = RES_TXTATR_FLYCNT,
-  ): SwTextFlyCnt | SwTextField | SwTextOrdinaryField | SwTextTOXMark | SwTextRefMark | undefined {
+  ): TextNodeAttribute | undefined {
     const hints = this.hintsByStart;
     for (let i = hintPositionBound(hints, offset, false); hints[i]?.GetStart() === offset; ++i) {
       const hint = hints[i];
@@ -386,6 +374,8 @@ export class SwpHints {
     }
     return undefined;
   }
+
+  GetLineBreaks = fields.GetLineBreaks;
 
   GetIndexMarks = fields.GetIndexMarks;
 
@@ -464,7 +454,9 @@ export class SwpHints {
       if (hint.start >= start && hint.start < end) {
         if (hint instanceof SwTextField) result.Insert(hint.Copy(hint.start - start));
         else if (
-          (hint instanceof SwTextTOXMark || hint instanceof SwTextRefMark) &&
+          (hint instanceof SwTextTOXMark ||
+            hint instanceof SwTextRefMark ||
+            hint instanceof SwTextLineBreak) &&
           hint.HasDummyChar()
         )
           result.Insert(hint.clone(-start));
@@ -948,7 +940,11 @@ export class SwpHints {
     const result = new SwpHints(pool, this.entries());
     for (const hint of this.hintsByStart)
       if (hint instanceof SwTextField) result.Insert(hint.Copy(hint.start));
-      else if (hint instanceof SwTextTOXMark || hint instanceof SwTextRefMark)
+      else if (
+        hint instanceof SwTextTOXMark ||
+        hint instanceof SwTextRefMark ||
+        hint instanceof SwTextLineBreak
+      )
         result.Insert(hint.clone());
     return result;
   }
@@ -967,7 +963,8 @@ export class SwpHints {
     for (const hint of this.hintsByStart)
       if (hint instanceof SwTextField) result.Insert(hint.Copy(hint.start, pool.GetDoc()));
       else if (hint instanceof SwTextTOXMark) result.Insert(hint.CopyTOXMark(pool.GetDoc()));
-      else if (hint instanceof SwTextRefMark) result.Insert(hint.clone());
+      else if (hint instanceof SwTextRefMark || hint instanceof SwTextLineBreak)
+        result.Insert(hint.clone());
     return result;
   }
 }

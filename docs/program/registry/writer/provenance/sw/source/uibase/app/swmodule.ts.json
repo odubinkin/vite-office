@@ -7,7 +7,8 @@
     "localPath": "apps/office/src/sw/source/uibase/app/swmodule.ts",
     "upstreamPath": "sw/source/uibase/app/swmodul1.cxx",
     "localSymbols": [
-      "SwModule"
+      "SwModule",
+      "GetInsertConfig"
     ],
     "upstreamSymbols": [
       "SwModule::ApplyUserMetric"
@@ -15,7 +16,8 @@
     "preservedResponsibilities": [
       "TaskXBHM4Z: Original text/web metric owners,conditional global update,V-before-H matching-view application and independent ruler updates;logical actual-view registration uses JS lifetime. Full application singleton/bootstrap,VCL window and services remain unported.",
       "Module-global Writer defaults checkpoint: SwModule explicitly initializes/gets/removes its owned ItemInfoPackageSwAttributes; its getter requires initialization. Existing browser singleton bootstrap invokes the source swdll initialization boundary. SwDoc injects that package into the two-argument SwAttrPool constructor, while GetDfltAttr directly borrows the global package. Exact163 native Which/slot/flag entries are extracted from pinned init.cxx and macro/Which declarations. Represented defaults share actual static ItemInfo/default identities across documents/pool copies; sparse snapshot registration accepts actual static/dynamic metadata without value cloning. Global fonts use GetDefaultFonts. Existing document-creation font preferences and two-line orphan/widow values are user overlays, distinct from global defaults (orphan/widow zero). Strict lifecycle, identity, reset/copy, complete metadata/slot map and current consumer tests cover this path. Unrepresented native item classes retain no fabricated value; existing generic paragraph bool/count/break value carriers, full InitNew conditions/configuration and full native pool/ABI still require separate alignment. No whole-filter, module or goal promotion.",
-      "Lazily owns the shared Writer Navigator configuration used by new content trees."
+      "Lazily owns the shared Writer Navigator configuration used by new content trees.",
+      "Owns the shared Writer insert caption settings at the module boundary."
     ],
     "omittedResponsibilities": [
       "Only the explicitly consumed measurement responsibilities are represented;full native module and broad parity remain unverified."
@@ -33,6 +35,18 @@
         {
           "path": "apps/office/src/sw/source/uibase/app/swmodule.ts",
           "marker": "GetNavigationConfig"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/app/swmodule.ts",
+          "marker": "GetInsertConfig"
         }
       ],
       "upstream": [
@@ -43,6 +57,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/app/swmodul1.cxx",
           "marker": "SwModule::GetNavigationConfig"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwModuleOptions::GetCapOption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx",
+          "marker": "SwCaptionOptPage::FillItemSet"
         }
       ]
     },

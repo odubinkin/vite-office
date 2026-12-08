@@ -1,5 +1,6 @@
 /** @fileoverview Writer text-frame fragments over visible Writer paragraphs, after browser line layout. */
 
+import type { SwTextFlyAnchorBounds } from "./txtfly";
 import { GetRedlineMerge, GetRedlineMerges, type MergedPara } from "./redlnitr";
 import type { SwModify } from "../../../inc/calbck";
 import type { SwModelHint } from "../../../inc/hints";
@@ -90,21 +91,32 @@ export function projectSwLineNumbers(
   );
 }
 
+/** One visible text span separated from its neighbors by fly portions. */
+export interface SwTextLineSegment {
+  readonly start: number;
+  readonly end: number;
+  readonly left: number;
+  readonly width: number;
+}
+
 /** One shaped visual line, in source-node UTF-16 coordinates and Writer twips. */
 export interface SwTextLine {
   readonly end: number;
   readonly height: number;
   readonly start: number;
+  readonly segments?: readonly SwTextLineSegment[];
 }
 
 /** Measurement of one text node supplied by the active device. */
 export interface SwTextFrameMeasurement {
   readonly id: string;
+  readonly anchorBounds?: readonly SwTextFlyAnchorBounds[];
   readonly lines: readonly SwTextLine[];
 }
 
 /** Core layout values of one canonical text node paired with device-shaped lines. */
 export interface SwTextFrameInput {
+  readonly anchorBounds?: readonly SwTextFlyAnchorBounds[];
   readonly merged?: MergedPara;
   readonly hidden?: boolean;
   readonly sectionHidden?: boolean;
@@ -203,6 +215,7 @@ export function createSwTextFrameInputs(
           ? { hidden: true }
           : {}),
         lines: measurement.lines,
+        ...(measurement.anchorBounds ? { anchorBounds: measurement.anchorBounds } : {}),
         lowerSpacing: spacing.GetLower(),
         style: properties.GetParagraphStyle(),
         contextualSpacing: spacing.GetContext(),
@@ -269,21 +282,26 @@ export class SwTextFrame extends SwContentFrame {
       this.SetCompletePaint();
     }
   }
-  /** Registers the original node and retains the browser device fragment fields. @param node - Original text owner. @param nodeId - Device projection identity. @param start - Frame start. @param end - Frame end. @param topSpacing - Frame spacing. @param lines - Device-shaped lines. @param sibling - Existing native frame supplying the original root. @param hidden - Whether the original frame has zero height and skips paint. @param merged - Visible merged paragraph, when tracked deletions are hidden. @returns Frame. */
+  /** Registers the original node and retains the browser device fragment fields. @param node - Original text owner. @param nodeId - Device projection identity. @param start - Frame start. @param end - Frame end. @param topSpacing - Frame spacing. @param lines - Device-shaped lines. @param sibling - Existing native frame supplying the original root. @param hidden - Whether the original frame has zero height and skips paint. @param merged - Visible merged paragraph, when tracked deletions are hidden. @param flyBottomSpacing - Portion of the frame below the last visual line due to its anchored objects. @returns Frame. */
   public constructor(
     node: SwTextNode,
     public readonly nodeId: string,
     public readonly start: number,
     public readonly end: number,
     public readonly topSpacing: number,
-    lines: readonly SwTextLine[],
+    private readonly lines: readonly SwTextLine[],
     sibling?: SwFrame,
     private readonly hidden = false,
     private readonly merged?: MergedPara,
+    public readonly flyBottomSpacing = 0,
   ) {
     super(node, sibling);
     this.mnFrameType = SwFrameType.Txt;
     this.#para = createSwParaPortion(lines);
+  }
+  /** Returns the measured device lines of this master or follow. @returns Physical lines, including their optional fly-separated spans. */
+  public GetDeviceTextLines(): readonly SwTextLine[] {
+    return this.lines;
   }
   /** Reads the native visible text mapping. @returns Merged paragraph or absence. */
   public GetMergedPara(): MergedPara | undefined {
@@ -386,13 +404,14 @@ export function getSwTextFrameGap(
   return Math.max(lower, upper);
 }
 
-/** Makes one frame from a consecutive range of measured lines. @param input - Source text node lines. @param firstLine - First line index. @param lastLine - Last line index. @param topSpacing - Gap before the frame. @param sibling - Existing native frame supplying the original root. @returns Master or follow frame. */
+/** Makes one frame from a consecutive range of measured lines. @param input - Source text node lines. @param firstLine - First line index. @param lastLine - Last line index. @param topSpacing - Gap before the frame. @param sibling - Existing native frame supplying the original root. @param flyBottomSpacing - Additional frame extent below the last line. @returns Master or follow frame. */
 export function makeSwTextFrame(
   input: SwTextFrameInput,
   firstLine: number,
   lastLine: number,
   topSpacing: number,
   sibling?: SwFrame,
+  flyBottomSpacing = 0,
 ): SwTextFrame {
   const first = input.lines[firstLine];
   const last = input.lines[lastLine];
@@ -408,6 +427,7 @@ export function makeSwTextFrame(
     sibling,
     false,
     input.merged,
+    flyBottomSpacing,
   );
 }
 

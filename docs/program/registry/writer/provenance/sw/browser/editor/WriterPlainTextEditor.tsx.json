@@ -172,6 +172,50 @@
         {
           "path": "apps/office/e2e/writer-navigator.spec.ts",
           "marker": "selects and traverses actual inline images"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
+          "marker": "enters Crop from the native graphic context menu"
+        },
+        {
+          "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
+          "marker": "rotating a wrapped graphic updates the shaped line"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps subsequent body text around an editable text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/e2e/writer-frame-properties.spec.ts",
+          "marker": "restores a parity page's header while a fly is anchored to it"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors text frames and floating graphics by physical page"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors inline images in paragraphs and table cells after changing their physical page"
         }
       ],
       "upstream": [
@@ -251,7 +295,19 @@
       "Iteration253 verified targeted closure:202 unique related cases including5 fresh actual native editor ownership cases pass,0 unresolved0 passing replay. Initial155pass1 fresh fixture failure retained; failed test now exercises actual editor owner changes with original native session projections, preserving first/second text and receiver identity assertions. Unexecuted document-key/title/modal/focus scenarios and one new native ruler visibility case close current-source coverage. Changed2/app318 all-four100 uses actual current counters,316 whole byte-identical modules and122 complete unchanged declarations/bodies/enclosing conditions/all mapped locations from252; no changed outer function transfer or individual counter sanitization. Two old detached fixtures now explicitly own real SwView/SwDocShell and close after UI teardown; all66 literal assertions retained,509 other test files byte-identical. Native root frame-format/page/body/follows and overall parity remain unverified. Workbench retains initial viewStore on session prop replacement, a separate recorded follow-up. Four canonical history/status/default/classification/evidence prefixes preserved. No full253; next full257 then verified failure repair and requested goal pause.",
       "Correction WGQ8944/10 after full baseline SZKQTN moves native width ownership to original RES_FRM_SIZE items and registers SwTable as an original SwClient. Direct, inherited, legacy and existing batched deltas resize original independent boxes with source cumulative integer rounding; paired native table lock prevents separator adjustment from general double-scaling. Complete new cell sizes use Variable width/zero-height as swtable.cxx. SaveTable owns/restores direct original frame item sets under native locks and invalidates actual original frames instead of replaying a scalar width adapter. Connected deletion releases original physical and model clients; React captures render-time table keys before native owner death. Native frame formatting/document separator normalization read effective original size, ignoring stale transport width. Existing SwTableBox and SwTableLine class bodies are physically separated into swtable-boxline.ts to honor the unchanged authored-file size gate, with original class identities and exports retained and no forwarding adapter. Full orientation/spacing/frame-type/default/copy/Repeat/master/follow/nested/merged/root/VCL families remain unrepresented/unverified; missing-size flat-builder fallback remains an explicit unverified boundary. All prior status/default/classification/evidence/responsibility prefixes and registered recovery/open/save/settings deviations preserved; no whole-module or goal promotion. Actual final-source targeted verification is recorded in task202610091947-WGQ894.",
       "Task202610101929-ECR55T replaces stored text-frame follow classification with actual original SwFlowFrame preceding/follow links. TypeScript composition represents the native C++ multiple-inheritance owner; SetFollow replacement/re-chaining and destruction follow source order without stitching. Original SwContentFrame clients delegate typed links and release them on destruction. Represented unmerged SwTextFrame GetOffset/GetFrameAtPos follows native boundary ties and existing SwTextCursor right-margin affinity. Pagination and retained-frame reconciliation repair actual same-node chains after candidate/discarded frame cleanup; React renders IsFollow rather than a detached boolean. Actual native owners, mounted edit/history and Chromium physical bullet continuation/reformat/edit/undo/redo/reopen checks cover this bounded correction. Cursor motion still uses the measured cursor map and MoveTextFrameMargin; native GetFrameOfModify/GetAdjFrameAtPos, root/page/content hierarchy, merged/vertical/native geometry, flow lock/undersize/fly flags/placement, redlines and text Prepare/callbacks, rich units/global Repeat remain unrepresented or unverified. Browser device fragment fields remain. All historical statuses/defaults/classifications/responsibility/evidence and registered recovery/open/save/settings deviations are retained; no whole-module or goal parity promotion.",
-      "Paints native anchored text frames at their actual body or cell occurrence and registers their content in the shared editor cursor surface."
+      "Paints native anchored text frames at their actual body or cell occurrence and registers their content in the shared editor cursor surface.",
+      "Reuses native fly anchors when painting nested graphics before or after their caption paragraph.",
+      "Supplies the physical page number when painting graphics bound to a parent fly.",
+      "Projects the selected native fly's Crop input into the mounted editing view.",
+      "Admits anchored graphic wrapping in the browser body block flow.",
+      "Passes centered graphic exclusions to the original offscreen paragraph measurement and uses the resulting master/follow lines for paint.",
+      "Supplies original mounted body paragraph fragments to the fly line device.",
+      "Keeps positioned anchor geometry and device line measurements together through layout and enables the frame clearance in body paint.",
+      "Supplies the active native body anchor fragment to its editable text fly.",
+      "Paints the original text and raster objects on their assigned physical pages and connects their line geometry to the body.",
+      "Uses core page-story admission to paint the headers and footers of revived parity pages.",
+      "Passes physical page identity to frame positioning independently of visible folio numbering.",
+      "Supplies the physical page of the visible text device to native inline portions, including table descendants and text-frame sections."
     ]
   },
   "legacyOrder": 79

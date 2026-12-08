@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/attr/swatrset.fly.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/attr/swatrset.fly.ts#registerWriterFlyItems",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/sw/source/core/attr/swatrset.cxx#SwAttrPool::SwAttrPool",
+        "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#new SwMirrorGrf",
+        "vendor/libreoffice-reference/sw/inc/hintids.hxx#RES_GRFATR_ROTATION",
+        "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#new SwRotationGrf",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#applies the Image rotation angle and original increments",
+        "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx#SwCropGrf::Clone",
+        "vendor/libreoffice-reference/sw/source/core/bastyp/init.cxx#new SwCropGrf",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs"
+      ],
+      "justification": "Registers the native fly item defaults and their typed transfer factories including the original graphic mirror item. Other Writer attribute groups remain with their original pool registration owners. Registers the original graphic rotation default and a complete typed restore factory. Restores the original signed crop edges as a native typed item.",
+      "knownViolations": [],
+      "localSymbols": [
+        "registerWriterFlyItems"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/attr/swatrset.cxx",
+      "upstreamSymbols": [
+        "SwAttrPool::SwAttrPool"
+      ]
+    }
+  }
+}

@@ -1,11 +1,16 @@
 /** @fileoverview Implements the bounded SwUndoInsert and normal SwUndoReplace actions from pinned LibreOffice unins.cxx. */
 
+import { SwFormatAnchor } from "../../../inc/fmtanchr";
 import { RES_KEEP } from "../../../inc/hintids";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
-import { MakeFlySection } from "../doc/doclay";
-import type { SwFlyFrameFormat } from "../layout/atrfrm";
+import { InsertLabel, MakeFlySection, type SwLabelOptions } from "../doc/doclay";
+import { GetCaptionFlyMarker, InsertGraphicLabel, type SwCaptionFly } from "../doc/doclay-caption";
+import type { Graphic } from "../../../../vcl/source/gdi/graph";
+import { MirrorGraph, SwMirrorGrf } from "../graphic/grfatr";
+import type { SwGrfNode } from "../graphic/ndgrf";
+import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetFlyDeletionSource, SwUndoDelLayFormat } from "./undobj1";
 import { SwInsertRedline } from "./unredln-insert";
 import { SwNodeRange } from "../../../inc/ndindex";
@@ -31,6 +36,47 @@ import {
   type SwUndoCursorState,
   type SwUndoRedoContext,
 } from "./undobj";
+
+/** Native reread history swaps only the embedded graphic payload at its original node position. */
+export class SwUndoReRead extends SwUndo {
+  private readonly position: number;
+  private graphic: Graphic;
+  private mirror: MirrorGraph;
+
+  /** Saves original graphic data before rereading it. @param range - Native selected graphic range. @param node - Actual original graphic node. @returns Nothing. */
+  public constructor(range: SwPaM, node: SwGrfNode) {
+    super("Replace Image");
+    this.position = range.GetPoint().GetNodeIndex();
+    this.graphic = node.GetGraphic();
+    this.mirror = node.GetMirrorGrf().GetValue();
+  }
+
+  /** Exchanges the saved and current embedded image and restores its native fly selection. @param context - Writer history context. @returns Nothing. */
+  private SetAndSave(context: SwUndoRedoContext): void {
+    const nodes = context.GetDoc().GetNodes();
+    if (this.position >= nodes.Count()) return;
+    const node = nodes.at(this.position).GetGrfNode();
+    if (!node) return;
+    const previous = this.graphic;
+    const oldMirror = this.mirror;
+    this.graphic = node.GetGraphic();
+    this.mirror = node.GetMirrorGrf().GetValue();
+    node.ReRead(previous);
+    if (oldMirror !== MirrorGraph.Dont) node.SetAttr(new SwMirrorGrf());
+    const fly = node.GetFlyFormat();
+    if (fly instanceof SwFlyFrameFormat) context.RestoreFlySelection?.(fly);
+  }
+
+  /** Restores the original embedded image. @param context - Writer history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.SetAndSave(context);
+  }
+
+  /** Restores the replacement embedded image. @param context - Writer history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    this.SetAndSave(context);
+  }
+}
 
 /** Character class retained by Writer's insert grouping policy. */
 export type SwUndoInsertGroup = "delimiter" | "word";
@@ -541,15 +587,21 @@ export class SwUndoInsLayFormat extends SwUndo {
 export class SwUndoInsertLabel extends SwUndo {
   private detached = false;
 
-  /** Captures the inserted paragraph and the original table keep item. @param node - Inserted label. @param boundary - Original insertion boundary. @param before - Displayed cursor. @param table - Table with a following caption. @param keep - Prior explicit table keep item. @returns Nothing. */
+  private readonly node: SwTextNode;
+
+  /** Captures cursor indices before inserting the label and retains the old keep item. @param doc - Document owner. @param boundary - Original insertion boundary. @param options - Accepted label. @param keepWithTable - Keep a leading label with its table. @param before - Displayed cursor. @param table - Table with a following caption. @param keep - Prior explicit table keep item. @returns Nothing. */
   public constructor(
-    private readonly node: SwTextNode,
+    doc: SwDoc,
     private readonly boundary: SwNode,
+    options: SwLabelOptions,
+    keepWithTable: boolean,
     before: SwUndoCursorState,
     private readonly table?: SwTableNode,
     private readonly keep?: SfxPoolItem,
   ) {
-    super("Insert Caption", before, before);
+    super("Insert Caption", before);
+    this.node = InsertLabel(doc, boundary, options, keepWithTable);
+    this.SetAfterCursor(before);
   }
 
   /** Removes the label and restores original table formatting. @param context - Writer history context. @returns Nothing. */
@@ -576,6 +628,147 @@ export class SwUndoInsertLabel extends SwUndo {
   public override Dispose(): void {
     if (this.detached) this.node.GetNodes().DestroyDetachedSection([this.node]);
     this.keep?.Dispose();
+    super.Dispose();
+  }
+}
+
+/** Retains the caption fly and the original graphic's attributes as one Insert Label action. */
+export class SwUndoInsertObjectLabel extends SwUndo {
+  private removed: SwUndoDelLayFormat | undefined;
+
+  private readonly label: SwCaptionFly;
+
+  /** Inserts the wrapper between the original and final numeric cursor snapshots. @param graphic - Original graphic. @param options - Accepted label options. @param cursor - Native text cursor. @returns Nothing. */
+  public constructor(
+    graphic: SwFlyFrameFormat,
+    options: SwLabelOptions,
+    cursor: SwUndoCursorState,
+  ) {
+    super("Insert Caption", cursor);
+    this.label = InsertGraphicLabel(graphic, options);
+    this.SetAfterCursor(cursor);
+  }
+
+  /** Returns the frame selected after graphic caption insertion. @returns New wrapper. */
+  public GetFormat(): SwFlyFrameFormat {
+    return this.label.format;
+  }
+
+  /** Restores the original graphic selection after its wrapper is detached. @param context - Active history context. @returns Nothing. */
+  public override UndoWithContext(context: SwUndoRedoContext): void {
+    super.UndoWithContext(context);
+    context.RestoreFlySelection?.(this.label.graphic);
+  }
+
+  /** Reselects the restored caption wrapper. @param context - Active history context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    super.RedoWithContext(context);
+    context.RestoreFlySelection?.(this.label.format);
+  }
+
+  /** Returns the original anchor and attributes before moving the wrapper into history. @param context - Active history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    const { graphic, format, newItems, oldItems } = this.label;
+    const marker = GetCaptionFlyMarker(format);
+    for (const item of newItems.entries())
+      if (!oldItems.GetItemIfSet(item.Which(), false)) graphic.ResetFormatAttr(item.Which());
+    graphic.SetFormatAttrSet(oldItems);
+    marker?.SetFlyFormat(graphic);
+    this.removed = new SwUndoDelLayFormat(format);
+    context.GetDoc().getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Restores the caption fly before reapplying the nested graphic's settings. @param context - Active history context. @returns Nothing. */
+  protected override RedoImpl(context: SwUndoRedoContext): void {
+    const { graphic, label, newItems } = this.label;
+    this.removed?.Restore(GetCaptionFlyMarker(graphic));
+    this.removed = undefined;
+    const position = new SwPosition(label);
+    const anchor = new SwFormatAnchor(RndStdIds.FLY_AT_PARA);
+    try {
+      anchor.SetAnchor(position);
+      graphic.SetFormatAttr(anchor);
+      graphic.SetFormatAttrSet(newItems);
+    } finally {
+      anchor.Dispose();
+      position.Dispose();
+    }
+    context.GetDoc().getIDocumentFieldsAccess().UpdateRefFields();
+  }
+
+  /** Releases retained formats and the copied graphic items. @returns Nothing. */
+  public override Dispose(): void {
+    this.removed?.Dispose();
+    this.label.oldItems.Dispose();
+    this.label.newItems.Dispose();
+    super.Dispose();
+  }
+}
+
+/** Retains a newly inserted native graphic fly independently of its optional caption. */
+export class SwUndoInsGraphic extends SwUndo {
+  private readonly format: SwFlyFrameFormat;
+  private readonly anchor: SwUndoCursorState["point"];
+  private removed: SwUndoDelLayFormat | undefined;
+  private readonly redline: SwInsertRedline | undefined;
+
+  /** Captures original cursor indices before the graphic allocates its native section. @param cursor - Current Writer selection. @param inline - Whether the image occupies an as-character marker. @param insert - Native document insertion at the captured position. @returns Nothing. */
+  public constructor(
+    cursor: SwUndoCursorState,
+    inline: boolean,
+    insert: (range: SwPaM) => SwFlyFrameFormat,
+  ) {
+    super("Insert Image", cursor);
+    this.anchor = cursor.point;
+    const { node, offset } = this.anchor;
+    const point = new SwPosition(node, offset);
+    this.redline = inline ? SwInsertRedline.Create(node, offset) : undefined;
+    const range = new SwPaM(point);
+    try {
+      this.redline?.BeforeInsert(node, offset);
+      this.format = insert(range);
+      this.redline?.AfterInsert(node, offset, node, offset + 1);
+      this.SetAfterCursor(cursor);
+    } finally {
+      range.Dispose();
+      point.Dispose();
+    }
+  }
+
+  /** Borrows the actual inserted graphic format. @returns Connected fly. */
+  public GetFormat(): SwFlyFrameFormat {
+    return this.format;
+  }
+
+  /** Leaves graphic selection and retains its native nodes for redo. @param context - Active history context. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    context.RestoreFlySelection?.();
+    const source = GetFlyDeletionSource(this.format);
+    if (!source) throw new Error("Writer image history requires its original fly.");
+    this.redline?.BeforeUndo(this.anchor.node);
+    this.removed = new SwUndoDelLayFormat(source);
+    this.redline?.AfterUndo(this.anchor.node);
+  }
+
+  /** Restores the object selection after the original text cursor has been restored. @param context - Active history context. @returns Nothing. */
+  public override RedoWithContext(context: SwUndoRedoContext): void {
+    super.RedoWithContext(context);
+    context.RestoreFlySelection?.(this.format);
+  }
+
+  /** Reconnects the graphic and its original anchor. @returns Nothing. */
+  protected override RedoImpl(): void {
+    const { node, offset } = this.anchor;
+    this.redline?.BeforeInsert(node, offset);
+    this.removed?.Restore();
+    this.removed = undefined;
+    this.redline?.AfterInsert(node, offset, node, offset + 1);
+  }
+
+  /** Destroys the detached fly if the redo history is discarded. @returns Nothing. */
+  public override Dispose(): void {
+    this.removed?.Dispose();
+    this.redline?.Dispose();
     super.Dispose();
   }
 }

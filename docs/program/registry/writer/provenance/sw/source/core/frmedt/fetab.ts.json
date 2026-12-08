@@ -11,7 +11,12 @@
       "GetMouseTabCols",
       "SetMouseTabCols",
       "GetTabCols_",
-      "GetPhyPageNum"
+      "GetPhyPageNum",
+      "SelectFlyFrame",
+      "StartCropImage",
+      "EndCropImage",
+      "GetCropFly",
+      "SetTableAttr"
     ],
     "upstreamSymbols": [
       "void SwFEShell::SetTableAttr",
@@ -57,7 +62,10 @@
       "The selected-fly SetFlyFrameAttr route applies Writer orientation and Wrap items as one document notification transaction.",
       "Resolves represented native content anchors from the selected fly device position and applies the registered fly attribute command.",
       "Resolves the actual physical page of the selected fly or model cursor for a page anchor.",
-      "Runs merge against the displayed table cursor and restores ordinary editing mode in the surviving cell."
+      "Runs merge against the displayed table cursor and restores ordinary editing mode in the surviving cell.",
+      "Exposes the existing native selection of a registered fly for graphic pointer input and successful label insertion.",
+      "Stores the current selected frame's Crop drag mode and clears it on object selection changes.",
+      "Accepts the actual outer table as the format owner for a page break inside a table."
     ],
     "omittedResponsibilities": [
       "Full native item-format,complex-table,frame-cache and UI lifecycle parity remains unverified."
@@ -355,6 +363,38 @@
         {
           "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
           "marker": "MergeTab"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "SelectFlyFrame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx",
+          "marker": "enters Crop from the native graphic context menu"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "StartCropImage"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "EndCropImage"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "GetCropFly"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "places a manual page break at the table frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/frmedt/fetab.ts",
+          "marker": "SetTableAttr"
         }
       ],
       "upstream": [
@@ -581,6 +621,26 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fetab.cxx",
           "marker": "SwFEShell::MergeTab"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/docvw/edtwin.cxx",
+          "marker": "SwEditWin::MouseButtonDown"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "SwFEShell::StartCropImage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
+          "marker": "Cancel crop mode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "Tables now also know line breaks"
         }
       ]
     },

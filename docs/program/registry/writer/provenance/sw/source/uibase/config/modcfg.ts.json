@@ -8,7 +8,8 @@
     "upstreamPath": "sw/source/uibase/config/modcfg.cxx",
     "localSymbols": [
       "SwTableConfig",
-      "IsSplitVerticalByDefault"
+      "IsSplitVerticalByDefault",
+      "SwInsertConfig"
     ],
     "upstreamSymbols": [
       "SwTableConfig::SwTableConfig",
@@ -18,7 +19,8 @@
     ],
     "preservedResponsibilities": [
       "Owns the three Table/Input numeric settings with separate Writer and Writer/Web defaults and configuration paths.",
-      "Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false."
+      "Remembers the last confirmed split direction separately for Writer and Writer/Web. The source default is false.",
+      "Persists automatic caption activation, per-kind settings and the shared number-order preference under the original properties."
     ],
     "omittedResponsibilities": [
       "Table insertion and movement settings."
@@ -32,6 +34,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/native-split-cells.test.tsx",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/config/modcfg.ts",
+          "marker": "SwInsertConfig"
         }
       ],
       "upstream": [
@@ -50,6 +64,14 @@
         {
           "path": "sw/source/uibase/config/modcfg.cxx",
           "marker": "SplitVerticalByDefault"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/config/modcfg.cxx",
+          "marker": "SwModuleOptions::GetCapOption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Writer.xcs",
+          "marker": "oor:name=\"CaptionOrderNumberingFirst\""
         }
       ]
     }

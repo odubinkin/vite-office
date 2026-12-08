@@ -83,7 +83,7 @@ export class SwUndoTableToText extends SwUndo {
     for (const { leading, following, offset } of [...this.joins].reverse()) {
       // Split after the separator first so registered positions at the next cell's leading
       // boundary keep their original relative offset.
-      leading.SplitContent(offset + 1, following);
+      leading.SplitContent(offset + 1, { node: following, preserveFormat: true });
       following.SetStartOfSection(leading.StartOfSectionNode());
       leading.EraseText(offset, 1);
       nodes.insertTextNodeAfter(leading, following);

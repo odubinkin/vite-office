@@ -7,7 +7,11 @@
     "localPath": "apps/office/src/sw/browser/presentation/WriterFramePropertiesDialog.tsx",
     "rationale": "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
     "responsibilities": [
-      "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request."
+      "Hosts the represented original frame tabs and exchanges their combined changed items through one Writer request.",
+      "Uses the original Image title for the common supported fly property pages.",
+      "Shows the original Rotation tab's flip section and exchanges the graphic attribute alongside common frame pages.",
+      "Returns the original Rotation tab angle alongside its accepted flip and frame deltas.",
+      "Maintains native Crop tab order, temporary crop frame size and shared Position and Size exchange."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -22,6 +26,22 @@
         {
           "path": "apps/office/e2e/writer-frame-properties.spec.ts",
           "marker": "edits a selected frame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": []

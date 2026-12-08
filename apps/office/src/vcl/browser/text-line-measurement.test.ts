@@ -25,6 +25,9 @@ it("measures supplementary UTF16 offsets across neutral inline runs and keeps ph
       { start: 7, end: 10, height: 360 },
       { start: 10, end: 11, height: 300 },
     ]);
+    expect(measureBrowserTextLines(element, "A😀B", 180, 7, undefined, undefined, 1)).toEqual([
+      { start: 7, end: 10, height: 360 },
+    ]);
     expect(Object.isFrozen(lines)).toBe(true);
     expect(
       lines.every(

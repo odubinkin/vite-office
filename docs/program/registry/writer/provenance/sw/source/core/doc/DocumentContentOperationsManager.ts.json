@@ -172,6 +172,30 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
           "marker": "keeps a leading named section in the extended range"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "ReRead"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "preserves the original reread history default"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "undoes and redoes a toolbar page break before an inline graphic"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentContentOperationsManager.ts",
+          "marker": "SplitNode"
         }
       ],
       "upstream": [
@@ -254,6 +278,26 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
           "marker": "testTdf133990"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "void DocumentContentOperationsManager::ReRead"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/ndgrf.cxx",
+          "marker": "bool SwGrfNode::ReRead"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx",
+          "marker": "SwUndoReRead::SetAndSave"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx",
+          "marker": "DocumentContentOperationsManager::InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/unspnd.cxx",
+          "marker": "SwUndoSplitNode::RedoImpl"
         }
       ]
     },
@@ -269,7 +313,9 @@
       "MoveWholeTextRange",
       "DetachCopyOfTable",
       "DeleteStructuralRange",
-      "MoveDeleteBoundary"
+      "MoveDeleteBoundary",
+      "ReRead",
+      "SplitNode"
     ],
     "omittedResponsibilities": [
       "Tables, redlines, fly frames, sections, non-text nodes, and cross-node copy/move algorithms remain outside the supported Writer slice."
@@ -305,7 +351,11 @@
       "Removes complete selected table and named section nodes between native text endpoints, then joins the surviving paragraph. Saved mixed content is moved as original structural blocks.",
       "Deletes from the leading table sentinel without joining and moves the last paragraph out of selected trailing sections when the native deletion direction expands the range.",
       "Moves saved redline node ranges with a leading table and one trailing text boundary, restoring the selected prefix ahead of the original paragraph suffix.",
-      "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices."
+      "Deletes from the original named section sentinel and captures trailing text with its native hints before recalculating selected node indices.",
+      "Rereads a single-node embedded graphic range, registering its reversible data swap and updating document state.",
+      "Reread resets the graphic mirror item when the stored native mode differs from Dont.",
+      "Admits an explicitly page-anchored raster at the document body cursor without requiring a text node, including Worker restoration.",
+      "Restores a split continuation during SplitNode so history references keep their owner and live point hints are transferred in one split."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentContentOperationsManager.cxx",

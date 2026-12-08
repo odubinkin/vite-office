@@ -21,7 +21,8 @@
       "Uses the complete native table selection to inherit frame size and clear outer borders before the table moves.",
       "Dispatches native interactive creation, the modifier-sized rectangle, and the complete table branch using original frame attributes and Writer undo.",
       "Transfers the admitted text selection in interactive creation and preserves the cursor-based final anchor and original draw offsets.",
-      "Uses the original page anchor when the drawing position has no writable text anchor."
+      "Uses the original page anchor when the drawing position has no writable text anchor.",
+      "Applies the active frame caption preference within the original frame insertion undo group."
     ],
     "omittedResponsibilities": [
       "Partial table selection, multi-node and multi-range transfers, captioning and graphic/OLE branches.",
@@ -56,6 +57,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
         }
       ],
       "upstream": [
@@ -110,6 +115,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/frmedt/feshview.cxx",
           "marker": "pPage->GetPhyPageNum()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/textsh.cxx",
+          "marker": "GetView().AutoCaption(FRAME_CAP)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
+          "marker": "SwView::AutoCaption"
         }
       ]
     }

@@ -20,7 +20,8 @@
     "preservedResponsibilities": [
       "Projects native Writer text blocks, marks and styles for the shared ODF serializer and the existing body and page-story export streams.",
       "Exports the represented section redline end through the existing structural marker projection.",
-      "Serializes the native one-sided paragraph column break at its original ODF edge and omits the unsupported two-sided value."
+      "Serializes the native one-sided paragraph column break at its original ODF edge and omits the unsupported two-sided value.",
+      "Emits registered page-owned graphic and text frames in ODT outside the paragraph stream."
     ],
     "omittedResponsibilities": [
       "Package assembly and styles.xml, content.xml and meta.xml entry points remain in the existing export module."
@@ -59,6 +60,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/xmlexp-text.ts",
           "marker": "exportParagraphBreak"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -85,6 +90,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
           "marker": "PROP_BreakType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "exportPageFrames"
         }
       ]
     }

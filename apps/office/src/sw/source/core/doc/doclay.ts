@@ -6,6 +6,9 @@ import { SwTextField } from "../../../inc/txtfld";
 import { SwFormatField } from "../../../inc/fmtfld";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SwDoc } from "./doc";
+import { SwGetPoolIdFromName } from "../../../inc/SwGetPoolIdFromName";
+import { SwStyleNameMapper } from "./SwStyleNameMapper";
+import { SwFormatCharFormat } from "../txtnode/fmtatr2";
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
@@ -244,6 +247,8 @@ export interface SwLabelOptions {
   readonly caption: string;
   readonly separator: string;
   readonly numberSeparator: string;
+  readonly characterStyle: string;
+  readonly copyAttributes: boolean;
   readonly numbering: number;
   readonly before: boolean;
   readonly numberingFirst: boolean;
@@ -286,6 +291,22 @@ export function InsertLabel(
     );
     node.InsertHint(hint);
     type.SetSeqRefNo(hint.GetAttr().GetField());
+    if (options.characterStyle) {
+      const style =
+        doc.FindCharFormatByName(options.characterStyle) ??
+        doc.GetCharFormatFromPool(
+          SwStyleNameMapper.GetPoolIdFromUIName(options.characterStyle, SwGetPoolIdFromName.ChrFmt),
+        );
+      const end = prefix.length + (options.caption ? options.separator.length : 0) + 1;
+      if (style) {
+        const item = new SwFormatCharFormat(style);
+        try {
+          node.InsertItem(item, 0, end, SetAttrMode.DONTEXPAND);
+        } finally {
+          item.Dispose();
+        }
+      }
+    }
   }
   const keep = node.GetSwAttrSet().Get(RES_KEEP);
   if (keepWithTable && keep instanceof SfxBoolItem && !keep.GetValue())

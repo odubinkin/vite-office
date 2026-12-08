@@ -98,21 +98,61 @@ it("uses native physical page margin widths and mirrors the reference on even pa
     };
     const env = {
       page,
-      pageNumber: 1,
+      physicalPageNumber: 1,
       availableWidth: 7000,
       paragraphLeft: 0,
       paragraphRight: 0,
       rightToLeft: false,
     };
     expect(CalcRelPosX(frame, 400, env).left).toBe(200);
-    expect(CalcRelPosX(frame, 400, { ...env, pageNumber: 2 }).left).toBe(9400);
+    expect(CalcRelPosX(frame, 400, { ...env, physicalPageNumber: 2 }).left).toBe(9400);
     position.SetRelationOrient(R.PAGE_RIGHT);
     position.SetPosToggle(false);
     frame.SetFormatAttr(position);
     expect(CalcRelPosX(frame, 400, env).left).toBe(9000);
+    position.SetRelationOrient(R.PAGE_FRAME);
+    position.SetPos(-200);
+    frame.SetFormatAttr(position);
+    expect(CalcRelPosX(frame, 400, env).left).toBe(0);
   } finally {
     position.Dispose();
     anchor.Dispose();
+    doc.Dispose();
+  }
+});
+
+it("mirrors page and paragraph margin references for a text-bound fly", /** Checks native page and frame reference pairs in paragraph-relative coordinates. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  const frame = doc.MakeFlyFrameFormat("Text-bound frame", doc.GetDfltFrameFormat());
+  const position = new SwFormatHoriOrient(200, H.NONE, R.PAGE_LEFT, true);
+  try {
+    const page = {
+      ...doc.GetPageDesc().GetValue(),
+      width: 10000,
+      leftMargin: 1800,
+      rightMargin: 1200,
+    };
+    const env = {
+      page,
+      physicalPageNumber: 1,
+      availableWidth: 7000,
+      paragraphLeft: 900,
+      paragraphRight: 1300,
+      rightToLeft: false,
+    };
+    const even = { ...env, physicalPageNumber: 2 };
+    frame.SetFormatAttr(position);
+    expect(CalcRelPosX(frame, 400, env).left).toBe(-1600);
+    expect(CalcRelPosX(frame, 400, even).left).toBe(7600);
+    position.SetRelationOrient(R.FRAME_LEFT);
+    frame.SetFormatAttr(position);
+    expect(CalcRelPosX(frame, 400, env).left).toBe(200);
+    expect(CalcRelPosX(frame, 400, even).left).toBe(6400);
+    position.SetHoriOrient(H.LEFT);
+    frame.SetFormatAttr(position);
+    expect(CalcRelPosX(frame, 400, even)).toEqual({ left: 6600, orientation: H.RIGHT });
+  } finally {
+    position.Dispose();
     doc.Dispose();
   }
 });

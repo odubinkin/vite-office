@@ -1,14 +1,18 @@
 /** @fileoverview Verifies selected text frame Properties and native appearance across dialog tabs. */
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { SfxItemSet } from "../src/svl/inc/itemset";
 import { RndStdIds } from "../src/svx/inc/swframetypes";
 import { SwFormatAnchor } from "../src/sw/inc/fmtanchr";
+import { SwFormatHeader } from "../src/sw/inc/fmthdft";
 import { SwFormatFrameSize, SwFrameSize } from "../src/sw/inc/fmtfsize";
+import { SwFormatPageDesc } from "../src/sw/source/core/attr/fmtpdsc";
 import { aFrameFormatSetRange } from "../src/sw/source/core/bastyp/init";
 import { SwPosition } from "../src/sw/source/core/crsr/pam";
 import { MakeFlySection } from "../src/sw/source/core/doc/doclay";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
+import { importWriterXml } from "../src/sw/source/filter/xml/xmlimp";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
@@ -348,6 +352,145 @@ test("Writer shows a page-bound frame on its physical page and inserts the defau
     .click();
   await expect(second.locator("[data-writer-fly-frame]")).toHaveCount(1);
   await expect(original).toHaveText("Original second-page frame");
+});
+
+/** Produces a document with a parity break and a page-anchored object on the inserted physical page. @returns Original ODT archive. */
+async function flyOnParityPageOdt(): Promise<Buffer> {
+  const doc = new SwDoc();
+  const first = doc.paragraphs[0];
+  if (!first) throw new Error("Missing Writer body.");
+  first.SetText("Body before the page-number restart.");
+  const second = doc.GetNodes().MakeTextNode("Body after the page-number restart.");
+  const style = doc.GetPageDesc();
+  const restart = new SwFormatPageDesc(style.GetName(), 7);
+  const header = new SwFormatHeader(true);
+  const position = new SwPosition(first);
+  const items = new SfxItemSet(doc.GetAttrPool(), aFrameFormatSetRange);
+  try {
+    second.SetAttr(restart);
+    style.GetMaster().SetFormatAttr(header);
+    const story = style
+      .GetMaster()
+      .GetHeader()
+      .GetHeaderFormat()
+      ?.GetContent()
+      .GetContentIdx()
+      ?.GetNode();
+    const headerText =
+      story &&
+      doc
+        .GetNodes()
+        .at(story.GetIndex() + 1)
+        .GetTextNode();
+    if (!headerText) throw new Error("Missing connected header story.");
+    headerText.SetText("Ordinary page header");
+    items.Put(new SwFormatAnchor(RndStdIds.FLY_AT_PAGE, 2), true);
+    items.Put(new SwFormatFrameSize(SwFrameSize.Fixed, 2200, 1000), true);
+    const fly = MakeFlySection(doc, RndStdIds.FLY_AT_PAGE, position, items);
+    const section = fly.GetContent().GetContentIdx()?.GetNode();
+    const text =
+      section &&
+      doc
+        .GetNodes()
+        .at(section.GetIndex() + 1)
+        .GetTextNode();
+    if (!text) throw new Error("Missing text frame on physical page two.");
+    text.SetText("Text on the restored parity page.");
+    return Buffer.from(await writeOdtDocument(doc, { title: "Restored physical page" }));
+  } finally {
+    items.Dispose();
+    position.Dispose();
+    header.Dispose();
+    restart.Dispose();
+    doc.Dispose();
+  }
+}
+
+test("Writer restores a parity page's header while a fly is anchored to it", /** Checks the original page story and fly in the browser through deletion and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Chrome tab. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "restored-parity-page.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: await flyOnParityPageOdt(),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Restored physical page", exact: true }),
+  ).toBeVisible();
+  const second = page.getByRole("document", { name: "Page 2", exact: true });
+  const third = page.getByRole("document", { name: "Page 3", exact: true });
+  const header = second.locator('[data-writer-page-story="header"]');
+  const frame = second.locator('[data-writer-fly-anchor-page="2"]');
+  await expect(header).toHaveText("Ordinary page header");
+  await expect(frame).toHaveText("Text on the restored parity page.");
+  await expect(third.getByRole("textbox")).toHaveText("Body after the page-number restart.");
+  const name = await frame.getAttribute("data-writer-fly-frame");
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  await expect(frame).toHaveAttribute("data-writer-object-selected", "");
+  await page.keyboard.press("Delete");
+  await expect(frame).toHaveCount(0);
+  await expect(header).toHaveCount(0);
+  await expect(third.getByRole("textbox")).toHaveText("Body after the page-number restart.");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(frame).toHaveText("Text on the restored parity page.");
+  await expect(header).toHaveText("Ordinary page header");
+});
+
+test("Writer paints the seven page-bound frames from the upstream tdf156077 fixture", /** Ports the upstream physical page and anchored fly counts through the ODT browser path. @param fixtures - Browser fixtures. @param fixtures.page - Chrome tab. @returns Completion. */ async ({
+  page,
+}) => {
+  const fixture = readFileSync(
+    new URL(
+      "../../../vendor/libreoffice-reference/sw/qa/extras/layout/data/s4_min2.fodt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const flat = fixture
+    .replace(/<office:meta>[\s\S]*?<\/office:meta>/u, "")
+    .replace('office:mimetype="application/vnd.oasis.opendocument.text"', "");
+  const styles = flat
+    .replace(/<office:body>[\s\S]*?<\/office:body>/u, "")
+    .replace(/(<\/?office:document)(?=[\s>])/gu, "$1-styles");
+  const content = flat
+    .replace(
+      /<office:(font-face-decls|styles|automatic-styles|master-styles)>[\s\S]*?<\/office:\1>/gu,
+      "",
+    )
+    .replace(/(<\/?office:document)(?=[\s>])/gu, "$1-content");
+  const { document } = importWriterXml(styles, content, { title: "tdf156077" });
+  let bytes: Buffer;
+  try {
+    bytes = Buffer.from(await writeOdtDocument(document, { title: "tdf156077" }));
+  } finally {
+    document.Dispose();
+  }
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    name: "tdf156077.odt",
+    mimeType: "application/vnd.oasis.opendocument.text",
+    buffer: bytes,
+  });
+  await expect(page.getByRole("heading", { name: "tdf156077", exact: true })).toBeVisible();
+  await expect(page.locator("[data-writer-page]")).toHaveCount(3);
+  for (const [physical, frames] of [
+    [1, 3],
+    [2, 1],
+    [3, 3],
+  ] as const) {
+    const owner = page.getByRole("document", { name: `Page ${physical}`, exact: true });
+    await expect(owner.locator(`[data-writer-fly-anchor-page="${physical}"]`)).toHaveCount(frames);
+  }
 });
 
 test("Writer keeps the pinned page-bound frame in place after body relayout", /** Ports testStableAtPageAnchoredFlyPosition using its original ODT. @param fixtures - Browser fixtures. @param fixtures.page - Chromium editor. @returns Completion. */ async ({

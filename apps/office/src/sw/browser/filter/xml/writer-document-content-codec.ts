@@ -1,5 +1,10 @@
 /** @fileoverview Writer browser graph transport for text nodes and the native table section hierarchy. */
 import {
+  decodeLineBreaks,
+  encodeLineBreaks,
+  type WriterLineBreakRecord,
+} from "./writer-line-break-codec";
+import {
   decodeIndexMarks,
   encodeIndexMarks,
   type WriterIndexMarkRecord,
@@ -124,6 +129,7 @@ export interface WriterTextNodeRecord {
   readonly annotations?: readonly LegacyWriterAnnotationRecord[];
   readonly formatCollId: WriterParagraphStyle;
   readonly hints: readonly WriterTextHintRecord[];
+  readonly lineBreaks?: readonly WriterLineBreakRecord[];
   readonly indexMarks?: readonly WriterIndexMarkRecord[];
   readonly referenceMarks?: readonly WriterReferenceMarkRecord[];
   readonly referenceFields?: readonly WriterReferenceFieldRecord[];
@@ -407,6 +413,7 @@ export function encodeTextNode(document: SwDoc, node: SwTextNode): WriterTextNod
   const referenceMarks = encodeReferenceMarks(node);
   const referenceFields = encodeReferenceFields(node);
   const docInfoFields = encodeDocInfoFields(node);
+  const lineBreaks = encodeLineBreaks(node);
   const dateTimeFields = encodeDateTimeFields(node);
   const docStatFields = encodeDocStatFields(node);
   const sequenceFields = encodeSequenceFields(node);
@@ -416,6 +423,7 @@ export function encodeTextNode(document: SwDoc, node: SwTextNode): WriterTextNod
   const chapterFields = encodeChapterFields(node);
   const pageNumberFields = encodePageNumberFields(node);
   return {
+    ...(lineBreaks.length ? { lineBreaks } : {}),
     ...(indexMarks.length ? { indexMarks } : {}),
     ...(referenceMarks.length ? { referenceMarks } : {}),
     ...(referenceFields.length ? { referenceFields } : {}),
@@ -501,6 +509,7 @@ export function decodeTextNode(
   } finally {
     position.Dispose();
   }
+  decodeLineBreaks(node, nodeRecord.lineBreaks);
   decodeIndexMarks(node, nodeRecord.indexMarks);
   decodeReferenceMarks(node, nodeRecord.referenceMarks);
   decodeReferenceFields(node, nodeRecord.referenceFields);

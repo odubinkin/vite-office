@@ -53,6 +53,18 @@ const DEFAULT_DOCUMENT_SETTINGS: Readonly<Record<DocumentSettingId, boolean>> = 
 export class DocumentSettingManager {
   private readonly values: Record<DocumentSettingId, boolean> = { ...DEFAULT_DOCUMENT_SETTINGS };
 
+  private imagePreferredDPI = 0;
+
+  /** Reads the signed native DPI setting; a zero value uses the original raster extent. @returns Preferred document image DPI. */
+  public getImagePreferredDPI(): number {
+    return this.imagePreferredDPI;
+  }
+
+  /** Assigns the native signed 32-bit image setting. @param value - Preferred DPI. @returns Nothing. */
+  public setImagePreferredDPI(value: number): void {
+    this.imagePreferredDPI = value | 0;
+  }
+
   /** Reports whether the model is operating in HTML mode. @param documentSettingId - Setting identity. @returns HTML mode flag. */
   public get(documentSettingId: DocumentSettingId): boolean {
     return this.values[documentSettingId];

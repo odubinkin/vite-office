@@ -160,6 +160,10 @@ export const RES_TXTATR_FIELD = 60 as const;
 export const RES_TXTATR_FLYCNT = 61 as const;
 /** Original point text identity for an annotation field. */
 export const RES_TXTATR_ANNOTATION = 63 as const;
+/** Original point attribute carrying the text-wrapping restart location of an LF. */
+export const RES_TXTATR_LINEBREAK = 64 as const;
+/** Original marker for a line-break text attribute. */
+export const CH_TXTATR_NEWLINE = "\n";
 
 /** Original word-breaking marker for a text attribute without literal text. */
 export const CH_TXTATR_BREAKWORD = "\u0001";
@@ -405,6 +409,15 @@ export const RES_FRMATR_END = 146 as const;
 
 /** Original RES_GRFATR_BEGIN range boundary from hintids.hxx. */
 export const RES_GRFATR_BEGIN = 146 as const;
+
+/** Native graphic mirror item identity. */
+export const RES_GRFATR_MIRRORGRF = RES_GRFATR_BEGIN;
+
+/** Native graphic crop item identity. */
+export const RES_GRFATR_CROPGRF = 147 as const;
+
+/** Native image rotation item identity. */
+export const RES_GRFATR_ROTATION = 148 as const;
 
 /** Original RES_GRFATR_END range boundary from hintids.hxx. */
 export const RES_GRFATR_END = 160 as const;

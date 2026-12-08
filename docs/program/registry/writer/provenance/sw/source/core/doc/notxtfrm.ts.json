@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/doc/notxtfrm.ts",
+          "marker": "GetGraphicFrameContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/notxtfrm.ts",
+          "marker": "SwFrameContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx",
+          "marker": "SwNoTextFrame::GetGrfArea"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx",
+          "marker": "SwFlyFrame::GetContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwContourCache::ContourRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+          "marker": "SwNoTextNode::SetContourAPI"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/doc/notxtfrm.ts",
+    "localSymbols": [
+      "GetGraphicFrameContour",
+      "SwFrameContour"
+    ],
+    "omittedResponsibilities": [
+      "Generation of automatic image contours remains separate."
+    ],
+    "preservedResponsibilities": [
+      "Maps the stored authored graphic contour to the real printable area with scaling, crop clipping, page-dependent mirror and outer-frame rotation."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/doc/notxtfrm.cxx",
+    "upstreamSymbols": [
+      "SwNoTextFrame::GetGrfArea"
+    ]
+  }
+}

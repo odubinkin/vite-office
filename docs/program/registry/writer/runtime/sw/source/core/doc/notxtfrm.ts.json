@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/notxtfrm.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/notxtfrm.ts#GetGraphicFrameContour",
+        "apps/office/src/sw/source/core/doc/notxtfrm.ts#SwFrameContour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#reads linear contour paths",
+        "vendor/libreoffice-reference/sw/source/core/doc/notxtfrm.cxx#SwNoTextFrame::GetGrfArea",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::GetContour",
+        "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx#SwContourCache::ContourRect",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::SetContourAPI"
+      ],
+      "justification": "Maps the stored authored graphic contour to the real printable area with scaling, crop clipping, page-dependent mirror and outer-frame rotation. Generation of automatic image contours remains separate.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetGraphicFrameContour",
+        "SwFrameContour"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/doc/notxtfrm.cxx",
+      "upstreamSymbols": [
+        "SwNoTextFrame::GetGrfArea"
+      ]
+    }
+  }
+}

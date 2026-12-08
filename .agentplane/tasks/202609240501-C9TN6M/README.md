@@ -4,7 +4,7 @@ title: "Close implemented runtime parity audit"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 414
+revision: 444
 origin:
   system: "manual"
 depends_on:
@@ -600,6 +600,316 @@ comments:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
       - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the Writer Caption Options child dialog. Its original groups expose caption order, character style, border and shadow, heading level, and chapter separator. The accepted child applies chapter metadata to the document's actual sequence master. A new master marks the document modified. Closing the parent with Cancel retains those changes. The preview uses the owning outline rule. The inserted label applies the selected character style as a native ranged hint over its category, sequence field, and separator.
+
+      WRITER-880 records the pinned empty separator index assertion and release NUL behavior. The related mounted test verifies the first-code-unit rule, the release value for empty input, native sequence expansion, independent acceptance, style range, and modified state.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterCrossReferencesPage odt-sequence-fields chapter-numbering native-outline-movement character-pool native-frame-content-history WriterFieldInsertion WriterAutoSum --maxWorkers=3`.
+      - Result: 78 tests passed in 11 files.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Writer registry had zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production build and smoke checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
+      - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Insert Caption for selected Writer images. The original graphic is moved under the caption paragraph's anchor without replacing its model or bitmap. The surrounding caption fly receives the old image anchor and applicable frame items. The border-and-shadow option transfers those attributes when enabled. The same approach preserves the existing as-character marker and restores the original graphic and attributes on Undo. Redo reconnects the saved wrapper and its label position. The browser chooses the original graphic popup and paints the raster on the selected side of the label.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar native-popup ndgrf odt-inline-graphics odt-frame-bitmap odt-frame-anchor odt-sequence-fields native-frame-content-history native-fly-anchor anchoredobjectposition native-independent-column-render --maxWorkers=3`.
+      - Result: 95 tests passed in 16 files. Mounted scenarios port tdf116474 and tdf153244 over paragraph-anchored and as-character originals and verify popup dispatch, order, retained graphic identity, transferred shadow, undo and redo, and ODT reopening.
+      - Commands: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Split floating tables now drop their split permission when a caption is inserted. Writer uses the existing floating-table layout admission, applies the native fly item, and retains both changes in one shell undo group. Reverting the group restores the original fly format, table identity, and cell cursor. The view delegates label insertion to the native frame-editing shell owner and separately updates sequence fields. Table and ordinary frame labels capture cursor positions before and after insertion.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog native-insert-frame-dialog native-frame-content-history native-frame-properties-dialog WriterTableBackground native-fly-anchor odt-inline-graphics --maxWorkers=3`.
+      - Result: 33 tests passed in 7 files. The mounted regression inserts a native split table frame, inserts its heading, verifies the original table remains inside that frame, and checks one-step undo and redo with the original editing position.
+      - Commands: Scoped ESLint and Prettier, JSDoc and dependency-boundary checks, file-size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the source AutoCaption settings page both in Writer Options and as a child of Insert Caption. A Writer module preference owner retains the original Automatic, per-object settings, and CaptionOrderNumberingFirst properties and binds them to the browser profile. New tables and text frames invoke automatic label insertion through the actual Writer view. Frame creation and its caption share history, and browser tests exercise one-step undo and redo. Image preferences participate in the original profile and view contract. The Writer image file insertion command is a separate pending UI entry point.
+
+      WRITER-881 records that the options preview reads heading level and delimiter from the current document sequence, while automatic insertion consumes the accepted settings. Both native paths are retained.
+
+      - Command: `npm run test:writer -- WriterAutoCaptionPage WriterOptionsDialog WriterCaptionDialog WriterMenuBar WriterTableNumberFormatDialog native-table-properties native-insert-frame-dialog native-frame-properties-dialog WriterSearchRegex --maxWorkers=3`.
+      - Result: 72 tests passed in 12 files, including browser settings, independent child acceptance, profile reload, and real table and frame insertion.
+      - Commands: Scoped ESLint and Prettier, TypeScript compilation, JSDoc, module boundaries, file size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference temporarily absent.
+      - Result: TypeScript, production build and static checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: image insertion command and separate OLE and drawing caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Image command in the Insert menu and standard toolbar. The browser dialog selects a local raster, optionally previews it, and chooses the original frame style. PNG and JPEG signatures match the existing Writer ODT storage boundary, and the browser decoder supplies the preferred size. The view inserts the native graphic fly and applies the chosen style and configured automatic image caption in one undo group. Tracked image insertion uses its original as-character marker and redline, including when automatic captioning moves its graphic into a wrapper. Mounted tests verify image bytes, the captioned wrapper, ODT reopening, and invalid-file rejection without modifying the original document.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCommandToolbar WriterCaptionDialog WriterAutoCaptionPage WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-frame-content-history --maxWorkers=3`.
+      - Result: 48 tests passed in 10 files.
+      - Commands: scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 Writer resource tests passed. Generated commands are fresh, source provenance is valid, and the Writer registry reports zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily absent.
+      - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
+      - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now sizes the initial embedded image frame at its anchor before applying the chosen frame style or wrapping it in an automatic caption. The pinned `SwFEShell::GetGraphicDefaultSize` and `SwWrtShell::InsertGraphic` supply the page and native text/table upper bounds, original border and shadow space, proportional width-then-height fitting and minimum frame extent. The frame retains its original raster data and preferred dimensions through the insertion operation.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCaptionDialog WriterAutoCaptionPage native-fly-anchor odt-inline-graphics odt-frame-anchor native-table-print-area --maxWorkers=3`.
+      - Result: pass. 51 targeted tests in 8 files, including a bitmap below the minimum, wide and tall images, tracked as-character insertion, table cell bounds, automatic captions, undo/redo and ODT frame dimensions.
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 9 mounted image insertion tests after narrowing the reopened ODT format to its native fly type.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
+      - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
+      - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now dispatches its selected-graphic Replace Image and Insert Image commands through the original shared image picker. The embedded path rereads the actual selected node, preserves its original fly style, size and inline marker, and participates in the original automatic caption and undo grouping. Mounted tests verify raster repaint, ODT reopening, automatic captioning, and rejection when the original target is deselected. WRITER-038 and WRITER-039 document the pinned graphic command protection-state asymmetry and the mirror default applied by reread history.
+
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog WriterCaptionDialog WriterCommandToolbar WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-context-menu --maxWorkers=3`.
+      - Result: pass. 73 targeted tests in 11 files.
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 14 mounted tests covering the shared insertion and replacement paths after final cleanup.
+      - Command: `npm run check:writer-resources`.
+      - Result: pass. Checked generated command resources and 5 resource tests.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`, and `npx vitest run scripts/check-module-boundaries-graphics.test.ts`.
+      - Result: pass. The Writer undo owner borrows the original VCL Graphic value through a type-only import. Runtime VCL and browser adapter imports remain blocked.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
+      - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now reads and writes `ImagePreferredDPI` through its original document settings property and retains it across ODT and Worker transport. The new-image command keeps decoded pixel dimensions separate from the preferred graphic extent and converts pixels using a positive document DPI before native frame fitting. Format > Image > Graphic Size Check uses the original per-axis tolerances and warning order, and each warning can mark its graphic or open the represented common Image Properties pages. The check returns to the same result list when properties close. WRITER-040 records the pinned check's unchecked zero-frame arithmetic.
+
+      - Command: `npm run test:writer -- WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog native-frame-wrap-dialog odt-frame-anchor odt-frame-bitmap ndgrf writer-boundaries --maxWorkers=2`.
+      - Result: pass. 53 targeted tests in 10 files. The mounted tests cover the positive, zero and negative setting, tolerances, Mark and Properties, ODT and earlier Worker records, original image size and undo/redo.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. The document snapshot's setting transport now has its own browser codec within the authored file size limit.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores the original graphic mirror mode and alternating page flag in a pooled graphic node item. The original Image properties Rotation tab exposes its Flip group, physical page options and preview. Format > Rotate or Flip dispatches the original horizontal and vertical slots. Both attached and inline image paint use the physical page side. Image properties group graphic and frame changes in one undo action. ODT style:mirror and browser graph transport preserve the stored flags, including the native reread/undo default and left-page toggle behavior recorded in WRITER-039 and WRITER-041.
+
+      - Command: `npm run test:writer -- WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: pass. 56 tests in 10 files. The mounted graphic tests cover the flip page, original command state, floating and inline paint, even/odd flags, undo, replacement and restoration from ODT and Worker records.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. 140 native Writer WhichId identities validated. The existing gutter, fly split, follow-text-flow and wrap-influence registrations retain their behavior after extraction.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now presents the native Image Properties Rotation Angle and the original 90-degree left and right, 180-degree, and Reset slots. The graphic node stores the original angle and unrotated extent. Image Properties groups rotation, mirroring, and frame changes in one undo action. The browser paints the angle for floating and inline images and preserves it in Worker and ODT transport.
+
+      - Command: `npm run test:writer -- WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 59 tests passed in 11 files. The mounted tests cover angle rounding, the original incremental and reset slots, grouped history, authored frame geometry, Worker and ODT round trips, and an ODT import adaptation of LibreOffice's stretched rotated image scenario.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: passed, including 141 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
+      - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
+      - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Image Properties now exposes the shared native Crop tab with four crop edges, Keep scale and Keep image size, editable axis zoom and dimensions, live preview, Original Size, and Reset Crop. The crop page exchanges frame dimensions with Position and Size; the shell applies the original graphic crop and frame settings through the same undo action. The native preference starts in Keep scale and remains view-local. Signed crop edges survive the browser graph and ODT clip transport. Floating and inline images use the clipped viewport before rotation and mirroring.
+
+      - Command: `npm run test:writer -- WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 63 tests passed in 12 files. The mounted tests verify both crop modes, Crop Reset, Original Size, tab exchanges, painted geometry, grouped undo, and ODT and browser graph round trips. ODT test adaptations cover the source data of LibreOffice tdf138953 and the shared testVideoSnapshot clip contract.
+      - Commands: `npm run typecheck`, ESLint and Prettier over the changed TypeScript owners, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed, including 142 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
+      - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
+      - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer's native .uno:Crop enters drawing crop mode for the single selected writable image. The Format > Image and graphic popup menus use the pinned command resource. Eight grips provide a live preview in the original fly's coordinate system, including a rotated frame. Releasing a grip changes the graphic crop, frame size and represented manual position in one undo group. A size-protected graphic admits the command but restricts grip movement, as the native drawing drag owner does.
+
+      - Command: `npm run test:writer -- WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterReplaceGraphic WriterMenuBar WriterPageTextGrid WriterPageAreaDialog native-frame-properties-dialog odt-frame-anchor odt-inline-graphics --maxWorkers=2`.
+      - Result: 46 tests passed in 11 files. Scope: selected/unselected command state, native graphic popup, eight handles, live preview with no intermediate model update, normal and rotated movement, pointer cancellation, size protection, selected-frame traversal, and grouped undo. The related tests exercise image formats, dialog editing, page decoration and ODT image anchors.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `git diff --check`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
+      - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
+      - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer calculates the transformed fly rectangle from its original rotation center and adds native text distances to the resulting bounds. Native single-object wrap mode selection includes both explicit physical sides, the anchor-only rule, and the ideal-wrap thresholds. The browser uses exclusions touching a print edge to shape adjacent text. The existing no-wrap reservation uses the rotated bottom edge, while the raster maintains its authored size.
+
+      - Command: `npm run test:writer -- txtfly anchoredobjectposition WriterGraphicRotation WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicMirror native-frame-wrap-dialog native-frame-wrap native-independent-column-render odt-inline-graphics --maxWorkers=2`. Result: passed, 30 tests in 10 files. The frame calculation adapts the pinned tdf145542 rotated and stretched geometry regression.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
+      - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
+      - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores original graphic contour vertices with pixel or physical coordinates and the regeneration flag on the non-text node. OpenDocument preserves authored polygon and linear path contours and the independent surround contour flags. Worker snapshots preserve the same node geometry. A contour is mapped through native crop, scale, current page mirror and rotation; the browser applies a single ring to an edge-touching float with uniform spacing. The selected-fly surround path clears the stored vertices when contour wrapping is disabled, retaining the native undo behavior documented in WRITER-045.
+
+      - Command: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics odt-frame-anchor WriterGraphicCrop WriterGraphicCropCanvas WriterGraphicRotation WriterGraphicMirror native-frame-wrap native-frame-wrap-dialog --maxWorkers=2`. Result: 26 tests passed in 10 files. The ODT import/export adaptation covers the original tdf143760 Wrap Off dispatch and includes authored geometry, linear path, Worker, rotation and undo checks.
+      - Browser check: opened a packaged triangle contour on the production build in connected Chromium. The first four line starts moved inward along the triangle, at CSS X positions approximately 296, 259, 222 and 216. Issuing Rotate 90° Left recomputed the actual polygon exclusion.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
+      - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer creates missing automatic contours for still PNG and JPEG graphics when the visible text layout requests contour wrapping. The browser device decodes the immutable image and passes pixels to the portable VCL scan. Alpha contours admit all nontransparent interior pixels, including partial alpha. Opaque contours preserve the original luminance, Sobel threshold, and shifted output row. The same non-text node owns authored and generated geometry, an available empty contour leaves no exclusion, and the generated geometry participates in the existing crop, mirror, rotation, and ODF paths. The computation leaves the undo stack unchanged.
+
+      - Writer: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics native-frame-wrap WriterGraphicMirror WriterGraphicRotation --maxWorkers=2` passed 20 tests in seven files. Mounted tests cover stale imported automatic geometry, lazy decoding, closed polygon placement and ODF output, Wrap Off and undo. The empty result and rectangular fallback are distinguished.
+      - Shared VCL: `npm run test:shared -- bitmap-contour --maxWorkers=2` passed two tests. The cases exercise partial alpha and border exclusion from tdf161833 and the original opaque edge result documented in WRITER-046.
+      - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
+      - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer exposes the original modeless Edit Contour command under Wrap and uses the native ContourExecute slot to apply the active graphic draft. The child follows the selected graphic and retains its local drawing edits until Apply. The editor presents workspace bounds, rectangle, ellipse and polygon drawing, point editing, AutoContour, pipette and the single-level bitmap undo/redo controls. Apply enables contour wrapping, promotes Wrap Off to Parallel, and retains the original popup placement and Sfx slot IDs. Automatic layout calculation invalidates layout independently of the document's modified state.
+
+      - Writer: `npm run test:writer -- WriterContourEditor odt-image-contour native-popup-resource-owner native-frame-wrap WriterGraphicRotation --maxWorkers=2` passed 18 tests in six files. Mounted tests cover native toolbar structure, applying the correct contour, switching the editing object and keeping drafts out of the document. Imported automatic contours also leave the document unmodified.
+      - Shared: `npm run test:shared -- contwnd bitmap-contour bitmappaint --maxWorkers=2` passed six tests in three files. Coverage includes the original elliptical extrema and start point, point insertion geometry, workspace bounds, and the native per-channel transparency mask. WRITER-047 records the native alpha combination's treatment of existing partial transparency.
+      - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
+      - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer imports cubic, quadratic and elliptical SVG segments in ODT image contours. The ODF importer transforms the control points to the original property metric, then uses the native basegfx adaptive subdivision to supply integer vertices to ContourPolyPolygon. The same geometry is available to layout, the contour editor, Worker state and ODT output. The SVX ellipse tool reuses the shared native ellipse sectors and subdivision. Relative commands after SVG close use the existing ODF generator metadata to select the historical origin when appropriate. WRITER-048 records the native smooth-curve behavior across command families.
+
+      - Writer: `npm run test:writer -- odt-image-contour WriterContourEditor native-frame-wrap odt-inline-graphics --maxWorkers=2` passed 15 tests in five files. Coverage includes the transformed cubic contour apex, Worker preservation, layout projection, ODT export and reopen, and old-generator closing compatibility.
+      - Shared: `npm run test:shared -- b2dsvgpolypolygon contwnd --maxWorkers=2` passed six tests in two files, including the four geometry cases adapted from `SvgPathImportExport::testImportExport`, shorthand curve controls, compact arc flags, sweep, and the SVX ellipse path.
+      - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
+      - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer uses the native outer TextRanger sweep for compound contour exclusions. Its line-band intervals preserve separate ranges, hole parity, the outside-only mode, and independent distances on all four edges. The browser projector uses the resulting intervals to keep separated occupied bands in its edge-attached float and lets lines fill the vertical gaps. The source's large-coordinate starting condition in an adjacent spacing band is preserved and recorded as WRITER-049.
+
+      - Shared: `npm run test:shared -- txtrange --maxWorkers=2` passed three tests for parity, outside limits, independent directional distances, vertical writing axes, the cache and the documented large-coordinate behavior.
+      - Writer: `npm run test:writer -- writer-graphic-wrap txtfly odt-image-contour native-frame-wrap --maxWorkers=2` passed 15 tests in five files. The focused coverage includes opposite wrap sides, compound CSS bands, asymmetric spacing, and existing ODT contour and frame commands.
+      - Differential: 1600 deterministic band cases matched the pinned C++ SvxBoundArgs sweep compiled locally in a standalone harness. The cases varied ring shapes, ring counts, closed and implicit-closed representations, spacing, line bands, vertical axes and outside mode.
+      - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
+      - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: body text lines can use the space on both sides of a centrally positioned Writer graphic with parallel wrapping. The native text-fly path returns the original free intervals around all matching line exclusions. The browser device shapes actual text in those intervals using the original run tree, carries the source spans through master and follow formatting, and paints them under the original editable paragraph. Switching to Through releases explicit fly-separated lines and preserves the source text and cursor offsets.
+
+      - Writer: `npm run test:writer -- native-frame-wrap writer-graphic-wrap txtfly odt-image-contour native-independent-column-render --maxWorkers=2` passed 22 tests in six files. Coverage includes native range unions, directional reading order, frame-wrap slots, ODT contours and the existing browser renderer.
+      - Shared: `npm run test:shared -- text-line-measurement txtrange --maxWorkers=2` passed six tests in two files, including the browser line-limited UTF-16 device read.
+      - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
+      - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
+
+      Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
+
+      Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
+
+      Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
+
+      Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
+
+      Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
+
+      Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
+  -
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
+
+      Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
+
+      Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: connected Manual Break's page-style and restart controls to Writer's owned page descriptors and grouped page break command. Existing and builtin styles are listed without materializing them during dialog opening. The dialog applies the original left/even and right/odd folio checks. The page item belongs to the outer table when the cursor is in a table. An empty directly numbered paragraph before a page break uses ClearLineNumAttrs and the existing SwUndoDelNum replay.
+
+      Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
+
+      Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
+
+      Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
+  -
+    author: "CODER"
+    body: |-
+      Checkpoint: added the native non-shareable line-break item and LF point hint, including the original NONE default in the item pool. Point ownership survives split, join, copying and deletion history. Writer ODT imports and exports the original loext:clear spelling, retains ordinary LF without an extra hint, and preserves all clear modes across Worker graph transport. Unknown explicit values use the original NONE default. This checkpoint covers the document model and persistence. Clearing layout, the corresponding dialog options and the full UNO service remain separate.
+
+      Verification: 76 targeted Writer cases for the model, history and ODT plus 10 Writer XML paragraph cases, nine shared XML paragraph cases, one Chrome ordinary line-break regression, and production build. Scoped ESLint and Prettier, file-size, JSDoc, dependencies, hint IDs, source tree, provenance, Writer inventory parity, policy routing and git diff checks pass. The native testLineBreakInsert model assertions were adapted to the native Writer point and pool owners.
 
 events:
   -
@@ -1278,9 +1588,379 @@ events:
       - Result: production build and static smoke passed. The reference directory was restored.
       - Skipped: full repository tests and coverage by the active user instruction limiting checks to affected modules.
       - Scope pending: image, OLE and drawing object captions, automatic caption configuration, and chapter and character style controls in the advanced options.
+  -
+    type: "comment"
+    at: "2026-12-07T11:51:31.496Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the Writer Caption Options child dialog. Its original groups expose caption order, character style, border and shadow, heading level, and chapter separator. The accepted child applies chapter metadata to the document's actual sequence master. A new master marks the document modified. Closing the parent with Cancel retains those changes. The preview uses the owning outline rule. The inserted label applies the selected character style as a native ranged hint over its category, sequence field, and separator.
+
+      WRITER-880 records the pinned empty separator index assertion and release NUL behavior. The related mounted test verifies the first-code-unit rule, the release value for empty input, native sequence expansion, independent acceptance, style range, and modified state.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar WriterCrossReferencesPage odt-sequence-fields chapter-numbering native-outline-movement character-pool native-frame-content-history WriterFieldInsertion WriterAutoSum --maxWorkers=3`.
+      - Result: 78 tests passed in 11 files.
+      - Commands: Scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Writer registry had zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production build and smoke checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user instruction limiting runs to affected modules.
+      - Scope pending: caption insertion over images, OLE objects and drawings, together with AutoCaption configuration. The border and shadow flag participates in the child draft. The native table and text-frame insertion paths do not consume it.
+  -
+    type: "comment"
+    at: "2026-12-07T12:04:28.021Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected Insert Caption for selected Writer images. The original graphic is moved under the caption paragraph's anchor without replacing its model or bitmap. The surrounding caption fly receives the old image anchor and applicable frame items. The border-and-shadow option transfers those attributes when enabled. The same approach preserves the existing as-character marker and restores the original graphic and attributes on Undo. Redo reconnects the saved wrapper and its label position. The browser chooses the original graphic popup and paints the raster on the selected side of the label.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog WriterMenuBar native-popup ndgrf odt-inline-graphics odt-frame-bitmap odt-frame-anchor odt-sequence-fields native-frame-content-history native-fly-anchor anchoredobjectposition native-independent-column-render --maxWorkers=3`.
+      - Result: 95 tests passed in 16 files. Mounted scenarios port tdf116474 and tdf153244 over paragraph-anchored and as-character originals and verify popup dispatch, order, retained graphic identity, transferred shadow, undo and redo, and ODT reopening.
+      - Commands: scoped ESLint and Prettier, `npm run typecheck`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily unavailable.
+      - Result: production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: automatic caption configuration and native drawing and OLE caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:09:46.025Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Split floating tables now drop their split permission when a caption is inserted. Writer uses the existing floating-table layout admission, applies the native fly item, and retains both changes in one shell undo group. Reverting the group restores the original fly format, table identity, and cell cursor. The view delegates label insertion to the native frame-editing shell owner and separately updates sequence fields. Table and ordinary frame labels capture cursor positions before and after insertion.
+
+      - Command: `npm run test:writer -- WriterCaptionDialog native-insert-frame-dialog native-frame-content-history native-frame-properties-dialog WriterTableBackground native-fly-anchor odt-inline-graphics --maxWorkers=3`.
+      - Result: 33 tests passed in 7 files. The mounted regression inserts a native split table frame, inserts its heading, verifies the original table remains inside that frame, and checks one-step undo and redo with the original editing position.
+      - Commands: Scoped ESLint and Prettier, JSDoc and dependency-boundary checks, file-size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass. Zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference directory temporarily absent.
+      - Result: production TypeScript compilation, build, and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+  -
+    type: "comment"
+    at: "2026-12-07T12:21:47.992Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the source AutoCaption settings page both in Writer Options and as a child of Insert Caption. A Writer module preference owner retains the original Automatic, per-object settings, and CaptionOrderNumberingFirst properties and binds them to the browser profile. New tables and text frames invoke automatic label insertion through the actual Writer view. Frame creation and its caption share history, and browser tests exercise one-step undo and redo. Image preferences participate in the original profile and view contract. The Writer image file insertion command is a separate pending UI entry point.
+
+      WRITER-881 records that the options preview reads heading level and delimiter from the current document sequence, while automatic insertion consumes the accepted settings. Both native paths are retained.
+
+      - Command: `npm run test:writer -- WriterAutoCaptionPage WriterOptionsDialog WriterCaptionDialog WriterMenuBar WriterTableNumberFormatDialog native-table-properties native-insert-frame-dialog native-frame-properties-dialog WriterSearchRegex --maxWorkers=3`.
+      - Result: 72 tests passed in 12 files, including browser settings, independent child acceptance, profile reload, and real table and frame insertion.
+      - Commands: Scoped ESLint and Prettier, TypeScript compilation, JSDoc, module boundaries, file size, routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: pass with zero semantic violations.
+      - Command: `npm run test:static` with the pinned reference temporarily absent.
+      - Result: TypeScript, production build and static checks passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the user direction to run only affected modules.
+      - Scope pending: image insertion command and separate OLE and drawing caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:38:44.812Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Connected the pinned Writer Image command in the Insert menu and standard toolbar. The browser dialog selects a local raster, optionally previews it, and chooses the original frame style. PNG and JPEG signatures match the existing Writer ODT storage boundary, and the browser decoder supplies the preferred size. The view inserts the native graphic fly and applies the chosen style and configured automatic image caption in one undo group. Tracked image insertion uses its original as-character marker and redline, including when automatic captioning moves its graphic into a wrapper. Mounted tests verify image bytes, the captioned wrapper, ODT reopening, and invalid-file rejection without modifying the original document.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCommandToolbar WriterCaptionDialog WriterAutoCaptionPage WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-frame-content-history --maxWorkers=3`.
+      - Result: 48 tests passed in 10 files.
+      - Commands: scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, policy routing, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:writer-resources`, `npm run check:source-tree`, `npm run check:source-provenance`, and `npm run inventory:parity:writer`.
+      - Result: 5 Writer resource tests passed. Generated commands are fresh, source provenance is valid, and the Writer registry reports zero semantic violations.
+      - Command: `npm run test:static` while the pinned reference directory was temporarily absent.
+      - Result: TypeScript, production build and static smoke passed. The reference directory was restored.
+      - Skipped: full repository tests and coverage under the active user direction to run only affected modules.
+      - Scope pending: linked images, replacement of an existing image, desktop URL arguments, formats beyond the existing PNG/JPEG ODT storage boundary, and the separate OLE and drawing caption owners.
+  -
+    type: "comment"
+    at: "2026-12-07T12:50:03.782Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now sizes the initial embedded image frame at its anchor before applying the chosen frame style or wrapping it in an automatic caption. The pinned `SwFEShell::GetGraphicDefaultSize` and `SwWrtShell::InsertGraphic` supply the page and native text/table upper bounds, original border and shadow space, proportional width-then-height fitting and minimum frame extent. The frame retains its original raster data and preferred dimensions through the insertion operation.
+
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog WriterCaptionDialog WriterAutoCaptionPage native-fly-anchor odt-inline-graphics odt-frame-anchor native-table-print-area --maxWorkers=3`.
+      - Result: pass. 51 targeted tests in 8 files, including a bitmap below the minimum, wide and tall images, tracked as-character insertion, table cell bounds, automatic captions, undo/redo and ODT frame dimensions.
+      - Command: `npm run test:writer -- WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 9 mounted image insertion tests after narrowing the reopened ODT format to its native fly type.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,871 runtime modules checked; zero Writer semantic violations; required source paths validated.
+      - Skip: full repository test and coverage commands under the active user direction to test affected modules only. Cross-module regressions outside the selected Writer surfaces remain unverified.
+      - Outstanding: document preferred image DPI, exact physical bounds for layout environments not represented by the browser core, linked images, and replacing existing images. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:02:40.160Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now dispatches its selected-graphic Replace Image and Insert Image commands through the original shared image picker. The embedded path rereads the actual selected node, preserves its original fly style, size and inline marker, and participates in the original automatic caption and undo grouping. Mounted tests verify raster repaint, ODT reopening, automatic captioning, and rejection when the original target is deselected. WRITER-038 and WRITER-039 document the pinned graphic command protection-state asymmetry and the mirror default applied by reread history.
+
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog WriterCaptionDialog WriterCommandToolbar WriterMenuBar native-fly-anchor odt-inline-graphics odt-frame-anchor ndgrf native-context-menu --maxWorkers=3`.
+      - Result: pass. 73 targeted tests in 11 files.
+      - Command: `npm run test:writer -- WriterReplaceGraphic WriterInsertGraphicDialog --maxWorkers=2`.
+      - Result: pass. 14 mounted tests covering the shared insertion and replacement paths after final cleanup.
+      - Command: `npm run check:writer-resources`.
+      - Result: pass. Checked generated command resources and 5 resource tests.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, `git diff --check`, and `npx vitest run scripts/check-module-boundaries-graphics.test.ts`.
+      - Result: pass. The Writer undo owner borrows the original VCL Graphic value through a type-only import. Runtime VCL and browser adapter imports remain blocked.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, and `npm run check:source-tree`.
+      - Result: pass. 3,872 runtime modules checked, zero Writer semantic violations, required source paths validated.
+      - Skipped: full repository tests and coverage under the user's active targeted-only testing instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked image reread and insertion, non-default mirror items and preferred image DPI. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:25:00.686Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now reads and writes `ImagePreferredDPI` through its original document settings property and retains it across ODT and Worker transport. The new-image command keeps decoded pixel dimensions separate from the preferred graphic extent and converts pixels using a positive document DPI before native frame fitting. Format > Image > Graphic Size Check uses the original per-axis tolerances and warning order, and each warning can mark its graphic or open the represented common Image Properties pages. The check returns to the same result list when properties close. WRITER-040 records the pinned check's unchecked zero-frame arithmetic.
+
+      - Command: `npm run test:writer -- WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog native-frame-wrap-dialog odt-frame-anchor odt-frame-bitmap ndgrf writer-boundaries --maxWorkers=2`.
+      - Result: pass. 53 targeted tests in 10 files. The mounted tests cover the positive, zero and negative setting, tolerances, Mark and Properties, ODT and earlier Worker records, original image size and undo/redo.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. The document snapshot's setting transport now has its own browser codec within the authored file size limit.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,877 runtime modules checked, zero Writer semantic violations, required source paths validated, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the active user instruction to test affected modules only. Behavior outside the selected modules remains unverified.
+      - Outstanding: linked images, remaining image-specific properties tabs, original-size control and no-device raster formats beyond PNG/JPEG/GIF. No whole-task parity claim.
+  -
+    type: "comment"
+    at: "2026-12-07T13:40:21.397Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores the original graphic mirror mode and alternating page flag in a pooled graphic node item. The original Image properties Rotation tab exposes its Flip group, physical page options and preview. Format > Rotate or Flip dispatches the original horizontal and vertical slots. Both attached and inline image paint use the physical page side. Image properties group graphic and frame changes in one undo action. ODT style:mirror and browser graph transport preserve the stored flags, including the native reread/undo default and left-page toggle behavior recorded in WRITER-039 and WRITER-041.
+
+      - Command: `npm run test:writer -- WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: pass. 56 tests in 10 files. The mounted graphic tests cover the flip page, original command state, floating and inline paint, even/odd flags, undo, replacement and restoration from ODT and Worker records.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: pass. 140 native Writer WhichId identities validated. The existing gutter, fly split, follow-text-flow and wrap-influence registrations retain their behavior after extraction.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: pass. 3,882 source owners checked, zero Writer semantic violations, and 5 resource tests passed.
+      - Skipped: full repository tests and coverage under the user's active targeted-only test instruction. Behavior outside the selected modules remains unverified.
+      - Outstanding: angle, crop and image links, context graphic toolbar, and mirror import/export in DOCX and RTF. This checkpoint verifies the ODT transport and the represented Flip group.
+  -
+    type: "comment"
+    at: "2026-12-07T13:54:19.557Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now presents the native Image Properties Rotation Angle and the original 90-degree left and right, 180-degree, and Reset slots. The graphic node stores the original angle and unrotated extent. Image Properties groups rotation, mirroring, and frame changes in one undo action. The browser paints the angle for floating and inline images and preserves it in Worker and ODT transport.
+
+      - Command: `npm run test:writer -- WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 59 tests passed in 11 files. The mounted tests cover angle rounding, the original incremental and reset slots, grouped history, authored frame geometry, Worker and ODT round trips, and an ODT import adaptation of LibreOffice's stretched rotated image scenario.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`.
+      - Result: passed, including 141 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`.
+      - Result: passed, including 3883 source mappings, zero Writer semantic violations, and 5 resource model tests.
+      - Recorded source observations WRITER-042 and WRITER-043 for a negative full turn and the protected-image reset state. The behavior remains covered by the rotation tests.
+      - Pending: group crop and linked-image properties in follow-up UI work. Native transformed fly wrapping and hit testing, and rotation persistence in DOCX and RTF, remain outside this checkpoint. Full repository tests were skipped under the user's targeted-only instruction.
+  -
+    type: "comment"
+    at: "2026-12-07T14:09:36.957Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Image Properties now exposes the shared native Crop tab with four crop edges, Keep scale and Keep image size, editable axis zoom and dimensions, live preview, Original Size, and Reset Crop. The crop page exchanges frame dimensions with Position and Size; the shell applies the original graphic crop and frame settings through the same undo action. The native preference starts in Keep scale and remains view-local. Signed crop edges survive the browser graph and ODT clip transport. Floating and inline images use the clipped viewport before rotation and mirroring.
+
+      - Command: `npm run test:writer -- WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterGraphicSizeCheck WriterInsertGraphicDialog WriterReplaceGraphic WriterMenuBar native-frame-properties-dialog odt-frame-anchor odt-frame-bitmap odt-inline-graphics ndgrf --maxWorkers=2`.
+      - Result: 63 tests passed in 12 files. The mounted tests verify both crop modes, Crop Reset, Original Size, tab exchanges, painted geometry, grouped undo, and ODT and browser graph round trips. ODT test adaptations cover the source data of LibreOffice tdf138953 and the shared testVideoSnapshot clip contract.
+      - Commands: `npm run typecheck`, ESLint and Prettier over the changed TypeScript owners, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `npm run check:writer-hintids`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed, including 142 native Writer WhichId identities.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3888 source owners, zero Writer semantic violations and 5 resource tests.
+      - Retained the native normalization of excessive negative crop when opening the tab and documented it as WRITER-044.
+      - Pending: on-canvas crop handles, link editing, crop persistence in DOCX and RTF, and full transformed wrapping. ODT import uses recognized encoded raster dimensions at the browser's standard pixel scale and falls back to the authored frame size for formats without a recognized intrinsic header. User-directed targeted verification excludes the full repository tests and coverage; this is an implementation checkpoint within the continuing audit.
+  -
+    type: "comment"
+    at: "2026-12-07T14:22:42.853Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer's native .uno:Crop enters drawing crop mode for the single selected writable image. The Format > Image and graphic popup menus use the pinned command resource. Eight grips provide a live preview in the original fly's coordinate system, including a rotated frame. Releasing a grip changes the graphic crop, frame size and represented manual position in one undo group. A size-protected graphic admits the command but restricts grip movement, as the native drawing drag owner does.
+
+      - Command: `npm run test:writer -- WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicRotation WriterGraphicMirror WriterReplaceGraphic WriterMenuBar WriterPageTextGrid WriterPageAreaDialog native-frame-properties-dialog odt-frame-anchor odt-inline-graphics --maxWorkers=2`.
+      - Result: 46 tests passed in 11 files. Scope: selected/unselected command state, native graphic popup, eight handles, live preview with no intermediate model update, normal and rotated movement, pointer cancellation, size protection, selected-frame traversal, and grouped undo. The related tests exercise image formats, dialog editing, page decoration and ODT image anchors.
+      - Commands: `npm run typecheck`, scoped ESLint and Prettier, `git diff --check`, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, and `node .agentplane/policy/check-routing.mjs`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3893 source owners, zero Writer semantic violations and 5 resource tests.
+      - The existing named fly traversal moved to feshview and the page decoration to a page component to keep their former owners within the enforced file-length limit.
+      - Pending: cross-paragraph reanchoring during crop movement, full transformed wrapping, and crop persistence for DOCX and RTF. This checkpoint uses the existing attached fly anchor and authored relative size attributes. The user-directed targeted verification excludes full repository tests.
+  -
+    type: "comment"
+    at: "2026-12-07T14:34:54.827Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer calculates the transformed fly rectangle from its original rotation center and adds native text distances to the resulting bounds. Native single-object wrap mode selection includes both explicit physical sides, the anchor-only rule, and the ideal-wrap thresholds. The browser uses exclusions touching a print edge to shape adjacent text. The existing no-wrap reservation uses the rotated bottom edge, while the raster maintains its authored size.
+
+      - Command: `npm run test:writer -- txtfly anchoredobjectposition WriterGraphicRotation WriterGraphicCropCanvas WriterGraphicCrop WriterGraphicMirror native-frame-wrap-dialog native-frame-wrap native-independent-column-render odt-inline-graphics --maxWorkers=2`. Result: passed, 30 tests in 10 files. The frame calculation adapts the pinned tdf145542 rotated and stretched geometry regression.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3896 source owners, zero Writer semantic violations and five resource tests.
+      - Browser verification: the default Playwright CLI could not launch its missing local Chromium headless shell. Ran the same native Writer ODT fixture and assertions against the production build using the connected Chromium browser instead. After Rotate 90° Left, the actual first character moved from X=312 to X=284 and the authored image width stayed 96 CSS pixels. With wrap set to None, the paragraph moved down 68 CSS pixels to the rotated reservation and the side exclusion disappeared.
+      - Text on both sides of a centered object, explicit contour wrap, multiple-object interactions and pagination based on exclusions remain follow-up work. This checkpoint is a browser projection for single-sided exclusions and the existing no-wrap flow. Full repository tests remain skipped under the user's targeted-test instruction.
+  -
+    type: "comment"
+    at: "2026-12-07T14:47:51.596Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer now stores original graphic contour vertices with pixel or physical coordinates and the regeneration flag on the non-text node. OpenDocument preserves authored polygon and linear path contours and the independent surround contour flags. Worker snapshots preserve the same node geometry. A contour is mapped through native crop, scale, current page mirror and rotation; the browser applies a single ring to an edge-touching float with uniform spacing. The selected-fly surround path clears the stored vertices when contour wrapping is disabled, retaining the native undo behavior documented in WRITER-045.
+
+      - Command: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics odt-frame-anchor WriterGraphicCrop WriterGraphicCropCanvas WriterGraphicRotation WriterGraphicMirror native-frame-wrap native-frame-wrap-dialog --maxWorkers=2`. Result: 26 tests passed in 10 files. The ODT import/export adaptation covers the original tdf143760 Wrap Off dispatch and includes authored geometry, linear path, Worker, rotation and undo checks.
+      - Browser check: opened a packaged triangle contour on the production build in connected Chromium. The first four line starts moved inward along the triangle, at CSS X positions approximately 296, 259, 222 and 216. Issuing Rotate 90° Left recomputed the actual polygon exclusion.
+      - Commands: `npm run build`, scoped ESLint and Prettier, `npm run check:docs`, `npm run check:dependencies`, `npm run check:file-size`, `node .agentplane/policy/check-routing.mjs`, and `git diff --check`. Result: passed.
+      - Commands: `npm run check:source-provenance`, `npm run inventory:parity:writer`, `npm run check:source-tree`, and `npm run check:writer-resources`. Result: passed, including 3898 source owners, zero Writer semantic violations and five resource tests.
+      - Pending: automatic raster contour extraction, curve path import, contour editing UI, DOCX and RTF contour storage, two-sided browser exclusions, multiple visible rings, and unequal spacing around a single contour. The user-directed focused verification excludes full repository tests.
+  -
+    type: "comment"
+    at: "2026-12-07T14:58:44.266Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer creates missing automatic contours for still PNG and JPEG graphics when the visible text layout requests contour wrapping. The browser device decodes the immutable image and passes pixels to the portable VCL scan. Alpha contours admit all nontransparent interior pixels, including partial alpha. Opaque contours preserve the original luminance, Sobel threshold, and shifted output row. The same non-text node owns authored and generated geometry, an available empty contour leaves no exclusion, and the generated geometry participates in the existing crop, mirror, rotation, and ODF paths. The computation leaves the undo stack unchanged.
+
+      - Writer: `npm run test:writer -- odt-image-contour txtfly odt-inline-graphics native-frame-wrap WriterGraphicMirror WriterGraphicRotation --maxWorkers=2` passed 20 tests in seven files. Mounted tests cover stale imported automatic geometry, lazy decoding, closed polygon placement and ODF output, Wrap Off and undo. The empty result and rectangular fallback are distinguished.
+      - Shared VCL: `npm run test:shared -- bitmap-contour --maxWorkers=2` passed two tests. The cases exercise partial alpha and border exclusion from tdf161833 and the original opaque edge result documented in WRITER-046.
+      - Browser: Chromium loaded an ODT with stale saved triangle vertices and an actual partially transparent PNG on the production build. Real Canvas decoding produced a 67-point polygon on the left float, including its alpha-1 edge, and the measured early text starts moved from CSS X 290 through 255.2 to 216 as the contour narrowed.
+      - Gates: production build, scoped ESLint and Prettier, JSDoc, file-size check, module boundaries, source provenance (3900 owners), Writer inventory (zero semantic violations), source-tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - Pending: animated and vector contour generation, other raster formats, the contour editor, curved ODF contours, and the previously recorded browser exclusion scope beyond a single edge-touching ring with uniform spacing.
+  -
+    type: "comment"
+    at: "2026-12-07T15:16:40.487Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer exposes the original modeless Edit Contour command under Wrap and uses the native ContourExecute slot to apply the active graphic draft. The child follows the selected graphic and retains its local drawing edits until Apply. The editor presents workspace bounds, rectangle, ellipse and polygon drawing, point editing, AutoContour, pipette and the single-level bitmap undo/redo controls. Apply enables contour wrapping, promotes Wrap Off to Parallel, and retains the original popup placement and Sfx slot IDs. Automatic layout calculation invalidates layout independently of the document's modified state.
+
+      - Writer: `npm run test:writer -- WriterContourEditor odt-image-contour native-popup-resource-owner native-frame-wrap WriterGraphicRotation --maxWorkers=2` passed 18 tests in six files. Mounted tests cover native toolbar structure, applying the correct contour, switching the editing object and keeping drafts out of the document. Imported automatic contours also leave the document unmodified.
+      - Shared: `npm run test:shared -- contwnd bitmap-contour bitmappaint --maxWorkers=2` passed six tests in three files. Coverage includes the original elliptical extrema and start point, point insertion geometry, workspace bounds, and the native per-channel transparency mask. WRITER-047 records the native alpha combination's treatment of existing partial transparency.
+      - Resource generation check passed with five resource tests. Production build, scoped ESLint and Prettier, module boundaries, JSDoc, file sizes, source provenance for 3907 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Chromium: opened Edit Contour through the graphic popup's Wrap submenu, restricted the workspace, drew and applied a rectangle, and observed the active CSS wrap polygon at (8,6), (40,6), (40,24), (8,24). The editor stayed visible after Apply. The Pipette sampled RGB (12,90,150), offered the native new-contour confirmation, enabled bitmap undo and updated the actual graphic without changing the authored polygon when the response was No.
+      - Pending: automated contour extraction and pipette for additional graphic formats, generic curved contour editing and import, linked graphics and OLE admission, and the previously recorded browser layout limits for multi-ring and two-sided text exclusions. Full repository tests remain excluded by user direction.
+  -
+    type: "comment"
+    at: "2026-12-07T15:28:36.442Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer imports cubic, quadratic and elliptical SVG segments in ODT image contours. The ODF importer transforms the control points to the original property metric, then uses the native basegfx adaptive subdivision to supply integer vertices to ContourPolyPolygon. The same geometry is available to layout, the contour editor, Worker state and ODT output. The SVX ellipse tool reuses the shared native ellipse sectors and subdivision. Relative commands after SVG close use the existing ODF generator metadata to select the historical origin when appropriate. WRITER-048 records the native smooth-curve behavior across command families.
+
+      - Writer: `npm run test:writer -- odt-image-contour WriterContourEditor native-frame-wrap odt-inline-graphics --maxWorkers=2` passed 15 tests in five files. Coverage includes the transformed cubic contour apex, Worker preservation, layout projection, ODT export and reopen, and old-generator closing compatibility.
+      - Shared: `npm run test:shared -- b2dsvgpolypolygon contwnd --maxWorkers=2` passed six tests in two files, including the four geometry cases adapted from `SvgPathImportExport::testImportExport`, shorthand curve controls, compact arc flags, sweep, and the SVX ellipse path.
+      - Chromium: opened an ODT with a curved contour on the production build. The left float used a 28-vertex exclusion with an apex at (40,30) CSS pixels. The first three line starts were at X 295.9, 288.6 and 216. The contour editor displayed the same apex and vertex count.
+      - Production build (including TypeScript), scoped ESLint and Prettier, module boundaries, JSDoc, file-size check, source provenance for 3910 runtime owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: multi-ring and two-sided browser contour wrapping and the previously recorded graphic format gaps. The user-directed verification remains limited to affected suites.
+  -
+    type: "comment"
+    at: "2026-12-07T15:41:32.453Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: Writer uses the native outer TextRanger sweep for compound contour exclusions. Its line-band intervals preserve separate ranges, hole parity, the outside-only mode, and independent distances on all four edges. The browser projector uses the resulting intervals to keep separated occupied bands in its edge-attached float and lets lines fill the vertical gaps. The source's large-coordinate starting condition in an adjacent spacing band is preserved and recorded as WRITER-049.
+
+      - Shared: `npm run test:shared -- txtrange --maxWorkers=2` passed three tests for parity, outside limits, independent directional distances, vertical writing axes, the cache and the documented large-coordinate behavior.
+      - Writer: `npm run test:writer -- writer-graphic-wrap txtfly odt-image-contour native-frame-wrap --maxWorkers=2` passed 15 tests in five files. The focused coverage includes opposite wrap sides, compound CSS bands, asymmetric spacing, and existing ODT contour and frame commands.
+      - Differential: 1600 deterministic band cases matched the pinned C++ SvxBoundArgs sweep compiled locally in a standalone harness. The cases varied ring shapes, ring counts, closed and implicit-closed representations, spacing, line bands, vertical axes and outside mode.
+      - Chromium production build: opened two ODT fixtures using asymmetric distances and vertically separated regions. On a left float the first band began at X 287.1, the intervening text at X 216, and the second band's text at X 254.1. The mirror fixture emitted a right float with the two exclusion widths and rendered additional text across the gap, with a line reaching approximately X 777.6 between occupied bands.
+      - Production build with TypeScript, scoped lint and format, JSDoc, dependency boundaries, file sizes, source provenance for 3911 owners, Writer inventory with zero semantic violations, source tree and policy routing passed. Full repository tests remain excluded by user direction.
+      - The browser projects the edge-facing line limit at CSS pixel bands. Interior text intervals and both sides of a centered object are available as model range data and still require a browser line formatter that can render several text segments on one row.
+  -
+    type: "comment"
+    at: "2026-12-07T15:57:44.773Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: body text lines can use the space on both sides of a centrally positioned Writer graphic with parallel wrapping. The native text-fly path returns the original free intervals around all matching line exclusions. The browser device shapes actual text in those intervals using the original run tree, carries the source spans through master and follow formatting, and paints them under the original editable paragraph. Switching to Through releases explicit fly-separated lines and preserves the source text and cursor offsets.
+
+      - Writer: `npm run test:writer -- native-frame-wrap writer-graphic-wrap txtfly odt-image-contour native-independent-column-render --maxWorkers=2` passed 22 tests in six files. Coverage includes native range unions, directional reading order, frame-wrap slots, ODT contours and the existing browser renderer.
+      - Shared: `npm run test:shared -- text-line-measurement txtrange --maxWorkers=2` passed six tests in two files, including the browser line-limited UTF-16 device read.
+      - Chromium: generated the ODT fixture from the new Playwright spec's Writer model, opened it using the production build, and observed both text segments at Y 190 with their starts at X 216 and X 555.1 around the image at X 432. The gap between the authored rings had one full-width text segment. Typing within the right segment inserted exactly one character at the expected UTF-16 offset and retained the exact paragraph text. Switching the original Wrap command to Through removed the segmented lines and preserved the edit. The new Playwright spec is also discoverable with the local runner's list command.
+      - Production build and TypeScript, scoped format and lint, module boundary and documentation checks, file-size rules, source provenance for 3912 owners, Writer inventory with zero semantic violations, source-tree and policy routing passed.
+      - Pending: two-sided exclusions across subsequent paragraphs, list and vertical text, and body-external anchored regions. Verification used affected modules and browser scenarios only.
+  -
+    type: "comment"
+    at: "2026-12-07T16:05:35.663Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The browser line device now admits horizontal body graphics against later mounted body paragraphs on the same physical Writer page. It translates the original spaced bounds and contour into the receiving fragment's print coordinates, resolves surround against that text master, and preserves the original anchored graphic and editable source ranges. This follows SwTextFly::InitAnchoredObjList, SwTextFly::ForEach, and SwTextFly::GetSurroundForTextWrap. An anchor-only graphic excludes the full width of intersecting line bands in a different paragraph.
+
+      Targeted evidence: 25 Writer tests in six affected files and three shared browser text-line tests passed. Two production Playwright scenarios passed using the installed Chrome channel, covering left/right segments, contour gap, caret/source offsets, following paragraph, Wrap First Paragraph on/off, Through, and a page-break boundary. Build, scoped ESLint and Prettier, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (0 semantic violations), policy routing, and git diff checks passed. No full suite was run. The umbrella parity audit is ongoing; the coverage here is same-page horizontal body text following the anchor. Native anchor-only minimum frame bottom, earlier paragraphs with negative object positions, lists and non-body stories remain distinct.
+  -
+    type: "comment"
+    at: "2026-12-07T16:11:03.664Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer extends the printable height of a horizontal body text frame whose positioned anchor-only graphic overlaps its text. The extent comes from the original fly bounds including spacing, ignores bottom-aligned objects, and is capped at the upper print area. Device line heights, source offsets, and line numbering remain independent of the additional frame height. Native references: SwTextFly::CalcMinBottom, SwTextFly::InitAnchoredObjList, SwTextFormatter::CalcBottomLine, and SwTextFrame's adjustment around CalcBottomLine in frmform.cxx.
+
+      Verification: 27 Writer tests covering text fly geometry, pagination, frame reuse, graphic wrapping and both command paths; two Playwright scenarios in installed Chrome covering the anchor text, through-wrap with Anchor Only, clearance below the image and an unrelated page; production build; scoped ESLint and Prettier; JSDoc, module boundaries, file size, source tree, provenance, Writer parity registry (0 semantic violations), policy routing, and git diff checks. No complete suite ran. This checkpoint covers horizontal body graphics; vertical writing, non-body stories and all native floating text-frame placement paths remain outside this implementation.
+  -
+    type: "comment"
+    at: "2026-12-07T16:22:10.584Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Anchored horizontal text frames with editable text now report their actual spaced border box to the same Writer line device as graphic flies. The native SwTextFly surround selects the available spans in the anchor and later body paragraphs on the same page. Content growth remeasures the frame and reshapes the affected lines, source ranges stay editable, and opaque and background through-wrap modes use the authored stacking relationship. Table-only flies retain their mounted flow and native table editing path. The verified scope is horizontal paragraph- and character-anchored body text, with ordinary paragraphs as anchors.
+
+      Verification: 40 Writer tests in eight affected files passed. Chrome exercised the ten existing Frame Properties scenarios and the three contour/text-frame geometry scenarios, including actual editing inside an automatically sized fly, wrap recomputation, one-sided wrap, through-wrap, and background mode. The production build, scoped ESLint and Prettier, JSDoc, file limits, module boundaries, source tree and provenance, Writer parity inventory (0 semantic violations), routing, and git diff checks passed. No full suite ran. WRITER-050 records the pinned ODT/DOCX table wrapping difference from tdf76022.
+  -
+    type: "comment"
+    at: "2026-12-07T16:32:25.234Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: The page registers both text and raster flies by their authored physical page number. Body line formatting consumes rectangular or contour geometry only on that same page, and regular through-wrap releases the line exclusion. Writer opens and writes ODT raster page anchors using the existing native Writer graphic insertion and worker transport paths. Physical page allocation includes page-bound raster objects beyond the last body paragraph. Native references: SwTextFly::InitAnchoredObjList, SwTextFly::GetTop, SwRootFrame::AssertFlyPages, XMLTextParagraphExport::exportPageFrames, and the AnchorPageNo handling in XMLTextFrameContext.
+
+      Verification: 53 focused Writer, layout, ODT and XML import tests across seven files. The production Chrome scenarios cover a text frame on page two, a graphic on page three, a graphic-only fourth page, page-local wrapping, and the live Through command, as well as the existing frame dialog, selected-object, and paragraph-anchored contour scenarios. The pinned testStableAtPageAnchoredFlyPosition fixture was also exercised. Build, ESLint and Prettier on the changed source, JSDoc, file size, dependencies, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing and git diff checks passed. The verified layout scope is horizontal Writer body paragraphs. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:39:33.925Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer collects the actual physical targets of page-anchored objects for the native AssertFlyPages pass. A parity page needed by a fly uses the preceding page style's follow descriptor and the first or regular format for the wanted side, with fallback to the permitted side from LibreOffice. The same chosen format drives browser background, borders, headers and footers. Deleting the last fly on that page returns it to synthetic parity status, and Undo restores the source object and its page stories.
+
+      Verification: 57 tests in five focused layout, page-story and ODT files. Production Chrome scenarios verify header paint, deletion and Undo, the following paragraph's physical page after a number restart, and the pinned tdf156077 fixture with three physical pages and 3/1/3 page-owned frames. Existing Frame Properties, pinned page-anchor stability and wrapping scenarios were run against the same build. Production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:48:09.265Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Horizontal position mirroring now uses the owning physical page in editable text frames, floating rasters, and page stories. The core mirrors both page-edge references and anchor-frame margin references and resolves each against the original print geometry. Page-relative horizontal placement uses the native zero lower bound. The Chrome ODT regression verifies live folios 2 and 3 on physical pages 1 and 2 and opposite placement of both text frames and paragraph-anchored graphics.
+
+      Verification: 46 Writer tests across seven affected layout and anchoring files. Production Chrome covered mirrored page placement and both existing wrapping and Frame Properties suites. The production build, scoped ESLint and Prettier, JSDoc, file size, module boundaries, source tree, provenance, Writer parity inventory (zero semantic violations), policy routing, and git diff checks passed. The production type check also verifies the fixed tuple type in the existing tdf156077 browser regression. No full suite ran.
+  -
+    type: "comment"
+    at: "2026-12-07T16:57:02.096Z"
+    author: "CODER"
+    body: |-
+      Verified checkpoint: Writer now supplies the physical page of the mounted layout occurrence to inline raster paint. As-character images in ordinary body fragments and table cells select their native odd/even mirror using the same physical frame rule as SwGrfNode::GetGraphicAttr. The renderer combines the physical page with the authored mirror item and retains the source text marker. Chrome exercises a cropped inline image and a table-cell image moving between physical pages when a paragraph's Text Flow break changes, followed by Undo.
+
+      Verification: 20 targeted tests in six relevant writer, ODT, graphics and fragment suites. Production Chrome verified the inline mirror regression and the existing wrapping and Frame Properties scenarios. Production build, scoped ESLint and Prettier, JSDoc, module boundaries, file size, source tree, provenance, Writer parity inventory (zero semantic violations), routing and git diff checks passed. Verification was scoped to affected Writer files and browser scenarios.
+  -
+    type: "comment"
+    at: "2026-12-07T17:05:50.367Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: repaired Page Break undo/redo over paragraphs containing As Character graphics. The previous toolbar action failed in its split undo when the portable join adapter attempted to copy an inline fly. SwUndoSplitNode now uses SwTextNode.JoinNext, as in pinned unspnd.cxx, retaining live inline owners and positions. Redo splits directly into the detached continuation referenced by the grouped item and cursor history. Table-to-text undo requests preservation of its independently retained format. MakeNewTextNode's direct break, page style, keep and split-property clearing is applied to the continuation.
+
+      Executed 118 targeted Vitest cases in nine Writer suites, 10 targeted Chrome end-to-end cases, production build, scoped ESLint/Prettier, dependency, file-size, JSDoc, source-tree, source-provenance, Writer inventory parity, policy routing and git diff checks. The browser regression uses the actual toolbar and checks the physical page and mirror state of both moved images before insert, after Undo and after Redo. The full test suite was outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-07T17:16:21.024Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: connected Manual Break's page-style and restart controls to Writer's owned page descriptors and grouped page break command. Existing and builtin styles are listed without materializing them during dialog opening. The dialog applies the original left/even and right/odd folio checks. The page item belongs to the outer table when the cursor is in a table. An empty directly numbered paragraph before a page break uses ClearLineNumAttrs and the existing SwUndoDelNum replay.
+
+      Recorded WRITER-051 (numbering redo's distinct direct-item changes) and WRITER-052 (manual break spin adjustment bound) against the pinned source, retaining both behaviors. Adapted the page-break portion of native testPageDescCreate and added regression coverage for the actual style/folio controls, parity, Table ownership, history and ODT export. This covers the page branch of Insert Break.
+
+      Verification: 146 targeted Writer Vitest cases in eight files, 11 targeted Chrome cases, production build, scoped ESLint and Prettier, JSDoc, dependency boundaries, file-size, source-tree, source-provenance, Writer parity inventory, policy routing and git diff checks. Full test execution was outside this checkpoint.
+  -
+    type: "comment"
+    at: "2026-12-07T17:23:30.334Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: connected native ordinary line breaks to Shift+Enter, browser insertLineBreak, the pinned More Breaks menu's InsertLinebreak command and the manual Insert Break dialog. All paths insert LF into the owning paragraph through the Writer shell. Replacing selected text preserves the upstream deletion-then-insertion sequence. Page Break continues to be the default choice. Clearing variants and Column Break remain separate work.
+
+      Verified 70 targeted Writer cases across eight suites, five Writer resource-model tests, nine focused Chrome cases across paragraph breaks and dialog keyboard/layout, production build, scoped ESLint and Prettier, dependency/JSDoc/file-size/source-tree/provenance checks, Writer parity inventory, policy routing and git diff checks. The new browser case verifies all three entry points, different glyph baselines within one paragraph, and three ODT text:line-break tags. Resource toolbar expectations now include the existing InsertGraphic placement already present at the parent commit.
+  -
+    type: "comment"
+    at: "2026-12-07T17:34:51.048Z"
+    author: "CODER"
+    body: |-
+      Checkpoint: added the native non-shareable line-break item and LF point hint, including the original NONE default in the item pool. Point ownership survives split, join, copying and deletion history. Writer ODT imports and exports the original loext:clear spelling, retains ordinary LF without an extra hint, and preserves all clear modes across Worker graph transport. Unknown explicit values use the original NONE default. This checkpoint covers the document model and persistence. Clearing layout, the corresponding dialog options and the full UNO service remain separate.
+
+      Verification: 76 targeted Writer cases for the model, history and ODT plus 10 Writer XML paragraph cases, nine shared XML paragraph cases, one Chrome ordinary line-break regression, and production build. Scoped ESLint and Prettier, file-size, JSDoc, dependencies, hint IDs, source tree, provenance, Writer inventory parity, policy routing and git diff checks pass. The native testLineBreakInsert model assertions were adapted to the native Writer point and pool owners.
 
 doc_version: 3
-doc_updated_at: "2026-12-04T09:22:29.701Z"
+doc_updated_at: "2026-12-07T17:34:51.048Z"
 doc_updated_by: "CODER"
 description: "Stage 8: run full checks and operation-level review of implemented browser-relevant runtime; record evidence and remaining explicit exceptions"
 sections:

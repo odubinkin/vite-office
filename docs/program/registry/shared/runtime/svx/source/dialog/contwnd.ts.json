@@ -1,0 +1,49 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svx/source/dialog/contwnd.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "table-editing",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/svx/source/dialog/contwnd.ts#contourShape",
+        "apps/office/src/svx/source/dialog/contwnd.ts#nearestContourEdge",
+        "apps/office/src/svx/source/dialog/contwnd.ts#openContourRing",
+        "apps/office/src/svx/source/dialog/contwnd.ts#replaceContourRing",
+        "apps/office/src/svx/source/dialog/contwnd.test.ts#starts flattened native ellipses",
+        "apps/office/src/svx/source/dialog/contwnd.test.ts#edits the nearest closed edge",
+        "vendor/libreoffice-reference/svx/source/dialog/contwnd.cxx#ContourWindow::GetPolyPolygon",
+        "vendor/libreoffice-reference/svx/source/dialog/contwnd.cxx#ContourWindow::MouseButtonUp",
+        "vendor/libreoffice-reference/svx/source/svdraw/svdocirc.cxx#SdrCircObj::ImpCalcXPolyCirc",
+        "vendor/libreoffice-reference/basegfx/source/curve/b2dcubicbezier.cxx#ImpSubDivAngleStart",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx#createPolygonFromUnitEllipseSegment",
+        "vendor/libreoffice-reference/basegfx/source/curve/b2dcubicbezier.cxx#B2DCubicBezier::adaptiveSubdivideByAngle",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#flattens curved ODT contours after the view-box transform"
+      ],
+      "justification": "Combines linear contour editing with the native circle segment order and adaptive angle subdivision for ellipses. Generic Sdr curve control editing is outside this native contour window's device path model. Shares original basegfx ellipse segments and angle subdivision between imported and authored contours.",
+      "knownViolations": [],
+      "localSymbols": [
+        "contourShape",
+        "nearestContourEdge",
+        "openContourRing",
+        "replaceContourRing"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "svx/source/dialog/contwnd.cxx",
+      "upstreamSymbols": [
+        "ContourWindow::GetPolyPolygon",
+        "ContourWindow::MouseButtonUp"
+      ]
+    }
+  }
+}

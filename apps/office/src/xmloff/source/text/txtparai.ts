@@ -33,6 +33,7 @@ import {
   XMLDateFieldImportContext,
   XMLTimeFieldImportContext,
 } from "./txtfldi";
+import { XML_LINE_BREAK_CLEARS, type XMLLineBreakClear } from "./txtparae";
 import { countFields, docInfoFields } from "./txtflde";
 import { ReferenceFieldSource } from "../../../offapi/com/sun/star/text/ReferenceFieldSource";
 import type {
@@ -140,6 +141,7 @@ export interface XMLTextImportTarget extends Partial<XMLTextFrameImportTarget> {
   beginDocumentIndex?(
     properties: import("./XMLIndexTOCContext").XMLIndexImportProperties,
   ): import("./XMLIndexTOCContext").XMLIndexImport;
+  attachLineBreak?(cursor: XMLTextCursor, clear: XMLLineBreakClear): void;
   insertIndexMark?(properties: XMLIndexMarkProperties, range: XMLTextCursor): void;
   getIndexOutlineLevelCount?(): number;
   getChapterNumbering?(): XMLNumberingRules | undefined;
@@ -445,13 +447,24 @@ function createInlineContext(
       namedStyles,
     );
   if (element === XMLToken.TEXT_TAB || element === XMLToken.TEXT_LINE_BREAK) {
-    attributes.assertOnly([], "inline control");
+    const lineBreak = element === XMLToken.TEXT_LINE_BREAK;
+    attributes.assertOnly(lineBreak ? [XMLToken.LOEXT_CLEAR] : [], "inline control");
+    const rawClear = lineBreak ? attributes.get(XMLToken.LOEXT_CLEAR) : null;
+    const clear =
+      XML_LINE_BREAK_CLEARS.find(
+        /** Resolves the original ODF clear enumeration. @param value - XML spelling. @returns Whether matched. */
+        (value) => value === rawClear,
+      ) ?? "none";
     return new XMLCharacterContext(
       paragraph,
       properties,
-      element === XMLToken.TEXT_TAB ? "\t" : "\n",
+      lineBreak ? "\n" : "\t",
       hyperlink,
       namedStyles,
+      rawClear === null || annotation
+        ? undefined
+        : /** Attaches the native point at the inserted LF. @returns Nothing. */ () =>
+            target.attachLineBreak?.(paragraph.GetCursor(), clear),
     );
   }
   if (
@@ -652,13 +665,14 @@ class XMLImpRubyTextContext extends SvXMLImportContext {
 
 /** Appends one empty-element character construct on start. */
 class XMLCharacterContext extends SvXMLImportContext {
-  /** Creates one inline character context. @param paragraph - Active paragraph. @param properties - Effective properties. @param value - Inserted text. @param hyperlink - Optional enclosing hyperlink. @param namedStyles - Enclosing native style stack. @returns Context. */
+  /** Creates one inline character context. @param paragraph - Active paragraph. @param properties - Effective properties. @param value - Inserted text. @param hyperlink - Optional enclosing hyperlink. @param namedStyles - Enclosing native style stack. @param attach - Optional callback after inserting the character. @returns Context. */
   public constructor(
     private readonly paragraph: XMLTextImportHelper,
     private readonly properties: OdfCharacterProperties,
     private readonly value: string,
     private readonly hyperlink: OdfHyperlink | undefined,
     private readonly namedStyles: readonly XMLCharacterStyleLayer[],
+    private readonly attach?: () => void,
   ) {
     super();
   }
@@ -666,6 +680,7 @@ class XMLCharacterContext extends SvXMLImportContext {
   /** Inserts the represented character data. @returns Nothing. */
   public override startFastElement(): void {
     this.paragraph.InsertString(this.value, this.properties, this.hyperlink, this.namedStyles);
+    this.attach?.();
   }
 }
 

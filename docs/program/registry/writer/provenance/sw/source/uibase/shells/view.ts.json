@@ -24,6 +24,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
         }
       ],
       "upstream": [
@@ -47,7 +63,10 @@
       "TaskAHJ2M9: Actual SwView owns paragraph UL slot projection and application;the text shell retains LR ownership. Full native AutoUpdatePara and layout/protection services remain unported.",
       "Receives NavElement, ScrollToPrevious and ScrollToNext through their native view-command scope.",
       "Registers the Writer BaseShell table-cell background slot with its original table selection admission.",
-      "Routes the native caption command through the Writer view shell."
+      "Routes the native caption command through the Writer view shell.",
+      "Installs the original Writer Insert Image command on the view shell.",
+      "Makes the native Graphic Size Check slot available through the persistent Writer dispatcher.",
+      "Connects the contour child toggle and Apply to the active view command stack."
     ]
   },
   "legacyOrder": 262

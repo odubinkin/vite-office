@@ -18,13 +18,26 @@
       "evidence": [
         "apps/office/src/sw/source/core/docnode/ndnotxt.ts",
         "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
-        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx"
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::SetContourAPI",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::CreateContour",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SwFlyFrame::GetContour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#regenerates a saved automatic contour",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#distinguishes an empty generated contour",
+        "vendor/libreoffice-reference/sw/source/core/docnode/ndnotxt.cxx#SwNoTextNode::SetContour",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#draws and applies a native contour"
       ],
-      "justification": "Supplies a native non-text content owner with the original frame and graphic ranges.",
+      "justification": "Supplies a native non-text content owner with the original frame and graphic ranges. Stores and borrows original contour geometry and coordinate and regeneration flags on the graphic node. Owns one lazily created automatic contour and distinguishes an imported regeneration request from an empty computed result. Distinguishes an authored empty contour and invalidates computed contours without marking the document modified.",
       "knownViolations": [],
       "localSymbols": [
         "SwNoTextNode",
-        "GetTwipSize"
+        "GetTwipSize",
+        "GetContourAPI",
+        "SetContourAPI",
+        "SwNoTextContour",
+        "HasContour",
+        "CreateContour"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/docnode/ndnotxt.cxx",

@@ -1,8 +1,10 @@
 /** @fileoverview Projects Writer paragraphs through one browser implementation of SwEditWin. */
+import { CropFlyGraphic, type SwFlyCropDrag } from "../../source/core/draw/dflyobj";
+import { GetGraphicReplacementTarget } from "../../source/uibase/wrtsh/wrtsh1-graphic";
+import { WriterGraphicCropContext } from "./writer-graphic-crop-context";
 import { findWriterFlyAnchorPosition, findWriterFlyFrameAnchor } from "./writer-fly-anchor";
-import { writerPageBorderStyle } from "./frame-decoration";
-import { writerPageBackgroundStyle } from "./page-background";
-import { WriterBaselineGrid, WriterPageTextGrid, WriterPrintPageStyles } from "./WriterTextGrid";
+import { WriterPageDecoration } from "./WriterPageDecoration";
+import { WriterPrintPageStyles } from "./WriterTextGrid";
 import {
   Fragment,
   useContext,
@@ -21,14 +23,15 @@ import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
 import type { WriterParagraphProjection as WriterParagraph } from "../presentation/writer-view-projection";
 import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
-import { WriterInlineFrameRenderer } from "./writer-inline-frame-renderer";
+import { WriterInlineFrameDevice } from "./writer-inline-frame-renderer";
 import type { BoundTextFrame } from "../../source/core/layout/flycnt";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { WriterEditableFlyFrame } from "./WriterEditableFlyFrame";
 import { WriterPageStories } from "./WriterPageStories";
 import { CalcFlyTablePrintWidth } from "../../source/core/layout/fly";
 import { PreparePageStories } from "../../source/core/layout/hffrm";
-import { WriterFloatingGraphic } from "./WriterFloatingGraphic";
+import { UsesGraphicFloatWrap } from "./writer-graphic-wrap";
+import { WriterAnchoredGraphics, WriterPositionedFlies } from "./WriterFloatingGraphic";
 import { WriterEditableTable } from "./WriterEditableTable";
 import { WriterFormulaPreviewContext } from "./writer-formula-preview-context";
 import type { WriterCursorSelection } from "./writer-selection-types";
@@ -42,15 +45,20 @@ import { SwLineNumberInfo, type SwLineNumberInfoValue } from "../../inc/lineinfo
 import {
   CollectFlyAtFlyFrames,
   CollectGraphicLayoutFlyFrames,
-  CollectPageTextFlyFrames,
+  CollectPageFlyFrames,
   CollectSplitFlyTables,
   CollectTextLayoutFlyFrames,
   IsTextFlyAnchorFrame,
 } from "../../source/core/layout/flycnt";
 import { SvxFrameDirection } from "../../../editeng/inc/frmdir";
-import type { SwTextFrame, SwTextFrameSettings, SwTextLine } from "../../source/core/text/txtfrm";
+import type {
+  SwTextFrame,
+  SwTextFrameMeasurement,
+  SwTextFrameSettings,
+} from "../../source/core/text/txtfrm";
 import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
-import { createWriterLineMeasurements, measureWriterTextLines } from "./writer-line-measurement";
+import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
+import { createWriterLineMeasurements } from "./writer-line-measurement";
 
 /** Defines immutable render values plus the persistent Writer edit-window owner. */
 export interface WriterPlainTextEditorProps {
@@ -83,6 +91,26 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const rootElement = props.editingHostRef ?? localRootElement;
   const shell = props.editWindow.GetView().GetWrtShell(),
     formula = props.editWindow.GetView().GetInputWindow();
+  const cropFly = shell.GetCropFly();
+  const cropMode =
+    cropFly && GetGraphicReplacementTarget(shell, true)
+      ? {
+          name: cropFly.GetName(),
+          sizeProtected: cropFly.GetProtect().IsSizeProtected(),
+          /** Applies a crop only to the still-active original graphic. @param drag - Native local gesture. @returns Whether applied. */
+          apply: (drag: SwFlyCropDrag) => {
+            const node = GetGraphicReplacementTarget(shell, true);
+            return (
+              !!node &&
+              shell.GetCropFly() === cropFly &&
+              shell.RunNotificationTransaction(
+                /** Updates the actual fly and graphic item together. @returns Whether cropped. */
+                () => CropFlyGraphic(cropFly, node, drag),
+              )
+            );
+          },
+        }
+      : undefined;
   const formulaPreview = useSyncExternalStore(
     formula.Subscribe,
     formula.GetSnapshot,
@@ -224,13 +252,17 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       ),
     [paragraphElements, props.editWindow],
   );
-  const [measuredLines, setMeasuredLines] = useState<ReadonlyMap<string, readonly SwTextLine[]>>(
+  const [measuredFrames, setMeasuredFrames] = useState<ReadonlyMap<string, SwTextFrameMeasurement>>(
     /** Starts without browser line measurements. @returns Empty line map. */ () => new Map(),
   );
-  const measurements = createWriterLineMeasurements(props.paragraphs, measuredLines);
+  const { report, measure } = useWriterFlyLineMeasurement(
+    setMeasurementRevision,
+    paragraphElements,
+  );
+  const measurements = createWriterLineMeasurements(props.paragraphs, measuredFrames);
   const document = props.editWindow.GetDoc();
   const anchored = CollectTextLayoutFlyFrames(document);
-  const pageAnchored = CollectPageTextFlyFrames(document, true);
+  const pageAnchored = CollectPageFlyFrames(document, true);
   const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
@@ -268,7 +300,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     /** Prepares the selected variants for paint and search admission. @param page - Actual page. @param index - Physical page index. @returns Connected stories. */ (
       page,
       index,
-    ) => (page.empty ? [] : PreparePageStories(document, page, pages[index - 1])),
+    ) => PreparePageStories(document, page, pages[index - 1]),
   );
   const search = props.editWindow.GetView().GetSearch();
   useLayoutEffect(
@@ -326,8 +358,13 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         key={fly.format.GetName()}
         fly={fly}
         tableFrame={tableFrame}
+        lineAnchor={
+          fragment || (page && fly.format.GetAnchor().GetPageNum())
+            ? { fragment, report }
+            : undefined
+        }
         page={descriptor}
-        pageNumber={page?.number ?? 1}
+        physicalPageNumber={page?.physicalNumber ?? page?.number ?? 1}
         availableWidth={width ?? descriptor.width - descriptor.leftMargin - descriptor.rightMargin}
         paragraphLeft={node?.GetParagraphTextLeftMargin() ?? 0}
         paragraphRight={node?.GetParagraphRightMargin() ?? 0}
@@ -353,78 +390,70 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         renderFlyChildren={
           /** Paints the original frame-bound children against this frame's own box. @param childWidth - Measured frame width in twips. @param childHeight - Resolved frame height in twips. @returns Native child paints. */
           (childWidth, childHeight) =>
-            page &&
-            children?.map(
-              /** Paints a child according to its actual section content. @param child - Native child frame. @returns Text or graphic paint. */
-              (child) =>
-                "graphic" in child ? (
-                  <WriterFloatingGraphic
-                    key={child.format.GetName()}
-                    frame={child}
-                    page={descriptor}
-                    pageNumber={page.number}
-                    width={childWidth}
-                    height={childHeight}
-                  />
-                ) : (
-                  renderTextFly(page, child, childWidth, {
-                    readOnly: readOnly || fly.format.GetProtect().IsContentProtected(),
-                  })
-                ),
+            page && (
+              <WriterPositionedFlies
+                frames={children}
+                page={page}
+                width={childWidth}
+                height={childHeight}
+                renderTextFrame={
+                  /** Paints one connected text child. @param child - Actual text fly. @returns Text frame. */ (
+                    child,
+                  ) =>
+                    renderTextFly(page, child, childWidth, {
+                      readOnly: readOnly || fly.format.GetProtect().IsContentProtected(),
+                    })
+                }
+              />
             )
         }
         renderAnchoredFrames={
-          /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @returns Child fly elements. */
-          (nodeIndex, childWidth) => page && renderAnchoredFrames(page, nodeIndex, childWidth)
+          /** Paints connected anchored descendants on the same visible page. @param nodeIndex - Native child paragraph. @param childWidth - Its available width. @param placement - Whether flow paint is before or after the paragraph. @returns Child fly elements. */
+          (nodeIndex, childWidth, placement) =>
+            page && renderAnchoredFrames(page, nodeIndex, childWidth, undefined, placement)
         }
       />
     );
   }
-
-  /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @returns Connected fly elements. */
+  /** Paints the actual native fly anchors in a mounted body, cell or text-box fragment. @param page - Current physical page. @param nodeIndex - Actual anchor paragraph. @param width - Current native print width. @param fragment - Native body master or follow, if one exists. @param placement - Paragraph-flow position when painting a fly section. @returns Connected fly elements. */
   function renderAnchoredFrames(
     page: SwPageFrame,
     nodeIndex: number,
     width: number,
     fragment?: SwTextFrame,
+    placement?: "before" | "after",
   ): ReactNode {
     const node = document.nodes.entries()[nodeIndex]?.GetTextNode();
     if (!node) return null;
     const flies = anchored.get(node);
     const pictures = graphics.get(node);
     if (!flies?.length && !pictures?.length) return null;
-    const text = flies?.map(
-      /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
-      (fly) =>
-        placedFlies.has(fly.format) || (fragment && !IsTextFlyAnchorFrame(fly.format, fragment))
-          ? null
-          : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
-    );
-    const images = pictures?.map(
-      /** Paints only the fragment holding the actual native anchor. @param frame - Graphic fly. @returns Picture or absence. */
-      (frame) =>
-        fragment && !IsTextFlyAnchorFrame(frame.format, fragment) ? null : (
-          <WriterFloatingGraphic
-            key={frame.format.GetName()}
-            frame={frame}
-            node={node}
-            page={page.descriptor}
-            pageNumber={page.number}
-            width={width}
-            height={
-              page.descriptor.height - page.descriptor.topMargin - page.descriptor.bottomMargin
-            }
-          />
-        ),
-    );
+    const text =
+      placement !== "after" &&
+      flies?.map(
+        /** Resolves the actual anchor owner in this fragment. @param fly - Original native format and section. @returns Browser frame or absent. */
+        (fly) =>
+          placedFlies.has(fly.format) || (fragment && !IsTextFlyAnchorFrame(fly.format, fragment))
+            ? null
+            : renderTextFly(page, fly, width, { node, ...(fragment ? { fragment } : {}) }),
+      );
     return (
       <>
         {text}
-        {images}
+        {pictures && (
+          <WriterAnchoredGraphics
+            frames={pictures}
+            node={node}
+            page={page}
+            width={width}
+            fragment={fragment}
+            placement={placement}
+            reportLineExclusion={fragment ? report : undefined}
+          />
+        )}
       </>
     );
   }
-
   const renderTable =
     /** Renders the original table and its cell-owned fly frames. @param frame - Native table fragment. @param page - Owning page. @returns Browser table. */ (
       frame: SwTableFrame,
@@ -467,7 +496,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         />
       );
     };
-
   useLayoutEffect(
     /** Supplies Writer with browser-shaped line boundaries after the measurement projection mounts. @returns Nothing. */
     function measureParagraphs(): () => void {
@@ -476,12 +504,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       if (globalThis.matchMedia?.("print").matches)
         return /** callback handles this value. @returns The result. */ () => undefined;
       let active = true;
-      const next = new Map<string, readonly SwTextLine[]>();
-      for (const paragraph of props.paragraphs) {
-        const element = measurementElements.get(paragraph.id);
-        if (element !== undefined)
-          next.set(paragraph.id, measureWriterTextLines(paragraph, element));
-      }
+      const next = measure(props.paragraphs, measurementElements, measuredFrames);
       const nextTableRows = new Map<string, readonly number[]>();
       for (const [name, element] of tableMeasurementElements) {
         const heights: number[] = [];
@@ -492,10 +515,10 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         nextTableRows.set(name, heights);
       }
       if (
-        next.size !== measuredLines.size ||
+        next.size !== measuredFrames.size ||
         [...next].some(
           /** Detects changed line geometry. @param entry - Node ID and lines. @returns Whether changed. */
-          ([id, lines]) => JSON.stringify(measuredLines.get(id)) !== JSON.stringify(lines),
+          ([id, frame]) => JSON.stringify(measuredFrames.get(id)) !== JSON.stringify(frame),
         ) ||
         nextTableRows.size !== measuredTableRows.size ||
         [...nextTableRows].some(
@@ -508,7 +531,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         globalThis.queueMicrotask(
           /** Applies measured browser geometry after this layout pass. @returns Nothing. */ (): void => {
             if (active) {
-              setMeasuredLines(next);
+              setMeasuredFrames(next);
               setMeasuredTableRows(nextTableRows);
               setMeasurementRevision(
                 /** Advances the device revision after line geometry changes. @param revision - Current revision. @returns Next revision. */ (
@@ -524,7 +547,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       };
     },
     [
-      measuredLines,
+      measuredFrames,
+      measure,
       measuredTableRows,
       measurementElements,
       tableMeasurementElements,
@@ -540,7 +564,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
       props.paragraphSpacingSettings,
     ],
   );
-
   useEffect(
     /** Re-measures on browser width and font changes. @returns Observer cleanup. */ () => {
       const invalidate = /** Schedules a new measurement pass. @returns Nothing. */ (): void =>
@@ -564,7 +587,6 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [],
   );
-
   useLayoutEffect(
     /** Restores the shell-owned selection after canonical paragraph projection. @returns Nothing. */
     function restoreCanonicalSelection(): void {
@@ -588,20 +610,19 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     },
     [
       controller,
-      measuredLines,
+      measuredFrames,
       props.cursorSelection,
       props.editWindow,
       props.paragraphs,
       rootElement,
     ],
   );
-
   useLayoutEffect(
     /** Projects Writer's additional selection ranges after text fragments mount. @returns Optional highlight cleanup. */ () =>
       props.additionalSelections?.length
         ? controller.HighlightSelections(props.additionalSelections)
         : undefined,
-    [controller, measuredLines, props.additionalSelections, props.paragraphs],
+    [controller, measuredFrames, props.additionalSelections, props.paragraphs],
   );
   useEffect(
     /** Installs the edit-window native event boundary. @returns Listener cleanup. */
@@ -667,8 +688,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         {measurementRoot === null
           ? null
           : createPortal(
-              <WriterInlineFrameRenderer.Provider
-                value={
+              <WriterInlineFrameDevice
+                render={
                   /** Measures native inline reservations in the same offscreen paragraph projection. @param fly - Native frame. @param marker - One anchor marker. @param width - Actual cell width. @returns Measured frame. */
                   (fly, marker, width) =>
                     renderTextFly(undefined, fly, width, { marker, readOnly: true })
@@ -732,267 +753,246 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
                     );
                   },
                 )}
-              </WriterInlineFrameRenderer.Provider>,
+              </WriterInlineFrameDevice>,
               measurementRoot,
             )}
       </div>
-      <article
-        aria-label="Writer document body"
-        className="grid w-max min-w-full justify-center gap-6 px-8 text-slate-950 outline-none"
-        contentEditable
-        data-writer-editing-host="true"
-        onClick={
-          /** Keeps the clicked cell's focus when its native cursor position was already current. @param event - Browser click. @returns Nothing. */ (
-            event,
-          ) => {
-            controller.HandleClick(event);
-            (event.target as HTMLElement).closest<HTMLElement>("[data-writer-table-cell]")?.focus();
+      <WriterGraphicCropContext.Provider value={cropMode}>
+        <article
+          aria-label="Writer document body"
+          className="grid w-max min-w-full justify-center gap-6 px-8 text-slate-950 outline-none"
+          contentEditable
+          data-writer-editing-host="true"
+          onClick={
+            /** Keeps the clicked cell's focus when its native cursor position was already current. @param event - Browser click. @returns Nothing. */ (
+              event,
+            ) => {
+              controller.HandleClick(event);
+              (event.target as HTMLElement)
+                .closest<HTMLElement>("[data-writer-table-cell]")
+                ?.focus();
+            }
           }
-        }
-        onCompositionEnd={controller.HandleCompositionEnd}
-        onCompositionStart={controller.HandleCompositionStart}
-        onCompositionUpdate={controller.HandleCompositionUpdate}
-        onCopy={controller.HandleCopy}
-        onCut={controller.HandleCut}
-        onDragOver={controller.HandleDragOver}
-        onDragStart={controller.HandleDragStart}
-        onDrop={controller.HandleDrop}
-        onFocus={
-          /** Restores the retained shell cursor when the owning client explicitly regains focus. @param event - Host or paragraph focus. @returns Nothing. */ (
-            event,
-          ) => {
-            controller.HandleFocus(event, props.cursorSelection);
+          onCompositionEnd={controller.HandleCompositionEnd}
+          onCompositionStart={controller.HandleCompositionStart}
+          onCompositionUpdate={controller.HandleCompositionUpdate}
+          onCopy={controller.HandleCopy}
+          onCut={controller.HandleCut}
+          onDragOver={controller.HandleDragOver}
+          onDragStart={controller.HandleDragStart}
+          onDrop={controller.HandleDrop}
+          onFocus={
+            /** Restores the retained shell cursor when the owning client explicitly regains focus. @param event - Host or paragraph focus. @returns Nothing. */ (
+              event,
+            ) => {
+              controller.HandleFocus(event, props.cursorSelection);
+            }
           }
-        }
-        onContextMenu={
-          /** Keeps context selection in the persistent original edit-window owner. @param event - Actual context input. @returns Nothing. */
-          (event) => {
-            if (props.onContextPopup !== undefined)
-              controller.HandleContextMenu(event, props.onContextPopup);
+          onContextMenu={
+            /** Keeps context selection in the persistent original edit-window owner. @param event - Actual context input. @returns Nothing. */
+            (event) => {
+              if (props.onContextPopup !== undefined)
+                controller.HandleContextMenu(event, props.onContextPopup);
+            }
           }
-        }
-        onKeyDown={
-          /** Offers keyboard popup input before ordinary native editing keys. @param event - Actual keyboard input. @returns Nothing. */
-          (event) => {
-            if (
-              props.onContextPopup !== undefined &&
-              controller.HandleContextMenuKey(event, props.onContextPopup)
-            )
-              return;
-            controller.HandleKeyDown(event);
+          onKeyDown={
+            /** Offers keyboard popup input before ordinary native editing keys. @param event - Actual keyboard input. @returns Nothing. */
+            (event) => {
+              if (
+                props.onContextPopup !== undefined &&
+                controller.HandleContextMenuKey(event, props.onContextPopup)
+              )
+                return;
+              controller.HandleKeyDown(event);
+            }
           }
-        }
-        onMouseDown={
-          /** Routes admitted native label gestures before pointer text selection. @param event - Actual document mouse input. @returns Nothing. */ (
-            event,
-          ) => {
-            props.editWindow.GetView().GetPostItMgr().ClearActiveField();
-            if (props.onNumLabelMouseDown?.(event)) return;
-            controller.HandlePointerDown(event);
+          onMouseDown={
+            /** Routes admitted native label gestures before pointer text selection. @param event - Actual document mouse input. @returns Nothing. */ (
+              event,
+            ) => {
+              props.editWindow.GetView().GetPostItMgr().ClearActiveField();
+              if (props.onNumLabelMouseDown?.(event)) return;
+              controller.HandlePointerDown(event);
+            }
           }
-        }
-        onMouseMove={controller.HandlePointerMove}
-        onMouseUp={controller.HandlePointerUp}
-        onPaste={controller.HandlePaste}
-        ref={rootElement}
-        suppressContentEditableWarning
-      >
-        {pages.map(
-          /** Renders one physical page. @param page - Page paragraphs. @param pageIndex - Zero-based page index. @returns Page element. */ (
-            page,
-            pageIndex,
-          ) => (
-            <WriterInlineFrameRenderer.Provider
-              key={`page-${pageIndex}`}
-              value={
-                /** Resolves inline portions for this physical page and its section widths. @param fly - Native section. @param marker - Anchor marker. @param width - Available native width. @param readOnly - Whether the containing surface is read-only. @returns Inline frame paint. */
-                (fly, marker, width, readOnly) =>
-                  renderTextFly(page, fly, width, { marker, readOnly })
-              }
-            >
-              <div className="relative">
-                <section
-                  aria-label={`Page ${pageIndex + 1}`}
-                  className="box-border flex shrink-0 flex-col overflow-hidden bg-white shadow-xl shadow-slate-400/30"
-                  data-writer-page={pageIndex + 1}
-                  role="document"
-                  style={{
-                    position: "relative",
-                    isolation: "isolate",
-                    display: page.textFrames.some(
-                      /** Chooses native-flow paint when the page contains a text anchor. @param frame - Actual page text frame. @returns Whether native float paint applies. */
-                      (frame) => anchored.has(frame.GetTextNodeFirst()),
-                    )
-                      ? "flow-root"
-                      : undefined,
-                    height: page.descriptor.height / 15,
-                    paddingBottom: page.descriptor.bottomMargin / 15,
-                    paddingLeft: page.descriptor.leftMargin / 15,
-                    paddingRight: page.descriptor.rightMargin / 15,
-                    paddingTop: page.descriptor.topMargin / 15,
-                    width: page.descriptor.width / 15,
-                  }}
-                >
-                  {!page.empty && (
-                    <WriterPageDecoration
+          onMouseMove={controller.HandlePointerMove}
+          onMouseUp={controller.HandlePointerUp}
+          onPaste={controller.HandlePaste}
+          ref={rootElement}
+          suppressContentEditableWarning
+        >
+          {pages.map(
+            /** Renders one physical page. @param page - Page paragraphs. @param pageIndex - Zero-based page index. @returns Page element. */ (
+              page,
+              pageIndex,
+            ) => (
+              <WriterInlineFrameDevice
+                key={`page-${pageIndex}`}
+                physicalPageNumber={page.physicalNumber ?? page.number}
+                render={
+                  /** Resolves inline portions for this physical page and its section widths. @param fly - Native section. @param marker - Anchor marker. @param width - Available native width. @param readOnly - Whether the containing surface is read-only. @returns Inline frame paint. */
+                  (fly, marker, width, readOnly) =>
+                    renderTextFly(page, fly, width, { marker, readOnly })
+                }
+              >
+                <div className="relative">
+                  <section
+                    aria-label={`Page ${pageIndex + 1}`}
+                    className="box-border flex shrink-0 flex-col overflow-hidden bg-white shadow-xl shadow-slate-400/30"
+                    data-writer-page={pageIndex + 1}
+                    role="document"
+                    style={{
+                      position: "relative",
+                      isolation: "isolate",
+                      display: page.textFrames.some(
+                        /** Chooses native-flow paint when the page contains a text anchor. @param frame - Actual page text frame. @returns Whether native float paint applies. */
+                        (frame) =>
+                          anchored.has(frame.GetTextNodeFirst()) ||
+                          graphics.get(frame.GetTextNodeFirst())?.some(
+                            /** Admits one-sided graphic exclusions in the same block flow. @param graphic - Graphics attached to this anchor. @returns Whether graphic wrapping needs flow. */
+                            ({ format }) => UsesGraphicFloatWrap(format),
+                          ),
+                      )
+                        ? "flow-root"
+                        : undefined,
+                      height: page.descriptor.height / 15,
+                      paddingBottom: page.descriptor.bottomMargin / 15,
+                      paddingLeft: page.descriptor.leftMargin / 15,
+                      paddingRight: page.descriptor.rightMargin / 15,
+                      paddingTop: page.descriptor.topMargin / 15,
+                      width: page.descriptor.width / 15,
+                    }}
+                  >
+                    {!page.empty && (
+                      <WriterPageDecoration
+                        document={document}
+                        page={page}
+                        previous={pages[pageIndex - 1]}
+                        baselineGridColor={props.baselineGridColor}
+                      />
+                    )}
+                    <WriterPageStories
                       document={document}
                       page={page}
-                      previous={pages[pageIndex - 1]}
-                      baselineGridColor={props.baselineGridColor}
-                    />
-                  )}
-                  <WriterPageStories
-                    document={document}
-                    page={page}
-                    root={root}
-                    stories={pageStories[pageIndex] ?? []}
-                    retainParagraphElement={
-                      /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (
-                        id,
-                        element,
-                      ) => {
-                        const key = `story:${pageIndex}:${id}`;
-                        if (element === null) paragraphElements.delete(key);
-                        else paragraphElements.set(key, element);
+                      root={root}
+                      stories={pageStories[pageIndex] ?? []}
+                      retainParagraphElement={
+                        /** Registers the actual page occurrence for browser selection. @param id - Native paragraph ID. @param element - Mounted paragraph or removal. @returns Nothing. */ (
+                          id,
+                          element,
+                        ) => {
+                          const key = `story:${pageIndex}:${id}`;
+                          if (element === null) paragraphElements.delete(key);
+                          else paragraphElements.set(key, element);
+                        }
                       }
-                    }
-                    paragraphs={paragraphByNodeIndex}
-                    graphics={graphics}
-                    anchored={anchored}
-                    renderTextFrame={
-                      /** Paints a visible read-only story fly. @param fly - Connected fly. @param node - Layout anchor. @param width - Story print width. @returns Text fly occurrence. */
-                      (fly, node, width) =>
-                        renderTextFly(page, fly, width, { node, readOnly: true })
-                    }
-                  />
-                  {pageAnchored.get(pageIndex + 1)?.map(
-                    /** Paints the text frame on its actual physical page. @param frame - Page-bound frame. @returns Browser frame. */
-                    (frame) => renderTextFly(page, frame, undefined),
-                  )}
-                  {page.tableFrames
-                    .filter(
-                      /** filter handles this value. @param frame - Input 1. @returns The result. */ (
+                      paragraphs={paragraphByNodeIndex}
+                      graphics={graphics}
+                      anchored={anchored}
+                      renderTextFrame={
+                        /** Paints a visible read-only story fly. @param fly - Connected fly. @param node - Layout anchor. @param width - Story print width. @returns Text fly occurrence. */
+                        (fly, node, width) =>
+                          renderTextFly(page, fly, width, { node, readOnly: true })
+                      }
+                    />
+                    <WriterPositionedFlies
+                      frames={pageAnchored.get(pageIndex + 1)}
+                      page={page}
+                      report={report}
+                      renderTextFrame={
+                        /** Paints the text frame on its physical page. @param frame - Page-bound frame. @returns Browser frame. */ (
+                          frame,
+                        ) => renderTextFly(page, frame, undefined)
+                      }
+                    />
+                    {page.tableFrames
+                      .filter(
+                        /** filter handles this value. @param frame - Input 1. @returns The result. */ (
+                          frame,
+                        ) =>
+                          frame.afterParagraphIndex < 0 ||
+                          !page.textFrames.some(
+                            /** some handles this value. @param textFrame - Input 1. @returns The result. */ (
+                              textFrame,
+                            ) =>
+                              props.paragraphs[frame.afterParagraphIndex]?.id === textFrame.nodeId,
+                          ),
+                      )
+                      .map(
+                        /** Paints one leading native table on this page. @param table - Actual table fragment. @returns Browser table. */
+                        (table) => renderTable(table, page),
+                      )}
+                    {page.textFrames.map(
+                      /** Renders one Writer text-frame fragment on the current page. @param frame - Writer fragment. @param frameIndex - Fragment index. @returns Browser paragraph. */ (
                         frame,
-                      ) =>
-                        frame.afterParagraphIndex < 0 ||
-                        !page.textFrames.some(
-                          /** some handles this value. @param textFrame - Input 1. @returns The result. */ (
-                            textFrame,
-                          ) => props.paragraphs[frame.afterParagraphIndex]?.id === textFrame.nodeId,
-                        ),
-                    )
-                    .map(
-                      /** Paints one leading native table on this page. @param table - Actual table fragment. @returns Browser table. */
-                      (table) => renderTable(table, page),
-                    )}
-                  {page.textFrames.map(
-                    /** Renders one Writer text-frame fragment on the current page. @param frame - Writer fragment. @param frameIndex - Fragment index. @returns Browser paragraph. */ (
-                      frame,
-                      frameIndex,
-                    ) => {
-                      if (frame.IsHiddenNow()) return null;
-                      const paragraph = paragraphById.get(frame.nodeId) as WriterParagraph;
-                      const index = props.paragraphs.indexOf(paragraph);
-                      const marks = (numberedFrames[pageIndex] as (typeof numberedFrames)[number])[
-                        frameIndex
-                      ] as (typeof numberedFrames)[number][number];
-                      const lineNumbers = marks.map(
-                        /** Converts a Writer line mark to browser points. @param mark - Core mark. @returns Visual position. */
-                        (mark) => ({ number: mark.number, topPt: mark.topTwips / 20 }),
-                      );
-                      return (
-                        <Fragment key={`${paragraph.id}:${frame.start}`}>
-                          {renderAnchoredFrames(
-                            page,
-                            paragraph.nodeIndex,
-                            page.descriptor.width -
-                              page.descriptor.leftMargin -
-                              page.descriptor.rightMargin,
-                            frame,
-                          )}
-                          <WriterEditableParagraph
-                            index={index}
-                            isActive={paragraph.id === props.activeParagraphId}
-                            listMarker={paragraph.listMarker}
-                            paragraph={paragraph}
-                            fragmentStart={frame.start}
-                            fragmentEnd={frame.end}
-                            topSpacingPt={frame.topSpacing / 20}
-                            isFollow={frame.IsFollow()}
-                            lineNumbers={lineNumbers}
-                            retainElement={
-                              /** Retains the DOM identity used by SwEditWin. @param paragraphId - Projection identity. @param element - Mounted paragraph or null. @returns Nothing. */ (
-                                paragraphId,
-                                element,
-                              ) => {
-                                const key = `${paragraphId}:${frame.start}`;
-                                if (element === null) paragraphElements.delete(key);
-                                else paragraphElements.set(key, element);
+                        frameIndex,
+                      ) => {
+                        if (frame.IsHiddenNow()) return null;
+                        const paragraph = paragraphById.get(frame.nodeId) as WriterParagraph;
+                        const index = props.paragraphs.indexOf(paragraph);
+                        const marks = (
+                          numberedFrames[pageIndex] as (typeof numberedFrames)[number]
+                        )[frameIndex] as (typeof numberedFrames)[number][number];
+                        const lineNumbers = marks.map(
+                          /** Converts a Writer line mark to browser points. @param mark - Core mark. @returns Visual position. */
+                          (mark) => ({ number: mark.number, topPt: mark.topTwips / 20 }),
+                        );
+                        return (
+                          <Fragment key={`${paragraph.id}:${frame.start}`}>
+                            {renderAnchoredFrames(
+                              page,
+                              paragraph.nodeIndex,
+                              page.descriptor.width -
+                                page.descriptor.leftMargin -
+                                page.descriptor.rightMargin,
+                              frame,
+                            )}
+                            <WriterEditableParagraph
+                              index={index}
+                              isActive={paragraph.id === props.activeParagraphId}
+                              listMarker={paragraph.listMarker}
+                              paragraph={paragraph}
+                              fragmentStart={frame.start}
+                              fragmentEnd={frame.end}
+                              topSpacingPt={frame.topSpacing / 20}
+                              flyBottomSpacingPt={frame.flyBottomSpacing / 20}
+                              isFollow={frame.IsFollow()}
+                              lineNumbers={lineNumbers}
+                              deviceLines={frame.GetDeviceTextLines()}
+                              retainElement={
+                                /** Retains the DOM identity used by SwEditWin. @param paragraphId - Projection identity. @param element - Mounted paragraph or null. @returns Nothing. */ (
+                                  paragraphId,
+                                  element,
+                                ) => {
+                                  const key = `${paragraphId}:${frame.start}`;
+                                  if (element === null) paragraphElements.delete(key);
+                                  else paragraphElements.set(key, element);
+                                }
                               }
-                            }
-                          />
-                          {lastFrame.get(frame.nodeId) === `${pageIndex}:${frame.start}`
-                            ? page.tableFrames
-                                .filter(
-                                  /** filter handles this value. @param tableFrame - Input 1. @returns The result. */ (
-                                    tableFrame,
-                                  ) => tableFrame.afterParagraphIndex === index,
-                                )
-                                .map(
-                                  /** Paints each table on its native page. @param table - Actual table fragment. @returns Browser table. */
-                                  (table) => renderTable(table, page),
-                                )
-                            : null}
-                        </Fragment>
-                      );
-                    },
-                  )}
-                </section>
-              </div>
-            </WriterInlineFrameRenderer.Provider>
-          ),
-        )}
-      </article>
+                            />
+                            {lastFrame.get(frame.nodeId) === `${pageIndex}:${frame.start}`
+                              ? page.tableFrames
+                                  .filter(
+                                    /** filter handles this value. @param tableFrame - Input 1. @returns The result. */ (
+                                      tableFrame,
+                                    ) => tableFrame.afterParagraphIndex === index,
+                                  )
+                                  .map(
+                                    /** Paints each table on its native page. @param table - Actual table fragment. @returns Browser table. */
+                                    (table) => renderTable(table, page),
+                                  )
+                              : null}
+                          </Fragment>
+                        );
+                      },
+                    )}
+                  </section>
+                </div>
+              </WriterInlineFrameDevice>
+            ),
+          )}
+        </article>
+      </WriterGraphicCropContext.Provider>
     </WriterFormulaPreviewContext.Provider>
-  );
-}
-
-/** Paints the native page fill, outline and text grid underneath the physical page content. @param props - Physical page format context. @returns Noninteractive background. */
-function WriterPageDecoration({
-  document,
-  page,
-  previous,
-  baselineGridColor,
-}: Readonly<{
-  document: Parameters<typeof writerPageBackgroundStyle>[0];
-  page: SwPageFrame;
-  previous: SwPageFrame | undefined;
-  baselineGridColor: string | undefined;
-}>): React.JSX.Element {
-  const fill = writerPageBackgroundStyle(document, page, previous);
-  const border = writerPageBorderStyle(document, page, previous);
-  return (
-    <>
-      {fill && (
-        <div
-          aria-hidden="true"
-          data-writer-page-background
-          className="absolute -z-10 pointer-events-none"
-          style={fill}
-        />
-      )}
-      {border && (
-        <div
-          aria-hidden="true"
-          data-writer-page-border
-          className="absolute -z-10 pointer-events-none"
-          style={border}
-        />
-      )}
-      <WriterPageTextGrid document={document} page={page} />
-      {baselineGridColor !== undefined && (
-        <WriterBaselineGrid document={document} page={page} color={baselineGridColor} />
-      )}
-    </>
   );
 }

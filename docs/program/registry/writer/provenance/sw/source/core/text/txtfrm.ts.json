@@ -112,6 +112,30 @@
         {
           "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
           "marker": "input.lineNumberStart"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
+          "marker": "GetDeviceTextLines"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
+          "marker": "SwTextLineSegment"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "extends the anchor frame to the upper print bottom"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "wraps a following paragraph on the same page"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfrm.ts",
+          "marker": "makeSwTextFrame"
         }
       ],
       "upstream": [
@@ -162,6 +186,22 @@
         {
           "path": "sw/source/core/text/txtfrm.cxx",
           "marker": "rLineNum.GetStartValue()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcFlyWidth"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/porfly.cxx",
+          "marker": "SwFlyPortion::Format"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcBottomLine"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/frmform.cxx",
+          "marker": "rLine.CalcBottomLine()"
         }
       ]
     },
@@ -183,10 +223,12 @@
       "MapModelToViewPos",
       "SetPara",
       "createSwParaPortion",
-      "CheckDirection"
+      "CheckDirection",
+      "GetDeviceTextLines",
+      "SwTextLineSegment"
     ],
     "omittedResponsibilities": [
-      "Native text shaping, fly objects, footnotes, and other unsupported frame behaviors remain outside the paragraph slice."
+      "Native text shaping, full fly placement, footnotes, and other unsupported frame behaviors remain outside the paragraph slice."
     ],
     "preservedResponsibilities": [
       "Represents master and follow text frames with source-node offsets and paragraph spacing.",
@@ -200,7 +242,9 @@
       "Task202610111813-A06D5E unifies mounted body cursor publication with actual current formatter clients. Original SwTextFrame::SetPara returns the old native paragraph cache and clears on missing input, after txtcache.cxx; the represented device-lines cache builder is shared once. Matching original body fragments refresh that cache without replacing registrations, IDs or reciprocal master/follow links; stale body spans register no duplicate frame. Root formatting releases old standalone body chains when original page frames appear, and measured aliases are dropped on reflow. Destruction deduplicates owned/borrowed references and rejects dead aliases. Genuinely unformatted content still constructs native frames; existing measurement-availability/text freshness registry and full native formatting/geometric query integration remain pending. Core/React/Chromium cases check original clients/cache ownership and repeated line movement/edit/history; only two old React expectations that encoded frame destruction on every key now assert original identity survival. Historical statuses/defaults/classifications/array/evidence/text prefixes and registered recovery/open/save deviations retained; no whole capability promotion.",
       "Actual original occurrence identity is matched once even when consecutive native fragments have equal source spans; initialized real zero-length-frame ownership reproduces and fixes the port span-only lookup collision (master cache overwritten by follow data). This does not certify full native field formatting or its consumer constraints. No upstream defect is claimed.",
       "S3HW1E HTML73: Actual text frames use native paragraph-only bidi and derive vertical flags. Direct item and existing inherited-format notifications update cached direction. The current view's paged profile has no browse/draft owner.",
-      "Applies master-frame restart precedence for counted paragraphs."
+      "Applies master-frame restart precedence for counted paragraphs.",
+      "Retains native device line segments for the master or follow without replacing or repartitioning the source text node.",
+      "Represents the measured anchor-only clearance independently of original Writer text lines and source ranges."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/text/txtfrm.cxx",

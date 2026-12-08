@@ -1,0 +1,84 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/xmloff/source/text/XMLTextFrameContourContext.ts",
+    "upstreamPath": "xmloff/source/text/XMLTextFrameContext.cxx",
+    "localSymbols": [
+      "importGraphicContour",
+      "exportGraphicContour",
+      "XMLGraphicContour"
+    ],
+    "upstreamSymbols": [
+      "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+    ],
+    "preservedResponsibilities": [
+      "Reads authored polygon and linear contour path geometry with native view box conversion, and writes the matching OpenDocument contour.",
+      "Transforms curved SVG contours before the native point-sequence subdivision and writes the resulting linear ODF contour."
+    ],
+    "omittedResponsibilities": [
+      "Automatic contour reconstruction belongs to the raster device and the Writer node."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/xmloff/source/text/XMLTextFrameContourContext.ts",
+          "marker": "importGraphicContour"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/text/XMLTextFrameContourContext.ts",
+          "marker": "exportGraphicContour"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/text/XMLTextFrameContourContext.ts",
+          "marker": "XMLGraphicContour"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "flattens curved ODT contours after the view-box transform"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "XMLTextParagraphExport::exportContour"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx",
+          "marker": "B2DPolygonToUnoPointSequence"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/polygon/b2dsvgpolypolygon.cxx",
+          "marker": "bool importFromSvgD"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/xmloff/source/text/XMLTextFrameContourContext.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the original contour child context's metric and shape handling separate from the outer frame SAX dispatch."
+    }
+  }
+}

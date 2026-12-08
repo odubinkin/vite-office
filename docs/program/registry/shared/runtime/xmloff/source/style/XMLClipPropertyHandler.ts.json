@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "native-fill-values",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts#importGraphicClip",
+        "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts#exportGraphicClip",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order",
+        "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx#XMLClipPropertyHandler::importXML",
+        "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx#XMLClipPropertyHandler::exportXML",
+        "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#CTF_TEXT_CLIP",
+        "vendor/libreoffice-reference/xmloff/qa/unit/draw.cxx#testVideoSnapshot"
+      ],
+      "justification": "Imports native ODF graphic clipping with the native edge order and safety range, and exports the current ODF clip form. ODF 1.1 import is supported; export uses the repository's current ODF default.",
+      "knownViolations": [],
+      "localSymbols": [
+        "importGraphicClip",
+        "exportGraphicClip"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "xmloff/source/style/XMLClipPropertyHandler.cxx",
+      "upstreamSymbols": [
+        "XMLClipPropertyHandler::importXML",
+        "XMLClipPropertyHandler::exportXML"
+      ]
+    }
+  }
+}

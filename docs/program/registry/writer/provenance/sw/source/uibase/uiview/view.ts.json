@@ -96,6 +96,22 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterNavigatorNamed.test.tsx",
           "marker": "tracks reference marks and selects or traverses visible named sections"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "rereads the original graphic through the native command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx",
+          "marker": "keeps the native protection-state distinction"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/view.ts",
+          "marker": "GetContourDialog"
         }
       ],
       "upstream": [
@@ -146,6 +162,22 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewmdi.cxx",
           "marker": "NID_INDEX_ENTRY"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case SID_CHANGE_PICTURE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrState"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "lcl_UpdateContourDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx",
+          "marker": "SvxContourDlgChildWindow::SvxContourDlgChildWindow"
         }
       ]
     },
@@ -153,7 +185,8 @@
     "localSymbols": [
       "SwView",
       "GetTableRulerRowItem",
-      "Close"
+      "Close",
+      "GetContourDialog"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside SwView, SwView::GetDispatcher, SwView::ImpSetVerb, and SwView::GotFocus remain intentionally omitted; browser workflows, projections, subscriptions, and clipboard/file/storage adapters are owned under sw/browser."
@@ -180,7 +213,9 @@
       "Dispatches native directional view requests to frame and graphic object navigation.",
       "Installs original frame or graphic popup and Wrap slot ownership for fly selection.",
       "Dispatches the Indexes movement element to the index mark cursor travel owner.",
-      "Dispatches the Sections navigation element to section cursor travel."
+      "Dispatches the Sections navigation element to section cursor travel.",
+      "Registers the original graphical selection slots on the active view dispatcher.",
+      "Owns the modeless contour child and refreshes it from the current selected graphic."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/uiview/view.cxx",

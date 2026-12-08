@@ -12,7 +12,6 @@ import type { SfxDocumentProperties } from "../../../../sfx2/source/doc/sfxbasem
 import { SwPoolFormatId, WRITER_CHARACTER_STYLE_POOL } from "../../../inc/poolfmt";
 import { isOpenOffice2Generator } from "../../../../xmloff/source/core/xmlimp";
 import { getDocumentMetaImportInfo } from "../../../../xmloff/source/meta/xmlmetai";
-import type { OdfBitmapGeometry } from "../../../../xmloff/source/draw/fill-properties";
 import { hasDrawingFrameFill, importPageBackground } from "./xmlimpit";
 import { type SwFrameFormat } from "../../core/layout/atrfrm";
 import type { OdfPageBackground } from "../../../../xmloff/source/style/PageMasterStyleMap";
@@ -32,6 +31,7 @@ import type { SwXTextCursor } from "../../core/unocore/unoobj";
 import { SvXMLGraphicHelper } from "../../../../xmloff/source/core/xmlgrhlp";
 import {
   importGraphicFrame,
+  resolveTextFrameStyleProperties,
   importNamedFrameStyle,
   importTextFrame,
   endTextFrame,
@@ -43,6 +43,7 @@ import { cppu_detail_getUnoType as indexReplaceType } from "../../../../cppu/inc
 import { text } from "../../core/unocore/unocrsrhelper";
 import type { SwXStyle } from "../../core/unocore/unostyle";
 import { SwXTextDocument } from "../../uibase/uno/unotxdoc";
+import { attachLineBreak } from "./xmllinebreak";
 import { XMLTextImportHelper } from "../../../../xmloff/source/text/txtimp";
 import { applyTextImportProperties, xmlTextString } from "../../../../xmloff/source/text/txtprmap";
 import { Any } from "../../../../cppu/inc/com/sun/star/uno/Any";
@@ -355,12 +356,15 @@ export class SwXMLImport
     );
   }
 
-  /** Resolves a graphic and inserts it at the real Writer text cursor. @param value - Source frame attributes. @param source - Embedded graphic source. @returns Whether imported. */
-  public insertGraphicFrame(value: XMLTextFrameAttributes, source: XMLGraphicSource): boolean {
+  /** Resolves a graphic and inserts it at the real Writer text cursor. @param value - Source frame attributes. @param source - Embedded graphic source. @returns Contour setter for the imported image. */
+  public insertGraphicFrame(
+    value: XMLTextFrameAttributes,
+    source: XMLGraphicSource,
+  ): ReturnType<typeof importGraphicFrame> {
     const graphic = this.loadGraphic(source);
-    if (!graphic) return false;
+    if (!graphic) return undefined;
     const { style, parent } = this.getTextFrameStyle(value.styleName);
-    importGraphicFrame(
+    return importGraphicFrame(
       this.GetTextImport().GetCursor() as SwXTextCursor,
       value,
       style,
@@ -368,7 +372,6 @@ export class SwXMLImport
       this.resolveFrameBitmap(style),
       parent,
     );
-    return true;
   }
 
   /** Resolves the inherited graphic style chain in native order. @param styleName - Source style name. @returns Direct graphic properties and the original named format. */
@@ -379,32 +382,29 @@ export class SwXMLImport
     const chain: XMLTextFrameStyle[] = [];
     const visited = new Set<string>();
     let parent: SwFrameFormat | undefined;
+    let named = false;
+    let inheritedMirror: XMLTextFrameStyle["mirror"];
+    let inheritedCrop: XMLTextFrameStyle["crop"];
     let name: string | undefined = styleName;
     while (name !== undefined && !visited.has(name)) {
       visited.add(name);
       const entry = this.textFrameStyles.get(name);
       if (!entry) break;
-      if (entry.displayName !== undefined) {
+      if (!named && entry.displayName !== undefined) {
         parent = this.getNamedFrameFormat(name);
-        break;
+        named = true;
       }
-      chain.unshift(entry.style);
+      if (named) {
+        inheritedMirror ??= entry.style.mirror;
+        inheritedCrop ??= entry.style.crop;
+      } else chain.unshift(entry.style);
       name = entry.parent;
     }
-    const style: XMLTextFrameStyle = Object.fromEntries(
-      chain.flatMap(
-        /** Retains only the actual style deltas, allowing parent properties to survive. @param entry - Current style. @returns Defined values. */
-        (entry) =>
-          Object.entries(entry).filter(
-            /** Omits unauthored values. @param pair - Property tuple. @returns Whether present. */
-            ([, value]) => value !== undefined,
-          ),
-      ),
-    );
-    const bitmapGeometry: OdfBitmapGeometry = {};
-    for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
     return {
-      style: Object.keys(bitmapGeometry).length ? { ...style, bitmapGeometry } : style,
+      style: resolveTextFrameStyleProperties(chain, {
+        mirror: inheritedMirror,
+        crop: inheritedCrop,
+      }),
       parent,
     };
   }
@@ -579,6 +579,8 @@ export class SwXMLImport
       items.Dispose();
     }
   }
+  attachLineBreak = attachLineBreak;
+
   /** Supplies the shared text import owner used by every paragraph and table cell. @returns Active native helper. */
   public GetTextImport(): XMLTextImportHelper {
     return this.textImport as XMLTextImportHelper;

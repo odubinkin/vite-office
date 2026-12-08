@@ -14,6 +14,7 @@ import type { SwDoc } from "../../../source/core/doc/doc";
 import { MakeFlySection } from "../../../source/core/doc/doclay";
 import { SwStartNode } from "../../../source/core/docnode/node";
 import { aNoTextNodeSetRange } from "../../../source/core/docnode/ndnotxt";
+import type { SwNoTextContour } from "../../../source/core/docnode/ndnotxt";
 import type { SwGrfNode } from "../../../source/core/graphic/ndgrf";
 import { SwFlyFrameFormat, type SwFrameFormat } from "../../../source/core/layout/atrfrm";
 import type { SwTextNode } from "../../../source/core/txtnode/ndtxt";
@@ -53,6 +54,8 @@ interface WriterFlyFrameFormatRecord {
 
 /** Encoded embedded graphic and its original direct items. */
 interface WriterGraphicNodeRecord {
+  readonly contour?: SwNoTextContour;
+  readonly pixelSize?: readonly [number, number];
   readonly bytes: Uint8Array;
   readonly mediaType: string;
   readonly width: number;
@@ -280,7 +283,11 @@ function decodeFlyAnchor(
 function encodeGraphicNode(node: SwGrfNode): WriterGraphicNodeRecord {
   const graphic = node.GetGraphic();
   const size = node.GetTwipSize();
+  const pixels = graphic.GetSizePixel();
+  const contour = node.GetContourAPI();
   return {
+    ...(contour ? { contour } : {}),
+    ...(pixels.IsEmpty() ? {} : { pixelSize: [pixels.Width(), pixels.Height()] as const }),
     bytes: graphic.GetNativeData(),
     mediaType: graphic.mediaType,
     width: size.Width(),
@@ -312,6 +319,29 @@ function decodeFlyItems(set: SfxItemSet, items: readonly SfxPoolItemSnapshot[]):
   }
 }
 
+/** Validates the complete optional native polygon record before creating its image node. @param value - Worker contour. @returns Whether all native members are present. */
+function isGraphicContour(value: SwNoTextContour): boolean {
+  return (
+    typeof value.pixel === "boolean" &&
+    typeof value.automatic === "boolean" &&
+    Array.isArray(value.polygons) &&
+    value.polygons.every(
+      /** Checks one original polygon. @param polygon - Untrusted vertices. @returns Whether valid. */
+      (polygon) =>
+        Array.isArray(polygon) &&
+        polygon.length >= 3 &&
+        polygon.every(
+          /** Checks one original integer point. @param point - Untrusted coordinates. @returns Whether valid. */
+          (point) =>
+            Array.isArray(point) &&
+            point.length === 2 &&
+            Number.isSafeInteger(point[0]) &&
+            Number.isSafeInteger(point[1]),
+        ),
+    )
+  );
+}
+
 /** Recreates embedded data and attaches it through the real content operation. @param document - Destination Writer. @param position - Actual native anchor. @param frameItems - Frame attributes. @param record - Transferred graphic record. @param mode - Native insertion mode. @returns Registered image fly format. */
 function insertGraphic(
   document: SwDoc,
@@ -334,16 +364,30 @@ function insertGraphic(
     !Array.isArray(record.items)
   )
     throw new Error("Stored Writer graphic frame is invalid.");
+  const pixels = record.pixelSize;
+  if (
+    pixels !== undefined &&
+    (!Array.isArray(pixels) ||
+      pixels.length !== 2 ||
+      !Number.isSafeInteger(pixels[0]) ||
+      !Number.isSafeInteger(pixels[1]) ||
+      pixels[0] <= 0 ||
+      pixels[1] <= 0)
+  )
+    throw new Error("Stored Writer graphic pixel extent is invalid.");
+  if (record.contour !== undefined && (!record.contour || !isGraphicContour(record.contour)))
+    throw new Error("Stored Writer graphic contour is invalid.");
   const embedded = new Graphic(
     record.bytes,
     record.mediaType,
     new Size(record.width, record.height),
+    pixels && new Size(pixels[0], pixels[1]),
   );
   const attributes = new SfxItemSet(document.GetAttrPool(), aNoTextNodeSetRange);
   const selection = new SwPaM(position);
   try {
     decodeFlyItems(attributes, record.items);
-    return document
+    const format = document
       .GetDocumentContentOperationsManager()
       .InsertGraphic(
         selection,
@@ -352,6 +396,15 @@ function insertGraphic(
         attributes.Count() ? attributes : undefined,
         mode,
       );
+    if (record.contour) {
+      const start = format.GetContent().GetContentIdx()?.GetNode();
+      start
+        ?.GetNodes()
+        .at(start.GetIndex() + 1)
+        .GetGrfNode()
+        ?.SetContourAPI(record.contour);
+    }
+    return format;
   } finally {
     selection.Dispose();
     attributes.Dispose();

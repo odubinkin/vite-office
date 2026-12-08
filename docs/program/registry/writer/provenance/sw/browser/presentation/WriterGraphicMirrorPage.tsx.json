@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterGraphicMirrorPage.tsx",
+    "rationale": "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview.",
+    "responsibilities": [
+      "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview.",
+      "Presents the native graphic angle and a live rotation preview."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original Image properties Flip group with axis checkboxes, horizontal page choices and preview."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirrorPage.tsx",
+          "marker": "WriterGraphicMirrorPage"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "keeps the source left-page toggle"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturepage.ui",
+          "marker": "flipframe"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::ActivatePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::FillItemSet"
+        }
+      ]
+    },
+    "localSymbols": [
+      "WriterGraphicMirrorPage"
+    ]
+  }
+}

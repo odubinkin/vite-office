@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts",
+    "upstreamPath": "basegfx/source/polygon/b2dsvgpolypolygon.cxx",
+    "localSymbols": [
+      "importFromSvgD",
+      "SvgContourSubpath"
+    ],
+    "upstreamSymbols": [
+      "bool importFromSvgD"
+    ],
+    "preservedResponsibilities": [
+      "Reads SVG contour paths, including elliptical arcs, cubic and quadratic controls and the historical post-close origin."
+    ],
+    "omittedResponsibilities": [
+      "Exports and malformed non-SVG command recovery remain outside this path reader."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts",
+          "marker": "importFromSvgD"
+        },
+        {
+          "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts",
+          "marker": "SvgContourSubpath"
+        },
+        {
+          "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts",
+          "marker": "subdivides elliptical arcs with compact flags"
+        },
+        {
+          "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts",
+          "marker": "carries native quadratic and reflected controls"
+        },
+        {
+          "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts",
+          "marker": "ports the four native SVG path import"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/basegfx/source/polygon/b2dsvgpolypolygon.cxx",
+          "marker": "bool importFromSvgD"
+        },
+        {
+          "path": "vendor/libreoffice-reference/basegfx/test/SvgPathImportExport.cxx",
+          "marker": "void testImportExport()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
+          "marker": "SvXMLImport::needFixPositionAfterZ"
+        }
+      ]
+    }
+  }
+}

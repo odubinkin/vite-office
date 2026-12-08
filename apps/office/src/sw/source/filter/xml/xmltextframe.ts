@@ -1,4 +1,6 @@
 /** @fileoverview Writer native frame properties and fly text cursor at the shared ODF SAX boundary. */
+import type { SwNoTextContour } from "../../core/docnode/ndnotxt";
+import type { OdfBitmapGeometry } from "../../../../xmloff/source/draw/fill-properties";
 import { SvxPrintItem } from "../../../../editeng/inc/prntitem";
 import { SdrTextVertAdjust, SdrTextVertAdjustItem } from "../../../../svx/inc/sdtaitm";
 import { Graphic } from "../../../../vcl/source/gdi/graph";
@@ -67,7 +69,15 @@ import type { SwSectionBlock } from "../../core/docnode/nodes";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import type { XMLTextParagraphMarker } from "../../../../xmloff/source/text/txtparae";
 import type { SwFlyFrameFormat, SwFrameFormat } from "../../core/layout/atrfrm";
-import type { BoundFlyAtFly, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
+import {
+  GraphicCrop,
+  cppu_detail_getUnoType_GraphicCrop,
+} from "../../../../offapi/com/sun/star/text/GraphicCrop";
+import { CONVERT_TWIPS } from "../../../../svl/inc/poolitem";
+import { ReadEncodedRasterSize } from "../../../../vcl/source/graphic/impgraph-raster";
+import { MirrorGraph, SwCropGrf, SwMirrorGrf, SwRotationGrf } from "../../core/graphic/grfatr";
+import { RES_GRFATR_MIRRORGRF } from "../../../inc/hintids";
+import type { BoundFlyFrame, BoundGraphicFrame, BoundTextFrames } from "../../core/layout/flycnt";
 import { SwPosition } from "../../core/crsr/pam";
 import { MakeFlySection } from "../../core/doc/doclay";
 import type { SwXTextCursor } from "../../core/unocore/unoobj";
@@ -88,7 +98,7 @@ export function importTextFrame(
   return new SwXText(doc, start).createTextCursor();
 }
 
-/** Inserts a native Writer graphic in the same frame attributes used by the text frame owner. @param parent - Actual text cursor. @param value - Source dimensions and anchor. @param style - Effective frame properties. @param graphic - Embedded package asset. @param bitmap - Named fill item. @param namedStyle - Inherited named format. @returns Nothing. */
+/** Inserts a native Writer graphic in the same frame attributes used by the text frame owner. @param parent - Actual text cursor. @param value - Source dimensions and anchor. @param style - Effective frame properties. @param graphic - Embedded package asset. @param bitmap - Named fill item. @param namedStyle - Inherited named format. @returns Borrowed contour setter for the inserted graphic. */
 export function importGraphicFrame(
   parent: SwXTextCursor,
   value: XMLTextFrameAttributes,
@@ -96,8 +106,17 @@ export function importGraphicFrame(
   graphic: XMLGraphic,
   bitmap?: XFillBitmapItem,
   namedStyle?: SwFrameFormat,
-): void {
-  importFrame(parent, value, style, bitmap, graphic, namedStyle);
+): ((contour: SwNoTextContour) => void) | undefined {
+  const format = importFrame(parent, value, style, bitmap, graphic, namedStyle);
+  const start = format.GetContent().GetContentIdx()?.GetNode();
+  const node = start
+    ?.GetNodes()
+    .at(start.GetIndex() + 1)
+    .GetGrfNode();
+  if (!node) return undefined;
+  return /** Assigns the sibling contour to its native owner. @param contour - Imported contour. @returns Nothing. */ (
+    contour,
+  ) => node.SetContourAPI(contour);
 }
 
 /** Constructs a native anchored frame with the appropriate native content owner. @param parent - Enclosing paragraph cursor. @param value - Original frame attributes. @param style - Effective style. @param bitmap - Named fill item. @param graphic - Optional encoded image. @param namedStyle - Named parent format. @returns Registered fly frame. */
@@ -150,16 +169,48 @@ function importFrame(
         : new Graphic(
             graphic.bytes,
             graphic.mediaType,
-            new Size(
-              (size ?? defaults.GetFrameSize()).GetWidth(),
-              (size ?? defaults.GetFrameSize()).GetHeight(),
-            ),
+            GetOdfGraphicSize(graphic, size ?? defaults.GetFrameSize()),
           );
     if (size) set.Put(size, true);
     const format =
       embedded === undefined
         ? MakeFlySection(doc, type, position, set)
         : doc.GetDocumentContentOperationsManager().InsertGraphic(parent.GetPaM(), embedded, set);
+    const start = embedded ? format.GetContent().GetContentIdx()?.GetNode() : undefined;
+    const node = start
+      ?.GetNodes()
+      .at(start.GetIndex() + 1)
+      .GetGrfNode();
+    if (node && value.rotation) {
+      const rotation = new SwRotationGrf(value.rotation);
+      try {
+        node.SetAttr(rotation);
+      } finally {
+        rotation.Dispose();
+      }
+    }
+    if (node && style.crop) {
+      const crop = new SwCropGrf();
+      const value = new Any(style.crop, cppu_detail_getUnoType_GraphicCrop);
+      try {
+        if (crop.PutValue(value, CONVERT_TWIPS)) node.SetAttr(crop);
+      } finally {
+        value.dispose();
+        crop.Dispose();
+      }
+    }
+    if (node && style.mirror) {
+      const { even, odd, vertical } = style.mirror;
+      const mirror = new SwMirrorGrf(
+        (odd ? MirrorGraph.Vertical : 0) | (vertical ? MirrorGraph.Horizontal : 0),
+        odd !== even,
+      );
+      try {
+        node.SetAttr(mirror);
+      } finally {
+        mirror.Dispose();
+      }
+    }
     if (namedStyle) format.SetDerivedFrom(namedStyle);
     if (value.name && !doc.GetSpzFrameFormats().FindFormatByName(value.name))
       format.SetFormatName(value.name);
@@ -167,6 +218,38 @@ function importFrame(
   } finally {
     set.Dispose();
   }
+}
+
+/** Resolves intrinsic raster dimensions independently of the authored ODF frame. @param graphic - Encoded image. @param frame - Fallback for formats without header dimensions. @returns Preferred raster extent in twips. */
+function GetOdfGraphicSize(graphic: XMLGraphic, frame: SwFormatFrameSize): Size {
+  const pixels = ReadEncodedRasterSize(graphic.bytes, graphic.mediaType);
+  if (pixels.Width() && pixels.Height()) return new Size(pixels.Width() * 15, pixels.Height() * 15);
+  return new Size(frame.GetWidth(), frame.GetHeight());
+}
+
+/** Merges the actual graphic properties in inheritance order. @param chain - Original automatic style chain. @param inherited - Effective named graphic node properties. @returns Combined direct frame props. */
+export function resolveTextFrameStyleProperties(
+  chain: readonly XMLTextFrameStyle[],
+  inherited?: Pick<XMLTextFrameStyle, "mirror" | "crop">,
+): XMLTextFrameStyle {
+  const style: XMLTextFrameStyle = Object.fromEntries(
+    chain.flatMap(
+      /** Retains only the actual style deltas, allowing parent properties to survive. @param entry - Current style. @returns Defined values. */
+      (entry) =>
+        Object.entries(entry).filter(
+          /** Omits unauthored values. @param pair - Property tuple. @returns Whether present. */
+          ([, value]) => value !== undefined,
+        ),
+    ),
+  );
+  const bitmapGeometry: OdfBitmapGeometry = {};
+  for (const entry of chain) Object.assign(bitmapGeometry, entry.bitmapGeometry);
+  return {
+    ...style,
+    mirror: style.mirror ?? inherited?.mirror,
+    crop: style.crop ?? inherited?.crop,
+    ...(Object.keys(bitmapGeometry).length ? { bitmapGeometry } : {}),
+  };
 }
 
 /** Maps the original graphic-property fields to pooled items for either named or automatic styles. @param set - Destination native format attributes. @param defaults - Effective parent values. @param style - Direct source properties. @param bitmap - Named fill. @param value - Optional frame element. @param legacy - Supplies existing dimension defaults for frames without a resolved named parent. @returns Owned size, if authored. */
@@ -218,10 +301,17 @@ function putGraphicStyle(
     put(
       new SdrTextVertAdjustItem(style.contentAlignment as SdrTextVertAdjust, RES_TEXT_VERT_ADJUST),
     );
-  if (style.wrap !== undefined || style.anchorOnly !== undefined) {
+  if (
+    style.wrap !== undefined ||
+    style.anchorOnly !== undefined ||
+    style.contour !== undefined ||
+    style.contourOutside !== undefined
+  ) {
     const surround = defaults.GetSurround().Clone();
     if (style.wrap !== undefined) surround.SetSurround(style.wrap as WrapTextMode);
     if (style.anchorOnly !== undefined) surround.SetAnchorOnly(style.anchorOnly);
+    if (style.contour !== undefined) surround.SetContour(style.contour);
+    if (style.contourOutside !== undefined) surround.SetOutside(style.contourOutside);
     put(surround);
   }
   if (style.marginLeft !== undefined || style.marginRight !== undefined) {
@@ -481,6 +571,8 @@ export function exportTextFrame(
       verticalRelation: directVertical ? vertical.GetRelationOrient() : undefined,
       wrap: directWrap ? wrap.GetSurround() : undefined,
       anchorOnly: directWrap ? wrap.IsAnchorOnly() : undefined,
+      contour: directWrap ? wrap.IsContour() : undefined,
+      contourOutside: directWrap ? wrap.IsOutside() : undefined,
       opaque: items.GetItemIfSet(RES_OPAQUE, false) ? format.GetOpaque().GetValue() : undefined,
       writingMode: items.GetItemIfSet(RES_FRAMEDIR, false)
         ? format.GetFrameDir().QueryValue()
@@ -531,7 +623,7 @@ export function exportNamedFrameStyles(
 /** Package-aware bindings for the existing automatic graphic style exporter. */
 export interface XMLBoundWriterFrames {
   readonly text: BoundTextFrames;
-  readonly flyChildren: ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]>;
+  readonly flyChildren: ReadonlyMap<SwStartNode, readonly BoundFlyFrame[]>;
   readonly bitmapStyles?: XMLBitmapStyleExport;
   readonly graphics?: ReadonlyMap<SwTextNode, readonly BoundGraphicFrame[]>;
   readonly graphicHelper?: SvXMLGraphicHelper;
@@ -546,7 +638,7 @@ export function projectAnchoredTextFrames(
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
 ): XMLTextParagraphMarker[] {
   if (anchored === undefined) return [];
-  const frames: readonly BoundFlyAtFly[] = [
+  const frames: readonly BoundFlyFrame[] = [
     ...(anchored.text.get(node) ?? []),
     ...(anchored.graphics?.get(node) ?? []),
   ];
@@ -565,7 +657,7 @@ export function projectAnchoredTextFrames(
 
 /** Projects the real XML text box or raster with its own frame-bound dependants. @param child - Original frame and content kind. @param anchored - Native document frame index. @param projectBlock - Original content projection. @returns Frame export source. */
 export function projectFrame(
-  child: BoundFlyAtFly,
+  child: BoundFlyFrame,
   anchored: XMLBoundWriterFrames,
   projectBlock: (block: SwSectionBlock, frames: XMLBoundWriterFrames) => XMLTextExportBlock,
 ): XMLTextFrameExportSource | undefined {
@@ -576,10 +668,33 @@ export function projectFrame(
     const mediaType = picture.mediaType;
     const href = anchored.graphicHelper.saveGraphic({ bytes: picture.GetNativeData(), mediaType });
     const frame = exportTextFrame(format, [], anchored.bitmapStyles);
+    const crop = new GraphicCrop();
+    const cropValue = new Any();
+    try {
+      child.graphic.GetCropGrf().QueryValue(cropValue, CONVERT_TWIPS);
+      cropValue.extract(crop, cppu_detail_getUnoType_GraphicCrop);
+    } finally {
+      cropValue.dispose();
+    }
+    const mirror = child.graphic.GetMirrorGrf();
+    const reflected = {
+      even: mirror.IsHorizontal(false),
+      odd: mirror.IsHorizontal(true),
+      vertical: mirror.IsVertical(),
+    };
+    const authored = child.graphic.GetpSwAttrSet()?.GetItemIfSet(RES_GRFATR_MIRRORGRF, false);
     return {
       ...frame,
-      graphic: { href, mediaType },
-      style: { ...frame.style, opaque: format.GetOpaque().GetValue() },
+      graphic: { href, mediaType, contour: child.graphic.GetContourAPI() },
+      rotation: child.graphic.GetRotationGrf().GetValue(),
+      style: {
+        ...frame.style,
+        opaque: format.GetOpaque().GetValue(),
+        crop,
+        ...(reflected.even || reflected.odd || reflected.vertical || authored
+          ? { mirror: reflected }
+          : {}),
+      },
     };
   }
   const start = format.GetContent().GetContentIdx()?.GetNode();
@@ -655,6 +770,7 @@ export function compareParagraphMarkers(
       case "change-start":
       case "change":
         return 4;
+      case "line-break":
       case "annotation-end":
       case "index-mark":
       case "reference-mark":

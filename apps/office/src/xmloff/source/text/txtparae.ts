@@ -168,8 +168,14 @@ export interface XMLTextParagraphSource {
   readonly styleName?: string;
 }
 
-/** Native zero-width paragraph contents in original text coordinates. */
+/** Original ODF spellings of line-break restart locations. */
+export const XML_LINE_BREAK_CLEARS = ["none", "left", "right", "all"] as const;
+/** XML restart location for an attributed line break. */
+export type XMLLineBreakClear = (typeof XML_LINE_BREAK_CLEARS)[number];
+
+/** Native paragraph contents in original text coordinates. */
 export type XMLTextParagraphMarker =
+  | Readonly<{ kind: "line-break"; offset: number; clear: XMLLineBreakClear }>
   | Readonly<{
       kind: "bookmark" | "bookmark-start" | "bookmark-end" | "soft-page-break";
       name?: string;
@@ -663,6 +669,7 @@ function exportParagraphElement(
           start +
           Number(
             (marker.kind === "frame" && marker.frame.anchor === "as-char") ||
+              marker.kind === "line-break" ||
               marker.kind === "annotation-end" ||
               marker.kind === "index-mark" ||
               marker.kind === "reference-mark" ||
@@ -775,6 +782,7 @@ function exportMarker(
     if (!renderFrame) throw new Error("ODF anchored frame has no text export owner.");
     return renderFrame(marker.frame);
   }
+  if (marker.kind === "line-break") return `<text:line-break loext:clear="${marker.clear}"/>`;
   if (marker.kind === "annotation" || marker.kind === "annotation-end")
     return exportAnnotation(marker, escapeXml, exportText, exportAnnotationParagraph);
   if (marker.kind === "reference-field") return exportReferenceField(marker, escapeXml);

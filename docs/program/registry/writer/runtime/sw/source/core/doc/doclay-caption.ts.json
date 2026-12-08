@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/doc/doclay-caption.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0137"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/doc/doclay-caption.ts#InsertGraphicLabel",
+        "apps/office/src/sw/source/core/doc/doclay-caption.ts#GetCaptionFlyMarker",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#lcl_InsertLabel",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::InsertLabel",
+        "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx#SwUndoInsertLabel::UndoImpl",
+        "vendor/libreoffice-reference/sw/source/core/undo/unins.cxx#SwUndoInsertLabel::RedoImpl",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py#test_tdf116474_insert_caption_undo",
+        "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx#SwUndoFlyBase::InsFly",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command"
+      ],
+      "justification": "Transfers original graphic frame attributes and the inline marker to the native caption fly and anchors the unchanged raster to its label paragraph. Embedded OLE and drawing objects retain separate unported owner paths. Uses the actual live graphic marker when its original insertion has been replayed in the same undo group.",
+      "knownViolations": [],
+      "localSymbols": [
+        "InsertGraphicLabel",
+        "GetCaptionFlyMarker"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/doc/doclay.cxx",
+      "upstreamSymbols": [
+        "lcl_InsertLabel"
+      ]
+    }
+  }
+}

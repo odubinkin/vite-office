@@ -21,12 +21,24 @@
         "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#keeps Text captions and changes to the separator",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::SwCaptionDialog",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui#id=\"InsertCaptionDialog\"",
-        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#id=\"CaptionOptionsDialog\"",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::SwSequenceOptionDialog",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#m_rView.GetOldGrfCat()",
+        "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#lcl_InsertLabel",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf153244.py#test_tdf153244",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog, CaptionHdl",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/optcaptionpage.ui#Add captions automatically",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
       ],
-      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls.",
+      "justification": "Presents the native caption entry, properties, numbering order and preview through browser form controls. Presents Caption Options as a subordinate modal with the original caption order, character style, frame options, and heading separator groups. Presents the graphic above and below placements and returns the native border-and-shadow option to label insertion. Opens the native AutoCaption options page as a child of the manual caption dialog.",
       "knownViolations": [],
       "localSymbols": [
-        "WriterCaptionDialog"
+        "WriterCaptionDialog",
+        "WriterCaptionOptionsDialog"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

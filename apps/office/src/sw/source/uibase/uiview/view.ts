@@ -29,12 +29,16 @@ import {
 import { SwPostItMgr } from "../docvw/PostItMgr";
 import { SwEditWin } from "../docvw/edtwin";
 import { SwAnnotationShell } from "../shells/annotsh";
+import { createGraphicSlots } from "../shells/grfsh";
 import { SwFlyCommandShell } from "../shells/basesh";
 import { SwTableShell } from "../shells/tabsh";
 import { SwNavigationElement } from "../ribbar/workctrl";
 import { SwRedlineAcceptChild } from "../misc/redlndlg";
 import { SwFieldDlgWrapper } from "../fldui/fldwrap";
 import { SwInputWindow } from "../ribbar/inputwin";
+import { SvxContourDlgChildWindow } from "../../../../svx/source/dialog/contdlg";
+import type { SwGrfNode } from "../../core/graphic/ndgrf";
+import { GetContourTarget } from "../shells/basesh-contour";
 import { SwWordCountWrapper } from "../dialog/wordcountwrapper";
 import { FormatPageStatus, GetNavigationPage, type SwNavigationViewport } from "./viewmdi";
 import { SwViewCommandShell } from "../shells/view";
@@ -83,6 +87,7 @@ export class SwView {
   private readonly navigator: SwContentTree;
   private readonly inputWindow: SwInputWindow;
   private readonly redlineAcceptChild: SwRedlineAcceptChild;
+  private readonly contourDialog: SvxContourDlgChildWindow<SwGrfNode>;
   private readonly wordCount: SwWordCountWrapper;
   private readonly fieldDialog: SwFieldDlgWrapper;
   private navigatorVisible = false;
@@ -146,6 +151,9 @@ export class SwView {
         this.Invalidate("view"),
     );
     this.inputWindow = new SwInputWindow(this.wrtShell);
+    this.contourDialog = new SvxContourDlgChildWindow(
+      /** Publishes native contour child state. @returns Nothing. */ () => this.Invalidate("view"),
+    );
     this.wordCount = new SwWordCountWrapper(
       this.wrtShell,
       /** Invalidates the represented modeless child state. @returns Nothing. */ () =>
@@ -179,12 +187,22 @@ export class SwView {
     this.viewCommandShell = new SwViewCommandShell(this);
     this.tableShell = new SwTableShell(this.wrtShell, this.dialogController);
     this.frameShell = new SwFlyCommandShell(this.wrtShell, "frame", this.dialogController);
-    this.graphicShell = new SwFlyCommandShell(this.wrtShell, "graphic", this.dialogController);
+    this.graphicShell = new SwFlyCommandShell(
+      this.wrtShell,
+      "graphic",
+      this.dialogController,
+      createGraphicSlots(this),
+    );
     this.wrtShellSubscription = this.wrtShell.Subscribe(
       /** Converts typed Writer hints into dispatcher dependency invalidation. @param hint - Typed Writer hint. @returns Nothing. */ (
         hint,
       ) => {
         const dependencies = getWriterHintDependencies(hint);
+        if (hint.kind === "document-replaced") this.contourDialog.Close();
+        else if (this.contourDialog.IsOpen() && dependencies.includes("selection")) {
+          const target = GetContourTarget(this.wrtShell);
+          if (target) this.contourDialog.Update(target);
+        }
         if (dependencies.includes("document"))
           for (const nested of hint.kind === "model-transaction" ? hint.hints : [hint])
             this.layout.Invalidate(
@@ -272,6 +290,11 @@ export class SwView {
   /** Returns the persistent Writer editing shell. @returns SwWrtShell. */
   public GetWrtShell(): SwWrtShell {
     return this.wrtShell;
+  }
+
+  /** Returns the native modeless contour child. @returns Contour child owner. */
+  public GetContourDialog(): SvxContourDlgChildWindow<SwGrfNode> {
+    return this.contourDialog;
   }
 
   /** Returns the modeless word-count child and its status-line state owner. @returns Current Writer word-count wrapper. */
@@ -809,6 +832,7 @@ export class SwView {
     )
       this.dialogController.Cancel(dialog.id);
     this.inputWindow.Close(false);
+    this.contourDialog.Close();
     this.fieldDialog.Dispose();
     this.releaseMetricView();
     this.editWindow.MouseButtonUp(true);

@@ -47,24 +47,30 @@ export function CollectTextFlyFrames(
   return anchored;
 }
 
-/** Collects native text flies by physical page, independently of document text. @param document - Native Writer model. @param skipHidden - Filters section visibility for layout. @returns Bound fragments by one-based physical page. */
-export function CollectPageTextFlyFrames(
+/** Collects page-registered flies independently of document text. @param document - Native Writer model. @param skipHidden - Filters section visibility for layout. @returns Bound objects by one-based physical page. */
+export function CollectPageFlyFrames(
   document: SwDoc,
   skipHidden = false,
-): ReadonlyMap<number, readonly BoundTextFrame[]> {
-  const framesByPage = new Map<number, BoundTextFrame[]>();
+): ReadonlyMap<number, readonly BoundFlyFrame[]> {
+  const pages = new Map<number, BoundFlyFrame[]>();
+  const nodes = document.GetNodes();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;
     const anchor = format.GetAnchor();
     const page = anchor.GetPageNum();
     if (anchor.GetAnchorId() !== RndStdIds.FLY_AT_PAGE || !page) continue;
     const start = format.GetContent().GetContentIdx()?.GetNode();
-    if (!start?.IsStartNode() || document.nodes.at(start.GetIndex() + 1).GetGrfNode()) continue;
-    const frames = framesByPage.get(page) ?? [];
-    frames.push({ format, content: document.nodes.GetSectionContent(start, skipHidden) });
-    framesByPage.set(page, frames);
+    if (!start?.IsStartNode()) continue;
+    const graphic = nodes.at(start.GetIndex() + 1).GetGrfNode();
+    const frames = pages.get(page) ?? [];
+    frames.push(
+      graphic
+        ? { format, graphic }
+        : { format, content: nodes.GetSectionContent(start, skipHidden) },
+    );
+    pages.set(page, frames);
   }
-  return framesByPage;
+  return pages;
 }
 
 /** Rebinds painted flies to the native visible text frame without changing any original anchor. @param model - Formats grouped by original text owner. @returns Visible formats grouped by layout owner. */
@@ -144,15 +150,15 @@ export function CollectGraphicLayoutFlyFrames(
   return document.GetIDocumentRedlineAccess().IsHideRedlines() ? AppendObjs(frames) : frames;
 }
 
-/** Native formats positioned against the parent fly's actual section rather than a text portion. */
-export type BoundFlyAtFly = BoundTextFrame | BoundGraphicFrame;
+/** A native floating frame and the original content it paints. */
+export type BoundFlyFrame = BoundTextFrame | BoundGraphicFrame;
 
 /** Finds original frame-bound dependants indexed by the parent fly section node. @param document - Native document. @param skipHidden - Filters section visibility for layout. @returns Children in native format order. */
 export function CollectFlyAtFlyFrames(
   document: SwDoc,
   skipHidden = false,
-): ReadonlyMap<SwStartNode, readonly BoundFlyAtFly[]> {
-  const children = new Map<SwStartNode, BoundFlyAtFly[]>();
+): ReadonlyMap<SwStartNode, readonly BoundFlyFrame[]> {
+  const children = new Map<SwStartNode, BoundFlyFrame[]>();
   const nodes = document.GetNodes();
   for (const format of document.GetSpzFrameFormats()) {
     if (!(format instanceof SwFlyFrameFormat)) continue;

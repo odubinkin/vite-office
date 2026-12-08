@@ -1,0 +1,43 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/shells/basesh-contour.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/shells/basesh-contour.ts#GetContourTarget",
+        "apps/office/src/sw/source/uibase/shells/basesh-contour.ts#createContourSlots",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#draws and applies a native contour",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#refreshes the editing object",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#case SID_CONTOUR_DLG:",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#case SID_CONTOUR_EXEC:",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx#lcl_UpdateContourDlg",
+        "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx#SwEditShell::SetGraphicPolygon"
+      ],
+      "justification": "Checks native editing-object identity and applies the editor result to the original surround and selected image node. OLE and linked-graphic editing are outside the represented selected embedded bitmap slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetContourTarget",
+        "createContourSlots"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/shells/basesh.cxx",
+      "upstreamSymbols": [
+        "case SID_CONTOUR_DLG:",
+        "case SID_CONTOUR_EXEC:",
+        "lcl_UpdateContourDlg"
+      ]
+    }
+  }
+}

@@ -158,7 +158,7 @@ const writerPopupPlacements = new Map<string, readonly WriterMenuItemPlacement[]
   ],
   [
     "graphic",
-    adaptItems(generated.surfaces.popupGraphic as unknown as readonly GeneratedMenuNode[]),
+    adaptItems(generated.surfaces.popupGraphic as unknown as readonly GeneratedMenuNode[], true),
   ],
 ]);
 

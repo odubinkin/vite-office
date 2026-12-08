@@ -140,11 +140,12 @@ const wrapCommands = [
 export class SwFlyCommandShell {
   private readonly commandShell: SfxShell;
 
-  /** Creates one selected-object dispatch interface. @param shell - Original Writer editing shell. @param popup - Native popup resource. @param dialogs - View-owned dialog lifecycle. @returns Nothing. */
+  /** Creates one selected-object dispatch interface. @param shell - Original Writer editing shell. @param popup - Native popup resource. @param dialogs - View-owned dialog lifecycle. @param extraSlots - Slots owned by this selection subtype. @returns Nothing. */
   public constructor(
     private readonly shell: SwWrtShell,
     private readonly popup: "frame" | "graphic",
     dialogs: WriterDialogController,
+    extraSlots: readonly WriterSlotHandler<unknown>[] = [],
   ) {
     this.commandShell = createSfxShell(
       this,
@@ -155,6 +156,7 @@ export class SwFlyCommandShell {
         ...(popup === "frame"
           ? [createUnfloatFrameSlot(shell), createFramePropertiesSlot(shell, dialogs)]
           : []),
+        ...extraSlots,
         ...this.CreateAnchorSlots(),
         ...wrapCommands.map(
           /** Binds a native Wrap command. @param id - Slot command URL. @returns Native command handler. */

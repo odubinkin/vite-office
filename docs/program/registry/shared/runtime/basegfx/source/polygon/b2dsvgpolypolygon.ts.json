@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "drawing-geometry",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts#importFromSvgD",
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.ts#SvgContourSubpath",
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts#subdivides elliptical arcs with compact flags",
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts#carries native quadratic and reflected controls",
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts#ports the four native SVG path import",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#uses the historical post-close relative origin",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dsvgpolypolygon.cxx#bool importFromSvgD",
+        "vendor/libreoffice-reference/basegfx/test/SvgPathImportExport.cxx#void testImportExport()",
+        "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx#SvXMLImport::needFixPositionAfterZ"
+      ],
+      "justification": "Reads SVG contour paths, including elliptical arcs, cubic and quadratic controls and the historical post-close origin. Exports and malformed non-SVG command recovery remain outside this path reader.",
+      "knownViolations": [],
+      "localSymbols": [
+        "importFromSvgD",
+        "SvgContourSubpath"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "basegfx/source/polygon/b2dsvgpolypolygon.cxx",
+      "upstreamSymbols": [
+        "bool importFromSvgD"
+      ]
+    }
+  }
+}

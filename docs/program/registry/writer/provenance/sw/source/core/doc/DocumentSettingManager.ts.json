@@ -8,25 +8,48 @@
         {
           "marker": "DocumentSettingManager",
           "path": "apps/office/src/sw/source/core/doc/DocumentSettingManager.ts"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "keeps the original DPI through ODT and worker snapshots"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentSettingManager.ts",
+          "marker": "getImagePreferredDPI"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/DocumentSettingManager.ts",
+          "marker": "setImagePreferredDPI"
         }
       ],
       "upstream": [
         {
           "marker": "DocumentSettingManager::DocumentSettingManager",
           "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentSettingManager.cxx"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx",
+          "marker": "getImagePreferredDPI()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/DocumentSettingManager.cxx",
+          "marker": "mnImagePreferredDPI(0)"
         }
       ]
     },
     "localPath": "apps/office/src/sw/source/core/doc/DocumentSettingManager.ts",
     "localSymbols": [
-      "DocumentSettingManager"
+      "DocumentSettingManager",
+      "getImagePreferredDPI",
+      "setImagePreferredDPI"
     ],
     "omittedResponsibilities": [
       "Upstream responsibilities beyond the bounded DocumentSettingManager implementation remain intentionally omitted."
     ],
     "preservedResponsibilities": [
       "Owns bounded document settings at the upstream manager boundary.",
-      "Iteration220 represented native numbering-font policy: txtfld NewNumberPortion starts from the original paragraph attr owner, optional bullet font overrides face, false-default DO_NOT_RESET_PARA_ATTRS_FOR_NUM_FONT resets bullet weight/posture and both labels underline; number weight/posture and inherited height/color remain native. Frozen values feed shared body/cell marker device, existing width/minimum distance/background retained. Older graph records missing only new flag defaultfalse, prior fields remain strict. Full SwFont hierarchy/scripts/face metadata/character-style/paragraph-mark/redline/graphics/device shaping and ink/theme/decoration variants remain unverified; all prior statuses/defaults/registered I/O/recovery exceptions preserved."
+      "Iteration220 represented native numbering-font policy: txtfld NewNumberPortion starts from the original paragraph attr owner, optional bullet font overrides face, false-default DO_NOT_RESET_PARA_ATTRS_FOR_NUM_FONT resets bullet weight/posture and both labels underline; number weight/posture and inherited height/color remain native. Frozen values feed shared body/cell marker device, existing width/minimum distance/background retained. Older graph records missing only new flag defaultfalse, prior fields remain strict. Full SwFont hierarchy/scripts/face metadata/character-style/paragraph-mark/redline/graphics/device shaping and ink/theme/decoration variants remain unverified; all prior statuses/defaults/registered I/O/recovery exceptions preserved.",
+      "Retains the signed preferred image DPI with its native zero default independently of Boolean document settings."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/DocumentSettingManager.cxx",

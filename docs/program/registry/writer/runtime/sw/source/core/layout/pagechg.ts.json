@@ -21,15 +21,23 @@
         "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#SwBodyFrame::Format",
         "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#GetGridWidth",
         "apps/office/src/sw/browser/presentation/WriterPageRegister.test.tsx",
-        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#SwPageFrame::ComputeRegister"
+        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#SwPageFrame::ComputeRegister",
+        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#SwRootFrame::AssertFlyPages",
+        "vendor/libreoffice-reference/sw/source/core/layout/pagechg.cxx#pPage->SetFrameFormat(pFormat)",
+        "vendor/libreoffice-reference/sw/qa/extras/layout/layout.cxx#testTdf156077",
+        "apps/office/src/sw/source/core/layout/newfrm.test.ts#revives only parity pages with a physical fly anchor",
+        "apps/office/e2e/writer-frame-properties.spec.ts#restores a parity page's header while a fly is anchored to it",
+        "apps/office/e2e/writer-frame-properties.spec.ts#paints the seven page-bound frames from the upstream tdf156077 fixture"
       ],
-      "justification": "Centers the page body on the original text-grid line and cell sizes. The existing Writer slice has no connected page footnote frame neighbors. Computes the native page line-spacing reference pitch from paragraph spacing and the browser font device.",
+      "justification": "Centers the page body on the original text-grid line and cell sizes. The existing Writer slice has no connected page footnote frame neighbors. Computes the native page line-spacing reference pitch from paragraph spacing and the browser font device. Restores the previous page style's follow format on a parity page needed by an anchored object, choosing the original first or allowed opposite-side variant.",
       "knownViolations": [],
       "localSymbols": [
         "FormatBodyTextGrid",
         "GetGridWidth",
         "IsVerticalTextGrid",
-        "ComputeRegister"
+        "ComputeRegister",
+        "AssertFlyPages",
+        "SwPageFormatVariant"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/layout/pagechg.cxx",

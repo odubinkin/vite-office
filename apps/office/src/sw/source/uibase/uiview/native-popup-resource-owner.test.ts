@@ -127,6 +127,7 @@ it("frame and graphic Wrap popups retain the original command order", /** Checks
       c.wrapThrough,
       c.wrapThroughToggle,
       c.wrapContour,
+      c.contourDialog,
       c.wrapAnchorOnly,
     ]);
   }

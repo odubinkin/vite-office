@@ -7758,3 +7758,218 @@ comes from the pinned source. Native desktop execution remains unverified.
 - [Preview](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L380)
 - [Label insertion](../../vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx#L888)
 - [Sequence format update](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L289)
+
+### WRITER-880 — Caption Options reads the first code unit of an empty separator
+
+The separator entry accepts an empty string. On confirmation, the dialog
+reads offset zero and constructs an OUString of length one. A native debug
+build asserts on that index. With assertions disabled, the read accesses
+the string buffer terminator, so the stored separator is a single NUL.
+Writer retains that release behavior and the first-code-unit rule for
+nonempty values. The debug and release paths were traced in the pinned
+source.
+
+- [Separator control](../../vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#L269)
+- [Sequence options Apply](../../vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#L484)
+- [OUString index access](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L852)
+- [OUString single-character constructor](../../vendor/libreoffice-reference/include/rtl/ustring.hxx#L274)
+
+### WRITER-881 — AutoCaption preview reads the current document sequence
+
+The AutoCaption options preview looks up the selected category's outline
+level and delimiter on the active document's existing sequence type.
+Changing those controls in the options draft therefore leaves the sample
+using the older sequence settings. An automatic insertion later applies the
+accepted settings before it inserts the caption. Writer preserves both
+paths. The discrepancy was traced in the pinned source.
+
+- [AutoCaption preview](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1436)
+- [Saving the level and delimiter](../../vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#L1356)
+- [Applying the automatic sequence settings](../../vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx#L254)
+
+## WRITER-038: Protected graphic command states differ for the same image dialog
+
+[SwGrfShell::GetAttrState](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L722)
+initializes the disabled flag from content and parent protection. Its explicit
+`SID_INSERT_GRAPHIC` case keeps that check. `SID_CHANGE_PICTURE` goes through
+the default branch, which clears the flag. The
+[graphic shell slot declarations](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/sdi/_grfsh.sdi#L62)
+do not apply a protected-cursor disable flag to `SID_CHANGE_PICTURE`. Both
+commands [dispatch to the same view handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L250).
+
+With an embedded image selected in a writable document and its content
+protected, the graphic shell reports different availability for the two
+commands. Writer preserves this state distinction. The local
+[replacement command test](../../apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx)
+checks the initialized protected case. No native desktop interaction test was
+run.
+
+## WRITER-039: Reread history saves a mirror mode but reapplies the default
+
+[SwUndoReRead::SetAndSave](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unins.cxx#L787)
+takes a snapshot of the saved mirror mode, saves the currently active graphic
+data, and rereads the old graphic. A saved non-default mirror mode triggers
+assignment of a default-constructed `SwMirrorGrf`. The
+[constructor](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/inc/grfatr.hxx#L45)
+defaults to `MirrorGraph::Dont`.
+
+For an embedded image with a horizontal mirror mode before replacement,
+the [original replacement operation](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/doc/DocumentContentOperationsManager.cxx#L3329)
+saves the old mode and resets it. On undo, the old raster is restored and the
+non-default saved mode triggers another assignment of `Dont`. This follows
+from the pinned expressions. The browser replacement path applies the same default. The
+[graphic mirror test](../../apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx)
+checks undo with an original non-default setting.
+
+## WRITER-040: Graphic Size Check assumes positive frame dimensions
+
+[GraphicSizeViolation::check](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/GraphicSizeCheck.cxx#L39)
+converts the stored frame width and height to inches, divides the pixel
+dimensions by each value, and converts the quotients to signed 32-bit
+integers. The function reads the frame size directly. A frame with a stored
+width of zero and a one-pixel image yields an infinite horizontal DPI before
+the integer conversion.
+
+The source establishes the unchecked arithmetic. A desktop interaction that
+reaches the check with those values remains unverified. Writer preserves the
+calculation for positive resolved sizes and leaves images with unresolved
+sizes out of the results.
+
+## WRITER-041: Turning horizontal flip off can retain a left-page reflection
+
+[SwGrfExtPage::MirrorHdl](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/frmdlg/frmpage.cxx#L2762)
+disables the page-side choices when horizontal flip is unchecked and keeps
+the existing radio selection. [FillItemSet](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/frmdlg/frmpage.cxx#L2661)
+sets the alternating flag whenever the stored selection differs from all
+pages, independently of the checkbox.
+
+Select horizontal flip on left pages and uncheck horizontal flip before
+submitting. With vertical flip unchecked, the written mode is
+`MirrorGraph::Dont` with the alternating flag set. The
+[native graphic paint](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/ndgrf.cxx#L760)
+inverts the image horizontally on left pages for that combination. Writer
+preserves the saved radio value and the resulting page-side mirror. This is
+a source-based observation of the native path.
+
+## WRITER-042: A negative full turn is kept as a nonzero angle
+
+[SwRotationGrf::checkAndCorrectValue](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/graphic/grfatr.cxx#L144)
+normalizes negative input by adding 3600 to the signed remainder. An input of
+`-3600` produces 3600 in tenths of a degree. The positive branch maps
+`3600` to zero. Both angles draw the same orientation, and the stored
+3600 makes the native Reset command available until it is reset. Writer
+preserves the correction and the effective item through its graph snapshot.
+The [graphic rotation tests](../../apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx)
+cover the negative full turn.
+
+## WRITER-043: Rotation Reset replaces the initial graphic protection check
+
+[SwGrfShell::GetAttrStateForRotation](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/uibase/shells/grfsh.cxx#L964)
+initializes the disabled flag from content and parent protection. The reset
+case assigns that flag from the zero-angle test. The other rotation commands
+keep the initial protection flag when a graphic is present. Consequently a
+protected graphic with a nonzero angle can be reset through the native
+command while the increment commands are disabled. Writer retains this
+slot-state distinction in the mounted rotation test.
+
+ODF graphic rotation follows the compatibility sign described beside
+[XMLTextParagraphExport::_exportTextGraphic](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/xmloff/source/text/txtparae.cxx#L3466)
+and [the original frame transform import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/xmloff/source/text/XMLTextFrameContext.cxx#L1061).
+Writer keeps that sign in the ODF transform list and applies the original
+opposite sign when painting on the browser's screen coordinates.
+
+## WRITER-044: Opening Crop can normalize an existing negative crop
+
+[SvxGrfCropPage::Reset](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/cui/source/tabpages/grfpage.cxx#L126)
+saves the stored crop fields before calling
+[GraphicHasChanged](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/cui/source/tabpages/grfpage.cxx#L625).
+When two negative crop edges expand an axis by more than its original
+extent, that method replaces both edges with negative one third of the
+original extent. Accepting Image Properties after visiting Crop can thus
+save different crop values without a manual field edit. Writer retains
+the native correction and covers it in the graphic crop tests.
+
+## WRITER-045: Turning contour wrapping off discards the authored contour
+
+[SwFlyFrame's surround-attribute handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/layout/fly.cxx#L936)
+clears the non-text node's polygon when the resulting surround item disables
+contouring. [SwUndoFormatAttr](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unattr.cxx#L205)
+restores the format item. It does not restore the polygon owned by the graphic
+node. Writer preserves the separate lifetimes of the format flag and polygon
+on the selected fly's attribute path. The ODT contour test covers disabling
+the contour, saving the document, and undoing the format change.
+
+## WRITER-046: Opaque bitmap contour edges are drawn one row above their sample center
+
+[DetectEdges](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/bitmap.cxx#L2600)
+uses three consecutive source rows and writes the resulting edge into the
+top row of the sample window. It also overwrites the initialized top border
+and leaves the interior of the second-to-last row white.
+[Bitmap::GetContour](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/bitmap.cxx#L2690)
+then excludes the top and bottom rows when scanning. Writer preserves the
+original row placement and scan bounds. The bitmap contour test covers the
+resulting vertical extent for a straight edge.
+
+## WRITER-047: Contour pipette makes existing partial alpha fully transparent
+
+[The contour pipette handler](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/svx/source/dialog/_contdlg.cxx#L634)
+makes a binary color-key mask and combines it with the old alpha mask through
+[AlphaMask::AlphaCombineOr](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/vcl/source/bitmap/alpha.cxx#L170).
+The output is opaque only where both masks are fully opaque. A previously
+semitransparent pixel outside the selected color tolerance still becomes fully
+transparent. Writer preserves this behavior in the contour pipette.
+
+## WRITER-048: Smooth SVG contour commands can reflect another curve type's control point
+
+[The SVG path reader](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/basegfx/source/polygon/b2dsvgpolypolygon.cxx#L240)
+chooses the starting handle for a smooth cubic by checking the previous point's
+incoming control. [Smooth quadratic import](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/basegfx/source/polygon/b2dsvgpolypolygon.cxx#L397)
+uses the same test. Neither branch checks the preceding SVG command family.
+Consequently a smooth cubic after a quadratic, or a smooth quadratic after
+a cubic, can reflect the previous segment's handle. Writer preserves this
+source behavior before it converts the contour to flattened UNO property points.
+
+## WRITER-049: A contour in a line's spacing band can start at an unsigned-short sentinel
+
+[The native contour sweep](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/editeng/source/misc/txtrange.cxx#L320)
+initializes the minimum occupied coordinate to `USHRT_MAX` when the first
+vertex lies in an adjacent spacing band. The sweep then lowers that minimum
+as needed. If the entire contour stays in that band and its occupied
+coordinates exceed 65535 twips, the returned interval can begin at the
+sentinel rather than at the contour. Writer preserves this starting condition
+and covers it in the line-range test.
+
+## WRITER-050: A body table can ignore floating text-frame wrapping in ODT
+
+[The pinned tdf76022 regression test](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx#L557)
+expects the ODT fixture to occupy one page even though the floating text
+frame takes up the page. After saving and reopening as DOCX, the same test
+expects the table to occupy a second page. This is an upstream format-dependent
+layout result. The browser applies text-frame exclusions to body text lines.
+ODT body tables use the table placement path.
+
+## WRITER-051: Redoing a page break can remove more list attributes than the original command
+
+[SwDoc::ClearLineNumAttrs](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/docnode/ndtbl.cxx#L4523)
+replaces the direct list rule on the now-empty preceding paragraph with an
+explicit empty rule. It leaves the direct list ID, level and restart items in
+place. The registered [SwUndoDelNum::RedoImpl](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/undo/unnum.cxx#L188)
+calls [SwDoc::DelNumRules](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/core/doc/docnum.cxx#L1432),
+which can instead reset the direct rule and clear the other list items. If a
+numbering style is inherited under the direct rule, resetting the direct rule
+can also expose that inherited numbering again.
+
+The Writer shell test inserts a break at the beginning of a numbered paragraph
+with a direct list ID and restart value. It checks that the initial insertion
+retains those direct items on the empty paragraph, Undo restores the numbered
+paragraph, and Redo clears those direct items from the empty paragraph. The
+observation comes from the pinned source and this represented local scenario.
+Writer uses the original deletion action for Redo.
+
+## WRITER-052: Insert Break limits the page number to 55,535
+
+[The Insert Break spin adjustment](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/uiconfig/swriter/ui/insertbreak.ui#L5)
+sets its upper bound to 55,535. [SwBreakDlg::rememberResult](https://github.com/LibreOffice/core/blob/9bc445578031fecf56086729d8e4940c77e14d65/sw/source/ui/chrdlg/break.cxx#L40)
+stores the value as an unsigned 16-bit number, whose upper bound is 65,535.
+The widget resource does not explain the lower limit. Writer preserves the
+widget limit and the item type's separate range.

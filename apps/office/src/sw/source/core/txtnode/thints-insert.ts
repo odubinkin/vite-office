@@ -4,14 +4,17 @@ import type { SwTextNode } from "./ndtxt";
 import type { SwpHints, TextNodeAttribute } from "./ndhints";
 import { SwSetExpField } from "../fields/expfld";
 import { SwTextFlyCnt } from "../../../inc/txtflcnt";
-import { SwTextField, type SwTextOrdinaryField } from "../../../inc/txtfld";
+import { SwTextField } from "../../../inc/txtfld";
 import { SwTextTOXMark } from "./atrtox";
+import { SwTextLineBreak } from "./attrlinebreak";
 import { SwTextRefMark } from "./atrref";
 import {
   CH_TXTATR_BREAKWORD,
   CH_TXTATR_INWORD,
+  CH_TXTATR_NEWLINE,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_FIELD,
+  RES_TXTATR_LINEBREAK,
   RES_TXTATR_REFMARK,
   RES_TXTATR_TOXMARK,
 } from "../../../inc/hintids";
@@ -39,6 +42,7 @@ export function DestroyTextNodeAttribute(hint: TextNodeAttribute): void {
   }
   if (hint instanceof SwTextTOXMark) hint.GetAttr().SetTextTOXMark(undefined);
   if (hint instanceof SwTextRefMark) hint.GetAttr().SetTextRefMark(undefined);
+  if (hint instanceof SwTextLineBreak) hint.GetAttr().SetTextLineBreak(undefined);
   hint.GetAttr().Dispose();
 }
 /** Original TryInsertHint branches; RSID/hidden fields, dummy/content hints and unrepresented nesting families are not fabricated. @param hints - Actual maps. @param hint - New owned-on-success attribute. @param node - Native node. @param mode - Original flags. @returns Native success, independently of whether merging retains the incoming identity. */
@@ -154,14 +158,16 @@ export function InsertTextNodeHint(
 /** Applies the native point-hint insertion order, inserting its dummy before binding the owned point. @param node - Owning text node. @param hint - Detached point. @param mode - Native insertion flags. @returns Whether inserted. */
 function InsertPointHint(
   node: SwTextNode,
-  hint: SwTextFlyCnt | SwTextField | SwTextOrdinaryField | SwTextTOXMark | SwTextRefMark,
+  hint: Exclude<TextNodeAttribute, Hint>,
   mode: SetAttrMode,
 ): boolean {
   const format = hint instanceof SwTextFlyCnt ? hint.GetAttr().GetFrameFormat() : undefined;
   const owner =
     hint instanceof SwTextField
       ? hint.GetAttr().GetField().GetTyp().GetDoc()
-      : hint instanceof SwTextTOXMark || hint instanceof SwTextRefMark
+      : hint instanceof SwTextTOXMark ||
+          hint instanceof SwTextRefMark ||
+          hint instanceof SwTextLineBreak
         ? node.GetDoc()
         : format?.GetDoc();
   if (
@@ -175,9 +181,11 @@ function InsertPointHint(
         : "Writer text hint requires a detached point in its owning document.",
     );
   const marker =
-    hint instanceof SwTextFlyCnt || hint.Which() === RES_TXTATR_FIELD
-      ? CH_TXTATR_BREAKWORD
-      : CH_TXTATR_INWORD;
+    hint instanceof SwTextLineBreak
+      ? CH_TXTATR_NEWLINE
+      : hint instanceof SwTextFlyCnt || hint.Which() === RES_TXTATR_FIELD
+        ? CH_TXTATR_BREAKWORD
+        : CH_TXTATR_INWORD;
   const start = hint.GetStart();
   const existing = node.GetpSwpHints();
   const hasMarker = (mode & SetAttrMode.NOTXTATRCHR) !== 0;
@@ -188,7 +196,8 @@ function InsertPointHint(
       existing?.GetTextAttrForCharAt(start, RES_TXTATR_FIELD) ||
       existing?.GetTextAttrForCharAt(start, RES_TXTATR_ANNOTATION) ||
       existing?.GetTextAttrForCharAt(start, RES_TXTATR_REFMARK) ||
-      existing?.GetTextAttrForCharAt(start, RES_TXTATR_TOXMARK))
+      existing?.GetTextAttrForCharAt(start, RES_TXTATR_TOXMARK) ||
+      existing?.GetTextAttrForCharAt(start, RES_TXTATR_LINEBREAK))
   )
     throw new Error("Writer inline hint requires an unclaimed dummy character.");
   if (MAX_HINTS <= BigInt(existing?.Count() ?? 0) || (!hasMarker && !node.GetSpaceLeft())) {

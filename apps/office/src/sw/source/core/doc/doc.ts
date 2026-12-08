@@ -76,6 +76,11 @@ import {
   type SwSplitTableArgs,
   HasSwTableAnyProtection,
   UnProtectSwTableCells,
+  InsertTable as InsertNativeTable,
+  FindTableFormatByName,
+  GetUniqueTableName,
+  type SwInsertTableArgs,
+  type SwInsertRowsColsArgs,
 } from "../docnode/ndtbl";
 import {
   GetSwCursorRowSplit,
@@ -90,18 +95,12 @@ import {
   GetSwTabBorders,
 } from "../docnode/ndtbl1";
 import type { SwCursor } from "../crsr/swcrsr";
+import { ClearLineNumAttrs } from "../docnode/ndtbl-list-numbering";
 import type { SwFormatFrameSize } from "../../../inc/fmtfsize";
 import type { SwFormatRowSplit } from "../../../inc/fmtrowsplt";
 import { SwFormatVertOrient } from "../../../inc/fmtornt";
 import type { SwUndoCursorState } from "../undo/undobj";
 import type { TableMergeErr } from "../../../inc/tblenum";
-import {
-  InsertTable as InsertNativeTable,
-  FindTableFormatByName,
-  GetUniqueTableName,
-  type SwInsertTableArgs,
-  type SwInsertRowsColsArgs,
-} from "../docnode/ndtbl";
 import { DocumentContentOperationsManager } from "./DocumentContentOperationsManager";
 import { DocumentMarkAccess } from "./docbm";
 import { DocumentListItemsManager } from "./DocumentListItemsManager";
@@ -791,6 +790,10 @@ export class SwDoc {
   public OutlineUpDown(range: SwPaM, offset: number): boolean {
     return moveOutlineLevels(this, range, offset);
   }
+  /** Suppresses direct numbering on an empty line before a page break. @param position - Continuation position. @param cursor - Shell history state. @returns Nothing. */
+  public ClearLineNumAttrs(position: SwPosition, cursor: SwUndoCursorState): void {
+    ClearLineNumAttrs(this, position, cursor);
+  }
   /** Applies native numbering visibility or removes an already uncounted direct list. @param node - Actual document node. @param del - Hide numbering when true. @returns Whether numbering changed. */
   public NumOrNoNum(node: SwNode, del = false): boolean {
     return NumOrNoNum(this, node, del);
@@ -953,7 +956,6 @@ export class SwDoc {
   public InsertTable(...args: SwInsertTableArgs): SwTable | null {
     return InsertNativeTable(this, ...args);
   }
-
   /** Runs one semantic model transaction. @param mutation - Mutation callback. @returns Callback result. */
   public RunModelTransaction<Result>(mutation: () => Result): Result {
     return this.stateManager.RunModelTransaction(mutation);

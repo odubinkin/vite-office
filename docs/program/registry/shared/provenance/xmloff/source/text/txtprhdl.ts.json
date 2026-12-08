@@ -10,7 +10,9 @@
       "importTextConstant",
       "exportTextConstant",
       "importTextEmphasis",
-      "exportTextEmphasis"
+      "exportTextEmphasis",
+      "importGraphicMirror",
+      "exportGraphicMirror"
     ],
     "upstreamSymbols": [
       "pXML_HoriRel_Enum",
@@ -19,7 +21,8 @@
     "preservedResponsibilities": [
       "Uses the original text-frame constant token maps and shared Any property handler for the consumed frame positioning and wrap values.",
       "Adds the original wrap-influence mode map used by graphic frame styles.",
-      "Preserves the native text-emphasis token order, defaults and UNO CharEmphasis values."
+      "Preserves the native text-emphasis token order, defaults and UNO CharEmphasis values.",
+      "Maps the original graphic mirror tokens onto the even, odd and vertical properties and merges them in property order on export."
     ],
     "omittedResponsibilities": [
       "Unconsumed property handlers in txtprhdl.cxx remain outside this slice."
@@ -45,6 +48,18 @@
         {
           "path": "apps/office/src/xmloff/source/text/txtprmap.test.ts",
           "marker": "uses the native CharEmphasis tokens"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/text/txtprhdl.ts",
+          "marker": "importGraphicMirror"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/text/txtprhdl.ts",
+          "marker": "exportGraphicMirror"
         }
       ],
       "upstream": [
@@ -59,6 +74,18 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
           "marker": "XMLTextEmphasizePropHdl_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::exportXML"
         }
       ]
     }

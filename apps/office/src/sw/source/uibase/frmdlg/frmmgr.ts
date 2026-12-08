@@ -1,4 +1,5 @@
 /** @fileoverview Supplies the new text fly attributes and InsertFrame text-shell command. */
+import { AutoCaption } from "../uiview/viewdlg2";
 import { KEY_MOD1 } from "../../../../vcl/keycodes";
 import { WrapTextMode } from "../../../../offapi/com/sun/star/text/WrapTextMode";
 import { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
@@ -40,6 +41,7 @@ type FrameShell = Pick<
   | "GetLayout"
   | "GetPhyPageNum"
   | "GetTableSel"
+  | "GetView"
   | "GetViewOptions"
   | "IsTableMode"
 >;
@@ -276,12 +278,26 @@ function insertFrame(
       before,
       selection.table,
     );
-    return shell.ApplyAction(
-      action,
-      false,
-      /** Executes new-frame allocation within the ordinary Writer mutation transaction. @param context - Native history context. @returns Nothing. */
-      (context) => action.Insert(context, attributes),
-    );
+    const view = shell.GetView();
+    const doc = shell.GetDoc();
+    const config = view.GetModule().GetInsertConfig();
+    const auto =
+      config.IsInsWithCaption(doc.GetDocumentSettingManager().get("HTML_MODE")) &&
+      config.GetCapOption("Frame").enabled;
+    const undo = doc.GetUndoManager();
+    if (auto) undo.StartUndo("Insert Frame");
+    try {
+      const inserted = shell.ApplyAction(
+        action,
+        false,
+        /** Executes new-frame allocation within the ordinary Writer mutation transaction. @param context - Native history context. @returns Nothing. */
+        (context) => action.Insert(context, attributes),
+      );
+      if (inserted && auto) AutoCaption(view, "Frame");
+      return inserted;
+    } finally {
+      if (auto) undo.EndUndo();
+    }
   } finally {
     before.pendingCharacterItems.Dispose();
   }

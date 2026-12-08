@@ -16,9 +16,12 @@
       "defaultStatus": "not-applicable",
       "divergenceClass": "B",
       "evidence": [
-        "apps/office/src/sw/browser/presentation/WriterOptionsDialog.tsx#WriterOptionsDialog"
+        "apps/office/src/sw/browser/presentation/WriterOptionsDialog.tsx#WriterOptionsDialog",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/optcaptionpage.ui#Add captions automatically",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table"
       ],
-      "justification": "TaskXBHM4Z: React presents supported General and View metric controls over actual native page models and Sfx item exchange. Apply/Reset/Cancel and independent axes preserve page drafts. Full Options tree,other page controls and WriterWeb remain unported.",
+      "justification": "TaskXBHM4Z: React presents supported General and View metric controls over actual native page models and Sfx item exchange. Apply/Reset/Cancel and independent axes preserve page drafts. Full Options tree,other page controls and WriterWeb remain unported. Presents and commits the original AutoCaption page alongside the existing Writer preference pages.",
       "knownViolations": [],
       "localSymbols": [
         "WriterOptionsDialog"

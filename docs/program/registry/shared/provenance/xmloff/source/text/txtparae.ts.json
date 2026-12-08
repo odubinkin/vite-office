@@ -200,6 +200,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/odt-roundtrip.test.ts",
           "marker": "round-trips encoded master pages, follow links and paragraph references"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -330,6 +334,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/filter/xml/xmlfmte.cxx",
           "marker": "XML_MASTER_PAGE_NAME"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "AddAttribute(XML_NAMESPACE_LO_EXT, XML_CLEAR"
         }
       ]
     },
@@ -375,7 +383,8 @@
       "Writes the paragraph start attribute independently of participation.",
       "Exports original annotation range boundaries independently of the hidden field marker.",
       "Exports alternate item rules with text:style-override while the native list ID continues. Encodes the same list structure for native numbered paragraphs.",
-      "Encodes automatic paragraph master-page references using the same original style-name converter as the exported declaration."
+      "Encodes automatic paragraph master-page references using the same original style-name converter as the exported declaration.",
+      "Writes the original clear values and emits the attributed LF once."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/text/txtparae.cxx",

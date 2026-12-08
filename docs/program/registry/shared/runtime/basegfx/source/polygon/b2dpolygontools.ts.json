@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/basegfx/source/polygon/b2dpolygontools.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "drawing-geometry",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/basegfx/source/polygon/b2dpolygontools.ts#unitEllipseSegments",
+        "apps/office/src/basegfx/source/polygon/b2dsvgpolypolygon.test.ts#subdivides elliptical arcs with compact flags",
+        "apps/office/src/svx/source/dialog/contwnd.test.ts#starts flattened native ellipses",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx#createPolygonFromUnitEllipseSegment",
+        "vendor/libreoffice-reference/basegfx/source/polygon/b2dpolygontools.cxx#impDistanceBezierPointToControl"
+      ],
+      "justification": "Creates the original cubic unit-circle sectors for elliptical arc import and SVX ellipse drawing. Other geometry operations remain outside this slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "unitEllipseSegments"
+      ],
+      "sourceResponsibility": "divergent",
+      "upstreamFile": "basegfx/source/polygon/b2dpolygontools.cxx",
+      "upstreamSymbols": [
+        "createPolygonFromUnitEllipseSegment",
+        "impDistanceBezierPointToControl"
+      ]
+    }
+  }
+}

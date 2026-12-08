@@ -2,6 +2,7 @@
  * @fileoverview Worker transfer codec for the bounded SfxPoolItem graph.
  * Core items expose values and equality only; JSON type discrimination lives here.
  */
+import { SwRotationGrf } from "../../../source/core/graphic/grfatr";
 import { SfxGrabBagItem } from "../../../../svl/inc/grabbagitem";
 import { decodeParagraphSdt, encodeParagraphSdt } from "./writer-sdt-item-codec";
 import { RES_CHRATR_GRABBAG, RES_PARATR_GRABBAG } from "../../../inc/hintids";
@@ -162,6 +163,10 @@ export function encodeSfxPoolItem(item: SfxPoolItem): SfxPoolItemSnapshot;
 
 /** Encodes one pooled item without adding persistence methods to the model class. @param item - Core item. @returns JSON record. */
 export function encodeSfxPoolItem(item: SfxPoolItem): SfxPoolItemSnapshot {
+  if (item instanceof SwRotationGrf) {
+    const size = item.GetUnrotatedSize();
+    return { which: item.Which(), value: [item.GetValue(), size.Width(), size.Height()] };
+  }
   if (item instanceof SwFormatLineNumber)
     return { which: item.Which(), value: [item.IsCount(), item.GetStartValue()] };
   if (item instanceof SfxGrabBagItem && item.Which() === RES_CHRATR_GRABBAG)

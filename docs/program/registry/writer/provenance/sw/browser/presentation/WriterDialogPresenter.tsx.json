@@ -11,7 +11,13 @@
       "Completes the original Edit Sections dialog request or discards its draft.",
       "Passes the Writer metric and current default page width to the section indent preview.",
       "Binds the Insert Section notebook and its original request completion.",
-      "Presents the pending caption slot with the application modal lifecycle."
+      "Presents the pending caption slot with the application modal lifecycle.",
+      "Provides the active Writer view to the Insert Caption child options.",
+      "Presents the native Insert Image request and resolves its embedded raster and frame-style result.",
+      "Presents Graphic Size Check and routes its image properties request through the native frame pages.",
+      "Exchanges the native image flip item with the selected Image properties command.",
+      "Hosts the original per-view modeless contour child and dispatches the native contour execute slot.",
+      "Routes the manual break dialog's accepted page style and optional folio to the native command."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -42,6 +48,38 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "keeps the document unchanged when a selected file cannot be opened"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer Manual Break assigns a page style"
         }
       ],
       "upstream": [

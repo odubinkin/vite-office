@@ -1,4 +1,4 @@
-/** @fileoverview Computes the original Writer body print area on the page text grid. */
+/** @fileoverview Resolves Writer page formats and the original body text grid. */
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import { SvxInterLineSpaceRule, SvxLineSpaceRule } from "../../../../editeng/inc/svxenum";
 import type { SvxFontHeightItem } from "../../../../editeng/inc/fhgtitem";
@@ -6,6 +6,43 @@ import type { SvxLineSpacingItem } from "../../../../editeng/inc/lspcitem";
 import { RES_CHRATR_FONTSIZE, RES_PARATR_LINESPACING } from "../../../inc/hintids";
 import { SwTextGrid, type SwTextGridItem } from "../../../inc/tgrditem";
 import type { SwTextFormatColl } from "../doc/fmtcol";
+import type { SwPageDescriptorLayout } from "./newfrm";
+import { UseOnPage, type WriterPageDescriptorValue } from "./pagedesc";
+
+/** Native descriptor format assigned to a physical page. */
+export type SwPageFormatVariant = "left" | "right" | "firstLeft" | "firstRight";
+
+/** Restores real formats on parity pages needed by anchored flies and ensures their physical pages exist. @param pageFormats - Page-format geometry in physical order. @param emptyPages - Zero-based synthetic parity pages. @param flyPages - One-based physical anchor targets. @param descriptors - Registered page descriptor and follow graph. @param append - Inserts the following physical layout page. @returns Explicit format variants of the restored pages. */
+export function AssertFlyPages(
+  pageFormats: WriterPageDescriptorValue[],
+  emptyPages: Set<number>,
+  flyPages: ReadonlySet<number>,
+  descriptors: ReadonlyMap<string, SwPageDescriptorLayout["descriptors"][number]>,
+  append: () => void,
+): ReadonlyMap<number, SwPageFormatVariant> {
+  let lastRequired = 0;
+  for (const page of flyPages) lastRequired = Math.max(lastRequired, page);
+  while (pageFormats.length < lastRequired) append();
+
+  const restored = new Map<number, SwPageFormatVariant>();
+  for (const index of emptyPages) {
+    const previous = pageFormats[index - 1];
+    if (!previous || !flyPages.has(index + 1)) continue;
+    const next = descriptors.get(descriptors.get(previous.name)?.followName ?? "");
+    if (!next) throw new Error("Writer layout follow page descriptor is missing.");
+    const right = index % 2 === 0;
+    const side = right ? UseOnPage.Right : UseOnPage.Left;
+    const useRight = ((next.useOn ?? UseOnPage.All) & side) !== 0 ? right : !right;
+    const first = previous.name !== next.value.name;
+    const variant = useRight ? (first ? "firstRight" : "right") : first ? "firstLeft" : "left";
+    pageFormats[index] = useRight
+      ? ((first ? next.firstRight : undefined) ?? next.value)
+      : ((first ? next.firstLeft : undefined) ?? next.left ?? next.value);
+    emptyPages.delete(index);
+    restored.set(index, variant);
+  }
+  return restored;
+}
 
 /** Original page line-spacing pitch and baseline offset in twips. */
 export interface SwRegisterMetrics {

@@ -32,6 +32,10 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
         }
       ],
       "upstream": [
@@ -62,6 +66,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter8.cxx",
           "marker": "AtPageTextBoxCrash"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/doc/doclay.cxx",
+          "marker": "lcl_InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/undo/undobj1.cxx",
+          "marker": "SwUndoFlyBase::InsFly"
         }
       ]
     },
@@ -78,7 +90,8 @@
       "For text selection deletion, retains the live floating text frame or graphic and its section when its anchor is on a completely selected middle paragraph. Undo restores the section, format, and original character or paragraph anchor.",
       "Resolves the exact native inline marker or connected floating format for layout undo.",
       "Validates complete table sections before retaining a fly for deletion and resolves the original structural move boundaries for the represented unfloat branch.",
-      "Retains the physical page number of an unanchored fly section through deletion and restore."
+      "Retains the physical page number of an unanchored fly section through deletion and restore.",
+      "Reuses the original inline marker when restoring a graphic label's retained fly section."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/undo/undobj1.cxx",

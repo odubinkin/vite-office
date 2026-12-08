@@ -1,6 +1,9 @@
 /** @fileoverview Presents actual shell-owned Writer dialog requests without adding another dialog model or controller. */
 import { useId, useLayoutEffect, useRef, type RefObject } from "react";
 import { CircleHelp } from "lucide-react";
+import { ContourEditor } from "../../../svx/browser/ContourEditor";
+import { WriterGraphicSizeCheckDialog } from "./WriterGraphicSizeCheckDialog";
+import { WriterInsertGraphicDialog } from "./WriterInsertGraphicDialog";
 import { WriterCaptionDialog } from "./WriterCaptionDialog";
 import { WriterDialogHeader } from "./WriterDialogHeader";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -63,6 +66,8 @@ export function WriterDialogPresenter({
   const wordCount = view.GetWordCount(),
     fieldDialog = view.GetFieldDialog(),
     redlineChild = view.GetRedlineAcceptChild();
+  const contour = view.GetContourDialog();
+  const contourDraft = contour.GetDraft();
   const redlineComment = request?.request.kind === "redline-comment" ? request.request : undefined;
   const listRequest = request?.request.kind === "list-style" ? request.request : undefined;
   const namedPageRequest =
@@ -75,6 +80,34 @@ export function WriterDialogPresenter({
   const frameStyleRequest = request?.request.kind === "frame-style" ? request.request : undefined;
   return (
     <>
+      {contour.IsOpen() && contourDraft && (
+        <ContourEditor
+          key={contourDraft.generation}
+          owner={contour}
+          draft={contourDraft}
+          canApply={view.QueryState(WRITER_COMMAND_IDS.contourExecute).enabled}
+          localize={
+            /** Uses the application's native localization service. @param key - SVX resource key. @param fallback - Original English label. @returns Current label. */
+            (key, fallback) => localization.GetText(key, fallback)
+          }
+          renderHeader={
+            /** Supplies the Writer dialog header for this modeless child. @param title - Original window title. @param close - Close request. @returns Native host header. */
+            (title, close) => <WriterDialogHeader title={title} onClose={close} />
+          }
+          onApply={
+            /** Dispatches the original contour Apply slot. @returns Whether the draft was applied. */ () => {
+              const result = view.Execute(WRITER_COMMAND_IDS.contourExecute);
+              return result.status === "executed" && result.value === true;
+            }
+          }
+          onClose={
+            /** Releases the contour child and restores the editor focus. @returns Nothing. */ () => {
+              contour.Close();
+              focusDocument();
+            }
+          }
+        />
+      )}
       {redlineChild.IsOpen() && (
         <WriterManageChangesDialog
           owner={redlineChild}
@@ -225,9 +258,24 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {request?.request.kind === "insert-graphic" && (
+        <WriterInsertGraphicDialog
+          key={request.id}
+          input={request.request.input}
+          close={
+            /** Completes the original image slot and restores editor focus. @param result - Accepted image and style. @returns Nothing. */
+            (result) => {
+              if (result) controller.Complete(request.id, result);
+              else controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind === "caption" && (
         <WriterCaptionDialog
           key={request.id}
+          view={view}
           input={request.request.input}
           close={
             /** Completes the original caption modal and restores editor focus. @param result - Accepted caption. @returns Nothing. */
@@ -392,6 +440,7 @@ export function WriterDialogPresenter({
       {request?.request.kind !== "insert-break" ? null : (
         <WriterInsertBreakDialog
           key={request.id}
+          pageStyles={request.request.pageStyles}
           onCancel={
             /** Cancels Insert Break. @returns Nothing. */
             () => {
@@ -400,9 +449,9 @@ export function WriterDialogPresenter({
             }
           }
           onSubmit={
-            /** Inserts a hard page break. @returns Nothing. */
-            () => {
-              controller.Complete(request.id, { breakKind: "page" });
+            /** Completes the manually configured break. @param result - Accepted options. @returns Nothing. */
+            (result) => {
+              controller.Complete(request.id, result);
               focusDocument();
             }
           }
@@ -503,9 +552,30 @@ export function WriterDialogPresenter({
           }
         />
       )}
+      {request?.request.kind === "graphic-size-check" && (
+        <WriterGraphicSizeCheckDialog
+          key={request.id}
+          entries={request.request.entries}
+          mark={request.request.mark}
+          properties={
+            /** Completes the check temporarily to open the original Image dialog. @param row - Warning row. @returns Nothing. */
+            (row) => {
+              controller.Complete(request.id, { graphicPropertiesRow: row });
+            }
+          }
+          close={
+            /** Dismisses the check and returns focus to the document. @returns Nothing. */
+            () => {
+              controller.Cancel(request.id);
+              focusDocument();
+            }
+          }
+        />
+      )}
       {request?.request.kind !== "frame-properties" ? null : (
         <WriterFramePropertiesDialog
           key={request.id}
+          graphic={request.request.commandUrl === WRITER_COMMAND_IDS.graphicDialog}
           input={request.request.input}
           unit={unit}
           onCancel={
@@ -518,7 +588,10 @@ export function WriterDialogPresenter({
           onSubmit={
             /** Completes the request with one cumulative frame change. @param result - Native properties output. @returns Nothing. */
             (result) => {
-              if (!controller.Complete(request.id, result)) result.attributes.Dispose();
+              if (!controller.Complete(request.id, result)) {
+                result.attributes.Dispose();
+                result.graphicMirror?.Dispose();
+              }
               focusDocument();
             }
           }

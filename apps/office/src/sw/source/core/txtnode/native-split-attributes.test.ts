@@ -22,7 +22,11 @@ import {
   type SwUndoRedoContext,
 } from "../undo/undobj";
 import { SvxWeightItem } from "../../../../editeng/source/items/textitem";
-import { RES_CHRATR_WEIGHT } from "../../../inc/hintids";
+import { RES_BREAK, RES_CHRATR_WEIGHT, RES_KEEP, RES_PARATR_SPLIT } from "../../../inc/hintids";
+import { SwFormatPageDesc } from "../attr/fmtpdsc";
+import { SvxBreak } from "../../../../editeng/inc/svxenum";
+import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
+import { SfxInt16Item } from "../../../../svl/source/items/intitem";
 import { readWriterAsciiParagraphs, prepareWriterAsciiParagraphs } from "../../filter/ascii/parasc";
 import { SwDocShell } from "../../uibase/app/docsh";
 
@@ -68,6 +72,29 @@ function automatic(
 function format(node: SwTextNode, offset = 0) {
   return projectWriterCharacterAttributes(node.GetCharacterItemsAt(offset));
 }
+
+it("keeps direct flow properties on the leading paragraph after a split", /** Checks MakeNewTextNode flow items while keeping inherited formatting. @returns Nothing. */ () => {
+  const { node } = fixture();
+  const keepWithNext = new SfxBoolItem(RES_KEEP, true);
+  const items = [
+    new SwFormatPageDesc(node.GetDoc().GetPageDesc().GetName(), 7),
+    new SfxInt16Item(RES_BREAK, SvxBreak.ColumnBefore),
+    keepWithNext,
+    new SfxBoolItem(RES_PARATR_SPLIT, false),
+  ];
+  node.GetTextFormatColl().SetFormatAttr(keepWithNext);
+  try {
+    for (const item of items) node.SetAttr(item);
+    const suffix = node.SplitContent(2);
+    for (const item of items) {
+      expect(node.GetpSwAttrSet()?.GetItemIfSet(item.Which(), false)?.equals(item)).toBe(true);
+      expect(suffix.GetpSwAttrSet()?.GetItemIfSet(item.Which(), false)).toBeUndefined();
+    }
+    expect(suffix.GetAttr(RES_KEEP).equals(keepWithNext)).toBe(true);
+  } finally {
+    for (const item of items) item.Dispose();
+  }
+});
 
 it("native moved boundary preserves sparse direct items ranged overrides and independent legacy snapshots", /** Checks mixed native moved and historical snapshot ownership without a copy-mode adapter. @returns Nothing. */ () => {
   const { doc, node } = fixture();

@@ -19,7 +19,35 @@ import { SwFrameSize } from "../../../inc/fmtfsize";
 import type { SwTabFrame } from "./tabfrm";
 import type { SwRootFrame } from "./newfrm";
 import { SwFrameAreaDefinition } from "../inc/frame";
-import type { ReadonlySwRect } from "../../../inc/swrect";
+import { SwRect, type ReadonlySwRect } from "../../../inc/swrect";
+/** Projects a rotation using the native frame center and the rounded transformed bounding range. @param area - Untransformed frame area. @param angle - Graphic angle in tenths of a degree. @param center - Rotation center, in the same coordinate system. @returns Transformed frame area. */
+export function TransformFrameArea(
+  area: ReadonlySwRect,
+  angle: number,
+  center = area.Center(),
+): SwRect {
+  if (angle % 3600 === 0) return new SwRect(area);
+  const radians = (-angle * Math.PI) / 1800;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const halfWidth = area.Width() / 2;
+  const halfHeight = area.Height() / 2;
+  const offsetX = area.Left() + halfWidth - center.X();
+  const offsetY = area.Top() + halfHeight - center.Y();
+  const radiusX = Math.abs(halfWidth * cos) + Math.abs(halfHeight * sin);
+  const radiusY = Math.abs(halfWidth * sin) + Math.abs(halfHeight * cos);
+  /** Rounds a native transformed range coordinate. @param value - Coordinate or dimension in twips. @returns Integer twips. */
+  function fround(value: number): number {
+    return Math.sign(value) * Math.round(Math.abs(value));
+  }
+  return new SwRect(
+    fround(center.X() + offsetX * cos - offsetY * sin - radiusX),
+    fround(center.Y() + offsetX * sin + offsetY * cos - radiusY),
+    fround(radiusX * 2),
+    fround(radiusY * 2),
+  );
+}
+
 /** Native represented frame type bits from frame.hxx. */
 export enum SwFrameType {
   None = 0,

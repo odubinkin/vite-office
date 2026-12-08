@@ -8,6 +8,8 @@ import type { DocumentSettingId } from "../../core/doc/DocumentSettingManager";
 import type { SwDoc } from "../../core/doc/doc";
 import { scalar, text, unicode, unknown } from "../../core/unocore/unocrsrhelper";
 
+const imagePreferredDPI = "ImagePreferredDPI";
+
 const documentSettings = new Map<string, DocumentSettingId>([
   ["ApplyParagraphMarkFormatToNumbering", "APPLY_PARAGRAPH_MARK_FORMAT_TO_NUMBERING"],
   ["IgnoreTabsAndBlanksForLineCalculation", "IGNORE_TABS_AND_BLANKS_FOR_LINE_CALCULATION"],
@@ -26,9 +28,15 @@ export class SwXDocumentSettings {
   /** Borrows the existing document settings manager. @param document - Canonical document. @returns Settings owner. */
   constructor(private readonly document: SwDoc) {}
 
-  /** Writes one original boolean document property. @param name - Native property name. @param value - Borrowed Any. @returns Nothing. */
+  /** Writes one original Writer document property. @param name - Native property name. @param value - Borrowed Any. @returns Nothing. */
   setPropertyValue(name: OUStringConstReference, value: Any): void {
     const property = text(name);
+    if (property === imagePreferredDPI) {
+      const dpi: [number] = [0];
+      if (value.extract(dpi, "sal_uInt32"))
+        this.document.GetDocumentSettingManager().setImagePreferredDPI(dpi[0]);
+      return;
+    }
     const id = documentSettings.get(property);
     if (id === undefined) unknown(property);
     this.document.GetDocumentSettingManager().set(id, scalar(value, "bool") as boolean);
@@ -38,9 +46,13 @@ export class SwXDocumentSettings {
   getConfigurationSettings(): PropertyValue[] {
     const settings = this.document.GetDocumentSettingManager();
     const result: PropertyValue[] = [];
-    for (const [key, id] of documentSettings) {
+    for (const key of [...documentSettings.keys(), imagePreferredDPI]) {
       const name = unicode(key);
-      const value = new Any(settings.get(id));
+      const id = documentSettings.get(key);
+      const value =
+        id === undefined
+          ? new Any([settings.getImagePreferredDPI()], "sal_Int32")
+          : new Any(settings.get(id));
       try {
         result.push(new PropertyValue(name, 0, value, PropertyState.DIRECT_VALUE));
       } finally {
@@ -51,12 +63,13 @@ export class SwXDocumentSettings {
     return result;
   }
 
-  /** Applies supported boolean configuration properties in input order. @param properties - Borrowed original vector. @returns Nothing. */
+  /** Applies supported typed configuration properties in input order. @param properties - Borrowed original vector. @returns Nothing. */
   setConfigurationSettings(properties: readonly PropertyValue[]): void {
     for (const property of properties) {
+      const name = text(property.Name);
       if (
-        property.Value.getValueTypeClass() === TypeClass.BOOLEAN &&
-        documentSettings.has(text(property.Name))
+        name === imagePreferredDPI ||
+        (property.Value.getValueTypeClass() === TypeClass.BOOLEAN && documentSettings.has(name))
       )
         this.setPropertyValue(property.Name, property.Value);
     }

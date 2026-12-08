@@ -1,0 +1,68 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/sw/source/uibase/shells/basesh-contour.ts",
+    "upstreamPath": "sw/source/uibase/shells/basesh.cxx",
+    "localSymbols": [
+      "GetContourTarget",
+      "createContourSlots"
+    ],
+    "upstreamSymbols": [
+      "case SID_CONTOUR_DLG:",
+      "case SID_CONTOUR_EXEC:",
+      "lcl_UpdateContourDlg"
+    ],
+    "preservedResponsibilities": [
+      "Checks native editing-object identity and applies the editor result to the original surround and selected image node."
+    ],
+    "omittedResponsibilities": [
+      "OLE and linked-graphic editing are outside the represented selected embedded bitmap slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/basesh-contour.ts",
+          "marker": "GetContourTarget"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/basesh-contour.ts",
+          "marker": "createContourSlots"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "draws and applies a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx",
+          "marker": "refreshes the editing object"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "case SID_CONTOUR_DLG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "case SID_CONTOUR_EXEC:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/basesh.cxx",
+          "marker": "lcl_UpdateContourDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx",
+          "marker": "SwEditShell::SetGraphicPolygon"
+        }
+      ]
+    },
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sw/source/uibase/shells/basesh-contour.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the contour editor's selected-graphic behavior independent of unrelated BaseShell and native weld toolkit responsibilities."
+    }
+  }
+}

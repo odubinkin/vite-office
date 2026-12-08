@@ -18,20 +18,25 @@
       "evidence": [
         "apps/office/src/vcl/source/gdi/graph.ts",
         "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
-        "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx"
+        "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx",
+        "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx#Graphic::GetSizePixel",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command"
       ],
-      "justification": "Owns an embedded encoded image and its physical preferred size for transfer to the native Writer graphics node.",
+      "justification": "Owns an embedded encoded image and its physical preferred size for transfer to the native Writer graphics node. Reads encoded raster pixel dimensions separately from preferred document geometry.",
       "knownViolations": [],
       "localSymbols": [
         "Graphic",
         "GetNativeData",
-        "GetPrefSize"
+        "GetPrefSize",
+        "GetSizePixel"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "vcl/source/gdi/graph.cxx",
       "upstreamSymbols": [
         "Graphic::GetPrefSize",
-        "Graphic::GetGfxLink"
+        "Graphic::GetGfxLink",
+        "Graphic::GetSizePixel"
       ]
     }
   }

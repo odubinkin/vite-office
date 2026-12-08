@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createDefaultWriterPageDescriptor } from "../../../../test/writer-page-descriptor";
 import { createSwPageFrames, projectSwTextPrintBounds } from "./newfrm";
 import { SwRootFrame } from "./newfrm";
+import { UseOnPage } from "./pagedesc";
 import { createWriterDocument } from "../doc/doc";
 import { SwLineNumberInfo } from "../../../inc/lineinfo";
 import { getSwTextFrameGap, makeSwTextFrame, type SwTextFrameInput } from "../text/txtfrm";
@@ -55,6 +56,80 @@ function paragraph(id: string, count: number, height = 300): SwTextFrameInput {
 }
 
 describe("Writer text and page frames", /** Groups Writer page-frame tests. @returns Nothing. */ () => {
+  it("extends the anchor frame to the upper print bottom without adding visual lines", /** Checks that clearance consumes page space while the measured source lines stay unchanged. @returns Nothing. */ () => {
+    const page = { ...standardPage, height: 1000, topMargin: 100, bottomMargin: 100 };
+    const anchor = {
+      ...paragraph("anchor", 1),
+      anchorBounds: [
+        { fragmentStart: 0, top: 10, bottom: 500 },
+        { fragmentStart: 0, top: 30, bottom: 1000 },
+      ],
+    };
+    const next = paragraph("next", 1);
+    const pages = createSwPageFrames([anchor, next], page);
+    expect(
+      pages.map(
+        /** Reads each physical page's master identities. @param page - Actual page. @returns Source nodes in order. */
+        ({ textFrames }) =>
+          textFrames.map(
+            /** Reads the original text frame owner. @param frame - Formatted frame. @returns Source identity. */
+            ({ nodeId }) => nodeId,
+          ),
+      ),
+    ).toEqual([["anchor"], ["next"]]);
+    const frame = pages[0]?.textFrames[0];
+    expect(frame?.flyBottomSpacing).toBe(500);
+    expect(frame?.GetDeviceTextLines()).toEqual(anchor.lines);
+    expect(pages[1]?.textFrames[0]?.flyBottomSpacing).toBe(0);
+  });
+
+  it("revives only parity pages with a physical fly anchor using the preceding style's follow format", /** Checks native first-left selection and the positional fallback when a left format is unavailable. @returns Nothing. */ () => {
+    const standard = { ...standardPage, name: "Standard" };
+    const follow = { ...standard, name: "Continuation", leftMargin: 500 };
+    const firstLeft = { ...follow, leftMargin: 900 };
+    const firstRight = { ...follow, leftMargin: 1100 };
+    const next = { ...standard, name: "Next" };
+    const inputs = [
+      paragraph("first", 1),
+      { ...paragraph("second", 1), pageStyleName: "Next", pageNumber: 7 },
+      { ...paragraph("third", 1), pageStyleName: "Next", pageNumber: 11 },
+    ];
+    /** Formats the exact body sequence with physical page two assigned to a fly. @param useOn - Available continuation sides. @returns Physical layout. */
+    function layout(useOn: UseOnPage) {
+      return createSwPageFrames(
+        inputs,
+        {
+          initialName: standard.name,
+          descriptors: [
+            { value: standard, followName: follow.name },
+            { value: follow, followName: follow.name, useOn, firstLeft, firstRight },
+            { value: next, followName: next.name },
+          ],
+        },
+        undefined,
+        [],
+        undefined,
+        new Set([2]),
+      );
+    }
+    const revived = layout(UseOnPage.All);
+    expect(revived[1]).toMatchObject({
+      number: 2,
+      physicalNumber: 2,
+      formatVariant: "firstLeft",
+      descriptor: firstLeft,
+      textFrames: [],
+    });
+    expect(revived[1]?.empty).toBeUndefined();
+    expect(revived[2]).toMatchObject({ number: 7, physicalNumber: 3, descriptor: next });
+    expect(revived[3]?.empty).toBe(true);
+    expect(revived[4]).toMatchObject({ number: 11, physicalNumber: 5 });
+    expect(layout(UseOnPage.Right)[1]).toMatchObject({
+      formatVariant: "firstRight",
+      descriptor: firstRight,
+    });
+  });
+
   it("places measured table rows in body order across pages", /** callback handles this value. @returns The result. */ () => {
     const document = createWriterDocument();
     const first = document.paragraphs[0];

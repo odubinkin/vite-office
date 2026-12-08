@@ -9,14 +9,17 @@
     "localSymbols": [
       "Graphic",
       "GetNativeData",
-      "GetPrefSize"
+      "GetPrefSize",
+      "GetSizePixel"
     ],
     "upstreamSymbols": [
       "Graphic::GetPrefSize",
-      "Graphic::GetGfxLink"
+      "Graphic::GetGfxLink",
+      "Graphic::GetSizePixel"
     ],
     "preservedResponsibilities": [
-      "Owns an embedded encoded image and its physical preferred size for transfer to the native Writer graphics node."
+      "Owns an embedded encoded image and its physical preferred size for transfer to the native Writer graphics node.",
+      "Reads encoded raster pixel dimensions separately from preferred document geometry."
     ],
     "omittedResponsibilities": [
       "Bitmap and metafile decoding, VCL rendering, link updates and graphic swapping remain open."
@@ -30,6 +33,18 @@
         {
           "path": "apps/office/src/sw/source/core/graphic/ndgrf.test.ts",
           "marker": "inserts embedded graphics"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/vcl/source/gdi/graph.ts",
+          "marker": "GetSizePixel"
         }
       ],
       "upstream": [
@@ -40,6 +55,10 @@
         {
           "path": "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx",
           "marker": "Graphic::GetGfxLink"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/gdi/graph.cxx",
+          "marker": "Graphic::GetSizePixel"
         }
       ]
     }

@@ -30,6 +30,10 @@
         {
           "path": "apps/office/src/sw/source/filter/xml/xmlexp-markers.ts",
           "marker": "projectSectionEndRedline"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
         }
       ],
       "upstream": [
@@ -44,6 +48,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndsect.cxx",
           "marker": "SwDoc::InsertSwSection"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtparae.cxx",
+          "marker": "AddAttribute(XML_NAMESPACE_LO_EXT, XML_CLEAR"
         }
       ]
     },
@@ -54,7 +62,8 @@
     "preservedResponsibilities": [
       "Projects native annotation, bookmark and frame portions in the source coordinates of the owning paragraph.",
       "Projects the original empty or populated annotation date through the common date-time converter.",
-      "Projects the change end of a complete tracked section when its following story sentinel has no XML paragraph owner."
+      "Projects the change end of a complete tracked section when its following story sentinel has no XML paragraph owner.",
+      "Projects the original line-break points as ODF portions without replacing their clear values."
     ],
     "omittedResponsibilities": [
       "Only the represented annotation/marker path is implemented. Complete UNO services and unsupported rich comment formatting remain outside this mapping."

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "localPath": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.tsx",
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localSymbols": [
+      "WriterInsertGraphicDialog"
+    ],
+    "rationale": "Uses browser file selection and image decoding for local embedded image insertion.",
+    "responsibilities": [
+      "Presents native local image selection, the raster preview and frame style. Uses the browser raster device and encoded PNG/JPEG streams admitted by the existing ODT filter.",
+      "Carries the browser device's decoded raster dimensions independently of its preferred twip size."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Uses browser file selection and image decoding for local embedded image insertion."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.tsx",
+          "marker": "WriterInsertGraphicDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "inserts a local raster through the Writer source command"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx",
+          "marker": "keeps the document unchanged when a selected file cannot be opened"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/view2.cxx",
+          "marker": "SwView::InsertGraphicDlg"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/menubar/menubar.xml",
+          "marker": ".uno:InsertGraphic"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/toolbar/standardbar.xml",
+          "marker": ".uno:InsertGraphic"
+        }
+      ]
+    }
+  }
+}

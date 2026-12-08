@@ -9,13 +9,15 @@ import { WRITER_COMMAND_IDS } from "../../../uiconfig/swriter/menubar/menubar-co
 import type { SfxItemSet } from "../../../../svl/inc/itemset";
 import type { WriterHyperlink } from "../../core/txtnode/fmtatr2";
 import type { RndStdIds } from "../../../../svx/inc/swframetypes";
+import type { SwCropGrf, SwMirrorGrf } from "../../core/graphic/grfatr";
 import type { SwFramePageInput } from "../../ui/frmdlg/frmpage";
 import type { SwWrapPageInput } from "../../ui/frmdlg/wrap";
-import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
+import type { UseOnPage, WriterPageDescriptorValue } from "../../core/layout/pagedesc";
 import type { SwDocInfoFieldEditData } from "../fldui/flddinf";
 import type { SwDocumentFieldEditData } from "../fldui/flddok";
 import type { SwReferenceFieldEditData } from "../fldui/fldref";
 import type { SwNumFormatDialogInput } from "../utlui/numfmtlb";
+import type { SwInsertGraphicInput, SwInsertGraphicResult } from "../uiview/view2";
 import type { SwCaptionDialogInput, SwCaptionOptions } from "../../ui/frmdlg/cption";
 import type { WriterParagraphFormatValue } from "../shells/textsh1";
 
@@ -43,15 +45,25 @@ export type WriterBookmarkDialogResult = Readonly<
   | { action: "create" | "navigate" | "remove"; name: string }
   | { action: "rename"; name: string; newName: string }
 >;
-/** Insert Break request; the supported Writer slice exposes a hard page break. */
+/** Page style choice and its page-number admission. */
+export interface WriterBreakPageStyle {
+  readonly name: string;
+  readonly useOn: UseOnPage;
+}
+/** Insert Break request containing Writer's available page styles. */
 export interface WriterBreakDialogRequest {
   readonly commandUrl: string;
   readonly kind: "insert-break";
+  readonly pageStyles: readonly WriterBreakPageStyle[];
 }
-/** Accepted break kind. */
-export interface WriterBreakDialogResult {
-  readonly breakKind: "page";
+/** Page break parameters passed to the Writer shell. */
+export interface WriterPageBreakOptions {
+  readonly pageStyleName?: string;
+  readonly pageNumber?: number;
 }
+/** Accepted line or page break. */
+export type WriterBreakDialogResult =
+  Readonly<{ breakKind: "line" }> | Readonly<{ breakKind: "page" } & WriterPageBreakOptions>;
 /** Original General page exchange for a named page style. */
 export interface WriterPageStyleOrganizer {
   readonly name: string;
@@ -245,6 +257,14 @@ export interface WriterFieldEditResult {
   readonly items: readonly string[];
 }
 
+/** One original resolution warning for the generic check dialog. */
+export interface WriterGraphicSizeCheckEntry {
+  readonly name: string;
+  readonly dpiX: number;
+  readonly dpiY: number;
+  readonly low: boolean;
+}
+
 /** Every Writer child-window request supported by the presenter. */
 export type WriterDialogRequest =
   | Readonly<{
@@ -263,6 +283,12 @@ export type WriterDialogRequest =
     }>
   | Readonly<{ kind: "insert-section"; commandUrl: string; name: string; names: readonly string[] }>
   | WriterBreakDialogRequest
+  | Readonly<{
+      kind: "graphic-size-check";
+      commandUrl: string;
+      entries: readonly WriterGraphicSizeCheckEntry[];
+      mark: (row: number) => void;
+    }>
   | WriterRedlineCommentRequest
   | Readonly<{ kind: "frame-wrap"; commandUrl: string; input: SwWrapPageInput }>
   | Readonly<{ kind: "frame-properties"; commandUrl: string; input: SwFramePageInput }>
@@ -276,6 +302,7 @@ export type WriterDialogRequest =
   | Readonly<{ kind: "split-cells-error"; commandUrl: string }>
   | Readonly<{ kind: "convert-text-to-table" | "convert-table-to-text"; commandUrl: string }>
   | Readonly<{ kind: "caption"; commandUrl: string; input: SwCaptionDialogInput }>
+  | Readonly<{ kind: "insert-graphic"; commandUrl: string; input: SwInsertGraphicInput }>
   | Readonly<{ kind: "table-number-format"; commandUrl: string; input: SwNumFormatDialogInput }>
   | WriterParagraphDialogRequest
   | Readonly<{
@@ -299,6 +326,14 @@ export type WriterDialogRequest =
     }>;
 /** Selected frame tab dialog output and requested anchor category. */
 export interface WriterFramePropertiesResult {
+  readonly graphicCrop?: SwCropGrf;
+  readonly graphicFrameSize?: {
+    readonly size: readonly [width: number, height: number];
+    readonly relative?: readonly [width: number, height: number];
+  };
+  readonly graphicKeepZoom?: boolean;
+  readonly graphicMirror?: SwMirrorGrf;
+  readonly graphicRotation?: number;
   readonly frameName?: string;
   readonly attributes: SfxItemSet;
   readonly anchor: RndStdIds;
@@ -331,7 +366,9 @@ export interface WriterSplitCellsResult {
 
 /** Every accepted result supported by the Writer dialog presenter. */
 export type WriterDialogResult =
+  | SwInsertGraphicResult
   | SwCaptionOptions
+  | Readonly<{ graphicPropertiesRow: number }>
   | Readonly<{ name: string }>
   | WriterHyperlinkDialogResult
   | WriterBookmarkDialogResult
@@ -409,11 +446,16 @@ export class WriterDialogController {
       : undefined;
   }
 
-  /** Requests the supported hard page break. @param commandUrl - Insert Break command. @returns Accepted break or cancellation. */
+  /** Requests a manual break. @param commandUrl - Insert Break command. @param pageStyles - Available page style choices. @returns Accepted break or cancellation. */
   public async RequestBreakDialog(
     commandUrl: string,
+    pageStyles: readonly WriterBreakPageStyle[],
   ): Promise<WriterBreakDialogResult | undefined> {
-    const completion = await this.controller.Request({ commandUrl, kind: "insert-break" });
+    const completion = await this.controller.Request({
+      commandUrl,
+      kind: "insert-break",
+      pageStyles,
+    });
     return completion.kind === "accepted"
       ? (completion.result as WriterBreakDialogResult)
       : undefined;
@@ -428,6 +470,22 @@ export class WriterDialogController {
     });
     return completion.kind === "accepted"
       ? (completion.result as Readonly<{ attributes: SfxItemSet }>).attributes
+      : undefined;
+  }
+
+  /** Requests the native image resolution warning list. @param entries - Original check result. @param mark - Selects a warning's graphic. @returns Row whose properties were requested, or absence. */
+  public async RequestGraphicSizeCheck(
+    entries: readonly WriterGraphicSizeCheckEntry[],
+    mark: (row: number) => void,
+  ): Promise<number | undefined> {
+    const completion = await this.controller.Request({
+      commandUrl: WRITER_COMMAND_IDS.graphicSizeCheck,
+      kind: "graphic-size-check",
+      entries,
+      mark,
+    });
+    return completion.kind === "accepted"
+      ? (completion.result as Readonly<{ graphicPropertiesRow?: number }>).graphicPropertiesRow
       : undefined;
   }
 
@@ -661,6 +719,20 @@ export class WriterDialogController {
       kind: "split-cells-error",
       commandUrl: WRITER_COMMAND_IDS.splitCell,
     });
+  }
+
+  /** Requests the original embedded image dialog. @param input - Available frame styles. @returns Selected graphic and style or absence. */
+  public async RequestInsertGraphic(
+    input: SwInsertGraphicInput,
+  ): Promise<SwInsertGraphicResult | undefined> {
+    const completion = await this.controller.Request({
+      kind: "insert-graphic",
+      commandUrl: WRITER_COMMAND_IDS.insertGraphic,
+      input,
+    });
+    return completion.kind === "accepted" && "graphic" in completion.result
+      ? completion.result
+      : undefined;
   }
 
   /** Requests the original Insert Caption modal. @param input - Active target and remembered state. @returns Accepted caption or absence. */

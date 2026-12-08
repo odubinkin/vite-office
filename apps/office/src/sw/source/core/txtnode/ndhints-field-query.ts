@@ -1,4 +1,5 @@
 /** @fileoverview Queries Writer fields and marks in the original hint start order. */
+import { SwTextLineBreak } from "./attrlinebreak";
 import { SwTextTOXMark } from "./atrtox";
 import { SwTextRefMark } from "./atrref";
 import {
@@ -24,6 +25,14 @@ import { SwDocInfoField, SwDocStatField, SwHiddenParaField } from "../fields/doc
 import { SwDateTimeField } from "../fields/flddat";
 import { RES_TXTATR_FIELD } from "../../../inc/hintids";
 import type { SwpHints } from "./ndhints";
+
+/** Returns attached line breaks in text order. @param this - Writer text hints. @returns Native line-break points. */
+export function GetLineBreaks(this: SwpHints): readonly SwTextLineBreak[] {
+  return this["hintsByStart"].filter(
+    /** Selects the owned line-break attributes. @param hint - Native text hint. @returns Whether a line break. */
+    (hint): hint is SwTextLineBreak => hint instanceof SwTextLineBreak,
+  );
+}
 
 /** Returns native index marks in the same order as other text hints. @param this - Writer text hints. @returns Borrowed index attributes. */
 export function GetIndexMarks(this: SwpHints): readonly SwTextTOXMark[] {

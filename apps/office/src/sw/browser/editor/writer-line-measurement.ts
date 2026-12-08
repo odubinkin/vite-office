@@ -5,28 +5,25 @@ import { measureBrowserTextLines } from "../../../vcl/browser/text-line-measurem
 import type { SwTextFrameMeasurement, SwTextLine } from "../../source/core/text/txtfrm";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 
-/** Packages only browser line measurements for the core formatter. @param paragraphs - Immutable view paragraphs. @param measuredLines - DOM Range output by node identity. @returns Device geometry in document order. */
+/** Packages only browser line measurements for the core formatter. @param paragraphs - Immutable view paragraphs. @param measuredFrames - Device measurements by node identity. @returns Device geometry in document order. */
 export function createWriterLineMeasurements(
   paragraphs: readonly WriterParagraphProjection[],
-  measuredLines: ReadonlyMap<string, readonly SwTextLine[]>,
+  measuredFrames: ReadonlyMap<string, SwTextFrameMeasurement>,
 ): readonly SwTextFrameMeasurement[] {
   return paragraphs.map(
     /** Converts one measured paragraph to device twips. @param paragraph - View paragraph. @returns Line measurement. */
     (paragraph) => {
-      const lines = measuredLines.get(paragraph.id);
+      const frame = measuredFrames.get(paragraph.id);
+      if (frame?.lines.at(-1)?.end === paragraph.text.length) return frame;
       return {
         id: paragraph.id,
-        lines:
-          lines?.at(-1)?.end === paragraph.text.length
-            ? lines
-            : [
-                {
-                  start: 0,
-                  end: paragraph.text.length,
-                  height:
-                    paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
-                },
-              ],
+        lines: [
+          {
+            start: 0,
+            end: paragraph.text.length,
+            height: paragraph.computedStyle.fontSizePt * paragraph.computedStyle.lineHeight * 20,
+          },
+        ],
       };
     },
   );
@@ -69,7 +66,7 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
 }
 
 /** Measures one frame-level portion, including the full box shared by the characters of rotated text. @param text - Rendered text node for the source position. @returns Actual inline box, if any. */
-function measureDevicePortion(text: Text): DOMRect | undefined {
+export function measureDevicePortion(text: Text): DOMRect | undefined {
   const element = text.parentElement;
   if (element?.hasAttribute("data-writer-field-marker"))
     return element.closest("[data-writer-field]")?.getBoundingClientRect();

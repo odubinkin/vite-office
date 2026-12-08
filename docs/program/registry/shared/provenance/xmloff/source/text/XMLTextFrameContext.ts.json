@@ -23,7 +23,13 @@
       "Imports inline PNG/JPEG files and the older direct-text form into original anchored graphic nodes.",
       "Reads the named bitmap fill and individual graphic-style deltas for inherited frame properties.",
       "Collects the original frame brush color, transparency and background child states separately from the modern DrawingLayer fields.",
-      "Reads the original text:anchor-page-number on the supported page-bound text box."
+      "Reads the original text:anchor-page-number on the supported page-bound text box.",
+      "Reads the three original graphic mirror properties from a single style attribute.",
+      "Projects the imported graphic rotation while retaining the original frame dimensions and relative extents.",
+      "Reads the original graphic clip from frame style properties.",
+      "Recognizes original contour siblings and sends contour geometry to the actual imported graphic.",
+      "Passes the document's original post-close origin flag to the contour child context.",
+      "Admits a valid physical page number for an imported draw:image using the original page anchor attributes."
     ],
     "omittedResponsibilities": [
       "Graphical and embedded destinations, frame chaining, page and as-character anchors, and unrepresented frame properties remain outside this slice."
@@ -77,6 +83,34 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-insert-frame-dialog.test.ts",
           "marker": "retains a physical page anchor through interactive insertion"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "admits an ODT text frame and graphic only against the text on their own physical page"
         }
       ],
       "upstream": [
@@ -103,6 +137,46 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
           "marker": "XML_ANCHOR_PAGE_NUMBER"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "PROP_HoriMirroredOnEvenPages"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprhdl.cxx",
+          "marker": "XMLGrfMirrorPropHdl_Impl::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "setPropertyValue( u\"GraphicRotation\"_ustr"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx",
+          "marker": "testTdf145542_imageSizeRotatedAndStretched"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "XMLTextFrameContourContext_Impl::XMLTextFrameContourContext_Impl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
+          "marker": "SvXMLImport::needFixPositionAfterZ"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/XMLTextFrameContext.cxx",
+          "marker": "AnchorPageNo"
         }
       ]
     }

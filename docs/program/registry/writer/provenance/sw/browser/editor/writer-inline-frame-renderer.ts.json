@@ -8,7 +8,8 @@
     "rationale": "Provides native text frame section painting to paragraph devices within each page and its measurement surface.",
     "responsibilities": [
       "Provides native text frame section painting to paragraph devices within each page and its measurement surface.",
-      "Uses the containing text width and protection state at the actual as-character marker."
+      "Uses the containing text width and protection state at the actual as-character marker.",
+      "Carries the physical page of the inline object's layout occurrence with its native inline-frame paint callback."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -23,6 +24,14 @@
         {
           "path": "apps/office/e2e/writer-fly-anchor.spec.ts",
           "marker": "displays and edits the original as-character text frame"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "mirrors inline images in paragraphs and table cells after changing their physical page"
+        },
+        {
+          "path": "apps/office/src/sw/browser/editor/writer-inline-frame-renderer.ts",
+          "marker": "WriterInlineFrameDevice"
         }
       ],
       "upstream": []

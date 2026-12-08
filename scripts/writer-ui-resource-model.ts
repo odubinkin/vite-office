@@ -1,4 +1,5 @@
 /** @fileoverview Compatibility exports for the Writer generator over shared office resource helpers. */
+import { readFile } from "node:fs/promises";
 
 /** One supported command and any explicit browser-bound divergence. */
 export interface CommandSpec {
@@ -214,4 +215,73 @@ export const writerTrackedChangesCapabilities = {
   ".uno:NextTrackedChange": "CAP-0104",
   ".uno:PreviousTrackedChange": "CAP-0104",
   ".uno:CommentChangeTracking": "CAP-0104",
+} as const;
+
+/** Validates that Writer's runtime adapters only consume generated command identities. @returns Completion of the runtime source check. */
+export async function checkWriterResourceAdapters(): Promise<void> {
+  const runtimeResourcePaths = [
+    "apps/office/src/sw/uiconfig/swriter/menubar/menubar-commands.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/standardbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/textobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/numobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/toolbar/tableobjectbar.ts",
+    "apps/office/src/sw/uiconfig/swriter/writer-command-resources.ts",
+  ] as const;
+  for (const [index, text] of (
+    await Promise.all(
+      runtimeResourcePaths.map(
+        /** Reads one runtime adapter. @param path - Adapter path. @returns Source text. */ (
+          path,
+        ) => readFile(path, "utf8"),
+      ),
+    )
+  ).entries()) {
+    if (/['"]\.uno:/.test(text))
+      throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
+  }
+}
+
+/** Original Writer image command controls and slot semantics. */
+export const writerGraphicSpecs: readonly CommandSpec[] = [
+  { commandUrl: ".uno:InsertGraphic", showsDialog: true },
+  { commandUrl: ".uno:Crop" },
+  { commandUrl: ".uno:RotateLeft" },
+  { commandUrl: ".uno:RotateRight" },
+  { commandUrl: ".uno:Rotate180" },
+  { commandUrl: ".uno:RotateReset" },
+  { commandUrl: ".uno:FlipHorizontal", semantics: "check" },
+  { commandUrl: ".uno:FlipVertical", semantics: "check" },
+  { commandUrl: ".uno:ChangePicture", showsDialog: true, popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:GraphicSizeCheck", showsDialog: true },
+  { commandUrl: ".uno:GraphicDialog", showsDialog: true },
+];
+
+/** Public identities of represented native image commands. */
+export const writerGraphicCommands = {
+  insertGraphic: ".uno:InsertGraphic",
+  cropImage: ".uno:Crop",
+  rotateLeft: ".uno:RotateLeft",
+  rotateRight: ".uno:RotateRight",
+  rotate180: ".uno:Rotate180",
+  rotateReset: ".uno:RotateReset",
+  flipHorizontal: ".uno:FlipHorizontal",
+  flipVertical: ".uno:FlipVertical",
+  changePicture: ".uno:ChangePicture",
+  graphicSizeCheck: ".uno:GraphicSizeCheck",
+  graphicDialog: ".uno:GraphicDialog",
+} as const;
+
+/** Native image commands implemented by Writer's editing view and graphic shell. */
+export const writerGraphicCapabilities = {
+  ".uno:InsertGraphic": "CAP-0112",
+  ".uno:Crop": "CAP-0112",
+  ".uno:RotateLeft": "CAP-0112",
+  ".uno:RotateRight": "CAP-0112",
+  ".uno:Rotate180": "CAP-0112",
+  ".uno:RotateReset": "CAP-0112",
+  ".uno:FlipHorizontal": "CAP-0112",
+  ".uno:FlipVertical": "CAP-0112",
+  ".uno:ChangePicture": "CAP-0112",
+  ".uno:GraphicSizeCheck": "CAP-0112",
+  ".uno:GraphicDialog": "CAP-0112",
 } as const;

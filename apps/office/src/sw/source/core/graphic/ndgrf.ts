@@ -1,4 +1,10 @@
 /** @fileoverview Writer embedded graphical content node from ndgrf.cxx. */
+import {
+  RES_GRFATR_CROPGRF,
+  RES_GRFATR_MIRRORGRF,
+  RES_GRFATR_ROTATION,
+} from "../../../inc/hintids";
+import type { SwCropGrf, SwMirrorGrf, SwRotationGrf } from "./grfatr";
 import type { Size } from "../../../../tools/inc/gen";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwGrfFormatColl } from "../../../inc/fmtcol";
@@ -13,7 +19,7 @@ export class SwGrfNode extends SwNoTextNode {
     nodes: SwNodes,
     section: SwStartNode,
     coll: SwGrfFormatColl,
-    private readonly graphic: Graphic,
+    private graphic: Graphic,
   ) {
     super(nodes, section, coll);
   }
@@ -21,6 +27,30 @@ export class SwGrfNode extends SwNoTextNode {
   /** Borrows the immutable embedded graphic value. @returns Graphic. */
   GetGraphic(): Graphic {
     return this.graphic;
+  }
+
+  /** Reads the effective native mirror item owned by the graphic. @returns Borrowed mirror attributes. */
+  GetMirrorGrf(): SwMirrorGrf {
+    return this.GetAttr(RES_GRFATR_MIRRORGRF) as SwMirrorGrf;
+  }
+
+  /** Reads the original graphic crop attribute. @returns Borrowed crop item. */
+  GetCropGrf(): SwCropGrf {
+    return this.GetAttr(RES_GRFATR_CROPGRF) as SwCropGrf;
+  }
+
+  /** Reads the effective native image rotation item. @returns Borrowed rotation attributes. */
+  GetRotationGrf(): SwRotationGrf {
+    return this.GetAttr(RES_GRFATR_ROTATION) as SwRotationGrf;
+  }
+
+  /** Rereads the represented embedded graphic and invalidates its native content layout. @param graphic - Replacement raster. @returns Nothing. */
+  ReRead(graphic: Graphic): void {
+    this.graphic = graphic;
+    this.GetDoc().NotifyModelChange({
+      kind: "node-content-changed",
+      nodeIndex: this.GetNodes().indexOfOrUndefined(this),
+    });
   }
 
   /** Uses the native graphic extent. @returns Independent twip size. */

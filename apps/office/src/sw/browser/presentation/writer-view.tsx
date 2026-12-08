@@ -12,6 +12,7 @@ import { WriterFormattingToolbar } from "./WriterFormattingToolbar";
 import { WriterAdvancedFormattingControls } from "./WriterAdvancedFormattingControls";
 import { WriterFormulaToolbar } from "./WriterFormulaToolbar";
 import { WriterDialogPresenter } from "./WriterDialogPresenter";
+import { AutoCaption } from "../../source/uibase/uiview/viewdlg2";
 import { WriterOptionsDialog } from "./WriterOptionsDialog";
 import { ApplyWriterMetricItemSet } from "../../source/uibase/app/appopt";
 import {
@@ -312,9 +313,10 @@ export function WriterWorkbench({
   );
   /** Inserts a table from the upstream size grid with Writer's default table geometry. @param columns - Selected columns. @param rows - Selected rows. @returns Nothing. */
   function insertTableFromGrid(columns: number, rows: number): void {
-    view
+    const inserted = view
       .GetWrtShell()
       .InsertTable({ mnInsMode: SwInsertTableFlags.All, mnRowsToRepeat: 1 }, rows, columns);
+    if (inserted) AutoCaption(view, "Table");
   }
   /** Commits the accepted native table dialog and closes it. @param value - Published dialog input. @returns Nothing. */
   function submitTable(value: WriterTableDialogValue): void {

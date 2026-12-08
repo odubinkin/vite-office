@@ -136,6 +136,18 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterExtendedSelection.test.tsx",
           "marker": "keeps a leading named section in the extended range"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "inserts ordinary line breaks through both Insert Break slots"
+        },
+        {
+          "path": "apps/office/e2e/writer-paragraph-break-controls.spec.ts",
+          "marker": "Writer inserts a line break within the paragraph"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh-editing.ts",
+          "marker": "InsertText"
         }
       ],
       "upstream": [
@@ -198,6 +210,10 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/extras/uiwriter/uiwriter3.cxx",
           "marker": "testTdf133990"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertLineBreak"
         }
       ]
     },
@@ -213,7 +229,8 @@
       "PastePlainText",
       "SplitParagraph",
       "MergeParagraphWithPrevious",
-      "MergeParagraphWithNext"
+      "MergeParagraphWithNext",
+      "InsertText"
     ],
     "omittedResponsibilities": [
       "Native layout, table, object, and multi-selection edit modes outside the bounded browser text shell remain intentionally omitted."
@@ -238,7 +255,8 @@
       "Routes marked Delete through the same native text join and table removal when the selection encloses a complete table between its text endpoints.",
       "Routes extended Select All to structural-start deletion and groups separately deleted trailing tables with the corrected remaining selection.",
       "Passes the same structural leading table boundary to both ordinary and recorded extended selection deletion.",
-      "Routes the browser Delete key through the original leading section sentinel returned by extended Select All."
+      "Routes the browser Delete key through the original leading section sentinel returned by extended Select All.",
+      "Shares ordinary insertion and numbering-label affinity cleanup with the original Writer shell entry point."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/uibase/wrtsh/wrtsh1.cxx",

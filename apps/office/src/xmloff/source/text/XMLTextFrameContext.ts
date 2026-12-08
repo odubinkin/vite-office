@@ -5,13 +5,17 @@ import {
   type OdfBitmapFillProperties,
   type OdfFillProperties,
 } from "../draw/fill-properties";
+import { importGraphicClip } from "../style/XMLClipPropertyHandler";
+import type { GraphicCrop } from "../../../offapi/com/sun/star/text/GraphicCrop";
+import { importGraphicContour, type XMLGraphicContour } from "./XMLTextFrameContourContext";
+import { importGraphicRotation } from "../draw/xexptran";
 import type { ShadowFormat } from "../../../offapi/com/sun/star/table/ShadowFormat";
 import { XMLShadowPropHdl } from "../style/shadwhdl";
 import type { OdfBoxProperties } from "../style/bordrhdl";
 import { Converter } from "../../../sax/source/tools/converter";
 import { FillStyle } from "../../../offapi/com/sun/star/drawing/FillStyle";
 import type { XMLTextCursor } from "../../inc/txtimp";
-import { FastAttributeList, SvXMLImportContext } from "../core/xmlimp";
+import { FastAttributeList, needFixPositionAfterZ, SvXMLImportContext } from "../core/xmlimp";
 import { XMLToken as T } from "../core/xmltoken";
 import { SvXMLUnitConverter } from "../core/xmluconv";
 import type { XMLTextImportHelper } from "./txtimp";
@@ -25,12 +29,14 @@ import {
 import { XMLTextPropertySetContext } from "./XMLTextPropertySetContext";
 import { importStyleHidden } from "../style/xmlstyle";
 import { importWritingDirection } from "../style/prhdlfac";
-import { importTextConstant } from "./txtprhdl";
+import { importGraphicMirror, importTextConstant, type OdfGraphicMirror } from "./txtprhdl";
 
 /** Represented ODF automatic graphic style values shared with text-frame export. */
 export interface XMLTextFrameStyle
   extends OdfFillProperties, OdfBitmapFillProperties, OdfBoxProperties, OdfBackgroundColor {
   readonly autoUpdate?: boolean;
+  readonly crop?: GraphicCrop | undefined;
+  readonly mirror?: OdfGraphicMirror | undefined;
   readonly anchor?: XMLTextFrameAttributes["anchor"] | undefined;
   readonly frameSize?:
     | Pick<
@@ -54,6 +60,8 @@ export interface XMLTextFrameStyle
   readonly followTextFlow?: boolean | undefined;
   readonly allowOverlap?: boolean | undefined;
   readonly wrapInfluence?: number | undefined;
+  readonly contour?: boolean | undefined;
+  readonly contourOutside?: boolean | undefined;
   readonly anchorOnly?: boolean | undefined;
   readonly writingMode?: number | undefined;
   readonly relativeWidthRelation?: number | undefined;
@@ -69,6 +77,7 @@ export interface XMLTextFrameStyle
 
 /** Original draw:frame attributes with dimensions read from the text box when present. */
 export interface XMLTextFrameAttributes {
+  readonly rotation?: number;
   readonly name: string;
   readonly anchor: "paragraph" | "char" | "as-char" | "frame" | "page";
   readonly pageNumber?: number | undefined;
@@ -86,7 +95,11 @@ export interface XMLTextFrameAttributes {
 
 /** Shared SAX calls into the native Writer frame and text ownership. */
 export interface XMLTextFrameImportTarget {
-  insertGraphicFrame?(value: XMLTextFrameAttributes, source: XMLGraphicSource): boolean;
+  readonly buildId?: string;
+  insertGraphicFrame?(
+    value: XMLTextFrameAttributes,
+    source: XMLGraphicSource,
+  ): ((contour: XMLGraphicContour) => void) | undefined;
   beginTextFrame(value: XMLTextFrameAttributes): XMLTextCursor;
   endTextFrame(cursor: XMLTextCursor): void;
 }
@@ -203,6 +216,8 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       ...fill,
       ...(fillStyle === undefined || skipSolid ? {} : { fillStyle }),
       ...importBitmapFillProperties(attrs),
+      crop: importGraphicClip(attrs.get(T.FO_CLIP)),
+      mirror: importGraphicMirror(attrs.get(T.STYLE_MIRROR)),
       ...background,
       protection: protection?.[0]
         ? {
@@ -247,6 +262,13 @@ export class XMLTextFrameStyleContext extends SvXMLImportContext {
       ),
       verticalRelation: importTextConstant("verticalRelation", attrs.get(T.STYLE_VERTICAL_REL)),
       wrap: importTextConstant("wrap", attrs.get(T.STYLE_WRAP)),
+      contour: boolean(attrs, T.STYLE_WRAP_CONTOUR),
+      contourOutside:
+        attrs.get(T.STYLE_WRAP_CONTOUR_MODE) === "outside"
+          ? true
+          : attrs.get(T.STYLE_WRAP_CONTOUR_MODE) === "full"
+            ? false
+            : undefined,
       opaque: opaque(attrs.get(T.STYLE_RUN_THROUGH)),
       anchorOnly,
       writingMode,
@@ -293,7 +315,8 @@ function opaque(value: string | null): boolean | undefined {
 
 /** Owns draw:frame until the original text-box child creates the native frame. */
 export class XMLTextFrameContext extends SvXMLImportContext {
-  private graphicInserted = false;
+  private graphicTarget: ((contour: XMLGraphicContour) => void) | undefined;
+  private contour: XMLGraphicContour | undefined;
 
   /** Keeps the frame header and active native text owner. @param target - Writer frame owner. @param helper - Shared text importer. @param attrs - Original outer frame attributes. @returns Context. */
   constructor(
@@ -309,6 +332,15 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     element: T,
     attrs: FastAttributeList,
   ): SvXMLImportContext | null {
+    if (element === T.DRAW_CONTOUR_POLYGON || element === T.DRAW_CONTOUR_PATH) {
+      this.contour = importGraphicContour(
+        attrs,
+        element === T.DRAW_CONTOUR_PATH,
+        needFixPositionAfterZ(this.target.buildId ?? ""),
+      );
+      if (this.contour) this.graphicTarget?.(this.contour);
+      return null;
+    }
     if (element !== T.DRAW_TEXT_BOX && element !== T.DRAW_IMAGE) return null;
     const frame = this.attrs;
     const anchor =
@@ -324,9 +356,12 @@ export class XMLTextFrameContext extends SvXMLImportContext {
     const rawPage = frame.get(T.TEXT_ANCHOR_PAGE_NUMBER) ?? "";
     const number = /^\+?\d+$/.test(rawPage.trim()) ? Number(rawPage) : 0;
     const pageNumber = number >= 1 && number <= 32767 ? number : undefined;
-    if (anchor === "page" && (pageNumber === undefined || element === T.DRAW_IMAGE)) return null;
+    if (anchor === "page" && pageNumber === undefined) return null;
     const value: XMLTextFrameAttributes = {
       name: frame.get(T.DRAW_NAME) ?? "",
+      ...(element === T.DRAW_IMAGE
+        ? { rotation: importGraphicRotation(frame.get(T.DRAW_TRANSFORM)) }
+        : {}),
       styleName: frame.get(T.DRAW_STYLE_NAME) ?? "",
       anchor,
       pageNumber,
@@ -343,12 +378,13 @@ export class XMLTextFrameContext extends SvXMLImportContext {
         boolean(attrs, T.LOEXT_MAY_BREAK_BETWEEN_PAGES, T.DRAW_MAY_BREAK_BETWEEN_PAGES),
     };
     if (element === T.DRAW_IMAGE) {
-      if (this.graphicInserted || !this.target.insertGraphicFrame) return null;
+      if (this.graphicTarget || !this.target.insertGraphicFrame) return null;
       return new XMLTextFrameGraphicContext(
         attrs.get(T.XLINK_HREF) ?? "",
         /** Inserts the first successfully resolved graphic at the current cursor. @param source - Graphic source. @returns Nothing. */
         (source) => {
-          this.graphicInserted = this.target.insertGraphicFrame?.(value, source) === true;
+          this.graphicTarget = this.target.insertGraphicFrame?.(value, source);
+          if (this.contour) this.graphicTarget?.(this.contour);
         },
       );
     }

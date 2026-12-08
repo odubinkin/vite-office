@@ -1,0 +1,45 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "shared",
+    "subsystem": "native-size-values",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts#GraphicCrop",
+        "apps/office/src/offapi/com/sun/star/text/GraphicCrop.ts#cppu_detail_getUnoType_GraphicCrop",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order",
+        "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl#GraphicCrop",
+        "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl#long Top",
+        "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl#long Bottom",
+        "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl#long Left",
+        "vendor/libreoffice-reference/offapi/com/sun/star/text/GraphicCrop.idl#long Right"
+      ],
+      "justification": "Binds the original four signed long members in their declared order and the shared CPPU type. The existing compound accessor provides member cells without native binary ABI.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GraphicCrop",
+        "cppu_detail_getUnoType_GraphicCrop"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "offapi/com/sun/star/text/GraphicCrop.idl",
+      "upstreamSymbols": [
+        "GraphicCrop",
+        "long Top",
+        "long Bottom",
+        "long Left",
+        "long Right"
+      ]
+    }
+  }
+}

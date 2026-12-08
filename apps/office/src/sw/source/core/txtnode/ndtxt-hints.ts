@@ -30,12 +30,15 @@ import {
   CH_TXT_ATR_INPUTFIELDEND,
   CH_TXT_ATR_INPUTFIELDSTART,
   CH_TXTATR_BREAKWORD,
+  CH_TXTATR_NEWLINE,
   CH_TXTATR_INWORD,
   RES_TXTATR_ANNOTATION,
   RES_TXTATR_AUTOFMT,
   RES_TXTATR_FIELD,
   RES_TXTATR_FLYCNT,
+  RES_TXTATR_LINEBREAK,
 } from "../../../inc/hintids";
+import { SwTextLineBreak } from "./attrlinebreak";
 import { isTextFormatHint, SwFormatAutoFormat } from "./txatbase";
 import { SfxItemSet as NativeItemSet } from "../../../../svl/source/items/itemset";
 import { WRITER_CHARACTER_WHICH_RANGES } from "../../../inc/hintids";
@@ -94,6 +97,7 @@ export function EraseTextNodeReplacementDummies(
       !(hint instanceof SwTextField) &&
       !(hint instanceof SwTextTOXMark) &&
       !(hint instanceof SwTextRefMark) &&
+      !(hint instanceof SwTextLineBreak) &&
       !(hint instanceof SwTextFlyCnt && hint.GetGraphicSection())
     )
       throw new Error("Writer dummy-character replacement is not implemented.");
@@ -110,7 +114,9 @@ export function EraseTextNodeReplacementDummies(
           ? (hints?.GetTextAttrForCharAt(offset, RES_TXTATR_ANNOTATION) ??
             hints?.GetTextAttrForCharAt(offset, RES_TXTATR_REFMARK) ??
             hints?.GetTextAttrForCharAt(offset, RES_TXTATR_TOXMARK))
-          : undefined;
+          : marker === CH_TXTATR_NEWLINE
+            ? hints?.GetTextAttrForCharAt(offset, RES_TXTATR_LINEBREAK)
+            : undefined;
     if (!hint) continue;
     node.EraseText(offset, 1);
     remainingEnd--;

@@ -1,0 +1,42 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/draw/dflyobj.ts",
+    "classification": "upstream-mechanism",
+    "state": "foundation",
+    "suite": "writer",
+    "subsystem": "document-model",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/draw/dflyobj.ts#GetFlyCropRect",
+        "apps/office/src/sw/source/core/draw/dflyobj.ts#CropFlyGraphic",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCropCanvas.test.tsx#enters Crop from the native graphic context menu",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::NbcCrop",
+        "vendor/libreoffice-reference/sw/source/core/draw/dflyobj.cxx#SwVirtFlyDrawObj::NbcMove",
+        "vendor/libreoffice-reference/svx/source/svdraw/svddrgmt.cxx#SdrDragCrop::EndSdrDrag",
+        "vendor/libreoffice-reference/sw/source/core/layout/fly.cxx#SetResizeProtect",
+        "vendor/libreoffice-reference/svx/source/svdraw/svddrgmt.cxx#SdrDragObjOwn::BeginSdrDrag"
+      ],
+      "justification": "Converts an unrotated crop grip movement to original frame size, crop and movement around the rotated center. The browser fly uses its current viewport, preserves authored percentage attributes, and retains the attached text anchor instead of resolving a new anchor during crop movement.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GetFlyCropRect",
+        "CropFlyGraphic"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/draw/dflyobj.cxx",
+      "upstreamSymbols": [
+        "SwVirtFlyDrawObj::NbcCrop",
+        "SwVirtFlyDrawObj::NbcMove"
+      ]
+    }
+  }
+}

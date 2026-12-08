@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "status": "local-only",
+    "localPath": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheckDialog.tsx",
+    "rationale": "Presents the original generic graphic warning list, with Mark and Properties on each row.",
+    "responsibilities": [
+      "Presents the original generic graphic warning list, with Mark and Properties on each row."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Presents the original generic graphic warning list, with Mark and Properties on each row."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheckDialog.tsx",
+          "marker": "WriterGraphicSizeCheckDialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/GenericCheckDialog.cxx",
+          "marker": "GenericCheckDialog::run"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/dialog/GenericCheckDialog.cxx",
+          "marker": "GenericCheckEntry::GenericCheckEntry"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx",
+          "marker": "GraphicSizeCheck::check"
+        }
+      ]
+    },
+    "localSymbols": [
+      "WriterGraphicSizeCheckDialog"
+    ]
+  }
+}

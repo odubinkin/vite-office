@@ -7,13 +7,14 @@ import { GetLayoutFlyAnchor } from "../../source/core/layout/frmtool";
 import type { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
 
-/** Resolves vertical placement from the actual DOM geometry without changing the native orientation item. @param element - Mounted fly or graphic wrapper. @param format - Connected native frame format. @param page - Current page. @param body - Current body geometry. @param graphicHeight - Fixed graphic height in twips, or use text frame device height. @returns Vertical offset in twips. */
+/** Resolves vertical placement from the actual DOM geometry without changing the native orientation item. @param element - Mounted fly or graphic wrapper. @param format - Connected native frame format. @param page - Current page. @param body - Current body geometry. @param graphicHeight - Fixed graphic height in twips, or use text frame device height. @param afterAnchor - Whether flow already placed the fly after the paragraph. @returns Vertical offset in twips. */
 export function useFlyVerticalPosition(
   element: RefObject<HTMLDivElement | null>,
   format: SwFlyFrameFormat,
   page: WriterPageDescriptorValue,
   body: WriterPageDescriptorValue,
   graphicHeight?: number,
+  afterAnchor = false,
 ): number {
   const [top, setTop] = useState(0);
   const anchorIndex = GetLayoutFlyAnchor(format.GetAnchor())?.node.GetIndex();
@@ -25,9 +26,11 @@ export function useFlyVerticalPosition(
     () => {
       const fly = element.current;
       const container = fly?.closest("[data-writer-page]");
-      if (!fly || !container || fly.hasAttribute("data-writer-inline-text-frame")) return;
+      if (afterAnchor || !fly || !container || fly.hasAttribute("data-writer-inline-text-frame"))
+        return;
       let sibling = fly.nextElementSibling;
       while (
+        sibling?.hasAttribute("data-writer-fly-placement") ||
         sibling?.hasAttribute("data-writer-graphic-fly") ||
         sibling?.hasAttribute("data-writer-fly-frame")
       )
@@ -84,9 +87,20 @@ export function useFlyVerticalPosition(
       return /** Removes the native paint geometry observer. @returns Nothing. */ () =>
         observer?.disconnect();
     },
-    [anchorIndex, body, element, format, graphicHeight, page, spacing, surround, vertical],
+    [
+      afterAnchor,
+      anchorIndex,
+      body,
+      element,
+      format,
+      graphicHeight,
+      page,
+      spacing,
+      surround,
+      vertical,
+    ],
   );
-  return top;
+  return afterAnchor ? spacing.GetUpper() : top;
 }
 
 /** Maps native graphic orientations to the browser's inline alignment. @param orientation - Native orientation code. @param heightPt - Graphic extent. @returns CSS vertical alignment. */

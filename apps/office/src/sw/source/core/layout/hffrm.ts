@@ -27,10 +27,19 @@ function isFirstPageFormat(
   page: SwPageFrame,
   previous?: SwPageFrame,
 ): boolean {
+  if (page.formatVariant)
+    return !descriptor.IsFirstShared() && page.formatVariant.startsWith("first");
   return (
     (!previous || previous.empty || previous.descriptor.name !== page.descriptor.name) &&
     !descriptor.IsFirstShared()
   );
+}
+
+/** Returns the left-format choice even when a revived page uses the permitted opposite side. @param page - Physical page with its actual revived format if assigned. @returns Whether it uses a left format. */
+function isLeftPageFormat(page: SwPageFrame): boolean {
+  return page.formatVariant
+    ? page.formatVariant === "left" || page.formatVariant === "firstLeft"
+    : (page.physicalNumber ?? page.number) % 2 === 0;
 }
 
 /** Gets the same registered format used by stories and background paint for this physical page. @param descriptor - Native descriptor. @param page - Page to resolve. @param previous - Optional preceding physical page. @returns Page frame format. */
@@ -39,7 +48,7 @@ export function ResolvePageFrameFormat(
   page: SwPageFrame,
   previous?: SwPageFrame,
 ): SwFrameFormat {
-  const left = (page.physicalNumber ?? page.number) % 2 === 0;
+  const left = isLeftPageFormat(page);
   if (isFirstPageFormat(descriptor, page, previous))
     return left ? descriptor.GetFirstLeft() : descriptor.GetFirstMaster();
   return left ? descriptor.GetLeft() : descriptor.GetMaster();
@@ -51,10 +60,11 @@ export function PreparePageStories(
   page: SwPageFrame,
   previous: SwPageFrame | undefined,
 ): SwPageStory[] {
+  if (page.empty) return [];
   const descriptor = doc.FindPageDesc(page.descriptor.name);
   if (!descriptor) return [];
   const firstFormat = isFirstPageFormat(descriptor, page, previous);
-  const leftPage = (page.physicalNumber ?? page.number) % 2 === 0;
+  const leftPage = isLeftPageFormat(page);
   const format = ResolvePageFrameFormat(descriptor, page, previous);
   const margins = getPageFrameMargins(format);
   const border = getPageFrameBorderSpace(format);

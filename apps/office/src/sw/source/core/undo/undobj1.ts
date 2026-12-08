@@ -140,8 +140,8 @@ export class SwUndoDelLayFormat {
 
   private readonly format: SwFlyFrameFormat;
 
-  /** Restores the original special format, graphic section, and inline marker. @returns Nothing. */
-  Restore(): void {
+  /** Restores the original special format, graphic section, and inline marker. @param retainedMarker - Existing marker for a caption wrapper. @returns Nothing. */
+  Restore(retainedMarker?: SwFormatFlyCnt): void {
     const id = this.sectionId;
     if (id === undefined) return;
     const doc = this.format.GetDoc();
@@ -158,7 +158,7 @@ export class SwUndoDelLayFormat {
     } finally {
       content.Dispose();
     }
-    if (this.anchorType === RndStdIds.FLY_AS_CHAR) {
+    if (this.anchorType === RndStdIds.FLY_AS_CHAR && !retainedMarker) {
       const hint = new SwTextFlyCnt(new SwFormatFlyCnt(this.format), this.contentPosition);
       const text = node?.GetTextNode();
       if (!text) throw new Error("Writer inline history requires a text anchor.");
@@ -174,6 +174,7 @@ export class SwUndoDelLayFormat {
         position?.Dispose();
       }
     }
+    retainedMarker?.SetFlyFormat(this.format);
     this.sectionId = undefined;
   }
 

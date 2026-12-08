@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/core/graphic/GraphicSizeCheck.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/core/graphic/GraphicSizeCheck.ts#CheckGraphicSize",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#checks both native DPI tolerances",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#keeps the original DPI through ODT and worker snapshots",
+        "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx#GraphicSizeCheck::check",
+        "vendor/libreoffice-reference/sw/source/core/graphic/GraphicSizeCheck.cxx#GraphicSizeViolation::check"
+      ],
+      "justification": "Checks Writer graphic nodes in document order using the pinned per-axis DPI thresholds with low warning precedence. Missing raster dimensions and undefined native frame division are outside the represented check.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CheckGraphicSize"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/core/graphic/GraphicSizeCheck.cxx",
+      "upstreamSymbols": [
+        "GraphicSizeCheck::check",
+        "GraphicSizeViolation::check"
+      ]
+    }
+  }
+}

@@ -19,7 +19,11 @@
     "preservedResponsibilities": [
       "Exchanges represented size, orientation, protection and text direction through effective native frame attributes.",
       "Exchanges the Fly Split item when the insertion will receive a whole table or the selected fly owns exactly one table.",
-      "Normalizes the page anchor relation map for its controls while retaining unchanged stored items."
+      "Normalizes the page anchor relation map for its controls while retaining unchanged stored items.",
+      "Passes the selected Image dialog family to the original Wrap page.",
+      "Passes the actual graphic raster and effective graphic mirror item to its original properties page.",
+      "Exposes the graphic's actual original rotation in Image Properties.",
+      "Provides original frame, intrinsic image and crop input to the native tab carrier."
     ],
     "omittedResponsibilities": [
       "Full desktop frame validation, frame chaining, and unrepresented property pages.",
@@ -46,6 +50,22 @@
         {
           "path": "apps/office/src/sw/source/uibase/shells/native-frame-properties-dialog.test.ts",
           "marker": "uses the physical frame page for native Page reanchoring"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx",
+          "marker": "checks both native DPI tolerances"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
         }
       ],
       "upstream": [
@@ -72,6 +92,34 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
           "marker": "aHPageMap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "case FN_FORMAT_GRAFIC_DLG:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/picturedialog.ui",
+          "marker": "PictureDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::ActivatePage"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmpage.cxx",
+          "marker": "SwGrfExtPage::FillItemSet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SwGrfShell::GetAttrStateForRotation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/frmdlg.cxx",
+          "marker": "RID_SVXPAGE_GRFCROP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx",
+          "marker": "SID_ATTR_GRAF_FRMSIZE_PERCENT"
         }
       ]
     }

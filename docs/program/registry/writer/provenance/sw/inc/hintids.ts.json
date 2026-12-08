@@ -220,6 +220,42 @@
         {
           "path": "apps/office/src/sw/source/core/txtnode/atrflyin.test.ts",
           "marker": "SwTextFlyCnt"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_MIRRORGRF"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "applies the Image rotation angle and original increments"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_ROTATION"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_GRFATR_CROPGRF"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "inserts the native line-break hint and its LF as one text point"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "RES_TXTATR_LINEBREAK"
+        },
+        {
+          "path": "apps/office/src/sw/inc/hintids.ts",
+          "marker": "CH_TXTATR_NEWLINE"
         }
       ],
       "upstream": [
@@ -334,6 +370,22 @@
         {
           "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
           "marker": "CH_TXTATR_BREAKWORD"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_MIRRORGRF"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_ROTATION"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_GRFATR_CROPGRF"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/inc/hintids.hxx",
+          "marker": "RES_TXTATR_LINEBREAK"
         }
       ]
     },
@@ -365,7 +417,12 @@
       "RES_TBX_DUMMY",
       "HINT_END",
       "INVALID_HINT",
-      "RES_WHICHHINT_END"
+      "RES_WHICHHINT_END",
+      "RES_GRFATR_MIRRORGRF",
+      "RES_GRFATR_ROTATION",
+      "RES_GRFATR_CROPGRF",
+      "RES_TXTATR_LINEBREAK",
+      "CH_TXTATR_NEWLINE"
     ],
     "omittedResponsibilities": [
       "Upstream obligations outside RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE, RES_CHRATR_WEIGHT and the bounded RES_CHRATR_BEGIN, RES_CHRATR_POSTURE, RES_CHRATR_UNDERLINE contract remain intentionally omitted.",
@@ -414,7 +471,11 @@
       "Original filter-private exclusive bound and final hint/Which sentinel aliases complete the range comparison required by native Writer/EditEngine pool translation. No pool defaults or serialized document items are invented by adding these source declarations.",
       "Admits the existing original RES_CHRATR_GRABBAG to the represented paragraph and automatic text format ranges.",
       "Uses native frame-attribute identities RES_HEADER106 and RES_FOOTER107.",
-      "Defines the original point fly identity and word-breaking dummy code unit."
+      "Defines the original point fly identity and word-breaking dummy code unit.",
+      "Exposes the pinned first graphic attribute identity for the mirror item.",
+      "Exposes the original graphic rotation attribute identity.",
+      "Declares the original Writer graphic crop Which identity.",
+      "Exposes the original line-break text hint identity and LF dummy."
     ],
     "status": "mapped",
     "upstreamPath": "sw/inc/hintids.hxx",

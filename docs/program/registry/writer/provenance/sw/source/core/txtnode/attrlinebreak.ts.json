@@ -1,0 +1,48 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sw/source/core/txtnode/attrlinebreak.ts",
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/txtnode/attrlinebreak.cxx",
+    "localSymbols": [
+      "SwTextLineBreak"
+    ],
+    "upstreamSymbols": [
+      "SwTextLineBreak::SwTextLineBreak"
+    ],
+    "preservedResponsibilities": [
+      "Binds an owned line-break item and one LF dummy to a native point hint."
+    ],
+    "omittedResponsibilities": [
+      "The native UNO line-break object and rendering are outside this module."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.ts",
+          "marker": "SwTextLineBreak"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "inserts the native line-break hint and its LF as one text point"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/attrlinebreak.test.ts",
+          "marker": "keeps clearing points through native split, join, copy and deletion history"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/txtnode/attrlinebreak.cxx",
+          "marker": "SwTextLineBreak::SwTextLineBreak"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/core/unocore/unocore.cxx",
+          "marker": "testLineBreakInsert"
+        }
+      ]
+    }
+  }
+}

@@ -560,6 +560,14 @@
         {
           "path": "apps/office/src/sw/source/filter/ww8/docx-table-of-content.test.ts",
           "marker": "preserves the pinned"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/shells/textsh1.test.ts",
+          "marker": "clears the direct rule of an empty list item"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/doc/doc.ts",
+          "marker": "ClearLineNumAttrs"
         }
       ],
       "upstream": [
@@ -930,6 +938,14 @@
         {
           "path": "sw/qa/extras/ooxmlexport/ooxmlfieldexport.cxx",
           "marker": "testTOCFlag_u"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/docnode/ndtbl.cxx",
+          "marker": "SwDoc::ClearLineNumAttrs"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx",
+          "marker": "SwWrtShell::InsertPageBreak"
         }
       ]
     },
@@ -943,7 +959,8 @@
       "SetDefaultPageMode",
       "ForEachParaAtrTabStopItem",
       "GetTextDirection",
-      "MergeTable"
+      "MergeTable",
+      "ClearLineNumAttrs"
     ],
     "omittedResponsibilities": [
       "Native layout expansion,redline/original/undo arrays,continuous trees,configurable phantom policy,complete callbacks/reading suppression,word-count/native lifetime machinery and legacy/default factories remain unverified.",
@@ -1031,7 +1048,8 @@
       "Retains original theme-font language attributes with the current Writer graph.",
       "Holds the document interoperability bag shared by its short-lived UNO wrappers.",
       "Resolves named tables and selected cell boxes through document-owned protection operations.",
-      "Attaches an index around its existing native paragraph selection."
+      "Attaches an index around its existing native paragraph selection.",
+      "Exposes ClearLineNumAttrs as a document-owned operation at the original grouped page-break boundary."
     ],
     "status": "mapped",
     "upstreamPath": "sw/source/core/doc/doc.cxx",

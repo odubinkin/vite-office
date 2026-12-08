@@ -122,9 +122,10 @@ import {
 } from "./writer-text-frame-codec";
 import type { WriterPageDescriptorValue } from "../../../source/core/layout/pagedesc";
 import {
-  getDefaultDocumentSettings,
-  type DocumentSettingId,
-} from "../../../source/core/doc/DocumentSettingManager";
+  decodeWriterDocumentSettings,
+  encodeWriterDocumentSettings,
+  type WriterDocumentSettingsRecord,
+} from "./writer-document-settings-codec";
 import {
   decodeSfxItemSet,
   encodeSfxItemSet,
@@ -179,7 +180,7 @@ interface WriterAnnotationMarkRecord {
 }
 
 /** Internal graph record. Paragraph identity is array order, never a stored UI key. */
-export interface WriterDocumentRecord {
+export interface WriterDocumentRecord extends WriterDocumentSettingsRecord {
   readonly redlines?: WriterRedlineRecord;
   readonly variableFieldMasters?: readonly WriterVariableMasterRecord[];
   readonly sequenceFieldTypes?: readonly Readonly<{
@@ -207,7 +208,7 @@ export interface WriterDocumentRecord {
   readonly annotationMarks?: readonly WriterAnnotationMarkRecord[];
   readonly embeddedFonts?: readonly WriterEmbeddedFont[];
   readonly bitmapTable?: readonly SfxPoolItemSnapshot[];
-  readonly documentSettings: Readonly<Record<DocumentSettingId, boolean>>;
+
   readonly lineNumberInfo?: SwLineNumberInfoValue;
   readonly locale: string;
   readonly numRules: readonly WriterNumberRuleRecord[];
@@ -341,7 +342,7 @@ export function* encodeWriterDocumentSteps(document: SwDoc): Generator<void, Wri
         separator: type.GetDelimiter(),
       }),
     ),
-    documentSettings: document.GetDocumentSettingManager().GetValues(),
+    ...encodeWriterDocumentSettings(document.GetDocumentSettingManager()),
     lineNumberInfo: document.GetLineNumberInfo().QueryValue(),
     locale: document.GetLocale(),
     ...(documentMetaXml === undefined ? {} : { documentMetaXml }),
@@ -649,18 +650,7 @@ export function* decodeWriterDocumentSteps(
       descriptor.SetFollow(follow);
       restorePageFormats(descriptor, descriptorRecord.pageFormat);
     }
-    const settings = { ...record.documentSettings };
-    // Older browser graph records predate these represented native settings.
-    // All prior fields retain the strict current-schema validation contract.
-    for (const id of [
-      "DO_NOT_RESET_PARA_ATTRS_FOR_NUM_FONT",
-      "APPLY_PARAGRAPH_MARK_FORMAT_TO_NUMBERING",
-      "GUTTER_AT_TOP",
-      "MS_WORD_COMP_GRID_METRICS",
-      "TABLE_ROW_KEEP",
-    ] as const)
-      if (!Object.hasOwn(settings, id)) settings[id] = getDefaultDocumentSettings()[id];
-    document.GetDocumentSettingManager().SetValues(settings);
+    decodeWriterDocumentSettings(document.GetDocumentSettingManager(), record);
     restoreCharacterStyles(document, record.characterFormats);
     if (record.lineNumberInfo !== undefined)
       document.SetLineNumberInfo(SwLineNumberInfo.FromValue(record.lineNumberInfo, document));

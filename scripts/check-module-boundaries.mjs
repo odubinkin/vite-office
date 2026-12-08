@@ -15,6 +15,7 @@ import { isOriginalInlineDateImport } from "./module-boundaries/inline-date-impo
 import { isOriginalInlineSequenceImport } from "./module-boundaries/inline-sequence-imports.mjs";
 const sourceRoot = path.resolve("apps/office/src");
 const moduleNames = [
+  "basegfx",
   "comphelper",
   "configmgr",
   "cppu",
@@ -72,13 +73,14 @@ export function isForbiddenDomainVclImport(relativeSource, relativeTarget, typeO
   // ScPatternAttr::fillFontOnly in patattr.hxx receives a caller-owned vcl::Font reference.
   if (source === "sc/source/core/data/patattr.ts" && target === "vcl/source/font/font")
     return !typeOnly;
-  // The original Writer node and insertion APIs borrow a VCL Graphic value.
+  // The original Writer graphic node, content API and reread history borrow a VCL Graphic value.
   if (
     target === "vcl/source/gdi/graph" &&
     [
       "sw/source/core/doc/DocumentContentOperationsManager.ts",
       "sw/source/core/docnode/nodes.ts",
       "sw/source/core/graphic/ndgrf.ts",
+      "sw/source/core/undo/unins.ts",
       "sw/source/core/unocore/unosett.ts",
     ].includes(source)
   )

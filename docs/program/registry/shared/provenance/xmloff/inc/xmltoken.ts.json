@@ -7,13 +7,19 @@
     "status": "mapped",
     "upstreamPath": "include/xmloff/xmltoken.hxx",
     "localSymbols": [
-      "XMLToken"
+      "XMLToken",
+      "LOEXT_CLEAR"
     ],
     "upstreamSymbols": [
       "XMLTokenEnum"
     ],
     "preservedResponsibilities": [
-      "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained."
+      "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained.",
+      "Declares the original graphic mirror XML attribute token.",
+      "Declares the original draw:transform token.",
+      "Declares the original fo:clip identity.",
+      "Provides the original ODF contour shape and wrap attribute tokens.",
+      "Represents the LibreOffice extension clear attribute for a line break."
     ],
     "omittedResponsibilities": [
       "The browser keeps the represented subset and does not share the C++ enum ordinal ABI."
@@ -23,12 +29,64 @@
         {
           "path": "apps/office/src/xmloff/inc/xmltoken.ts",
           "marker": "export enum XMLToken"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx",
+          "marker": "flips the original graphic in the Image dialog"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx",
+          "marker": "imports the stretched 30-degree image geometry"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "retains an authored contour in ODT and Worker state"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "reads linear contour paths"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
+        },
+        {
+          "path": "apps/office/src/xmloff/inc/xmltoken.ts",
+          "marker": "LOEXT_CLEAR"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/include/xmloff/xmltoken.hxx",
           "marker": "enum XMLTokenEnum"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"mirror\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"transform\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clip\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"contour-polygon\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_WRAP_CONTOUR_MODE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx",
+          "marker": "TOKEN( \"clear\""
         }
       ]
     }

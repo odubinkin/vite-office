@@ -20,6 +20,14 @@
         {
           "path": "apps/office/src/sc/source/filter/xml/ods-formula-grammar.test.ts",
           "marker": "native version default"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts",
+          "marker": "uses the historical post-close relative origin"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/core/xmlimp.ts",
+          "marker": "needFixPositionAfterZ"
         }
       ],
       "upstream": [
@@ -58,6 +66,10 @@
         {
           "path": "vendor/libreoffice-reference/xmloff/source/core/xmlimp.cxx",
           "marker": "SvXMLImport::GetODFVersion"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/draw/ximpshap.cxx",
+          "marker": "SvXMLImport::needFixPositionAfterZ"
         }
       ]
     },
@@ -66,7 +78,8 @@
       "FastAttributeList",
       "SvXMLImportContext",
       "parseOdfXmlStream",
-      "isOpenOffice2Generator"
+      "isOpenOffice2Generator",
+      "needFixPositionAfterZ"
     ],
     "omittedResponsibilities": [
       "The complete LibreOffice XML import vocabulary and UNO services remain omitted in the supported Writer subset.",
@@ -78,7 +91,8 @@
       "Iteration222 ports the existing StarBats/StarMath bullet import conversion: immutable native224slot tables, uint16 alias arithmetic, hole substitution U+E12C, exact ASCII family match and source repeated GetProperties glyph mutation with only published descriptor renamed StarSymbol. Actual SvXMLImport owns independent lazy handles and production list contexts borrow it through the original Writer importer; SAX root factories retain a separate explicit structural port. The isolated existing constructor fallback uses that same implemented native conversion owner. Native-related StarSymbol/OpenSymbol browser face fallback preserves stored family. Complete physical glyph coverage, other converters/fonts/functions, full native importer/FontDescriptor/VCL and generic empty bullet publication remain unverified; existing Writer table-import adapter remains explicitly partial. Registered I/O/recovery deviations and all prior statuses/defaults preserved.",
       "Task204 adds a borrowed current-SAX namespace resolver for QName-valued attributes and scalar spreadsheet tokens/OF namespace data. Actual host parser prefix resolution preserves inherited aliases and rebinding;no second namespace-scope/cache engine is introduced. Existing XML token numeric IDs retain their order;new tokens append. ODS domain errors pass through the shared parser like ODT/ODF errors.",
       "Uses the original BuildId format and LibreOffice suffix precedence for the consumed OOo 2.x classification.",
-      "Captures the original top-level ODF version on the shared importer for Calc storage formula grammar selection."
+      "Captures the original top-level ODF version on the shared importer for Calc storage formula grammar selection.",
+      "Resolves the old ODF generators that retain the pre-close origin for relative SVG commands."
     ],
     "status": "mapped",
     "upstreamPath": "xmloff/source/core/xmlimp.cxx",

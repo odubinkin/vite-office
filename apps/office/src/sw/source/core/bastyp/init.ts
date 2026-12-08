@@ -66,6 +66,7 @@ import { SwFormatFillOrder } from "../../../inc/fmtfordr";
 import { SvxFrameDirectionItem } from "../../../../editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../../../../editeng/inc/frmdir";
 import { SwHeaderAndFooterEatSpacingItem } from "../../../inc/hfspacingitem";
+import { SwCropGrf, SwMirrorGrf, SwRotationGrf } from "../graphic/grfatr";
 import { RES_FRAMEDIR, RES_RTL_GUTTER } from "../../../inc/hintids";
 import { SwFormatAutoFormat } from "../txtnode/txatbase";
 import { RES_PARATR_LIST_AUTOFMT, RES_TXTATR_AUTOFMT } from "../../../inc/hintids";
@@ -73,6 +74,7 @@ import { SwTOXMark } from "../tox/tox";
 import { SwFormatRefMark } from "../txtnode/atrref";
 import { SwFormatFlyCnt } from "../../../inc/fmtflcnt";
 import { SwFormatField } from "../../../inc/fmtfld";
+import { SwFormatLineBreak, SwLineBreakClear } from "../../../inc/formatlinebreak";
 import { RES_TXTATR_FIELD, RES_TXTATR_ANNOTATION } from "../../../inc/hintids";
 import { SvxLanguageItem } from "../../../../editeng/inc/langitem";
 import { LANGUAGE_DONTKNOW } from "../../../../i18nlangtag/inc/lang";
@@ -255,6 +257,9 @@ class ItemInfoPackageSwAttributes extends ItemInfoPackage {
     add(new SwFormatLayoutSplit());
     add(new SwFormatRowSplit());
     add(new SwFormatFlySplit());
+    add(new SwMirrorGrf());
+    add(new SwCropGrf());
+    add(new SwRotationGrf());
     add(new SwFormatFollowTextFlow());
     add(new SwFormatWrapInfluenceOnObjPos());
     add(new SvxFrameDirectionItem(SvxFrameDirection.Environment, RES_FRAMEDIR));
@@ -332,6 +337,7 @@ class ItemInfoPackageSwAttributes extends ItemInfoPackage {
     add(new SwFormatFlyCnt(null));
     add(new SwFormatField(RES_TXTATR_FIELD));
     add(new SwFormatField(RES_TXTATR_ANNOTATION));
+    add(new SwFormatLineBreak(SwLineBreakClear.NONE));
     add(new SwFormatRefMark());
     add(new SwTOXMark());
   }

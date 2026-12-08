@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/cui/source/tabpages/grfpage.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "editing-view",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/cui/source/tabpages/grfpage.ts#ActivateGraphicCropPage",
+        "apps/office/src/cui/source/tabpages/grfpage.ts#ChangeGraphicCrop",
+        "apps/office/src/cui/source/tabpages/grfpage.ts#ChangeGraphicCropScale",
+        "apps/office/src/cui/source/tabpages/grfpage.ts#ChangeGraphicCropSize",
+        "apps/office/src/cui/source/tabpages/grfpage.ts#ResetGraphicCrop",
+        "apps/office/src/cui/source/tabpages/grfpage.ts#SetOriginalGraphicCropSize",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#normalizes oversized negative crop margins",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::CalcZoom",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::CalcMinMaxBorder",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::FillItemSet",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui#CropPage",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::GraphicHasChanged"
+      ],
+      "justification": "Owns the shared crop page's native image size, zoom and crop field exchange. The adapter uses intrinsic twip dimensions of supported raster images; other shared crop dialog consumers are outside this Writer slice.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ActivateGraphicCropPage",
+        "ChangeGraphicCrop",
+        "ChangeGraphicCropScale",
+        "ChangeGraphicCropSize",
+        "ResetGraphicCrop",
+        "SetOriginalGraphicCropSize"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "cui/source/tabpages/grfpage.cxx",
+      "upstreamSymbols": [
+        "SvxGrfCropPage::CalcZoom",
+        "SvxGrfCropPage::CalcMinMaxBorder",
+        "SvxGrfCropPage::FillItemSet"
+      ]
+    }
+  }
+}

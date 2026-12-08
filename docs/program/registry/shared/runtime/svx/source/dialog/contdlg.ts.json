@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svx/source/dialog/contdlg.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "table-editing",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/svx/source/dialog/contdlg.ts#SvxContourDlgChildWindow",
+        "apps/office/src/svx/source/dialog/contdlg.ts#SvxContourDraft",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#draws and applies a native contour",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#refreshes the editing object",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxContourDlgChildWindow::SvxContourDlgChildWindow",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxSuperContourDlg, UpdateHdl",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxSuperContourDlg, Tbx1ClickHdl",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxSuperContourDlg, StateHdl"
+      ],
+      "justification": "Keeps original editing-object identity, drawing-model dirtiness and the single undo and redo bitmap buffers. The native weld and idle-event presentation is supplied by the browser child.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SvxContourDlgChildWindow",
+        "SvxContourDraft"
+      ],
+      "sourceResponsibility": "aligned",
+      "upstreamFile": "svx/source/dialog/_contdlg.cxx",
+      "upstreamSymbols": [
+        "SvxContourDlgChildWindow::SvxContourDlgChildWindow",
+        "SvxSuperContourDlg, UpdateHdl",
+        "SvxSuperContourDlg, Tbx1ClickHdl",
+        "SvxSuperContourDlg, StateHdl"
+      ]
+    }
+  }
+}

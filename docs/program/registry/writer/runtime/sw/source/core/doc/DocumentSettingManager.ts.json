@@ -20,13 +20,18 @@
         "vendor/libreoffice-reference/sw/source/core/doc/DocumentSettingManager.cxx#DocumentSettingManager::DocumentSettingManager",
         "apps/office/src/sw/source/core/text/native-numbering-font.test.ts",
         "apps/office/src/sw/browser/editor/native-numbering-font.test.tsx",
-        "apps/office/e2e/native-numbering-font.spec.ts"
+        "apps/office/e2e/native-numbering-font.spec.ts",
+        "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx#getImagePreferredDPI()",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentSettingManager.cxx#mnImagePreferredDPI(0)",
+        "apps/office/src/sw/browser/presentation/WriterGraphicSizeCheck.test.tsx#keeps the original DPI through ODT and worker snapshots"
       ],
-      "justification": "Mapped provenance remains semantically unverified against sw/source/core/doc/DocumentSettingManager.cxx; Phase 2 preserves the bounded upstream manager boundary. Iteration220 represented native numbering-font policy: txtfld NewNumberPortion starts from the original paragraph attr owner, optional bullet font overrides face, false-default DO_NOT_RESET_PARA_ATTRS_FOR_NUM_FONT resets bullet weight/posture and both labels underline; number weight/posture and inherited height/color remain native. Frozen values feed shared body/cell marker device, existing width/minimum distance/background retained. Older graph records missing only new flag defaultfalse, prior fields remain strict. Full SwFont hierarchy/scripts/face metadata/character-style/paragraph-mark/redline/graphics/device shaping and ink/theme/decoration variants remain unverified; all prior statuses/defaults/registered I/O/recovery exceptions preserved.",
+      "justification": "Mapped provenance remains semantically unverified against sw/source/core/doc/DocumentSettingManager.cxx; Phase 2 preserves the bounded upstream manager boundary. Iteration220 represented native numbering-font policy: txtfld NewNumberPortion starts from the original paragraph attr owner, optional bullet font overrides face, false-default DO_NOT_RESET_PARA_ATTRS_FOR_NUM_FONT resets bullet weight/posture and both labels underline; number weight/posture and inherited height/color remain native. Frozen values feed shared body/cell marker device, existing width/minimum distance/background retained. Older graph records missing only new flag defaultfalse, prior fields remain strict. Full SwFont hierarchy/scripts/face metadata/character-style/paragraph-mark/redline/graphics/device shaping and ink/theme/decoration variants remain unverified; all prior statuses/defaults/registered I/O/recovery exceptions preserved. Retains the signed preferred image DPI with its native zero default independently of Boolean document settings.",
       "knownViolations": [],
       "localSymbols": [
         "DocumentSettingManager",
-        "getDefaultDocumentSettings"
+        "getDefaultDocumentSettings",
+        "getImagePreferredDPI",
+        "setImagePreferredDPI"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/core/doc/DocumentSettingManager.cxx",

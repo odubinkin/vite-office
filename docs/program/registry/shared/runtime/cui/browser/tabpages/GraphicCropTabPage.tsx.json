@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/cui/browser/tabpages/GraphicCropTabPage.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "paragraph-fill",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/cui/browser/tabpages/GraphicCropTabPage.tsx#GraphicCropTabPage",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#exchanges crop and size between the native tabs",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui#CropPage",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui#origsize",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/croppage.ui#uncrop",
+        "vendor/libreoffice-reference/cui/source/tabpages/grfpage.cxx#SvxGrfCropPage::FillItemSet"
+      ],
+      "justification": "Presents the original Crop, Scale, Image Size and preview controls with the shared native crop state. Native weld and custom device painting are expressed through standard browser controls and SVG.",
+      "knownViolations": [],
+      "localSymbols": [
+        "GraphicCropTabPage"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

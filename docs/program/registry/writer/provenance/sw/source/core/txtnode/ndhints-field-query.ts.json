@@ -19,14 +19,16 @@
       "GetPageNumberFields",
       "GetDocStatFields",
       "GetDocInfoFields",
-      "GetDateTimeFields"
+      "GetDateTimeFields",
+      "GetLineBreaks"
     ],
     "upstreamSymbols": [
       "SwpHints::GetFirstPosSortedByWhichAndStart",
       "SwpHints::GetLastPosSortedByEnd"
     ],
     "preservedResponsibilities": [
-      "Reads field and mark hints in the original text order and retains the represented native field type checks and visibility decisions."
+      "Reads field and mark hints in the original text order and retains the represented native field type checks and visibility decisions.",
+      "Enumerates owned line-break hints in native text order for serialization."
     ],
     "omittedResponsibilities": [
       "Hint insertion, ownership and the original three indexes remain in the existing hint container."
@@ -89,6 +91,14 @@
         {
           "path": "apps/office/src/sw/source/core/txtnode/ndhints-field-query.ts",
           "marker": "GetDateTimeFields"
+        },
+        {
+          "path": "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts",
+          "marker": "round-trips plain and clearing line breaks without duplicating their LF"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/txtnode/ndhints-field-query.ts",
+          "marker": "GetLineBreaks"
         }
       ],
       "upstream": [
@@ -99,6 +109,14 @@
         {
           "path": "vendor/libreoffice-reference/sw/source/core/txtnode/ndhints.cxx",
           "marker": "SwpHints::GetLastPosSortedByEnd"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/txtnode/ndtxt.cxx",
+          "marker": "SwTextNode::GetTextAttrForCharAt"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/txtnode/attrlinebreak.cxx",
+          "marker": "SwTextLineBreak::SwTextLineBreak"
         }
       ]
     }

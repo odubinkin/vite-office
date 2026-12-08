@@ -125,6 +125,27 @@ function writeBooleanPreference(key: string, value: boolean): void {
   }
 }
 
+/** Reads a scalar Writer profile value from browser storage. @param key - Original property. @param fallback - Configured fallback value. @returns The effective property. */
+function readInsertPreference<T extends boolean | number | string>(key: string, fallback: T): T {
+  try {
+    const stored = globalThis.localStorage.getItem(key);
+    if (stored === null) return fallback;
+    const value: unknown = JSON.parse(stored);
+    return typeof value === typeof fallback ? (value as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Writes an original Writer caption preference. @param key - Original property. @param value - Authored profile value. @returns Nothing. */
+function writeInsertPreference(key: string, value: boolean | number | string): void {
+  try {
+    globalThis.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Keep the accepted value in the live Writer module when storage is unavailable.
+  }
+}
+
 /** Creates the production browser adapters without leaking them into document or Writer shell code. @returns Injected session services. */
 export function createWriterBrowserSessionServices(): WriterSessionServices {
   return {
@@ -135,6 +156,7 @@ export function createWriterBrowserSessionServices(): WriterSessionServices {
           searchOptions: new WriterSearchOptionsStore(globalThis.localStorage),
           navigatorConfiguration: new WriterNavigatorConfigurationStore(globalThis.localStorage),
           tableConfiguration: { Get: readBooleanPreference, Put: writeBooleanPreference },
+          insertConfiguration: { Get: readInsertPreference, Put: writeInsertPreference },
           commentDeleteConfiguration: {
             /** Reads the original shared query setting. @returns Whether to confirm deletion. */
             GetQueryDeleteAllComments: () => readOfficeBoolean(QUERY_DELETE_ALL_COMMENTS) ?? false,
@@ -220,6 +242,7 @@ export function createWriterDocumentSession(
   );
   if (services.tableConfiguration)
     SwModule.get().SetTableConfiguration(services.tableConfiguration);
+  if (services.insertConfiguration) module.GetInsertConfig().Load(services.insertConfiguration);
   const view = new SwView(
     docShell,
     module,

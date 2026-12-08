@@ -1,0 +1,140 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "GetSurroundForTextWrap"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "AnchoredObjToRect"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "resolves wrap sides around transformed bounds"
+        },
+        {
+          "path": "apps/office/e2e/writer-rotated-graphic-wrap.spec.ts",
+          "marker": "rotating a wrapped graphic updates the shaped line"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "retains the native contour intervals"
+        },
+        {
+          "path": "apps/office/src/editeng/source/misc/txtrange.test.ts",
+          "marker": "keeps holes and disconnected intervals"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "CreateTextFlyContourRanger"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "GetTextFlyContourRanges"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "finds all free portions between merged fly exclusions"
+        },
+        {
+          "path": "apps/office/e2e/writer-two-sided-graphic-wrap.spec.ts",
+          "marker": "flows through both sides of a native contour"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "GetTextFlyLineSpans"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "SwTextFlyLineObject"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.test.ts",
+          "marker": "retains the anchor-only inclusive bottom"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/layout/newfrm.test.ts",
+          "marker": "extends the anchor frame to the upper print bottom"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "GetTextFlyAnchorBounds"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "SwTextFlyAnchorBounds"
+        },
+        {
+          "path": "apps/office/src/sw/source/core/text/txtfly.ts",
+          "marker": "CalcTextFlyBottomLine"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::GetSurroundForTextWrap"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::AnchoredObjToRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/layout/anchoredobject.cxx",
+          "marker": "SwAnchoredObject::GetObjRectWithSpaces"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwContourCache::ContourRect"
+        },
+        {
+          "path": "vendor/libreoffice-reference/editeng/source/misc/txtrange.cxx",
+          "marker": "TextRanger::GetTextRanges"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::CalcMinBottom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/txtfly.cxx",
+          "marker": "SwTextFly::InitAnchoredObjList"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/text/itrform2.cxx",
+          "marker": "SwTextFormatter::CalcBottomLine"
+        }
+      ]
+    },
+    "localPath": "apps/office/src/sw/source/core/text/txtfly.ts",
+    "localSymbols": [
+      "GetSurroundForTextWrap",
+      "AnchoredObjToRect",
+      "CreateTextFlyContourRanger",
+      "GetTextFlyContourRanges",
+      "GetTextFlyLineSpans",
+      "SwTextFlyLineObject",
+      "GetTextFlyAnchorBounds",
+      "SwTextFlyAnchorBounds",
+      "CalcTextFlyBottomLine"
+    ],
+    "omittedResponsibilities": [
+      "Explicit bitmap contours and linked exclusion intervals among several simultaneous objects remain outside the represented rectangle calculation."
+    ],
+    "preservedResponsibilities": [
+      "Resolves native surround, ideal wrapping thresholds and the rectangular exclusion of a single anchored object.",
+      "Constructs the original outer TextRanger and applies print-edge and surround limits to the contour intervals.",
+      "Resolves all free physical spans in native text reading order from the relevant overlapping graphic exclusions.",
+      "Resolves measured anchor-only fly clearance from the text fragment and upper print area; bottom-aligned objects are exempt."
+    ],
+    "status": "mapped",
+    "upstreamPath": "sw/source/core/text/txtfly.cxx",
+    "upstreamSymbols": [
+      "SwTextFly::GetSurroundForTextWrap",
+      "SwTextFly::AnchoredObjToRect"
+    ]
+  }
+}

@@ -15,6 +15,7 @@ import {
 } from "./office-ui-slot-catalog";
 import {
   assertGeneratedResourceFresh,
+  checkWriterResourceAdapters,
   buildResourceGraph,
   collectResourceCommands,
   expandWriterPopupController,
@@ -24,6 +25,9 @@ import {
   resourcePaths,
   sdiPaths,
   writerInsertFieldPopup,
+  writerGraphicCapabilities,
+  writerGraphicCommands,
+  writerGraphicSpecs,
   writerUpdateCapabilities,
   writerUpdateCommands,
   writerUpdateSpecs,
@@ -81,6 +85,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:InsertAnnotation" },
   { commandUrl: ".uno:InsertBookmark", showsDialog: true },
   { commandUrl: ".uno:InsertBreak", showsDialog: true },
+  { commandUrl: ".uno:InsertLinebreak" },
   { commandUrl: ".uno:InsertPagebreak" },
   { commandUrl: ".uno:EntireCell", showsDialog: false },
   { commandUrl: ".uno:EntireRow", showsDialog: false },
@@ -93,6 +98,7 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:InsertFormula" },
   { commandUrl: ".uno:AutoSum" },
   { commandUrl: ".uno:InsertCaptionDialog", showsDialog: true },
+  ...writerGraphicSpecs,
   { commandUrl: ".uno:InsertTable", showsDialog: true },
   { commandUrl: ".uno:InsertRowDialog", showsDialog: true },
   { commandUrl: ".uno:InsertColumnDialog", showsDialog: true },
@@ -191,6 +197,8 @@ const specs: readonly CommandSpec[] = [
   { commandUrl: ".uno:WrapThrough", semantics: "check" },
   { commandUrl: ".uno:WrapThroughTransparencyToggle", semantics: "check" },
   { commandUrl: ".uno:WrapContour", semantics: "check", popupLabelProperty: "ContextLabel" },
+  { commandUrl: ".uno:ContourDialog", semantics: "check", showsDialog: true },
+  { commandUrl: ".uno:ContourExecute", internalLabel: "Apply Contour" },
   { commandUrl: ".uno:WrapAnchorOnly", semantics: "check" },
   { commandUrl: ".uno:TextWrap", showsDialog: true },
   { commandUrl: ".uno:InsertFrameInteract", popupLabelProperty: "ContextLabel" },
@@ -292,6 +300,7 @@ const commandAliases = {
   fontPositionDialog: ".uno:FontPositionDialog",
   insertBookmark: ".uno:InsertBookmark",
   insertBreak: ".uno:InsertBreak",
+  insertLineBreak: ".uno:InsertLinebreak",
   insertPageBreak: ".uno:InsertPagebreak",
   entireCell: ".uno:EntireCell",
   entireRow: ".uno:EntireRow",
@@ -314,6 +323,7 @@ const commandAliases = {
   insertFormula: ".uno:InsertFormula",
   autoSum: ".uno:AutoSum",
   insertCaptionDialog: ".uno:InsertCaptionDialog",
+  ...writerGraphicCommands,
   insertTable: ".uno:InsertTable",
   insertRowDialog: ".uno:InsertRowDialog",
   insertColumnDialog: ".uno:InsertColumnDialog",
@@ -358,6 +368,8 @@ const commandAliases = {
   wrapThrough: ".uno:WrapThrough",
   wrapThroughToggle: ".uno:WrapThroughTransparencyToggle",
   wrapContour: ".uno:WrapContour",
+  contourDialog: ".uno:ContourDialog",
+  contourExecute: ".uno:ContourExecute",
   wrapAnchorOnly: ".uno:WrapAnchorOnly",
   textWrap: ".uno:TextWrap",
   frameDialog: ".uno:FrameDialog",
@@ -473,6 +485,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:InsertAnnotation": "CAP-0111",
   ".uno:InsertBookmark": "CAP-0113",
   ".uno:InsertBreak": "CAP-0112",
+  ".uno:InsertLinebreak": "CAP-0112",
   ".uno:InsertPagebreak": "CAP-0112",
   ".uno:EntireCell": "CAP-0137",
   ".uno:EntireRow": "CAP-0137",
@@ -485,6 +498,7 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:InsertFormula": "CAP-0137",
   ".uno:AutoSum": "CAP-0137",
   ".uno:InsertCaptionDialog": "CAP-0137",
+  ...writerGraphicCapabilities,
   ".uno:InsertTable": "CAP-0137",
   ".uno:InsertRowDialog": "CAP-0137",
   ".uno:InsertColumnDialog": "CAP-0137",
@@ -569,6 +583,8 @@ const commandCapabilities: Readonly<Record<string, `CAP-${string}`>> = {
   ".uno:WrapThrough": "CAP-0112",
   ".uno:WrapThroughTransparencyToggle": "CAP-0112",
   ".uno:WrapContour": "CAP-0112",
+  ".uno:ContourDialog": "CAP-0112",
+  ".uno:ContourExecute": "CAP-0112",
   ".uno:WrapAnchorOnly": "CAP-0112",
   ".uno:TextWrap": "CAP-0112",
   ".uno:FrameDialog": "CAP-0112",
@@ -663,6 +679,7 @@ const inventoryAliasNames = [
   "fontPositionDialog",
   "insertBookmark",
   "insertBreak",
+  "insertLineBreak",
   "insertPageBreak",
   "entireCell",
   "entireRow",
@@ -974,25 +991,7 @@ const generated = await format(
   }),
   { parser: "json", printWidth: 100 },
 );
-const runtimeResourcePaths = [
-  "apps/office/src/sw/uiconfig/swriter/menubar/menubar-commands.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/standardbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/textobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/numobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/toolbar/tableobjectbar.ts",
-  "apps/office/src/sw/uiconfig/swriter/writer-command-resources.ts",
-] as const;
-for (const [index, text] of (
-  await Promise.all(
-    runtimeResourcePaths.map(
-      /** Reads one runtime adapter. @param path - Adapter path. @returns Source text. */ (path) =>
-        readFile(path, "utf8"),
-    ),
-  )
-).entries()) {
-  if (/['"]\.uno:/.test(text))
-    throw new Error(`Handwritten Writer command URL in ${runtimeResourcePaths[index]}`);
-}
+await checkWriterResourceAdapters();
 if (process.argv.includes("--check")) {
   assertGeneratedResourceFresh(await readFile(outputPath, "utf8"), generated);
 } else await writeFile(outputPath, generated);

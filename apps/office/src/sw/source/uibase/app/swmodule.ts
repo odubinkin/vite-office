@@ -1,7 +1,7 @@
 /** @fileoverview Consumed SwModule preference/ApplyUserMetric contracts over actual live Writer views;no complete application/service facade. */
 import { GetRedlineAuthor, InsertRedlineAuthor } from "../../core/doc/docredln";
 import { FieldUnit } from "../../../../tools/inc/fldunit";
-import { SwTableConfig, type SwTableConfiguration } from "../config/modcfg";
+import { SwInsertConfig, SwTableConfig, type SwTableConfiguration } from "../config/modcfg";
 import { SwMasterUsrPref, type SwMetricConfigValues } from "../config/usrpref";
 import { SwNavigationConfig, type NavigatorConfiguration } from "../utlui/navicfg";
 /** Actual view methods consumed by the native metric update loops. */
@@ -49,6 +49,7 @@ export class SwModule {
   private m_pUsrPref: SwMasterUsrPref | undefined;
   private m_pWebUsrPref: SwMasterUsrPref | undefined;
   private m_pNavigationConfig: SwNavigationConfig | undefined;
+  private readonly insertConfig = new SwInsertConfig();
   private readonly tableConfigs = new Map<boolean, SwTableConfig>();
   private tableConfiguration: SwTableConfiguration | undefined;
   private readonly views = new Map<SwMetricView, boolean>();
@@ -81,6 +82,11 @@ export class SwModule {
     if (this.tableConfiguration) return;
     this.tableConfiguration = configuration;
     for (const table of this.tableConfigs.values()) table.Load(configuration);
+  }
+
+  /** Borrows the shared native insertion options. @returns Writer insert configuration. */
+  GetInsertConfig(): SwInsertConfig {
+    return this.insertConfig;
   }
 
   /** Borrows the original module preference owner for one document mode. @param web - Writer/Web mode. @returns Table configuration. */

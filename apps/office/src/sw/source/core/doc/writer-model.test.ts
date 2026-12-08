@@ -833,25 +833,32 @@ describe("Writer SwTextNode and content manager" /** Groups canonical text mutat
           manager.RestoreJoinedTextNode(first, first.Len(), second),
       ),
     ).toThrow("detached trailing SwTextNode");
-    expect(
-      throwing(
-        /** Reuses a split node from another document. @returns Nothing. */ () =>
-          manager.RestoreSplitTextNode(second, foreign),
-      ),
-    ).toThrow("belongs to another document");
-    expect(
-      throwing(
-        /** Reuses a retained split node that is still connected. @returns Nothing. */ () =>
-          manager.RestoreSplitTextNode(second, first),
-      ),
-    ).toThrow("detached retained SwTextNode");
-    detached.SetText("different");
-    expect(
-      throwing(
-        /** Reuses retained split content that differs from the provisional node. @returns Nothing. */ () =>
-          manager.RestoreSplitTextNode(second, detached),
-      ),
-    ).toThrow("does not match the provisional split");
+    const originalSecondText = second.GetText();
+    const splitPosition = new SwPosition(second, 0);
+    try {
+      expect(
+        throwing(
+          /** Reuses a split node from another document. @returns Nothing. */ () =>
+            manager.SplitNode(splitPosition, foreign),
+        ),
+      ).toThrow("belongs to another document");
+      expect(
+        throwing(
+          /** Reuses a retained split node that is still connected. @returns Nothing. */ () =>
+            manager.SplitNode(splitPosition, first),
+        ),
+      ).toThrow("empty detached continuation");
+      detached.SetText("different");
+      expect(
+        throwing(
+          /** Reuses a nonempty retained node. @returns Nothing. */ () =>
+            manager.SplitNode(splitPosition, detached),
+        ),
+      ).toThrow("empty detached continuation");
+      expect(second.GetText()).toBe(originalSecondText);
+    } finally {
+      splitPosition.Dispose();
+    }
     expect(
       throwing(
         /** Inserts into a detached text node. @returns Nothing. */ () =>

@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/svx/source/items/grfitem.ts",
+    "status": "mapped",
+    "upstreamPath": "svx/source/items/grfitem.cxx",
+    "localSymbols": [
+      "SvxGrfCrop",
+      "GraphicCropValues"
+    ],
+    "upstreamSymbols": [
+      "SvxGrfCrop::QueryValue",
+      "SvxGrfCrop::PutValue"
+    ],
+    "preservedResponsibilities": [
+      "Stores the four original crop field values and implements the native UNO GraphicCrop and metric conversions."
+    ],
+    "omittedResponsibilities": [
+      "Unused localized item presentation and native pool hashing are outside this Writer slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/source/items/grfitem.ts",
+          "marker": "SvxGrfCrop"
+        },
+        {
+          "path": "apps/office/src/svx/source/items/grfitem.ts",
+          "marker": "GraphicCropValues"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/items/grfitem.cxx",
+          "marker": "SvxGrfCrop::QueryValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/items/grfitem.cxx",
+          "marker": "SvxGrfCrop::PutValue"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/graphic/grfatr.cxx",
+          "marker": "SwCropGrf::Clone"
+        }
+      ]
+    }
+  }
+}

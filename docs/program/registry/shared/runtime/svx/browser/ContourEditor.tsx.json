@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/svx/browser/ContourEditor.tsx",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "browser-platform",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/svx/browser/ContourEditor.tsx#ContourEditor",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#draws and applies a native contour",
+        "apps/office/src/sw/browser/presentation/WriterContourEditor.test.tsx#refreshes the editing object",
+        "apps/office/src/vcl/source/bitmap/bitmappaint.test.ts#creates a channel-wise color key",
+        "vendor/libreoffice-reference/svx/uiconfig/ui/floatingcontour.ui#id=\"FloatingContour\"",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxSuperContourDlg, StateHdl",
+        "vendor/libreoffice-reference/svx/source/dialog/_contdlg.cxx#SvxSuperContourDlg, PipetteClickHdl"
+      ],
+      "justification": "Presents the original modeless contour tools, contextual editing states, confirmations and bitmap status fields in native application styling. AutoContour and the pipette are available for the represented still raster devices.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ContourEditor"
+      ],
+      "sourceResponsibility": "browser-owned",
+      "upstreamFile": null,
+      "upstreamSymbols": []
+    }
+  }
+}

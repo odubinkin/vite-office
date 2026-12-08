@@ -1,0 +1,47 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sw/source/uibase/wrtsh/wrtsh1-graphic.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "writer",
+    "subsystem": "writer-shell",
+    "capabilityIds": [
+      "CAP-0112"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "none",
+      "evidence": [
+        "apps/office/src/sw/source/uibase/wrtsh/wrtsh1-graphic.ts#SetGraphicDefaultSize",
+        "apps/office/src/sw/browser/presentation/WriterInsertGraphicDialog.test.tsx#inserts a local raster through the Writer source command",
+        "vendor/libreoffice-reference/sw/source/uibase/wrtsh/wrtsh1.cxx#SwWrtShell::InsertGraphic",
+        "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx#SwFEShell::GetGraphicDefaultSize",
+        "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::CalcTopSpace",
+        "vendor/libreoffice-reference/sw/source/uibase/frmdlg/frmmgr.cxx#SwFlyFrameAttrMgr::SetSize",
+        "vendor/libreoffice-reference/sw/source/core/edit/editsh.cxx#SwEditShell::ReRead",
+        "vendor/libreoffice-reference/sw/source/uibase/shells/grfsh.cxx#SwGrfShell::GetAttrState",
+        "vendor/libreoffice-reference/sw/source/core/doc/DocumentContentOperationsManager.cxx#void DocumentContentOperationsManager::ReRead",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#rereads the original graphic through the native command",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#abandons a replacement when the original image is deselected",
+        "apps/office/src/sw/browser/presentation/WriterReplaceGraphic.test.tsx#keeps the native protection-state distinction",
+        "vendor/libreoffice-reference/sw/source/core/inc/DocumentSettingManager.hxx#getImagePreferredDPI()"
+      ],
+      "justification": "Fits an inserted image frame with border and shadow space, exact integer scaling in the pinned width-then-height order and native minimum frame sizes. Unrepresented physical layout environments remain outside this slice. Resolves the selected native graphic content and runs reread at that node even when the browser retains a separate text cursor. Converts the original raster pixel dimensions using positive document DPI before native frame fitting.",
+      "knownViolations": [],
+      "localSymbols": [
+        "SetGraphicDefaultSize",
+        "GetGraphicReplacementTarget",
+        "ReReadGraphic"
+      ],
+      "sourceResponsibility": "unverified",
+      "upstreamFile": "sw/source/uibase/wrtsh/wrtsh1.cxx",
+      "upstreamSymbols": [
+        "SwWrtShell::InsertGraphic"
+      ]
+    }
+  }
+}

@@ -8,17 +8,22 @@
     "upstreamPath": "sw/source/uibase/uiview/viewdlg2.cxx",
     "localSymbols": [
       "createCaptionSlot",
-      "InsertCaption"
+      "InsertCaption",
+      "AutoCaption"
     ],
     "upstreamSymbols": [
       "SwView::InsertCaption",
       "case FN_INSERT_CAPTION:"
     ],
     "preservedResponsibilities": [
-      "Admits the native caption slot over active tables and text frames and delegates native label insertion."
+      "Admits the native caption slot over active tables and text frames and delegates native label insertion.",
+      "Reads native category settings on child open and applies sequence master and module-order options before parent acceptance.",
+      "Admits a selected raster graphic, uses its original Figure or legacy Illustration category, and selects the connected wrapper after insertion.",
+      "Delegates the caption's shell insertion and then applies the original sequence format and field updates.",
+      "Applies accepted automatic sequence metadata and delegates caption insertion through the shared native view contract."
     ],
     "omittedResponsibilities": [
-      "OLE, image and drawing-object caption owners and unrelated view-dialog commands remain outside this slice."
+      "OLE and drawing-object caption owners and unrelated view-dialog commands remain outside this slice."
     ],
     "evidence": {
       "local": [
@@ -37,6 +42,30 @@
         {
           "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
           "marker": "keeps Text captions and changes to the separator"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "applies chapter settings in the child and styles only the native caption label"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "retains the selected image through caption insertion, undo, and redo"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx",
+          "marker": "replaces split floating-table layout as part of one undoable leading caption"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "uses accepted AutoCaption settings from Writer Options when inserting a table"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx",
+          "marker": "commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
+        },
+        {
+          "path": "apps/office/src/sw/source/uibase/uiview/viewdlg2.ts",
+          "marker": "AutoCaption"
         }
       ],
       "upstream": [
@@ -55,6 +84,34 @@
         {
           "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py",
           "marker": "test_insert_caption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "OptionHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwSequenceOptionDialog::Apply"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/core/frmedt/fews.cxx",
+          "marker": "SwFEShell::InsertLabel"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "m_rView.GetOldGrfCat()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf116474.py",
+          "marker": "test_tdf116474_insert_caption_undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/uibase/uiview/viewdlg2.cxx",
+          "marker": "SwView::AutoCaption"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx",
+          "marker": "SwCaptionDialog, CaptionHdl"
         }
       ]
     }

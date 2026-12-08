@@ -17,12 +17,25 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/xmloff/inc/xmltoken.ts",
-        "vendor/libreoffice-reference/include/xmloff/xmltoken.hxx"
+        "vendor/libreoffice-reference/include/xmloff/xmltoken.hxx",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"mirror\"",
+        "apps/office/src/sw/browser/presentation/WriterGraphicMirror.test.tsx#flips the original graphic in the Image dialog",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"transform\"",
+        "apps/office/src/sw/browser/presentation/WriterGraphicRotation.test.tsx#imports the stretched 30-degree image geometry",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"clip\"",
+        "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx#carries the testVideoSnapshot clip edge order",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"contour-polygon\"",
+        "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx#CTF_WRAP_CONTOUR_MODE",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#retains an authored contour in ODT and Worker state",
+        "apps/office/src/sw/source/filter/xml/odt-image-contour.test.ts#reads linear contour paths",
+        "vendor/libreoffice-reference/xmloff/source/core/xmltoken.cxx#TOKEN( \"clear\"",
+        "apps/office/src/sw/source/filter/xml/odt-line-break.test.ts#round-trips plain and clearing line breaks without duplicating their LF"
       ],
-      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained.",
+      "justification": "Owns the compact XMLToken enum separately from the canonical source lookup table. Existing browser token ordinals and the exported enum identity are retained. Declares the original graphic mirror XML attribute token. Declares the original draw:transform token. Declares the original fo:clip identity. Provides the original ODF contour shape and wrap attribute tokens. Represents the LibreOffice extension clear attribute for a line break.",
       "knownViolations": [],
       "localSymbols": [
-        "XMLToken"
+        "XMLToken",
+        "LOEXT_CLEAR"
       ],
       "sourceResponsibility": "divergent",
       "upstreamFile": "include/xmloff/xmltoken.hxx",

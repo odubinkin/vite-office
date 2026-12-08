@@ -18,7 +18,9 @@ export function findWriterFlyAnchorPosition(
   const page = object.closest("[data-writer-page]");
   if (!page) return undefined;
   const paint = object.matches("[data-writer-graphic-fly], [data-writer-inline-graphic]")
-    ? (object.querySelector("img") ?? object)
+    ? (object.querySelector(
+        ":scope > [data-writer-crop-surface], :scope > [data-writer-cropped-graphic], :scope > img",
+      ) ?? object)
     : object;
   const origin = paint.getBoundingClientRect();
   const x = origin.left - 1 / 15;
@@ -77,7 +79,9 @@ export function findWriterFlyFrameAnchor(
   object: HTMLElement,
   format: SwFlyFrameFormat,
 ): SwStartNode | undefined {
-  const image = object.querySelector(":scope > img");
+  const image = object.querySelector(
+    ":scope > [data-writer-crop-surface], :scope > [data-writer-cropped-graphic], :scope > img",
+  );
   const origin = (image ?? object).getBoundingClientRect();
   const frames = object.ownerDocument.elementsFromPoint(origin.left - 1 / 15, origin.top);
   const current = object.parentElement?.closest<HTMLElement>("[data-writer-fly-frame]");

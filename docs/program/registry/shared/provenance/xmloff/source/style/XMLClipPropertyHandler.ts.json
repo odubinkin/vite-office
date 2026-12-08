@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "status": "mapped",
+    "localPath": "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts",
+    "upstreamPath": "xmloff/source/style/XMLClipPropertyHandler.cxx",
+    "localSymbols": [
+      "importGraphicClip",
+      "exportGraphicClip"
+    ],
+    "upstreamSymbols": [
+      "XMLClipPropertyHandler::importXML",
+      "XMLClipPropertyHandler::exportXML"
+    ],
+    "preservedResponsibilities": [
+      "Imports native ODF graphic clipping with the native edge order and safety range, and exports the current ODF clip form."
+    ],
+    "omittedResponsibilities": [
+      "ODF 1.1 import is supported; export uses the repository's current ODF default."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts",
+          "marker": "importGraphicClip"
+        },
+        {
+          "path": "apps/office/src/xmloff/source/style/XMLClipPropertyHandler.ts",
+          "marker": "exportGraphicClip"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "exchanges crop and size between the native tabs"
+        },
+        {
+          "path": "apps/office/src/sw/browser/presentation/WriterGraphicCrop.test.tsx",
+          "marker": "carries the testVideoSnapshot clip edge order"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::importXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/style/XMLClipPropertyHandler.cxx",
+          "marker": "XMLClipPropertyHandler::exportXML"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/source/text/txtprmap.cxx",
+          "marker": "CTF_TEXT_CLIP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/xmloff/qa/unit/draw.cxx",
+          "marker": "testVideoSnapshot"
+        }
+      ]
+    }
+  }
+}

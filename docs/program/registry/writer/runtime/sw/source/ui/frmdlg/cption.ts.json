@@ -23,12 +23,29 @@
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::SwCaptionDialog",
         "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwCaptionDialog::Apply",
         "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/insertcaption.ui#id=\"InsertCaptionDialog\"",
-        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption"
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests/insertCaption.py#test_insert_caption",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::Apply",
+        "vendor/libreoffice-reference/sw/uiconfig/swriter/ui/captionoptions.ui#id=\"CaptionOptionsDialog\"",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#SwSequenceOptionDialog::SwSequenceOptionDialog",
+        "vendor/libreoffice-reference/sw/source/uibase/utlui/uitool.cxx#void FillCharStyleListBox",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#applies chapter settings in the child and styles only the native caption label",
+        "vendor/libreoffice-reference/sw/source/ui/frmdlg/cption.cxx#m_rView.GetOldGrfCat()",
+        "vendor/libreoffice-reference/sw/qa/uitest/writer_tests2/tdf153244.py#test_tdf153244",
+        "apps/office/src/sw/browser/presentation/WriterCaptionDialog.test.tsx#retains the selected image through caption insertion, undo, and redo",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::FillItemSet",
+        "vendor/libreoffice-reference/sw/source/ui/config/optload.cxx#SwCaptionOptPage::InvalidatePreview",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#uses accepted AutoCaption settings from Writer Options when inserting a table",
+        "apps/office/src/sw/browser/presentation/WriterAutoCaptionPage.test.tsx#commits AutoCaption independently of a cancelled Insert Caption and uses it for a new frame"
       ],
-      "justification": "Exchanges the native caption draft and derives the original numbering sample. Chapter numbering, automatic caption setup and character styles remain outside the represented caption options.",
+      "justification": "Exchanges the native caption draft and derives the original numbering sample. Office-object-specific automatic caption setup remains outside the represented options. Applies heading level and delimiter to the original sequence master at child acceptance, lists native styles, and uses the document outline rule for the preview. Exchanges graphic label positions and the native paragraph-label options with the original caption dialog. Shares native caption numbering choices and previews between the two child dialogues.",
       "knownViolations": [],
       "localSymbols": [
-        "DrawCaptionSample"
+        "DrawCaptionSample",
+        "GetSequenceOptions",
+        "ApplySequenceOptions",
+        "GetCaptionCharacterStyles",
+        "DrawChapterSample",
+        "CaptionNumberSample"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sw/source/ui/frmdlg/cption.cxx",
