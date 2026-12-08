@@ -50,6 +50,7 @@ it("opens connected source popup entries and executes group commands without cha
     "Insert Sheet…",
     "Delete Sheet…",
     "Rename Sheet…",
+    "Duplicate Sheet",
     "Select All Sheets",
     "Deselect All Sheets",
     "Protect Sheet…",

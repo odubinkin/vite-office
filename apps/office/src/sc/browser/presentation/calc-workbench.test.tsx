@@ -42,9 +42,10 @@ it("mounts the lazy production factory and edits actual scalar/formula cells thr
   fireEvent.keyDown(grid, { key: "y", ctrlKey: true });
   expect(screen.getByRole("gridcell", { name: /^B1(?:\s|$)/ })).toHaveTextContent("12");
   fireEvent.keyDown(grid, { key: "F2" });
-  fireEvent.change(screen.getByRole("textbox", { name: "Edit cell B1" }), {
-    target: { value: "discard" },
-  });
+  const formulaEditor = screen.getByRole("textbox", { name: "Edit cell B1" });
+  formulaEditor.textContent = "discard";
+  fireEvent.input(formulaEditor, { inputType: "insertText" });
+  expect(line).toHaveValue("discard");
   fireEvent.keyDown(screen.getByRole("textbox", { name: "Edit cell B1" }), { key: "Escape" });
   expect(line).toHaveValue("=A1*3");
   fireEvent.click(screen.getByRole("button", { name: "Formula" }));

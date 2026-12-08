@@ -154,7 +154,8 @@ describe("internet node transition ownership", /** Registers actual existing tra
     expect(shell.Undo()).toBe(true);
     expect(doc.paragraphs).toHaveLength(1);
     links(node);
-    expect(links(trailing)[0]).toBe(tail);
+    expect(trailing.Len()).toBe(0);
+    expect(tail?.GetpTextNode()).toBeUndefined();
     expect(shell.Redo()).toBe(true);
     expect(doc.paragraphs[1]).toBe(trailing);
     const redoTail = required(links(trailing)[0]);

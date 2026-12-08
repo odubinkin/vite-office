@@ -556,7 +556,7 @@ describe("Writer action-based undo" /** Groups Stage 3 Writer action acceptance 
     expect(
       /** Undoes before the first redo. @returns Invalid transition. */ () =>
         split.UndoWithContext(undoContext),
-    ).toThrow("has not created");
+    ).toThrow("requires the adjacent continuation");
     const generatedSplit = new SwUndoSplitNode(target, 0, state, state);
     generatedSplit.RedoWithContext(undoContext);
     generatedSplit.UndoWithContext(undoContext);

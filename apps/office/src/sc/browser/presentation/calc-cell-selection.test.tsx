@@ -85,7 +85,10 @@ it("connects Edit Select row and column to the actual shared menu and visible gr
     "false",
   );
   expect(grid).toHaveFocus();
-  fireEvent.pointerDown(screen.getByRole("gridcell", { name: /^E8(?:\s|$)/ }), { button: 0 });
+  const target = screen.getByRole("gridcell", { name: /^E8(?:\s|$)/ });
+  fireEvent.pointerDown(target, { button: 0, pointerId: 1 });
+  fireEvent.pointerUp(target, { button: 0, pointerId: 1 });
+  expect(s.controller.Address()).toBe("E8");
   fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Select" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Select Column" }));

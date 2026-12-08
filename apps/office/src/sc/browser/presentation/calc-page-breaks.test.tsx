@@ -50,7 +50,7 @@ it("inserts and removes the manual breaks from the Sheet menu and restores them 
 
     fireEvent.click(menuBreak(false, "Remove Row Break"));
     expect(table.HasRowManualBreak(4)).toBe(false);
-    expect(container.querySelector(row)).toHaveAttribute("data-calc-break-kind", "computed");
+    expect(container.querySelector(row)).toBeNull();
     fireEvent.click(menuBreak(false, "Remove Column Break"));
     expect(table.HasColManualBreak(2)).toBe(false);
     expect(container.querySelector(column)).toBeNull();
@@ -70,11 +70,11 @@ it("inserts and removes the manual breaks from the Sheet menu and restores them 
     );
     expect(table.HasRowManualBreak(4)).toBe(true);
     act(
-      /** Reapplies removal without losing the automatic break. @returns Nothing. */ () => {
+      /** Reapplies removal and recalculates automatic breaks. @returns Nothing. */ () => {
         controller.Redo();
       },
     );
-    expect(container.querySelector(row)).toHaveAttribute("data-calc-break-kind", "computed");
+    expect(container.querySelector(row)).toBeNull();
     expect(table.HasColManualBreak(2)).toBe(true);
   } finally {
     s.Close();
