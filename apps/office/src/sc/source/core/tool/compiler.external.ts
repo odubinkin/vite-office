@@ -16,6 +16,14 @@ const quotedNative = /^'((?:[^']|'')*)'#\$?(?:'((?:[^']|'')+)'|([\p{L}\p{N}_]+))
 const singleAddress = /^\$?[A-Za-z]+\$?[1-9][0-9]*/u;
 const rangeAddress = /^\$?[A-Za-z]+\$?[1-9][0-9]*:\.?\$?[A-Za-z]+\$?[1-9][0-9]*/u;
 
+/** Finds a recognized source workbook and sheet qualifier. @param source - Formula suffix. @param excel - Whether the convention uses Excel headers. @returns The complete native qualifier and captured workbook and sheet names. */
+export function FindExternalReferencePrefix(
+  source: string,
+  excel: boolean,
+): RegExpExecArray | null {
+  return excel ? (quotedXlsx.exec(source) ?? unquotedXlsx.exec(source)) : quotedNative.exec(source);
+}
+
 /** Parses a single-sheet external A1 reference with the original compiler token types. @param source - Formula suffix. @param grammar - Source grammar. @param document - Actual Calc document. @param origin - Current formula position. @returns Consumed characters and owned token. */
 export function parseExternalReference(
   source: string,
@@ -25,9 +33,7 @@ export function parseExternalReference(
 ): [number, ScExternalSingleRefToken | ScExternalDoubleRefToken | FormulaErrorToken] | undefined {
   const excel = grammar === FormulaGrammar.Grammar.GRAM_OOXML;
   const bracket = !excel && source.startsWith("[");
-  const prefix = excel
-    ? (quotedXlsx.exec(source) ?? unquotedXlsx.exec(source))
-    : quotedNative.exec(bracket ? source.slice(1) : source);
+  const prefix = FindExternalReferencePrefix(bracket ? source.slice(1) : source, excel);
   if (!prefix) return undefined;
   const offset = prefix[0].length + Number(bracket);
   const address = source.slice(offset);

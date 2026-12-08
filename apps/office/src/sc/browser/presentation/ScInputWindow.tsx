@@ -3,7 +3,9 @@ import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
 import { ScInputTips } from "./ScInputTips";
 import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import { GetInputTyping, readSelection } from "./cell-input-selection";
-import type { SyntheticEvent, FocusEvent } from "react";
+import { useRef, type SyntheticEvent, type FocusEvent } from "react";
+import { browserColor } from "../../../vcl/browser/color";
+import type { ScCellTextRun } from "../editor/cell-text-runs";
 import type { KeyboardEvent } from "react";
 import type { OpCode } from "../../../formula/inc/opcode";
 import {
@@ -38,6 +40,7 @@ export interface ScInputWindowProps {
   readonly lines?: number;
   readonly positionBox: React.ReactNode;
   readonly inputText: string;
+  readonly rangeFinderRuns?: readonly ScCellTextRun[];
   readonly inputTips?: readonly ScInputTip[] | undefined;
   readonly editing: boolean;
   readonly enabledActions: ReadonlySet<CalcInputAction>;
@@ -55,8 +58,11 @@ export interface ScInputWindowProps {
 /** Renders source input-window controls, replacing sum/equals with cancel/accept in native editing mode. @param props - Controlled input-line bindings. @returns Calc formula bar. */
 export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | null {
   const { inputWindow, lines = FORMULA_BAR_MIN_LINES } = props;
+  const rangeOverlay = useRef<HTMLDivElement>(null);
   if (inputWindow && !inputWindow.IsVisible()) return null;
   const expanded = lines > FORMULA_BAR_MIN_LINES;
+  const colored = Boolean(props.rangeFinderRuns?.length);
+  const inputHeight = 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT;
   const controls: readonly (readonly [CalcInputAction, string, LucideIcon])[] = props.editing
     ? [
         ["cancel", "Cancel input", X],
@@ -120,7 +126,18 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
           value={props.inputText}
           rows={lines}
           wrap={expanded ? "soft" : "off"}
-          style={{ height: 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT }}
+          style={{
+            height: inputHeight,
+            ...(colored ? { color: "transparent", caretColor: "#334155" } : {}),
+          }}
+          onScroll={
+            /** Keeps paint-only reference colors aligned with the actual textarea. @param event - Original input scroll. @returns Nothing. */
+            (event) => {
+              if (!rangeOverlay.current) return;
+              rangeOverlay.current.scrollTop = event.currentTarget.scrollTop;
+              rangeOverlay.current.scrollLeft = event.currentTarget.scrollLeft;
+            }
+          }
           onFocus={props.onInputFocus}
           onChange={
             /** Forwards formula or scalar input. @param event - DOM input. @returns Nothing. */ (
@@ -145,6 +162,16 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
           onKeyDown={props.onInputKeyDown}
           className={`${officeTextInputClassName} block w-full resize-none py-[5px] leading-5`}
         />
+        {colored && (
+          <div
+            ref={rangeOverlay}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-2 py-[5px] text-sm leading-5 text-slate-700 ${expanded ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
+            style={{ height: inputHeight }}
+          >
+            <RangeFinderInputPaint value={props.inputText} runs={props.rangeFinderRuns ?? []} />
+          </div>
+        )}
         {props.inputTips?.length ? (
           <ScInputTips tips={props.inputTips} style={{ insetInlineStart: 0, top: 0 }} />
         ) : null}
@@ -206,4 +233,31 @@ function ScFunctionWizardButton({
       <SquareFunction aria-hidden="true" size={17} />
     </button>
   );
+}
+
+/** Paints the original colored text with the controlled textarea as the editable owner. @param props - Shared draft and source spans. @returns Colored display only. */
+function RangeFinderInputPaint({
+  value,
+  runs,
+}: {
+  readonly value: string;
+  readonly runs: readonly ScCellTextRun[];
+}) {
+  const parts: React.ReactNode[] = [];
+  let offset = 0;
+  for (const run of runs) {
+    if (run.start > offset) parts.push(value.slice(offset, run.start));
+    parts.push(
+      <span
+        key={run.start}
+        data-calc-range-token=""
+        style={{ color: run.color ? browserColor(run.color) : undefined }}
+      >
+        {value.slice(run.start, run.end)}
+      </span>,
+    );
+    offset = run.end;
+  }
+  parts.push(value.slice(offset), "\n");
+  return parts;
 }

@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "HitRangeFinder",
+      "RFMouseMove"
+    ],
+    "upstreamPath": "sc/source/ui/view/gridwin.cxx",
+    "upstreamSymbols": [
+      "ScGridWindow::HitRangeFinder",
+      "ScGridWindow::RFMouseMove"
+    ],
+    "preservedResponsibilities": [
+      "Retains source within-cell corner tolerance, reverse-reference hit order, moving offset and endpoint order and native horizontal overflow arithmetic."
+    ],
+    "omittedResponsibilities": [
+      "Browser editor paint and pointer capture replace platform EditView and VCL paint services; the actual shared controlled formula remains the only editable text."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native formula reference responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.rangefinder.ts",
+          "marker": "HitRangeFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::HitRangeFinder("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::RFMouseMove("
+        }
+      ]
+    }
+  }
+}

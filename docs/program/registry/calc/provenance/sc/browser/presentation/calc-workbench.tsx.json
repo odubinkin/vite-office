@@ -71,7 +71,15 @@
       "Subscribes the active worksheet to the temporary sort preview.",
       "Limits pale blue grid highlighting to the pending sort-range warning.",
       "Exposes the source modeless reference request to the actual worksheet canvas.",
-      "Lets the existing sheet canvas pick references for the active statistical child."
+      "Lets the existing sheet canvas pick references for the active statistical child.",
+      "Binds original slot mode and worksheet pointer completion to the mounted grid.",
+      "Hosts the original zoom dialog and refreshes physical scroll positions after zoom changes.",
+      "Binds calculated source preview ranges to the mounted worksheet grid.",
+      "Binds page-break drag to the existing native view actions and browser pane tracking.",
+      "Routes the mounted handle to the actual cell-shell command, original quick-help and view operations, and current scroll tracking.",
+      "Connects existing formula line and in-cell edit surfaces to the same borrowed reference colors and worksheet gesture owner.",
+      "Includes Goal Seek in the active native reference owner and defers committed edits to the matching result question.",
+      "Routes the actual worksheet picker and sheet tabs to the active modeless calculation-table field."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -306,6 +314,38 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sampling.test.tsx",
           "marker": "ports the original three-column periodic sample"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [

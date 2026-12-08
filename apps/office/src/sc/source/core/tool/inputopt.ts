@@ -6,6 +6,7 @@ export interface ScInputValues {
   MoveSelectionDirection: ScDirection;
   MoveSelection: boolean;
   SwitchToEditMode: boolean;
+  ShowReference: boolean;
   ExpandReference: boolean;
   HighlightSelection: boolean;
   LegacyCellSelection: boolean;
@@ -18,6 +19,7 @@ const defaults: Readonly<ScInputValues> = {
   MoveSelectionDirection: ScDirection.DIR_BOTTOM,
   MoveSelection: true,
   SwitchToEditMode: false,
+  ShowReference: true,
   ExpandReference: false,
   HighlightSelection: true,
   LegacyCellSelection: false,
@@ -53,6 +55,11 @@ export class ScInputOptions {
   /** Returns whether Enter starts in-cell editing when input is idle. @returns Whether Enter starts editing. */
   GetEnterEdit(): boolean {
     return this.values.SwitchToEditMode;
+  }
+
+  /** Reads the native setting for formula reference highlighting. @returns Whether RangeFinder is shown. */
+  GetRangeFinder(): boolean {
+    return this.values.ShowReference;
   }
 
   /** Returns the original expansion policy used by reference edits. @returns Whether to expand references. */

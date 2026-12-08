@@ -126,6 +126,7 @@ it("retains the complete standardbar resource and projects connected controls wi
     ".uno:Cut",
     ".uno:Copy",
     ".uno:Paste",
+    ".uno:FormatPaintbrush",
     ".uno:ResetAttributes",
     ".uno:Undo",
     ".uno:Redo",

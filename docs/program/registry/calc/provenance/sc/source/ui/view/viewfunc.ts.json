@@ -27,7 +27,10 @@
       "AppendTable",
       "ToggleSheetRTL",
       "DeleteContents",
-      "FillSeries"
+      "FillSeries",
+      "RemoveManualBreaks",
+      "AdjustPrintZoom",
+      "FillAuto"
     ],
     "upstreamSymbols": [
       "GetSelectionPattern",
@@ -68,7 +71,12 @@
       "Forwards native protect and unprotect view operations to the document function.",
       "Applies the original cursor or mark through the worksheet view.",
       "Attaches the native import to the actual worksheet view.",
-      "Exposes the original Fill Series method through the active Calc view."
+      "Exposes the original Fill Series method through the active Calc view.",
+      "Routes native manual-break functions through the existing worksheet view shell.",
+      "Exposes the source print zoom adjustment on the live worksheet view.",
+      "Exposes original AutoFill as a native view operation with workbook-shell ownership.",
+      "Exposes the original MoveBlockTo operation to the grid drop owner through the native view function class.",
+      "Exposes the original same-document LinkBlock through the native sheet view owner."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -270,6 +278,34 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
           "marker": "ports tdf127113"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [
@@ -368,6 +404,26 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
           "marker": "ScViewFunc::FillSeries"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::RemoveManualBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::AdjustPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillAuto("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::MoveBlockTo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx",
+          "marker": "ScViewFunc::LinkBlock"
         }
       ]
     }

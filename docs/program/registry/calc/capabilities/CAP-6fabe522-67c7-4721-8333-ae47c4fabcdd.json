@@ -1,0 +1,433 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd",
+    "capabilityId": "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd",
+    "suite": "calc",
+    "subsystem": "multiple-operations",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc evaluates native calculation tables through the Multiple Operations dialog and persistent formulas",
+    "assertions": [
+      "The Data command opens the original three-reference modeless dialog and submits a typed ScTabOpItem.",
+      "Column, row and two-input calculations generate native mixed-axis references across the original selected block.",
+      "The original interpreter substitutes live reference coordinates and recalculates their dependents before restoring ordinary results.",
+      "The operation respects selected block protection and records native undo and redo with a content snapshot.",
+      "OpenFormula export and reload preserve dynamic table formulas and their original input dependencies."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects the original three modeless reference edits over the actual native-shaped sheet and formula owners."
+    },
+    "gaps": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting.",
+      "The current address engine handles internal references and the active workbook's supported address conventions.",
+      "The scope covers native Calc table formulas and ODS. Excel dataTable structured import and export remain separate."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/formula/inc/core_resource.hrc",
+          "marker": "ocTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "case ocTableOp:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/formula/source/core/api/FormulaCompiler.cxx",
+          "marker": "FormulaCompiler::Factor"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "ScRefAddress::GetRefString"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/strings.hrc",
+          "marker": "STR_NOFORMULASPECIFIED"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_UNDO_TABOP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
+          "marker": "ScTabOpParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScTabOpParam::ScTabOpParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/tabopparams.hxx",
+          "marker": "struct ScInterpreterTableOpParams"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty( const ScRange&"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::AddTableOpFormulaCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetTableOpDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "SetTableOpDirtyOnRangeHandler"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/formulacell.hxx",
+          "marker": "IsDirtyOrInTableOpDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/formulacell.hxx",
+          "marker": "NeedsInterpret"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::ResetDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::SetTableOpDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "ScFormulaCell::Notify"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "bool ConvertSingleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "bool ConvertDoubleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ScTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::PopSingleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::DoubleRefToRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::ReplaceCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::IsTableOpInRange"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AddOpCode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::TabOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScTabOpItem::ScTabOpItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "ScTabOpDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "IMPL_LINK(ScTabOpDlg, BtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx",
+          "marker": "ScTabOpDlg::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_TABOP:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_OPENDLG_TABOP:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "SID_TABOP"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::TabOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "MultipleOps"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/MultipleOpsOperation.cxx",
+          "marker": "MultipleOpsOperation::runImplementation"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoTabOp::Undo"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoTabOp::Redo"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc_formula.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(TestFormula, testMultipleOperations)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/multipleOperations.py",
+          "marker": "def test_multiple_operations_one_variable(self):"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/calc_tests6/multipleOperations.py",
+          "marker": "def test_multiple_operations_several_formulas(self):"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/multipleoperationsdialog.ui",
+          "marker": "MultipleOperationsDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:TableOperationDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem TableOperationDialog SID_OPENDLG_TABOP"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/formula/inc/core_resource.ts",
+          "marker": "RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF"
+        },
+        {
+          "path": "apps/office/src/formula/source/core/api/FormulaCompiler.ts",
+          "marker": "Factor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScTabOpDlg.tsx",
+          "marker": "ScTabOpDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-goal-seek-workflow.ts",
+          "marker": "CalcGoalSeekWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-table-op-workflow.ts",
+          "marker": "CalcTableOpWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-what-if-workflows.ts",
+          "marker": "CalcWhatIfWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/inc/address.ts",
+          "marker": "ScRefAddress"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scTabOpResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/inc/paramisc.ts",
+          "marker": "ScTabOpParam"
+        },
+        {
+          "path": "apps/office/src/sc/inc/tabopparams.ts",
+          "marker": "ScInterpreterTableOpParams"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.ts",
+          "marker": "InsertTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "InsertTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "ScDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.table-op.ts",
+          "marker": "ScTableOpState"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "ScFormulaCell"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.dirty.ts",
+          "marker": "Notify"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/address.ref-address.ts",
+          "marker": "ConvertSingleRef"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "ScInterpreter"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.reference.ts",
+          "marker": "PopSingleRef"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+          "marker": "ScTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.opcodes.ts",
+          "marker": "operators"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "ScDocFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.table-op.ts",
+          "marker": "ScTabOpItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/tabopdlg.ts",
+          "marker": "ScTabOpDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.table-op.ts",
+          "marker": "SID_OPENDLG_TABOP"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.table-op.ts",
+          "marker": "TabOp"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "OperationType"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/MultipleOpsOperation.ts",
+          "marker": "MultipleOpsOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.table-op.ts",
+          "marker": "ScUndoTabOp"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "picks a formula range and single input"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+          "marker": "evaluates original direct and indirect table formulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+          "marker": "retains the original row-only placement"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+          "marker": "keeps both substitutions live"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+          "marker": "preserves the native three-argument check"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.test.ts",
+          "marker": "retains the native empty-cell dependency notification asymmetry"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071700-MG8GYM/README.md",
+          "marker": "Connect Calc native Multiple Operations dialog and table formulas"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1089"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1090"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1091"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1092"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1093"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-multiple-operations",
+    "scopeLimitations": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting.",
+      "The current address engine handles internal references and the active workbook's supported address conventions.",
+      "The scope covers native Calc table formulas and ODS. Excel dataTable structured import and export remain separate."
+    ]
+  }
+}

@@ -23,6 +23,10 @@ export function HandleWorkspaceShortcut(
   modal: boolean,
 ): void {
   if (event.defaultPrevented || event.nativeEvent.isComposing || modal) return;
+  if (event.key === "Escape" && frame.GetActiveView()?.CancelFormatPaintbrush()) {
+    event.preventDefault();
+    return;
+  }
   const dispatcher = frame.GetDispatcher();
   const shortcut = getBrowserShortcut(event);
   if (shortcut === "F2") {
@@ -36,6 +40,7 @@ export function HandleWorkspaceShortcut(
       event.ctrlKey ||
       event.metaKey ||
       event.key === "F9" ||
+      shortcut === "F4" ||
       shortcut === "Shift+F3" ||
       shortcut === "F8" ||
       shortcut === "Shift+F8" ||
@@ -136,6 +141,31 @@ export function useCalcCommandSource(
   );
 }
 
+/** Applies original Escape priority for the active brush and worksheet clipboard. @param event - Grid key. @param controller - Active Calc view. @param clipboard - Clipboard owner. @returns Whether the brush consumed the key. */
+export function HandleCalcGridEscape(
+  event: KeyboardEvent,
+  controller: CalcViewController,
+  clipboard: CalcClipboardWorkflow,
+): boolean {
+  if (event.key !== "Escape") return false;
+  if (controller.CancelFormatPaintbrush()) {
+    event.preventDefault();
+    return true;
+  }
+  clipboard.CancelPasteMode();
+  return false;
+}
+
+/** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @param frame - Calc view frame. @returns Native command identity. */
+export function FindCalcGridShortcut(
+  event: KeyboardEvent,
+  frame: SfxViewFrame<CalcViewController>,
+): string | undefined {
+  const shortcut = getBrowserShortcut(event);
+  return shortcut === undefined
+    ? undefined
+    : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+}
 /** Resolves native edit accelerators, including the platform's Unicode notation key. @param event - A key from the cell editor or input line. @param frame - Active frame. @returns The matching edit command, when one owns the key. */
 export function FindCalcEditShortcut(
   event: KeyboardEvent<HTMLElement>,
@@ -161,6 +191,7 @@ export function FindCalcEditShortcut(
 }
 
 const editSelectionShortcuts = new Set([
+  ".uno:ToggleRelative",
   ".uno:FocusInputLine",
   ".uno:Bold",
   ".uno:Italic",

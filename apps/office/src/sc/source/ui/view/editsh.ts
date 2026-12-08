@@ -1,4 +1,5 @@
 /** @fileoverview Calc edit shell character formatting state and attribute dispatch. */
+import { ScRefFinder } from "../../core/tool/reffind";
 import type { TransliterationFlags } from "../../../../i18nutil/inc/transliteration";
 import type { ESelection } from "../../../../editeng/inc/ESelection";
 import { ToggleUnicodeCodepoint } from "../../../../i18nutil/source/utility/unicode";
@@ -276,4 +277,19 @@ export function ExecuteTransliteration(view: ScEditSelection, mode: Transliterat
   return view.input
     .EnsureEditEngine(view.doc, view.position, view.draft)
     .TransliterateText(...view.selection, mode);
+}
+
+/** Toggles references at the editor's native UTF-16 selection. @param view - Current editor. @returns Draft and converted selection if a reference was found. */
+export function ExecuteToggleRelative(
+  view: ScEditSelection,
+): readonly [string, readonly [number, number]] | undefined {
+  const finder = new ScRefFinder(
+    view.draft,
+    view.position,
+    view.doc,
+    view.doc.GetAddressConvention(),
+  );
+  finder.ToggleRel(...view.selection);
+  if (finder.GetFound()) return [finder.GetText(), [finder.GetSelStart(), finder.GetSelEnd()]];
+  return undefined;
 }

@@ -1,8 +1,19 @@
 /** @fileoverview Original normal-grid and header selection function sets after browser hit testing. */
-import { ScAddress } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import type { ScTabView } from "../inc/tabview";
 import type { ScModule } from "../../../inc/scmod";
-import { ScRefType } from "../inc/viewdata";
+import { ScMarkData } from "../../../inc/markdata";
+import { ScEditableTester } from "../docshell/editable";
+import { ScFillMode, ScRefType } from "../inc/viewdata";
+/** Original transfer's marked range, handle, cursor and admitted move action. */
+export interface ScCellDragSource {
+  readonly range: ScRange;
+  readonly columnOffset: number;
+  readonly rowOffset: number;
+  readonly cursor: ScAddress;
+  readonly moveAllowed: boolean;
+}
+
 /** Native selection anchor/started ownership;browser callers supply already hit-tested coordinates instead of VCL Point pixels. */
 export class ScViewFunctionSet {
   private m_bAnchor = false;
@@ -13,6 +24,43 @@ export class ScViewFunctionSet {
     private readonly view: ScTabView,
     private readonly module: ScModule | null,
   ) {}
+  /** Resolves the original marked source and drag handle without modifying the live selection. @param position - Cell pressed in the grid. @returns Native source geometry and allowed move state. */
+  BeginDrag(position: ScAddress): ScCellDragSource | undefined {
+    const data = this.view.GetViewData();
+    const originalMarks = data.GetMarkData();
+    if (
+      this.module?.IsFormulaMode() ||
+      data.GetFillMode() !== ScFillMode.NONE ||
+      position.Tab() !== data.CurrentTabForData() ||
+      (!this.m_bAnchor && originalMarks.IsMultiMarked()) ||
+      !originalMarks.IsCellMarked(position.Col(), position.Row()) ||
+      originalMarks.GetSelectCount() !== 1
+    )
+      return undefined;
+    const marks = new ScMarkData(originalMarks);
+    marks.MarkToSimple();
+    if (!marks.IsMarked() || marks.IsMultiMarked()) return undefined;
+    const range = new ScRange(marks.GetMarkArea());
+    const tab = position.Tab();
+    range.aStart.SetTab(tab);
+    range.aEnd.SetTab(tab);
+    const doc = data.GetDocument();
+    const [left, top, , right, bottom] = range.GetVars();
+    return {
+      range,
+      columnOffset: position.Col() - left,
+      rowOffset: position.Row() - top,
+      cursor: new ScAddress(data.GetCurX(), data.GetCurY(), tab),
+      moveAllowed: ScEditableTester.CreateAndTestBlock(
+        doc,
+        tab,
+        left,
+        top,
+        right,
+        bottom,
+      ).IsEditable(),
+    };
+  }
   /** Original anchor flag assignment. @param value - Anchor active. @returns Nothing. */ SetAnchorFlag(
     value: boolean,
   ): void {

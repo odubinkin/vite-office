@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "xlsx-file-filter",
     "capabilityIds": [
-      "CAP-1d1d48a3-5a10-4373-876c-fa5f18a62db9"
+      "CAP-1d1d48a3-5a10-4373-876c-fa5f18a62db9",
+      "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,13 +19,17 @@
       "evidence": [
         "apps/office/src/sc/source/core/tool/compiler.external.ts",
         "apps/office/src/sc/source/core/tool/compiler.external.test.ts",
-        "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx#CreateStringFromExternal"
+        "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx#CreateStringFromExternal",
+        "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx"
       ],
-      "justification": "Compiles source-indexed SpreadsheetML and ODF/native external A1 operands into the original single and double reference tokens. Uses genuine address, reference data and shared string owners. External range-name expansion, cross-sheet references and interpreter evaluation are pending. Keeps native external reference formatting beside external address and token scanning.",
+      "justification": "Compiles source-indexed SpreadsheetML and ODF/native external A1 operands into the original single and double reference tokens. Uses genuine address, reference data and shared string owners. External range-name expansion, cross-sheet references and interpreter evaluation are pending. Keeps native external reference formatting beside external address and token scanning.\nM24HEP: Shares existing supported external reference qualifiers with the original reference finder.",
       "knownViolations": [],
       "localSymbols": [
         "parseExternalReference",
-        "CreateStringFromExternal"
+        "CreateStringFromExternal",
+        "FindExternalReferencePrefix"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/core/tool/compiler.cxx",

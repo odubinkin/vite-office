@@ -5,6 +5,7 @@ import type { CalcSheetWorkflows } from "./calc-sheet-workflows";
 export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
   return Boolean(
     workflows.controller.links.IsOpen() ||
+    workflows.controller.zoom.dialogs.GetSnapshot() ||
     workflows.showChanges.IsOpen() ||
     workflows.changeComment.IsOpen() ||
     workflows.styleExample.dialogs.GetSnapshot() ||
@@ -21,6 +22,9 @@ export function HasOpenSheetDialog(workflows: CalcSheetWorkflows): boolean {
     workflows.databaseRanges.dialogs.GetSnapshot() ||
     workflows.labelRanges.dialogs.GetSnapshot() ||
     workflows.consolidation.dialogs.GetSnapshot() ||
+    workflows.whatIf.tableOperation.dialogs.GetSnapshot() ||
+    workflows.whatIf.goalSeek.dialogs.GetSnapshot() ||
+    workflows.whatIf.goalSeek.questions.GetSnapshot() ||
     workflows.dataForm.dialogs.GetSnapshot() ||
     workflows.quickSort.IsOpen() ||
     workflows.duplicateRecords.dialogs.GetSnapshot() ||

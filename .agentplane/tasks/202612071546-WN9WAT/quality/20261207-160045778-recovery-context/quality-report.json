@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071546-WN9WAT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T16:00:45.778Z",
+  "verdict": "pass",
+  "summary": "Native Calc selected-block move and copy verified.",
+  "evaluated_sha": "04589cd33ac9c7d66a32075c396552e704e8769d",
+  "blueprint_digest": "bb19c3dc692992625679dc96407af4c56a238787d797fd99822b00081d7bb438",
+  "findings": [
+    "Mounted drag and release preserve native source admission, destination marks and source-offset cursor; native clipboard update and Undo/Redo cover overlap, formulas, notes and failed target protection."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071546-WN9WAT/README.md",
+    "output/calc-next/blockdrag-final-tests.log",
+    "output/calc-next/blockdrag-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

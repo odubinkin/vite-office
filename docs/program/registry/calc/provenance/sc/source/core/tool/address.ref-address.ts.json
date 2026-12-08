@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/address.ref-address.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ConvertSingleRef",
+      "ConvertDoubleRef"
+    ],
+    "upstreamPath": "sc/source/core/tool/address.cxx",
+    "upstreamSymbols": [
+      "bool ConvertSingleRef",
+      "bool ConvertDoubleRef"
+    ],
+    "preservedResponsibilities": [
+      "Converts original internal references with the document's native address convention and the relative flags for both endpoints."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/tool/address.ref-address.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native calculation-table responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/address.ref-address.ts",
+          "marker": "ConvertSingleRef"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "bool ConvertSingleRef"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/address.cxx",
+          "marker": "bool ConvertDoubleRef"
+        }
+      ]
+    }
+  }
+}

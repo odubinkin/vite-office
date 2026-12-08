@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071144-RKMNQP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T12:03:48.902Z",
+  "verdict": "pass",
+  "summary": "Native Duplicate Sheet dispatch, names, grouping, and history match the represented baseline.",
+  "evaluated_sha": "2f9b6af05a5d9eb872cc9d8509c2fbccfc05b11e",
+  "blueprint_digest": "f12dc592a1729390bd6a590e728cec52bfb746aa73b72d136abe51334c4d7447",
+  "findings": [
+    "Persistent scenario settings and view data follow the original initial copy and redo lookup rules."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071144-RKMNQP/README.md",
+    "85 tests with one worker across 13 affected suites",
+    "42 validated markers across 12 covered runtime modules",
+    "docs/program/calc-upstream-suspected-issues.md#calc-1065"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Drawings and macro modules outside the represented worksheet model are excluded."
+  ]
+}

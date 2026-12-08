@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071620-8H159B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T16:57:33.528Z",
+  "verdict": "pass",
+  "summary": "Native Calc Goal Seek solver, Sfx slots, ref dialog and XGoalSeek verified.",
+  "evaluated_sha": "93691331f8f0635803162198c65a28bd1b1f2171",
+  "blueprint_digest": "d9fcea6b42302c4351904f45938ae007554b839c9749d84a20d38e2c0a7bab38",
+  "findings": [
+    "Original four model tests and mounted goalSeek.ods source UI pass, including exact long-chain value; restored scalar and formula precision-as-shown paths, worksheet reference ownership, confirmation and numeric Undo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071620-8H159B/README.md",
+    "output/calc-next/goalseek-related-tests.log",
+    "output/calc-next/goalseek-final-tests.log",
+    "output/calc-next/goalseek-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

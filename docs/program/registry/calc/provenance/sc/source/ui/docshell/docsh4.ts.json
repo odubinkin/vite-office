@@ -10,19 +10,24 @@
       "ApplyPageStyle",
       "PageStyleModified",
       "DoRecalc",
-      "DoHardRecalc"
+      "DoHardRecalc",
+      "SetPrintZoom",
+      "ApplyPrintZoom",
+      "GetPrintZoom"
     ],
     "upstreamPath": "sc/source/ui/docshell/docsh4.cxx",
     "upstreamSymbols": [
       "ScDocShell::ExecutePageStyle",
       "ScDocShell::PageStyleModified",
       "ScDocShell::DoRecalc",
-      "ScDocShell::DoHardRecalc"
+      "ScDocShell::DoHardRecalc",
+      "ScDocShell::SetPrintZoom("
     ],
     "preservedResponsibilities": [
       "Applies original Page Style slot output, rebinds renamed shared style usages, and invalidates their page geometry.",
       "Routes ordinary and hard recalculation through the document and publishes source refresh hints.",
-      "Adjusts used row heights and invalidates sheets with the changed cell style."
+      "Adjusts used row heights and invalidates sheets with the changed cell style.",
+      "Updates the two native reset items on the current page style and refreshes print geometry and history."
     ],
     "omittedResponsibilities": [
       "Printer-dependent page layout, warnings and the standalone header/footer command remain outside this source slice."
@@ -48,6 +53,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-style-example.test.tsx",
           "marker": "creates a cell style from cursor attributes"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh4.ts",
+          "marker": "SetPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -70,6 +83,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/undo/undostyl.cxx",
           "marker": "lcl_DocStyleChanged"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "ScDocShell::SetPrintZoom("
         }
       ]
     }

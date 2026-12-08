@@ -73,6 +73,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-duplicate-records.test.tsx",
           "marker": "ports tdf85976"
+        },
+        {
+          "path": "apps/office/src/sc/inc/appoptio.ts",
+          "marker": "GetZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
@@ -115,6 +123,10 @@
         {
           "path": "vendor/libreoffice-reference/officecfg/registry/schema/org/openoffice/Office/Calc.xcs",
           "marker": "oor:name=\"HandleDuplicateRecords\""
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/appoptio.hxx",
+          "marker": "GetSynchronizeZoom()"
         }
       ]
     },
@@ -124,7 +136,8 @@
       "GetDetectiveAuto",
       "SetDetectiveAuto",
       "GetStatusFunc",
-      "SetStatusFunc"
+      "SetStatusFunc",
+      "GetSynchronizeZoom()"
     ],
     "localSymbols": [
       "ScAppOptions",
@@ -135,7 +148,10 @@
       "GetUserList",
       "SetUserList",
       "GetDuplicateRecordsOptions",
-      "SetDuplicateRecordsOptions"
+      "SetDuplicateRecordsOptions",
+      "GetZoom",
+      "GetZoomType",
+      "GetSynchronizeZoom"
     ],
     "preservedResponsibilities": [
       "Owns the default-on Calc application preference independently of workbook state.",
@@ -144,7 +160,8 @@
       "Owns the original recent function IDs, defaults and copies inside Calc application options.",
       "Retains the original application-scoped favorite function identity set.",
       "Owns the original application preference alongside the existing browser Calc host options.",
-      "Keeps the original application-level header, row orientation and remove flags and their defaults."
+      "Keeps the original application-level header, row orientation and remove flags and their defaults.",
+      "Keeps native layout zoom settings with Calc application options."
     ],
     "omittedResponsibilities": [
       "Only the represented Detective responsibilities are ported."

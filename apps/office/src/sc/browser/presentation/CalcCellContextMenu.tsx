@@ -9,6 +9,7 @@ import {
   calcAuditingPopupItems,
   calcCellEditPopupItems,
   calcCellPopupItems,
+  calcPageBreakPopupItems,
   calcColumnHeaderPopupItems,
   calcRowHeaderPopupItems,
   getCalcPopupCommandResource,
@@ -45,6 +46,7 @@ export function CalcCellContextMenu({
     position: { x: number; y: number };
     view: CalcViewController["viewData"];
     auditing: boolean;
+    pageBreak?: boolean;
     editing?: boolean;
     header?: "row" | "column";
   }>();
@@ -58,7 +60,12 @@ export function CalcCellContextMenu({
         frame.GetDispatcher().ExecutePopup(
           /** Projects the original registered popup. @param name - Native popup resource. @returns Nothing. */
           (name) =>
-            setPopup({ position: { x, y }, view: controller.viewData, auditing: name === "audit" }),
+            setPopup({
+              position: { x, y },
+              view: controller.viewData,
+              auditing: name === "audit",
+              pageBreak: name === "cell" && controller.viewData.IsPagebreakMode(),
+            }),
         );
       }
       /** Displays the native EditShell popup with the captured browser selection. @param event - Context request. @param editor - Actual editor. @returns Nothing. */
@@ -204,6 +211,10 @@ export function CalcCellContextMenu({
     inactive ||
     !popup ||
     popup.view !== controller.viewData ||
+    (!popup.editing &&
+      !popup.header &&
+      !popup.auditing &&
+      Boolean(popup.pageBreak) !== controller.viewData.IsPagebreakMode()) ||
     (popup.editing
       ? !controller.inputHandler.IsInputMode()
       : !popup.header && popup.auditing !== controller.GetViewShell().IsAuditShell())
@@ -218,7 +229,9 @@ export function CalcCellContextMenu({
             ? `Calc ${popup.header} header context menu`
             : popup.auditing
               ? "Calc Detective context menu"
-              : "Calc cell context menu"
+              : popup.pageBreak
+                ? "Calc page break context menu"
+                : "Calc cell context menu"
       }
       commandSource={source}
       position={popup.position}
@@ -234,7 +247,10 @@ export function CalcCellContextMenu({
               )
             : popup.auditing
               ? calcAuditingPopupItems
-              : selectAvailableMenuItems(calcCellPopupItems, source)
+              : selectAvailableMenuItems(
+                  popup.pageBreak ? calcPageBreakPopupItems : calcCellPopupItems,
+                  source,
+                )
       }
       onClose={/** Closes the active cell popup. @returns Nothing. */ () => setPopup(undefined)}
     />

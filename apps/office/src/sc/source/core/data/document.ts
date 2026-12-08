@@ -321,6 +321,13 @@ export class ScDocument {
   protected pDetOpList: documen4.ScDetOpList | undefined;
   IsDetectiveDirty = documen4.IsDetectiveDirty;
   SetDetectiveDirty = documen4.SetDetectiveDirty;
+  protected maGoalSeekSettings = new documen4.ScGoalSeekSettings();
+  GetGoalSeekSettings = documen4.GetGoalSeekSettings;
+  SetGoalSeekSettings = documen4.SetGoalSeekSettings;
+  Solver = documen4.Solver;
+  InsertTableOp = documen4.InsertTableOp;
+  SetDirty = documen4.SetDirty;
+  readonly tableOp = new documen4.ScTableOpState();
   GetDetOpList = documen4.GetDetOpList;
   SetDetOpList = documen4.SetDetOpList;
   AddDetectiveOperation = documen4.AddDetectiveOperation;
@@ -875,14 +882,8 @@ export class ScDocument {
     this.nFormulaTrackCount = (this.nFormulaTrackCount + 1) & 0xffff;
   }
   RemoveFromFormulaTrack = documen7.RemoveFromFormulaTrack;
-  /** Performs native two-pass single-cell tracking, including contiguous-row hint compression. Bulk/area/group/script services are not represented. @param id - Hint ID. @returns Nothing. */
-  TrackFormulas(id: SfxHintId = SfxHintId.ScDataChanged): void {
-    return documen7.TrackFormulas.call(this, id);
-  }
-  /** Calculates represented dirty scalar formulas from the real tree; re-scan after recursive reads remove other tree nodes. @param onlyForced - Native forced-only mode. @returns Nothing. */
-  CalcFormulaTree(onlyForced = false): void {
-    return documen7.CalcFormulaTree.call(this, onlyForced);
-  }
+  TrackFormulas = documen7.TrackFormulas;
+  CalcFormulaTree = documen7.CalcFormulaTree;
   CalcAll = documen7.CalcAll;
   SetAllFormulasDirty = documen7.SetAllFormulasDirty;
   /** Writes supported numeric formula content through the existing sheet/column owner chain. @param position - Cell. @param source - Formula. @param grammar - ODFF grammar. @returns Nothing. */

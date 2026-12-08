@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "block-drag",
+    "capabilityIds": [
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/gridwin.drag-drop.ts",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx"
+      ],
+      "justification": "Retains native private drop dimensions, handle and cursor offsets, filtered admission, scenario checks and destination selection.\nM2GXK5: Preserves source direction, overlap and filtered-row admission, offset corrections, structural phase order and native compound history.",
+      "knownViolations": [],
+      "localSymbols": [
+        "AcceptPrivateDrop",
+        "DropTransferObj"
+      ],
+      "upstreamFile": "sc/source/ui/view/gridwin.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::AcceptPrivateDrop",
+        "ScGridWindow::DropTransferObj",
+        "lcl_MakeDropRange"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

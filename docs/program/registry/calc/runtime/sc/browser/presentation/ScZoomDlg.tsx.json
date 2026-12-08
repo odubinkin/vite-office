@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScZoomDlg.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "zoom",
+    "capabilityIds": [
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScZoomDlg.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/cui/source/dialogs/zoom.cxx",
+        "vendor/libreoffice-reference/cui/uiconfig/ui/zoomdialog.ui"
+      ],
+      "justification": "Presents the original zoom factor group, radio order and modified-only dialog response with native browser controls.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScZoomDlg"
+      ],
+      "upstreamFile": "cui/source/dialogs/zoom.cxx",
+      "upstreamSymbols": [
+        "SvxZoomDialog::SvxZoomDialog"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

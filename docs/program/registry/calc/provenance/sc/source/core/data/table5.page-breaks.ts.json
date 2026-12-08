@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "UpdatePageBreaks",
+      "SetPageSize",
+      "SetRepeatArea"
+    ],
+    "upstreamPath": "sc/source/core/data/table5.cxx",
+    "upstreamSymbols": [
+      "ScTable::UpdatePageBreaks",
+      "ScTable::SetPageSize",
+      "ScTable::SetRepeatArea"
+    ],
+    "preservedResponsibilities": [
+      "Distributes native page breaks across columns and compressed row geometry with repeated areas and source fit options."
+    ],
+    "omittedResponsibilities": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native zoom responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+          "marker": "UpdatePageBreaks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::UpdatePageBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::SetPageSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::SetRepeatArea("
+        }
+      ]
+    }
+  }
+}

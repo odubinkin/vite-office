@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/tool/reffind.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScRefFinder"
+    ],
+    "upstreamPath": "sc/source/core/tool/reffind.cxx",
+    "upstreamSymbols": [
+      "ScRefFinder::ToggleRel",
+      "lcl_NextFlags",
+      "ExpandToText"
+    ],
+    "preservedResponsibilities": [
+      "Preserves original selection expansion and native flag cycling over the shared address parser and formatter."
+    ],
+    "omittedResponsibilities": [
+      "Formula references use the current address conventions and represented workbook-link qualifiers. Unrepresented external Excel headers remain outside the address slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/reffind.ts",
+          "marker": "ScRefFinder"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "cycles marked worksheet formulas through Sheet and F4"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "ScRefFinder::ToggleRel("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "lcl_NextFlags("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "ExpandToText("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/reffind.hxx",
+          "marker": "class ScRefFinder"
+        }
+      ]
+    }
+  }
+}

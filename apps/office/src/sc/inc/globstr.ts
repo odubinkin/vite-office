@@ -49,5 +49,39 @@ export const scMergeResourcesEnglish = Object.freeze({
   STR_UNDO_MERGE: "Merge",
   STR_UNDO_REMERGE: "Split",
   STR_MSSG_MERGECELLS_0: "Cell merge not possible if cells already merged",
+  STR_MSSG_MOVEBLOCKTO_0: "Cell merge not possible if cells already merged!",
   STR_NOMULTISELECT: "This function cannot be used with multiple selections.",
+});
+
+/** Resolved English message for the original worksheet reference conversion. */
+export const STR_ERR_NOREF = "No cell references are found in the selected cells.";
+
+/** Original quick-help text for the worksheet fill handle. */
+export const scFillResourcesEnglish = Object.freeze({
+  STR_QUICKHELP_DELETE: "Delete contents",
+  STR_TIP_RESIZEMATRIX: "Array formula  %1 R × %2 C",
+});
+
+/** Original Goal Seek address, target and native question resource text. */
+export const scGoalSeekResourcesEnglish = Object.freeze({
+  STR_INVALIDFORM: "Undefined name as formula cell.",
+  STR_INVALIDVAR: "Undefined name for variable cell.",
+  STR_INVALIDVAL: "Invalid target value.",
+  STR_NOFORMULA: "Formula cell must contain a formula.",
+  STR_MSSG_SOLVE_0: "Goal Seek succeeded. Result: ",
+  STR_MSSG_SOLVE_1: "\n\nInsert the result into the variable cell?",
+  STR_MSSG_SOLVE_2: "Goal Seek failed.\n\n",
+  STR_MSSG_SOLVE_3: "Insert the closest value (",
+  STR_MSSG_SOLVE_4: ") into the variable cell anyway?",
+});
+
+/** Original Multiple Operations validation message resources. */
+export const scTabOpResourcesEnglish = Object.freeze({
+  STR_NOFORMULASPECIFIED: "No formula specified.",
+  STR_NOCOLROW: "Neither row or column specified.",
+  STR_WRONGFORMULA: "Undefined name or range.",
+  STR_WRONGROWCOL: "Undefined name or wrong cell reference.",
+  STR_NOCOLFORMULA: "Formulas don't form a column.",
+  STR_NOROWFORMULA: "Formulas don't form a row.",
+  STR_UNDO_TABOP: "Multiple operations",
 });

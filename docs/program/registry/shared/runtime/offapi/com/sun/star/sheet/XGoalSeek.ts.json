@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/offapi/com/sun/star/sheet/XGoalSeek.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "shared",
+    "subsystem": "goal-seek",
+    "capabilityIds": [
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/offapi/com/sun/star/sheet/XGoalSeek.ts",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+        "vendor/libreoffice-reference/offapi/com/sun/star/sheet/XGoalSeek.idl"
+      ],
+      "justification": "Represents the actual published goal seek interface and query type with the original cell address and result contracts.",
+      "knownViolations": [],
+      "localSymbols": [
+        "XGoalSeek",
+        "cppu_detail_getUnoType"
+      ],
+      "upstreamFile": "offapi/com/sun/star/sheet/XGoalSeek.idl",
+      "upstreamSymbols": [
+        "published interface XGoalSeek"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

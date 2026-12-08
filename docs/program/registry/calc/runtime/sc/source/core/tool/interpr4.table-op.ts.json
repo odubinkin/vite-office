@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "multiple-operations",
+    "capabilityIds": [
+      "CAP-6fabe522-67c7-4721-8333-ae47c4fabcdd"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/tool/interpr4.table-op.ts",
+        "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx"
+      ],
+      "justification": "Reuses the original dependency cache and temporary evaluation contexts, calculates the live source formula and restores normal results.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScTableOp"
+      ],
+      "upstreamFile": "sc/source/core/tool/interpr4.cxx",
+      "upstreamSymbols": [
+        "ScInterpreter::ScTableOp"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

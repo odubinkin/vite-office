@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/svx/inc/zoomslideritem.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "SvxZoomSliderItem"
+    ],
+    "upstreamPath": "include/svx/zoomslideritem.hxx",
+    "upstreamSymbols": [
+      "class SVX_DLLPUBLIC SvxZoomSliderItem"
+    ],
+    "preservedResponsibilities": [
+      "Preserves the native slider range, percentage and ordered snapping positions."
+    ],
+    "omittedResponsibilities": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/svx/inc/zoomslideritem.ts",
+          "marker": "SvxZoomSliderItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/include/svx/zoomslideritem.hxx",
+          "marker": "class SVX_DLLPUBLIC SvxZoomSliderItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/items/zoomslideritem.cxx",
+          "marker": "SvxZoomSliderItem::SvxZoomSliderItem("
+        }
+      ]
+    }
+  }
+}

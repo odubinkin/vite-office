@@ -1,0 +1,51 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScUndoCopyTab",
+      "RestoreView"
+    ],
+    "upstreamPath": "sc/source/ui/undo/undotab.cxx",
+    "upstreamSymbols": [
+      "ScUndoCopyTab::Undo()",
+      "ScUndoCopyTab::Redo()"
+    ],
+    "preservedResponsibilities": [
+      "Removes grouped copies in reverse and replays original sheet copies in their recorded order."
+    ],
+    "omittedResponsibilities": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native sheet-copy responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+          "marker": "ScUndoCopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoCopyTab::Undo()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoCopyTab::Redo()"
+        }
+      ]
+    }
+  }
+}

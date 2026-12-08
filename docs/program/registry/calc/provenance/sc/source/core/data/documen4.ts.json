@@ -15,7 +15,10 @@
       "AddDetectiveOperation",
       "ClearDetectiveOperations",
       "SetDetOpList",
-      "UpdateLabelRangesOnTab"
+      "UpdateLabelRangesOnTab",
+      "Solver",
+      "InsertTableOp",
+      "SetDirty"
     ],
     "upstreamSymbols": [
       "ScDocument::AddCondFormat",
@@ -23,7 +26,9 @@
       "ScDocument::CompileColRowNameFormula",
       "ScDocument::AddDetectiveOperation",
       "ScDocument::ClearDetectiveOperations",
-      "ScDocument::SetDetOpList"
+      "ScDocument::SetDetOpList",
+      "ScDocument::Solver",
+      "ScDocument::InsertTableOp"
     ],
     "preservedResponsibilities": [
       "Hands conditional rules to their native sheet and resolves the first matching style through a cell's format indexes.",
@@ -31,7 +36,9 @@
       "Recompiles existing label-reference tokens and reattaches their data subscriptions after the dialog applies its pair lists.",
       "Owns the native allocation, mutation and clearing of the workbook replay list.",
       "Updates stored row and column label ranges by the count of inserted sheets.",
-      "Exports the source matrix insertion and spill-check responsibilities on the document core module."
+      "Exports the source matrix insertion and spill-check responsibilities on the document core module.",
+      "Exports the original document4 solver implementation and settings alongside the other original document owner methods.",
+      "Exposes calculation-table placement and occupied-cell dirtying to the existing document owner."
     ],
     "omittedResponsibilities": [
       "Other documen4 mechanisms are outside this module."
@@ -85,6 +92,22 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-matrix-entry.test.tsx",
           "marker": "commits a formula-line array"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "Solver"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "InsertTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [
@@ -119,6 +142,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
           "marker": "ScDocument::InsertMatrixFormula"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::Solver"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertTableOp"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty( const ScRange&"
         }
       ]
     }

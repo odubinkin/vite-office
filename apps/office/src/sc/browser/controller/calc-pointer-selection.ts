@@ -117,12 +117,14 @@ export function MovePointer(this: CalcViewController, position: ScAddress): void
     this["Changed"]();
   }
 }
-/** Ends browser tracking while preserving source anchors for subsequent Shift selection;negative rectangles are committed through native multi-mark conversion. @param this - Actual controller. @returns Nothing. */
-export function EndPointer(this: CalcViewController): void {
+/** Ends browser tracking while preserving source anchors for subsequent Shift selection;negative rectangles are committed through native multi-mark conversion. @param this - Actual controller. @returns Completed pointer surface. */
+export function EndPointer(this: CalcViewController): CalcPointerKind | null {
+  const kind = this["pointerKind"];
   const mark = this.viewData.GetMarkData();
   mark.SetMarking(false);
-  if (this["pointerKind"] && !this.inputHandler.IsFormulaMode()) mark.MarkToSimple();
+  if (kind && !this.inputHandler.IsFormulaMode()) mark.MarkToSimple();
   this["pointerKind"] = null;
   this.viewData.SetSelCtrlMouseClick(false);
   this["Changed"]();
+  return kind;
 }

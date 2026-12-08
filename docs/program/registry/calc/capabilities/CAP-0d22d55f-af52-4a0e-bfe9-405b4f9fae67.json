@@ -1,0 +1,333 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67",
+    "capabilityId": "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67",
+    "suite": "calc",
+    "subsystem": "goal-seek",
+    "type": "model",
+    "maturity": "implemented",
+    "capability": "Calc seeks a formula target through the native document solver and Goal Seek dialog",
+    "assertions": [
+      "Goal Seek reads the live formula, target and variable through native address and number parsing and restores the original trial cell.",
+      "Original iteration, horizontal search, result rounding and dependency behavior match the scoped pinned model regressions.",
+      "The native modeless reference dialog remembers workbook settings and confirms the result before one real undoable numeric entry.",
+      "XGoalSeek exposes the original result and divergence sentinel without committing a trial value.",
+      "The original precision-as-shown behavior for calculation inputs and formula results feeds the actual long-chain workbook."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "The browser projects reference edits and the original confirmation over the actual document, formula, number and Sfx owners."
+    },
+    "gaps": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation.",
+      "The VCL rendering and full UNO spreadsheet service surface remain separate from the consumed XGoalSeek interface.",
+      "Goal Seek settings use the original workbook memory lifetime and existing supported Calc local address and number formatting engines."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/sheet/GoalResult.idl",
+          "marker": "published struct GoalResult"
+        },
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/sheet/XGoalSeek.idl",
+          "marker": "published interface XGoalSeek"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_MSSG_SOLVE_0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_INVALIDFORM"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/paramisc.hxx",
+          "marker": "struct ScSolveParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global2.cxx",
+          "marker": "ScSolveParam::ScSolveParam"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::Solver"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "struct ScGoalSeekSettings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen7.cxx",
+          "marker": "ScDocument::CalcFormulaTree"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen7.cxx",
+          "marker": "ScDocument::TrackFormulas"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx",
+          "marker": "aResult.SetDouble( rDocument.RoundValueAsShown("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx",
+          "marker": "ScInterpreter::GetCellValueOrZero"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/uiitems.cxx",
+          "marker": "ScSolveItem::ScSolveItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/scitems.hxx",
+          "marker": "SCITEM_SOLVEDATA"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "ScSolverDlg::Init"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "IMPL_LINK(ScSolverDlg, BtnHdl"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx",
+          "marker": "ScSolverDlg::SetReference"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/unoobj/docuno.cxx",
+          "marker": "ScModelObj::seekGoal"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_SOLVE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_OPENDLG_SOLVE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "SID_OPENDLG_SOLVE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::Solve"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfunc.cxx",
+          "marker": "ScViewFunc::EnterValue"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/GoalSeekTest.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScGoalSeekTest, testTdf161511_GoalSeek_on_blank_document)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/GoalSeekTest.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScGoalSeekTest, testTdf37341_GoalSeek_long_formula_chain)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/GoalSeekTest.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScGoalSeekTest, testTdf68034_GoalSeek_empty_variable_cell)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/GoalSeekTest.cxx",
+          "marker": "CPPUNIT_TEST_FIXTURE(ScGoalSeekTest, testTdf161616_GoalSeek_no_error_set_upon_failure)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/goalSeek/goalSeek.py",
+          "marker": "def test_goalSeek(self):"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/ui/goalseekdlg.ui",
+          "marker": "GoalSeekDialog"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "SfxVoidItem GoalSeekDialog SID_OPENDLG_SOLVE"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/offapi/com/sun/star/sheet/GoalResult.ts",
+          "marker": "GoalResult"
+        },
+        {
+          "path": "apps/office/src/offapi/com/sun/star/sheet/XGoalSeek.ts",
+          "marker": "XGoalSeek"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcSheetDialogs.tsx",
+          "marker": "CalcSheetDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
+          "marker": "ScReferenceSelection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScSheetQuestionDlg.tsx",
+          "marker": "ScSheetQuestionDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/miscdlgs/ScSolverDlg.tsx",
+          "marker": "ScSolverDlg"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-dialog.ts",
+          "marker": "useCalcReferenceDialogs"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-goal-seek-workflow.ts",
+          "marker": "CalcGoalSeekWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-dialog-lifecycle.ts",
+          "marker": "HasOpenSheetDialog"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-sheet-workflows.ts",
+          "marker": "CalcSheetWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scGoalSeekResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/inc/paramisc.ts",
+          "marker": "ScSolveParam"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.ts",
+          "marker": "Solver"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.ts",
+          "marker": "Solver"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.calculation.ts",
+          "marker": "CalcFormulaTree"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen7.ts",
+          "marker": "TrackFormulas"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.ts",
+          "marker": "ScDocument"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/formulacell.ts",
+          "marker": "Interpret"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/interpr4.ts",
+          "marker": "GetCellValueOrZero"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/app/uiitems.solve.ts",
+          "marker": "ScSolveItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/miscdlgs/solvrdlg.ts",
+          "marker": "ScSolverDlg"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/unoobj/docuno.ts",
+          "marker": "ScModelObj"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.solve.ts",
+          "marker": "GetSolveItem"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.goal-seek.ts",
+          "marker": "Solve"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "uses native validation order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "picks a sheet-qualified reference"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "returns the original zero result"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "finds the correct value with an empty variable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "preserves the original formula value"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "terminates on the original long formula chain"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "restores a trial formula"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts",
+          "marker": "retains the source zero target success"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071620-8H159B/README.md",
+          "marker": "Connect Calc native Goal Seek dialog and document solver"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1086"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1087"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1088"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-goal-seek",
+    "scopeLimitations": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation.",
+      "The VCL rendering and full UNO spreadsheet service surface remain separate from the consumed XGoalSeek interface.",
+      "Goal Seek settings use the original workbook memory lifetime and existing supported Calc local address and number formatting engines."
+    ]
+  }
+}

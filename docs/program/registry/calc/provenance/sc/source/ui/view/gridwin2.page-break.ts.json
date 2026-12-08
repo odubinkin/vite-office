@@ -1,0 +1,60 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "HitPageBreak",
+      "PagebreakMove",
+      "CommitPageBreakDrag"
+    ],
+    "upstreamPath": "sc/source/ui/view/gridwin2.cxx",
+    "upstreamSymbols": [
+      "ScGridWindow::HitPageBreak",
+      "ScGridWindow::PagebreakMove"
+    ],
+    "preservedResponsibilities": [
+      "Owns native preview hit precedence and tolerance, source drag coordinates, print-range replacement and grouped manual-break and page scaling operations."
+    ],
+    "omittedResponsibilities": [
+      "Printing uses the represented source page geometry and configured header/footer heights. Dynamic printer text layout, print overflow and drawing-layer print extents are outside the current print slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native print-boundary responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+          "marker": "HitPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx",
+          "marker": "ScGridWindow::HitPageBreak("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx",
+          "marker": "ScGridWindow::PagebreakMove("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::SetPrintRanges("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/gridwin.hxx",
+          "marker": "SC_PD_BREAK_V"
+        }
+      ]
+    }
+  }
+}

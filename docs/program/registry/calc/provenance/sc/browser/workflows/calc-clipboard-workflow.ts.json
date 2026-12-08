@@ -19,7 +19,8 @@
       "Passes arithmetic choices into native paste and preserves the source overwrite-admission rule.",
       "Dispatches the original paste-as-link slot and VSFD mask through browser clipboard ownership.",
       "Routes the original dialog, typed request, and compound paste repeat through owned clipboard admission.",
-      "Shares retained paste and fill options while preserving the previous move option across Fill Mode."
+      "Shares retained paste and fill options while preserving the previous move option across Fill Mode.",
+      "Connects the real cell pointer gesture to the existing paste bounds, protection and confirmation owners."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -126,6 +127,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-fill-sheets.test.tsx",
           "marker": "opens from the Sheet menu only for a group"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": [

@@ -18,6 +18,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-paste-notes.test.tsx",
           "marker": "ports tdf139858 and tdf160765"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-clipboard-paste.ts",
+          "marker": "ApplyFormatPaintbrush"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
         }
       ],
       "upstream": []
@@ -25,7 +33,8 @@
     "rationale": "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.",
     "responsibilities": [
       "Projects source overwrite and range warnings into the browser and dispatches the admitted move mode.",
-      "Passes the original flags to the native warning for normal, packed and multi-destination paste."
+      "Passes the original flags to the native warning for normal, packed and multi-destination paste.",
+      "Applies native attribute-only paste and consumes a one-shot brush after the completed action."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

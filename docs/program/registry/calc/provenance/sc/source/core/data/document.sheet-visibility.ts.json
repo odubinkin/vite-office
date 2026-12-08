@@ -14,7 +14,9 @@
       "SetVisibleTab",
       "getSheetPaneLayout",
       "setSheetPaneLayout",
-      "sanitizeSheetPane"
+      "sanitizeSheetPane",
+      "getSheetZoom",
+      "setSheetZoom"
     ],
     "upstreamSymbols": [
       "ScDocument::FetchTable",
@@ -24,7 +26,8 @@
     "preservedResponsibilities": [
       "Forwards native display state through the actual ScTable, preserves missing-sheet results and carries the original visible-tab hint.",
       "J0Z0KF worksheet pane checkpoint. The existing detached sheet view carries pane geometry alongside grid visibility and cursor. Valid axes, first and second origins, and active-pane normalization use the document sheet limits.",
-      "Carries optional imported per-table selection flags without changing the live ScMarkData owner or confusing selection with sheet visibility."
+      "Carries optional imported per-table selection flags without changing the live ScMarkData owner or confusing selection with sheet visibility.",
+      "Retains native imported per-sheet view fields while the worksheet shell is absent."
     ],
     "omittedResponsibilities": [
       "Embedded-object view handling and named sheet view holders remain outside this represented Calc view."
@@ -42,6 +45,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "reads the active pane"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document.sheet-visibility.ts",
+          "marker": "getSheetZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [

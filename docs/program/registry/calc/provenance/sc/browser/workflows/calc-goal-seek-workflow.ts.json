@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-goal-seek-workflow.ts",
+    "status": "local-only",
+    "rationale": "Routes the original Tools slot, typed solve request, source question default and accepted native cell edit through the live workbook. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Routes the original Tools slot, typed solve request, source question default and accepted native cell edit through the live workbook.",
+      "Keeps the original Goal Seek workflow registered while it shares a worksheet lifetime with calculation tables."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Routes the original Tools slot, typed solve request, source question default and accepted native cell edit through the live workbook."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-goal-seek-workflow.ts",
+          "marker": "CalcGoalSeekWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

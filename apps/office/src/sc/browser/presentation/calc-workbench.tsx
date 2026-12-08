@@ -1,10 +1,7 @@
 /** @fileoverview Production Calc workbench over canonical model/view/input owners,shared Sfx controls and Writer visual resources. */
 import { useCalcGridTracking } from "./use-calc-grid-tracking";
 import { useBrowserSaveShortcut } from "../../../framework/browser/presentation/use-command-shortcuts";
-import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import type { ScTable } from "../../inc/table";
-import { columnAtPixel, columnPixels } from "./column-geometry";
-import { rowAtPixel, rowPixels } from "./row-geometry";
 import { ColorConfigEntry } from "../../../svtools/source/config/colorcfg";
 import { ScEnterMode, ScInputMode } from "../../inc/global";
 import {
@@ -18,6 +15,8 @@ import {
 import type { KeyboardEvent, SyntheticEvent } from "react";
 import { CalcViewController } from "../controller/calc-view-controller";
 import { ViewOption } from "../../inc/viewopti";
+import { calcWorkbenchGrid } from "./calc-workbench-grid";
+import { overlayRangeFinderText, rangeFinderTextRuns } from "../editor/calc-range-finder-text";
 import { inputTextRuns } from "../editor/cell-text-runs";
 import {
   focusCellInput,
@@ -38,7 +37,8 @@ import { getCalcPopupCommandResource } from "../../uiconfig/scalc/menubar/menuba
 import { CalcSheetDock } from "./CalcSheetDock";
 import { CalcFormattingToolbar } from "./CalcFormattingToolbar";
 import { ScGridWindow } from "./ScGridWindow";
-import { CALC_SPLIT_HANDLE_SIZE, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
+import { calcGridScrollX } from "./calc-grid-axis";
+import { revealCell } from "./calc-reveal-cell";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import { ScInputWindow, type CalcInputAction } from "./ScInputWindow";
 import { ScPosWnd } from "./ScPosWnd";
@@ -53,6 +53,8 @@ import { ScInputValidationAlert } from "./ScInputValidationAlert";
 import { CalcSheetDialogs } from "./CalcSheetDialogs";
 import {
   FindCalcEditShortcut,
+  FindCalcGridShortcut,
+  HandleCalcGridEscape,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -61,6 +63,7 @@ import { useCalcDialog, useCalcReferenceDialogs, useCalcSecondaryDialogs } from 
 import type { ScPrintReferenceInput, ScReferenceSelection } from "./ScPrintAreasDlg";
 import type { CalcSheetWorkflows } from "../workflows/calc-sheet-workflows";
 import { CalcDocumentPropertiesDialog } from "./CalcDocumentPropertiesDialog";
+import { ScZoomDlg } from "./ScZoomDlg";
 import { CalcStatusBar } from "./CalcStatusBar";
 import { CalcFileDialog } from "./CalcFileDialog";
 import { CommandMenuBar } from "../../../framework/browser/presentation/CommandMenuBar";
@@ -103,6 +106,9 @@ export function CalcWorkbench({
     databaseDialog,
     labelRanges,
     consolidation,
+    tableOperation,
+    goalSeek,
+    goalSeekQuestion,
     statisticsDialogs,
     changeDialog,
     validity,
@@ -114,11 +120,16 @@ export function CalcWorkbench({
   const createNames = useCalcDialog(sheetWorkflows.createNamesDialogs);
   const namePaste = useCalcDialog(sheetWorkflows.namePasteDialogs);
   const optionsDialog = useCalcDialog(sheetWorkflows.options.dialogs);
+  const zoomDialog = useCalcDialog(controller.zoom.dialogs);
   const pasteText = useCalcDialog(sheetWorkflows.clipboard.dialogs);
   const validityAlert = useCalcDialog(controller.inputHandler.validityAlerts);
   const printInput = useRef<ScPrintReferenceInput>(null);
+  const whatIfReferenceOpen = Boolean(goalSeek || tableOperation);
   const [referenceSelection, setReferenceSelection] = useState<ScReferenceSelection>();
   const referenceOpen = referenceDialog !== undefined;
+  const referencePicking =
+    referenceOpen &&
+    (referenceSelection?.owner !== referenceDialog || referenceSelection?.picking !== false);
   useBrowserSaveShortcut({
     isActive: true,
     autosave: fileWorkflows,
@@ -152,6 +163,8 @@ export function CalcWorkbench({
     namePaste !== undefined ||
     createNames !== undefined ||
     optionsDialog !== undefined ||
+    zoomDialog !== undefined ||
+    goalSeekQuestion !== undefined ||
     mergeDialog !== undefined ||
     clearContentsDialog !== undefined ||
     databaseDialog?.request.kind === "select" ||
@@ -168,16 +181,25 @@ export function CalcWorkbench({
   if ((modal || referenceOpen || !showSheetTabs) && sheetPopup !== undefined)
     setSheetPopup(undefined);
   const paneLayoutRevision = view.GetPaneLayoutRevision();
+  const zoomRevision = view.GetZoomRevision();
+  const gridInteractions = calcWorkbenchGrid(controller, frame.GetDispatcher());
   const cursorColumn = view.GetCurX(),
     cursorRow = view.GetCurY(),
     activeTab = view.GetTabNumber(),
     inputMode = controller.mode,
     inputFocusRevision = controller.inputWindow.GetFocusRevision();
   const [selectionStart, selectionEnd] = controller.inputSelection;
+  const referenceRuns = rangeFinderTextRuns(
+    gridInteractions.rangeFinder?.list,
+    controller.inputText,
+  );
   const editRuns =
     inputMode === ScInputMode.SC_INPUT_TOP
       ? undefined
-      : inputTextRuns(controller.inputHandler.GetEditEngine(), doc);
+      : overlayRangeFinderText(
+          inputTextRuns(controller.inputHandler.GetEditEngine(), doc),
+          referenceRuns,
+        );
   const sheetRtl = doc.IsLayoutRTL(activeTab);
   const cursorRowHeight = (doc.FetchTable(activeTab) as ScTable).GetRowHeight(cursorRow);
   const source = useCalcCommandSource(frame);
@@ -244,84 +266,9 @@ export function CalcWorkbench({
           client.clientHeight,
         );
     },
-    [controller, doc, activeTab, paneLayoutRevision, sheetRtl],
+    [controller, doc, activeTab, paneLayoutRevision, sheetRtl, zoomRevision],
   );
   useCalcGridTracking(root, controller);
-  const revealCell = useCallback(
-    /** Scrolls only the movable axes needed to reveal a cursor or selection endpoint. @param column - Native column. @param row - Native row. @param kind - Hit surface. @returns Nothing. */
-    (column: number, row: number, kind: "cell" | "column" | "row"): void => {
-      const client = (root.current as HTMLElement).querySelector<HTMLDivElement>('[role="grid"]'),
-        viewport = controller.viewport;
-      if (!client?.clientWidth || !client.clientHeight) return;
-      const table = doc.FetchTable(activeTab) as ScTable;
-      const { left: insetLeft, top: insetTop } = calcGridInsets(view, viewport.rowHeight);
-      const pane = view.GetActivePart();
-      const splitX = pane & 1 ? undefined : viewport.splitColumns;
-      const splitY = pane & 2 ? undefined : viewport.splitRows;
-      const left =
-        columnPixels(table, 0, (splitX?.first ?? viewport.firstColumn) - 1) +
-        (splitX?.displacement ?? viewport.columnOffset);
-      const top =
-        rowPixels(table, 0, (splitY?.first ?? viewport.firstRow) - 1) +
-        (splitY?.displacement ?? viewport.rowOffset);
-      const bodyWidth =
-        splitX?.pixels ??
-        client.clientWidth -
-          insetLeft -
-          (viewport.frozenColumns?.pixels ??
-            (viewport.splitColumns ? viewport.splitColumns.pixels + CALC_SPLIT_HANDLE_SIZE : 0));
-      const bodyHeight =
-        splitY?.pixels ??
-        client.clientHeight -
-          insetTop -
-          (viewport.frozenRows?.pixels ??
-            (viewport.splitRows ? viewport.splitRows.pixels + CALC_SPLIT_HANDLE_SIZE : 0));
-      const x = columnPixels(table, 0, column - 1),
-        right = columnPixels(table, 0, column);
-      const y = rowPixels(table, 0, row - 1),
-        bottom = rowPixels(table, 0, row);
-      const scrollX =
-        kind !== "row" &&
-        column > (viewport.frozenColumns?.last ?? -1) &&
-        (x < left || right > left + bodyWidth);
-      const scrollY =
-        kind !== "column" &&
-        row > (viewport.frozenRows?.last ?? -1) &&
-        (y < top || bottom > top + bodyHeight);
-      controller.ScrollLeading(
-        splitX && scrollX ? (x < left ? x : right - bodyWidth) - left : 0,
-        splitY && scrollY ? (y < top ? y : bottom - bodyHeight) - top : 0,
-      );
-      if (scrollX && !splitX)
-        client.scrollLeft = calcGridScrollX(
-          client,
-          controller.ScrollLeftForColumn(
-            x < left
-              ? column
-              : Math.min(
-                  column,
-                  columnAtPixel(table, Math.max(0, right - bodyWidth), doc.MaxCol()) + 1,
-                ),
-            client.clientWidth,
-          ),
-        );
-      if (scrollY && !splitY)
-        client.scrollTop = controller.ScrollTopForRow(
-          y < top
-            ? row
-            : Math.min(row, rowAtPixel(table, Math.max(0, bottom - bodyHeight), doc.MaxRow()) + 1),
-          client.clientHeight,
-        );
-      if ((scrollX && !splitX) || (scrollY && !splitY))
-        controller.Scroll(
-          calcGridScrollX(client, client.scrollLeft),
-          client.scrollTop,
-          client.clientWidth,
-          client.clientHeight,
-        );
-    },
-    [activeTab, controller, doc, view],
-  );
   useLayoutEffect(
     /** Reveals source cursor movement in the owning grid part. @returns Nothing. */ () => {
       if (restoredViewport.current) {
@@ -339,18 +286,9 @@ export function CalcWorkbench({
           : 0
         : active & 2;
       view.SetActivePart((right | bottom) as ScSplitPos);
-      revealCell(cursorColumn, cursorRow, "cell");
+      revealCell(root.current, controller, cursorColumn, cursorRow, "cell");
     },
-    [
-      controller,
-      view,
-      revealCell,
-      cursorColumn,
-      cursorRow,
-      inputMode,
-      cursorRowHeight,
-      paneLayoutRevision,
-    ],
+    [controller, view, cursorColumn, cursorRow, inputMode, cursorRowHeight, paneLayoutRevision],
   );
   /** Projects original input-handler Command selected-reference collapse before DOM paste or IME starts. @param event - Actual editor command. @returns Nothing. */
   function inputCommand(event: SyntheticEvent<HTMLElement>): void {
@@ -358,13 +296,6 @@ export function CalcWorkbench({
       controller.inputHandler.PrepareReferenceInput();
       setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
-  }
-  /** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @returns Native command identity. */
-  function gridCommand(event: KeyboardEvent): string | undefined {
-    const shortcut = getBrowserShortcut(event);
-    return shortcut === undefined
-      ? undefined
-      : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
   }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
@@ -413,7 +344,7 @@ export function CalcWorkbench({
       event.key.startsWith("Arrow")
     ) {
       event.preventDefault();
-      const command = gridCommand(event);
+      const command = FindCalcGridShortcut(event, frame);
       controller.Commit(
         /** Continues the original direction after completing input. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
@@ -439,7 +370,7 @@ export function CalcWorkbench({
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
       const matrix = event.key === "Enter" && event.shiftKey && (event.ctrlKey || event.metaKey);
-      const command = matrix ? ".uno:JumpToNextCell" : gridCommand(event);
+      const command = matrix ? ".uno:JumpToNextCell" : FindCalcGridShortcut(event, frame);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
@@ -453,7 +384,7 @@ export function CalcWorkbench({
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
-    if (event.key === "Escape") sheetWorkflows.clipboard.CancelPasteMode();
+    if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();
       return;
@@ -486,7 +417,7 @@ export function CalcWorkbench({
       ) ||
       event.key.startsWith("Arrow")
     ) {
-      const command = gridCommand(event);
+      const command = FindCalcGridShortcut(event, frame);
       if (command) {
         event.preventDefault();
         frame.GetDispatcher().Execute(command);
@@ -595,6 +526,7 @@ export function CalcWorkbench({
             lines={view.GetFormulaBarLines()}
             positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
             inputText={controller.Input()}
+            rangeFinderRuns={referenceRuns}
             inputTips={
               inputMode === ScInputMode.SC_INPUT_TOP
                 ? controller.inputHandler.GetInputTips()
@@ -669,7 +601,7 @@ export function CalcWorkbench({
               /** Updates the active native pane before selecting its cell. @param part - Pointer pane. @returns Nothing. */
               (part) => view.SetActivePart(part)
             }
-            referenceMode={referenceOpen || controller.inputHandler.IsFormulaMode()}
+            referenceMode={referencePicking || controller.inputHandler.IsFormulaMode()}
             sortHighlight={
               sortWarning?.request.kind === "warning" ? sortWarning.request.highlight : undefined
             }
@@ -682,17 +614,23 @@ export function CalcWorkbench({
             }
             onReveal={
               /** Reveals native selection endpoints without moving the active cursor. @param position - Endpoint. @param kind - Pointer surface. @returns Nothing. */
-              (position, kind) => revealCell(position.Col(), position.Row(), kind)
+              (position, kind) =>
+                revealCell(root.current, controller, position.Col(), position.Row(), kind)
             }
+            paintbrush={controller.GetFormatPaintbrushState() === true}
             onPointerEnd={
-              /** Ends actual native pointer selection. @returns Nothing. */ () =>
-                referenceOpen ? printInput.current?.End() : controller.EndPointer()
+              /** Ends grid selection. @param cancelled - Whether tracking was cancelled. @returns Nothing. */ (
+                cancelled,
+              ) =>
+                referencePicking
+                  ? printInput.current?.End()
+                  : sheetWorkflows.clipboard.EndGridSelection(cancelled)
             }
             onDrag={
               /** Updates the real reference endpoint during native window tracking. @param position - Endpoint. @returns Nothing. */ (
                 position,
               ) =>
-                referenceOpen
+                referencePicking
                   ? printInput.current?.Move(position)
                   : controller.MovePointer(position)
             }
@@ -723,6 +661,7 @@ export function CalcWorkbench({
             auditCell={getCalcAuditCell(controller, frame)}
             idPrefix="calc"
             viewData={view}
+            {...gridInteractions}
             viewport={controller.viewport}
             inputMode={controller.mode}
             inputText={controller.inputText}
@@ -750,7 +689,7 @@ export function CalcWorkbench({
                 event,
               ) => {
                 const append = event.ctrlKey || event.metaKey;
-                if (referenceOpen) printInput.current?.Start(pos, "cell", append);
+                if (referencePicking) printInput.current?.Start(pos, "cell", append);
                 else controller.StartPointer(pos, event.shiftKey, append);
               }
             }
@@ -760,7 +699,7 @@ export function CalcWorkbench({
                 index,
                 event,
               ) => {
-                if (referenceOpen) {
+                if (referencePicking) {
                   printInput.current?.Start(
                     new ScAddress(
                       kind === "column" ? index : 0,
@@ -850,17 +789,23 @@ export function CalcWorkbench({
             }
             onInputKeyDown={inputKey}
           />
-          <div hidden={!showSheetTabs} inert={referenceOpen && !filterDialog}>
+          <div
+            hidden={!showSheetTabs}
+            inert={referenceOpen && !filterDialog && !whatIfReferenceOpen}
+          >
             <ScTabControl
               viewData={view}
-              canInsert={!doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB}
+              canInsert={
+                !whatIfReferenceOpen && !doc.IsDocProtected() && doc.GetTableCount() <= MAXTAB
+              }
               onContextPopup={
                 /** Admits native selection/formula policy before mounting the shared Writer popup. @param tab - Original target. @param point - Device anchor. @param owner - Actual sheet-tab button. @returns Nothing. */ (
                   tab,
                   point,
                   owner,
                 ) => {
-                  if (modal || !controller.PrepareSheetContextMenu(tab)) return;
+                  if (modal || whatIfReferenceOpen || !controller.PrepareSheetContextMenu(tab))
+                    return;
                   owner.focus({ preventScroll: true });
                   setSheetPopup(point);
                 }
@@ -882,7 +827,8 @@ export function CalcWorkbench({
                 /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
                   tab,
                 ) => {
-                  if (modal || controller.viewData.GetTabNumber() !== tab) return;
+                  if (modal || whatIfReferenceOpen || controller.viewData.GetTabNumber() !== tab)
+                    return;
                   source.Execute(".uno:RenameTable");
                 }
               }
@@ -955,6 +901,24 @@ export function CalcWorkbench({
         {...{ root, controller, source, frame }}
         inactive={modal || referenceOpen}
       />
+      {zoomDialog && (
+        <ScZoomDlg
+          key={zoomDialog.id}
+          model={zoomDialog.request}
+          onAccept={
+            /** Submits the native zoom argument. @param result - Dialog result. @returns Nothing. */
+            (result) => {
+              controller.zoom.dialogs.Complete(zoomDialog.id, result);
+            }
+          }
+          onCancel={
+            /** Cancels the pending zoom dialog. @returns Nothing. */
+            () => {
+              controller.zoom.dialogs.Cancel(zoomDialog.id);
+            }
+          }
+        />
+      )}
       <CalcSheetDialogs
         {...{
           sheetWorkflows,
@@ -975,6 +939,9 @@ export function CalcWorkbench({
           createNames,
           labelRanges,
           consolidation,
+          tableOperation,
+          goalSeek,
+          goalSeekQuestion,
           statisticsDialogs,
           databaseDialog,
           validity,
@@ -986,10 +953,11 @@ export function CalcWorkbench({
         changeDialog={changeDialog}
         referenceInput={printInput}
         onReference={
-          /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @returns Nothing. */ (
+          /** Stores the current native reference owner and highlighted cell range. @param owner - Active reference owner. @param range - Picked range. @param picking - Whether this dialog is selecting a reference. @returns Nothing. */ (
             owner,
             range,
-          ) => setReferenceSelection({ owner, range })
+            picking = true,
+          ) => setReferenceSelection({ owner, range, picking })
         }
       />
       <ScInputValidationAlert controller={controller} alert={validityAlert} />

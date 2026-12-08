@@ -1,0 +1,52 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/gridwin.autofill.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "IsEditableMatrix",
+      "FinishFillTracking",
+      "ResetFillTracking"
+    ],
+    "upstreamPath": "sc/source/ui/view/gridwin.cxx",
+    "upstreamSymbols": [
+      "ScGridWindow::TestMouse",
+      "GetFillMode() == ScFillMode::MATRIX"
+    ],
+    "preservedResponsibilities": [
+      "Recovers the original matrix or AutoFill gesture, native shrink transaction and end of the temporary fill reference."
+    ],
+    "omittedResponsibilities": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/gridwin.autofill.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native AutoFill responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.autofill.ts",
+          "marker": "IsEditableMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::TestMouse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "GetFillMode() == ScFillMode::MATRIX"
+        }
+      ]
+    }
+  }
+}

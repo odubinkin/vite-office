@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+    "status": "local-only",
+    "rationale": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft.",
+      "Routes block dragging through the active worksheet selection function set and native same-sheet drop.",
+      "Routes the actual private drop entry to native cells and refreshes the original view after a complete or partially applied drop."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Binds actual native grid gesture callbacks, worksheet pane scrolling and RangeFinder replacement without retaining a second document or draft."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-grid.ts",
+          "marker": "calcWorkbenchGrid"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

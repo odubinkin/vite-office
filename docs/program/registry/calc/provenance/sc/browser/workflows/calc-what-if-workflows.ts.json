@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-what-if-workflows.ts",
+    "status": "local-only",
+    "rationale": "Groups the two original calculation command lifetimes in the existing browser sheet shell. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Groups the two original calculation command lifetimes in the existing browser sheet shell."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Groups the two original calculation command lifetimes in the existing browser sheet shell."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-what-if-workflows.ts",
+          "marker": "CalcWhatIfWorkflows"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "mouse-reference-selection",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,14 +23,17 @@
         "apps/office/src/sc/browser/controller/pointer-selection.test.ts",
         "apps/office/src/sc/browser/presentation/calc-formula-pointing.test.tsx",
         "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
-        "apps/office/e2e/calc/xlsx-alignment.spec.ts"
+        "apps/office/e2e/calc/xlsx-alignment.spec.ts",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. Updates reference endpoints and emitted formula ranges according to native merge expansion and reversed-anchor handling.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. Updates reference endpoints and emitted formula ranges according to native merge expansion and reversed-anchor handling.\nC8DFJM: Retains source fill reference ownership and supplies original quick-help around the snapped worksheet endpoint.",
       "knownViolations": [],
       "localSymbols": [
         "InitRefMode",
         "UpdateRef",
-        "DoneRefMode"
+        "DoneRefMode",
+        "GetFillQuickHelp"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/view/tabview4.cxx",

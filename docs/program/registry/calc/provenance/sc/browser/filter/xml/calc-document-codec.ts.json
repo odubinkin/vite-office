@@ -120,6 +120,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
           "marker": "persists the signed-short formula bar height"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ]
     },
@@ -153,7 +161,9 @@
       "Restores the workbook command list from validated Worker data.",
       "Restores the original document view state after the worksheet and tracked actions have been decoded.",
       "Restores the native layout flags from the transferred model alongside the existing view state.",
-      "Restores the native view height before the browser attaches the workbook."
+      "Restores the native view height before the browser attaches the workbook.",
+      "Restores the native zoom state when transferring the document from the ODS worker.",
+      "Restores source preview mode alongside the saved worksheet and page view zoom fields."
     ],
     "stackDivergence": {
       "kind": "local-infrastructure",

@@ -24,7 +24,9 @@
       "Connects native Sidebar and function insertion slots to the active Calc frame and current sheet workflow.",
       "Registers the original formula bar visibility and focus slots in the active browser frame.",
       "Registers the original native worksheet commands and resource-derived Ctrl+D accelerator.",
-      "Installs the original Edit Links slot on the active Calc frame."
+      "Installs the original Edit Links slot on the active Calc frame.",
+      "Registers the original zoom slots in the actual Calc frame.",
+      "Registers the original view modes and page-context commands on the active Calc frame."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -123,6 +125,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-links.test.tsx",
           "marker": "breaks and restores ODS area link registrations"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ]
     }

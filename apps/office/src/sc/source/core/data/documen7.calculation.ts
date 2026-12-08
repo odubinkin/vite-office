@@ -5,7 +5,7 @@ import { HardRecalcState } from "./document.modes";
 import type { ScFormulaCell } from "../../../inc/formulacell";
 
 /** Recalculates the actual dirty and volatile formula tree, preserving the user's automatic calculation mode. @param this - Workbook. @param onlyForced - Selects only forced formulas. @returns Nothing. */
-export function CalcFormulaTree(this: ScDocument, onlyForced: boolean): void {
+export function CalcFormulaTree(this: ScDocument, onlyForced = false): void {
   if (this["bCalculatingFormulaTree"]) return;
   const oldAutoCalc = this["bAutoCalc"];
   this["bAutoCalc"] = true;

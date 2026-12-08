@@ -56,7 +56,15 @@
       "Reserves the modified pointer gesture over a URL field before worksheet selection tracking starts.",
       "Carries the native typing signal through the Calc grid edit surface.",
       "Displays both native quick-help surfaces beside the actual input cell in the active worksheet pane.",
-      "Places the preview within the original grid panes without changing the user's marked range."
+      "Places the preview within the original grid panes without changing the user's marked range.",
+      "Projects active brush pointer feedback and forwards cancellation with the original completed capture.",
+      "Applies the active zoom to paint and pointer hits across the original pane geometry.",
+      "Paints the native non-printed background without moving worksheet cells or pane geometry.",
+      "Uses browser pointer capture and visible pane geometry when preview state owns a page boundary gesture.",
+      "Hosts the original fill handle alongside the same worksheet rendering and admits it when grid gestures are available.",
+      "Gives the native RangeFinder pointer admission and paint frames the original worksheet gesture priority.",
+      "Gives authorized block dragging the original marked-grid priority after special gestures and before ordinary selection.",
+      "Projects the active placement frame and action without moving ordinary input and selection owners."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -197,7 +205,7 @@
           "marker": "inserts from the edit popup, copies and opens from the caret"
         },
         {
-          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
           "marker": "typed?: ScInputTyping"
         },
         {
@@ -211,6 +219,34 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-quick-sort.test.tsx",
           "marker": "ports both 500-row stableSorting.ods"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+          "marker": "moves the marked block from its interior"
         }
       ],
       "upstream": [

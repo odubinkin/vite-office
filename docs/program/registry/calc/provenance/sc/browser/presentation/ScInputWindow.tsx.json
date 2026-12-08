@@ -16,7 +16,8 @@
       "Uses the same actual AutoInput draft and native input classification for the formula bar text path.",
       "Uses the browser formula bar draft and selection with the native primary quick-help position.",
       "Shows the original button beside the position box and binds it to the active Sfx Function Wizard command.",
-      "Keeps one browser textarea across height changes with the native position, formula, action and expansion controls."
+      "Keeps one browser textarea across height changes with the native position, formula, action and expansion controls.",
+      "Uses the actual multiline formula field as the sole DOM edit owner and projects source reference colors in its text viewport."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -71,6 +72,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx",
           "marker": "toggles the original Formula Bar child"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
         }
       ]
     }

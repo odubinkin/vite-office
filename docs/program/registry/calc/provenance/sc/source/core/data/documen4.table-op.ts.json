@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen4.table-op.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "InsertTableOp",
+      "BuildTableOperation"
+    ],
+    "upstreamPath": "sc/source/core/data/documen4.cxx",
+    "upstreamSymbols": [
+      "ScDocument::InsertTableOp"
+    ],
+    "preservedResponsibilities": [
+      "Produces native three- and five-reference formulas with mixed absolute and relative axes, original bounds and token cloning on marked tabs."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen4.table-op.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native calculation-table responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.table-op.ts",
+          "marker": "InsertTableOp"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::InsertTableOp"
+        }
+      ]
+    }
+  }
+}

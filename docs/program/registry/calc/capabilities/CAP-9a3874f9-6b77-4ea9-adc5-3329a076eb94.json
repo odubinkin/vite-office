@@ -1,0 +1,214 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94",
+    "capabilityId": "CAP-9a3874f9-6b77-4ea9-adc5-3329a076eb94",
+    "suite": "calc",
+    "subsystem": "ref-conversion",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc cycles the reference types of selected formulas through the original command",
+    "assertions": [
+      "The native Sheet command and default F4 shortcut reach the active worksheet or edit shell.",
+      "The original reference finder cycles local and qualified address flags in the active convention.",
+      "The edit shell updates the draft and selects converted references without committing the cell.",
+      "The worksheet command covers selected ranges and sheets, uses matrix and protection gates and records native before/after history."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser input controls project the existing UTF-16 edit selection and use the same reference finder as the worksheet."
+    },
+    "gaps": [
+      "Formula references use the current address conventions and represented workbook-link qualifiers. Unrepresented external Excel headers remain outside the address slice.",
+      "Change-tracking history production and the LibreOffice legacy key-binding profile require their respective application models."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "ScRefFinder::ToggleRel("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "lcl_NextFlags("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx",
+          "marker": "ExpandToText("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/reffind.hxx",
+          "marker": "class ScRefFinder"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/compiler.cxx",
+          "marker": "ScCompiler::NextSymbol("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun4.cxx",
+          "marker": "ScViewFunc::DoRefConversion()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_ERR_NOREF"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoRefConversion::ScUndoRefConversion("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoRefConversion::DoChange("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoRefConversion::Repeat("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/editsh.cxx",
+          "marker": "case SID_TOGGLE_REL:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_TOGGLE_REL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ToggleRelative SID_TOGGLE_REL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_TOGGLE_REL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh.cxx",
+          "marker": "ScDocShell::ResetKeyBindings("
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/ucalc.cxx",
+          "marker": "testToggleRefFlag"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:ToggleRelative"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/tool/reffind.ts",
+          "marker": "ScRefFinder"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/compiler.external.ts",
+          "marker": "FindExternalReferencePrefix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun4.ref-conversion.ts",
+          "marker": "DoRefConversion"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.ref-conversion.ts",
+          "marker": "ScUndoRefConversion"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/editsh.ts",
+          "marker": "ExecuteToggleRelative"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "STR_ERR_NOREF"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/editsh.ts",
+          "marker": "createCalcEditShellSlots"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-cell-input.ts",
+          "marker": "ToggleRelative"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "CalcViewController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench-keys.ts",
+          "marker": "FindCalcEditShortcut"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "cycles marked worksheet formulas through Sheet and F4"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "converts the formula bar selection without committing"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "changes the whole matrix through its original anchor"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "retains the native Input history entry"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "restores disjoint marked formulas"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "uses the workbook's Excel R1C1 convention"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/reffind.test.ts",
+          "marker": "ports testToggleRefFlag for the complete Calc A1 flag cycle"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/reffind.test.ts",
+          "marker": "ports testToggleRefFlag for newline boundaries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/reffind.test.ts",
+          "marker": "preserves the original recognition of a reference"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071205-M24HEP/README.md",
+          "marker": "Connect Calc cycle cell reference types in the grid and formula editor"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1067"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1068"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-cycle-reference-types",
+    "scopeLimitations": [
+      "Formula references use the current address conventions and represented workbook-link qualifiers. Unrepresented external Excel headers remain outside the address slice.",
+      "Change-tracking history production and the LibreOffice legacy key-binding profile require their respective application models."
+    ]
+  }
+}

@@ -29,6 +29,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-transliteration.test.tsx",
           "marker": "ports the textCase worksheet matrix"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx",
+          "marker": "cycles marked worksheet formulas through Sheet and F4"
         }
       ],
       "upstream": [
@@ -47,6 +51,18 @@
         {
           "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
           "marker": "SID_TRANSLITERATE_SENTENCE_CASE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/editsh.sdi",
+          "marker": "SID_TOGGLE_REL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "ToggleRelative SID_TOGGLE_REL"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "#define SID_TOGGLE_REL"
         }
       ]
     },
@@ -54,7 +70,8 @@
     "upstreamPath": "sc/sdi/editsh.sdi",
     "upstreamSymbols": [
       "SID_SET_SUPER_SCRIPT",
-      "SID_SET_SUB_SCRIPT"
+      "SID_SET_SUB_SCRIPT",
+      "SID_TOGGLE_REL"
     ],
     "localSymbols": [
       "createCalcEditShellSlots"
@@ -62,7 +79,8 @@
     "preservedResponsibilities": [
       "Binds original Calc cell edit-shell slots to the active edit selection and Sfx request lifecycle.",
       "Registers the original slot 5792 with active EditShell state and native label and English platform shortcut metadata.",
-      "Gives the nine direct text commands active-editor precedence while retaining the worksheet Cycle Case slot."
+      "Gives the nine direct text commands active-editor precedence while retaining the worksheet Cycle Case slot.",
+      "Exposes the original cycle slot and accelerator through the shared Calc dispatcher."
     ],
     "omittedResponsibilities": [
       "Operations and device services outside native cell escapement are handled by their own slices."

@@ -1,7 +1,5 @@
 /** @fileoverview Controlled browser rendering of ScGridWindow headers, visible cells and inline input; canonical cell/selection/input state stays with the view controller. */
-import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
 import { ScInputTips } from "./ScInputTips";
-import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import {
   createCalcGridFrames,
@@ -9,9 +7,8 @@ import {
   calcCellEdgeStyle,
   calcMergedBorderStyle,
 } from "./calc-grid-borders";
-import { ScHeaderResizeHandle, type ScHeaderSizing } from "./ScHeaderResizeHandle";
+import { ScHeaderResizeHandle } from "./ScHeaderResizeHandle";
 import { ScOutlineWindow } from "./ScOutlineWindow";
-import type { ScOutlineControl } from "../../source/ui/docshell/olinefun";
 import { ScCellDiagonalBorders } from "./ScCellDiagonalBorders";
 import { ScCellDataBar } from "./ScCellDataBar";
 import { ScCellIconSet } from "./ScCellIconSet";
@@ -34,42 +31,26 @@ import {
   getGridHeaderMark,
   paneClip,
   CalcGridAxis,
-  type CalcGridViewport,
   type CalcPaintBand,
 } from "./calc-grid-axis";
 import { ScViewData as NativeViewData } from "../../source/ui/inc/viewdata";
 import type { ScPatternAttr } from "../../inc/patattr";
-import {
-  useLayoutEffect,
-  type SyntheticEvent,
-  useRef,
-  type KeyboardEvent,
-  type CSSProperties,
-  type MouseEvent,
-  type PointerEvent,
-  type UIEvent,
-} from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { ViewOption } from "../../inc/viewopti";
 import { CellType, ScInputMode } from "../../inc/global";
 import { FontLineStyle } from "../../../tools/inc/fontenum";
 import { SvxFrameDirection as D } from "../../../editeng/inc/frmdir";
 import type { SvxFrameDirectionItem } from "../../../editeng/source/items/frmitems.direction";
 import { ATTR_BORDER, ATTR_PROTECTION, ATTR_WRITINGDIR } from "../../inc/scitems";
-import { ScCellCornerMarks, type ScCellCornerMarksProps } from "./ScCellCornerMarks";
-import type { ScNoteEditor } from "../../source/ui/view/viewfun6";
+import { ScCellCornerMarks } from "./ScCellCornerMarks";
 import { readFormulaHint, useScNoteOverlay } from "./ScNoteOverlay";
 import { ScGridPaneRules } from "./ScGridPaneRules";
 import { ScGridOverlays } from "./ScGridOverlays";
-import { ScGridRangeHighlight, type ScWorksheetVisualAids } from "./ScGridVisualAids";
+import { ScGridRangeHighlight } from "./ScGridVisualAids";
 import { ScDetectiveCircle } from "./ScDetectiveCircle";
 import { ScValidationOverlay } from "./ScValidationOverlay";
-import type { CalcCellPresentation } from "../editor/cell-input";
-import { hasCellRunEffects, type ScCellTextRun } from "../editor/cell-text-runs";
-import {
-  calcGridHyperlinkClick,
-  hitCalcGridHyperlink,
-  type CalcGridHyperlinkProps,
-} from "./calc-grid-hyperlink";
+import { hasCellRunEffects } from "../editor/cell-text-runs";
+import { calcGridHyperlinkClick, hitCalcGridHyperlink } from "./calc-grid-hyperlink";
 import { ScCellText } from "./ScCellText";
 import { ScCellInput } from "./ScCellInput";
 import { getCellTextLayout, setSyntaxColor } from "../../source/ui/view/output2";
@@ -77,52 +58,16 @@ import { calcCellTextLayoutStyle, cellTypography } from "./calc-cell-text-layout
 import type { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { COL_LIGHTGRAY, type Color } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
-import { ScAddress, type ScRange } from "../../inc/address";
-import type { ScSplitPos, ScViewData } from "../../source/ui/inc/viewdata";
-/** Controller contracts corresponding to native grid painting and input routing. */
-export interface ScGridWindowProps extends CalcGridHyperlinkProps {
-  readonly autoFilter?: ScCellCornerMarksProps["workflow"];
-  readonly showNoteAuthor?: boolean;
-  readonly highlightHeaders?: boolean;
-  readonly noteEditor?: ScNoteEditor;
-  readonly sortHighlight?: ScRange | undefined;
-  readonly referenceRange?: ScRange | null;
-  readonly copySource?: Iterable<ScRange> | undefined;
-  readonly visualAids?: ScWorksheetVisualAids;
-  readonly onPointerEnd?: () => void;
-  readonly onActivatePane?: (part: ScSplitPos) => void;
-  readonly onReveal?: (position: ScAddress, kind: "cell" | "column" | "row") => void;
-  readonly onDrag?: (position: ScAddress, kind?: "cell" | "column" | "row") => void;
-  readonly headerSizing?: ScHeaderSizing;
-  readonly idPrefix: string;
-  readonly viewData: ScViewData;
-  readonly onOutline?: (control: ScOutlineControl) => void;
-  readonly viewport: CalcGridViewport;
-  readonly inputMode: ScInputMode;
-  readonly inputText: string;
-  readonly inputSelection?: readonly [number, number];
-  readonly inputRuns?: readonly ScCellTextRun[] | undefined;
-  readonly inputTips?: readonly ScInputTip[] | undefined;
-  readonly getCell: (position: ScAddress) => CalcCellPresentation;
-  readonly onSelect: (position: ScAddress, event: PointerEvent<HTMLDivElement>) => void;
-  readonly onHeader: (
-    kind: "all" | "column" | "row",
-    index: number,
-    event: MouseEvent<HTMLButtonElement>,
-  ) => void;
-  readonly onEdit: (position: ScAddress) => void;
-  readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-  readonly onScroll: (event: UIEvent<HTMLDivElement>) => void;
-  readonly onInput: (
-    value: string,
-    selection: readonly [number, number],
-    typed?: ScInputTyping,
-  ) => void;
-  readonly onInputPointerDown?: () => void;
-  readonly onInputCommand?: (event: SyntheticEvent<HTMLElement>) => void;
-  readonly onInputSelection?: (start: number, end: number, text: string) => void;
-  readonly onInputKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-}
+import { ScAddress } from "../../inc/address";
+import type { ScSplitPos } from "../../source/ui/inc/viewdata";
+import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { ScDragRectOverlay } from "./ScDragRectOverlay";
+import { useScBlockDrag } from "./use-sc-block-drag";
+import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
+import { useScRangeFinder } from "./use-sc-range-finder";
+import { ScAutoFillOverlay } from "./ScAutoFillOverlay";
+import { useScPageBreakDrag } from "./use-sc-page-break-drag";
+export type { ScGridWindowProps } from "./ScGridWindow.types";
 /** Paints a bounded window of actual view-owned cells and emits platform input intents. @param props - Read-only view and controller bindings. @returns Accessible Calc grid. */
 export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const { viewData, viewport, inputMode } = props;
@@ -145,8 +90,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
   const document = viewData.GetDocument();
   const noteOverlay = useScNoteOverlay(editing, props.noteEditor);
   const table = document.FetchTable(tab) as ScTable;
-  const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol());
-  const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow());
+  const factor = viewData.GetZoomedPixelsPerTwip();
+  const zoom = viewData.GetZoomPercent() / 100;
+  const xAxis = new CalcGridAxis(table, viewport, true, document.MaxCol(), factor);
+  const yAxis = new CalcGridAxis(table, viewport, false, document.MaxRow(), factor);
   const headings = xAxis.bands.flatMap(
     /** Pairs column headers with their pane. @param band - Horizontal pane. @returns Headings. */
     (band) =>
@@ -197,6 +144,26 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     rowOutline,
     columnOutline,
   } = calcGridInsets(viewData, viewport.rowHeight);
+  const geometry = { xAxis, yAxis, headerWidth, headerHeight };
+  const rangeFinder = useScRangeFinder(grid, viewData, geometry, props.rangeFinder);
+  const pageBreakDrag = useScPageBreakDrag(
+    grid,
+    viewData,
+    props.pageBreakData,
+    geometry,
+    props.pageBreakDrag,
+    !editing && !props.referenceMode && !props.paintbrush && !props.auditCell,
+  );
+  const blockDrag = useScBlockDrag(
+    grid,
+    viewData,
+    geometry,
+    props.blockDrag,
+    inputMode === ScInputMode.SC_INPUT_NONE &&
+      !props.referenceMode &&
+      !props.paintbrush &&
+      !props.auditCell,
+  );
   const columnLayout = viewport.frozenColumns ? "grid grid-cols-1 grid-rows-1" : "";
   const activePart = viewData.GetActivePart();
   /** Combines left/right and top/bottom view identities. @param x - Horizontal band. @param y - Vertical band. @returns Native pane. */
@@ -249,7 +216,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ? yAxis.ClipSpan(rowBand, y, height)
       : cellInsets(rowBand, y, height);
     editorStyle = {
-      ...(editorPattern ? cellTypography(editorPattern).style : {}),
+      ...(editorPattern ? cellTypography(editorPattern, undefined, zoom).style : {}),
       [inline]: headerWidth + x,
       top: headerHeight + y,
       clipPath: paneClip(top, right, bottom, left, sheetRtl),
@@ -276,10 +243,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const current = currentViewport.current;
     const bounds = (grid.current as HTMLElement).getBoundingClientRect();
     return new ScAddress(
-      new CalcGridAxis(table, current, true, document.MaxCol()).Hit(
+      new CalcGridAxis(table, current, true, document.MaxCol(), factor).Hit(
         calcGridInlineOffset(grid.current as HTMLElement, pointer.clientX) - headerWidth,
       ),
-      new CalcGridAxis(table, current, false, document.MaxRow()).Hit(
+      new CalcGridAxis(table, current, false, document.MaxRow(), factor).Hit(
         pointer.clientY - bounds.top - headerHeight,
       ),
       tab,
@@ -336,7 +303,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             props.onDrag?.(position, kind);
             props.onReveal?.(position, kind);
           }
-          props.onPointerEnd?.();
+          props.onPointerEnd?.(cancelled);
         },
     });
   }
@@ -354,6 +321,17 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       props.onActivatePane?.(pane);
       grid.current?.focus();
     }
+    if (
+      blockDrag.begin(
+        event,
+        position,
+        /** Completes an ordinary click inside the mark. @returns Nothing. */ () => {
+          props.onSelect(position, event);
+          props.onPointerEnd?.(false);
+        },
+      )
+    )
+      return;
     track(
       event,
       "cell",
@@ -382,7 +360,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     const [start, end] = cellInsets(
       band,
       axis.Position(band, index),
-      NativeViewData.ToPixel(size, 1 / 15),
+      NativeViewData.ToPixel(size, factor),
     );
     return column ? paneClip(0, end, 0, start, sheetRtl) : paneClip(start, 0, end, 0);
   }
@@ -398,6 +376,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         ref={grid}
         dir={sheetRtl ? "rtl" : "ltr"}
         role="grid"
+        data-calc-paintbrush={props.paintbrush || undefined}
         aria-label="Spreadsheet"
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}
         aria-colcount={document.MaxCol() + 1 + Number(headers)}
@@ -407,10 +386,16 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         style={
           {
             "--calc-grid-color": gridColor,
-            cursor: props.auditCell || themedCursor ? "crosshair" : undefined,
+            cursor: props.paintbrush
+              ? "copy"
+              : (blockDrag.preview?.cursor ??
+                rangeFinder.cursor ??
+                pageBreakDrag.cursor ??
+                (props.auditCell || themedCursor ? "crosshair" : undefined)),
           } as CSSProperties
         }
         tabIndex={0}
+        {...(props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers)}
         onScroll={props.onScroll}
         onKeyDown={
           /** Leaves nested editor and header keys with their owners. @param event - Platform key. @returns Nothing. */ (
@@ -481,7 +466,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                           (fixedColumn ? 0 : viewport.scrollLeft) +
                           xAxis.Position(band, col),
                         clipPath: headerClip(xAxis, band, col),
-                        width: NativeViewData.ToPixel(table.GetColWidth(col), 1 / 15),
+                        width: NativeViewData.ToPixel(table.GetColWidth(col), factor),
                         height: viewport.rowHeight,
                       }}
                       className={`${fixedColumn ? "sticky z-[1] col-start-1 row-start-1 self-start" : "absolute top-0"} border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100`}
@@ -534,7 +519,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                     (viewport.frozenRows && band.leading ? 0 : viewport.scrollTop) +
                     headerHeight +
                     yAxis.Position(band, r),
-                  height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
+                  height: NativeViewData.ToPixel(table.GetRowHeight(r), factor),
                 }}
               >
                 {headers && (
@@ -549,7 +534,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       [inline]: rowGutter,
                       clipPath: headerClip(yAxis, band, r),
                       width: rowHeader,
-                      height: NativeViewData.ToPixel(table.GetRowHeight(r), 1 / 15),
+                      height: NativeViewData.ToPixel(table.GetRowHeight(r), factor),
                     }}
                     className="sticky z-[3] col-start-1 row-start-1 border-b border-e border-slate-300 bg-slate-50 text-center font-normal data-[highlighted=true]:bg-sky-100"
                   >
@@ -621,6 +606,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         conditionalInfo?.mxColorScale ??
                         (pattern.GetItem(148, conditional) as SvxBrushItem).GetColor();
                     }
+                    if (props.pageBreakData && !props.pageBreakData.Contains(visible))
+                      background = COL_LIGHTGRAY;
                     const type =
                       syntaxMode || showFormulaMarks
                         ? document.GetCellType(position)
@@ -637,7 +624,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                       underline,
                       lineColor,
                       fontColor,
-                    } = cellTypography(pattern, conditional);
+                    } = cellTypography(pattern, conditional, zoom);
                     const color = syntaxMode
                       ? (setSyntaxColor(type) ?? fontColor.getFinalColor())
                       : (cell.color ?? fontColor.getFinalColor());
@@ -864,6 +851,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                               }}
                             >
                               <ScCellText
+                                zoom={zoom}
                                 layout={textLayout}
                                 text={cell.text}
                                 textRuns={cell.textRuns}
@@ -935,6 +923,19 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
           style={{ width: rowGutter, height: columnGutter }}
         />
       )}
+      {blockDrag.preview?.drop && (
+        <ScDragRectOverlay drop={blockDrag.preview.drop} geometry={geometry} rtl={sheetRtl} />
+      )}
+      {props.rangeFinder && (
+        <ScRangeFinderOverlay list={props.rangeFinder.list} view={viewData} geometry={geometry} />
+      )}
+      <ScAutoFillOverlay
+        grid={grid}
+        view={viewData}
+        geometry={geometry}
+        bindings={props.autoFill}
+        enabled={!editing && !props.referenceMode && !props.auditCell && !props.paintbrush}
+      />
       <ScGridPaneRules
         table={table}
         xAxis={xAxis}
@@ -944,6 +945,8 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         headerHeight={headerHeight}
         rtl={sheetRtl}
         showBreaks={viewData.GetOptions().GetOption(ViewOption.PAGEBREAKS)}
+        pageBreakData={props.pageBreakData}
+        drag={pageBreakDrag.drag}
       />
       {editing && editorStyle && props.inputTips?.length ? (
         <ScInputTips
@@ -954,6 +957,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       ) : null}
       {editing && (
         <ScCellInput
+          zoom={zoom}
           label={`Edit cell ${columnLabel(column)}${row + 1}`}
           value={props.inputText}
           selection={props.inputSelection}

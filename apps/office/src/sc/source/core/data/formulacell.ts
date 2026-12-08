@@ -1,13 +1,10 @@
 /** @fileoverview Scalar/local-reference formula cells with native shared-code ownership, reference subscriptions and logical tracking. Iterative cycles and localized formatting remain unsupported. */
+import { Notify, SetTableOpDirty } from "./formulacell.dirty";
 import { MatrixRange } from "./documen4.spill";
 import { DeleteValidCircleAt } from "../tool/detfunc";
-import {
-  SvtListener,
-  type SvtDyingHint,
-  type SvtQueryBase,
-} from "../../../../svl/source/notify/listener";
+import { SvtListener, type SvtQueryBase } from "../../../../svl/source/notify/listener";
 import { ScGlobal } from "../../../inc/global";
-import { SfxHint, SfxHintId } from "../../../../svl/inc/hint";
+import type { SfxHint } from "../../../../svl/inc/hint";
 import {
   ScSingleRefToken,
   ScDoubleRefToken,
@@ -85,6 +82,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   private readonly eTempGrammar: Grammar;
   private cMatrixFlag: ScMatrixMode = ScMatrixMode.NONE;
   private bDirty = true;
+  private bTableOpDirty = false;
   private mbPostponedDirty = false;
   private bSpilled = false;
   private bCompile = false;
@@ -142,7 +140,7 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
 
   /** Clears the represented native dirty state after importing a trusted formula result. @returns Nothing. */
   ResetDirty(): void {
-    this.mbPostponedDirty = this.bDirty = false;
+    this.mbPostponedDirty = this.bDirty = this.bTableOpDirty = false;
   }
   /** Original cached hybrid-string assignment without changing dirty/listening state. @param value - Actual shared string. @returns Nothing. */
   SetHybridString(value: SharedStringConstReference): void {
@@ -682,10 +680,9 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
     this.MaybeInterpret();
     return this.pCode.GetCodeError() === FormulaError.NONE && this.aResult.IsValueNoError();
   }
-  /** Original const overload never interprets. NeedsInterpret uses the existing noniterative, non-table-operation cell profile; those broader owners remain unported. @returns Cached numeric result when interpretation is not needed. */
+  /** Original const overload never interprets. Honors both normal and calculation-table dirty flags. @returns Cached numeric result when interpretation is not needed. */
   IsValueNoErrorConst(): boolean {
-    if (this.bDirty && (this.rDocument.GetAutoCalc() || this.cMatrixFlag !== ScMatrixMode.NONE))
-      return false;
+    if (this.NeedsInterpret()) return false;
     return this.pCode.GetCodeError() === FormulaError.NONE && this.aResult.IsValueNoError();
   }
   /** Reports lazy calculation state. @returns Dirty. */
@@ -694,8 +691,15 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
   }
   /** Evaluates supported scalar formulas on demand with normal noniterative cycle detection. @returns Nothing. */
   private MaybeInterpret(): void {
-    if (this.bDirty && (this.rDocument.GetAutoCalc() || this.cMatrixFlag !== ScMatrixMode.NONE))
-      this.Interpret();
+    if (this.NeedsInterpret()) this.Interpret();
+  }
+  /** Checks the native dirty flags while respecting the active calculation mode. @returns Whether the result needs to be interpreted. */
+  private NeedsInterpret(): boolean {
+    const active = this.rDocument.tableOp.level > 0;
+    return (
+      (this.bDirty || (active && this.bTableOpDirty)) &&
+      (active || this.rDocument.GetAutoCalc() || this.cMatrixFlag !== ScMatrixMode.NONE)
+    );
   }
   /** Runs the actual interpreter and stores its genuine result token; no display-side evaluation occurs. @returns Whether interpretation ran. */
   Interpret(): boolean {
@@ -704,20 +708,15 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
       return false;
     }
     this.bRunning = true;
-    this.rDocument.IncInterpretLevel();
+    const doc = this.rDocument;
+    doc.IncInterpretLevel();
     try {
       if (this.pCode.GetCodeError() === FormulaError.NONE) {
-        const interpreter = new ScInterpreter(
-          this,
-          this.rDocument,
-          this.rDocument.GetNonThreadedContext(),
-          this.aPos,
-          this.pCode,
-        );
+        const context = doc.GetNonThreadedContext();
+        const interpreter = new ScInterpreter(this, doc, context, this.aPos, this.pCode);
         try {
           interpreter.Interpret();
           this.aResult.SetToken(interpreter.GetResultToken());
-          this.CheckMatrixSpill();
           const format = interpreter.GetRetFormatType();
           if (this.mbNeedsNumberFormat) {
             let index = interpreter.GetRetFormatIndex();
@@ -733,11 +732,23 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
           }
           if (format === SvNumFormatType.LOGICAL || this.nFormatType === SvNumFormatType.LOGICAL)
             this.nFormatType = format;
+          if (
+            this.aResult.IsValue() &&
+            interpreter.GetError() === FormulaError.NONE &&
+            doc.GetDocOptions().IsCalcAsShown() &&
+            this.nFormatType !== SvNumFormatType.DATE &&
+            this.nFormatType !== SvNumFormatType.TIME &&
+            this.nFormatType !== SvNumFormatType.DATETIME
+          ) {
+            const key = doc.GetNumberFormat(this.aPos.Col(), this.aPos.Row(), this.aPos.Tab());
+            this.aResult.SetDouble(doc.RoundValueAsShown(this.aResult.GetDouble(), key, context));
+          }
+          this.CheckMatrixSpill();
         } finally {
           interpreter.Dispose();
         }
       }
-      this.bDirty = false;
+      this.ResetDirty();
       if (this.rDocument.GetFormulaCell(this.aPos) === this)
         DeleteValidCircleAt(this.rDocument, this.aPos);
       this.pCode.ClearRecalcModeMustAfterImport();
@@ -853,16 +864,11 @@ export class ScFormulaCell extends SvtListener<SfxHint> {
         if (range.IsValid()) doc.EndListeningArea(range, false, this);
       }
   }
-  /** Receives native data-change IDs; unrelated and existing browser-lifecycle hints do not dirty formulas. @param hint - Shared opaque hint. @returns Nothing. */
-  override Notify(hint: SfxHint | SvtDyingHint): void {
-    if (!(hint instanceof SfxHint) || hint.GetId() !== SfxHintId.ScDataChanged) return;
-    const force = !this.bDirty;
-    this.SetDirtyVar();
-    if (
-      (force || !this.rDocument.IsInFormulaTree(this) || this.pCode.IsRecalcModeAlways()) &&
-      !this.rDocument.IsInFormulaTrack(this)
-    )
-      this.rDocument.AppendToFormulaTrack(this);
+  override Notify = Notify;
+  SetTableOpDirty = SetTableOpDirty;
+  /** Clears the temporary table-operation flag. @returns Nothing. */
+  ResetTableOpDirtyVar(): void {
+    this.bTableOpDirty = false;
   }
   /** Marks native scalar dirty state without group services. @returns Nothing. */
   SetDirtyVar(): void {

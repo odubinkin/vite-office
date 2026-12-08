@@ -15,6 +15,13 @@ import type { ScDocument } from "../../../inc/document";
 import type { ScStyleSheetPool } from "../../../inc/stlpool";
 import { ScDetOpList, type ScDetOpData } from "../tool/detdata";
 export type { ScDetOpList };
+export { InsertTableOp } from "./documen4.table-op";
+export {
+  GetGoalSeekSettings,
+  SetGoalSeekSettings,
+  ScGoalSeekSettings,
+  Solver,
+} from "./documen4.goal-seek";
 export { InsertMatrixFormula, IsMatrixSpillBlocked } from "./documen4.matrix";
 import { ATTR_CONDITIONAL } from "../../../inc/scitems";
 
@@ -144,3 +151,5 @@ export function AddDetectiveOperation(this: ScDocument, entry: ScDetOpData): voi
 export function ClearDetectiveOperations(this: ScDocument): void {
   this["pDetOpList"] = undefined;
 }
+
+export { ScTableOpState, SetDirty } from "./document.table-op";

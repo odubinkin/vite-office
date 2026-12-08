@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "fill",
     "capabilityIds": [
-      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49"
+      "CAP-9a85a3cc-6ce5-4368-9908-38ee24113b49",
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -18,9 +19,10 @@
       "evidence": [
         "apps/office/src/sc/source/core/data/table4.fill-series.ts",
         "apps/office/src/sc/browser/presentation/calc-fill-series.test.tsx",
-        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx"
+        "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
       ],
-      "justification": "Applies the native arithmetic, geometric, calendar, formatted text and stop conditions with sorted visibility.",
+      "justification": "Applies the native arithmetic, geometric, calendar, formatted text and stop conditions with sorted visibility.\nC8DFJM: Uses the original non-overlapped position mask when AutoFill runs the source directional series.",
       "knownViolations": [],
       "localSymbols": [
         "FillSeries",

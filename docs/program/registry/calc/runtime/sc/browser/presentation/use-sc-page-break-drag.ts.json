@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/use-sc-page-break-drag.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174",
+      "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/use-sc-page-break-drag.ts",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
+      ],
+      "justification": "Binds the native algorithms to browser pointer capture, cancellation, cursor feedback and timed scrolling over real worksheet panes.\nC8DFJM: Uses shared grid pointer measurement and retains fill handle priority over page-boundary admission.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useScPageBreakDrag"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

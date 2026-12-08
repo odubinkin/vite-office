@@ -1,6 +1,11 @@
 /** @fileoverview Calc address limits and reference flags from pinned sc/inc/address.hxx. Header-level exports share the original address owners with core/tool. */
 import type { SCCOL, SCROW, SCTAB } from "./types";
-import { ScAddress, ScRange } from "../source/core/tool/address";
+import {
+  ScAddress,
+  ScRange,
+  type ScAddressDocument,
+  type ScAddressDetails,
+} from "../source/core/tool/address";
 export { ScAddress, ScRange, ScAddressDetails } from "../source/core/tool/address";
 
 /** Native size_t count/index, represented within JavaScript's exact integer domain. */
@@ -242,6 +247,21 @@ export class ScRefAddress {
   /** Reads sheet. @returns Sheet. */
   public Tab(): SCTAB {
     return this.aAdr.Tab();
+  }
+  /** Formats the source reference with independent relativity and explicit qualification when it names another sheet. @param doc - Source workbook. @param activeTab - Reference origin sheet. @param details - Optional source address convention. @returns Owned reference string. */
+  public GetRefString(
+    doc: ScAddressDocument,
+    activeTab: SCTAB,
+    details: Readonly<ScAddressDetails> = ScAddress.detailsOOOa1,
+  ) {
+    let flags = ScRefFlags.VALID;
+    if (activeTab !== this.Tab()) {
+      flags |= ScRefFlags.TAB_3D;
+      if (!this.bRelTab) flags |= ScRefFlags.TAB_ABS;
+    }
+    if (!this.bRelCol) flags |= ScRefFlags.COL_ABS;
+    if (!this.bRelRow) flags |= ScRefFlags.ROW_ABS;
+    return this.aAdr.Format(flags, doc, details);
   }
   /** Compares coordinates and each independent flag. @param other - Reference. @returns Equality. */
   public equals(other: ScRefAddress): boolean {

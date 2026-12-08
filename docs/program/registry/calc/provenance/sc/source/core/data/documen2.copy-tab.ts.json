@@ -1,0 +1,57 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CopyTab"
+    ],
+    "upstreamPath": "sc/source/core/data/documen2.cxx",
+    "upstreamSymbols": [
+      "ScDocument::CopyTab"
+    ],
+    "preservedResponsibilities": [
+      "Copies a whole sheet through the original in-document insertion, reference owners, formatting, protection and formula compilation stages."
+    ],
+    "omittedResponsibilities": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native sheet-copy responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+          "marker": "CopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::CopyTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::updateReferencesAfterTabInsertion("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::recompileTargetFormulas()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MoveTable("
+        }
+      ]
+    }
+  }
+}

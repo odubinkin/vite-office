@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/presentation/CalcFormatPaintbrushControl.tsx",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcFormatPaintbrushControl"
+    ],
+    "upstreamPath": "svx/source/tbxctrls/formatpaintbrushctrl.cxx",
+    "upstreamSymbols": [
+      "FormatPaintBrushToolBoxControl::Click()",
+      "FormatPaintBrushToolBoxControl::DoubleClick()"
+    ],
+    "preservedResponsibilities": [
+      "Distinguishes the original single and double click and dispatches one PersistentCopy request through the bound button."
+    ],
+    "omittedResponsibilities": [
+      "The browser uses the pinned VCL default interval and a browser cursor for the original cell-format brush."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/presentation/CalcFormatPaintbrushControl.tsx",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native format-paintbrush responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcFormatPaintbrushControl.tsx",
+          "marker": "CalcFormatPaintbrushControl"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-format-paintbrush.test.tsx",
+          "marker": "ports tdf167042 from the pinned workbook"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/svx/source/tbxctrls/formatpaintbrushctrl.cxx",
+          "marker": "FormatPaintBrushToolBoxControl::Click()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svx/source/tbxctrls/formatpaintbrushctrl.cxx",
+          "marker": "FormatPaintBrushToolBoxControl::DoubleClick()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/vcl/source/app/settings.cxx",
+          "marker": "mnDoubleClkTime     = 500"
+        }
+      ]
+    }
+  }
+}

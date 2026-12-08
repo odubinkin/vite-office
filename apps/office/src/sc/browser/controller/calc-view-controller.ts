@@ -5,6 +5,7 @@ import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
 import { Navigate, NavigatePage, TraverseCursor } from "./calc-cursor-selection";
+import { ExecFormatPaintbrush } from "../../source/ui/view/formatsh.paintbrush";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
 import * as referenceInput from "./calc-reference-input";
@@ -53,10 +54,35 @@ import { ScRangeList } from "../../inc/rangelst";
 import { ScAddress, ScRange } from "../../inc/address";
 import { CreateValidTabName } from "../../source/core/data/document.sheet-names";
 import { cellInputText } from "../editor/cell-input";
+import { CalcZoomController } from "./calc-zoom";
+import { SvxZoomType } from "../../../sfx2/inc/zoomitem";
 import { CalcViewport } from "./calc-viewport";
 import type { CalcGridViewport } from "../presentation/calc-grid-axis";
 /** Transient platform state and input routing;the live workbook is always the shell's real ScDocument. */
 export class CalcViewController {
+  /** Reads the original formatting state outside the edit shell. @returns Checked state or disabled. */
+  GetFormatPaintbrushState(): boolean | undefined {
+    if (this.inputHandler.IsInputMode() || this.inputHandler.validityAlerts.GetSnapshot())
+      return undefined;
+    return this.viewShell.HasPaintBrush();
+  }
+
+  /** Toggles the current brush using its original locked mode. @param locked - Native PersistentCopy item. @returns Whether executed. */
+  ExecuteFormatPaintbrush(locked: boolean): boolean {
+    if (this.GetFormatPaintbrushState() === undefined) return false;
+    const result = ExecFormatPaintbrush(this.viewShell, locked);
+    this.SyncSheetView();
+    return result;
+  }
+
+  /** Cancels the view brush before the other native Escape cases. @returns Whether brush mode was active. */
+  CancelFormatPaintbrush(): boolean {
+    if (!this.viewShell.HasPaintBrush() || this.inputHandler.IsInputMode()) return false;
+    this.viewShell.ResetBrushDocument();
+    this.Changed();
+    return true;
+  }
+
   private readonly rotateCase = new RotateTransliteration();
   /** Queries genuine per-view/per-sheet options for source Sfx state. @param option - Original command group. @returns Native state. */
   GetViewOptionState(option: CalcViewOption): boolean {
@@ -207,9 +233,10 @@ export class CalcViewController {
     this.Changed();
     return request;
   }
-  /** Borrows real header operations with the current fixed browser96CSSdpi scale. @param width - Column or row axis. @returns Native header geometry. */
+  /** Borrows native header operations at the active worksheet scale. @param width - Column or row axis. @returns Native header geometry. */
   private HeaderBar(width: boolean): ScColBar | ScRowBar {
-    return width ? new ScColBar(this.viewShell, 1 / 15) : new ScRowBar(this.viewShell, 1 / 15);
+    const factor = this.viewData.GetZoomedPixelsPerTwip();
+    return width ? new ScColBar(this.viewShell, factor) : new ScRowBar(this.viewShell, factor);
   }
   /** Reads actual native pixel geometry during header tracking. @param width - Axis. @param index - Entry. @returns Pixels. */
   GetHeaderEntrySize(width: boolean, index: number): number {
@@ -337,8 +364,8 @@ export class CalcViewController {
   ): void {
     pointerInput.MovePointer.call(this, position);
   }
-  /** Completes native pointer selection. @returns Nothing. */ EndPointer(): void {
-    pointerInput.EndPointer.call(this);
+  /** Completes native pointer selection. @returns Closed pointer surface. */ EndPointer(): CalcPointerKind | null {
+    return pointerInput.EndPointer.call(this);
   }
   inputSelection: readonly [number, number] = [0, 0];
   readonly scModule: ScModule;
@@ -369,6 +396,11 @@ export class CalcViewController {
   addressText: string;
   error = "";
   private readonly gridViewport = new CalcViewport();
+  readonly zoom = new CalcZoomController(
+    this,
+    /** Maps measured browser pane dimensions to the native fit mode. @param type - Zoom type. @returns Grid dimensions. */
+    (type) => this.gridViewport.GetZoomFitSize(this.viewData, type !== SvxZoomType.OPTIMAL),
+  );
   private revision = 0;
   private commandStateRevision = 0;
   /** Borrows the measured browser projection. @returns Current grid viewport. */
@@ -402,6 +434,8 @@ export class CalcViewController {
       /** Rebinds only when the canonical model identity changes. @returns Nothing. */ () => {
         if (this.viewData.GetDocument() !== shell.GetDocument()) {
           this.links.Close();
+          this.zoom.Close();
+          this.viewShell.ResetBrushDocument();
           this.viewShell = new ScTabViewShell(shell, this.scModule);
           this.BindViewErrorMessage();
           this.viewData = this.viewShell.GetViewData();
@@ -446,6 +480,7 @@ export class CalcViewController {
   /** Publishes source/controller changes once per input operation. @param publishOrigin - Whether a scroll changed the view origin. @returns Nothing. */
   Changed(publishOrigin = false): void {
     this.commandStateRevision++;
+    this.viewShell.UpdatePageBreakData();
     this.PublishView(publishOrigin);
   }
   /** Updates the browser projection without modifying the command target. @param publishOrigin - Whether to store the browser scroll origin. @returns Nothing. */
@@ -773,6 +808,7 @@ export class CalcViewController {
   SetEscapement = cellInput.SetEscapement;
   GetEditSelection = cellInput.GetEditSelection;
   ToggleUnicodeNotation = cellInput.ToggleUnicodeNotation;
+  ToggleRelative = cellInput.ToggleRelative;
   CanTransliterateText = cellInput.CanTransliterateText;
   TransliterateText = cellInput.TransliterateText;
   /** Advances the worksheet shell's original mode even while an edit shell is present. @returns Whether applied. */
@@ -896,7 +932,8 @@ export class CalcViewController {
   /** Measures an attached or resized grid without publishing it as a user scroll. @param left - Horizontal pixels. @param top - Vertical pixels. @param width - Client width. @param height - Client height. @returns Nothing. */
   MeasureViewport(left: number, top: number, width: number, height: number): void {
     this.gridViewport.Measure(left, top, width, height);
-    this.PublishView();
+    if (this.zoom.RefreshFittedZoom()) this.Changed();
+    else this.PublishView();
   }
   /** Routes wheel input to the relevant paired pane axes. @param left - Actual DOM horizontal offset. @param top - Actual DOM vertical offset. @param width - Client width. @param height - Client height. @param dx - Horizontal wheel delta. @param dy - Vertical wheel delta. @param leadingX - Pointer lies in the normal left band. @param leadingY - Pointer lies in the normal top band. @returns New trailing DOM offsets. */
   ScrollPaneWheel(
@@ -943,6 +980,8 @@ export class CalcViewController {
   }
   /** Releases shell/frame subscriber resources on workspace closure. @returns Nothing. */
   Close(): void {
+    this.zoom.Close();
+    this.viewShell.ResetBrushDocument();
     this.links.Close();
     this.inputHandler.ResetInputState();
     this.shell.SetErrorMessageHandler();

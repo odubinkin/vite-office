@@ -1,4 +1,6 @@
 /** @fileoverview ScInputHandler input-mode subset from inputhdl.cxx/inputhdl.hxx. Local reference selection uses the actual borrowed browser draft/caret;complete EditEngine,protection,reference dialogs and VCL view synchronization remain unported. */
+import { InitRangeFinder, RangeFinderOffset } from "./inputhdl.rangefinder";
+import type { ScRangeFindList } from "./rfindlst";
 import { ScPasteFlags } from "../inc/viewdata";
 import { ScAddress, ScRange, ScRefFlags } from "../../../inc/address";
 import type { ScDocument } from "../../../inc/document";
@@ -46,6 +48,11 @@ export class ScInputHandler {
     this.editEngine?.Dispose();
     this.editEngine = null;
   }
+  private rangeFinder: ScRangeFindList | undefined;
+  private rangeFinderTitle = "";
+  private showRangeFinder = true;
+  private rangeFinderDraft = "";
+  private updatingRange = false;
   private pReferenceInput: ScInputReferenceInput | null = null;
   private pActiveViewSh: ScTabViewShell | null = null;
   private aCursorPos = new ScAddress();
@@ -129,6 +136,66 @@ export class ScInputHandler {
     this.pReferenceInput = input;
     this.aCursorPos.assign(cursor);
   }
+  /** Borrows the input handler's original visible formula-reference list. @returns Current RangeFinder marks. */
+  GetRangeFindList(): ScRangeFindList | undefined {
+    return this.rangeFinder;
+  }
+
+  /** Stores the current workbook and source display preference for a new draft. @param title - Document shell title. @param show - Original RangeFinder flag. @returns Nothing. */
+  SetRangeFinderContext(title: string, show: boolean): void {
+    this.rangeFinderTitle = title;
+    this.showRangeFinder = show;
+  }
+
+  /** Replaces one original formula reference and shifts the following entries in its paragraph. @param index - Original reference index. @param range - Tracked range. @returns Whether the actual draft was changed. */
+  UpdateRange(index: number, range: ScRange): boolean {
+    const list = this.rangeFinder;
+    const input = this.pReferenceInput;
+    const entry = list?.GetEntries()[index];
+    const document = this.pActiveViewSh?.GetViewData().GetDocument();
+    if (!entry || !list || !input || !document) return false;
+    const next = new ScRange(range);
+    next.PutInOrder();
+    const details = new ScAddress.Details(
+      document.GetAddressConvention(),
+      this.aCursorPos.Row(),
+      this.aCursorPos.Col(),
+    );
+    const formatted = next.Format(document, entry.nFlags, details);
+    try {
+      const text = String.fromCharCode(...formatted.getStr().subarray(0, formatted.getLength()));
+      const draft = input.GetText();
+      const start = RangeFinderOffset(draft, entry.maSel.start);
+      const end = RangeFinderOffset(draft, entry.maSel.end);
+      const difference = text.length - (end - start);
+      const color = list.FindColor(range, index);
+      this.updatingRange = true;
+      try {
+        input.SetSelection(new ESelection(0, start, 0, end));
+        input.InsertText(text, false);
+        const modified = input.GetText();
+        input.SetSelection(new ESelection(0, modified.length));
+        entry.maSel.end.nIndex += difference;
+        this.SetModified();
+        this.UpdateInputState(modified);
+      } finally {
+        this.updatingRange = false;
+      }
+      entry.aRef.assign(range);
+      entry.nColor = color;
+      if (difference) {
+        for (const following of list.GetEntries().slice(index + 1)) {
+          if (following.maSel.start.nPara !== entry.maSel.start.nPara) break;
+          following.maSel.start.nIndex += difference;
+          following.maSel.end.nIndex += difference;
+        }
+      }
+      return true;
+    } finally {
+      formatted.dispose();
+    }
+  }
+
   /** Captures the column entries for a new native edit. @param doc - Edited workbook. @param position - Edited cell. @returns Nothing. */
   GetColData(doc: ScDocument, position: ScAddress): void {
     const autoInput = (this.columnAutoInput = new ScColumnAutoInput());
@@ -275,6 +342,14 @@ export class ScInputHandler {
     if (existingContent !== undefined) this.mbEditingExistingContent = existingContent;
     this.aManualTip = "";
     this.bFormulaMode = this.StartsLikeFormula(text);
+    if (!this.updatingRange) {
+      if (existingContent && this.bFormulaMode && this.showRangeFinder) {
+        const document = this.pActiveViewSh?.GetViewData().GetDocument();
+        this.rangeFinder =
+          document && InitRangeFinder(text, document, this.aCursorPos, this.rangeFinderTitle);
+      } else if (text !== this.rangeFinderDraft || !this.bFormulaMode) this.rangeFinder = undefined;
+    }
+    this.rangeFinderDraft = text;
     if (this.bFormulaMode && this.pReferenceInput)
       this.formulaAutoInput?.Refresh(this.pReferenceInput, false);
     else this.formulaAutoInput = undefined;
@@ -287,6 +362,8 @@ export class ScInputHandler {
   /** Explicit browser lifecycle projection of native accepted/cancelled/replaced input state resets. @returns Nothing. */
   ResetInputState(): void {
     this.editGeneration++;
+    this.rangeFinder = undefined;
+    this.rangeFinderDraft = "";
     this.nAutoPar = 0;
     this.columnAutoInput = undefined;
     this.formulaAutoInput = undefined;

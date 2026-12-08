@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/app/rfindlst.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScRangeFindData",
+      "ScRangeFindList"
+    ],
+    "upstreamPath": "sc/source/ui/app/rfindlst.cxx",
+    "upstreamSymbols": [
+      "ScRangeFindList::Insert",
+      "ScRangeFindList::FindColor"
+    ],
+    "preservedResponsibilities": [
+      "Retains the original eight-color palettes, duplicate color sharing and source recolor allocation by reference order."
+    ],
+    "omittedResponsibilities": [
+      "Browser editor paint and pointer capture replace platform EditView and VCL paint services; the actual shared controlled formula remains the only editable text."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/app/rfindlst.ts",
+          "marker": "ScRangeFindData"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx",
+          "marker": "colors the existing formula"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/rfindlst.cxx",
+          "marker": "ScRangeFindList::Insert("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/app/rfindlst.cxx",
+          "marker": "ScRangeFindList::FindColor("
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+    "classification": "browser-adaptation",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "block-drag",
+    "capabilityIds": [
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488",
+      "CAP-edfd4f58-6b45-4c61-b5bc-2a1a87cd7a97"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "not-applicable",
+      "defaultStatus": "not-applicable",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/use-sc-block-drag.ts",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
+      ],
+      "justification": "Projects native wait-for-StartDrag, device drop actions, cancellation and scroll-sensitive client boundaries onto browser pointer tracking.\nM2GXK5: Maps browser modifier transitions to the native move, copy, link and insertion state and reprojections while the pointer is stationary.",
+      "knownViolations": [],
+      "localSymbols": [
+        "useScBlockDrag"
+      ],
+      "upstreamFile": null,
+      "upstreamSymbols": [],
+      "sourceResponsibility": "browser-owned"
+    }
+  }
+}

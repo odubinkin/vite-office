@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071435-C8DFJM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T15:18:18.075Z",
+  "verdict": "pass",
+  "summary": "The native AutoFill handle, source worksheet operation, typed Sfx command, quick help, shrinking and matrix resize are verified against browser behavior and pinned Calc fixtures.",
+  "evaluated_sha": "222395235a81e74dbcbd66a68c6a15aa3203178a",
+  "blueprint_digest": "234e986ead511b1ed98129627e12c13befdeaf068b82f8ef9ea0646cb282bddf",
+  "findings": [
+    "Twenty-five final focused tests and related pointer, print preview, matrix, fill and pane suites passed. Seven original ODS comparisons run through the new native operation.",
+    "The shared source modifier, legacy merged preview and partial merge transfer behaviors are retained and documented."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071435-C8DFJM/README.md",
+    "Final scoped browser/core 25 pass, quick-help regression 39 pass, broader related 75 pass",
+    "25 runtime/provenance modules, 75 resolved markers, no semantic violations and all declared static checks"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Alternate sheet views, LibreOfficeKit-only context display and the separate database expansion mode are outside the verified AutoFill slice."
+  ]
+}

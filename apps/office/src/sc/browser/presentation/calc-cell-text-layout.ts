@@ -88,8 +88,8 @@ export function cellFontColor(
   return fontColor;
 }
 
-/** Projects one actual source cell's typography identically for paint and the independent edit view. @param pattern - Actual native cell attributes. @param conditional - Matching conditional style. @returns Read-only render projection. */
-export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet) {
+/** Projects one actual source cell's typography identically for paint and the independent edit view. @param pattern - Actual native cell attributes. @param conditional - Matching conditional style. @param zoom - Current sheet scale. @returns Read-only render projection. */
+export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet, zoom = 1) {
   const weight = (pattern.GetItem(102, conditional) as SvxWeightItem).GetWeight();
   const posture = (pattern.GetItem(103, conditional) as SvxPostureItem).GetPosture();
   const outlined = (pattern.GetItem(107, conditional) as SvxContourItem).GetValue(),
@@ -114,7 +114,7 @@ export function cellTypography(pattern: ScPatternAttr, conditional?: SfxItemSet)
     textDecorationStyle: underline === FontLineStyle.LINESTYLE_DOUBLE ? "double" : "solid",
     textDecorationLine:
       special || underline === FontLineStyle.LINESTYLE_NONE ? "none" : "underline",
-    fontSize: `${(pattern.GetItem(ATTR_FONT_HEIGHT, conditional) as SvxFontHeightItem).GetHeight() / 20}pt`,
+    fontSize: `${((pattern.GetItem(ATTR_FONT_HEIGHT, conditional) as SvxFontHeightItem).GetHeight() * zoom) / 20}pt`,
     lineHeight: "normal",
   };
   return { style, outlined, shadowed, relief, underline, lineColor, fontColor };

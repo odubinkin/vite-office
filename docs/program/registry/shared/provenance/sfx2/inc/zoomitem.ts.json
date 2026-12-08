@@ -6,14 +6,20 @@
     "status": "mapped",
     "localPath": "apps/office/src/sfx2/inc/zoomitem.ts",
     "localSymbols": [
-      "SvxZoomType"
+      "SvxZoomType",
+      "SvxZoomItem",
+      "SvxZoomEnableFlags",
+      "zoomPercentFromFraction"
     ],
     "upstreamPath": "include/sfx2/zoomitem.hxx",
     "upstreamSymbols": [
-      "SvxZoomType"
+      "SvxZoomType",
+      "class SFX2_DLLPUBLIC SvxZoomItem",
+      "SvxZoomEnableFlags"
     ],
     "preservedResponsibilities": [
-      "SettingsTable consumed scalar/nested/format state now preserves original tab/zoom/view/hyphenation widths/defaults,19 boolean source fields, sticky compatibility assignments (WRITER449), first-value optional linked-style precedence and actual owned decimal/list strings. DomainMapper_Impl.GetSettingsTable now follows native lazy construction, so real RTF/OOXML source-format queries occur after mapper initialization; teardown destroys settings-owned strings. Native resolveSprmProps retains optional original resource references and returned-pointer ownership; original SvxZoomType identities/zoom conversion are used. Byte-exact fdo106029 and tdf146171 settings pass actual ZIP/OOXMLDocument/SAX/DomainMapper into source settings state. Full native QA export/layout, complete protection/grab bags, ApplyProperties/ApplySettingsTable/model/view/default owners and DOCX/XLSX UI drivers remain incomplete. No broad semantic/default/parity promotion."
+      "SettingsTable consumed scalar/nested/format state now preserves original tab/zoom/view/hyphenation widths/defaults,19 boolean source fields, sticky compatibility assignments (WRITER449), first-value optional linked-style precedence and actual owned decimal/list strings. DomainMapper_Impl.GetSettingsTable now follows native lazy construction, so real RTF/OOXML source-format queries occur after mapper initialization; teardown destroys settings-owned strings. Native resolveSprmProps retains optional original resource references and returned-pointer ownership; original SvxZoomType identities/zoom conversion are used. Byte-exact fdo106029 and tdf146171 settings pass actual ZIP/OOXMLDocument/SAX/DomainMapper into source settings state. Full native QA export/layout, complete protection/grab bags, ApplyProperties/ApplySettingsTable/model/view/default owners and DOCX/XLSX UI drivers remain incomplete. No broad semantic/default/parity promotion.",
+      "Carries the original zoom kind, flags, percentage and distinct native projection of the zoom fraction."
     ],
     "omittedResponsibilities": [
       "Other original utilities/zoom item members and complete document/UNO service integration are not represented. No full-module parity certificate."
@@ -27,12 +33,36 @@
         {
           "path": "apps/office/src/sw/source/writerfilter/dmapper/SettingsTable.test.ts",
           "marker": "@fileoverview"
+        },
+        {
+          "path": "apps/office/src/sfx2/inc/zoomitem.ts",
+          "marker": "SvxZoomItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
         {
           "path": "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
           "marker": "SvxZoomType"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
+          "marker": "class SFX2_DLLPUBLIC SvxZoomItem"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/zoomitem.hxx",
+          "marker": "SvxZoomEnableFlags"
+        },
+        {
+          "path": "vendor/libreoffice-reference/include/sfx2/sfxsids.hrc",
+          "marker": "#define SID_ATTR_ZOOM "
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "tools::Long( fOldY * 100 )"
         }
       ]
     }

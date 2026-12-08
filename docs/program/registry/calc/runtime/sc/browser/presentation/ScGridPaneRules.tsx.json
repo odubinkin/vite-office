@@ -8,7 +8,9 @@
     "suite": "calc",
     "subsystem": "sheet-direction",
     "capabilityIds": [
-      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892"
+      "CAP-31b110a4-2370-4a32-81b4-8cca762ac892",
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -17,9 +19,13 @@
       "divergenceClass": "B",
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-direction.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx"
       ],
-      "justification": "Paints the native break and split boundaries on the correct physical side of the worksheet client.",
+      "justification": "Paints the native break and split boundaries on the correct physical side of the worksheet client.\n6B46AA: Draws preview borders and normal-view page guides in their corresponding native view modes.\nF3N2A5: Routes native preview drag feedback through the existing pane overlay owner.",
       "knownViolations": [],
       "localSymbols": [
         "ScGridPaneRules"

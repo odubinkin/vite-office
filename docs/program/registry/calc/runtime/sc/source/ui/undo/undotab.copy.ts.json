@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-copy",
+    "capabilityIds": [
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx"
+      ],
+      "justification": "Removes grouped copies in reverse and replays original sheet copies in their recorded order.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScUndoCopyTab",
+        "RestoreView"
+      ],
+      "upstreamFile": "sc/source/ui/undo/undotab.cxx",
+      "upstreamSymbols": [
+        "ScUndoCopyTab::Undo()",
+        "ScUndoCopyTab::Redo()"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

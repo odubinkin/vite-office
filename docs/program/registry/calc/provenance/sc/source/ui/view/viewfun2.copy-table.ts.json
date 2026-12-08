@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun2.copy-table.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "DuplicateTable",
+      "CanDuplicateTable"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun2.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::MoveTable"
+    ],
+    "preservedResponsibilities": [
+      "Preserves selected sheet order and insertion anchor, includes associated hidden scenarios and groups copy history."
+    ],
+    "omittedResponsibilities": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun2.copy-table.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native sheet-copy responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.copy-table.ts",
+          "marker": "DuplicateTable"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::MoveTable("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_DUPLICATE:"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/operation/FillAutoOperation.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "FillAutoOperation"
+    ],
+    "upstreamPath": "sc/source/ui/operation/FillAutoOperation.cxx",
+    "upstreamSymbols": [
+      "FillAutoOperation::runImplementation"
+    ],
+    "preservedResponsibilities": [
+      "Keeps destination validation, source matrix fragment checks, sparse snapshots, fill and history ownership in the original operation."
+    ],
+    "omittedResponsibilities": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillAutoOperation.ts",
+          "marker": "FillAutoOperation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillAutoOperation.cxx",
+          "marker": "FillAutoOperation::runImplementation("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::FillAuto("
+        }
+      ]
+    }
+  }
+}

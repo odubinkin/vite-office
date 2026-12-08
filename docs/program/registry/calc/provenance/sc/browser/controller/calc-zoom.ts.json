@@ -1,0 +1,72 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "CalcZoomController"
+    ],
+    "upstreamPath": "sc/source/ui/view/tabvwsh3.cxx",
+    "upstreamSymbols": [
+      "case SID_ATTR_ZOOM: // status row",
+      "case SID_ATTR_ZOOMSLIDER:",
+      "if (!GetViewData().IsPagebreakMode())"
+    ],
+    "preservedResponsibilities": [
+      "Runs native command modes, synchronized changes, layout preferences and resize updates through the live worksheet.",
+      "Keeps application defaults independent from the preview-only sheet zoom."
+    ],
+    "omittedResponsibilities": [
+      "Browser device geometry replaces desktop printer and widget APIs. Fit uses configured header and footer heights. Dynamic print text height and Page Break Preview geometry are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native zoom responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+          "marker": "CalcZoomController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_ATTR_ZOOM: // status row"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case SID_ATTR_ZOOMSLIDER:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case SID_ATTR_ZOOMSLIDER:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::SetZoomPercentFromCommand("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+          "marker": "ScTabView::UpdateVarZoom()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "if (!GetViewData().IsPagebreakMode())"
+        }
+      ]
+    }
+  }
+}

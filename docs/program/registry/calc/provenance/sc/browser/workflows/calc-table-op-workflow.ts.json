@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/workflows/calc-table-op-workflow.ts",
+    "status": "local-only",
+    "rationale": "Connects original selection admission, modeless child, and typed TableOperation requests to the Calc sheet. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Connects original selection admission, modeless child, and typed TableOperation requests to the Calc sheet."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Connects original selection admission, modeless child, and typed TableOperation requests to the Calc sheet."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-table-op-workflow.ts",
+          "marker": "CalcTableOpWorkflow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

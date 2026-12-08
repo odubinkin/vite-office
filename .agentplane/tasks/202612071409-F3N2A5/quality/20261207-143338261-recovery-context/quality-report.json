@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071409-F3N2A5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T14:33:38.261Z",
+  "verdict": "pass",
+  "summary": "Native Page Break Preview gesture, marked print scaling and source history verified in the browser and Calc model.",
+  "evaluated_sha": "4d29ae7ee1c2318a90ff75cf21d74220d1888503",
+  "blueprint_digest": "aed0e0332eefac2a0ca80b8b315471607eb70bbc993dd2df800f4af8105f9e69",
+  "findings": [
+    "Hit precedence and desktop mirrored coordinate behavior, release across fixed panes, outer range mutation and automatic-break hardening all retain source behavior.",
+    "Growing a page moves the original break and stores physical print scaling in a compound action which replays through native Undo, Redo and Repeat."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071409-F3N2A5/README.md",
+    "43 targeted tests in nine suites and final browser/core reruns of 4 and 3 tests",
+    "17 runtime/provenance modules, three capability records, 150 resolved checks, TypeScript and all declared static guards"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Dynamic printer text layout and drawing-layer printed extents remain outside the represented source print slice."
+  ]
+}

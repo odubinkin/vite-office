@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "zoom",
+    "capabilityIds": [
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx"
+      ],
+      "justification": "Fits the native selection or page geometry and shifts the original split pane origins.\n6B46AA: Shares the represented ScPrintFunc page data size with worksheet fit zoom.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcZoom"
+      ],
+      "upstreamFile": "sc/source/ui/view/tabview2.cxx",
+      "upstreamSymbols": [
+        "ScTabView::CalcZoom"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

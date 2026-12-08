@@ -1,0 +1,56 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/documen4.goal-seek.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "Solver",
+      "ScGoalSeekSettings",
+      "GetGoalSeekSettings",
+      "SetGoalSeekSettings"
+    ],
+    "upstreamPath": "sc/source/core/data/documen4.cxx",
+    "upstreamSymbols": [
+      "ScDocument::Solver"
+    ],
+    "preservedResponsibilities": [
+      "Retains the native Regula Falsi steps, trial value and listener recalculation, restoration, rounding and workbook-owned settings."
+    ],
+    "omittedResponsibilities": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/documen4.goal-seek.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native Goal Seek responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/documen4.goal-seek.ts",
+          "marker": "Solver"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen4.cxx",
+          "marker": "ScDocument::Solver"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/document.hxx",
+          "marker": "struct ScGoalSeekSettings"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty("
+        }
+      ]
+    }
+  }
+}

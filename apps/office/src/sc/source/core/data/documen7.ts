@@ -216,7 +216,7 @@ export function RemoveFromFormulaTrack(this: ScDocument, cell: ScFormulaCell): v
 }
 
 /** Performs native two-pass single-cell tracking, including contiguous-row hint compression. Bulk/area/group/script services are not represented. @param id - Hint ID. @param this - Actual document instance. @returns Nothing. */
-export function TrackFormulas(this: ScDocument, id: SfxHintId): void {
+export function TrackFormulas(this: ScDocument, id = SfxHintId.ScDataChanged): void {
   if (!this["pBASM"]) return;
   if (
     this["pBASM"].IsInBulkBroadcast() &&

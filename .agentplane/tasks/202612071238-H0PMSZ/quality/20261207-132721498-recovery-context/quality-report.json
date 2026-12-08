@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071238-H0PMSZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T13:27:21.498Z",
+  "verdict": "pass",
+  "summary": "Native worksheet zoom is verified through the frame, viewport and persisted worksheet properties",
+  "evaluated_sha": "9935cf8c7589e6681190c9ba6474bfcbfc8dbadd",
+  "blueprint_digest": "10acd14cc4cfe654b53a6f0f35d0d15cc7fb01bc1802c5802f59df48688307ad",
+  "findings": [
+    "The upstream sequence, typed zoom state, frozen crossing and ODS fallback are exercised. The recorded print-layout and desktop service limits are explicit."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071238-H0PMSZ/README.md",
+    "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+    "apps/office/src/sc/source/ui/view/viewdata.settings.test.ts",
+    "output/calc-next/zoom-final-geometry.log",
+    "output/calc-next/zoom-provenance.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}

@@ -1,0 +1,37 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-copy",
+    "capabilityIds": [
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+        "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx"
+      ],
+      "justification": "Copies a whole sheet through the original in-document insertion, reference owners, formatting, protection and formula compilation stages.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CopyTab"
+      ],
+      "upstreamFile": "sc/source/core/data/documen2.cxx",
+      "upstreamSymbols": [
+        "ScDocument::CopyTab"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

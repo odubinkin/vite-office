@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/TableContentCopier.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-copy",
+    "capabilityIds": [
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/TableContentCopier.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx"
+      ],
+      "justification": "Shares original cell and geometry copying, page settings, print ranges, RTL and late note-caption copying between sheet operations.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CopyTableContents"
+      ],
+      "upstreamFile": "sc/source/core/data/TableContentCopier.cxx",
+      "upstreamSymbols": [
+        "sc::TableContentCopier::performCopy",
+        "mpSourceTab->CopyCaptionsToTable"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

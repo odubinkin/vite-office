@@ -27,6 +27,7 @@ export interface CalcSplitBand {
 export const CALC_SPLIT_HANDLE_SIZE = 5;
 /** Logical visible rectangle and measured browser dimensions; this contains no cell data. */
 export interface CalcGridViewport {
+  readonly pixelsPerTwip?: number;
   readonly firstColumn: number;
   readonly firstRow: number;
   readonly columns: number;
@@ -99,12 +100,13 @@ export class CalcGridAxis {
   private readonly leading: CalcPaintBand | undefined;
   private readonly moving: CalcPaintBand;
 
-  /** Derives native cells for each visible part of a worksheet axis. @param table - Actual sheet. @param viewport - Visible grid. @param horizontal - Column or row axis. @param maximum - Last native index. @returns Axis geometry. */
+  /** Derives native cells for each visible part of a worksheet axis. @param table - Actual sheet. @param viewport - Visible grid. @param horizontal - Column or row axis. @param maximum - Last native index. @param factor - Current device pixels per twip. @returns Axis geometry. */
   constructor(
     private readonly table: ScTable,
     viewport: CalcGridViewport,
     horizontal: boolean,
     private readonly maximum: number,
+    private readonly factor = viewport.pixelsPerTwip ?? 1 / 15,
   ) {
     this.pixels = horizontal ? columnPixels : rowPixels;
     this.atPixel = horizontal ? columnAtPixel : rowAtPixel;
@@ -155,14 +157,14 @@ export class CalcGridAxis {
     return (
       band.offset +
       (index >= band.first
-        ? this.pixels(this.table, band.first, index - 1)
-        : -this.pixels(this.table, index, band.first - 1))
+        ? this.pixels(this.table, band.first, index - 1, this.factor)
+        : -this.pixels(this.table, index, band.first - 1, this.factor))
     );
   }
 
   /** Measures a source span with hidden entries contributing zero pixels. @param first - First index. @param last - Last index. @returns Extent in CSS pixels. */
   Extent(first: number, last: number): number {
-    return this.pixels(this.table, first, last);
+    return this.pixels(this.table, first, last, this.factor);
   }
 
   /** Clips a merged span against this pane's boundaries. @param band - Paint pane. @param start - Span origin. @param extent - Span size. @returns Insets from the leading and trailing edges. */
@@ -171,17 +173,23 @@ export class CalcGridAxis {
     return [Math.max(0, band.clipStart - start), Math.max(0, start + extent - end)];
   }
 
+  /** Returns the original leading or trailing pane for an axis position. @param pixel - Physical coordinate within the grid body. @returns Active paint band. */
+  BandAt(pixel: number): CalcPaintBand {
+    return this.leading && pixel < this.moving.clipStart ? this.leading : this.moving;
+  }
+
   /** Maps a physical body point to the cell in its own visible pane. @param pixel - Pointer coordinate within the body. @returns Actual source index. */
   Hit(pixel: number): number {
-    const band = this.leading && pixel < this.moving.clipStart ? this.leading : this.moving;
+    const band = this.BandAt(pixel);
     const start = band.cells[0] ?? this.first;
     const locked = band.leading && band.clipEnd === undefined;
     const last = band.leading ? (band.cells.at(-1) ?? start) : this.maximum;
     const delta = pixel - band.offset;
     return this.atPixel(
       this.table,
-      this.pixels(this.table, 0, start - 1) + (locked ? Math.max(0, delta) : delta),
+      this.pixels(this.table, 0, start - 1, this.factor) + (locked ? Math.max(0, delta) : delta),
       last,
+      this.factor,
     );
   }
 }

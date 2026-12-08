@@ -92,6 +92,7 @@ const arithmetic = new Set<OpCode>([
   OpCode.ocTrue,
   OpCode.ocFalse,
   OpCode.ocSum,
+  OpCode.ocTableOp,
   OpCode.ocSubTotal,
   OpCode.ocSumSQ,
   OpCode.ocProduct,
@@ -680,6 +681,7 @@ export class FormulaCompiler {
       op === OpCode.ocIsNA ||
       op === OpCode.ocIsString ||
       op === OpCode.ocFrequency ||
+      op === OpCode.ocTableOp ||
       op === OpCode.ocAnd ||
       op === OpCode.ocNot ||
       op === OpCode.ocIsEmpty ||

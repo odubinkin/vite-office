@@ -10440,3 +10440,331 @@ preserves the original formulas and worksheet behavior.
 - [Native report formulas](../../vendor/libreoffice-reference/sc/source/ui/StatisticsDialogs/ChiSquareTestDialog.cxx#L60)
 - [Native CHITEST degrees of freedom](../../vendor/libreoffice-reference/sc/source/core/tool/interpr3.cxx#L2848)
 - [Calc single-column report regression](../../apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx)
+
+## CALC-1065: An inserted copy can lose its scenario settings until Redo
+
+After a same-document copy, the view looks up scenario settings using the
+source index from before insertion. Redo accounts for the insertion before
+reading the settings. For example, select sheets 1 and 3 with sheet 1 active
+and a hidden scenario immediately after sheet 3. Copying after sheet 1
+inserts the new scenario before its source. Its original index now refers
+to the preceding sheet, so the scenario copy is visible and has no scenario
+settings. Redo restores its hidden state and scenario settings. Calc
+preserves both lookup rules.
+
+- [Initial copy lookup](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L3126)
+- [Redo lookup](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L780)
+- [Calc copy and Redo regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx)
+
+## CALC-1066: Redo of Copy Sheet moves the source sheet's view data
+
+The initial sheet-copy notification calls `ScViewData::CopyTab` and keeps an
+independent view entry on the source. Redo copies the document sheet again but
+calls `ScViewData::MoveTab` on the view. Copying the first of two sheets to the
+second position leaves a copy of the first sheet's cursor on both tabs. On
+Redo, the source's saved cursor moves to the second position and the original
+second sheet's view entry shifts to the first position. Calc preserves the
+copy and move operations at the corresponding stages.
+
+- [Initial copy view notification](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx#L1114)
+- [Redo view relocation](../../vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx#L783)
+- [Native view state operations](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L952)
+- [Calc cursor regression](../../apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx)
+
+## CALC-1067: Toggling a formula with no references still creates an Input history entry
+
+The worksheet command records both snapshots and marks the document modified
+before checking whether any cell references were found. Selecting a cell
+containing `=1+2` produces the no-references message and adds an Input action
+to Undo. Calc preserves the history entry, modified state, and warning.
+
+- [Worksheet reference conversion](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun4.cxx#L267)
+- [Calc no-reference command regression](../../apps/office/src/sc/browser/presentation/calc-ref-conversion.test.tsx)
+
+## CALC-1068: Reference cycling can rewrite text inside a string literal
+
+The reference finder recognizes delimiters and single-quoted sheet names.
+Double quotes do not define a string-literal scope. When the entire formula
+`="value A1 here"` is selected, the spaces isolate `A1` as a parseable
+segment and the finder changes the text to `="value $A$1 here"`. Calc
+preserves the source scanner's delimiters and selection behavior.
+
+- [Reference finder delimiters and scanning](../../vendor/libreoffice-reference/sc/source/core/tool/reffind.cxx#L30)
+- [Calc reference finder regression](../../apps/office/src/sc/source/core/tool/reffind.test.ts)
+
+## CALC-1069: Zoom display and ODS settings can lose one percentage point
+
+Calc stores zoom through a double fraction and truncates that fraction after
+multiplying by 100 when reporting status and writing ODS settings. Entering
+113% sets the grid to a 1.13 scale, while status and ODS settings report
+112%. Calc preserves the native scale and these separate reporting and
+serialization conversions.
+
+- [Source zoom fraction](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L1194)
+- [Zoom status projection](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx#L339)
+- [Native ODS view values](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L3963)
+- [Calc zoom persistence regression](../../apps/office/src/sc/browser/presentation/calc-zoom.test.tsx)
+
+## CALC-1070: Optimal zoom cannot fall back to the first tab of an ordered mark
+
+The native bounds check changes the tab only when it is both before the
+start of the mark and after its end. With ordered tab endpoints the
+condition cannot be true. Calc likewise calculates the fit with the
+current data tab's column and row geometry.
+
+- [Source marked-tab check](../../vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx#L1431)
+- [Calc optimal zoom geometry](../../apps/office/src/sc/source/ui/view/tabview2.zoom.ts)
+
+## CALC-1071: Reset Print Scaling retains fit-width and fit-height settings
+
+The native reset stores 100% and clears the total-page limit. The separate
+fit-width and fit-height item remains present. Print pagination gives that
+item precedence over percentage scaling, while the command's availability
+checks only the two reset items. Calc preserves the resulting disabled
+reset command and active fit dimensions.
+
+- [Native print reset](../../vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx#L479)
+- [Source scale and page-count update](../../vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx#L2003)
+- [Source pagination precedence](../../vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx#L2887)
+- [Calc context command regression](../../apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx)
+
+## CALC-1072: Preview equality only compares print ranges
+
+The native page-break data equality operator compares the count and cell
+bounds of print ranges. It treats records with the same bounds and changed
+page boundaries as equal. Calc preserves the original range-only comparison.
+
+- [Source equality contract](../../vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx#L74)
+- [Calc native page-boundary regression](../../apps/office/src/sc/source/core/data/table5.page-breaks.test.ts)
+
+## CALC-1073: Multiple print ranges retain a computed break in the last row
+
+The normal page-break refresh clears computed column breaks and removes
+computed row breaks through `MaxRow() - 1` before returning for multiple
+print ranges. A previously computed break at `MaxRow()` survives. Calc
+keeps the same endpoint.
+
+- [Source multiple-range cleanup](../../vendor/libreoffice-reference/sc/source/core/data/table5.cxx#L98)
+- [Calc terminal row regression](../../apps/office/src/sc/source/core/data/table5.page-breaks.test.ts)
+
+## CALC-1074: Resizing a preview edge can leave whole-sheet printing active
+
+Dragging a print area edge calculates replacement coordinates and forwards
+the current whole-sheet flag to `SetPrintRanges`. With the flag set, that
+routine clears explicit ranges and reselects whole-sheet printing. The
+preview accepts the drag and continues to use the occupied sheet area.
+
+- [Source preview drop](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx#L1280)
+- [Source whole-sheet branch](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx#L1064)
+- [Calc whole-sheet pointer regression](../../apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx)
+
+## CALC-1075: RTL preview hit testing can treat a cell interior as a column edge
+
+In desktop RTL sheet layout, `GetScrPos` mirrors the start of the
+pointed cell and the start of the following column. The hit test applies
+the same device-coordinate inequalities as LTR. A pointer inside a column
+that starts at a page boundary can therefore hit that boundary even away
+from the painted edge. Drag snapping separately uses the RTL layout sign.
+Calc preserves both behaviors.
+
+- [Source horizontal hit test](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx#L944)
+- [Source device-coordinate mirroring](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L2758)
+- [Source RTL quadrant test](../../vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx#L3115)
+- [Calc mirrored pointer regression](../../apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts)
+
+## CALC-1076: Redo can change an explicit AutoFill Copy into a series
+
+The AutoFill slot temporarily applies the supplied Copy argument to the
+shared fill mouse modifier. It restores the previous modifier before
+returning. The undo action stores the direction and fill command and reads
+the current modifier when it fills again. With the modifier clear, redoing
+an explicit Copy can extend a single numeric seed into a series.
+
+- [Source temporary Copy modifier](../../vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx#L937)
+- [Source AutoFill redo](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L576)
+- [Calc explicit Copy redo regression](../../apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx)
+
+## CALC-1077: AutoFill can repeat a partial merged-cell pattern
+
+The source transfers the merge size from each original anchor and the
+overlap flags from covered cells within the target extent. For incomplete
+target extents, an anchor can be copied beyond the last covered cell for
+which flags are copied. The source explicitly calls out incomplete fills
+and protects the original transfer behavior.
+
+- [Source AutoFill merge flag transfer](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L922)
+- [Calc source fixture checks](../../apps/office/src/sc/source/core/data/table4.fill-auto.test.ts)
+
+## CALC-1078: AutoFill quick help can predict a different value for merged cells
+
+The quick-help calculation calls the analyzer as if the target contained
+hidden rows. This forces the older lane analysis. The fill operation can
+skip empty overlapped positions when it infers a series. With adjacent
+two-cell merges seeded by 10 and 20, the quick help can show 11 at the
+next position while the applied series writes 30.
+
+- [Source legacy preview analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L1359)
+- [Source merged fill analysis](../../vendor/libreoffice-reference/sc/source/core/data/table4.cxx#L239)
+- [Calc merged quick-help regression](../../apps/office/src/sc/source/core/data/table4.fill-auto.test.ts)
+
+## CALC-1079: Moving a formula reference beyond the last column uses the maximum row
+
+The source RangeFinder caps the right endpoint at the last column. It
+uses the maximum row when correcting the left endpoint. On sheets with
+different row and column limits this can move the first column outside
+the original range or through the signed column domain.
+
+- [Source horizontal RangeFinder correction](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L5826)
+- [Calc overflow regression](../../apps/office/src/sc/source/ui/app/inputhdl.rangefinder.test.ts)
+
+## CALC-1080: Cancelling a RangeFinder drag can keep the edited reference
+
+The source updates the formula while the pointer moves. Its cancelled
+tracking branch finalizes the current RangeFinder coordinates. Escape
+can therefore leave the latest reference text in the pending formula
+draft. Calc retains this behavior.
+
+- [Source cancelled tracking branch](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L3184)
+- [Calc native edit cancellation regression](../../apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx)
+
+## CALC-1081: A multi-sheet RangeFinder reference can be hit without a colored outline
+
+The worksheet drawing loop requires the ordered reference's first sheet
+to be at or after the current sheet and its last sheet at or before it.
+This paints only single-sheet references. Hit detection uses range
+containment, which can include every sheet in a multi-sheet reference.
+
+- [Source draw eligibility](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx#L1063)
+- [Source HitRangeFinder](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L5538)
+
+## CALC-1082: A filtered row below the visible copy preview can reject a block drop
+
+When copying a selection that contains filtered rows, the drop rectangle uses
+the count of unfiltered rows. The initial target check uses the full original
+selection height. A filtered row outside the proposed compact result can
+therefore reject the drop. Calc preserves the original check and preview sizes.
+
+- [Source private drop admission](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4188)
+- [Calc hover footprint regression](../../apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts)
+
+## CALC-1083: A one-row filtered drag source can appear unfiltered
+
+The source clipboard calculation clamps a fully filtered range's row extent to
+zero. The drag transfer tests whether the clipboard extent is smaller than
+the original extent before adding one to represent a row count. A filtered
+single-row range therefore produces the same count and move admission as an
+unfiltered single-row range.
+
+- [Source clipboard size test](../../vendor/libreoffice-reference/sc/source/ui/app/transobj.cxx#L140)
+- [Source clipboard extent](../../vendor/libreoffice-reference/sc/source/core/data/document.cxx#L3288)
+- [Calc filtered-source regression](../../apps/office/src/sc/source/ui/operation/MoveBlockOperation.test.ts)
+
+## CALC-1084: A failed insertion drop can leave inserted cells
+
+The private drop handler inserts cells before rechecking the shifted source
+coordinates and moving or linking the block. A later failure can leave the
+insert step in the workbook and in the compound history. An empty source
+selection at the bottom of the sheet can expose this when the shifted source
+coordinates exceed the sheet limit.
+
+- [Source optional insertion and source correction](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4746)
+- [Source closure of the compound action](../../vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx#L4839)
+- [Calc insertion boundary regression](../../apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts)
+
+## CALC-1085: Link Block can report success after the paste refuses the destination
+
+After the overlap check, Link Block moves the cursor to the destination,
+calls the native paste function and returns true. Paste can refuse a
+protected destination, leaving the cursor moved and the cells unchanged.
+Calc preserves that return value and cursor behavior.
+
+- [Source Link Block paste and return](../../vendor/libreoffice-reference/sc/source/ui/view/viewfun3.cxx#L2123)
+- [Calc protected destination regression](../../apps/office/src/sc/source/ui/view/gridwin.drag-drop.test.ts)
+
+## CALC-1086: Goal Seek remembers a submission before validating it
+
+The dialog parses both address fields and writes the addresses and target text
+to the workbook before checking the parsed flags, target number and formula
+cell. An unsuccessful attempt can therefore change the fields shown when
+the dialog is reopened. Calc preserves the source validation and storage order.
+
+- [Source Goal Seek dialog storage and validation](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/solvrdlg.cxx#L215)
+- [Calc source validation regression](../../apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx)
+
+## CALC-1087: XGoalSeek reports zero divergence for an in-tolerance result
+
+The original solver uses an absolute difference tolerance. The UNO
+`seekGoal` method maps solver success to zero divergence and failure to the
+largest finite double. The divergence field therefore acts as a success
+sentinel, even when the remaining difference is nonzero.
+
+- [Source solver convergence tolerance](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L101)
+- [Source XGoalSeek result mapping](../../vendor/libreoffice-reference/sc/source/ui/unoobj/docuno.cxx#L3056)
+- [Calc original model regressions](../../apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts)
+
+## CALC-1088: Goal Seek can immediately succeed for a zero target when the formula has an error
+
+The first tolerance check uses the numeric getter, which returns zero for
+an erroneous result. The solver records that error separately and does not
+check it when testing the initial difference. If the target is zero, the
+original variable can therefore be returned as an exact result.
+
+- [Source initial difference check](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L117)
+- [Source error-value fallback](../../vendor/libreoffice-reference/sc/source/core/data/formulacell.cxx#L2957)
+- [Calc zero target regression](../../apps/office/src/sc/source/core/data/documen4.goal-seek.test.ts)
+
+## CALC-1089: A one-axis calculation table can evaluate one additional formula
+
+`InsertTableOp` increments the first output coordinate to skip the input
+headers. It then adds the formula range's endpoint difference and one more
+position when computing the inclusive output endpoint. If the selected
+block is large enough, the table references one formula beyond the requested
+range. The row and column modes use the same bound.
+
+- [Source table placement and bounds](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L663)
+- [Calc trailing row regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1090: A three-argument calculation-table formula still checks A1 as its second input
+
+`ScTableOp` initializes the second input pair only for the five-argument
+form. Both addresses of the unused pair default to A1 on the first sheet.
+`IsTableOpInRange` checks both original input addresses, so an unrelated
+multi-cell range containing A1 can produce an illegal-parameter error.
+
+- [Source parameter defaults](../../vendor/libreoffice-reference/sc/inc/tabopparams.hxx)
+- [Source range check](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L104)
+- [Calc default-second-input regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1091: An empty calculation-table input can leave indirect formula dependencies cached
+
+The table-operation dirty pass collects formula cells and broadcasts changes
+for occupied nonformula cells. It skips empty blocks, including an empty
+input cell with active dependents. The interpreter explicitly dirties the
+requested formula, so it sees substitutions for references it reads
+directly. An already calculated intermediate formula can retain its
+original cached value during the trial.
+
+- [Source empty-block handling](../../vendor/libreoffice-reference/sc/source/core/data/column.cxx#L2767)
+- [Source explicit formula dirtying](../../vendor/libreoffice-reference/sc/source/core/tool/interpr4.cxx#L3706)
+- [Calc blank-input regression](../../apps/office/src/sc/source/core/data/documen4.table-op.test.ts)
+
+## CALC-1092: The calculation-table dialog accepts a multi-cell formula range with both inputs
+
+When the row and column input cells are valid, the dialog switches to
+two-input mode and tries to parse the formula field as a single cell. It
+ignores that conversion's return value. If the field originally parsed as
+a valid range, the first cell of that range remains the formula used by the
+calculation table.
+
+- [Source two-input validation](../../vendor/libreoffice-reference/sc/source/ui/miscdlgs/tabopdlg.cxx#L274)
+- [Source layout from the first formula](../../vendor/libreoffice-reference/sc/source/core/data/documen4.cxx#L688)
+
+## CALC-1093: Calculation-table undo snapshots the rectangle's sheets instead of the selected group
+
+The editable-block check and insertion use the selected sheet marks.
+The undo snapshot uses only the sheets spanned by the passed rectangle.
+If the worksheet view selects additional sheets outside that rectangle,
+their inserted calculation-table formulas are outside the undo snapshot.
+
+- [Source snapshot and original selected sheets FIXME](../../vendor/libreoffice-reference/sc/source/ui/operation/MultipleOpsOperation.cxx#L76)
+- [Source undo restores the original rectangle](../../vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx#L1136)

@@ -1,4 +1,6 @@
 /** @fileoverview Browser hosts for sheet-workflow modal requests. */
+import { ScTabOpDlg } from "./miscdlgs/ScTabOpDlg";
+import { ScSolverDlg } from "./miscdlgs/ScSolverDlg";
 import {
   CalcStatisticsDialogs,
   type CalcStatisticsDialogRequests,
@@ -88,6 +90,13 @@ interface CalcSheetDialogsProps {
     CalcSheetWorkflows["databaseRanges"]["dialogs"]["GetSnapshot"]
   >;
   readonly statisticsDialogs: CalcStatisticsDialogRequests;
+  readonly tableOperation: ReturnType<
+    CalcSheetWorkflows["whatIf"]["tableOperation"]["dialogs"]["GetSnapshot"]
+  >;
+  readonly goalSeek: ReturnType<CalcSheetWorkflows["whatIf"]["goalSeek"]["dialogs"]["GetSnapshot"]>;
+  readonly goalSeekQuestion: ReturnType<
+    CalcSheetWorkflows["whatIf"]["goalSeek"]["questions"]["GetSnapshot"]
+  >;
   readonly consolidation: ReturnType<CalcSheetWorkflows["consolidation"]["dialogs"]["GetSnapshot"]>;
   readonly labelRanges: ReturnType<CalcSheetWorkflows["labelRanges"]["dialogs"]["GetSnapshot"]>;
   readonly functionDialog: ReturnType<
@@ -98,7 +107,7 @@ interface CalcSheetDialogsProps {
   readonly optionsDialog: ReturnType<CalcSheetWorkflows["options"]["dialogs"]["GetSnapshot"]>;
   readonly changeDialog: ReturnType<CalcSheetWorkflows["showChanges"]["dialogs"]["GetSnapshot"]>;
   readonly referenceInput: Ref<ScPrintReferenceInput>;
-  readonly onReference: (owner: object, range: ScRange | undefined) => void;
+  readonly onReference: (owner: object, range: ScRange | undefined, picking?: boolean) => void;
   readonly sheetDialog: ReturnType<CalcSheetWorkflows["dialogs"]["GetSnapshot"]>;
 }
 
@@ -122,6 +131,9 @@ export function CalcSheetDialogs({
   createNames,
   labelRanges,
   consolidation,
+  tableOperation,
+  goalSeek,
+  goalSeekQuestion,
   statisticsDialogs,
   databaseDialog,
   validity,
@@ -463,6 +475,59 @@ export function CalcSheetDialogs({
         onReference={onReference}
         referenceInput={referenceInput}
       />
+      {tableOperation && (
+        <ScTabOpDlg
+          key={tableOperation.id}
+          model={tableOperation.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the live worksheet pick for this dialog. @param range - Selected range. @param picking - Whether reference input is active. @returns Nothing. */
+            (range, picking) => onReference(tableOperation, range, picking)
+          }
+          onSubmit={
+            /** Returns the native item to the table operation slot. @param item - Accepted typed arguments. @returns Nothing. */
+            (item) => sheetWorkflows.whatIf.tableOperation.dialogs.Complete(tableOperation.id, item)
+          }
+          onCancel={
+            /** Closes the original table operation dialog. @returns Nothing. */
+            () => sheetWorkflows.whatIf.tableOperation.dialogs.Cancel(tableOperation.id)
+          }
+        />
+      )}
+      {goalSeek && (
+        <ScSolverDlg
+          key={goalSeek.id}
+          model={goalSeek.request}
+          referenceInput={referenceInput}
+          onReference={
+            /** Updates the source grid highlight. @param range - Picked formula or variable cell. @param picking - Whether a RefEdit receives grid pointing. @returns Nothing. */
+            (range, picking) => onReference(goalSeek, range, picking)
+          }
+          onCancel={
+            /** Closes the original Goal Seek child. @returns Nothing. */
+            () => sheetWorkflows.whatIf.goalSeek.dialogs.Cancel(goalSeek.id)
+          }
+          onSubmit={
+            /** Returns the native solve item for dispatch. @param item - Accepted parameters. @returns Nothing. */
+            (item) => sheetWorkflows.whatIf.goalSeek.dialogs.Complete(goalSeek.id, item)
+          }
+        />
+      )}
+      {goalSeekQuestion && (
+        <ScSheetQuestionDlg
+          title="Vite Office Calc"
+          message={goalSeekQuestion.request.message}
+          defaultNo
+          onCancel={
+            /** Leaves the worksheet cell unchanged. @returns Nothing. */
+            () => sheetWorkflows.whatIf.goalSeek.questions.Cancel(goalSeekQuestion.id)
+          }
+          onAccept={
+            /** Applies the computed value to the original variable. @returns Nothing. */
+            () => sheetWorkflows.whatIf.goalSeek.questions.Complete(goalSeekQuestion.id, true)
+          }
+        />
+      )}
       {consolidation && (
         <ScConsolidateDlg
           key={consolidation.id}

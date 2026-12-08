@@ -1,0 +1,40 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "zoom",
+    "capabilityIds": [
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3",
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/controller/calc-zoom.ts",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+        "vendor/libreoffice-reference/sc/source/ui/view/tabview.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx"
+      ],
+      "justification": "Runs native command modes, synchronized changes, layout preferences and resize updates through the live worksheet.\n6B46AA: Keeps application defaults independent from the preview-only sheet zoom.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CalcZoomController"
+      ],
+      "upstreamFile": "sc/source/ui/view/tabvwsh3.cxx",
+      "upstreamSymbols": [
+        "case SID_ATTR_ZOOM: // status row",
+        "case SID_ATTR_ZOOMSLIDER:"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

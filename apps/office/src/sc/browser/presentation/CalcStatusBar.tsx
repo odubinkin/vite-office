@@ -1,5 +1,6 @@
 /** @fileoverview Native Calc status entry order projected onto the browser worksheet. */
 import { useRef, useState } from "react";
+import { CalcZoomStatus } from "./CalcZoomStatus";
 import {
   useBrowserCommandState,
   type BrowserCommandSource,
@@ -200,6 +201,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
           </fieldset>
         )}
       </div>
+      <CalcZoomStatus source={source} />
     </div>
   );
 }

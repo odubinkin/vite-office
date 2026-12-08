@@ -13,6 +13,14 @@
         {
           "path": "apps/office/src/sc/source/ui/view/viewdata.page.test.ts",
           "marker": "counts fully fitting cells in both directions across compressed hidden and resized spans"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page.ts",
+          "marker": "ScGridWindowSize"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ],
       "upstream": [
@@ -27,6 +35,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
           "marker": "ScViewData::AddPixelsWhileBackward"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::CalcPPT()"
         }
       ]
     },
@@ -35,13 +47,16 @@
     "upstreamSymbols": [
       "ScViewData::CellsAtX",
       "ScViewData::CellsAtY",
-      "ScViewData::AddPixelsWhileBackward"
+      "ScViewData::AddPixelsWhileBackward",
+      "ScViewData::CalcPPT()"
     ],
     "localSymbols": [
-      "CellsAt"
+      "CellsAt",
+      "ScGridWindowSize"
     ],
     "preservedResponsibilities": [
-      "Counts fully fitting indices along actual dimension and hidden segments, preserving the native terminal row adjustment."
+      "Counts fully fitting indices along actual dimension and hidden segments, preserving the native terminal row adjustment.",
+      "Shares the actual grid zoom with page navigation's device-row geometry."
     ],
     "omittedResponsibilities": [
       "This source partition covers represented desktop worksheet page and screen navigation."

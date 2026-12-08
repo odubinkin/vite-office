@@ -25,6 +25,14 @@
         {
           "path": "apps/office/src/sc/source/core/data/table1.cursor.test.ts",
           "marker": "includes visible formatting before the native trailing-format cutoff"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "HasVisibleAttrIn"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -39,6 +47,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
           "marker": "ScAttrArray::IsVisibleEqual"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::HasVisibleAttrIn("
         }
       ]
     },
@@ -47,16 +59,19 @@
     "upstreamSymbols": [
       "ScAttrArray::GetFirstVisibleAttr",
       "ScAttrArray::GetLastVisibleAttr",
-      "ScAttrArray::IsVisibleEqual"
+      "ScAttrArray::IsVisibleEqual",
+      "ScAttrArray::HasVisibleAttrIn("
     ],
     "localSymbols": [
       "GetFirstVisibleAttr",
       "GetLastVisibleAttr",
-      "IsVisibleAttrEqual"
+      "IsVisibleAttrEqual",
+      "HasVisibleAttrIn"
     ],
     "preservedResponsibilities": [
       "Scans native attribute runs with the leading visible-run skip semantics.",
-      "Checks real visible attribute runs with the source cutoff and default suppression of empty pages."
+      "Checks real visible attribute runs with the source cutoff and default suppression of empty pages.",
+      "Uses original visible attribute runs when determining the horizontal print area."
     ],
     "omittedResponsibilities": [
       "This source partition covers grouped sheet deletion within the existing browser document model."

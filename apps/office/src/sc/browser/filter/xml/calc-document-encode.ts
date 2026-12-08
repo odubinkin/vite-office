@@ -1,4 +1,5 @@
 /** @fileoverview Captures Calc workbook state for transfer to the ODF worker. */
+import { GetDocumentPageBreakPreview } from "../../../source/ui/view/viewdata.page-break";
 import { GetDocumentFormulaBarLines } from "../../../source/ui/view/viewdata.formula-bar";
 import { EncodeDetectiveOperations } from "./calc-detective-codec";
 import { WriteChangeViewSettings } from "../../../source/filter/xml/XMLChangeViewSettings";
@@ -26,6 +27,7 @@ import {
   getSheetCursor,
   getSheetTabSelected,
   getSheetPaneLayout,
+  getSheetZoom,
 } from "../../../source/core/data/document.sheet-visibility";
 import type { ScDocument } from "../../../inc/document";
 import {
@@ -174,6 +176,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     const cursor = getSheetCursor(document, tab);
     const tabSelected = getSheetTabSelected(document, tab);
     const panes = getSheetPaneLayout(document, tab);
+    const zoom = getSheetZoom(document, tab);
     const tabColor = table.GetTabBgColor();
     const pageStyle = table.GetPageStyle();
     const conditionalFormats = ExportConditionalFormat(document, table, true);
@@ -227,6 +230,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
       ...(cursor[0] || cursor[1] ? { cursor } : {}),
       ...(tabSelected === undefined ? {} : { tabSelected }),
       ...(panes ? { panes } : {}),
+      ...(zoom ? { zoom } : {}),
       optimalMinRowHeight: table.GetOptimalMinRowHeight(),
       cells: [],
       ...(noteEntries.length ? { notes } : {}),
@@ -517,6 +521,7 @@ export function* encodeSteps(document: ScDocument): Generator<void, CalcDocument
     ...(areaLinks.length ? { areaLinks } : {}),
     ...(persons.length ? { persons } : {}),
     formulaBarLines: GetDocumentFormulaBarLines(document),
+    ...(GetDocumentPageBreakPreview(document) ? { pageBreakPreview: true } : {}),
     ...(document.GetVisibleTab() ? { visibleTab: document.GetVisibleTab() } : {}),
     ...(view.GetOption(ViewOption.GRID) ? {} : { showGrid: false }),
     ...(view.GetOption(ViewOption.FORMULAS) ? { showFormulas: true } : {}),

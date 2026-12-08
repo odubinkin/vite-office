@@ -1,0 +1,41 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/offapi/com/sun/star/sheet/XGoalSeek.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "XGoalSeek",
+      "cppu_detail_getUnoType"
+    ],
+    "upstreamPath": "offapi/com/sun/star/sheet/XGoalSeek.idl",
+    "upstreamSymbols": [
+      "published interface XGoalSeek"
+    ],
+    "preservedResponsibilities": [
+      "Represents the actual published goal seek interface and query type with the original cell address and result contracts."
+    ],
+    "omittedResponsibilities": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
+    ],
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/offapi/com/sun/star/sheet/XGoalSeek.ts",
+          "marker": "XGoalSeek"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/offapi/com/sun/star/sheet/XGoalSeek.idl",
+          "marker": "published interface XGoalSeek"
+        }
+      ]
+    }
+  }
+}

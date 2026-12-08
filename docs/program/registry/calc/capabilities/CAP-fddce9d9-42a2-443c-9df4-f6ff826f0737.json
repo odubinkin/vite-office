@@ -1,0 +1,358 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737",
+    "capabilityId": "CAP-fddce9d9-42a2-443c-9df4-f6ff826f0737",
+    "suite": "calc",
+    "subsystem": "fill",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc connects native AutoFill and fixed matrix resizing to the worksheet fill handle",
+    "assertions": [
+      "The original native fill marker opens source pointer tracking with a directional reference and transient shrink area.",
+      "AutoFill and double-click filling use the selected source range and the original end and copy items.",
+      "Native FillAutoOperation validates the destination and preserves the worksheet content, styles and undo owner.",
+      "The original fill-mode mouse modifier governs numeric series and Copy, including the source redo behavior.",
+      "Merged numeric, date, Boolean, list and mixed patterns match the pinned source fixture outputs.",
+      "The original matrix handle groups resize as DeleteContents and EnterMatrix."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native grid selection and keyboard modifiers are projected through native browser pointer events, pane clips and Sfx dispatch."
+    },
+    "gaps": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service.",
+      "Alternate sheet view synchronization, native status progress and drawing-layer spell overlays are outside the current worksheet operation slice.",
+      "Database range resizing is a separate source drag mode. The LibreOfficeKit post-fill context menu is a separate host surface."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_TIP_RESIZEMATRIX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/globstr.hrc",
+          "marker": "STR_QUICKHELP_DELETE"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen3.cxx",
+          "marker": "ScDocument::GetAutoFillPreview("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
+          "marker": "ScTabView::UpdateRef("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview4.cxx",
+          "marker": "STR_TIP_RESIZEMATRIX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/global.cxx",
+          "marker": "nScFillModeMouseModifier = 0"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case FID_FILL_AUTO:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "AutoFill FID_FILL_AUTO"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAuto("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAnalyse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAutoSimple("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::GetAutoFillPreview("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillSeries("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::SetPatternAreaCondFormat("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::ResizeMatrix("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docfunc.cxx",
+          "marker": "ScDocFunc::FillAuto("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/viewdata.hxx",
+          "marker": "enum class ScFillMode"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/operation/FillAutoOperation.cxx",
+          "marker": "FillAutoOperation::runImplementation("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/operation/OperationType.hxx",
+          "marker": "FillAuto,"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::TestMouse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "GetFillMode() == ScFillMode::MATRIX"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::SetCursorAtCell("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/select.cxx",
+          "marker": "ScViewFunctionSet::SetCursorAtPoint("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::SetFillMode("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillAuto("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::FillCrossDblClick("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::DrawFillMarker("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk3.cxx",
+          "marker": "ScUndoAutoFill::Redo("
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xcellseries.cxx",
+          "marker": "XCellSeries::testFillAuto()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::testTdf88782_autofillLinearNumbersInMergedCells()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf137621_autofillMergedBool()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf137205_autofillDatesInMergedCells()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf137653_137654_autofillUserlist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf113500_autofillMixed()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf137625_autofillMergedUserlist()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/unit/copy_paste_test.cxx",
+          "marker": "ScCopyPasteTest::tdf137624_autofillMergedMixed()"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/CalcCommands.xcu",
+          "marker": ".uno:AutoFill"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScAutoFillOverlay.tsx",
+          "marker": "ScAutoFillOverlay"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
+          "marker": "ScGridWindowProps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts",
+          "marker": "measureCalcGridPointer"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-page-break-drag.ts",
+          "marker": "useScPageBreakDrag"
+        },
+        {
+          "path": "apps/office/src/sc/inc/globstr.ts",
+          "marker": "scFillResourcesEnglish"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen3.ts",
+          "marker": "GetAutoFillPreview"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview4.ts",
+          "marker": "GetFillQuickHelp"
+        },
+        {
+          "path": "apps/office/src/sc/inc/global.ts",
+          "marker": "IsFillModeCopy"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/cellsh.fill.ts",
+          "marker": "createCalcFillInterface"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-series.ts",
+          "marker": "FillSeries"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.ts",
+          "marker": "ExtendFillConditionalFormats"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.matrix.ts",
+          "marker": "ResizeMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docfunc.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/inc/viewdata.ts",
+          "marker": "ScFillMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/FillAutoOperation.ts",
+          "marker": "FillAutoOperation"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/operation/Operation.ts",
+          "marker": "OperationType"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.autofill.ts",
+          "marker": "ExecuteAutoFill"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin.autofill.ts",
+          "marker": "IsEditableMatrix"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/select.autofill.ts",
+          "marker": "UpdateFillTarget"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "ScFillMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.fill-auto.ts",
+          "marker": "FillAuto"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "FillAuto"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "shrinks through native Delete Contents"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "uses the same marker to resize an editable fixed array"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "uses the current native modifier on redo"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "promotes a fixed leading pane"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.test.ts",
+          "marker": "ports the original AutoFill comparison"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.test.ts",
+          "marker": "ports XCellSeries AutoFill in both directions"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.test.ts",
+          "marker": "rejects protected destinations"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table4.fill-auto.test.ts",
+          "marker": "preserves the original mismatch between merged fill quick help"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071435-C8DFJM/README.md",
+          "marker": "Connect Calc native AutoFill handle, direct command and matrix resize"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1076"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1077"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1078"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-native-auto-fill-handle",
+    "scopeLimitations": [
+      "Transient markers and pointer tracking use browser pane geometry and the existing worksheet window tracking service.",
+      "Alternate sheet view synchronization, native status progress and drawing-layer spell overlays are outside the current worksheet operation slice.",
+      "Database range resizing is a separate source drag mode. The LibreOfficeKit post-fill context menu is a separate host surface."
+    ]
+  }
+}

@@ -10,7 +10,8 @@
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
       "CAP-4258e5a9-8bc1-427d-8117-4c43eaab805e",
-      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33"
+      "CAP-6cf7ced1-ba25-42ca-ac29-a3202d17ce33",
+      "CAP-31fc15da-b4ff-4e2a-aa6c-9a973ea33f7c"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -26,9 +27,10 @@
         "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
         "apps/office/e2e/calc/xlsx-alignment.spec.ts",
         "apps/office/src/sc/browser/presentation/calc-escapement.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-autoinput.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-range-finder.test.tsx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Uses the same native cursor protection inputs for formula reference movement. Uses the native Shift reference motion owner for formula movement while continuing to bind the original browser draft and reference selection. Captures native text candidates when either browser edit view enters the original edit.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. React binds the sole controller draft and DOM caret,uses shared Writer/VCL pointer capture and styling,and paints reference rectangles separately from ordinary native marks. Browser viewport/physical scroll mapping and repeat capture are platform adaptations;desktop scroll acceleration and complete range-finder parsing remain unported. Uses the same native cursor protection inputs for formula reference movement. Uses the native Shift reference motion owner for formula movement while continuing to bind the original browser draft and reference selection. Captures native text candidates when either browser edit view enters the original edit.\nKTB3ME: Connects the native input reference handler with the active workbook title and current source display preference.",
       "knownViolations": [],
       "localSymbols": [
         "BindReferenceInput",

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612071220-36DG6T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-07T12:35:13.095Z",
+  "verdict": "pass",
+  "summary": "Native Clone Formatting uses the actual worksheet attribute clipboard and pointer selection.",
+  "evaluated_sha": "20e369f578d5e56663a78dd1177832eeb823038c",
+  "blueprint_digest": "3ad3c87651eb5283d9b8d4a5df399adc44cb120bd80dd384674c68cc52883bf4",
+  "findings": [
+    "Pinned tdf167042 retains the original destination note through apply, undo and redo; both original toolbar modes pass."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612071220-36DG6T/README.md",
+    "103 affected and 33 final focused tests with one worker",
+    "35 verified provenance markers across 15 runtime modules"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Drawing-object cloning requires the drawing selection model outside the represented worksheet scope."
+  ]
+}

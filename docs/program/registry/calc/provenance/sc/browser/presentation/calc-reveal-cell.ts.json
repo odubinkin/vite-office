@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/presentation/calc-reveal-cell.ts",
+    "status": "local-only",
+    "rationale": "Applies the active device factor to cell reveal, drag endpoints and movable pane scroll positions. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Applies the active device factor to cell reveal, drag endpoints and movable pane scroll positions."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Applies the active device factor to cell reveal, drag endpoints and movable pane scroll positions."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-reveal-cell.ts",
+          "marker": "revealCell"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

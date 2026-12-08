@@ -41,6 +41,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-function-wizard.test.tsx",
           "marker": "ports function_wizard.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
         }
       ]
     },
@@ -52,7 +56,8 @@
       "Paints native selection positioning and glyph effects and retains DOM text and caret with browser-measured width.",
       "Forwards actual inserted browser text without treating composition, deletion and paste as ordinary key input.",
       "Projects regular keystrokes, backspace and composition from the grid editor to the native input handler.",
-      "Preserves neutral browser edit events and forwards the optional key classification from actual input changes."
+      "Preserves neutral browser edit events and forwards the optional key classification from actual input changes.",
+      "Scales the worksheet edit device and its original rich text glyph properties."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

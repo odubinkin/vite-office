@@ -15,7 +15,8 @@
     "upstreamSymbols": [
       "ScTabViewShell::ScTabViewShell",
       "ScTabViewShell::SetAuditShell",
-      "ScTabViewShell::IsAuditShell"
+      "ScTabViewShell::IsAuditShell",
+      "ScTabViewShell::Construct("
     ],
     "preservedResponsibilities": [
       "Task3ANMSS in-progress frame foundation ports native border defaults,actual ScItemPoolCache,attribute-run frame application/query,selected-sheet frames and line transformations. ScTabViewShell owns the native black20twip solid default line. ScViewFunc ApplyPatternLines and existing ScUndoSelectionAttr retain actual attribute documents,adjacent envelopes and source replay ordering,including CALC227 rectangular-redo envelope loss. Shared Writer border paint projection moves into SVX browser ownership without changing its CSS mapping. Focused frame/history and existing formatting tests provide bounded evidence;toolbar dispatch,presets,line-style/color workflows,ODS integration and whole-block verification are still pending. Native global undo enablement,protection,merged/rich-edit/drawing/device/alternate-view services and complete parity remain unverified. Existing browser primary saving/open/no-recovery behavior remains.",
@@ -25,7 +26,9 @@
       "Retains the per-view auditing tool while its mode is temporarily inactive.",
       "Applies module layout preferences when document shell identity changes, together with native document view options.",
       "Uses the inherited cursor command owners instead of a pane-specific GoToStart calculation.",
-      "Hides the Show Sheet action for a protected workbook."
+      "Hides the Show Sheet action for a protected workbook.",
+      "Starts the mounted view with native application zoom defaults and loaded sheet view data.",
+      "Builds source preview data once the app profile and restored sheet are bound."
     ],
     "omittedResponsibilities": [
       "Full native services and device/widget parity remain unported; shared item ownership uses existing JS lifetime rules."
@@ -71,6 +74,14 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-workbook-protection.test.tsx",
           "marker": "ports protectSpreadsheet.py"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ],
       "upstream": [
@@ -101,6 +112,10 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
           "marker": "if ( !bHasHidden || rDoc.IsDocProtected() || nTabSelCount > 1 )"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::Construct("
         }
       ]
     }

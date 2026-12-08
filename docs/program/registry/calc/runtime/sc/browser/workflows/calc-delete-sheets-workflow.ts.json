@@ -9,7 +9,8 @@
     "subsystem": "delete-sheets",
     "capabilityIds": [
       "CAP-41bcb812-458d-4739-8c8b-ec0839740593",
-      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389"
+      "CAP-091d9c7b-af2f-4fa4-b665-63b1251ff389",
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
         "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-sheet-insert.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx"
       ],
-      "justification": "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.",
+      "justification": "Routes native Remove, the typed Index and the conditional confirmation through the active worksheet command bindings.\nRKMNQP: Registers Duplicate Sheet with the original tab command family.",
       "knownViolations": [],
       "localSymbols": [
         "createCalcDeleteSheetsSlot",

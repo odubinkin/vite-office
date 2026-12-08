@@ -1,4 +1,8 @@
 /** @fileoverview ScTabView sheet navigation/selection subset from tabview3.cxx and tabview2.cxx over canonical ScViewData. The browser binds geometry and cursor painting to native view state. */
+import type { ScPageBreakData } from "../docshell/pagedata";
+import { UpdatePageBreakData } from "./tabview2.page-break";
+import type { ScDocument } from "../../../inc/document";
+import { SetBrushDocument } from "./tabview5.brush";
 import { SelectionEngine } from "../../../../vcl/source/window/seleng";
 import { ScViewFunctionSet, ScHeaderFunctionSet } from "./select";
 import * as tabview2 from "./tabview2";
@@ -19,6 +23,38 @@ export function TestHintWindow(data: ScViewData) {
 
 /** Native view navigation,reference and selection owner for the represented visible/unmerged document slice. */
 export class ScTabView {
+  private pPageBreakData: ScPageBreakData | undefined;
+  UpdatePageBreakData = UpdatePageBreakData;
+
+  /** Borrows calculated native preview data for the grid. @returns Print ranges when preview is active. */
+  GetPageBreakData(): ScPageBreakData | undefined {
+    return this.pPageBreakData;
+  }
+
+  private pBrushDocument: ScDocument | undefined;
+  private bLockPaintBrush = false;
+  SetBrushDocument = SetBrushDocument;
+
+  /** Borrows the original attribute clipboard document. @returns Active clipboard or undefined. */
+  GetBrushDocument(): ScDocument | undefined {
+    return this.pBrushDocument;
+  }
+
+  /** Reads whether the original Clone Formatting mode is active. @returns Active state. */
+  HasPaintBrush(): boolean {
+    return !!this.pBrushDocument;
+  }
+
+  /** Checks whether the brush survives applying it to a destination. @returns Persistent state. */
+  IsPaintBrushLocked(): boolean {
+    return this.bLockPaintBrush;
+  }
+
+  /** Ends Clone Formatting and releases the view-owned clipboard. @returns Nothing. */
+  ResetBrushDocument(): void {
+    this.SetBrushDocument(undefined, false);
+  }
+
   private errorMessageHandler: ((message: string) => void) | undefined;
   /** Browser binding of the physical message/StopMarking presentation formerly owned by VCL windows. @param handler - Active host presentation or absent headless host. @returns Nothing. */
   SetErrorMessageHandler(handler: ((message: string) => void) | undefined): void {

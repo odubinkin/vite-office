@@ -1,0 +1,67 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "RemoveManualBreaks",
+      "InsertPageBreak",
+      "DeletePageBreak",
+      "AdjustPrintZoom"
+    ],
+    "upstreamPath": "sc/source/ui/view/viewfun2.cxx",
+    "upstreamSymbols": [
+      "ScViewFunc::RemoveManualBreaks",
+      "ScViewFunc::InsertPageBreak",
+      "ScViewFunc::AdjustPrintZoom("
+    ],
+    "preservedResponsibilities": [
+      "Implements original cursor admission, all-break clearing and one history action for both axes.",
+      "Uses the original simple or multi-mark area from the actual worksheet selection."
+    ],
+    "omittedResponsibilities": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native zoom responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+          "marker": "RemoveManualBreaks"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::RemoveManualBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::InsertPageBreak("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::AdjustPrintZoom("
+        }
+      ]
+    }
+  }
+}

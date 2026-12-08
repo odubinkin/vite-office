@@ -51,15 +51,30 @@ export function GetLastVisibleAttr(
   return result;
 }
 
-/** Compares visual attributes across native row runs. @param left - First attributes. @param right - Second attributes. @param maxRow - Sheet end. @returns Whether every row has visually equal attributes. */
-export function IsVisibleAttrEqual(left: ScAttrArray, right: ScAttrArray, maxRow: number): boolean {
+/** Compares visual attributes across native row runs. @param left - First attributes. @param right - Second attributes. @param maxRow - Inclusive end row. @param firstRow - First row to compare. @returns Whether every selected row has visually equal attributes. */
+export function IsVisibleAttrEqual(
+  left: ScAttrArray,
+  right: ScAttrArray,
+  maxRow: number,
+  firstRow = 0,
+): boolean {
   const start: [number] = [0],
     leftEnd: [number] = [maxRow],
     rightEnd: [number] = [maxRow];
-  for (let row = 0; row <= maxRow; row = Math.min(leftEnd[0], rightEnd[0]) + 1) {
+  for (let row = firstRow; row <= maxRow; row = Math.min(leftEnd[0], rightEnd[0]) + 1) {
     const a = left.GetPatternRange(start, leftEnd, row);
     const b = right.GetPatternRange(start, rightEnd, row);
     if (a !== b && !(a && b && a.IsVisibleEqual(b))) return false;
   }
   return true;
+}
+
+/** Reads visible print attributes only within the supplied original row interval. @param array - Column attributes. @param first - First printable row. @param last - Last printable row. @returns Whether any visible format is present. */
+export function HasVisibleAttrIn(array: ScAttrArray, first: number, last: number): boolean {
+  const start: [number] = [first];
+  const end: [number] = [first];
+  for (let row = first; row <= last; row = end[0] + 1) {
+    if (array.GetPatternRange(start, end, row)?.IsVisible()) return true;
+  }
+  return false;
 }

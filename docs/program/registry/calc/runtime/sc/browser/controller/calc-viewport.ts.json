@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-3cbac797-04eb-4913-9e8e-399955420584"
+      "CAP-3cbac797-04eb-4913-9e8e-399955420584",
+      "CAP-ddfc2c39-ea4a-4471-a804-346d4409c5a3"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -20,14 +21,16 @@
         "apps/office/src/sc/browser/controller/calc-viewport.ts",
         "apps/office/src/sc/browser/controller/calc-view-controller.test.ts",
         "apps/office/e2e/calc/xlsx-active-view.spec.ts",
-        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx"
       ],
-      "justification": "Maps the existing bounded browser scrollbar to actual sheet geometry and calibrates the track at the imported unsplit cell origin. Native ScViewData owns the visible cell positions. Maps frozen geometry to bounded moving scroll domains using native dimensions and the source split margin. Updates only the available movable axes. Restores and scrolls both normal pane pairs independently, using the source splitter margin and retaining exact logical wheel deltas across the integer browser tracks.",
+      "justification": "Maps the existing bounded browser scrollbar to actual sheet geometry and calibrates the track at the imported unsplit cell origin. Native ScViewData owns the visible cell positions. Maps frozen geometry to bounded moving scroll domains using native dimensions and the source split margin. Updates only the available movable axes. Restores and scrolls both normal pane pairs independently, using the source splitter margin and retaining exact logical wheel deltas across the integer browser tracks.\nH0PMSZ: Measures concrete pane windows and scaled scroll geometry for native fit calculations.",
       "knownViolations": [],
       "localSymbols": [
         "CalcViewport",
         "GetCursorPaneSize",
-        "FollowPageCursor"
+        "FollowPageCursor",
+        "GetZoomFitSize"
       ],
       "sourceResponsibility": "browser-owned",
       "upstreamFile": null,

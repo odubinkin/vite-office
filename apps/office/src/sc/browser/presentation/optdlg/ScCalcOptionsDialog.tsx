@@ -326,10 +326,37 @@ function ViewPage({ model, refresh }: { model: ScTpContentOptions; refresh: () =
         >
           Column/Row highlighting
         </Check>
+        <Check
+          checked={model.GetRangeFinder()}
+          set={
+            /** Stages the native formula reference display preference. @param checked - New checked state. @returns Nothing. */
+            (checked) => {
+              model.SetRangeFinder(checked);
+              refresh();
+            }
+          }
+        >
+          Show references in color
+        </Check>
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Window</legend>
         {viewWindowOptions.map(checkbox)}
+      </fieldset>
+      <fieldset className={groupClass}>
+        <legend className="font-medium">Zoom</legend>
+        <Check
+          checked={model.GetSynchronizeZoom()}
+          set={
+            /** Stages the native sheet synchronization setting. @param checked - New preference. @returns Nothing. */
+            (checked) => {
+              model.SetSynchronizeZoom(checked);
+              refresh();
+            }
+          }
+        >
+          Synchronize sheets
+        </Check>
       </fieldset>
       <fieldset className={groupClass}>
         <legend className="font-medium">Visual Aids</legend>

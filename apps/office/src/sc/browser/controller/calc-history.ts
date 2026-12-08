@@ -1,4 +1,6 @@
 /** @fileoverview Reconciles browser view and selection after native Calc history is applied. */
+import { ScUndoRemoveBreaks } from "../../source/ui/undo/undoblk.page-break";
+import { ScUndoPrintZoom } from "../../source/ui/undo/undocell.print-zoom";
 import type { CalcViewController } from "./calc-view-controller";
 import { ScInputMode } from "../../inc/global";
 import { ScAddress } from "../../inc/address";
@@ -6,8 +8,10 @@ import { SfxListUndoAction } from "../../../svl/source/undo/undo";
 import { PositionText } from "./calc-name-box";
 import { ScUndoModifyStyle } from "../../source/ui/undo/undostyl";
 import { UndoFormulaToValue } from "../../source/ui/undo/undoconvert";
+import { ScUndoRefConversion } from "../../source/ui/undo/undoblk.ref-conversion";
 import { ScUndoRefreshLink } from "../../source/ui/undo/undoblk.refresh-link";
 import { ScUndoRemoveLink } from "../../source/ui/undo/undotab.link";
+import { ScUndoCopyTab } from "../../source/ui/undo/undotab.copy";
 import { ScUndoDeleteTab } from "../../source/ui/undo/undotab.delete";
 import { ScUndoMakeScenario } from "../../source/ui/undo/undotab.scenario";
 import { ScUndoUseScenario } from "../../source/ui/undo/undoblk.scenario";
@@ -24,6 +28,7 @@ import {
   ScUndoRemoveAreaLink,
   ScUndoUpdateAreaLink,
 } from "../../source/ui/undo/undoblk.arealink";
+import { ScUndoDragDrop } from "../../source/ui/undo/undoblk.drag-drop";
 import { ScUndoAutoFill } from "../../source/ui/undo/undoblk.autofill";
 import {
   CanExecuteStructuralCellCommand,
@@ -51,6 +56,7 @@ import {
   ScUndoRemoveMerge,
   ScUndoSelectionStyle,
 } from "../../source/ui/undo/undoblk";
+import { ScUndoTabOp } from "../../source/ui/undo/undoblk.table-op";
 import { ScUndoWidthOrHeight } from "../../source/ui/undo/undoblk2";
 import { ScUndoCursorAttr, ScUndoPageBreak, ScUndoRangeNames } from "../../source/ui/undo/undocell";
 import {
@@ -70,6 +76,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   const structuralAction =
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoCopyTab ||
     cursorAction instanceof ScUndoInsertTables
       ? cursorAction
       : undefined;
@@ -91,6 +98,11 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     this.SyncSheetView();
     return true;
   }
+  if (cursorAction instanceof ScUndoDragDrop) {
+    cursorAction.RestoreView(this.GetViewShell(), redo);
+    this.SyncSheetView();
+    return true;
+  }
   if (cursorAction instanceof ScUndoStructuralCells) {
     cursorAction.RestoreView(this.GetViewShell(), redo);
     this.SyncSheetView();
@@ -101,10 +113,12 @@ export function History(this: CalcViewController, redo: boolean): boolean {
   if (cursorAction instanceof ScUndoCopyQuery) cursorAction.RestoreView(this.GetViewShell(), redo);
   if (cursorAction instanceof ScUndoOutline || cursorAction instanceof ScUndoAutoOutline)
     cursorAction.RestoreView(this.GetViewShell(), redo);
-  if (cursorAction instanceof UndoFormulaToValue) cursorAction.RestoreView(this.GetViewShell());
+  if (cursorAction instanceof UndoFormulaToValue || cursorAction instanceof ScUndoRefConversion)
+    cursorAction.RestoreView(this.GetViewShell());
   if (
     cursorAction instanceof UndoSort ||
     cursorAction instanceof ScUndoAutoFill ||
+    cursorAction instanceof ScUndoTabOp ||
     cursorAction instanceof ScUndoCut ||
     cursorAction instanceof ScUndoFillTable ||
     cursorAction instanceof ScUndoPaste
@@ -143,6 +157,7 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoUseScenario ||
     cursorAction instanceof ScUndoMakeScenario ||
     cursorAction instanceof ScUndoDeleteTab ||
+    cursorAction instanceof ScUndoCopyTab ||
     cursorAction instanceof ScUndoInsertTables ||
     cursorAction instanceof ScUndoLayoutRTL ||
     cursorAction instanceof ScUndoOutline ||
@@ -153,7 +168,8 @@ export function History(this: CalcViewController, redo: boolean): boolean {
     cursorAction instanceof ScUndoRefreshLink ||
     cursorAction instanceof ScUndoInsertAreaLink ||
     cursorAction instanceof ScUndoUpdateAreaLink ||
-    cursorAction instanceof UndoFormulaToValue
+    cursorAction instanceof UndoFormulaToValue ||
+    cursorAction instanceof ScUndoRefConversion
   ) {
     if (cursorAction instanceof ScUndoWidthOrHeight) {
       this["addressText"] = PositionText.call(this);
@@ -208,6 +224,10 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
       /** Admits native repeatable actions on this view. @param entry - Stored action. @returns Whether repeatable. */ (
         entry,
       ) =>
+        entry instanceof ScUndoRefConversion ||
+        entry instanceof ScUndoRemoveBreaks ||
+        entry instanceof ScUndoPrintZoom ||
+        entry instanceof ScUndoPageBreak ||
         entry instanceof ScUndoLayoutRTL ||
         entry instanceof ScUndoAutoFill ||
         entry instanceof ScUndoFillTable ||
@@ -224,7 +244,14 @@ export function RepeatUndoAction(controller: CalcViewController, execute = false
           controller.SyncSheetView();
       } else if (entry instanceof ScUndoFillTable) {
         if (FillViewTabs(view, controller.shell, entry.options)) controller.SyncSheetView();
-      } else if (entry instanceof ScUndoLayoutRTL || entry instanceof ScUndoAutoFill)
+      } else if (entry instanceof ScUndoRefConversion) controller.ToggleRelative();
+      else if (
+        entry instanceof ScUndoLayoutRTL ||
+        entry instanceof ScUndoAutoFill ||
+        entry instanceof ScUndoRemoveBreaks ||
+        entry instanceof ScUndoPrintZoom ||
+        entry instanceof ScUndoPageBreak
+      )
         entry.Repeat(view);
     }
   return true;

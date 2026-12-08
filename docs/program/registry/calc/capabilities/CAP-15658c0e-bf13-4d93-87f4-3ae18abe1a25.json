@@ -1,0 +1,220 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25",
+    "capabilityId": "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25",
+    "suite": "calc",
+    "subsystem": "sheet-copy",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc duplicates selected worksheets from the original tab command",
+    "assertions": [
+      "The Sheet and sheet-tab menus use the original slot and its structural-edit gates.",
+      "Copies follow source tab order and use a stable insertion anchor after the active sheet.",
+      "Copied cells, local names, source-dependent global names and sheet metadata remain live on the destination.",
+      "A single native Copy Sheet history action removes and recreates the selected copies."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser tab views reconcile original per-sheet state after in-document copy and native undo notifications."
+    },
+    "gaps": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::performCopy("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "mpSourceTab->CopyCaptionsToTable("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/documen2.cxx",
+          "marker": "ScDocument::CopyTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::updateReferencesAfterTabInsertion("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/TableContentCopier.cxx",
+          "marker": "sc::TableContentCopier::recompileTargetFormulas()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
+          "marker": "ScDocShell::MoveTable("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+          "marker": "ScDocument::CopyAdjustRangeName("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx",
+          "marker": "ScRangeName::CopyUsedNames("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/dbdata.cxx",
+          "marker": "ScDBCollection::CopyToTable("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/tool/token.cxx",
+          "marker": "ScTokenArray::AdjustRelativeTabRefs("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::MoveTable("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwshf.cxx",
+          "marker": "case FID_TAB_DUPLICATE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::CopyTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::MoveTab("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoCopyTab::Undo()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undotab.cxx",
+          "marker": "ScUndoCopyTab::Redo()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "DuplicateSheet FID_TAB_DUPLICATE"
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/tdf150307.py",
+          "marker": "def test_tdf150307"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/uitest/range_name/tdf150307.py",
+          "marker": "tdf#150829"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:DuplicateSheet"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/sheettab.xml",
+          "marker": ".uno:DuplicateSheet"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/TableContentCopier.ts",
+          "marker": "CopyTableContents"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.copy-tab.ts",
+          "marker": "CopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+          "marker": "CopySheetLocalNames"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/documen2.scenario.ts",
+          "marker": "CopyScenarioTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/dbdata.ts",
+          "marker": "CopyToTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/tool/token.tab.ts",
+          "marker": "AdjustRelativeTabRefs"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.copy-table.ts",
+          "marker": "DuplicateTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "CopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undotab.copy.ts",
+          "marker": "ScUndoCopyTab"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "History"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-duplicate-sheet-workflow.ts",
+          "marker": "createCalcDuplicateSheetSlot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/workflows/calc-delete-sheets-workflow.ts",
+          "marker": "createCalcSheetTabActionSlots"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "ports tdf150307 and tdf150829 Navigator names"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "copies marked sheets in order"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "opens the same Duplicate Sheet slot"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "disables duplication when workbook protection"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "preserves the original hidden scenario settings"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+          "marker": "replays the original sheet view relocation"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071144-RKMNQP/README.md",
+          "marker": "Connect native Calc Duplicate Sheet and grouped sheet-copy history"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1065"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1066"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-duplicate-sheet",
+    "scopeLimitations": [
+      "Scope covers worksheet content and metadata represented by the current Calc kernel. Embedded chart and pivot drawings and macro-module duplication require their respective document models."
+    ]
+  }
+}

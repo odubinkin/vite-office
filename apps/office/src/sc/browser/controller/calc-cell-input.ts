@@ -1,4 +1,5 @@
 /** @fileoverview Browser input activation and commit through the native Calc view function. */
+import { DoRefConversion } from "../../source/ui/view/viewfun4.ref-conversion";
 import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import type { TransliterationFlags } from "../../../i18nutil/inc/transliteration";
 import { ScEditableTester } from "../../source/ui/docshell/editable";
@@ -12,6 +13,7 @@ import type { SvxEscapement } from "../../../editeng/inc/svxenum";
 import {
   ExecuteAttr,
   ExecuteTransliteration,
+  ExecuteToggleRelative,
   ExecuteUnicodeNotationToggle,
   GetAttrState,
   type ScEditSelection,
@@ -362,5 +364,19 @@ export function TransliterateText(this: CalcViewController, mode: Transliteratio
   const result = ExecuteTransliteration(edit, mode);
   if (result.modified) SetEditedInput.call(this, result.draft, result.selection);
   else this.SetInputSelection(...result.selection);
+  return true;
+}
+
+/** Applies the source action to the active cell editor or worksheet selection. @param this - Active controller. @returns Whether the command was admitted. */
+export function ToggleRelative(this: CalcViewController): boolean {
+  if (this.inputHandler.validityAlerts.GetSnapshot()) return false;
+  const edit = this.GetEditSelection();
+  if (edit) {
+    const result = ExecuteToggleRelative(edit);
+    if (result) this.ChangeInput(...result);
+    return !!result;
+  }
+  if (!DoRefConversion(this.viewData, this.shell)) return false;
+  this.SyncSheetView();
   return true;
 }

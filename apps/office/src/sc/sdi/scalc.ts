@@ -13,15 +13,11 @@ import type { ScTabViewShell } from "../source/ui/view/tabvwsh4";
 import type { ScPaneCommand } from "../source/ui/view/tabview";
 import type { SfxRequest } from "../../sfx2/source/control/request";
 import {
-  createCalcTextEffectSlots,
+  createCalcFormatSlots,
+  type CalcFormatCommandTarget,
   calcTextEffectCommands,
-  type CalcTextEffectCommandTarget,
-  createCalcWrapTextSlot,
   calcWrapTextCommand,
-  type CalcWrapTextCommandTarget,
-  createCalcBorderSlots,
   calcBorderCommands,
-  type CalcBorderCommandTarget,
 } from "./formatsh";
 import { SvxContourItem } from "../../editeng/inc/contouritem";
 import { SvxCrossedOutItem } from "../../editeng/inc/crossedoutitem";
@@ -43,9 +39,7 @@ import { SfxUnoAnyItem } from "../../sfx2/source/view/frame";
 export interface CalcCommandTarget
   extends
     CalcViewCommandTarget,
-    CalcBorderCommandTarget,
-    CalcTextEffectCommandTarget,
-    CalcWrapTextCommandTarget,
+    CalcFormatCommandTarget,
     CalcCursorCommandTarget,
     CalcEditShellCommandTarget {
   ResetAttributes(): boolean;
@@ -507,9 +501,7 @@ export function createCalcInterface(
   const definitions: SfxSlotDefinition<CalcCommandTarget>[] = [
     ...createCalcViewSlots(openFilter),
     ...createCalcEditShellSlots(),
-    ...createCalcBorderSlots(),
-    ...createCalcTextEffectSlots(),
-    createCalcWrapTextSlot(),
+    ...createCalcFormatSlots(),
     ...calcFontSizeStepCommands.map(
       /** Native no-argument slots retain source no-op behavior when a request contains arguments. @param resource - Source slot. @returns Dispatcher definition. */
       (resource): SfxSlotDefinition<CalcCommandTarget> => ({

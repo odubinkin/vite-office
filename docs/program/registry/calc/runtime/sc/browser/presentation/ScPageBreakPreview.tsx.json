@@ -1,0 +1,39 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/browser/presentation/ScPageBreakPreview.tsx",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "capabilityIds": [
+      "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+      "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/browser/presentation/ScPageBreakPreview.tsx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+        "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx"
+      ],
+      "justification": "Projects manual and automatic print outlines and page labels into the independently clipped panes.\nF3N2A5: Paints the snapped original drag boundary and area inside each visible preview clip.",
+      "knownViolations": [],
+      "localSymbols": [
+        "ScPageBreakPreview",
+        "DragOutline"
+      ],
+      "upstreamFile": "sc/source/ui/view/gridwin4.cxx",
+      "upstreamSymbols": [
+        "ScGridWindow::DrawPagePreview"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

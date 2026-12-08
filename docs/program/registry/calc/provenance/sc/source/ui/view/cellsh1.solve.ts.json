@@ -1,0 +1,55 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/ui/view/cellsh1.solve.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "GetSolveItem",
+      "SID_OPENDLG_SOLVE",
+      "SID_SOLVE"
+    ],
+    "upstreamPath": "sc/source/ui/view/cellsh1.cxx",
+    "upstreamSymbols": [
+      "case SID_SOLVE:"
+    ],
+    "preservedResponsibilities": [
+      "Keeps the original reference child and execution slot identities and consumes the actual typed solve item."
+    ],
+    "omittedResponsibilities": [
+      "Browser modeless reference input and question widgets replace the original weld controls and VCL wait/cursor presentation."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/ui/view/cellsh1.solve.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native Goal Seek responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/cellsh1.solve.ts",
+          "marker": "GetSolveItem"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh1.cxx",
+          "marker": "case SID_SOLVE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/cellsh3.cxx",
+          "marker": "case SID_OPENDLG_SOLVE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "SID_OPENDLG_SOLVE"
+        }
+      ]
+    }
+  }
+}

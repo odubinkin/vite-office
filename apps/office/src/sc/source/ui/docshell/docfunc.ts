@@ -43,6 +43,8 @@ import { ReplaceNoteTextOperation } from "../operation/ReplaceNoteTextOperation"
 import { SetNormalStringOperation } from "../operation/SetNormalStringOperation";
 import { SetValueOperation } from "../operation/SetValueOperation";
 import type { Grammar } from "../../../../formula/inc/grammar";
+import { MultipleOpsOperation } from "../operation/MultipleOpsOperation";
+import type { ScTabOpParam } from "../../../inc/paramisc";
 import { EnterMatrixOperation } from "../operation/EnterMatrixOperation";
 import type { EditTextObjectConstReference } from "../../../../editeng/inc/editobj";
 import { OperationType } from "../operation/Operation";
@@ -77,6 +79,8 @@ import {
 import { DeleteContentOperation } from "../operation/DeleteContentOperation";
 import { DeleteCellOperation } from "../operation/DeleteCellOperation";
 import { MergeCellsOperation } from "../operation/MergeCellsOperation";
+import { FillAutoOperation } from "../operation/FillAutoOperation";
+import { ResizeMatrix } from "./docfunc.matrix";
 import { FillSeriesOperation } from "../operation/FillSeriesOperation";
 import { FillSimpleOperation } from "../operation/FillSimpleOperation";
 import { ScCellMergeOption } from "../view/cellmergeoption";
@@ -90,6 +94,17 @@ import type { ShiftCellCommand, WholeCellCommand } from "../operation/Structural
 
 /** Native document-function owner delegates to concrete original operation classes. */
 export class ScDocFunc {
+  /** Dispatches the native calculation-table operation. @param range - Selected rectangle. @param marks - Selected sheets. @param input - Source parameters. @param record - Record undo. @param api - Silent API request. @returns Whether filled. */
+  TabOp(
+    range: ScRange,
+    marks: ScMarkData | null,
+    input: Readonly<ScTabOpParam>,
+    record: boolean,
+    api: boolean,
+  ): boolean {
+    return new MultipleOpsOperation(this.shell, range, marks, input, record, api).run();
+  }
+
   /** Dispatches the source directional fill operation. @param range - Selected area. @param marks - Optional selected sheets. @param direction - Native direction. @param api - Silent API request. @returns Whether filled. */
   FillSimple(range: ScRange, marks: ScMarkData | null, direction: FillDir, api: boolean): boolean {
     return new FillSimpleOperation(this, this.shell, range, marks, direction, api).run();
@@ -105,6 +120,22 @@ export class ScDocFunc {
     return new FillSeriesOperation(this, this.shell, range, marks, options, api).run();
   }
 
+  /** Dispatches native AutoFill and returns its destination in the supplied range. @param range - Source strip, assigned to the filled block on success. @param marks - Selected sheets. @param direction - Native axis and direction. @param count - Cells outside the source range. @param api - Quiet API mode. @returns Whether filled. */
+  FillAuto(
+    range: ScRange,
+    marks: ScMarkData | null,
+    direction: FillDir,
+    count: number,
+    api: boolean,
+  ): boolean {
+    return new FillAutoOperation(this, this.shell, range, marks, direction, count, api).run();
+  }
+
+  /** Re-enters the original fixed array at its dragged end. @param range - Original array area. @param end - Dragged corner. @returns Whether the native resize applied. */
+  ResizeMatrix(range: ScRange, end: ScAddress): boolean {
+    return ResizeMatrix(this, this.shell, range, end);
+  }
+
   /** Dispatches the whole-row and whole-column paths of the native cell operations. @param ranges - Selected rows or columns. @param marks - Original sheet selection. @param command - Native structural mode. @param multi - Disjoint or filtered deletion. @param record - Retain undo history. @param extra - Native additional insertion count. @returns First affected position, or absence if rejected. */
   EditWholeCells(
     ranges: readonly ScRange[],
@@ -118,9 +149,15 @@ export class ScDocFunc {
     return RunWholeCellsOperation(this.shell, ranges, marks, command, multi, record, extra);
   }
 
-  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @returns Whether the document changed. */
-  ShiftCells(range: ScRange, marks: ScMarkData, command: ShiftCellCommand, record = true): boolean {
-    return RunShiftCellsOperation(this.shell, range, marks, command, record);
+  /** Shifts the actual perpendicular cell strip. @param range - Selected cells. @param marks - Selected sheets. @param command - Original shift direction. @param record - Retain native history. @param api - Suppress interactive command errors. @returns Whether the document changed. */
+  ShiftCells(
+    range: ScRange,
+    marks: ScMarkData,
+    command: ShiftCellCommand,
+    record = true,
+    api = false,
+  ): boolean {
+    return RunShiftCellsOperation(this.shell, range, marks, command, record, api);
   }
 
   /** Deletes one existing sheet and records the native tab undo operation. @param tab - Sheet to remove. @param record - Whether to retain history. @returns Whether deleted. */
@@ -382,10 +419,18 @@ export class ScDocFunc {
     return true;
   }
 
-  /** Runs the consumed copy branch of the original MoveBlock operation. @param source - Source area. @param target - Destination origin. @param cut - Original copy mode. @param record - Whether to record copy history. @returns Whether copying completed. */
-  MoveBlock(source: ScRange, target: ScAddress, cut: false, record = true): boolean {
-    void cut;
-    return new MoveBlockOperation(this.shell, source, target, record).Run();
+  /** Runs the original MoveBlock operation for the represented native cells. @param source - Source area. @param target - Destination origin. @param cut - Whether to move instead of copy. @param record - Whether to record history. @param _paint - Native paint flag, consumed by the platform view. @param api - Suppress interactive errors. @returns Whether the block operation completed. */
+  MoveBlock(
+    source: ScRange,
+    target: ScAddress,
+    cut: boolean,
+    record = true,
+    _paint = true,
+    api = false,
+  ): boolean {
+    // Browser repaint follows the actual data and view notifications.
+    void _paint;
+    return new MoveBlockOperation(this.shell, source, target, cut, record, api).Run();
   }
 
   /** Runs the native array entry operation over the marked worksheet block. @param range - Original selection. @param marks - Selected worksheets. @param formula - Input formula. @param grammar - Source grammar. @param checkForSpill - Whether the area was inferred. @param tokens - Compiled code from the source clipboard. @returns Whether the operation wrote an array. */

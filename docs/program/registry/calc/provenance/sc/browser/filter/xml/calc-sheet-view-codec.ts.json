@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "browser-adaptation",
+    "localPath": "apps/office/src/sc/browser/filter/xml/calc-sheet-view-codec.ts",
+    "status": "local-only",
+    "rationale": "Owns worker decoding for pane, tab selection, cursor and zoom view properties. The browser adapter projects source view state onto the local platform.",
+    "responsibilities": [
+      "Owns worker decoding for pane, tab selection, cursor and zoom view properties."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Owns worker decoding for pane, tab selection, cursor and zoom view properties."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-sheet-view-codec.ts",
+          "marker": "decodeCalcSheetView"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-zoom.test.tsx",
+          "marker": "ports the original calc_tests zoom sequence"
+        }
+      ],
+      "upstream": []
+    }
+  }
+}

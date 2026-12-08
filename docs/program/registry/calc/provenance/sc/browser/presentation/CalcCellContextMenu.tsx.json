@@ -12,7 +12,8 @@
       "Selects the pinned celledit popup while the native cell edit owns input and captures the browser selection before popup focus.",
       "Recognizes the top editor when routing edit clipboard commands and restoring its selection.",
       "Presents the source row-header popup, retaining any current selection touching the clicked row.",
-      "Presents the source column-header popup and preserves any active selection touching the pressed header."
+      "Presents the source column-header popup and preserves any active selection touching the pressed header.",
+      "Selects the upstream page-break popup for the active preview cell surface and keeps other registered shell popups available."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",
@@ -51,6 +52,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-column-edit.test.tsx",
           "marker": "tdf124815"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
         }
       ]
     }

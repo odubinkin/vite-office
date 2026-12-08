@@ -3,6 +3,29 @@ import { useEffect, useLayoutEffect, type RefObject } from "react";
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { calcGridInlineOffset, calcGridInsets, calcGridScrollX } from "./calc-grid-axis";
 
+/** Applies logical scroll to the selected pane axes and mirrors the trailing DOM track. @param client - Browser grid. @param controller - Native view controller. @param dx - Logical horizontal delta. @param dy - Vertical delta. @param leadingX - Use the normal leading column pane. @param leadingY - Use the normal leading row pane. @returns Nothing. */
+export function scrollCalcGridPanes(
+  client: HTMLDivElement,
+  controller: CalcViewController,
+  dx: number,
+  dy: number,
+  leadingX: boolean,
+  leadingY: boolean,
+): void {
+  const offsets = controller.ScrollPaneWheel(
+    calcGridScrollX(client, client.scrollLeft),
+    client.scrollTop,
+    client.clientWidth,
+    client.clientHeight,
+    dx,
+    dy,
+    leadingX,
+    leadingY,
+  );
+  client.scrollLeft = calcGridScrollX(client, offsets.left);
+  client.scrollTop = offsets.top;
+}
+
 /** Tracks the browser grid client and its logical worksheet panes. @param root - Workbench root. @param controller - Actual worksheet view controller. @returns Nothing. */
 export function useCalcGridTracking(
   root: RefObject<HTMLElement | null>,
@@ -38,9 +61,15 @@ export function useCalcGridTracking(
         wheelTarget = client.parentElement ?? client;
       /** Routes wheel deltas according to the pointer's left/right and top/bottom pair. @param event - Browser wheel event. @returns Nothing. */
       function wheel(event: WheelEvent): void {
+        if (event.ctrlKey) {
+          if (client.closest("[inert]")) return;
+          if (event.deltaY) controller.zoom.Step(event.deltaY < 0);
+          event.preventDefault();
+          return;
+        }
         const viewport = controller.viewport;
         const outline = (event.target as Element).closest("[data-calc-outline]");
-        if ((!viewport.splitColumns && !viewport.splitRows && !outline) || event.ctrlKey) return;
+        if (!viewport.splitColumns && !viewport.splitRows && !outline) return;
         const bounds = client.getBoundingClientRect();
         const inset = calcGridInsets(controller.viewData, viewport.rowHeight);
         const x = calcGridInlineOffset(client, event.clientX) - inset.left;
@@ -51,18 +80,14 @@ export function useCalcGridTracking(
         const modeY = event.deltaMode === 2 ? client.clientHeight : event.deltaMode === 1 ? 16 : 1;
         const dx = (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * modeX;
         const dy = event.shiftKey ? 0 : event.deltaY * modeY;
-        const offsets = controller.ScrollPaneWheel(
-          calcGridScrollX(client, client.scrollLeft),
-          client.scrollTop,
-          client.clientWidth,
-          client.clientHeight,
+        scrollCalcGridPanes(
+          client,
+          controller,
           calcGridScrollX(client, dx),
           dy,
           leadingX,
           leadingY,
         );
-        client.scrollLeft = calcGridScrollX(client, offsets.left);
-        client.scrollTop = offsets.top;
         event.preventDefault();
       }
       wheelTarget.addEventListener("wheel", wheel, { passive: false });

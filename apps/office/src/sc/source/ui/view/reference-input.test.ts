@@ -127,13 +127,13 @@ it("adjusts UTF16 editor selections, protects equals and uses native separator r
   c.Cancel();
   c.Close();
 });
-it("retains native reference lifetime and refuses non-formula InitRef modes", /** Actual source view owns start/end and optional receiver. @returns Nothing. */ () => {
+it("retains native formula and fill reference lifetimes", /** Actual source view owns start/end and optional receiver. @returns Nothing. */ () => {
   const c = new CalcViewController(),
     v = new ScTabView(c.viewData, true, c.scModule);
-  expect(
-    /** Verifies explicit unsupported boundary rejection. @returns Actual guarded result. */ () =>
-      v.InitRefMode(0, 0, 0, ScRefType.SC_REFTYPE_FILL),
-  ).toThrow(/Non-formula/);
+  v.InitRefMode(0, 0, 0, ScRefType.SC_REFTYPE_FILL);
+  expect(c.viewData.GetRefType()).toBe(ScRefType.SC_REFTYPE_FILL);
+  v.DoneRefMode(true);
+  expect(c.viewData.IsRefMode()).toBe(false);
   const detached = new ScTabView(c.viewData);
   detached.DoneRefMode(true);
   detached.UpdateRef(0, 0, 0);

@@ -1,4 +1,4 @@
-/** @fileoverview Native table5 manual/page-break sets and ownership transfers;pagination/device calculation remains outside this kernel slice. */
+/** @fileoverview Native table5 page-break state, table geometry and ownership transfers. */
 import type { ScAddress } from "../../../inc/address";
 import type { ScColumn } from "../../../inc/column";
 import type { StartListeningContext, EndListeningContext } from "../../../inc/listenercontext";
@@ -10,8 +10,15 @@ import { scStyleNameResourcesEnglish } from "../../../inc/globstr";
 import { ScBitMaskCompressedArray } from "../../../inc/compressedarray";
 import type { ScFlatUInt16RowSegments, ScFlatUInt16RowRangeData } from "../../../inc/segmenttree";
 
+export { InitPageBreaks, SetPageSize, SetRepeatArea, UpdatePageBreaks } from "./table5.page-breaks";
+
 /** Native initial and fallback page style name. */
 export const DEFAULT_PAGE_STYLE = scStyleNameResourcesEnglish.STR_STYLENAME_STANDARD;
+
+/** Reads the active table's native tab position. @param this - Actual sheet. @returns Sheet index. */
+export function GetTab(this: ScTable): number {
+  return this["nTab"];
+}
 
 /** Reads the sheet's page style name. @param this - Native sheet. @returns Style name. */
 export function GetPageStyle(this: ScTable): string {
@@ -134,6 +141,16 @@ export function GetProtection(this: ScTable): Readonly<ScTableProtection> | unde
 export function SetProtection(this: ScTable, protection?: ScTableProtection): void {
   this["pTabProtection"] = protection && new ScTableProtection(protection);
   this.SetStreamValid(false);
+}
+
+/** Reads the validated computed row break flag. @param this - Native sheet. @param row - Row index. @returns Whether the row starts a page. */
+export function HasRowPageBreak(this: ScTable, row: number): boolean {
+  return this["rDocument"].ValidRow(row) && this["maRowPageBreaks"].has(row);
+}
+
+/** Reads the validated computed column break flag. @param this - Native sheet. @param col - Column index. @returns Whether the column starts a page. */
+export function HasColPageBreak(this: ScTable, col: number): boolean {
+  return this["rDocument"].ValidCol(col) && this["maColPageBreaks"].has(col);
 }
 
 /** Original validated manual-break query. @param this - Sheet. @param index - Native row index. @returns Membership. */

@@ -16,7 +16,9 @@
       "Undo",
       "Redo",
       "GetAppOptions",
-      "DoConsolidate"
+      "DoConsolidate",
+      "SetPrintZoom",
+      "AdjustPrintZoom"
     ],
     "upstreamSymbols": [
       "ScDocShell::ScDocShell",
@@ -59,7 +61,9 @@
       "Rebuilds the live link clients from adopted workbook metadata.",
       "Uses the canonical CSV filter identifier also used by area-link refresh.",
       "Lends active Calc application options to the represented document operation owner.",
-      "Makes the original consolidation transaction available on its document shell owner."
+      "Makes the original consolidation transaction available on its document shell owner.",
+      "Offers the original source print scaling operation from the document shell.",
+      "Exposes the original print scale calculation on the live workbook shell."
     ],
     "omittedResponsibilities": [
       "The browser handles input identity and primary persistence through its existing file workflows."
@@ -217,6 +221,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-consolidation.test.tsx",
           "marker": "ports the original named-range consolidation"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
         }
       ],
       "upstream": [
@@ -307,6 +323,14 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh5.cxx",
           "marker": "ScDocShell::DoConsolidate"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "ScDocShell::SetPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "ScDocShell::AdjustPrintZoom("
         }
       ]
     }

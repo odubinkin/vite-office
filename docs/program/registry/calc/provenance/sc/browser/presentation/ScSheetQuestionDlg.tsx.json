@@ -13,13 +13,18 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sheet-delete.test.tsx",
           "marker": "ports the native empty and populated single-sheet deletion interactions"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx",
+          "marker": "ports the original Goal Seek UI fixture"
         }
       ]
     },
     "status": "local-only",
     "rationale": "Renders the original Yes or No question with its default response and the existing browser modal focus behavior.",
     "responsibilities": [
-      "Renders the original Yes or No question with its default response and the existing browser modal focus behavior."
+      "Renders the original Yes or No question with its default response and the existing browser modal focus behavior.",
+      "Renders the actual source Yes/No question with the requested default response and preserves its line-separated message."
     ],
     "stackDivergence": {
       "kind": "browser-adaptation",

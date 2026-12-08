@@ -1,0 +1,36 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "path": "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+    "classification": "upstream-mechanism",
+    "state": "active",
+    "suite": "calc",
+    "subsystem": "sheet-copy",
+    "capabilityIds": [
+      "CAP-15658c0e-bf13-4d93-87f4-3ae18abe1a25"
+    ],
+    "semantic": {
+      "behaviorStatus": "unverified",
+      "contractStatus": "unverified",
+      "defaultStatus": "unverified",
+      "divergenceClass": "B",
+      "evidence": [
+        "apps/office/src/sc/source/core/data/document10.local-copy-names.ts",
+        "apps/office/src/sc/browser/presentation/calc-duplicate-sheet.test.tsx",
+        "vendor/libreoffice-reference/sc/source/core/data/document10.cxx",
+        "vendor/libreoffice-reference/sc/source/core/tool/rangenam.cxx"
+      ],
+      "justification": "Copies scoped names and source-dependent global definitions into the receiving sheet with adjusted reference and name tokens.",
+      "knownViolations": [],
+      "localSymbols": [
+        "CopySheetLocalNames"
+      ],
+      "upstreamFile": "sc/source/core/data/document10.cxx",
+      "upstreamSymbols": [
+        "ScDocument::CopyAdjustRangeName"
+      ],
+      "sourceResponsibility": "divergent"
+    }
+  }
+}

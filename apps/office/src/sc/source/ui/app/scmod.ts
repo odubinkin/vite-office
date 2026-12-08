@@ -8,6 +8,7 @@ import {
   type ScInputValues,
 } from "../../core/tool/inputopt";
 import { inputBooleanItems, SID_SC_INPUT_SELECTIONPOS } from "../optdlg/tplayout";
+import { SID_SC_INPUT_RANGEFINDER, SID_SC_OPT_SYNCZOOM } from "../optdlg/tpview";
 import { SfxBoolItem } from "../../../../svl/source/items/cenumitm";
 import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { ScAppOptions } from "../../../inc/appoptio";
@@ -119,6 +120,13 @@ export class ScModule {
     return true;
   }
 
+  /** Applies the native options item that controls sheet zoom synchronization. @param item - Changed option item. @returns Whether the preference was applied. */
+  ModifySynchronizeZoom(item: SfxBoolItem | undefined): boolean {
+    if (item?.Which() !== SID_SC_OPT_SYNCZOOM) return false;
+    this.appOptions.SetSynchronizeZoom(item.GetValue());
+    return true;
+  }
+
   /** Toggles the original application AutoInput preference. @param request - Original slot request. @returns Nothing. */
   ExecuteAutoComplete(request: SfxRequest): void {
     this.appOptions.SetAutoComplete(!this.appOptions.GetAutoComplete());
@@ -174,7 +182,9 @@ export class ScModule {
       if (slot === SID_SC_INPUT_SELECTIONPOS && item instanceof SfxUInt16Item) {
         const direction = item.GetValue();
         if (IsInputMoveDirection(direction)) changes.MoveSelectionDirection = direction;
-      } else if (item instanceof SfxBoolItem) {
+      } else if (slot === SID_SC_INPUT_RANGEFINDER && item instanceof SfxBoolItem)
+        changes.ShowReference = item.GetValue();
+      else if (item instanceof SfxBoolItem) {
         const property = inputBooleanItems.find(
           /** Finds the original source slot. @param entry - Property and slot pair. @returns Match. */ (
             entry,

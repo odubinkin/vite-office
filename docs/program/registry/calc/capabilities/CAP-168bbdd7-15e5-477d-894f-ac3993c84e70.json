@@ -1,0 +1,370 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+    "capabilityId": "CAP-168bbdd7-15e5-477d-894f-ac3993c84e70",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc projects native worksheet page boundaries and Page Break Preview through the mounted view",
+    "assertions": [
+      "The original View radio commands and preview context resource are reachable through the active Sfx frame.",
+      "Native print bounds, hidden and repeated geometry and scaling produce ordered automatic and manual boundaries.",
+      "Page Break Preview mode and its independent zoom survive a native ODS and Worker round trip.",
+      "All-break deletion and the original print-scale reset retain worksheet history and source item precedence."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Native Calc print data is presented using the browser's existing worksheet pane geometry and Sfx view adapter."
+    },
+    "gaps": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice.",
+      "The projected pane overlay uses native browser styles and click-through boundaries. Drag editing of preview boundaries is a separate source interaction."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/attarray.cxx",
+          "marker": "ScAttrArray::HasVisibleAttrIn("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::UpdatePageBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table2.cxx",
+          "marker": "ScTable::ShowRows("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintAreaHor("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table1.cxx",
+          "marker": "ScTable::GetPrintAreaVer("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::SetPageSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table5.cxx",
+          "marker": "ScTable::SetRepeatArea("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx",
+          "marker": "ScPageBreakData::AddPages("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/pagedata.cxx",
+          "marker": "ScPageBreakData::operator=="
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "ScDocShell::SetPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoRemoveBreaks::Undo("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undoblk.cxx",
+          "marker": "ScUndoRemoveBreaks::Redo("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoPrintZoom::DoChange("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::CalcZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDocPageSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetDataSize("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::AdjustPrintArea("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::UpdatePageBreakData("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview2.cxx",
+          "marker": "ScTabView::CalcZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh4.cxx",
+          "marker": "ScTabViewShell::Construct("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "SC_SHOWPAGEBREAKPREVIEW"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewdata.cxx",
+          "marker": "ScViewData::SetPagebreakMode("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::RemoveManualBreaks("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::InsertPageBreak("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_PAGEBREAKMODE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsha.cxx",
+          "marker": "case FID_PAGEBREAKMODE:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/inc/sc.hrc",
+          "marker": "FID_DEL_MANUALBREAKS"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "if (!GetViewData().IsPagebreakMode())"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/pagebreak.xml",
+          "marker": ".uno:ResetPrintZoom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin4.cxx",
+          "marker": "ScGridWindow::DrawPagePreview("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/output.cxx",
+          "marker": "ScOutputData::SetPagebreakMode("
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetpagebreak.cxx",
+          "marker": "XSheetPageBreak::testGetColumnPageBreaks()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetpagebreak.cxx",
+          "marker": "XSheetPageBreak::testGetRowPageBreaks()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetpagebreak.cxx",
+          "marker": "XSheetPageBreak::testRemoveAllManualPageBreaks()"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/qa/extras/sctablesheetobj.cxx",
+          "marker": "loadFromFile(u\"ScTableSheetObj.ods\")"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/popupmenu/pagebreak.xml",
+          "marker": ".uno:ResetPrintZoom"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/uiconfig/scalc/menubar/menubar.xml",
+          "marker": ".uno:PagebreakMode"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/core/data/attarray.visible.ts",
+          "marker": "HasVisibleAttrIn"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table.ts",
+          "marker": "ScTable"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table1.cursor.ts",
+          "marker": "GetPrintAreaHor"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.ts",
+          "marker": "HasRowPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.ts",
+          "marker": "UpdatePageBreaks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/pagedata.ts",
+          "marker": "ScPageBreakData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "ScDocShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh4.ts",
+          "marker": "SetPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undoblk.page-break.ts",
+          "marker": "ScUndoRemoveBreaks"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.print-zoom.ts",
+          "marker": "ScUndoPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/printfun.ts",
+          "marker": "ScPrintFunc"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview2.page-break.ts",
+          "marker": "UpdatePageBreakData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview2.zoom.ts",
+          "marker": "CalcZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabview3.ts",
+          "marker": "GetPageBreakData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/tabvwsh4.ts",
+          "marker": "ScTabViewShell"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.page-break.ts",
+          "marker": "GetDocumentPageBreakPreview"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.settings.ts",
+          "marker": "ReadUserDataSequence"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewdata.ts",
+          "marker": "SetPagebreakMode"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "InsertPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+          "marker": "RemoveManualBreaks"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.page-break.ts",
+          "marker": "createCalcPageBreakInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/composition/calc-module.tsx",
+          "marker": "createCalcSession"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",
+          "marker": "Changed"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-zoom.ts",
+          "marker": "CalcZoomController"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-codec.ts",
+          "marker": "decodeCalcDocument"
+        },
+        {
+          "path": "apps/office/src/sc/browser/filter/xml/calc-document-encode.ts",
+          "marker": "encodeSteps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx",
+          "marker": "CalcCellContextMenu"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+          "marker": "ScGridPaneRules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPageBreakPreview.tsx",
+          "marker": "ScPageBreakPreview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        },
+        {
+          "path": "apps/office/src/sc/uiconfig/scalc/menubar/menubar.ts",
+          "marker": "calcPageBreakPopupItems"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "shows preview page ranges and separates normal worksheet zoom"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "uses the preview's original context commands"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-preview.test.tsx",
+          "marker": "round-trips native preview mode"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.test.ts",
+          "marker": "ports the pinned ScTableSheetObj"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.test.ts",
+          "marker": "reserves repeated visible geometry"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.test.ts",
+          "marker": "crops an intentionally near-whole print column"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071336-6B46AA/README.md",
+          "marker": "Implement Calc Page Break Preview and native print pagination"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1071"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1072"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "command-placement",
+    "atomicOperation": "calc-page-break-preview",
+    "scopeLimitations": [
+      "Preview uses the represented native page geometry, configured header/footer height and cell/attribute area. Dynamic printer text layout, page-body text overflow, and drawing-layer print extent are outside this slice.",
+      "The projected pane overlay uses native browser styles and click-through boundaries. Drag editing of preview boundaries is a separate source interaction."
+    ]
+  }
+}

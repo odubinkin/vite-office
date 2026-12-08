@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "classification": "upstream-mechanism",
+    "localPath": "apps/office/src/sc/source/core/data/document.table-op.ts",
+    "status": "mapped",
+    "localSymbols": [
+      "ScTableOpState",
+      "SetTableOpDirty",
+      "AddTableOpFormulaCell",
+      "SetDirty"
+    ],
+    "upstreamPath": "sc/source/core/data/document.cxx",
+    "upstreamSymbols": [
+      "ScDocument::AddTableOpFormulaCell",
+      "ScDocument::SetTableOpDirty",
+      "void ScDocument::SetDirty( const ScRange&"
+    ],
+    "preservedResponsibilities": [
+      "Marks the original occupied cells and formula dependencies using the distinct source hint and restores the current AutoCalc setting."
+    ],
+    "omittedResponsibilities": [
+      "Browser-native form and worksheet controls project the source weld dialog and VCL painting."
+    ],
+    "filenameDivergence": {
+      "localPath": "apps/office/src/sc/source/core/data/document.table-op.ts",
+      "stackNecessity": "responsibility-split",
+      "rationale": "Keeps the native calculation-table responsibility within the owning Calc package and source size limit."
+    },
+    "evidence": {
+      "local": [
+        {
+          "path": "apps/office/src/sc/source/core/data/document.table-op.ts",
+          "marker": "ScTableOpState"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
+        }
+      ],
+      "upstream": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::AddTableOpFormulaCell"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "ScDocument::SetTableOpDirty"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/document.cxx",
+          "marker": "void ScDocument::SetDirty( const ScRange&"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/column.cxx",
+          "marker": "SetTableOpDirtyOnRangeHandler"
+        }
+      ]
+    }
+  }
+}

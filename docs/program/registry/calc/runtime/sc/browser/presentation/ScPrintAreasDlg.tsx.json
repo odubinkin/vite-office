@@ -9,7 +9,8 @@
     "subsystem": "editable-workspace",
     "capabilityIds": [
       "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
-      "CAP-58495395-9b67-4736-8662-ea348a76560f"
+      "CAP-58495395-9b67-4736-8662-ea348a76560f",
+      "CAP-0d22d55f-af52-4a0e-bfe9-405b4f9fae67"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -19,9 +20,10 @@
       "evidence": [
         "apps/office/src/sc/browser/presentation/ScPrintAreasDlg.tsx",
         "apps/office/src/sc/browser/presentation/calc-print-areas.test.tsx",
-        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx"
+        "apps/office/src/sc/browser/presentation/calc-query-copy.test.tsx",
+        "apps/office/src/sc/browser/presentation/calc-goal-seek.test.tsx"
       ],
-      "justification": "Presents the three source print-range field groups, presets and modeless reference selection.",
+      "justification": "Presents the three source print-range field groups, presets and modeless reference selection.\n8H159B: Shares the existing Calc reference-picker data contract and exposes whether the modeless field currently admits worksheet pointing.",
       "knownViolations": [],
       "localSymbols": [
         "ScPrintAreasDlg",

@@ -8,7 +8,8 @@
     "suite": "calc",
     "subsystem": "mouse-reference-selection",
     "capabilityIds": [
-      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86"
+      "CAP-52bb76b0-ff2d-4a8c-86df-79f033c21d86",
+      "CAP-aefff8bd-7423-45da-bc3f-3ea718ddd488"
     ],
     "semantic": {
       "behaviorStatus": "unverified",
@@ -22,13 +23,17 @@
         "apps/office/src/sc/browser/controller/pointer-selection.test.ts",
         "apps/office/src/sc/browser/presentation/calc-formula-pointing.test.tsx",
         "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
-        "apps/office/e2e/calc/xlsx-alignment.spec.ts"
+        "apps/office/e2e/calc/xlsx-alignment.spec.ts",
+        "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx",
+        "vendor/libreoffice-reference/sc/source/ui/view/select.cxx"
       ],
-      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. ScViewFunctionSet.SetCursorAtCell retains the original boolean admission result and third device-scroll argument. The admitted normal browser path supplies false because real DOM/native geometry reveals the endpoint separately;requests for the unported VCL device branch reject explicitly. Mouse Shift is read from the native caller modifier lifetime rather than substituting a different meaning for that argument. Checks direct cell selection before changing the native cursor, anchor or reference.",
+      "justification": "Task77 adds normal unmerged local-reference mouse input using actual ScInputHandler selected UTF16 text,ScModule ordered dispatch,ScViewData reference start/end and ScTabView block/function-set owners. Browser formula pointing precedes Commit and preserves the edit origin;ordinary cell dragging retains the active anchor while headers move their native cursor endpoint. Shift extends;Ctrl adds/subtracts native ScMarkData/ScMultiSel selections. This is bounded source-backed foundation work,not full Calc parity. Merged cells,fill/transfer/move,protected/alternate/split views,reference dialogs,external/3D/matrix calculation,EditEngine and complete VCL painting remain unported. ScViewFunctionSet.SetCursorAtCell retains the original boolean admission result and third device-scroll argument. The admitted normal browser path supplies false because real DOM/native geometry reveals the endpoint separately;requests for the unported VCL device branch reject explicitly. Mouse Shift is read from the native caller modifier lifetime rather than substituting a different meaning for that argument. Checks direct cell selection before changing the native cursor, anchor or reference.\nWN9WAT: Retains source rectangle and edition admission, clicked-cell displacement and active cursor identity at drag start.",
       "knownViolations": [],
       "localSymbols": [
         "ScViewFunctionSet",
-        "ScHeaderFunctionSet"
+        "ScHeaderFunctionSet",
+        "BeginDrag",
+        "ScCellDragSource"
       ],
       "sourceResponsibility": "unverified",
       "upstreamFile": "sc/source/ui/view/select.cxx",

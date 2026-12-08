@@ -1,0 +1,231 @@
+{
+  "baselineCommit": "9bc445578031fecf56086729d8e4940c77e14d65",
+  "baselineTag": "libreoffice-26.8.0.2",
+  "record": {
+    "id": "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174",
+    "capabilityId": "CAP-6f8eb7ef-d00f-4b1d-9c83-5fb52b6a3174",
+    "suite": "calc",
+    "subsystem": "page-breaks",
+    "type": "command",
+    "maturity": "implemented",
+    "capability": "Calc drags native Page Break Preview boundaries with live feedback and original print scaling",
+    "assertions": [
+      "Preview hit testing retains native edge tolerances, corner and row-before-column precedence and adjacent page identity.",
+      "Dragging a print range uses the original print range transaction and Escape discards pointer tracking.",
+      "A growing page hardens its preceding automatic break and stores any scale adjustment together with the moved break.",
+      "Undo, Redo and Repeat route through stored native page-break and print scale operations.",
+      "The original Adjust Scale command uses the active worksheet mark and physical print page settings."
+    ],
+    "stackDivergence": {
+      "kind": "browser-adaptation",
+      "rationale": "Browser window tracking and the active worksheet pane geometry represent platform pointer and drawing services."
+    },
+    "gaps": [
+      "Printing uses the represented source page geometry and configured header/footer heights. Dynamic printer text layout, print overflow and drawing-layer print extents are outside the current print slice.",
+      "Pointer capture, scroll track, sizing cursor and clipped drag feedback are provided by browser pane geometry."
+    ],
+    "upstream": {
+      "implementation": [
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx",
+          "marker": "ScGridWindow::HitPageBreak("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin2.cxx",
+          "marker": "ScGridWindow::PagebreakMove("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::SetPrintRanges("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/inc/gridwin.hxx",
+          "marker": "SC_PD_BREAK_V"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/docshell/docsh4.cxx",
+          "marker": "ScDocShell::AdjustPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/printfun.cxx",
+          "marker": "ScPrintFunc::GetScaleData("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/viewfun2.cxx",
+          "marker": "ScViewFunc::AdjustPrintZoom("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/undo/undocell.cxx",
+          "marker": "ScUndoPageBreak::Repeat("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabvwsh3.cxx",
+          "marker": "case FID_ADJUST_PRINTZOOM:"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/sdi/scalc.sdi",
+          "marker": "AdjustPrintZoom FID_ADJUST_PRINTZOOM"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/gridwin.cxx",
+          "marker": "ScGridWindow::UpdateDragRectOverlay("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview5.cxx",
+          "marker": "aScrollTimer.SetTimeout(10)"
+        },
+        {
+          "path": "vendor/libreoffice-reference/svl/source/undo/undo.cxx",
+          "marker": "SfxListUndoAction::Repeat("
+        }
+      ],
+      "tests": [
+        {
+          "path": "vendor/libreoffice-reference/test/source/sheet/xsheetpagebreak.cxx",
+          "marker": "XSheetPageBreak::testGetRowPageBreaks()"
+        }
+      ],
+      "docs": [
+        {
+          "path": "vendor/libreoffice-reference/officecfg/registry/data/org/openoffice/Office/UI/CalcCommands.xcu",
+          "marker": ".uno:AdjustPrintZoom"
+        }
+      ]
+    },
+    "local": {
+      "implementation": [
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.ts",
+          "marker": "HitPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh4.adjust-print-zoom.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/docshell/docsh.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/printfun.ts",
+          "marker": "GetScaleData"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfunc.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/viewfun2.page-break.ts",
+          "marker": "AdjustPrintZoom"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/undo/undocell.ts",
+          "marker": "ScUndoPageBreak"
+        },
+        {
+          "path": "apps/office/src/sc/browser/controller/calc-history.ts",
+          "marker": "RepeatUndoAction"
+        },
+        {
+          "path": "apps/office/src/sc/sdi/tabvwsh.page-break.ts",
+          "marker": "createCalcPageBreakInterface"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-grid-axis.ts",
+          "marker": "BandAt"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "marker": "ScGridWindow"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
+          "marker": "ScGridWindowProps"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScGridPaneRules.tsx",
+          "marker": "ScGridPaneRules"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/ScPageBreakPreview.tsx",
+          "marker": "ScPageBreakPreview"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-calc-grid-tracking.ts",
+          "marker": "scrollCalcGridPanes"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/use-sc-page-break-drag.ts",
+          "marker": "useScPageBreakDrag"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-workbench.tsx",
+          "marker": "CalcWorkbench"
+        }
+      ],
+      "tests": [
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "moves a row break and its print percentage"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "resizes an explicit print area"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "repeats native out-of-pane scrolling"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-page-break-drag.test.tsx",
+          "marker": "hardens the previous automatic break"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts",
+          "marker": "uses original edge tolerances"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts",
+          "marker": "snaps at the original integer midpoint"
+        },
+        {
+          "path": "apps/office/src/sc/source/ui/view/gridwin2.page-break.test.ts",
+          "marker": "fits headings and repeated visible rows"
+        },
+        {
+          "path": "apps/office/src/sc/source/core/data/table5.page-breaks.test.ts",
+          "marker": "retains an existing terminal automatic row break"
+        }
+      ],
+      "docs": [
+        {
+          "path": ".agentplane/tasks/202612071409-F3N2A5/README.md",
+          "marker": "Implement Calc Page Break Preview boundary dragging and print scaling"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1073"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1074"
+        },
+        {
+          "path": "docs/program/calc-upstream-suspected-issues.md",
+          "marker": "CALC-1075"
+        }
+      ]
+    },
+    "implemented": true,
+    "contractParity": false,
+    "behaviorParity": false,
+    "defaultParity": false,
+    "verified": false,
+    "aspect": "browser-input",
+    "atomicOperation": "calc-page-break-preview-drag",
+    "scopeLimitations": [
+      "Printing uses the represented source page geometry and configured header/footer heights. Dynamic printer text layout, print overflow and drawing-layer print extents are outside the current print slice.",
+      "Pointer capture, scroll track, sizing cursor and clipped drag feedback are provided by browser pane geometry."
+    ]
+  }
+}

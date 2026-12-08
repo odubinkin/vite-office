@@ -69,7 +69,8 @@
       "Compiles the ANOVA functions with native byte arity and parameter order.",
       "Compiles the original Z-Test worksheet functions with native argument ordering.",
       "Compiles the native Student and predicate function arguments into the existing original RPN and jump table representation.",
-      "Propagates original compiled forced-array parameter classes and preserves scalar implicit intersection outside the inherited array contexts."
+      "Propagates original compiled forced-array parameter classes and preserves scalar implicit intersection outside the inherited array contexts.",
+      "Uses the original function argument expression and byte count path for ocTableOp."
     ],
     "omittedResponsibilities": [
       "All opcode families and services outside the scalar token subset, including text scanning, function calls, II and matrix compilation; complete upstream QA is not executed.",
@@ -220,6 +221,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-two-variable-statistics.test.tsx",
           "marker": "ports the pinned Chi-Square Test of Independence report"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-table-op.test.tsx",
+          "marker": "ports the original one-variable calculation table UI"
         }
       ],
       "upstream": [

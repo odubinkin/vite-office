@@ -27,7 +27,8 @@ import { ScMatrix, type MatrixCoordinates } from "./scmatrix";
 import { GetDoubleFromMatrix, ScIfJump } from "./interpr1.jump-matrix";
 import { div, power } from "../../../inc/math";
 import { CreateMatrixFromDoubleRef } from "./interpr5.matrix";
-import type { ScSingleRefData } from "../../../inc/refdata";
+import { PopDoubleRef, PopSingleRef } from "./interpr4.reference";
+import { ScTableOp } from "./interpr4.table-op";
 import { RangeColumnSpanSet } from "../../../inc/columnspanset";
 import { ScValueIterator } from "../../../inc/dociter";
 import { FuncSum, IterateCount, IterateMatrix, type MatrixAggregate } from "./interpr6";
@@ -512,41 +513,8 @@ export class ScInterpreter {
     this.nRetFmtIndex = formatIndex;
     this.PushDouble(value);
   }
-  /** Resolves actual initialized reference data through its original owner. @returns Absolute address. */
-  private PopSingleRef(): ScAddress {
-    const reference = (this.pStack.pop() as ScSingleRefToken).GetSingleRef();
-    if (reference.IsDeleted()) {
-      this.SetError(FormulaError.NoRef);
-      return new ScAddress();
-    }
-    return this.SingleRefToVars(reference);
-  }
-  /** Original absolute coordinate resolution and per-axis error/clamp branches. @param reference - Actual single reference data. @returns Absolute native address. */
-  private SingleRefToVars(reference: ScSingleRefData): ScAddress {
-    const address = reference.toAbs(this.mrDoc, this.aPos);
-    if (!this.mrDoc.GetSheetLimits().ValidCol(address.Col())) {
-      this.SetError(FormulaError.NoRef);
-      address.SetCol(0);
-    }
-    if (!this.mrDoc.ValidRow(address.Row())) {
-      this.SetError(FormulaError.NoRef);
-      address.SetRow(0);
-    }
-    if (address.Tab() < 0 || address.Tab() >= this.mrDoc.GetTableCount()) {
-      this.SetError(FormulaError.NoRef);
-      address.SetTab(0);
-    }
-    return address;
-  }
-  /** Original ordinary PopDoubleRef/DoubleRefToRange branch with real endpoint resolution and ordering. Reference lists and table operations remain unsupported. @returns Native range. */
-  private PopDoubleRef(): ScRange {
-    const reference = (this.pStack.pop() as ScDoubleRefToken).GetDoubleRef();
-    if (reference.IsDeleted()) {
-      this.SetError(FormulaError.NoRef);
-      return new ScRange();
-    }
-    return new ScRange(this.SingleRefToVars(reference.Ref1), this.SingleRefToVars(reference.Ref2));
-  }
+  private PopSingleRef = PopSingleRef;
+  private PopDoubleRef = PopDoubleRef;
   /** Original non-matrix singleton/implicit-intersection choice for a scalar range result. @param range - Actual range. @param address - Address output. @returns Selected unique cell. */
   private DoubleRefToPosSingleRef(range: ScRange, address: ScAddress): boolean {
     if (range.aStart.equals(range.aEnd)) {
@@ -583,7 +551,6 @@ export class ScInterpreter {
   }
   /** Reads represented values with native empty/error semantics and no formatter substitute. @param address - Position. @param cell - Actual view. @returns Value. */
   private GetCellValueOrZero(address: ScAddress, cell: ScRefCellValue): number {
-    void address;
     if (cell.getType() === CellType.CELLTYPE_FORMULA) {
       const formula = cell.getFormula() as ScFormulaCell,
         error = formula.GetErrCode();
@@ -594,7 +561,12 @@ export class ScInterpreter {
       if (formula.IsValue()) return formula.GetValue();
       return this.ConvertStringToValue(formula.GetString().getString());
     }
-    if (cell.getType() === CellType.CELLTYPE_VALUE) return cell.getDouble();
+    if (cell.getType() === CellType.CELLTYPE_VALUE) {
+      const value = cell.getDouble();
+      if (!value || !this.mrDoc.GetDocOptions().IsCalcAsShown()) return value;
+      const format = this.mrDoc.GetNumberFormat(address.Col(), address.Row(), address.Tab());
+      return this.mrDoc.RoundValueAsShown(value, format, this.mrContext);
+    }
     if (cell.getType() === CellType.CELLTYPE_STRING)
       return this.ConvertStringToValue(
         (cell.getSharedString() as SharedStringConstReference).getString(),
@@ -849,7 +821,9 @@ export class ScInterpreter {
       else if (op === OpCode.ocNotAvail) {
         this.SetError(FormulaError.NotAvailable);
         this.PushWithoutError(new FormulaErrorToken(FormulaError.NotAvailable));
-      } else if (op === OpCode.ocFrequency)
+      } else if (op === OpCode.ocTableOp)
+        ScTableOp.call(this, (token as FormulaByteToken).GetByte());
+      else if (op === OpCode.ocFrequency)
         ScFrequency.call(this, (token as FormulaByteToken).GetByte());
       else if (op === OpCode.ocAbs) this.PushDouble(Math.abs(this.GetDouble()));
       else if (op === OpCode.ocSqrt) {

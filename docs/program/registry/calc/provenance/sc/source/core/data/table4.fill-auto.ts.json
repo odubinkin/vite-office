@@ -8,16 +8,23 @@
     "localSymbols": [
       "FillAuto",
       "FillAnalyse",
-      "AnalyseLists"
+      "AnalyseLists",
+      "AnalyseOverlaps",
+      "GetAutoFillPreview"
     ],
     "upstreamPath": "sc/source/core/data/table4.cxx",
     "upstreamSymbols": [
       "ScTable::FillAuto",
-      "ScTable::FillAnalyse"
+      "ScTable::FillAnalyse",
+      "ScTable::FillAuto(",
+      "ScTable::FillAnalyse(",
+      "ScTable::FillAutoSimple(",
+      "ScTable::GetAutoFillPreview("
     ],
     "preservedResponsibilities": [
       "Extends original scalar, text, localized list and calendar AutoFill patterns with source attributes.",
-      "Runs the original case-prioritized list lookup and cyclic stepping on the AutoFill source."
+      "Runs the original case-prioritized list lookup and cyclic stepping on the AutoFill source.",
+      "Uses original AutoFill copy/series modes, retains empty merged-cell positions, supports source list and mixed-number analysis through their original branches and transfers native fill attributes."
     ],
     "omittedResponsibilities": [
       "Desktop drawing, sparkline, merge-pattern editing and custom sort-list ownership are not complete in the current browser workbook."
@@ -44,6 +51,10 @@
         {
           "path": "apps/office/src/sc/browser/presentation/calc-sort-lists.test.tsx",
           "marker": "ports tdf79983"
+        },
+        {
+          "path": "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx",
+          "marker": "extends a numeric series"
         }
       ],
       "upstream": [
@@ -54,6 +65,22 @@
         {
           "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
           "marker": "ScTable::FillAnalyse"
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAuto("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAnalyse("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::FillAutoSimple("
+        },
+        {
+          "path": "vendor/libreoffice-reference/sc/source/core/data/table4.cxx",
+          "marker": "ScTable::GetAutoFillPreview("
         }
       ]
     }
