@@ -26,7 +26,7 @@ for (const viewport of [
     await first.click({ button: "right" });
     const menu = page.getByRole("menu", { name: "Calc sheet context menu" });
     await expect(menu).toBeFocused();
-    await expect(menu.getByRole("menuitem")).toHaveCount(8);
+    await expect(menu.getByRole("menuitem")).toHaveCount(9);
     await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(3);
     await expect(
       menu.getByRole("menuitemcheckbox", { name: "Protect Sheet…", exact: true }),
@@ -37,7 +37,7 @@ for (const viewport of [
     await expect(
       menu.getByRole("menuitemcheckbox", { name: "Sheet Right-To-Left" }),
     ).not.toBeChecked();
-    for (const name of ["Insert Sheet…", "Delete Sheet…", "Rename Sheet…"])
+    for (const name of ["Insert Sheet…", "Delete Sheet…", "Rename Sheet…", "Duplicate Sheet"])
       await expect(menu.getByRole("menuitem", { name, exact: true })).toBeEnabled();
     await expect(menu.getByRole("menuitem", { name: "Deselect All Sheets" })).toBeDisabled();
     await menu.getByRole("menuitem", { name: "Select All Sheets", exact: true }).click();
