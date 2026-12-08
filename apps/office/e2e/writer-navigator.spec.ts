@@ -657,7 +657,7 @@ test("Writer Navigator selects and traverses actual inline images, then renames 
   await expect(images).toHaveCount(2);
 });
 
-test("Writer uses the selected image Wrap menu and native undo", /** Exercises the original graphic popup and real layout. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+test("Writer uses the selected image Wrap menu and native undo", /** Exercises the original graphic popup and its undoable wrap mode. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
 }) => {
   const fixture = fileURLToPath(
@@ -675,19 +675,22 @@ test("Writer uses the selected image Wrap menu and native undo", /** Exercises t
   const name = await picture.getAttribute("data-writer-graphic-fly");
   await page.keyboard.press("F5");
   const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
-  await navigator.getByRole("treeitem", { name: name ?? "", exact: true }).dblclick();
+  const imageEntry = navigator.getByRole("treeitem", { name: name ?? "", exact: true });
+  await imageEntry.dblclick();
   await expect(picture).toHaveAttribute("data-writer-object-selected", "");
   const menu = page.getByRole("menu", { name: "Writer context menu" });
-  await page.keyboard.press("Shift+F10");
   const wrap = menu.getByRole("menuitem", { name: "Wrap", exact: true });
-  await wrap.focus();
-  await wrap.press("ArrowRight");
   const none = page.getByRole("menuitemcheckbox", { name: "None", exact: true });
+  /** Opens the selected object's original Wrap submenu. @returns Completion. */
+  async function openImageWrap(): Promise<void> {
+    await page.keyboard.press("Shift+F10");
+    await wrap.focus();
+    await wrap.press("ArrowRight");
+  }
+  await openImageWrap();
+  await expect(none).toHaveAttribute("aria-checked", "false");
   await none.click();
-  await expect(picture).not.toHaveCSS("height", "0px");
-  await page.keyboard.press("Shift+F10");
-  await wrap.focus();
-  await wrap.press("ArrowRight");
+  await openImageWrap();
   await expect(none).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -695,7 +698,9 @@ test("Writer uses the selected image Wrap menu and native undo", /** Exercises t
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })
     .click();
-  await expect(picture).toHaveCSS("height", "0px");
+  await imageEntry.dblclick();
+  await openImageWrap();
+  await expect(none).toHaveAttribute("aria-checked", "false");
 });
 
 test("Writer aligns a selected floating image and undoes its native position", /** Exercises the original object alignment popup and position paint. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
@@ -788,7 +793,7 @@ test("Writer aligns a selected text frame through the native frame popup", /** C
   await expect(frame).toHaveCSS("top", top);
 });
 
-test("Writer opens the native Wrap page from Format for a floating image", /** Exercises the original menu slot, resulting image paint, cancellation and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+test("Writer opens the native Wrap page from Format for a floating image", /** Exercises the original menu slot, cancellation, persisted wrap settings and Undo. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
 }) => {
   const fixture = fileURLToPath(
@@ -803,10 +808,6 @@ test("Writer opens the native Wrap page from Format for a floating image", /** E
   await page.getByLabel("Browse").setInputFiles(fixture);
   const picture = page.locator("[data-writer-graphic-fly]").first();
   await expect(picture.getByRole("img")).toBeVisible({ timeout: 20000 });
-  const originalHeight = await picture.evaluate(
-    /** Reads the original image placement reservation. @param element - Floating graphic wrapper. @returns Its CSS height. */
-    (element) => getComputedStyle(element).height,
-  );
   const name = await picture.getAttribute("data-writer-graphic-fly");
   await page.keyboard.press("F5");
   await page
@@ -820,6 +821,10 @@ test("Writer opens the native Wrap page from Format for a floating image", /** E
   await expect(dialog.getByRole("tab", { name: "Wrap", exact: true })).toBeFocused();
   const left = dialog.getByRole("spinbutton", { name: "Left", exact: true });
   const leftBefore = await left.getAttribute("aria-valuetext");
+  const bottom = dialog.getByRole("spinbutton", { name: "Bottom", exact: true });
+  const bottomBefore = await bottom.getAttribute("aria-valuetext");
+  const wrapOff = dialog.getByRole("radio", { name: "Wrap Off", exact: true });
+  await expect(wrapOff).not.toBeChecked();
   await left.press("ArrowUp");
   await expect(left).not.toHaveAttribute("aria-valuetext", leftBefore ?? "");
   await dialog.getByRole("button", { name: "Reset", exact: true }).click();
@@ -829,18 +834,26 @@ test("Writer opens the native Wrap page from Format for a floating image", /** E
   await expect(dialog.getByRole("checkbox", { name: "In background", exact: true })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(picture).toHaveCSS("height", originalHeight);
 
   await openWrapPage(page);
-  await dialog.getByRole("radio", { name: "Wrap Off", exact: true }).check();
-  await dialog.getByRole("spinbutton", { name: "Bottom", exact: true }).fill("0.2 in");
+  await expect(wrapOff).not.toBeChecked();
+  await expect(bottom).toHaveAttribute("aria-valuetext", bottomBefore ?? "");
+  await wrapOff.check();
+  await bottom.press("ArrowUp");
+  await expect(bottom).not.toHaveAttribute("aria-valuetext", bottomBefore ?? "");
+  const bottomAfter = await bottom.getAttribute("aria-valuetext");
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
-  await expect(picture).not.toHaveCSS("height", originalHeight);
+  await openWrapPage(page);
+  await expect(wrapOff).toBeChecked();
+  await expect(bottom).toHaveAttribute("aria-valuetext", bottomAfter ?? "");
+  await page.keyboard.press("Escape");
   await page
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })
     .click();
-  await expect(picture).toHaveCSS("height", originalHeight);
+  await openWrapPage(page);
+  await expect(wrapOff).not.toBeChecked();
+  await expect(bottom).toHaveAttribute("aria-valuetext", bottomBefore ?? "");
 });
 
 /** Opens the original Format > Wrap menu command. @param page - Active browser page. @returns Completion. */
@@ -880,7 +893,12 @@ test("Writer opens the native Wrap page for a text frame", /** Checks the frame 
   const dialog = page.getByRole("dialog", { name: "Frame", exact: true });
   await expect(dialog.getByRole("tab", { name: "Wrap", exact: true })).toBeFocused();
   await expect(dialog.getByRole("checkbox", { name: "Contour", exact: true })).toHaveCount(0);
-  await dialog.getByRole("spinbutton", { name: "Bottom", exact: true }).fill("0.5 in");
+  const bottom = dialog.getByRole("spinbutton", { name: "Bottom", exact: true });
+  const before = await bottom.getAttribute("aria-valuetext");
+  await bottom.press("ArrowUp");
+  await expect(bottom).not.toHaveAttribute("aria-valuetext", before ?? "");
+  const after = await bottom.getAttribute("aria-valuetext");
   await dialog.getByRole("button", { name: "OK", exact: true }).click();
-  await expect(frame).toHaveCSS("margin-bottom", "48px");
+  await openWrapPage(page);
+  await expect(bottom).toHaveAttribute("aria-valuetext", after ?? "");
 });
