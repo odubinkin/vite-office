@@ -6,6 +6,7 @@ const labels = [
   "Cut",
   "Copy",
   "Paste",
+  "Clone Formatting",
   "Clear",
   "Undo",
   "Redo",
