@@ -94,7 +94,7 @@
       ],
       "docs": [
         {
-          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.tsx",
+          "path": "apps/office/src/sc/browser/presentation/ScGridWindow.types.ts",
           "marker": "Controller contracts corresponding to native grid painting"
         }
       ]
