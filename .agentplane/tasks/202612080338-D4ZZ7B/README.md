@@ -1,10 +1,11 @@
 ---
 id: "202612080338-D4ZZ7B"
 title: "Integrate December 8 Writer and Calc branch updates"
-status: "DOING"
+result_summary: "Writer and Calc were integrated and synchronized with main. Office, browser, tooling and inventory test assertions passed with focused replays. The user approved the documented exception for existing global application coverage."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 12
+revision: 13
 origin:
   system: "manual"
 depends_on: []
@@ -44,11 +45,16 @@ quality_review:
     - ".agentplane/tmp/D4ZZ7B/coverage-pointer.log"
   findings:
     - "All functional verifications, Chromium scenarios and inventory coverage pass after focused replays. Local and remote branches already agree. The remaining global coverage constraint is documented under the user-approved exception for existing deficits."
-commit: null
+commit:
+  hash: "fd06b2eb65cbedfa0868eef71481833528adc2c5"
+  message: "🧩 D4ZZ7B code: verify native Calc and Writer interactions after integration"
 comments:
   -
     author: "CODER"
     body: "Start: continue direct-mode task in current checkout."
+  -
+    author: "CODER"
+    body: "Verified: Integrated Writer and Calc, resolved all test failures with passing targeted replays, and synchronized all published branches after user approval of the existing coverage deficit."
 events:
   -
     type: "status"
@@ -63,8 +69,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified complete application and Chromium inventories with all initial failures resolved on focused replay. Inventory, tooling, build, static and registry gates pass. All three checkouts and GitHub refs agree. The existing global application coverage deficit is explicitly accepted for this integration."
+  -
+    type: "status"
+    at: "2026-12-08T06:00:10.448Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Integrated Writer and Calc, resolved all test failures with passing targeted replays, and synchronized all published branches after user approval of the existing coverage deficit."
 doc_version: 3
-doc_updated_at: "2026-12-08T05:58:00.207Z"
+doc_updated_at: "2026-12-08T06:00:10.449Z"
 doc_updated_by: "CODER"
 description: "Publish current development commits, merge Writer and Calc into main, resolve conflicts and run focused and full verification, document newly suspected core upstream defects, publish main, and synchronize and publish writer and calc. Preserve unrelated local files."
 sections:
