@@ -4,7 +4,7 @@ title: "Integrate December 8 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 5
+revision: 6
 origin:
   system: "manual"
 depends_on: []
@@ -40,7 +40,7 @@ events:
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
 doc_version: 3
-doc_updated_at: "2026-12-08T03:39:09.195Z"
+doc_updated_at: "2026-12-08T03:48:17.989Z"
 doc_updated_by: "CODER"
 description: "Publish current development commits, merge Writer and Calc into main, resolve conflicts and run focused and full verification, document newly suspected core upstream defects, publish main, and synchronize and publish writer and calc. Preserve unrelated local files."
 sections:
@@ -54,7 +54,14 @@ sections:
     4. Compare the final local and published refs for main, writer, and calc. Confirm main ancestry and the preservation of original checkout changes and output artifacts.
   Verification: "Pending."
   Rollback Plan: "Before publication, stop on unexpected divergence and preserve the original checkouts. Use a reviewed revert for any published change that must be undone."
-  Findings: "Pending."
+  Findings: |-
+    Published Writer 1712830e7 and Calc c997d8010 via the configured repository HTTPS endpoint after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. Both branches updated the shared module boundary rules; the combined check passed. The integrated upstream issue journals contain 29 new Calc entries and 15 new Writer entries from the incoming branches.
+
+    The registry parity checks found a stale documentation anchor for controller contracts moved from ScGridWindow.tsx into ScGridWindow.types.ts. Commit c83570535 updates the evidence reference. Both registry CLI checks subsequently report zero semantic violations.
+
+    The standard verify runner initially stopped at a Node heap exhaustion in its whole-tree Prettier invocation. Formatting is being verified with small batches of repository files and the remaining verify commands run independently. The browser suite was restarted with the exact Playwright Chromium installed in ignored task-local storage after the default browser cache lacked the required binary. All current logs are in .agentplane/tmp/D4ZZ7B.
+
+    The main checkout contained a pre-existing change to task 202612031353-17CMKX and unrelated untracked browser/task output. Calc contained 15,138 untracked paths under output/. These are outside the integration commits.
 id_source: "generated"
 ---
 ## Summary
@@ -86,4 +93,10 @@ Before publication, stop on unexpected divergence and preserve the original chec
 
 ## Findings
 
-Pending.
+Published Writer 1712830e7 and Calc c997d8010 via the configured repository HTTPS endpoint after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. Both branches updated the shared module boundary rules; the combined check passed. The integrated upstream issue journals contain 29 new Calc entries and 15 new Writer entries from the incoming branches.
+
+The registry parity checks found a stale documentation anchor for controller contracts moved from ScGridWindow.tsx into ScGridWindow.types.ts. Commit c83570535 updates the evidence reference. Both registry CLI checks subsequently report zero semantic violations.
+
+The standard verify runner initially stopped at a Node heap exhaustion in its whole-tree Prettier invocation. Formatting is being verified with small batches of repository files and the remaining verify commands run independently. The browser suite was restarted with the exact Playwright Chromium installed in ignored task-local storage after the default browser cache lacked the required binary. All current logs are in .agentplane/tmp/D4ZZ7B.
+
+The main checkout contained a pre-existing change to task 202612031353-17CMKX and unrelated untracked browser/task output. Calc contained 15,138 untracked paths under output/. These are outside the integration commits.
