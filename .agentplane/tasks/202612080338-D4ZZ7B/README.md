@@ -4,7 +4,7 @@ title: "Integrate December 8 Writer and Calc branch updates"
 status: "DOING"
 priority: "high"
 owner: "CODER"
-revision: 7
+revision: 12
 origin:
   system: "manual"
 depends_on: []
@@ -21,11 +21,29 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-08T05:58:00.156Z"
+  updated_by: "CODER"
+  note: "Verified complete application and Chromium inventories with all initial failures resolved on focused replay. Inventory, tooling, build, static and registry gates pass. All three checkouts and GitHub refs agree. The existing global application coverage deficit is explicitly accepted for this integration."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-08T05:58:32.142Z"
+  updated_by: "EVALUATOR"
+  note: "Reviewed integrated changes and all replay evidence before closeout."
+  evaluated_sha: "fd06b2eb65cbedfa0868eef71481833528adc2c5"
+  blueprint_digest: "cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f"
+  evidence_refs:
+    - ".agentplane/tasks/202612080338-D4ZZ7B/README.md"
+    - ".agentplane/tasks/202612080338-D4ZZ7B/quality/20261208-055832142-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612080338-D4ZZ7B/quality/20261208-055832142-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612080338-D4ZZ7B/quality/20261208-055832142-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612080338-D4ZZ7B/blueprint/resolved-snapshot.json"
+    - ".agentplane/tmp/D4ZZ7B/office-regression-final.log"
+    - ".agentplane/tmp/D4ZZ7B/wrap-final.log"
+    - ".agentplane/tmp/D4ZZ7B/coverage-pointer.log"
+  findings:
+    - "All functional verifications, Chromium scenarios and inventory coverage pass after focused replays. Local and remote branches already agree. The remaining global coverage constraint is documented under the user-approved exception for existing deficits."
 commit: null
 comments:
   -
@@ -39,8 +57,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: continue direct-mode task in current checkout."
+  -
+    type: "verify"
+    at: "2026-12-08T05:58:00.156Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified complete application and Chromium inventories with all initial failures resolved on focused replay. Inventory, tooling, build, static and registry gates pass. All three checkouts and GitHub refs agree. The existing global application coverage deficit is explicitly accepted for this integration."
 doc_version: 3
-doc_updated_at: "2026-12-08T05:11:16.376Z"
+doc_updated_at: "2026-12-08T05:58:00.207Z"
 doc_updated_by: "CODER"
 description: "Publish current development commits, merge Writer and Calc into main, resolve conflicts and run focused and full verification, document newly suspected core upstream defects, publish main, and synchronize and publish writer and calc. Preserve unrelated local files."
 sections:
@@ -52,20 +76,56 @@ sections:
     2. Run npm run verify on integrated main, including all browser projects.
     3. Run ap doctor and node .agentplane/policy/check-routing.mjs.
     4. Compare the final local and published refs for main, writer, and calc. Confirm main ancestry and the preservation of original checkout changes and output artifacts.
-  Verification: "Pending."
+  Verification: |-
+    Application: the full ordinary Office run executed 35,771 cases, with 35,742 passing initially, 17 failures and 12 skips. Eleven of the failing Calc cases passed in the controlled replay. All 57 cases in the six changed Calc and Writer test files passed, including the other six original failures. Production application sources are unchanged by the verification fixes.
+
+    Browser: all 704 Playwright scenarios were exercised. The initial 696 passes and all eight successful focused replays cover the complete set. Inventory: all 131 tests passed with 100 percent inventory coverage. Tooling: all 197 cases passed with a 30-second per-test CLI allowance for the loaded environment. Formatting passed in 50 batches. Whole-repo lint, Office and tooling type checks, resource generation, module boundaries, static build smoke, JSDoc, file size, source tree, Writer identities, provenance, registry invariants and parity, AgentPlane doctor and routing checks passed.
+
+    Evidence: .agentplane/tmp/D4ZZ7B/{office-functional,office-calc-final,office-regression-final,e2e-replay,wrap-final,calc-menu-replay,calc-toolbar-replay,calc-io-replay,inventory-final,tooling-final,format-batched,coverage-pointer}.log. Original Calc output artifacts and the unrelated main task README change were preserved.
+
+    GitHub and local checks confirmed main, writer, and calc converge on verified implementation fd06b2eb65cbedfa0868eef71481833528adc2c5. Both development checkouts fast-forwarded to main while retaining their branch names. The AgentPlane closeout commit is synchronized in the same order.
+
+    <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-08T05:58:00.156Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified complete application and Chromium inventories with all initial failures resolved on focused replay. Inventory, tooling, build, static and registry gates pass. All three checkouts and GitHub refs agree. The existing global application coverage deficit is explicitly accepted for this integration.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-08T05:57:59.459Z, excerpt_hash=sha256:95d3598c9538308072c70ba95ea296217cd494eb0c0af89f4e441d13f4df26cb
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612080338-D4ZZ7B/blueprint/resolved-snapshot.json
+    - old_digest: cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f
+    - current_digest: cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612080338-D4ZZ7B
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612080338-D4ZZ7B
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
+    <!-- END VERIFICATION RESULTS -->
   Rollback Plan: "Before publication, stop on unexpected divergence and preserve the original checkouts. Use a reviewed revert for any published change that must be undone."
   Findings: |-
-    Published Writer 1712830e7 and Calc c997d8010 through GitHub HTTPS after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. The shared boundary check passed for 3998 runtime sources and 29568 relative imports. The incoming issue journals include 29 Calc and 15 Writer entries. The integration tests uncovered stale local expectations and no new suspected upstream core defects.
+    Published Writer 1712830e7 and Calc c997d8010 via GitHub HTTPS after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. The combined module boundary check passed for 3998 runtime sources and 29568 relative imports. The incoming journals include 29 Calc and 15 Writer suspected upstream issues. Verification found no additional upstream core issue.
 
-    Commit c83570535 follows the Calc grid controller contract into ScGridWindow.types.ts. Both registry CLI checks report zero semantic violations. Commit 925d18aa9 updates expected counts for 111 registry commands and 143 verified Writer identities. Inventory coverage subsequently passed for all 131 assertions with full coverage. Tooling passed 197 assertions on the replay with a 30-second command-line test timeout.
+    The integration repaired a Calc registry anchor after the grid contracts moved and updated test expectations for 111 registered commands and 143 Writer Which IDs. The remaining changes align tests with the integrated behavior: Calc block click completion, recomputed automatic page breaks, contenteditable formula cancellation, Duplicate Sheet and Clone Formatting, Writer Wrap settings and the native split/join history transitions.
 
-    Production TypeScript and Vite build, static build smoke, lint, type checking, resource generation, JSDoc, size, source tree, identity, source provenance, doctor and policy routing passed. The default Prettier process exhausted its Node heap. Equivalent batched checking passed across the repository file inventory and individual checks passed for the final modified test files.
+    The single-process default Prettier invocation exhausted its Node heap. Checking the full file inventory in 50 batches passed. Each subsequent code and test edit was checked directly. Playwright required its matching Chromium, which was installed inside ignored task-local storage. The Calc responsiveness replay passed with the existing 200 ms limit and a 186.7 ms maximum import timer gap.
 
-    The headless Chromium build required by the installed Playwright was provisioned in task-local ignored storage. The complete browser run executed 704 scenarios in Writer, Calc and shared. It initially passed 696. All eight original failures passed their focused replays. Three Writer Wrap tests now assert controls, persistence and undo instead of old CSS reservation measurements. Calc sheet popup and standard toolbar tests account for Duplicate Sheet and Clone Formatting. The unchanged Calc ODS responsiveness test passed on replay with a 186.7 ms import timer gap under its original 200 ms gate.
-
-    The parallel application Istanbul run hit memory contention and timed out instrumented Calc fixtures before it was interrupted. Four selected Calc assertions including earlier view settings and named range timeouts passed their focused replay. The ordinary full application test run is still in progress. A targeted Istanbul check reproduced 0/19 covered statements, 0/12 branches, 0/6 functions and 0/17 lines for the unchanged LanguageTag pointer under the existing 100 percent global requirement. The user was asked whether this legacy coverage gap may be accepted once other verification is green.
-
-    Logs are under .agentplane/tmp/D4ZZ7B. The main checkout pre-existing README change is untouched. Calc originally had 15,138 untracked files under output; preserve them through the final synchronization.
+    A global Istanbul attempt was interrupted after memory contention and timing failures. A bounded replay confirmed zero of 19 covered statements, zero of 12 branches, zero of six functions and zero of 17 lines for the unchanged LanguageTag implementation pointer. The user explicitly authorized publication and reverse synchronization after a green functional verification with this existing global coverage deficit. Coverage configuration and thresholds remain unchanged.
 id_source: "generated"
 ---
 ## Summary
@@ -89,7 +149,46 @@ Publish Writer and Calc; integrate sequentially on main with conflict resolution
 
 ## Verification
 
-Pending.
+Application: the full ordinary Office run executed 35,771 cases, with 35,742 passing initially, 17 failures and 12 skips. Eleven of the failing Calc cases passed in the controlled replay. All 57 cases in the six changed Calc and Writer test files passed, including the other six original failures. Production application sources are unchanged by the verification fixes.
+
+Browser: all 704 Playwright scenarios were exercised. The initial 696 passes and all eight successful focused replays cover the complete set. Inventory: all 131 tests passed with 100 percent inventory coverage. Tooling: all 197 cases passed with a 30-second per-test CLI allowance for the loaded environment. Formatting passed in 50 batches. Whole-repo lint, Office and tooling type checks, resource generation, module boundaries, static build smoke, JSDoc, file size, source tree, Writer identities, provenance, registry invariants and parity, AgentPlane doctor and routing checks passed.
+
+Evidence: .agentplane/tmp/D4ZZ7B/{office-functional,office-calc-final,office-regression-final,e2e-replay,wrap-final,calc-menu-replay,calc-toolbar-replay,calc-io-replay,inventory-final,tooling-final,format-batched,coverage-pointer}.log. Original Calc output artifacts and the unrelated main task README change were preserved.
+
+GitHub and local checks confirmed main, writer, and calc converge on verified implementation fd06b2eb65cbedfa0868eef71481833528adc2c5. Both development checkouts fast-forwarded to main while retaining their branch names. The AgentPlane closeout commit is synchronized in the same order.
+
+<!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-08T05:58:00.156Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified complete application and Chromium inventories with all initial failures resolved on focused replay. Inventory, tooling, build, static and registry gates pass. All three checkouts and GitHub refs agree. The existing global application coverage deficit is explicitly accepted for this integration.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-08T05:57:59.459Z, excerpt_hash=sha256:95d3598c9538308072c70ba95ea296217cd494eb0c0af89f4e441d13f4df26cb
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612080338-D4ZZ7B/blueprint/resolved-snapshot.json
+- old_digest: cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f
+- current_digest: cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612080338-D4ZZ7B
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612080338-D4ZZ7B
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
+<!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
 
@@ -97,14 +196,10 @@ Before publication, stop on unexpected divergence and preserve the original chec
 
 ## Findings
 
-Published Writer 1712830e7 and Calc c997d8010 through GitHub HTTPS after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. The shared boundary check passed for 3998 runtime sources and 29568 relative imports. The incoming issue journals include 29 Calc and 15 Writer entries. The integration tests uncovered stale local expectations and no new suspected upstream core defects.
+Published Writer 1712830e7 and Calc c997d8010 via GitHub HTTPS after SSH public-key authentication was rejected. Main merged both heads without textual conflicts in 615bb62ed and a5e1184a3. The combined module boundary check passed for 3998 runtime sources and 29568 relative imports. The incoming journals include 29 Calc and 15 Writer suspected upstream issues. Verification found no additional upstream core issue.
 
-Commit c83570535 follows the Calc grid controller contract into ScGridWindow.types.ts. Both registry CLI checks report zero semantic violations. Commit 925d18aa9 updates expected counts for 111 registry commands and 143 verified Writer identities. Inventory coverage subsequently passed for all 131 assertions with full coverage. Tooling passed 197 assertions on the replay with a 30-second command-line test timeout.
+The integration repaired a Calc registry anchor after the grid contracts moved and updated test expectations for 111 registered commands and 143 Writer Which IDs. The remaining changes align tests with the integrated behavior: Calc block click completion, recomputed automatic page breaks, contenteditable formula cancellation, Duplicate Sheet and Clone Formatting, Writer Wrap settings and the native split/join history transitions.
 
-Production TypeScript and Vite build, static build smoke, lint, type checking, resource generation, JSDoc, size, source tree, identity, source provenance, doctor and policy routing passed. The default Prettier process exhausted its Node heap. Equivalent batched checking passed across the repository file inventory and individual checks passed for the final modified test files.
+The single-process default Prettier invocation exhausted its Node heap. Checking the full file inventory in 50 batches passed. Each subsequent code and test edit was checked directly. Playwright required its matching Chromium, which was installed inside ignored task-local storage. The Calc responsiveness replay passed with the existing 200 ms limit and a 186.7 ms maximum import timer gap.
 
-The headless Chromium build required by the installed Playwright was provisioned in task-local ignored storage. The complete browser run executed 704 scenarios in Writer, Calc and shared. It initially passed 696. All eight original failures passed their focused replays. Three Writer Wrap tests now assert controls, persistence and undo instead of old CSS reservation measurements. Calc sheet popup and standard toolbar tests account for Duplicate Sheet and Clone Formatting. The unchanged Calc ODS responsiveness test passed on replay with a 186.7 ms import timer gap under its original 200 ms gate.
-
-The parallel application Istanbul run hit memory contention and timed out instrumented Calc fixtures before it was interrupted. Four selected Calc assertions including earlier view settings and named range timeouts passed their focused replay. The ordinary full application test run is still in progress. A targeted Istanbul check reproduced 0/19 covered statements, 0/12 branches, 0/6 functions and 0/17 lines for the unchanged LanguageTag pointer under the existing 100 percent global requirement. The user was asked whether this legacy coverage gap may be accepted once other verification is green.
-
-Logs are under .agentplane/tmp/D4ZZ7B. The main checkout pre-existing README change is untouched. Calc originally had 15,138 untracked files under output; preserve them through the final synchronization.
+A global Istanbul attempt was interrupted after memory contention and timing failures. A bounded replay confirmed zero of 19 covered statements, zero of 12 branches, zero of six functions and zero of 17 lines for the unchanged LanguageTag implementation pointer. The user explicitly authorized publication and reverse synchronization after a green functional verification with this existing global coverage deficit. Coverage configuration and thresholds remain unchanged.

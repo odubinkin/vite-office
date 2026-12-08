@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612080338-D4ZZ7B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-08T05:58:32.142Z",
+  "verdict": "pass",
+  "summary": "Reviewed integrated changes and all replay evidence before closeout.",
+  "evaluated_sha": "fd06b2eb65cbedfa0868eef71481833528adc2c5",
+  "blueprint_digest": "cc453eefb4aa6b348bb430e7c30826a0c8cfa8bed9f96d02c3d2ade7a29fde8f",
+  "findings": [
+    "All functional verifications, Chromium scenarios and inventory coverage pass after focused replays. Local and remote branches already agree. The remaining global coverage constraint is documented under the user-approved exception for existing deficits."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612080338-D4ZZ7B/README.md",
+    ".agentplane/tmp/D4ZZ7B/office-regression-final.log",
+    ".agentplane/tmp/D4ZZ7B/wrap-final.log",
+    ".agentplane/tmp/D4ZZ7B/coverage-pointer.log"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
