@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211026-DBHY9R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:31:45.758Z",
+  "verdict": "pass",
+  "summary": "Writer follows Home and End without waiting for a document change.",
+  "evaluated_sha": "1e6d9fede692bc5672e10b50a441c8c12967a99e",
+  "blueprint_digest": "8d411e42836ba36a022fd14db2b53335c798f466ea96ba3beb8a0c98b60005f0",
+  "findings": [
+    "Verified cell selection direction and visibility across physical pages."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211026-DBHY9R/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/e2e/writer-viewport.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage limited to targeted Chrome cases."
+  ]
+}
