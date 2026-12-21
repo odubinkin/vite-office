@@ -1,5 +1,6 @@
 /** @fileoverview Browser projection of the native Calc fill handle and its tracked reference. */
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useWindowTracking } from "../../../vcl/browser/use-window-tracking";
 import { KEY_MOD1, KEY_SHIFT, KEY_MOD2 } from "../../../vcl/keycodes";
 import { ScRange } from "../../inc/address";
@@ -13,6 +14,7 @@ import {
   calcGridScrollStep,
   calcSelectionDelay,
   measureCalcGridPointer,
+  type CalcGridClientPoint,
   type CalcGridPointerGeometry,
 } from "./calc-grid-pointer";
 
@@ -37,6 +39,41 @@ interface FillPreview {
   readonly range: ScRange;
   readonly remove: ScRange | undefined;
   readonly tip: string;
+  readonly pointer: CalcGridClientPoint;
+}
+
+/** Keeps the native fill hint on screen and away from the pointer, following VCL ImplSetHelpWindowPos.
+ * @param tip - Mounted popover.
+ * @param client - Grid window.
+ * @param inline - Logical horizontal offset of the reference corner.
+ * @param block - Vertical offset of the reference corner.
+ * @param pointer - Current drag point.
+ * @returns Nothing.
+ */
+function positionFillHint(
+  tip: HTMLElement,
+  client: HTMLElement,
+  inline: number,
+  block: number,
+  pointer: CalcGridClientPoint,
+): void {
+  const viewport = client.ownerDocument.documentElement;
+  const bounds = client.getBoundingClientRect();
+  const width = tip.offsetWidth,
+    height = tip.offsetHeight;
+  const maxX = viewport.clientWidth - width,
+    maxY = viewport.clientHeight - height;
+  const edge = client.dir === "rtl" ? bounds.right - inline : bounds.left + inline;
+  let left = Math.max(0, Math.min(edge + 8, maxX));
+  let top = Math.max(0, Math.min(bounds.top + block + 4, maxY));
+  const { clientX: x, clientY: y } = pointer;
+  if (x >= left && x < left + width && y >= top && y < top + height) {
+    const above = x > width + 2 && y > height + 2;
+    left = above ? x - width - 2 : Math.max(0, Math.min(x + 2, maxX));
+    top = above ? y - height - 2 : Math.max(0, Math.min(y + 2, maxY));
+  }
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
 }
 
 /** Maps browser modifiers to the original VCL key bits. @param event - Pointer event. @returns Native key modifier mask. */
@@ -171,9 +208,11 @@ export function ScAutoFillOverlay({
     let leadingX = leadingColumn;
     let leadingY = leadingRow;
     let activePane = pane;
+    let lastPoint: CalcGridClientPoint | undefined;
+    let modifier = mouseModifier(event);
 
     /** Maps the captured pointer into the source selection engine. @param pointer - Current browser pointer. @param scrolling - Whether repeating is allowed. @returns Nothing. */
-    function update(pointer: globalThis.PointerEvent, scrolling: boolean) {
+    function update(pointer: CalcGridClientPoint, scrolling: boolean) {
       clearTimeout(repeat);
       const inner = current.current;
       const { point, dx, dy, xBand, yBand } = measureCalcGridPointer(
@@ -193,7 +232,7 @@ export function ScAutoFillOverlay({
       }
       if (promoteX) leadingX = false;
       if (promoteY) leadingY = false;
-      SetFillModeCopy(Boolean(mouseModifier(pointer) & KEY_MOD1));
+      SetFillModeCopy(Boolean(modifier & KEY_MOD1));
       const col =
         dx <= 0 && point.x <= Math.trunc(point.width / 2)
           ? PreviousFillCell(sheet, point.column, true)
@@ -204,7 +243,12 @@ export function ScAutoFillOverlay({
           : point.row;
       const next = UpdateFillTarget(view, range, col, row);
       if (next)
-        setPreview({ range: next, remove: view.GetDelMark(), tip: actions.quickHelp(range) });
+        setPreview({
+          range: next,
+          remove: view.GetDelMark(),
+          tip: actions.quickHelp(range),
+          pointer,
+        });
       if (scrolling && (dx || dy)) {
         actions.pan(
           gridWindow,
@@ -234,15 +278,32 @@ export function ScAutoFillOverlay({
         },
       onMove:
         /** Continues native selection tracking for the captured device. @param pointer - Browser release coordinates. @returns Nothing. */
-        (pointer) => update(pointer, true),
+        (pointer) => {
+          lastPoint = { clientX: pointer.clientX, clientY: pointer.clientY };
+          modifier = mouseModifier(pointer);
+          update(lastPoint, true);
+        },
+      onModifierChange:
+        /** VCL ImplHandleSalKeyMod replays the last motion with the new modifier state. @param key - Key transition. @returns Nothing. */
+        (key) => {
+          modifier = mouseModifier(key);
+          if (lastPoint) update(lastPoint, true);
+        },
       onEnd:
         /** Applies the final state and releases native reference tracking. @param cancelled - Whether the gesture was discarded. @param pointer - Current release event. @returns Nothing. */
         (cancelled, pointer) => {
           clearTimeout(repeat);
-          if (!cancelled && pointer) {
-            if (pointer.clientX !== event.clientX || pointer.clientY !== event.clientY)
-              update(pointer, false);
-            const modifier = mouseModifier(pointer);
+          // Return ends tracking with the last position. Escape discards it.
+          if (!cancelled && (pointer || lastPoint)) {
+            if (pointer) {
+              modifier = mouseModifier(pointer);
+              if (
+                lastPoint ||
+                pointer.clientX !== event.clientX ||
+                pointer.clientY !== event.clientY
+              )
+                update(pointer, false);
+            }
             SetFillModeCopy(Boolean(modifier & KEY_MOD1));
             actions.commit(modifier);
           } else ResetFillTracking(view);
@@ -264,24 +325,38 @@ export function ScAutoFillOverlay({
           return (
             <div key={`${colPart}:${rowPart}`}>
               {preview && <FillPreviewPane {...{ preview, geometry, x, y }} />}
-              {preview?.tip && pane === view.GetActivePart() && (
-                <div
-                  role="tooltip"
-                  className="pointer-events-none absolute z-[15] rounded-sm border border-slate-300 bg-white px-2 py-0.5 shadow-sm whitespace-pre"
-                  style={{
-                    insetInlineStart:
-                      headerWidth +
-                      xAxis.Position(x, view.GetRefEndX() + Number(view.GetRefEndX() >= column)) +
-                      8,
-                    top:
-                      headerHeight +
-                      yAxis.Position(y, view.GetRefEndY() + Number(view.GetRefEndY() >= row)) +
-                      4,
-                  }}
-                >
-                  {preview.tip}
-                </div>
-              )}
+              {preview?.tip &&
+                pane === view.GetActivePart() &&
+                grid.current &&
+                createPortal(
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none fixed z-[51] max-w-[100vw] break-words rounded-sm border border-slate-300 bg-white px-2 py-0.5 shadow-sm whitespace-pre-wrap"
+                    ref={
+                      /** Places the native endpoint hint within the browser screen, outside the clipped grid. @param tip - Measured popover. @returns Nothing. */ (
+                        tip,
+                      ) => {
+                        const client = grid.current;
+                        if (!tip || !client) return;
+                        positionFillHint(
+                          tip,
+                          client,
+                          headerWidth +
+                            xAxis.Position(
+                              x,
+                              view.GetRefEndX() + Number(view.GetRefEndX() >= column),
+                            ),
+                          headerHeight +
+                            yAxis.Position(y, view.GetRefEndY() + Number(view.GetRefEndY() >= row)),
+                          preview.pointer,
+                        );
+                      }
+                    }
+                  >
+                    {preview.tip}
+                  </div>,
+                  grid.current.ownerDocument.body,
+                )}
               {visible && (
                 <div
                   aria-hidden="true"

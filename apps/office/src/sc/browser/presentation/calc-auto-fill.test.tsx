@@ -205,6 +205,10 @@ it("uses the same marker to resize an editable fixed array with compound history
     const to = point(3, 3, true);
     fireEvent.pointerMove(window, to);
     expect(screen.getByRole("tooltip")).toHaveTextContent("Array formula 3 R × 3 C");
+    fireEvent.keyDown(window, { key: "Control", ctrlKey: true });
+    expect(screen.queryByText("Array formula 3 R × 3 C")).toBeNull();
+    fireEvent.keyUp(window, { key: "Control" });
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Array formula 3 R × 3 C");
     fireEvent.pointerUp(window, to);
     expect(doc.GetFormulaCell(end)?.GetMatrixOrigin()?.GetVars()).toEqual([1, 1, 0]);
     expect(controller.shell.GetUndoManager().GetUndoAction()?.GetComment()).toBe(
@@ -331,3 +335,29 @@ it.each([
     }
   },
 );
+
+it("accepts the current copy modifier on Return without another mouse event", /** Checks VCL modifier replay and keyboard completion. @returns Nothing. */ () => {
+  const { doc, controller, point, Close } = setup();
+  try {
+    act(
+      /** Creates the numeric seed. @returns Nothing. */ () => {
+        doc.SetValue(new ScAddress(0, 0, 0), 2);
+        controller.Select(0, 0);
+        controller.Changed();
+      },
+    );
+    fireEvent.pointerDown(handle(), { ...point(1, 1), button: 0 });
+    fireEvent.pointerMove(window, point(0, 3, true));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("5");
+    fireEvent.keyDown(window, { key: "Meta", metaKey: true });
+    expect(screen.getByRole("tooltip")).toHaveTextContent("2");
+    fireEvent.keyDown(window, { key: "Enter", metaKey: true });
+    expect(doc.GetValue(new ScAddress(0, 3, 0))).toBe(2);
+    expect(controller.viewData.GetFillMode()).toBe(ScFillMode.NONE);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerUp(window, point(0, 6, true));
+    expect(doc.GetCellType(new ScAddress(0, 6, 0))).toBe(CellType.CELLTYPE_NONE);
+  } finally {
+    closeFixture(Close);
+  }
+});
