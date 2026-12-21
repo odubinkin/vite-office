@@ -1,4 +1,5 @@
 /** @fileoverview Projects the native Writer page-number and bookmark status control. */
+import { WriterStatusButton } from "./WriterStatusButton";
 import { useState, type RefObject } from "react";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
 import {
@@ -33,29 +34,24 @@ export function WriterPageStatus({
   const marks = shell.GetDoc().GetIDocumentMarkAccess();
   return (
     <>
-      <button
-        aria-haspopup={menu ? "menu" : "dialog"}
-        className="rounded px-1 text-left hover:bg-white/10 focus-visible:outline"
+      <WriterStatusButton
         disabled={!state.enabled}
         title={tooltip}
-        type="button"
-        onClick={
+        activate={
           /** Opens the original Go to Page command from its status slot. @returns Nothing. */ () => {
             commandSource.Execute(pageStatus);
           }
         }
-        onContextMenu={
-          /** Opens the original document-ordered bookmark list. @param event - Physical context-menu request. @returns Nothing. */ (
-            event,
-          ) => {
-            if (!marks.GetBookmarks().length) return;
-            event.preventDefault();
-            setMenu({ x: event.clientX, y: event.clientY });
+        menuOpen={!!menu}
+        showMenu={
+          /** Opens the document-ordered bookmark list. @param x - Anchor abscissa. @param y - Anchor ordinate. @returns Nothing. */
+          (x, y) => {
+            if (label && marks.GetBookmarks().length) setMenu({ x, y });
           }
         }
       >
         {label}
-      </button>
+      </WriterStatusButton>
       <WriterWordCountStatus commandSource={commandSource} />
       {menu && (
         <CommandPopupMenu

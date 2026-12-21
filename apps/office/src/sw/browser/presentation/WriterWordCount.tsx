@@ -1,4 +1,5 @@
 /** @fileoverview Presents the native modeless Word Count and word-count status field. */
+import { WriterStatusButton } from "./WriterStatusButton";
 import { useEffect, useRef } from "react";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
@@ -19,20 +20,17 @@ export function WriterWordCountStatus({
   const state = useBrowserCommandState(commandSource, stateSlot);
   if (!(state.value instanceof SfxStringItem)) return null;
   return (
-    <button
-      aria-haspopup="dialog"
-      className="rounded px-1 text-left hover:bg-white/10 focus-visible:outline"
+    <WriterStatusButton
       disabled={!state.enabled}
       title="Word and character count. Click to open Word Count dialog."
-      type="button"
-      onClick={
+      activate={
         /** Executes the word-count status slot. @returns Nothing. */ () => {
           commandSource.Execute(stateSlot);
         }
       }
     >
       {state.value.GetValue()}
-    </button>
+    </WriterStatusButton>
   );
 }
 
