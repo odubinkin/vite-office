@@ -1,10 +1,11 @@
 ---
 id: "202612211955-YPM5GT"
 title: "Audit Calc clipboard ownership changes and delayed Enter paste"
-status: "DOING"
+result_summary: "Aligned Calc clipboard ownership and canceled stale Enter reads."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
   findings:
     - "External paste retires the old range at the browser transfer boundary. Repeated paste after cancellation stays available."
-commit: null
+commit:
+  hash: "38598835f613e0797d08ca24a0720321b8d882aa"
+  message: "🐛 YPM5GT code: respect Calc clipboard replacement and interrupted Enter reads"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc external clipboard replacement and pending Enter paste."
+  -
+    author: "CODER"
+    body: "Verified: Focused Calc checks and three Chrome cases verify delayed Enter cancellation, clipboard identity and source painting."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 38598835f with 67 focused Calc checks, updated 8-test suite, 3 Chrome scenarios, build, typecheck and scoped lint."
+  -
+    type: "status"
+    at: "2026-12-21T20:01:31.962Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Focused Calc checks and three Chrome cases verify delayed Enter cancellation, clipboard identity and source painting."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:00:25.441Z"
+doc_updated_at: "2026-12-21T20:01:31.963Z"
 doc_updated_by: "CODER"
 description: "Trace upstream ownership loss and verify how existing Calc clipboard feedback and pending Enter paste react to replaced or stale browser transfers. Fix confirmed discrepancies and run targeted checks."
 sections:
