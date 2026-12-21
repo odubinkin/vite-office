@@ -1,10 +1,11 @@
 ---
 id: "202612211344-F3PRJP"
 title: "Align Writer row and column insertion gestures with upstream"
-status: "DOING"
+result_summary: "Aligned Writer history replay with native selection release before table mutation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/undo/native-table-insertion-history.test.ts"
   findings:
     - "The synchronous cell protection query no longer reads detached cells and both insertion axes restore their original selection in Chrome."
-commit: null
+commit:
+  hash: "6658f43eb5df7a87c7e90d80d8457f5ab39d3612"
+  message: "🐛 F3PRJP code: release Writer cell selections before replaying table history"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table insertion cursor and selection."
+  -
+    author: "CODER"
+    body: "Verified: Writer table selection lifetime during undo and redo passed targeted unit and browser checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6658f43eb with 73 scoped Writer tests and 12 Chrome tests, Vite build, typecheck, changed-file lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T13:51:22.187Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table selection lifetime during undo and redo passed targeted unit and browser checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:50:07.918Z"
+doc_updated_at: "2026-12-21T13:51:22.188Z"
 doc_updated_by: "CODER"
 description: "Review already wired Writer table insertion, selection and history against native Writer, excluding dialogs and file operations."
 sections:
