@@ -1,10 +1,11 @@
 ---
 id: "202612212248-TVGS6C"
 title: "Audit Calc keyboard travel within marked ranges"
-status: "DOING"
+result_summary: "Preserved Calc Tab origin on blocked movement and skipped hidden spans during selection travel."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
   findings:
     - "Both hidden-span probe tests and the Chrome sheet boundary reproduction failed before the patch and pass afterwards."
-commit: null
+commit:
+  hash: "e6802da8ee18b413a66d71410c5d43901105183b"
+  message: "🐛 TVGS6C code: preserve Calc Tab origin at sheet edges and skip hidden spans during marked travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Tab and Enter movement inside marked ranges across merged and hidden cells."
+  -
+    author: "CODER"
+    body: "Verified: Passed 28 targeted Calc tests and 7 Chrome scenarios plus build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e6802da8e with 28 targeted Calc tests and 7 Chrome scenarios including merged and protected fields, wrap order and blocked movement. Typecheck, lint and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T22:55:01.303Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 28 targeted Calc tests and 7 Chrome scenarios plus build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:53:50.443Z"
+doc_updated_at: "2026-12-21T22:55:01.303Z"
 doc_updated_by: "CODER"
 description: "Compare Tab and Enter traversal of existing Calc selections with native behavior across hidden, merged and disjoint cells. Repair confirmed differences and verify with focused tests."
 sections:
