@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211841-NF3A5S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:48:01.894Z",
+  "verdict": "pass",
+  "summary": "Calc AutoFilter now paints column-specific query state and handles mouse press and keyboard activation.",
+  "evaluated_sha": "27c86c80617d33e369ee0a75d21de2b46ef77f54",
+  "blueprint_digest": "04661a6554396e50ee873417173ad5a03dba4d62e5f3c51ee295a9d334108643",
+  "findings": [
+    "Chrome confirmed the native dimensions, highlighted marker, menu timing, Escape focus and undo. Mounted tests cover multiple fields, narrow RTL and ranked query."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211841-NF3A5S/README.md",
+    "apps/office/e2e/calc/autofilter-button.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "CSS system colors vary by browser and theme. The rendered button scan is bounded to visible controls."
+  ]
+}
