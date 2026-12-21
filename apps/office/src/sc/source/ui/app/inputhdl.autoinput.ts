@@ -29,6 +29,7 @@ export class ScColumnAutoInput {
   private matches: readonly string[] = [];
   private prefix = "";
   private current = -1;
+  private partialPrefix = false;
 
   /** Loads only column text when entering input, excluding the cell being edited. @param doc - Workbook. @param position - Edited cell. @returns Nothing. */
   GetColData(doc: ScDocument, position: ScAddress): void {
@@ -42,6 +43,7 @@ export class ScColumnAutoInput {
 
   /** Clears candidate travel after a key that does not produce a suggestion. @returns Nothing. */
   ResetTravel(): void {
+    this.partialPrefix = false;
     this.matches = [];
     this.current = -1;
   }
@@ -63,11 +65,20 @@ export class ScColumnAutoInput {
     const last = matches.at(-1) as string;
     let length = first.length;
     if (matches.length > 1) {
+      this.partialPrefix = true;
       this.matches = matches;
       length = Math.min(first.length, last.length);
       while (length > value.length && !MatchesInputPrefix(first.slice(0, length), last)) length--;
     }
     this.SelectSuffix(input, first.slice(0, length), value.length, value.length);
+  }
+
+  /** Consumes one Right key for the common prefix before the grid can move. @param input - Active draft. @returns Whether a partial suggestion was pending. */
+  AcceptPartialPrefix(input: ScInputReferenceInput): boolean {
+    if (!this.partialPrefix) return false;
+    this.partialPrefix = false;
+    input.SetSelection(new ESelection(0, input.GetText().length));
+    return true;
   }
 
   /** Applies the next original matching text during Ctrl+Tab or Ctrl+Shift+Tab. @param input - Actual edit. @param backward - Reverse direction. @returns Whether the key belongs to AutoInput. */
@@ -83,6 +94,7 @@ export class ScColumnAutoInput {
       : this.current + 1;
     const candidate = this.matches[next];
     if (candidate !== undefined) {
+      this.partialPrefix = false;
       this.current = next;
       this.SelectSuffix(input, candidate, this.prefix.length, length);
     }

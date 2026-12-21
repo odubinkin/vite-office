@@ -243,3 +243,67 @@ test("Calc moves the cursor while preserving a marked range for one shortcut", /
   await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-2$/);
   await expect(end).toHaveAttribute("aria-selected", "false");
 });
+
+test("Alt+Enter fills the marked rectangle once and continues from the input cell", /** Checks block input, relative references and history. @param fixtures - Browser. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const cells = ["B2", "C2", "B3", "C3"].map((address) =>
+    grid.getByRole("gridcell", { name: new RegExp("^" + address + "(?:\\s|$)") }),
+  );
+  const [first, , , last] = cells;
+  if (!first || !last) throw Error("Missing range endpoints");
+  await first.click();
+  await last.click({ modifiers: ["Shift"] });
+  await page.keyboard.type("27");
+  await page.keyboard.press("Alt+Enter");
+  for (const cell of cells) await expect(cell).toHaveText("27", { timeout: 3000 });
+  await expect(name).toHaveValue("B2:C3");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+  await expect(grid).toBeFocused();
+  await page.keyboard.press("Control+z");
+  for (const cell of cells) await expect(cell).toHaveText("");
+  await page.keyboard.press("Control+y");
+  for (const cell of cells) await expect(cell).toHaveText("27");
+  await first.click();
+  await last.click({ modifiers: ["Shift"] });
+  await page.keyboard.type("=ROW(A1)*10+COLUMN(A1)");
+  await page.keyboard.press("Alt+Enter");
+  for (const [i, cell] of cells.entries())
+    await expect(cell).toHaveText(String([11, 12, 21, 22][i]));
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+  const line = page.getByRole("textbox", { name: "Input line", exact: true });
+  await line.fill("block");
+  await line.press("Alt+Enter");
+  for (const cell of cells) await expect(cell).toHaveText("block");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-2$/);
+  await page.keyboard.press("F2");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("edited");
+  await page.keyboard.press("Shift+Alt+Enter");
+  for (const cell of cells) await expect(cell).toHaveText("edited");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-1$/);
+});
+
+test("Right accepts the common AutoInput prefix before grid travel", /** Checks real selected text and subsequent typing. @param fixtures - Browser. @param fixtures.page - Calc view. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  for (const value of ["Simple", "Sing"]) {
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.type("S");
+  const editor = page.getByRole("textbox", { name: "Edit cell A3" });
+  await expect(editor).toHaveValue("Si");
+  await page.keyboard.press("ArrowRight");
+  await expect(editor).toBeFocused({ timeout: 2000 });
+  await page.keyboard.type("ze");
+  await page.keyboard.press("ArrowRight");
+  await expect(grid.getByRole("gridcell", { name: /^A3 / })).toHaveText("Size");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-2$/);
+});

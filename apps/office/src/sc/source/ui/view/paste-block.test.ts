@@ -1,4 +1,7 @@
-/** @fileoverview Native ordinary formula block input and real default clipboard/Undo orchestration. */
+/** @fileoverview Native block input and real default clipboard/Undo orchestration. */
+import { EditTextObjectImpl, TextRotation } from "../../../../editeng/inc/editobj";
+import { MapUnit } from "../../../../tools/inc/mapunit";
+import { SvtScriptType } from "../../../../svl/inc/languageoptions";
 import { expect, it } from "vitest";
 import { ScDocShell } from "../docshell/docsh";
 import { ScTabViewShell } from "../inc/tabvwsh";
@@ -94,7 +97,7 @@ it("uses native multi-selection error then single-cell EnterData fallback and ad
   );
   shell.Close();
 });
-it("rejects native fill bounds and unavailable input families before changing cells", /** Real sheet limits and public parameters drive boundary checks. @returns Nothing. */ () => {
+it("rejects native fill bounds before changing cells", /** Real sheet limits and public parameters drive boundary checks. @returns Nothing. */ () => {
   const shell = new ScDocShell(),
     view = new ScTabViewShell(shell),
     doc = shell.GetDocument(),
@@ -105,16 +108,53 @@ it("rejects native fill bounds and unavailable input families before changing ce
   expect(view.PasteFromClip(F.CONTENTS, clip)).toBe(false);
   clip.Dispose();
   expect(shell.GetUndoManager().GetUndoActionCount()).toBe(0);
-  data.GetMarkData().ResetMark();
-  expect(
-    /** Actual unported input boundary. @returns Nothing. */ () =>
-      view.EnterBlock(unicode("plain"), null),
-  ).toThrow("nonformula EnterBlock");
-  expect(
-    /** Runtime ABI rejects an actual supplied rich object. @returns Nothing. */ () =>
-      view.EnterBlock(unicode("=2"), {} as unknown as null),
-  ).toThrow("rich-edit EnterBlock");
   shell.Close();
+});
+it("fills plain text, numeric and multiline edit cells through the same clipboard", /** Checks type preservation, rich object independence and grouped undo. @returns Nothing. */ () => {
+  const shell = new ScDocShell(),
+    view = new ScTabViewShell(shell),
+    doc = shell.GetDocument();
+  const first = new ScAddress(),
+    last = new ScAddress(1, 1, 0);
+  view.GetViewData().GetMarkData().SetMarkArea(new ScRange(first, last));
+  const plain = unicode("plain"),
+    number = unicode("27"),
+    multi = unicode("plain\n27");
+  const rich = new EditTextObjectImpl(
+    null,
+    MapUnit.Map100thMM,
+    false,
+    TextRotation.NONE,
+    SvtScriptType.LATIN,
+  );
+  try {
+    expect(view.EnterBlock(plain, null)).toBe(true);
+    const value = doc.GetSharedString(last);
+    try {
+      expect(text(value.getString())).toBe("plain");
+    } finally {
+      value.dispose();
+    }
+    expect(view.EnterBlock(number, null)).toBe(true);
+    expect(doc.GetValue(last)).toBe(27);
+    rich.CreateAndInsertContent().SetText(plain);
+    rich.CreateAndInsertContent().SetText(number);
+    expect(view.EnterBlock(multi, rich)).toBe(true);
+    const stored = doc.GetRefCellValue(last).getEditText();
+    expect(stored).not.toBe(rich);
+    expect(stored).not.toBe(doc.GetRefCellValue(first).getEditText());
+    expect(stored?.GetParagraphCount()).toBe(2);
+    expect(shell.GetUndoManager().GetUndoActionCount()).toBe(3);
+    expect(shell.Undo()).toBe(true);
+    expect(doc.GetValue(first)).toBe(27);
+    expect(doc.GetValue(last)).toBe(27);
+  } finally {
+    rich.dispose();
+    multi.dispose();
+    number.dispose();
+    plain.dispose();
+    shell.Close();
+  }
 });
 it("pastes cursor and expanded selections through real snapshots and balances history when pasting from another workbook", /** Source bounds,resource identity and actual clipboard geometry are retained. @returns Nothing. */ () => {
   const shell = new ScDocShell(),

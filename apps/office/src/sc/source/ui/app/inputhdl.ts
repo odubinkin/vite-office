@@ -220,6 +220,14 @@ export class ScInputHandler {
     else this.columnAutoInput?.ResetTravel();
   }
 
+  /** Applies ScInputHandler::KeyInput right-arrow completion to the shared edit view. @returns Whether the suggestion consumed the key. */
+  AcceptPartialPrefix(): boolean {
+    return (
+      !!this.pReferenceInput &&
+      (this.columnAutoInput?.AcceptPartialPrefix(this.pReferenceInput) ?? false)
+    );
+  }
+
   /** Routes original Ctrl+Tab candidate traversal to the actual edit selection. @param backward - Shift selects reverse travel. @returns Whether consumed. */
   NextAutoEntry(backward: boolean): boolean {
     if (this.IsFormulaMode()) return this.formulaAutoInput?.NextFormulaEntry(backward) ?? false;

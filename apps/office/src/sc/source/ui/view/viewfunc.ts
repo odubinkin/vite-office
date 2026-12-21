@@ -525,9 +525,9 @@ export class ScViewFunc extends ScTabView {
     HideTable(this, this.shell, restore);
   }
 
-  /** Original formula block input. @param source - Formula text. @param rich - Native absent rich object. @returns Nothing. */
-  EnterBlock(source: OUStringConstReference, rich: null): void {
-    EnterBlock.call(this, source, rich);
+  /** Original block input. @param source - Input text. @param rich - Optional edit object. @returns Whether the input was accepted. */
+  EnterBlock(source: OUStringConstReference, rich: EditTextObject | null): boolean {
+    return EnterBlock.call(this, source, rich);
   }
   /** Routes plain or native rich entry through native formula admission and the grouped input action.
    * @param col - Column.

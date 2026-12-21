@@ -143,6 +143,18 @@ export function HandleAutoInputKey(
   event: KeyboardEvent<HTMLElement>,
 ): boolean {
   const control = event.ctrlKey || event.metaKey;
+  if (
+    event.key === "ArrowRight" &&
+    !control &&
+    !event.shiftKey &&
+    !event.altKey &&
+    controller.inputHandler.AcceptPartialPrefix()
+  ) {
+    event.preventDefault();
+    setCellInputSelection(event.currentTarget, controller.inputSelection);
+    controller.SyncSheetView();
+    return true;
+  }
   const cycle = event.key === "Tab" && control && !event.altKey;
   const formula =
     !control &&

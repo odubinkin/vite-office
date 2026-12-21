@@ -49,7 +49,9 @@ function EnterHandler2(
           const written =
             mode === ScEnterMode.MATRIX
               ? view.EnterMatrix(input, doc.GetGrammar())
-              : view.EnterData(pos.Col(), pos.Row(), pos.Tab(), input, data?.rich);
+              : mode === ScEnterMode.BLOCK
+                ? view.EnterBlock(input, data?.rich ?? null)
+                : view.EnterData(pos.Col(), pos.Row(), pos.Tab(), input, data?.rich);
           if (!written) return false;
           if (data?.pattern) {
             view.ApplySelectionPattern(data.pattern, true);

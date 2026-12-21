@@ -353,16 +353,27 @@ export function CalcWorkbench({
       controller.SyncSheetView();
       return;
     }
+    if (event.key === "Tab" && (event.ctrlKey || event.metaKey || event.altKey)) return;
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
       const matrix = event.key === "Enter" && event.shiftKey && (event.ctrlKey || event.metaKey);
-      const command = matrix ? ".uno:JumpToNextCell" : FindCalcGridShortcut(event, frame);
+      const block = event.key === "Enter" && event.altKey;
+      // ScTabViewShell handles typed block entry without travel. In-place
+      // ScInputHandler entry also performs MoveCursorEnter after the paste.
+      const command =
+        block && !matrix && !controller.inputHandler.IsEditMode()
+          ? undefined
+          : matrix || block
+            ? event.shiftKey && !matrix
+              ? ".uno:JumpToPreviousCell"
+              : ".uno:JumpToNextCell"
+            : FindCalcGridShortcut(event, frame);
       controller.Commit(
         /** Continues native Enter or Tab movement after the input decision. @returns Nothing. */ () => {
           if (command) frame.GetDispatcher().Execute(command);
           focusGrid();
         },
-        matrix ? ScEnterMode.MATRIX : ScEnterMode.NORMAL,
+        matrix ? ScEnterMode.MATRIX : block ? ScEnterMode.BLOCK : ScEnterMode.NORMAL,
       );
     }
   }

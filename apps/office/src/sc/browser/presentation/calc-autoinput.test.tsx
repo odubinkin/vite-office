@@ -248,3 +248,28 @@ it("routes Alt+Down on an AutoFilter header to its existing checklist", /** Cove
   expect(within(filter).getByRole("checkbox", { name: "East" })).toBeVisible();
   expect(screen.queryByRole("listbox", { name: "Selection list values" })).toBeNull();
 });
+
+it("accepts a shared prefix only on the first unmodified Right and hands unmatched Ctrl+Tab to sheet navigation", /** Exercises native input precedence over grid movement. @returns Nothing. */ () => {
+  const { doc, controller } = mount();
+  const sheet = unicode("Second");
+  try {
+    expect(doc.InsertTab(1, sheet)).toBe(true);
+  } finally {
+    sheet.dispose();
+  }
+  setText(doc, 0, "Simple");
+  setText(doc, 1, "Sing");
+  const editor = start("A3", "S");
+  expect(editor).toHaveValue("Si");
+  fireEvent.keyDown(editor, { key: "ArrowRight" });
+  expect(editor).toHaveFocus();
+  expect(editor.selectionStart).toBe(2);
+  expect(editor.selectionEnd).toBe(2);
+  fireEvent.keyDown(editor, { key: "ArrowRight" });
+  expect(cellText(doc, 2)).toBe("Si");
+  expect(screen.getByRole("textbox", { name: "Name Box" })).toHaveValue("B3");
+  const unmatched = start("A4", "Z");
+  fireEvent.keyDown(unmatched, { key: "Tab", ctrlKey: true });
+  expect(controller.viewData.GetTabNumber()).toBe(1);
+  expect(cellText(doc, 3)).toBe("Z");
+});
