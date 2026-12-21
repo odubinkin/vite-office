@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212102-W08FQJ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:07:46.992Z",
+  "verdict": "pass",
+  "summary": "Writer retains foreign row and column insertions under recorded deletion and full rejection.",
+  "evaluated_sha": "12065a09b759739635b392a15ce2783c98edf6fe",
+  "blueprint_digest": "21ccccb2712fe5de97b9a435df94eb023194f2ac20d9156b9b30297ab7962919",
+  "findings": [
+    "Imported ODT row acceptance, original change identity and marker history passed alongside same-author cases."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212102-W08FQJ/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted checks only. Already layered, moved and cross-cell insertions were outside these checks."
+  ]
+}
