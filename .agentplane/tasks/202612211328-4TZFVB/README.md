@@ -1,10 +1,11 @@
 ---
 id: "202612211328-4TZFVB"
 title: "Audit Calc formula reference frame gestures"
-status: "DOING"
+result_summary: "Aligned the reference pane and pointer with native Calc while preserving input focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts"
   findings:
     - "Moving the frame and crossing endpoints now pass in the four-pane fixture."
-commit: null
+commit:
+  hash: "26a2bb3be3540f25fe9c6e1bf73f2840fc7261f0"
+  message: "🐛 4TZFVB code: activate Calc reference panes and retain the native hand cursor"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc range finder behavior."
+  -
+    author: "CODER"
+    body: "Verified: Calc range finder split activation, native pointer and crossing gestures passed targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 26a2bb3be with 7 targeted unit and 8 Chrome tests, Vite build, typecheck, ESLint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T13:36:28.714Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc range finder split activation, native pointer and crossing gestures passed targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:35:09.750Z"
+doc_updated_at: "2026-12-21T13:36:28.716Z"
 doc_updated_by: "CODER"
 description: "Check the connected Calc range finder against upstream pointer handling, frame resizing, movement, cancellation and release. Correct verified differences without adding commands or changing dialogs and file workflows."
 sections:
