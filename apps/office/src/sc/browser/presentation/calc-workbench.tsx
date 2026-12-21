@@ -831,8 +831,10 @@ export function CalcWorkbench({
                 }
               }
               onDeselect={
-                /** Clears the group when clicking unused strip space. @returns Nothing. */ () =>
-                  controller.DeselectAllTables()
+                /** Clears the group when clicking unused strip space. @returns Nothing. */ () => {
+                  controller.DeselectAllTables();
+                  focusGrid();
+                }
               }
               onInsert={
                 /** Returns input to the document after successful insertion. @returns Nothing. */ () => {

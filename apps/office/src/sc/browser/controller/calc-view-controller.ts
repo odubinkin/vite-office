@@ -888,7 +888,7 @@ export class CalcViewController {
   /** Applies TabBar multi/range selection while keeping the current page as anchor. @param tab - Visible sheet. @param toggle - Toggle one non-current sheet. @param range - Replace marks on the clicked side. @returns Nothing. */
   ClickSheetTab(tab: number, toggle: boolean, range: boolean): void {
     if (!toggle && !range) {
-      this.SelectTab(tab);
+      if (this.viewData.GetTabNumber() !== tab) this.SelectTab(tab);
       return;
     }
     const current = this.viewData.GetTabNumber(),

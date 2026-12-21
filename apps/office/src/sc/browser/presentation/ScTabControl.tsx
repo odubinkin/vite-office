@@ -1,13 +1,14 @@
 /** @fileoverview Browser ScTabControl presenter over actual document sheet names and view-owned active/selected sheets. */
 import {
   useLayoutEffect,
+  useEffectEvent,
   useState,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Lock, Plus } from "lucide-react";
+import lockImage from "../../../icon-themes/colibre_svg/cmd/sc_lock.svg";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
 import { OUString } from "../../../sal/inc/rtl/ustring";
@@ -29,6 +30,19 @@ export interface ScTabControlProps {
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   readonly onRename?: (tab: number) => void;
   readonly onScroll?: (direction: "first" | "previous" | "next" | "last") => void;
+}
+// TabBar::ImplGetLastFirstPos leaves ADDNEWPAGE_AREAWIDTH at the trailing edge.
+const trailingSpace = 10;
+/** Allows the final fully visible group to start at a tab boundary. @param list - Sheet strip. @returns Nothing. */
+function measureTail(list: HTMLDivElement): void {
+  const width = list.getBoundingClientRect().width;
+  let used = 0;
+  for (let tab = list.lastElementChild; tab; tab = tab.previousElementSibling) {
+    const next = used + tab.getBoundingClientRect().width;
+    if (used && next > width - trailingSpace) break;
+    used = next;
+  }
+  list.style.setProperty("--sc-tab-tail", `${Math.max(0, width - used)}px`);
 }
 /** Scrolls only the sheet strip. @param list - Visible strip. @param rtl - Mirrored layout. @param direction - Button action or tab to reveal. @returns Nothing. */
 function moveStrip(
@@ -58,12 +72,12 @@ function moveStrip(
   } else {
     const left = start(direction),
       right = left + direction.getBoundingClientRect().width;
-    if (left < 0 || right > list.clientWidth) {
+    if (left < -0.5 || right > viewport.width - trailingSpace + 0.5) {
       let first: Element = direction;
       while (
-        left >= 0 &&
+        left >= -0.5 &&
         first.previousElementSibling &&
-        right - start(first.previousElementSibling) <= list.clientWidth
+        right - start(first.previousElementSibling) <= viewport.width - trailingSpace
       )
         first = first.previousElementSibling;
       list.scrollLeft += sign * start(first);
@@ -148,16 +162,39 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
     }
   name.dispose();
   const active = props.viewData.GetTabNumber();
+  const blankPress = useRef(false);
+  const wheel = useEffectEvent(
+    /** Mirrors TabBar::PreNotify over both tabs and controls. @param event - Wheel motion. @returns Nothing. */
+    (event: WheelEvent) => {
+      const delta = event.deltaY || event.deltaX;
+      if (!delta) return;
+      event.preventDefault();
+      scroll(delta > 0 ? "next" : "previous");
+    },
+  );
   useLayoutEffect(
     /** Keeps scroll limits synchronized with resized and renamed tabs. @returns Listener cleanup. */ () => {
       const list = strip.current;
       if (!list) return;
-      update();
+      const controls = list.parentElement;
+      /** Forwards non-passive wheel events. @param event - Wheel motion. @returns Nothing. */
+      function handleWheel(event: WheelEvent): void {
+        wheel(event);
+      }
+      controls?.addEventListener("wheel", handleWheel, { passive: false });
+      /** Recalculates scroll range after layout. @returns Nothing. */
+      function resize(): void {
+        if (!list) return;
+        measureTail(list);
+        update();
+      }
+      resize();
       const observer =
-        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(resize);
       observer?.observe(list);
       for (const item of list.children) observer?.observe(item);
       return /** Disconnects the old strip. @returns Nothing. */ () => {
+        controls?.removeEventListener("wheel", handleWheel);
         observer?.disconnect();
         stop();
       };
@@ -168,6 +205,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
     /** Mirrors SetCurPageId only on page changes. @returns Nothing. */ () => {
       const current = strip.current?.querySelector<HTMLElement>('[aria-current="page"]');
       if (current && strip.current) {
+        measureTail(strip.current);
         moveStrip(strip.current, rtl, current);
         update();
       }
@@ -196,16 +234,16 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
     >
       {(
         [
-          ["first", "First sheet", ChevronsLeft],
-          ["previous", "Previous sheet", ChevronLeft],
-          ["next", "Next sheet", ChevronRight],
-          ["last", "Last sheet", ChevronsRight],
+          ["first", "First sheet", "M4 1h1v14H4z M12 1 5 8l7 7z"],
+          ["previous", "Previous sheet", "M11 1 4 8l7 7z"],
+          ["next", "Next sheet", "M5 1l7 7-7 7z"],
+          ["last", "Last sheet", "M11 1h1v14h-1z M4 1l7 7-7 7z"],
         ] as const
       ).map(
         /** Renders the tab-strip scrolling commands. @param control - Direction,label,icon. @returns Control. */ ([
           direction,
           label,
-          Icon,
+          path,
         ]) => (
           <button
             key={direction}
@@ -252,7 +290,15 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
             }
             className={officeToolbarButtonClassName}
           >
-            <Icon aria-hidden="true" size={16} className={rtl ? "-scale-x-100" : undefined} />
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              fill="currentColor"
+              className={rtl ? "-scale-x-100" : undefined}
+            >
+              <path d={path} />
+            </svg>
           </button>
         ),
       )}
@@ -263,23 +309,46 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
         onClick={props.onInsert}
         className={officeToolbarButtonClassName}
       >
-        <Plus aria-hidden="true" size={16} />
+        <svg aria-hidden="true" width="16" height="16" fill="currentColor">
+          <path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" />
+        </svg>
       </button>
       <div
         ref={strip}
         onScroll={update}
+        onMouseDown={
+          /** Records where the gesture began. @param event - Press. @returns Nothing. */
+          (event) => {
+            blankPress.current =
+              event.target === event.currentTarget &&
+              event.button === 0 &&
+              !event.shiftKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.altKey;
+          }
+        }
         onClick={
           /** Mirrors empty-space deselection. @param event - Click. @returns Nothing. */ (
             event,
           ) => {
-            if (event.target === event.currentTarget) props.onDeselect?.();
+            if (
+              event.target === event.currentTarget &&
+              (event.detail === 0 || blankPress.current) &&
+              !event.shiftKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.altKey
+            )
+              props.onDeselect?.();
+            blankPress.current = false;
           }
         }
         role="tablist"
         onKeyDown={props.onKeyDown}
         aria-label="Sheets"
         aria-multiselectable="true"
-        className="flex min-w-0 flex-1 overflow-x-auto"
+        className="flex min-w-0 flex-1 overflow-x-hidden after:shrink-0 after:w-[var(--sc-tab-tail)]"
       >
         {tabs.map(
           /** Renders one native sheet identity, preserving separate active and selected markers. @param entry - Actual sheet name/index. @returns Sheet tab. */ ({
@@ -338,10 +407,21 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
                   }
                 }
               }
+              onMouseDown={
+                /** Activates the sheet on press while preserving grid focus. @param event - Press. @returns Nothing. */
+                (event) => {
+                  if (event.button !== 0) return;
+                  event.preventDefault();
+                  if (event.detail === 2) return;
+                  scroll(event.currentTarget);
+                  props.onSelect(tab, event);
+                }
+              }
               onClick={
                 /** Forwards sheet selection with source modifier intent intact. @param event - Platform click. @returns Nothing. */ (
                   event,
                 ) => {
+                  if (event.detail !== 0) return;
                   scroll(event.currentTarget);
                   props.onSelect(tab, event);
                 }
@@ -363,7 +443,13 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
               className={`shrink-0 whitespace-nowrap rounded-md border px-4 ${appearance}`}
             >
               {locked && (
-                <Lock className="mr-1 inline align-text-bottom" size={12} aria-hidden="true" />
+                <img
+                  src={lockImage}
+                  alt=""
+                  className="me-1 inline align-text-bottom"
+                  width={16}
+                  height={16}
+                />
               )}
               {label}
             </button>
