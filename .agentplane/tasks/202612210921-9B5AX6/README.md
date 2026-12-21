@@ -1,10 +1,11 @@
 ---
 id: "202612210921-9B5AX6"
 title: "Align Calc grid selection autoscroll timing with upstream"
-status: "DOING"
+result_summary: "Aligned Calc drag repeat timing for grid selection and autofill."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts"
   findings:
     - "Reproduced a delayed repeat and checked the corrected 150 ms boundary and cancellation."
-commit: null
+commit:
+  hash: "e3fc417fc4fd42b2d2d6cf52a0b35e9e10cc760c"
+  message: "🐛 9B5AX6 code: match Calc grid drag repeat timing to selection distance"
 comments:
   -
     author: "CODER"
     body: "Start: trace Calc grid selection repeat and align pointer timing and cleanup with upstream."
+  -
+    author: "CODER"
+    body: "Verified: accelerated selection repeat and header timing pass focused Calc tests and type checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e3fc417fc with 15 focused Calc pointer and autofill checks, office types, scoped lint and diff whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T09:42:27.726Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: accelerated selection repeat and header timing pass focused Calc tests and type checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T09:38:04.984Z"
+doc_updated_at: "2026-12-21T09:42:27.728Z"
 doc_updated_by: "CODER"
 description: "Audit selection repeat at viewport edges, reuse the native distance calculation and verify timer cancellation without adding controls."
 sections:
