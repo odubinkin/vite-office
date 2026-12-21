@@ -508,7 +508,7 @@ function SetRowAttr(
   const rows = CollectSwRowSplitLines(cursor);
   if (rows.length === 0) return false;
   const table = (node.StartOfSectionNode().StartOfSectionNode() as SwTableNode).GetTable();
-  if (!doc.GetTables().includes(table)) return false;
+  if (!doc.HasBodyTable(table)) return false;
   return doc.RunModelTransaction(
     /** Records original attributes before changing actual rows, including same-value requests. @returns Whether admitted. */
     () => {

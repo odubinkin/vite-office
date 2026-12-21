@@ -422,7 +422,9 @@ export abstract class SwFEShell extends SwEditShell {
   /** Finds the native table-edge box, giving resize geometry its source priority. @param point - Device position. @param selection - Enhanced selection rather than border movement. @returns Actual hit or undefined. */
   public GetBox(point: SwTableMousePoint, selection = false): SwTableMouseHit | undefined {
     for (const frame of this.tableMouseFrames) {
-      if (!this.GetDoc().GetTables().includes(frame.GetTable())) continue;
+      // lcl_FindFrame admits nested borders but only outer selection edges.
+      if (!this.GetDoc().HasBodyTable(frame.GetTable())) continue;
+      if (selection && frame.GetTable().GetTableNode().GetTableBox()) continue;
       const geometry = frame.mouseGeometry;
       if (geometry === undefined) continue;
       const rect = geometry.rect;
@@ -496,6 +498,9 @@ export abstract class SwFEShell extends SwEditShell {
   ): boolean {
     const hit = this.GetBox(start, true);
     if (hit === undefined || hit.cell.repeatedHeadline === true) return false;
+    // GetCellContent skips nested tables before mapping a cell to text.
+    const startText = hit.cell.box.GetCellContent();
+    if (!startText) return false;
     let last = hit;
     if (end !== undefined) {
       let closest: SwTableMousePoint | undefined,
@@ -521,13 +526,15 @@ export abstract class SwFEShell extends SwEditShell {
       last = target;
       if (last.cell.box === this.tableMouseEnd) return true;
     }
+    const endText = last === hit ? startText : last.cell.box.GetCellContent();
+    if (!endText) return false;
     this.tableMouseEnd = last.cell.box;
-    this.cursor.GetPoint().Assign(hit.cell.box.GetParagraphs()[0] as SwTextNode, 0);
+    this.cursor.GetPoint().Assign(startText, 0);
     this.ClearTableCursor();
     this.cursor.DeleteMark();
     if (end !== undefined) {
       this.cursor.SetMark();
-      this.cursor.GetPoint().Assign(last.cell.box.GetParagraphs()[0] as SwTextNode, 0);
+      this.cursor.GetPoint().Assign(endText, 0);
     }
     return hit.row && hit.column ? this.SelTable() : this.SelTableRowOrCol(hit.row, true);
   }
@@ -674,10 +681,10 @@ export abstract class SwFEShell extends SwEditShell {
   /** Reads print geometry over the actual native cell-frame owner. @param result - Output geometry. @param table - Connected table. @param start - Actual cell. @returns Whether admitted. */
   private GetTabCols_(result: SwTabCols, table: SwTable, start: SwTableBox): boolean {
     const page = this.GetDoc().GetPageDesc().GetValue();
-    const upperWidth = page.width - page.leftMargin - page.rightMargin;
     const frame = new SwTabFrame(table);
-    let area;
+    let area, upperWidth;
     try {
+      upperWidth = frame.GetUpperPrintWidth(page.width - page.leftMargin - page.rightMargin);
       area = frame.Format(upperWidth);
     } finally {
       frame.DestroyImpl();

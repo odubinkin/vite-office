@@ -273,3 +273,23 @@ it("keeps the original selection when dragged follow geometry has no admitted co
     expect(selected(f)).toEqual([0, 1, 2]);
   }
 });
+
+it.each([true, false])(
+  "routes the outer edge with a direct cell paragraph present = %s",
+  /** Keeps nested content out of SwFEShell's selection start. @param direct - Whether the outer cell owns a paragraph. @returns Nothing. */ (
+    direct,
+  ) => {
+    const f = fixture(),
+      box = required(f.boxes[0]),
+      paragraph = required(box.GetParagraphs()[0]);
+    const inner = f.doc.nodes.MakeTableNodeBefore(paragraph, "Inner", {});
+    inner.AddColumnWidth(800);
+    f.doc.nodes.AppendTableRow(inner, 1);
+    if (!direct) f.doc.nodes.RemoveNode(paragraph.GetIndex(), 1, true);
+    expect(f.edit.MouseButtonDown({ x: 93, y: 125 })).toBe(direct);
+    if (direct) {
+      expect(selected(f)).toEqual([0, 1, 2]);
+      f.edit.MouseButtonUp();
+    } else expect(f.shell.HasBoxSelection()).toBe(false);
+  },
+);

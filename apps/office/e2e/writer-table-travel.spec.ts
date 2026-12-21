@@ -606,9 +606,8 @@ test("Shift travel preserves the single box after horizontal reversal and releas
   await expect(page.getByText("XAlpha01", { exact: true })).toBeVisible({ timeout: 2000 });
 });
 
-test("Ctrl+A expands a nested table through its enclosing table to the body", /** Checks successive table owners in an imported document. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
-  page,
-}) => {
+/** Opens an inner table between two paragraphs of an outer cell. @param page - Writer page. @returns Completion. */
+async function openNestedTable(page: Page): Promise<void> {
   const doc = new SwDoc();
   doc.paragraphs[0]?.SetText("Body");
   const outer = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
@@ -629,6 +628,50 @@ test("Ctrl+A expands a nested table through its enclosing table to the body", /*
   placeholder?.SetText("Before");
   doc.nodes.AppendTableCellParagraph(box).SetText("After");
   await openTables(page, doc);
+}
+
+test("Writer nested table permits border resizing without selecting inner columns from the edge", /** Checks both hit kinds in the same table. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedTable(page);
+  const inner = page.getByRole("table", { name: "Inner", exact: true });
+  const cell = inner.locator("[data-writer-table-box]").first();
+  await expect(cell).toBeVisible();
+  await cell.scrollIntoViewIfNeeded();
+  const bounds = await cell.boundingBox();
+  if (!bounds) throw new Error("Missing inner cell");
+  const host = page.locator("[data-writer-editing-host]");
+  await page.mouse.move(bounds.x + bounds.width, bounds.y + bounds.height / 2);
+  await expect(host).toHaveCSS("cursor", "col-resize");
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width + 12, bounds.y + bounds.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await cell.boundingBox())?.width)
+    .toBeGreaterThan(bounds.width + 5);
+  await page.keyboard.press("Control+z");
+  await expect.poll(async () => (await cell.boundingBox())?.width).toBeCloseTo(bounds.width, 0);
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height);
+  await expect(host).toHaveCSS("cursor", "row-resize", { timeout: 2500 });
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height + 22, { steps: 5 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await cell.boundingBox())?.height, { timeout: 3000 })
+    .toBeGreaterThan(bounds.height + 10);
+  await page.keyboard.press("Control+z");
+  await expect.poll(async () => (await cell.boundingBox())?.height).toBeCloseTo(bounds.height, 0);
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y - 3);
+  await expect(host).toHaveCSS("cursor", "auto", { timeout: 2000 });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(inner.locator('[data-writer-editor-selected="true"]')).toHaveCount(0);
+});
+
+test("Ctrl+A expands a nested table through its enclosing table to the body", /** Checks successive table owners in an imported document. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedTable(page);
   await page.getByText("Inside1", { exact: true }).click();
   const selected = '[data-writer-editor-selected="true"]',
     inside = page.getByRole("table", { name: "Inner", exact: true }).locator(selected);

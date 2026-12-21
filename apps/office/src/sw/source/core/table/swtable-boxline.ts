@@ -420,6 +420,13 @@ export class SwTableBox extends SwClient {
     }
     return new Point((column + 1) & 0xffff, (row + 1) & 0xffff);
   }
+  /** Finds the first direct text owner, skipping child tables as in GetCellContent. @returns Cell text or absence when only nested tables remain. */
+  public GetCellContent(): SwTextNode | undefined {
+    return this.GetContentNodes().find(
+      /** Tests the direct section member. @param node - Cell content. @returns Whether the member is text. */
+      (node): node is SwTextNode => node instanceof SwTextNode,
+    );
+  }
   /** Reads the cell's current native node-array section, including split/join history changes. @returns Text nodes in document order. */
   public GetParagraphs(): readonly SwTextNode[] {
     const start = this.GetStartNode(),

@@ -820,6 +820,16 @@ export class SwDoc {
         ) => (node instanceof SwTableNode ? [node.GetTable()] : []),
       );
   }
+  /** Checks that the measured table still belongs to this body, including nested tables. @param table - Measured owner. @returns Whether the node and its outer table remain connected. */
+  public HasBodyTable(table: SwTable): boolean {
+    let node = table.GetTableNode();
+    while (this.nodes.entries()[node.GetIndex()] === node) {
+      const parent = node.GetTableBox()?.GetStartNode().FindTableNode();
+      if (!parent) return this.GetTables().includes(node.GetTable());
+      node = parent;
+    }
+    return false;
+  }
   /** Applies a complete native box format item. @param cursor - Actual cursor. @param value - Full item. @param cursorState - Optional live shell history state. @returns Whether admitted. */
   public SetBoxAttr(
     cursor: SwCursor,

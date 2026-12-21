@@ -530,6 +530,21 @@ export class SwTabFrame extends SwLayoutFrame {
     return (this.GetFormat().GetAttrSet().Get(RES_LAYOUT_SPLIT) as SwFormatLayoutSplit).GetValue();
   }
 
+  /** Resolves the print width of the enclosing cell for mouse ruler calculations. @param bodyWidth - Page text width. @returns Available width in twips. */
+  public GetUpperPrintWidth(bodyWidth: number): number {
+    const box = this.table.GetTableNode().GetTableBox();
+    const parent = box?.GetStartNode().FindTableNode();
+    if (!box || !parent) return bodyWidth;
+    const frame = new SwTabFrame(parent.GetTable());
+    try {
+      const width = frame.GetBoxPrintWidth(box, frame.GetUpperPrintWidth(bodyWidth));
+      const borders = box.GetFrameFormat().GetBox();
+      return Math.max(0, width - borders.GetDistance(2) - borders.GetDistance(3));
+    } finally {
+      frame.DestroyImpl();
+    }
+  }
+
   /** Resolves native orientation spacing without fly or outer-border offsets. @param upperWidth - Actual upper print width. @returns Table print area. */
   public Format(upperWidth: number): SwTablePrintArea {
     const lr = this.GetFormat().GetLRSpace();

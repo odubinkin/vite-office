@@ -125,7 +125,8 @@ export function GetSwTabRowDeviceScale(frame: SwTabFrame): number {
   const page = frame.GetTable().GetTableNode().GetDoc().GetPageDesc().GetValue();
   const rect = (frame.mouseGeometry as NonNullable<SwTabFrame["mouseGeometry"]>).rect;
   return (
-    frame.Format(page.width - page.leftMargin - page.rightMargin).width / (rect.right - rect.left)
+    frame.Format(frame.GetUpperPrintWidth(page.width - page.leftMargin - page.rightMargin)).width /
+    (rect.right - rect.left)
   );
 }
 /** Collects source fuzzy top/bottom boundaries over original boxes in the current physical table frame. @param result - Native output carrier. @param frame - Actual master/follow. @param start - Actual current box. @returns Whether represented. */
@@ -137,7 +138,7 @@ export function GetSwTabRows(result: SwTabCols, frame: SwTabFrame, start: SwTabl
     geometry === undefined ||
     geometry.rect.right <= geometry.rect.left ||
     geometry.rect.bottom <= geometry.rect.top ||
-    !doc.GetTables().includes(table) ||
+    !doc.HasBodyTable(table) ||
     !table.GetTabLines().some(
       /** Requires the actual current box owner. @param line - Native line. @returns Whether connected. */
       (line) => line.GetTabBoxes().includes(start),
@@ -245,14 +246,16 @@ export function SetSwTabRows(
             r,
           ) => r.GetTabBoxes().includes(cell.box),
         );
-      if (line === undefined || cell.box.GetParagraphs().length === 0) continue;
+      if (line === undefined) continue;
+      const point = cell.box.GetCellContent();
+      if (!point) continue;
       const height = Math.round((cell.rect.bottom - cell.rect.top) * scale) + difference;
       const size = line.GetFrameSize();
       if (height !== size.GetHeight()) {
         size.SetHeight(height);
         if (size.GetHeightSizeType() === SwFrameSize.Variable)
           size.SetHeightSizeType(SwFrameSize.Minimum);
-        updates.set(line, { size, point: cell.box.GetParagraphs()[0] as SwTextNode });
+        updates.set(line, { size, point });
       }
       break;
     }
@@ -294,7 +297,7 @@ export function SetSwTabCols(
   cursorState?: SwUndoCursorState,
 ): boolean {
   if (
-    !doc.GetTables().includes(table) ||
+    !doc.HasBodyTable(table) ||
     !table
       .GetTabLines()
       .some(
