@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211721-QDEMKJ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:27:08.674Z",
+  "verdict": "pass",
+  "summary": "Protected cells allow traversal without list edits or final row creation.",
+  "evaluated_sha": "f046fc20a53ec2a893c26e3c9b4c2e443f4f9cc5",
+  "blueprint_digest": "77065daecf5958ff5d86bfd211a0258c32d55b1020348ce1c80577525fef1f46",
+  "findings": [
+    "Both regressions passed alongside editable insertion history, marked traversal, RTL and merged cell scenarios."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211721-QDEMKJ/README.md",
+    "apps/office/e2e/writer-native-table-tab.spec.ts",
+    "apps/office/src/sw/source/uibase/docvw/native-list-tab.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Protected numbered cells are covered at edit-window level. Chrome covers protected text cells."
+  ]
+}
