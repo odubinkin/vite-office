@@ -69,3 +69,31 @@ export function measureCalcGridPointer(
     dy: physicalY < 0 ? -1 : height && physicalY >= height ? 1 : 0,
   };
 }
+
+/** Applies ScViewFunctionSet::CalcUpdateInterval and the VCL selection timer floor.
+ * @param grid - Browser grid including headers.
+ * @param pointer - Captured client coordinates.
+ * @param geometry - Sheet header extents.
+ * @returns Delay in milliseconds for the faster axis.
+ */
+export function calcSelectionDelay(
+  grid: HTMLDivElement,
+  pointer: CalcGridClientPoint,
+  geometry: CalcGridPointerGeometry,
+): number {
+  const bounds = grid.getBoundingClientRect();
+  const host = grid.ownerDocument.defaultView;
+  const rtl = grid.dir === "rtl";
+  const left = bounds.left + (rtl ? 0 : geometry.headerWidth);
+  const right = bounds.left + grid.clientWidth - (rtl ? geometry.headerWidth : 0);
+  const top = bounds.top + geometry.headerHeight;
+  const bottom = bounds.top + grid.clientHeight;
+  const acceleration = Math.max(
+    0,
+    (left - pointer.clientX) / Math.max(1, left),
+    (pointer.clientX - right) / Math.max(1, (host?.innerWidth ?? right) - right),
+    (top - pointer.clientY) / Math.max(1, top),
+    (pointer.clientY - bottom) / Math.max(1, (host?.innerHeight ?? bottom) - bottom),
+  );
+  return Math.max(25, Math.trunc(300 * (1 - acceleration)));
+}

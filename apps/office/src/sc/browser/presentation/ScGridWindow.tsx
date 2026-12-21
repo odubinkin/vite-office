@@ -61,6 +61,7 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
+import { calcSelectionDelay } from "./calc-grid-pointer";
 import { ScDragRectOverlay } from "./ScDragRectOverlay";
 import { useScBlockDrag } from "./use-sc-block-drag";
 import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
@@ -252,7 +253,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       tab,
     );
   }
-  /** Captures one cell/header gesture and repeats out-of-client motion at the native selection-engine maximum interval. @param event - Actual left-button press. @param kind - Hit-tested surface. @param start - Native selection admission. @returns Nothing. */
+  /** Captures one cell/header gesture and repeats out-of-client motion at the native selection-engine interval. @param event - Actual left-button press. @param kind - Hit-tested surface. @param start - Native selection admission. @returns Nothing. */
   function track(
     event: PointerEvent<HTMLElement>,
     kind: "cell" | "column" | "row",
@@ -285,7 +286,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         timer = setTimeout(
           /** Repeats actual pointer hit testing after viewport movement. @returns Nothing. */ () =>
             move({ clientX: pointer.clientX, clientY: pointer.clientY, target: null }),
-          300,
+          kind === "cell" ? calcSelectionDelay(client, pointer, geometry) : 50,
         );
     }
     tracking.StartTracking(event, {

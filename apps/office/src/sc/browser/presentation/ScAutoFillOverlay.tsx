@@ -11,11 +11,11 @@ import { ScFillMode, ScMarkType, ScSplitPos, type ScViewData } from "../../sourc
 import type { CalcPaintBand } from "./calc-grid-axis";
 import {
   calcGridScrollStep,
+  calcSelectionDelay,
   measureCalcGridPointer,
   type CalcGridPointerGeometry,
 } from "./calc-grid-pointer";
 
-const SELENG_AUTOREPEAT_INTERVAL_MAX = 300;
 const HIT_EXPANSION = 4;
 
 /** Connects the native AutoFill release and double-click paths to an actual worksheet. */
@@ -48,30 +48,6 @@ function mouseModifier(
     (event.shiftKey ? KEY_SHIFT : 0) |
     (event.altKey ? KEY_MOD2 : 0)
   );
-}
-
-/** Computes the source repeat acceleration using the browser window as the paint device. @param client - Current viewport. @param event - Pointer position. @param dx - Logical horizontal panning direction. @param dy - Vertical panning direction. @returns Repeat delay in milliseconds. */
-function repeatDelay(
-  client: HTMLDivElement,
-  event: globalThis.PointerEvent,
-  dx: number,
-  dy: number,
-): number {
-  const bounds = client.getBoundingClientRect();
-  const host = client.ownerDocument.defaultView;
-  const right = bounds.left + client.clientWidth;
-  const bottom = bounds.top + client.clientHeight;
-  const hOutside =
-    dx > 0 !== (client.dir === "rtl") ? event.clientX - right : bounds.left - event.clientX;
-  const hMargin =
-    dx > 0 !== (client.dir === "rtl") ? (host?.innerWidth ?? right) - right : bounds.left;
-  const vOutside = dy > 0 ? event.clientY - bottom : bounds.top - event.clientY;
-  const vMargin = dy > 0 ? (host?.innerHeight ?? bottom) - bottom : bounds.top;
-  const acceleration = Math.min(
-    1,
-    Math.max(0, dx ? hOutside / Math.max(1, hMargin) : 0, dy ? vOutside / Math.max(1, vMargin) : 0),
-  );
-  return Math.trunc(SELENG_AUTOREPEAT_INTERVAL_MAX * (1 - acceleration));
 }
 
 /** Projects one native pane's highlight into the visible browser viewport. @param props - Preview, pane and worksheet device geometry. @returns Read-only feedback. */
@@ -240,7 +216,7 @@ export function ScAutoFillOverlay({
         repeat = setTimeout(
           /** Continues scrolling while the captured device is beyond the worksheet. @returns Nothing. */
           () => update(pointer, true),
-          repeatDelay(gridWindow, pointer, dx, dy),
+          calcSelectionDelay(gridWindow, pointer, inner),
         );
       }
     }

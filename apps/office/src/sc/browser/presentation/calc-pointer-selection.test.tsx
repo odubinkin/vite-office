@@ -110,12 +110,21 @@ it("repeats out-of-client pointing with actual native geometry and stops on poin
     grid = screen.getByRole("grid");
   vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 400, 240));
   fireEvent.pointerDown(cell("A1"), { button: 0, pointerId: 7, clientX: 70, clientY: 35 });
-  fireEvent.pointerMove(document.body, { pointerId: 7, clientX: 440, clientY: 270 });
+  fireEvent.pointerMove(document.body, {
+    pointerId: 7,
+    clientX: (window.innerWidth + 400) / 2,
+    clientY: 270,
+  });
   const first = c.viewport.firstRow;
   expect(first).toBeGreaterThan(0);
   act(
-    /** Advances one native selection-engine repeat interval. @returns Nothing. */ () =>
-      vi.advanceTimersByTime(300),
+    /** The faster horizontal axis is halfway across the available margin. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(149),
+  );
+  expect(c.viewport.firstRow).toBe(first);
+  act(
+    /** Reaches the accelerated repeat deadline. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(1),
   );
   expect(c.viewport.firstRow).toBeGreaterThan(first);
   fireEvent.pointerMove(window, { pointerId: 7, clientX: 80, clientY: 40 });
@@ -127,10 +136,13 @@ it("repeats out-of-client pointing with actual native geometry and stops on poin
       vi.advanceTimersByTime(600),
   );
   expect(c.viewport.firstRow).toBe(stopped);
-  fireEvent.pointerDown(screen.getByRole("button", { name: "Column A" }), {
-    button: 0,
-    pointerId: 8,
-  });
+  fireEvent.pointerDown(
+    screen.getAllByRole("button", { name: /^Column [A-Z]+$/ })[0] as HTMLElement,
+    {
+      button: 0,
+      pointerId: 8,
+    },
+  );
   fireEvent.pointerMove(window, { pointerId: 8, clientX: 450, clientY: 10 });
   fireEvent.pointerCancel(window, { pointerId: 8 });
   fireEvent.pointerDown(screen.getByRole("button", { name: `Row ${c.viewport.firstRow + 1}` }), {
@@ -138,7 +150,19 @@ it("repeats out-of-client pointing with actual native geometry and stops on poin
     pointerId: 9,
   });
   fireEvent.pointerMove(window, { pointerId: 9, clientX: 10, clientY: 260 });
+  const headerStart = c.viewport.firstRow;
+  act(
+    /** Header selection retains the default VCL interval. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(50),
+  );
+  expect(c.viewport.firstRow).toBeGreaterThan(headerStart);
   fireEvent.keyDown(window, { key: "Escape" });
+  const cancelled = c.viewport.firstRow;
+  act(
+    /** No header repeats remain after cancellation. @returns Nothing. */ () =>
+      vi.advanceTimersByTime(300),
+  );
+  expect(c.viewport.firstRow).toBe(cancelled);
   fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
   fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "View Headers" }));
   fireEvent.pointerDown(screen.getAllByRole("gridcell")[0] as HTMLElement, {
