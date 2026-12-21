@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211059-3R84YD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:06:34.864Z",
+  "verdict": "pass",
+  "summary": "Keyboard navigation now respects the native scrollable menu boundaries.",
+  "evaluated_sha": "d098da1c62223e3f765fdcc0dd635b7c4100e43d",
+  "blueprint_digest": "b50e70d64e3457f563f5b2fe0a6cfdfe5db204170f1753bb327a1f3a03d69b3a",
+  "findings": [
+    "Short menu wrapping and visibility of disabled rows in clipped menus are covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211059-3R84YD/README.md",
+    "apps/office/e2e/shared/menu-travel.spec.ts",
+    "apps/office/src/framework/browser/presentation/CommandMenuBar-keyboard-ownership.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Physical popup clipping verified in Chrome only."
+  ]
+}
