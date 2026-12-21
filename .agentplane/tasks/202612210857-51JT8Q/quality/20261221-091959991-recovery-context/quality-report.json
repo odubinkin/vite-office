@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210857-51JT8Q",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T09:19:59.991Z",
+  "verdict": "pass",
+  "summary": "Writer table selection matches the tested native gestures.",
+  "evaluated_sha": "26dbc0a9228eac8b2161220d0f5c0353e3b80082",
+  "blueprint_digest": "5ea2a8e289c9a9462d32f7c2f78fbd6a2779608e73efb9f7c2f0e75130eb50f5",
+  "findings": [
+    "Frame direction and the final drag position now determine selected boxes."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210857-51JT8Q/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome coverage does not certify every layout or engine."
+  ]
+}
