@@ -8,6 +8,7 @@ import type { WriterParagraphProjection } from "../presentation/writer-view-proj
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
 import { GetRedlineMerge } from "../../source/core/text/redlnitr";
+import { WriterTableSelectionDrag } from "./writer-table-selection-drag";
 import { BrowserWriterFrameCreation } from "./browser-writer-frame-creation";
 import type React from "react";
 
@@ -70,6 +71,7 @@ export class BrowserWriterEditWindow {
   private root: HTMLElement | undefined;
   private frameCreation: BrowserWriterFrameCreation | undefined;
   private tableCapture = false;
+  private selectionDrag: WriterTableSelectionDrag | undefined;
   private tableFrames = new Map<HTMLTableElement, SwTabFrame>();
   private tableBorderGuide: HTMLDivElement | undefined;
   private suppressBorderClick = false;
@@ -143,6 +145,11 @@ export class BrowserWriterEditWindow {
           return;
         }
         if (!this.tableCapture) return;
+        if (this.selectionDrag) {
+          this.selectionDrag.move({ x: event.clientX, y: event.clientY });
+          event.preventDefault();
+          return;
+        }
         this.MeasureTableFrames();
         this.editWindow.MouseMove(this.TableTrackingPoint(event));
         this.PaintColumnGuide();
@@ -830,6 +837,23 @@ export class BrowserWriterEditWindow {
           this.suppressBorderClick = true;
           this.FocusHost(event.currentTarget);
           this.PaintColumnGuide();
+        } else if (this.tableCapture) {
+          const canvas = this.root?.closest<HTMLElement>('[data-layout-mode="paged"]');
+          const point = { x: event.clientX, y: event.clientY };
+          const hit = this.editWindow.GetView().GetWrtShell().GetBox(point, true);
+          if (canvas && hit)
+            this.selectionDrag = new WriterTableSelectionDrag(
+              canvas,
+              this.editWindow,
+              /** Refreshes the frame chain after scrolling. @returns Mounted table frames. */
+              () => {
+                this.MeasureTableFrames();
+                return this.tableFrames.values();
+              },
+              point,
+              hit.cell,
+              hit.row !== Boolean(hit.frame.mouseGeometry?.vertical),
+            );
         }
         event.preventDefault();
         return;
@@ -912,6 +936,8 @@ export class BrowserWriterEditWindow {
     cancelled: boolean,
     point?: { readonly x: number; readonly y: number },
   ): void {
+    this.selectionDrag?.stop();
+    this.selectionDrag = undefined;
     this.tableCapture = false;
     this.editWindow.MouseButtonUp(cancelled, point);
     this.tableBorderGuide?.remove();

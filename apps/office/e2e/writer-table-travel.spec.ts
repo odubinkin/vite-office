@@ -1173,3 +1173,98 @@ test("vertical travel from a short paragraph chooses the cell at the actual care
   await travel(page, "ArrowUp", "Y");
   await travel(page, "ArrowUp", "First");
 });
+
+/** Starts a row selection on the first page of a table with repeating headings. @param page - Writer window. @returns Live canvas and selection. */
+async function startPagedRowDrag(page: Page) {
+  await page.setViewportSize({ width: 1100, height: 660 });
+  const doc = new SwDoc();
+  doc.GetPageDesc().SetValue({
+    ...doc.GetPageDesc().GetValue(),
+    height: 5400,
+    width: 9000,
+    topMargin: 450,
+    bottomMargin: 450,
+    leftMargin: 650,
+    rightMargin: 650,
+  });
+  const table = doc.nodes.MakeTableNode(
+    "Many",
+    { width: 6600, layoutSplit: true },
+    doc.paragraphs[0],
+  );
+  table.SetRowsToRepeat(1);
+  table.AddColumnWidth(3300);
+  table.AddColumnWidth(3300);
+  for (let r = 0; r < 48; r++) {
+    const row = doc.nodes.AppendTableRow(table, 2);
+    for (const [index, box] of row.GetTabBoxes().entries())
+      box.GetParagraphs()[0]?.SetText("R" + r + "C" + index);
+  }
+  await openTables(page, doc);
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const tables = canvas.getByRole("table", { name: "Many", exact: true });
+  const follow = tables.nth(1);
+  await expect(follow.locator('[data-writer-repeated-headline="true"]')).toHaveCount(1, {
+    timeout: 3500,
+  });
+  const selected = canvas.locator('[data-writer-editor-selected="true"]');
+  const start = tables.first().locator("tr").nth(2).locator("td,th").first();
+  await start.scrollIntoViewIfNeeded();
+  const box = await start.boundingBox();
+  if (!box) throw Error("Missing starting row");
+  const x = box.x - 7;
+  await page.mouse.move(x, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(selected).toHaveText(["R2C0", "R2C1"], { timeout: 2000 });
+  return { canvas, selected, follow, x };
+}
+
+test("a captured row drag retains the original row across a scroll and a repeated heading", /** Checks a manually scrolled follow frame. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { follow, selected } = await startPagedRowDrag(page);
+  const target = follow.locator("tr").nth(2).locator("td,th").first();
+  await target.evaluate(
+    /** Scrolls the real follow frame into view. @param element - Destination. @returns Nothing. */ (
+      element,
+    ) => element.scrollIntoView({ block: "center" }),
+  );
+  const box = await target.boundingBox();
+  if (!box) throw Error("Missing follow row");
+  const row = Number((await target.textContent())?.match(/R(\d+)/)?.[1]);
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect(selected).toHaveCount((row - 1) * 2, { timeout: 2000 });
+  await expect(selected.first()).toHaveText("R2C0");
+  await expect(selected.last()).toHaveText("R" + row + "C1");
+});
+
+test("a stationary row drag outside the canvas scrolls until reentry or release", /** Follows the selection beyond the visible rows. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { canvas, selected, x } = await startPagedRowDrag(page);
+  const box = await canvas.boundingBox();
+  if (!box) throw Error("Missing document canvas");
+  const scroll = () =>
+    canvas.evaluate(
+      /** Reads the document origin. @param element - Canvas. @returns Scroll offset. */ (
+        element,
+      ) => element.scrollTop,
+    );
+  const before = await scroll();
+  await page.mouse.move(x + 30, box.y + box.height + 15);
+  await expect.poll(scroll, { timeout: 3200 }).toBeGreaterThan(before);
+  const moved = await scroll();
+  await expect.poll(scroll, { timeout: 3200 }).toBeGreaterThan(moved);
+  await page.mouse.move(x + 30, box.y + box.height - 40);
+  const inside = await scroll();
+  await page.waitForTimeout(900);
+  expect(await scroll()).toBe(inside);
+  await page.mouse.move(x + 30, box.y + box.height + 15);
+  await page.mouse.up();
+  const after = await scroll();
+  await expect(selected.first()).toHaveText("R2C0");
+  expect(await selected.count()).toBeGreaterThan(4);
+  await page.waitForTimeout(900);
+  expect(await scroll()).toBe(after);
+});

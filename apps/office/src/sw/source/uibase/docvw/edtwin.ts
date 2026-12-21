@@ -338,8 +338,8 @@ export class SwEditWin {
     return drag?.axis === "column" ? drag.position : undefined;
   }
 
-  /** Extends an active native table mouse capture. @param point - Device position. @returns Whether handled. */
-  public MouseMove(point: SwTableMousePoint): boolean {
+  /** Extends an active native table mouse capture. @param point - Device position. @param origin - Captured press reprojected after scrolling. @returns Whether handled. */
+  public MouseMove(point: SwTableMousePoint, origin?: SwTableMousePoint): boolean {
     const drag = this.tableBorderDrag;
     if (drag !== undefined) return drag.ruler.Tracking(point);
     return (
@@ -347,7 +347,7 @@ export class SwEditWin {
       this.Complete(
         this.m_rView
           .GetWrtShell()
-          .SelectTableRowCol(this.tableMouseStart, point, this.tableRowDrag),
+          .SelectTableRowCol(origin ?? this.tableMouseStart, point, this.tableRowDrag),
       )
     );
   }
