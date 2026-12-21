@@ -1,10 +1,11 @@
 ---
 id: "202612211841-NF3A5S"
 title: "Audit rendered toolbar and sidebar controls for residual text icons"
-status: "DOING"
+result_summary: "Aligned Calc AutoFilter grid button geometry, query state and press timing with LibreOffice."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
   findings:
     - "Chrome confirmed the native dimensions, highlighted marker, menu timing, Escape focus and undo. Mounted tests cover multiple fields, narrow RTL and ranked query."
-commit: null
+commit:
+  hash: "27c86c80617d33e369ee0a75d21de2b46ef77f54"
+  message: "🐛 NF3A5S code: draw Calc AutoFilter state and open on header press"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc rendered toolbar and sidebar image presentation."
+  -
+    author: "CODER"
+    body: "Verified: Calc AutoFilter and toolbar checks passed 18 focused tests and 6 Chrome scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 27c86c806 with 18 targeted Calc tests and 6 Chrome checks, typecheck, build, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T18:49:09.690Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc AutoFilter and toolbar checks passed 18 focused tests and 6 Chrome scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:48:01.455Z"
+doc_updated_at: "2026-12-21T18:49:09.691Z"
 doc_updated_by: "CODER"
 description: "Inspect existing Writer and Calc controls in browser and compare text glyphs, icon ownership and labels with upstream UI resources. Repair confirmed discrepancies without adding controls."
 sections:
