@@ -161,3 +161,29 @@ it("propagates document and native cursor refusal without running shell action e
     f.shell.Close();
   }
 });
+
+it("uses the covered final box for append checks and resets row affinity on explicit cursor placement", /** Verifies the physical master, logical last cell and mutation boundary. @returns Nothing. */ () => {
+  const f = fixture();
+  try {
+    const master = required(f.first.GetTabBoxes()[1]);
+    const covered = required(f.last.GetTabBoxes()[1]);
+    const neighbor = required(f.last.GetTabBoxes()[0]);
+    master.setRowSpan(2);
+    covered.setRowSpan(-1);
+    f.shell.FocusNode(required(neighbor.GetParagraphs()[0]));
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    expect(f.shell.GetActiveParagraph()).toBe(master.GetParagraphs()[0]);
+    expect(f.shell.GoNextCell(false)).toBe(false);
+    expect(f.shell.GoPrevCell()).toBe(true);
+    expect(f.shell.GetActiveParagraph()).toBe(neighbor.GetParagraphs()[0]);
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    f.shell.FocusNode(required(f.first.GetTabBoxes()[0]?.GetParagraphs()[0]));
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    expect(f.shell.GetActiveParagraph()).toBe(master.GetParagraphs()[0]);
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    expect(f.shell.GetActiveParagraph()).toBe(neighbor.GetParagraphs()[0]);
+    expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  } finally {
+    f.shell.Close();
+  }
+});

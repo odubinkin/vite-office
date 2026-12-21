@@ -63,6 +63,8 @@ export function measureWriterCursorTextLines(element: HTMLElement): readonly SwT
     Number(element.dataset.writerFragmentStart ?? 0),
     measureDevicePortion,
     textNodes,
+    Infinity,
+    /^(vertical|sideways)-/.test(style?.writingMode ?? ""),
   );
 }
 

@@ -14,6 +14,7 @@ import {
 } from "../docnode/node";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTextFrame } from "../text/txtfrm";
+import { GetAllMergedBoxes, SplitBoxMasters } from "../table/swnewtable";
 import { SwTable, type SwTableBox } from "../table/swtable";
 import { withUnoCursor } from "../unocore/unocrsr";
 import type { SwRootFrame } from "../layout/newfrm";
@@ -384,11 +385,31 @@ export class SwCursor extends SwPaM {
   public GoPrevCell(count = 1): boolean {
     return this.GoPrevNextCell(false, count);
   }
-  /** Traverses flat cell sections while retaining the fixed mark. @param next - Forward direction. @param count - Unsigned native cell count. @returns Whether a destination exists in the same table. */
+  private rowSpanOffset = 0;
+
+  /** Clears covered-row affinity when a new position is explicitly assigned. @param point - Moving endpoint. @param mark - Fixed endpoint. @returns This cursor. */
+  public override Assign(point: SwPosition, mark?: SwPosition): this {
+    super.Assign(point, mark);
+    this.rowSpanOffset = 0;
+    return this;
+  }
+
+  /** Resolves the logical row behind a visible merged cell before Tab or the append-row check. @returns Current logical cell section. */
+  public GetTraversalCell(): SwTableBoxStartNode | undefined {
+    const start = this.GetPoint().GetNode().FindTableBoxStartNode();
+    if (!(start instanceof SwTableBoxStartNode)) return;
+    if (!this.rowSpanOffset) return start;
+    const box = start.GetTableBox(),
+      table = start.FindTableNode()?.GetTable();
+    if (!box || !table || box.getRowSpan() <= 1) return start;
+    const covered = GetAllMergedBoxes(table, box)[box.getRowSpan() + this.rowSpanOffset];
+    return covered?.getRowSpan() === this.rowSpanOffset ? covered.GetStartNode() : start;
+  }
+
+  /** Moves through logical boxes while exposing only the visible master as an editing endpoint. @param next - Forward direction. @param count - Unsigned native cell count. @returns Whether a destination exists in the same table. */
   public GoPrevNextCell(next: boolean, count: number): boolean {
-    let section = this.GetPoint().GetNode().StartOfSectionNode();
-    if (!(section instanceof SwTableBoxStartNode)) return false;
-    // Implemented table cells have a flat SwTableNode parent and a first text node.
+    let section = this.GetTraversalCell();
+    if (!section) return false;
     const nodes = section.GetNodes();
     for (let remaining = count & 0xffff; remaining > 0; remaining--) {
       const adjacent = nodes.at(
@@ -402,8 +423,20 @@ export class SwCursor extends SwPaM {
       if (!(candidate instanceof SwTableBoxStartNode)) return false;
       section = candidate;
     }
-    const node = nodes.at(section.GetIndex() + 1) as SwTextNode;
-    this.GetPoint().Assign(node, 0);
+    const box = section.GetTableBox();
+    const span = box?.getRowSpan() ?? 1;
+    if (box && span < 1) {
+      const table = section.FindTableNode()?.GetTable();
+      const master = table && SplitBoxMasters(table, [box])[0];
+      if (!master) return false;
+      section = master.GetStartNode();
+    }
+    let index = section.GetIndex() + 1;
+    const end = section.EndOfSectionNode().GetIndex();
+    while (index < end && !nodes.at(index).IsTextNode()) index++;
+    if (index === end) return false;
+    this.GetPoint().Assign(nodes.at(index), 0);
+    this.rowSpanOffset = span < 1 ? span : 0;
     return true;
   }
 }

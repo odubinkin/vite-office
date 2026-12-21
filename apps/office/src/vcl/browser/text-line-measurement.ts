@@ -6,7 +6,7 @@ export interface BrowserTextLine {
   readonly height: number;
 }
 
-/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @param lineLimit - Optional bounded device pass. @returns Measured native lines. */
+/** Reads browser-shaped lines without selecting a cursor target. @param element - Device paragraph. @param text - Actual projection text. @param height - Fallback twip height. @param base - Native fragment offset. @param measurePortion - Optional device rectangle for an object occupying one text unit. @param textNodes - Optional owner-filtered text traversal. @param lineLimit - Optional bounded device pass. @param vertical - Whether lines progress across the horizontal axis. @returns Measured native lines. */
 export function measureBrowserTextLines(
   element: HTMLElement,
   text: string,
@@ -15,6 +15,7 @@ export function measureBrowserTextLines(
   measurePortion?: (text: Text) => DOMRect | undefined,
   textNodes?: Iterable<Text>,
   lineLimit = Infinity,
+  vertical = false,
 ): readonly BrowserTextLine[] {
   const fallback = Object.freeze([{ start: base, end: base + text.length, height }]);
   if (text.length === 0) return fallback;
@@ -33,32 +34,34 @@ export function measureBrowserTextLines(
       range.setStart(textNode, index);
       range.setEnd(textNode, index + size);
       const rect = measurePortion?.(textNode) ?? range.getClientRects()[0];
-      if (rect !== undefined && rect.height > 0) {
+      const extent = rect && (vertical ? rect.width : rect.height);
+      if (rect && extent && extent > 0) {
+        const top = vertical ? rect.left : rect.top;
         const overlap =
           lineTop === undefined || lineBottom === undefined
             ? 0
-            : Math.min(lineBottom, rect.top + rect.height) - Math.max(lineTop, rect.top);
+            : Math.min(lineBottom, top + extent) - Math.max(lineTop, top);
         if (
           lineTop !== undefined &&
           lineBottom !== undefined &&
-          overlap < Math.min(lineBottom - lineTop, rect.height) * 0.5
+          overlap < Math.min(lineBottom - lineTop, extent) * 0.5
         ) {
           lines.push({
             start: lineStart,
             end: offset,
-            height: Math.max(lineHeight, (rect.top - lineTop) * 15),
+            height: Math.max(lineHeight, Math.abs(top - lineTop) * 15),
           });
           if (lines.length >= lineLimit) return freezeDeviceLines(lines);
           lineStart = offset;
           lineHeight = height;
-          lineTop = rect.top;
-          lineBottom = rect.top + rect.height;
+          lineTop = top;
+          lineBottom = top + extent;
         } else {
-          lineTop = Math.min(lineTop ?? rect.top, rect.top);
-          lineBottom = Math.max(lineBottom ?? rect.top + rect.height, rect.top + rect.height);
+          lineTop = Math.min(lineTop ?? top, top);
+          lineBottom = Math.max(lineBottom ?? top + extent, top + extent);
         }
-        lastTop = rect.top;
-        lineHeight = Math.max(lineHeight, rect.height * 15);
+        lastTop = top;
+        lineHeight = Math.max(lineHeight, extent * 15);
       }
       index += size;
       offset += size;

@@ -1,0 +1,221 @@
+/** @fileoverview Checks keyboard motion across Writer table frames using real ODT nodes. */
+import { expect, test, type Page } from "@playwright/test";
+import { SvxFrameDirectionItem } from "../src/editeng/inc/frmdiritem";
+import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
+import { RES_FRAMEDIR } from "../src/sw/inc/hintids";
+import { SwDoc } from "../src/sw/source/core/doc/doc";
+import { createDocument } from "../src/sfx2/source/doc/objsh";
+import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
+
+/** Opens actual body and table nodes through the primary filter. @param page - Chromium page. @param doc - Fixture owner. @returns Completion. */
+async function openTables(page: Page, doc: SwDoc): Promise<void> {
+  const bytes = await writeOdtDocument(
+    doc,
+    createDocument({ id: "travel", suiteId: "writer", title: "Travel" }),
+  );
+  doc.Dispose();
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("tab", { name: "On computer" }).click();
+  await page.getByLabel("Browse").setInputFiles({
+    buffer: Buffer.from(bytes),
+    mimeType: "application/vnd.oasis.opendocument.text",
+    name: "travel.odt",
+  });
+  await expect(page.getByRole("dialog", { name: "Open", exact: true })).toBeHidden();
+}
+
+/** Verifies the active DOM endpoint after one physical motion. @param page - Chromium page. @param key - Keyboard input. @param text - Destination paragraph. @returns Completion. */
+async function travel(page: Page, key: string, text: string): Promise<void> {
+  await page.keyboard.press(key);
+  await expect
+    .poll(
+      /** Reads the real focused paragraph. @returns Current text. */ () =>
+        page.evaluate(
+          /** Finds the caret independently of duplicate row labels. @returns Paragraph text. */
+          () => {
+            const node = window.getSelection()?.focusNode;
+            return (node instanceof Element ? node : node?.parentElement)?.closest(
+              "[data-writer-paragraph-id]",
+            )?.textContent;
+          },
+        ),
+      { timeout: 2500 },
+    )
+    .toBe(text);
+}
+
+test("vertical travel keeps the column between adjacent Writer tables", /** Checks forward and reverse transitions and actual typing. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  for (const name of ["First", "Second"]) {
+    const table = doc.nodes.MakeTableNode(name, { width: 4500 });
+    table.AddColumnWidth(2250);
+    table.AddColumnWidth(2250);
+    const row = doc.nodes.AppendTableRow(table, 2);
+    for (const [index, box] of row.GetTabBoxes().entries())
+      box.GetParagraphs()[0]?.SetText(name + index);
+  }
+  await openTables(page, doc);
+  await page.getByText("First1", { exact: true }).click();
+  await travel(page, "ArrowDown", "Second1");
+  await travel(page, "ArrowUp", "First1");
+  await travel(page, "ArrowDown", "Second1");
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(page.getByText("Second1!", { exact: true })).toBeVisible();
+});
+
+test("vertical travel enters and exits the nested table in text order", /** Checks the table in its parent box. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const outer = doc.nodes.MakeTableNode("Outer", { width: 4500 });
+  outer.AddColumnWidth(4500);
+  const box = doc.nodes.AppendTableRow(outer, 1).GetTabBoxes()[0];
+  if (!box) throw new Error("Missing outer box");
+  box.GetParagraphs()[0]?.SetText("Before");
+  const inner = doc.nodes.MakeTableNodeBefore(box.GetStartNode().EndOfSectionNode(), "Inner", {
+    width: 3600,
+  });
+  inner.AddColumnWidth(3600);
+  doc.nodes.AppendTableRow(inner, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Inside");
+  doc.nodes.AppendTableCellParagraph(box).SetText("After");
+  await openTables(page, doc);
+  await expect(page.getByRole("table", { name: "Inner" })).toBeVisible();
+  await page.getByText("Before", { exact: true }).click();
+  await travel(page, "ArrowDown", "Inside");
+  await travel(page, "ArrowDown", "After");
+  await travel(page, "ArrowUp", "Inside");
+  await travel(page, "ArrowUp", "Before");
+});
+
+test("Tab traverses the covered position through its visible master and preserves the logical row", /** Exercises span offsets, reverse movement and protected editing. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Spans", { width: 4500 });
+  table.AddColumnWidth(2250);
+  table.AddColumnWidth(2250);
+  for (const [row, span] of [2, -1, 1].entries()) {
+    const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    boxes[0]?.setRowSpan(span);
+    if (span > 0) boxes[0]?.GetParagraphs()[0]?.SetText("Left" + row);
+    boxes[1]?.GetParagraphs()[0]?.SetText("Right" + row);
+  }
+  await openTables(page, doc);
+  const master = page.getByText("Left0", { exact: true });
+  await master.click();
+  await travel(page, "ArrowDown", "Left2");
+  await travel(page, "ArrowUp", "Left0");
+  await travel(page, "Tab", "Right0");
+  await travel(page, "Tab", "Left0");
+  await travel(page, "Tab", "Right1");
+  await travel(page, "Shift+Tab", "Left0");
+  await travel(page, "Shift+Tab", "Right0");
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  const locked = page.locator("[data-writer-table-cell]", { hasText: "Right0" });
+  await expect(locked).toHaveAttribute("aria-readonly", "true");
+  await page.getByText("Right1", { exact: true }).click();
+  await travel(page, "ArrowUp", "Right0");
+  await page.keyboard.type("blocked");
+  await expect(locked).toHaveText("Right0");
+  await travel(page, "ArrowDown", "Right1");
+});
+
+for (const [direction, mode, advance, nextLine] of [
+  [SvxFrameDirection.Vertical_RL_TB, "vertical-rl", "ArrowDown", "ArrowLeft"],
+  [SvxFrameDirection.Vertical_LR_BT, "sideways-lr", "ArrowUp", "ArrowRight"],
+] as const) {
+  test(`physical arrows follow ${mode} cell text and then move to the next row`, /** Exercises real frame direction and native device shaping. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const table = doc.nodes.MakeTableNode("Direction", { width: 4500 });
+    table.AddColumnWidth(4500);
+    const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+    try {
+      for (const text of ["ABC", "DEF"]) {
+        const cell = doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0];
+        cell?.GetFrameFormat().SetFormatAttr(item);
+        cell?.GetParagraphs()[0]?.SetText(text);
+      }
+    } finally {
+      item.Dispose();
+    }
+    await openTables(page, doc);
+    const first = page.locator("[data-writer-table-cell]", { hasText: "ABC" });
+    await expect(first).toHaveCSS("writing-mode", mode);
+    await first.click();
+    await page.keyboard.press("Home");
+    await travel(page, advance, "ABC");
+    expect(
+      await page.evaluate(
+        /** Captures the UTF-16 character position. @returns Offset. */ () =>
+          window.getSelection()?.focusOffset,
+      ),
+    ).toBe(1);
+    await travel(page, nextLine, "DEF");
+    await page.keyboard.type("!");
+    await expect(page.getByText("D!EF", { exact: true })).toBeVisible();
+  });
+}
+
+test("Shift arrows extend a box selection by cells even when the next cell contains several paragraphs", /** Checks the active table cursor rather than the browser's character selection. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Selection", { width: 4500 });
+  for (let i = 0; i < 3; i++) table.AddColumnWidth(1500);
+  const boxes = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+  for (const [index, box] of boxes.entries()) {
+    box.GetParagraphs()[0]?.SetText("Column" + index);
+    if (index === 1) doc.nodes.AppendTableCellParagraph(box).SetText("Extra");
+  }
+  await openTables(page, doc);
+  await page.getByText("Column0", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "Column1");
+  const selected = page.locator("[data-writer-editor-selected]");
+  await expect(selected).toHaveCount(2);
+  await travel(page, "Shift+ArrowRight", "Column2");
+  await expect(selected).toHaveCount(3);
+  await travel(page, "Shift+ArrowLeft", "Column1");
+  await expect(selected).toHaveCount(2);
+});
+
+test("RTL table text uses visual left to advance and preserves the column on vertical travel", /** Checks right-to-left cell text with real Writer frame direction. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("RTL", { width: 4500 });
+  table.AddColumnWidth(2250);
+  table.AddColumnWidth(2250);
+  const item = new SvxFrameDirectionItem(SvxFrameDirection.Horizontal_RL_TB, RES_FRAMEDIR);
+  try {
+    table.GetFrameFormat().SetFormatAttr(item);
+    for (const row of [
+      ["אחד", "שתים"],
+      ["שלוש", "ארבע"],
+    ]) {
+      for (const [column, cell] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries()) {
+        const text = cell.GetParagraphs()[0];
+        text?.SetText(row[column] ?? "");
+        text?.SetAttr(item);
+      }
+    }
+  } finally {
+    item.Dispose();
+  }
+  await openTables(page, doc);
+  const first = page.locator("[data-writer-table-cell]", { hasText: "אחד" });
+  await expect(first).toHaveAttribute("dir", "rtl");
+  await first.click();
+  await page.keyboard.press("End");
+  await travel(page, "ArrowLeft", "שתים");
+  await travel(page, "ArrowDown", "ארבע");
+  await travel(page, "ArrowUp", "שתים");
+  await page.keyboard.press("Home");
+  await travel(page, "ArrowRight", "אחד");
+});

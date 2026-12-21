@@ -109,3 +109,29 @@ it("uses the physical box of an object that occupies one text position", /** Ver
     else Object.defineProperty(Range.prototype, "getClientRects", original);
   }
 });
+
+it("groups downward glyphs by column when measuring a vertical Writer frame", /** Uses one box per glyph and a right-to-left line progression. @returns Nothing. */ () => {
+  const element = document.createElement("div");
+  element.innerHTML = "<span>A</span><span>😀</span><span>C</span>";
+  const original = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+  Object.defineProperty(Range.prototype, "getClientRects", {
+    configurable: true,
+    value:
+      /** Supplies physical glyph rectangles in two columns. @param this - Current glyph. @returns Device coordinates. */
+      function (this: Range) {
+        const text = this.startContainer.textContent;
+        return [new DOMRect(text === "C" ? 12 : 36, text === "😀" ? 20 : 0, 16, 20)];
+      },
+  });
+  try {
+    expect(
+      measureBrowserTextLines(element, "A😀C", 180, 0, undefined, undefined, Infinity, true),
+    ).toEqual([
+      { start: 0, end: 3, height: 360 },
+      { start: 3, end: 4, height: 240 },
+    ]);
+  } finally {
+    if (original) Object.defineProperty(Range.prototype, "getClientRects", original);
+    else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  }
+});

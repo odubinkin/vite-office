@@ -484,6 +484,14 @@ export class SwEditWin {
     );
   }
 
+  /** Implements SwTableCursor::LeftRight without invoking Tab's append-row path. @param forward - Logical cell direction. @returns Whether the active box endpoint moved. */
+  public ExtendTableSelection(forward: boolean): boolean {
+    const shell = this.m_rView.GetWrtShell();
+    return (
+      shell.IsTableMode() && this.Complete(forward ? shell.GoNextCell(false) : shell.GoPrevCell())
+    );
+  }
+
   /** Handles represented paragraph Tab with native numbering, cell and ordinary text priority. @param shift - Promote, previous-cell or consumed body no-op direction. @returns Whether Writer owns the key, including supported boundary no-ops. */
   public HandleTab(shift = false): boolean {
     const point = this.m_rView.GetWrtShell().getShellCursor().GetPoint(),

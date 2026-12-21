@@ -329,9 +329,13 @@ export class BrowserWriterEditWindow {
             previous?.paragraphId === point.paragraphId && previous.offset === point.offset
               ? previous.x
               : undefined,
-            shell.IsTableMode(),
+            event.shiftKey && shell.IsTableMode(),
           );
           if (target !== undefined) event.preventDefault();
+          if (typeof target === "string") {
+            this.editWindow.ExtendTableSelection(target === "next");
+            return;
+          }
           if (
             target &&
             this.ApplySelection({

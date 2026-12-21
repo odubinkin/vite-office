@@ -708,7 +708,7 @@ export abstract class SwCursorShell extends SwViewShell {
     return this.RunNotificationTransaction(
       /** Publishes row insertion and cursor movement together. @returns Whether moved. */ () => {
         const cursor = this.getShellCursor(),
-          section = cursor.GetPoint().GetNode().StartOfSectionNode();
+          section = cursor.GetTraversalCell();
         if (!(section instanceof SwTableBoxStartNode)) return false;
         const following = this.GetDoc().nodes.at(section.EndOfSectionNode().GetIndex() + 1);
         if (!(following instanceof SwTableBoxStartNode)) {

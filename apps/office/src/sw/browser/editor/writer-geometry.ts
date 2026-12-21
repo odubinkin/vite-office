@@ -1,4 +1,5 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
+import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
 import type { WriterCursorPosition } from "./writer-selection-types";
@@ -131,15 +132,25 @@ export class BrowserWriterPointerSelectionController {
   }
 }
 
-/** Returns the caret's device coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @returns Horizontal position. */
-function caretX(paragraph: HTMLElement, offset: number): number {
+/** Reads the rendered writing mode, including inherited table and box directions. @param frame - Mounted text or table. @returns Effective writing mode. */
+function writingMode(frame: Element): string {
+  return frame.ownerDocument.defaultView?.getComputedStyle(frame).writingMode || "horizontal-tb";
+}
+
+/** Returns the caret's inline coordinate, including empty paragraphs. @param paragraph - Mounted text frame. @param offset - Fragment-relative index. @param vertical - Whether the inline axis is vertical. @returns Device position. */
+function inlineCaret(paragraph: HTMLElement, offset: number, vertical: boolean): number {
   const { node, offset: index } = getWriterTextCaretPoint(paragraph, offset);
   const range = paragraph.ownerDocument.createRange();
   range.setStart(node, index);
   range.collapse(true);
+  const rect = range.getClientRects()[0];
+  if (vertical)
+    return (
+      rect?.top ??
+      paragraph.getBoundingClientRect()[writingMode(paragraph) === "sideways-lr" ? "bottom" : "top"]
+    );
   return (
-    range.getClientRects()[0]?.left ??
-    paragraph.getBoundingClientRect()[paragraph.dir === "rtl" ? "right" : "left"]
+    rect?.left ?? paragraph.getBoundingClientRect()[paragraph.dir === "rtl" ? "right" : "left"]
   );
 }
 
@@ -151,13 +162,18 @@ function adjacentFrame(
   selecting = false,
 ): HTMLElement | undefined {
   const cell = source.closest("[data-writer-table-box]");
-  let table = source.closest<HTMLElement>("[data-writer-table-node]");
+  const table = source.closest<HTMLElement>("[data-writer-table-node]");
   const host = source.closest("[data-writer-editing-host]");
   if (!host) return;
+  const story = "[data-writer-page-story], [data-writer-fly-frame], [data-writer-editing-host]";
+  const scope = source.closest(story);
+  const tableVertical = table && writingMode(table) !== "horizontal-tb";
+  const start = tableVertical ? "top" : "left",
+    end = tableVertical ? "bottom" : "right";
   const bounds = cell?.getBoundingClientRect();
   const middle =
-    bounds && table
-      ? (bounds.left + bounds.right) / 2 - table.getBoundingClientRect().left
+    bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
+      ? (bounds[start] + bounds[end]) / 2 - table.getBoundingClientRect()[start]
       : undefined;
   const walker = source.ownerDocument.createTreeWalker(host, NodeFilter.SHOW_ELEMENT, {
     /** Visits only text frames. @param node - Candidate element. @returns Traversal decision. */
@@ -171,25 +187,28 @@ function adjacentFrame(
   for (;;) {
     const frame = down ? walker.nextNode() : walker.previousNode();
     if (!(frame instanceof HTMLElement)) return;
+    if (frame.closest(story) !== scope) continue;
     const owner = frame.closest<HTMLElement>("[data-writer-table-node]");
     if (!owner) return cell ? frame : undefined;
     if (frame.closest('[data-writer-repeated-headline="true"]')) continue;
     if (x === undefined) return frame;
-    table ??= owner;
-    if (owner.dataset.writerTableNode !== table.dataset.writerTableNode) continue;
+    // lcl_UpDown follows the content chain across table boundaries. A nested
+    // frame uses the real inline coordinate rather than its parent box centre.
+    const nested = owner.parentElement?.closest("[data-writer-table-box]");
+    if (selecting && cell?.contains(frame)) continue;
     const box = frame.closest("[data-writer-table-box]");
-    if (box === cell) {
-      if (selecting) continue;
-      return frame;
-    }
+    if (box === cell) return frame;
     if (!box) continue;
     const rect = box.getBoundingClientRect();
     const bounds = owner.getBoundingClientRect();
+    const vertical = owner === table ? tableVertical : writingMode(owner) !== "horizontal-tb";
+    const low = vertical ? "top" : "left",
+      high = vertical ? "bottom" : "right";
     const target = Math.max(
-      bounds.left + 1,
-      Math.min(bounds.right - 1, middle === undefined ? x : bounds.left + middle),
+      bounds[low] + 1,
+      Math.min(bounds[high] - 1, nested || middle === undefined ? x : bounds[low] + middle),
     );
-    if (rect.left <= target && target < rect.right) return frame;
+    if (rect[low] <= target && target < rect[high]) return frame;
   }
 }
 
@@ -204,22 +223,33 @@ function verticalTableTarget(
   const table = source.closest("[data-writer-table-node]");
   const host = source.closest("[data-writer-editing-host]");
   if (!host || (!table && !host.querySelector("[data-writer-table-node]"))) return;
-  const left = host.getBoundingClientRect().left;
+  const vertical = writingMode(source) !== "horizontal-tb";
+  const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
   const x =
     retainedX ??
-    caretX(source, point.offset - Number(source.dataset.writerFragmentStart ?? 0)) - left;
-  const adjacent = table ? undefined : adjacentFrame(source, down, left + x);
+    inlineCaret(source, point.offset - Number(source.dataset.writerFragmentStart ?? 0), vertical) -
+      origin;
+  const adjacent = table ? undefined : adjacentFrame(source, down, origin + x);
   if (!table && !adjacent) return;
   const lines = measureWriterCursorTextLines(source);
   let index = lines.length - 1;
   while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
   let line = selecting ? undefined : lines[index + (down ? 1 : -1)];
   if (!table && line) return;
-  const frame = line ? source : (adjacent ?? adjacentFrame(source, down, left + x, selecting));
-  if (!frame) return;
+  const frame = line ? source : (adjacent ?? adjacentFrame(source, down, origin + x, selecting));
+  // SwCursor::UpDown falls back to the paragraph boundary at document edges.
+  if (!frame || selecting) {
+    const destination = frame ?? source;
+    const edge = frame ? !down : down;
+    const caret = getWriterTextCaretPoint(destination, edge ? Number.MAX_SAFE_INTEGER : 0);
+    const position = getWriterDomPosition(caret.node, caret.offset);
+    if (!position || (!frame && position.offset === point.offset)) return;
+    return { point: position, frame: destination, x: undefined };
+  }
   line ??= measureWriterCursorTextLines(frame).at(down ? 0 : -1);
   const start = Number(frame.dataset.writerFragmentStart ?? 0);
-  const targetX = left + x;
+  const targetVertical = writingMode(frame) !== "horizontal-tb";
+  const inline = frame.getBoundingClientRect()[targetVertical ? "top" : "left"] + x;
   let offset = (line?.start ?? start) - start;
   if (line && line.end > line.start) {
     const range = frame.ownerDocument.createRange();
@@ -229,7 +259,10 @@ function verticalTableTarget(
     range.setEnd(end.node, end.offset);
     const rect = range.getClientRects()[0];
     if (rect) {
-      const hit = frame.ownerDocument.caretRangeFromPoint?.(targetX, rect.top + rect.height / 2);
+      const hit = frame.ownerDocument.caretRangeFromPoint?.(
+        targetVertical ? rect.left + rect.width / 2 : inline,
+        targetVertical ? inline : rect.top + rect.height / 2,
+      );
       if (hit && frame.contains(hit.startContainer)) {
         const position = getWriterDomPosition(hit.startContainer, hit.startOffset);
         if (position) return { point: position, frame, x };
@@ -240,7 +273,7 @@ function verticalTableTarget(
     let distance = Infinity;
     for (const part of segmenter.segment(range.toString() + " ")) {
       const candidate = line.start - start + part.index;
-      const delta = Math.abs(caretX(frame, candidate) - targetX);
+      const delta = Math.abs(inlineCaret(frame, candidate, targetVertical) - inline);
       if (delta < distance) {
         distance = delta;
         offset = candidate;
@@ -252,6 +285,22 @@ function verticalTableTarget(
   return position && { point: position, frame, x };
 }
 
+/** Resolves inline motion when a physical arrow is rotated for vertical text. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
+function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forward: boolean) {
+  const start = Number(source.dataset.writerFragmentStart ?? 0);
+  const text = Array.from(
+    getWriterParagraphTextNodes(source),
+    /** Preserves only the model text, excluding painted expansions. @param node - Text portion. @returns Native units. */
+    (node) => node.data,
+  ).join("");
+  const segment = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    .segment(text)
+    .containing(point.offset - start - (forward ? 0 : 1));
+  if (!segment) return;
+  const offset = start + segment.index + (forward ? segment.segment.length : 0);
+  return { point: { ...point, offset }, frame: source, x: undefined };
+}
+
 /** Skips non-editable table wrappers at paragraph boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @returns A destination, null at a consumed edge, or undefined for browser movement. */
 export function tableArrowTarget(
   source: HTMLElement,
@@ -261,6 +310,29 @@ export function tableArrowTarget(
   selecting: boolean,
 ) {
   const inCell = source.dataset.writerTableCell !== undefined;
+  // SwEditWin::KeyInput rotates text arrows, but box selections follow the
+  // table's writing mode even if individual cells use a different one.
+  const table = source.closest("[data-writer-table-node]");
+  const mode = table ? writingMode(source) : "horizontal-tb";
+  if (table) {
+    if ((selecting ? writingMode(table) : mode) !== "horizontal-tb") {
+      const clockwise = mode === "sideways-lr";
+      const rotation = clockwise
+        ? {
+            ArrowUp: "ArrowRight",
+            ArrowRight: "ArrowDown",
+            ArrowDown: "ArrowLeft",
+            ArrowLeft: "ArrowUp",
+          }
+        : {
+            ArrowUp: "ArrowLeft",
+            ArrowLeft: "ArrowDown",
+            ArrowDown: "ArrowRight",
+            ArrowRight: "ArrowUp",
+          };
+      key = rotation[key as keyof typeof rotation] ?? key;
+    }
+  }
   if (key === "ArrowUp" || key === "ArrowDown") {
     return (
       verticalTableTarget(source, point, key === "ArrowDown", retainedX, selecting) ??
@@ -269,8 +341,13 @@ export function tableArrowTarget(
   }
   if (key !== "ArrowLeft" && key !== "ArrowRight") return;
   const forward = (key === "ArrowRight") !== (source.dir === "rtl");
+  if (selecting) return forward ? ("next" as const) : ("previous" as const);
   const edge = forward ? source.dataset.writerFragmentEnd : source.dataset.writerFragmentStart;
-  if (point.offset !== Number(edge) || point.inFrontOfLabel) return;
+  if (point.inFrontOfLabel) return;
+  if (point.offset !== Number(edge)) {
+    if (mode !== "horizontal-tb") return stepVerticalText(source, point, forward);
+    return;
+  }
   const frame = adjacentFrame(source, forward, undefined);
   if (!frame || frame.dataset.writerParagraphId === point.paragraphId) return;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
