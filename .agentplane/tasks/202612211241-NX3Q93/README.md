@@ -1,10 +1,11 @@
 ---
 id: "202612211241-NX3Q93"
 title: "Review Writer repeated click selection in body and table text"
-status: "DOING"
+result_summary: "Corrected Writer repeated click selection in body and cell text"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Third and fourth primary clicks now select the sentence and paragraph through Writer selection mapping."
-commit: null
+commit:
+  hash: "d877299c95b0272fb93c127b2b635680362b3baa"
+  message: "🐛 NX3Q93 code: select sentences and paragraphs on repeated Writer clicks"
 comments:
   -
     author: "CODER"
     body: "Start: inspect repeated click selection in Writer body and tables."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer selection and table tests passed with typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d877299c9 with 26 unit tests and 10 targeted browser checks, build, typecheck, scoped ESLint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T12:46:45.523Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer selection and table tests passed with typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:45:32.783Z"
+doc_updated_at: "2026-12-21T12:46:45.525Z"
 doc_updated_by: "CODER"
 description: "Compare existing mouse selection in Writer body paragraphs and table cells with native word, sentence and paragraph click handling. Correct differences in connected editing surfaces only."
 sections:
