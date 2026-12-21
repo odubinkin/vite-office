@@ -261,6 +261,17 @@ export abstract class Ruler {
   /** Advances the captured physical axis and calls the native item policy. @param point - Current device point. @returns Whether tracking handled the point. */
   public Tracking(point: RulerPoint): boolean {
     if (!this.mbDrag) return false;
+    // ImplDrag previews the saved position beyond the near edge of the
+    // ruler. Re-entering the ruler resumes the same captured movement.
+    if ((this.m_bHorz ? point.y : point.x) < 0) {
+      if (!this.mbDragCanceled) {
+        this.mbDragCanceled = true;
+        this.mnDragPos = this.mnStartDragPos;
+        this.Drag();
+      }
+      return true;
+    }
+    this.mbDragCanceled = false;
     const position = this.m_bHorz ? point.x : point.y;
     this.mnDragPos = this.mnStartDragPos + (position - this.startDevicePosition) * this.scale;
     this.Drag();
@@ -270,7 +281,7 @@ export abstract class Ruler {
   /** Ends tracking while keeping native drag metadata available to EndDrag. @param cancelled - Restore original ruler values. @returns Whether a capture ended. */
   public EndTracking(cancelled = false): boolean {
     if (!this.mbDrag) return false;
-    this.mbDragCanceled = cancelled;
+    this.mbDragCanceled ||= cancelled;
     this.mbDrag = false;
     this.EndDrag();
     this.ResetDrag();

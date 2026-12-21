@@ -62,7 +62,26 @@ for (const viewport of [1280, 390])
         );
       },
     );
+    const guide = page.locator("[data-writer-table-column-guide]");
+    const canvas = await page.getByRole("region", { name: "Writer document canvas" }).boundingBox();
+    const ruler = await page
+      .getByRole("toolbar", { name: "Writer horizontal ruler" })
+      .boundingBox();
+    if (!canvas || !ruler) throw new Error("Missing Writer ruler or canvas");
     await page.mouse.down();
+    await page.mouse.move(x + 20, y);
+    const line = await guide.boundingBox();
+    if (!line) throw new Error("Missing column guide");
+    expect(line.y).toBeCloseTo(canvas.y, 0);
+    expect(line.height).toBeCloseTo(canvas.height, 0);
+    await page.mouse.move(x + 20, ruler.y - 2);
+    expect((await guide.boundingBox())?.x).toBeCloseTo(x, 0);
+    await page.mouse.up();
+    await expect(guide).toHaveCount(0);
+    expect((await first.boundingBox())?.width).toBeCloseTo(bounds.width, 0);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 20, ruler.y - 2);
     await page.mouse.move(x + 20, y, { steps: 5 });
     await expect(page.locator("[data-writer-table-column-guide]")).toHaveCount(1);
     await expect

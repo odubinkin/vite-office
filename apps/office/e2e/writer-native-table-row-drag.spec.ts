@@ -58,7 +58,13 @@ for (const viewport of [1280, 390])
     await expect(page.locator("[data-writer-editing-host]")).toHaveCSS("cursor", "row-resize");
     await page.mouse.down();
     await page.mouse.move(x + 90, y + 30, { steps: 5 });
-    await expect(page.locator("[data-writer-table-row-guide]")).toHaveCount(1);
+    const guide = page.locator("[data-writer-table-row-guide]");
+    await expect(guide).toHaveCount(1);
+    const canvas = await page.getByRole("region", { name: "Writer document canvas" }).boundingBox();
+    const line = await guide.boundingBox();
+    if (!canvas || !line) throw new Error("Missing row guide or document canvas");
+    expect(line.x).toBeCloseTo(canvas.x, 0);
+    expect(line.width).toBeCloseTo(canvas.width, 0);
     await expect
       .poll(
         /** Reads immutable preview layout. @returns Actual height. */ async () =>

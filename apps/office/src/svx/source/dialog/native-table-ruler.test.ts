@@ -141,6 +141,8 @@ it.each([
     const { ruler } = fixture(true);
     ruler.StartDocDrag({ x: 0, y: 200 }, RulerType.Border, 5, modifier);
     ruler.Tracking({ x: -99999, y: 230 });
+    expect(ruler.GetDragPosition()).toBe(200);
+    ruler.Tracking({ x: 0, y: 230 });
     expect(ruler.GetDragPosition()).toBe(230);
     ruler.EndTracking();
     expect(ends(ruler)).toEqual(expected);

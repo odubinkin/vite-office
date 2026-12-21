@@ -138,6 +138,8 @@ it.each([
       apply = vi.spyOn(f.shell, "SetMouseTabRows");
     expect(f.edit.MouseButtonDown({ x: 150, y: from }, 0, 1, KEY_MOD1)).toBe(true);
     f.edit.MouseMove({ x: -10000, y: to });
+    expect(f.edit.GetTableRowDragPosition()).toBe(from);
+    f.edit.MouseMove({ x: 0, y: to });
     f.edit.MouseButtonUp();
     expect(apply.mock.calls[0]?.[1]).toBe(false);
     expect(authored(f)).toEqual(expected);

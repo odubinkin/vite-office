@@ -137,7 +137,7 @@ export class BrowserWriterEditWindow {
         }
         if (!this.tableCapture) return;
         this.MeasureTableFrames();
-        this.editWindow.MouseMove({ x: event.clientX, y: event.clientY });
+        this.editWindow.MouseMove(this.TableTrackingPoint(event));
         this.PaintColumnGuide();
         event.preventDefault();
       };
@@ -149,8 +149,9 @@ export class BrowserWriterEditWindow {
           event.preventDefault();
           return;
         }
-        if (this.tableCapture) event.preventDefault();
-        this.EndTableCapture(false, { x: event.clientX, y: event.clientY });
+        if (!this.tableCapture) return;
+        event.preventDefault();
+        this.EndTableCapture(false, this.TableTrackingPoint(event));
       };
     const cancel =
       /** Discards a preview when platform focus is lost. @returns Nothing. */
@@ -771,6 +772,23 @@ export class BrowserWriterEditWindow {
       /* istanbul ignore stop */
     };
 
+  /** Keeps the measured drag axis in client pixels and translates the cross axis to the owning ruler. @param event - Captured platform point. @returns Ruler tracking coordinates or the unmodified table selection point. */
+  private TableTrackingPoint(event: MouseEvent) {
+    const { clientX: x, clientY: y } = event;
+    const drag = this.editWindow.GetTableBorderDragPosition();
+    if (!drag) return { x, y };
+    const workspace = this.root?.closest('[aria-label="Writer workspace"]');
+    const horizontal = drag.axis === "column";
+    const ruler = workspace
+      ?.querySelector(
+        horizontal
+          ? '[aria-label="Writer horizontal ruler"]'
+          : '[aria-label="Writer vertical ruler lane"]',
+      )
+      ?.getBoundingClientRect();
+    return horizontal ? { x, y: y - (ruler?.top ?? 0) } : { x: x - (ruler?.left ?? 0), y };
+  }
+
   /** Releases the native draft and its device-only guide together. @param cancelled - Discard the draft. @param point - Final mouse position. @returns Nothing. */
   private EndTableCapture(
     cancelled: boolean,
@@ -792,14 +810,23 @@ export class BrowserWriterEditWindow {
       if (position.axis === "column") guide.dataset.writerTableColumnGuide = "true";
       else guide.dataset.writerTableRowGuide = "true";
       guide.style.cssText =
-        position.axis === "column"
-          ? "position:fixed;top:0;bottom:0;width:1px;background:#4f46e5;pointer-events:none;z-index:40"
-          : "position:fixed;left:0;right:0;height:1px;background:#4f46e5;pointer-events:none;z-index:40";
+        "position:fixed;background:white;mix-blend-mode:difference;pointer-events:none;z-index:40";
       this.environment.document.body.append(guide);
       this.tableBorderGuide = guide;
     }
-    if (position.axis === "column") this.tableBorderGuide.style.left = position.position + "px";
-    else this.tableBorderGuide.style.top = position.position + "px";
+    const canvas = this.root?.closest<HTMLElement>('[aria-label="Writer document canvas"]');
+    const rect = canvas?.getBoundingClientRect();
+    const column = position.axis === "column";
+    const style = this.tableBorderGuide.style;
+    style.left = (column ? position.position : (rect?.left ?? 0)) + "px";
+    style.top = (column ? (rect?.top ?? 0) : position.position) + "px";
+    style.width = column ? "1px" : canvas ? canvas.clientWidth + "px" : "100vw";
+    style.height = column ? (canvas ? canvas.clientHeight + "px" : "100vh") : "1px";
+    if (canvas && rect) {
+      const offset = position.position - (column ? rect.left : rect.top);
+      this.tableBorderGuide.hidden =
+        offset < 0 || offset >= (column ? canvas.clientWidth : canvas.clientHeight);
+    }
   }
 
   /** Measures live table frames over canonical model boxes; the browser owns only device rectangles. @returns Nothing. */

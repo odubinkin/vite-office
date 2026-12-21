@@ -117,6 +117,10 @@ it("Writer row ingress uses the persistent vertical native owner and unchanged d
   expect(f.edit.MouseButtonDown(point, 0, 1, KEY_MOD1 | KEY_SHIFT)).toBe(true);
   expect(start.mock.calls).toEqual([[point, RulerType.Border, 5, KEY_MOD1 | KEY_SHIFT]]);
   f.edit.MouseButtonUp(false, { x: -9999, y: 230 });
+  expect(apply).not.toHaveBeenCalled();
+  expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+  expect(f.edit.MouseButtonDown(point, 0, 1, KEY_MOD1 | KEY_SHIFT)).toBe(true);
+  f.edit.MouseButtonUp(false, { x: 0, y: 230 });
   expect(apply.mock.calls[0]?.[1]).toBe(true);
   expect(apply.mock.calls[0]?.[2]).toBe(point);
   expect(required(f.lines[1]).GetFormat().frameSize?.GetHeight()).toBe(1200);
