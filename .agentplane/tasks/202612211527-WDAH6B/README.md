@@ -1,10 +1,11 @@
 ---
 id: "202612211527-WDAH6B"
 title: "Match keyboard behavior for connected Writer table resizing"
-status: "DOING"
+result_summary: "Aligned Writer table resizing keys with native row and column behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/docnode/native-column-frame-normalization.test.ts"
   findings:
     - "Keyboard and mouse regression checks passed."
-commit: null
+commit:
+  hash: "9473e73b4e6c3fb93ac901a98b20bd9eacd7ea95"
+  message: "🐛 WDAH6B code: match Writer table keyboard sizing and undo"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table keyboard sizing, selection and history."
+  -
+    author: "CODER"
+    body: "Verified: 40 Writer unit and 34 targeted browser checks passed with typecheck, build and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9473e73b4 with 40 focused Writer unit tests, 34 Chrome checks, lint, build, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T15:37:40.758Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 40 Writer unit and 34 targeted browser checks passed with typecheck, build and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:36:31.253Z"
+doc_updated_at: "2026-12-21T15:37:40.759Z"
 doc_updated_by: "CODER"
 description: "Audit mounted Writer row and column sizing against upstream SwEditWin boundary handling and correct keyboard gestures, limits, focus and history. Keep the existing command set and leave dialogs and file workflows unchanged."
 sections:
