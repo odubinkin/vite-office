@@ -1,10 +1,11 @@
 ---
 id: "202612211507-CREJ13"
 title: "Audit Calc cursor travel during cell entry"
-status: "DOING"
+result_summary: "Aligned Calc Alt+Enter block input and Right arrow completion with the native input handler."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/paste-block.test.ts"
   findings:
     - "Failing C2 and Right scenarios now pass alongside selection, formula pointing and undo checks."
-commit: null
+commit:
+  hash: "5f1f03d3fab9a5963444c6be97058c542e6d87a4"
+  message: "🐛 CREJ13 code: match Calc block input and partial completion key handling"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc edit and travel state in keyboard handlers."
+  -
+    author: "CODER"
+    body: "Verified: Calc block entry, AutoInput and keyboard traversal passed 30 focused unit and 19 Chrome checks with lint, typecheck and build."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 5f1f03d3f with 30 focused unit and 19 Chrome tests, build, lint, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T15:17:20.340Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc block entry, AutoInput and keyboard traversal passed 30 focused unit and 19 Chrome checks with lint, typecheck and build."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:16:09.504Z"
+doc_updated_at: "2026-12-21T15:17:20.340Z"
 doc_updated_by: "CODER"
 description: "Compare mounted Calc text entry, arrow, Tab and Return behavior and selection travel with the native input handler. Correct observed differences without new UI commands, file or dialog changes."
 sections:
