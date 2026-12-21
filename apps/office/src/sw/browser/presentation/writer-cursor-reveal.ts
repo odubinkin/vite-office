@@ -34,9 +34,17 @@ export function queueWriterCursorReveal(
       const content = host.current;
       if (!content) return;
       if (page !== undefined) {
-        content
-          .querySelector(`[data-writer-page="${page}"]`)
-          ?.scrollIntoView?.({ block: "start", inline: "nearest" });
+        const target = content.querySelector<HTMLElement>(`[data-writer-page="${page}"]`);
+        const canvas = content.closest<HTMLElement>('[data-layout-mode="paged"]');
+        if (target && canvas?.clientHeight) {
+          // SwView preserves the horizontal origin when aligning a physical page.
+          const y =
+            canvas.scrollTop +
+            target.getBoundingClientRect().top -
+            canvas.getBoundingClientRect().top -
+            canvas.clientTop;
+          canvas.scrollTop = Math.round(y) + (Number.isInteger(y) ? 0 : 3);
+        } else target?.scrollIntoView?.({ block: "start", inline: "nearest" });
         return;
       }
       const object = content.querySelector("[data-writer-object-selected]");

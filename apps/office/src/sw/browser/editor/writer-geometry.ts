@@ -252,6 +252,15 @@ function verticalTarget(
     return { point: position, x: selecting ? undefined : x };
   }
   line ??= measureWriterCursorTextLines(frame).at(down ? 0 : -1);
+  return writerLineTarget(frame, line, x);
+}
+
+/** Resolves a device inline offset on a measured Writer line, including off-screen graphemes. @param frame - Painted paragraph fragment. @param line - Source line. @param x - Inline distance from the frame. @returns Projected Writer point with retained inline distance. */
+export function writerLineTarget(
+  frame: HTMLElement,
+  line: ReturnType<typeof measureWriterCursorTextLines>[number] | undefined,
+  x: number,
+) {
   const start = Number(frame.dataset.writerFragmentStart ?? 0);
   const targetVertical = writingMode(frame) !== "horizontal-tb";
   const inline = frame.getBoundingClientRect()[targetVertical ? "top" : "left"] + x;

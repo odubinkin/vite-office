@@ -178,13 +178,25 @@ describe("native table Tab UI", /** Registers actual mounted cell traversal cont
     expect(fireEvent.keyDown(cell, { key: "Tab", shiftKey: true })).toBe(false);
     expect(node.GetActualListLevel()).toBe(2);
   });
-  it("handles body Tab while preserving modified,composing and unavailable DOM boundaries", /** Checks event translation owns ordinary body and cell Tab while retaining platform boundaries. @returns Nothing. */ () => {
+  for (const modifiers of [{ ctrlKey: true }, { altKey: true }]) {
+    it(`inserts a literal tab for ${"ctrlKey" in modifiers ? "Ctrl" : "Alt"}+Tab inside a cell`, /** Checks SwEditWin::InsTab preserves the original cell. @returns Nothing. */ () => {
+      const f = fixture(),
+        cell = screen.getByLabelText("Row 1 column 1 paragraph 1");
+      select(cell, 2);
+      expect(fireEvent.keyDown(cell, { key: "Tab", ...modifiers })).toBe(false);
+      expect(cell.textContent).toBe("Ce\tll0");
+      expect(f.shell.GetCursor().GetPoint().GetNode()).toBe(f.cells[0]);
+      expect(f.shell.GetCursor().GetPoint().GetContentIndex()).toBe(3);
+    });
+  }
+  it("handles body Tab while preserving modified, composing and unavailable DOM boundaries", /** Checks event translation owns ordinary body and cell Tab while retaining platform boundaries. @returns Nothing. */ () => {
     const f = fixture(),
       cell = screen.getByLabelText("Row 1 column 1 paragraph 1");
     for (const modifiers of [
-      { ctrlKey: true },
+      { ctrlKey: true, shiftKey: true },
       { metaKey: true },
-      { altKey: true },
+      { altKey: true, shiftKey: true },
+      { altKey: true, ctrlKey: true },
       { isComposing: true },
     ]) {
       select(cell, 2);

@@ -1,5 +1,6 @@
 /** @fileoverview Supplies one native physical viewport binding for the entire Writer workbench. */
 import { useEffect, type RefObject } from "react";
+import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwView } from "../../source/uibase/uiview/view";
 import type { SwVisiblePageNumbers } from "../../source/uibase/uiview/viewmdi";
 import { getWriterCaretRect, queueWriterCursorReveal } from "./writer-cursor-reveal";
@@ -63,9 +64,14 @@ export function useWriterPageViewport(
         GetVisiblePageNumbers: read,
         IsCursorVisible:
           /** Distinguishes a visible page from a caret scrolled outside that page's visible portion. @returns Whether the browser can see the projected caret. */ () => {
-            const caret = getWriterCaretRect(host);
+            const caret = getWriterCaretRect(host, !SwTextCursor.IsRightMargin());
             if (!caret) return undefined;
             const { top, bottom } = getVerticalClip(host, browser);
+            const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+            if (canvas?.clientWidth) {
+              const left = canvas.getBoundingClientRect().left + canvas.clientLeft;
+              if (caret.right < left || caret.left >= left + canvas.clientWidth) return false;
+            }
             return caret.bottom > top && caret.top < bottom;
           },
         GoToPage:

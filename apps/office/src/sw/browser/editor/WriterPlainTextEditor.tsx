@@ -21,6 +21,7 @@ import { WriterRulerLaneContext } from "../presentation/writer-ruler-lane-contex
 
 import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
 import type { WriterParagraphProjection as WriterParagraph } from "../presentation/writer-view-projection";
+import { SwTextCursor } from "../../source/core/text/itrtxt";
 import { BrowserWriterEditWindow } from "./browser-writer-edit-window";
 import { WriterEditableParagraph } from "./WriterEditableParagraph";
 import { WriterInlineFrameDevice } from "./writer-inline-frame-renderer";
@@ -234,6 +235,23 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
               (element.dataset.writerFragmentEnd === undefined ||
                 offset <= Number(element.dataset.writerFragmentEnd)),
           );
+          // SwTextFrame::GetFrameAtPos assigns a shared boundary to the follow,
+          // except when End explicitly retained the preceding line margin.
+          if (atOffset.length > 1 && offset > 0) {
+            const master = atOffset.find(
+              /** Finds the preceding fragment. @param frame - Candidate paragraph. @returns Whether it ends at the split. */ (
+                frame,
+              ) =>
+                Number(frame.dataset.writerFragmentEnd) === offset &&
+                Number(frame.dataset.writerFragmentStart ?? 0) < offset,
+            );
+            const follow = atOffset.find(
+              /** Finds the next physical fragment. @param frame - Candidate paragraph. @returns Whether it starts at the split. */ (
+                frame,
+              ) => Number(frame.dataset.writerFragmentStart) === offset,
+            );
+            if (master && follow) return SwTextCursor.IsRightMargin() ? master : follow;
+          }
           const focusNode = globalThis.getSelection()?.focusNode;
           return (
             atOffset.find(

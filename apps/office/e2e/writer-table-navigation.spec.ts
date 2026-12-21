@@ -188,3 +188,35 @@ test("Writer tracks a drag directly from Insert Table and keeps the keyboard pre
   await page.keyboard.press("Escape");
   await expect(control).toBeFocused();
 });
+
+test("Writer screen travel retains the table column and reverses multiple steps", /** Checks real empty cell frames and table caret history. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 490 });
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page
+    .getByLabel("Table size", { exact: true })
+    .locator("..")
+    .getByRole("button", { name: "More Options", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Insert Table" });
+  await dialog.getByLabel("Rows", { exact: true }).fill("42");
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  const first = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.insertText("Start");
+  await page.keyboard.press("PageDown");
+  const second = await caret(page);
+  expect(second).toMatch(/^Row (?:[2-9]|\d{2}) column 2 paragraph 1$/);
+  await expect(page.getByLabel(second as string, { exact: true })).toBeInViewport();
+  await page.keyboard.press("PageDown");
+  expect(await caret(page)).not.toBe(second);
+  expect(await caret(page)).toMatch(/^Row \d+ column 2 paragraph 1$/);
+  await page.keyboard.press("PageUp");
+  expect(await caret(page)).toBe(second);
+  await page.keyboard.press("PageUp");
+  expect(await caret(page)).toBe("Row 1 column 2 paragraph 1");
+  await page.keyboard.insertText("Here");
+  await expect(first).toHaveText("StartHere");
+});

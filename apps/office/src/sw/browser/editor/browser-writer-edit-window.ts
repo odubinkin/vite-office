@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { WriterScreenTravel } from "./writer-screen-travel";
 import { queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
@@ -56,6 +57,7 @@ export interface BrowserWriterEditWindowEnvironment {
  */
 export class BrowserWriterEditWindow {
   private cancelTravelReveal: (() => void) | undefined;
+  private readonly screenTravel = new WriterScreenTravel();
   private verticalTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
   private clickDrag: { clicks: number; origin: Required<WriterCursorSelection> } | undefined;
@@ -103,6 +105,7 @@ export class BrowserWriterEditWindow {
 
   /** Installs native event subscriptions not represented faithfully by React synthetic events. @param root - Editing host. @returns Cleanup callback. */
   public Subscribe(root: HTMLElement): () => void {
+    this.screenTravel.reset();
     this.root = root;
     const frameCreation = new BrowserWriterFrameCreation(root, this.editWindow);
     this.frameCreation = frameCreation;
@@ -303,13 +306,13 @@ export class BrowserWriterEditWindow {
       if (paragraph !== null) this.editWindow.FocusNode(Number(paragraph.dataset.writerNodeIndex));
     };
 
-  /** Follows the moving point even when navigation leaves the document revision unchanged. @returns Nothing. */
-  private RevealTravel(): void {
+  /** Follows the moving point even when navigation leaves the document revision unchanged. @param downstream - Prefer the following line at a soft wrap. @returns Nothing. */
+  private RevealTravel(downstream = false): void {
     this.cancelTravelReveal?.();
     if (this.root)
       this.cancelTravelReveal = queueWriterCaretReveal(
         this.root,
-        this.verticalTravel !== undefined,
+        downstream || this.verticalTravel !== undefined,
       );
   }
 
@@ -335,6 +338,44 @@ export class BrowserWriterEditWindow {
       }
       // Pressing Shift between vertical moves leaves the preferred inline position intact.
       if (event.key === "Shift") return;
+      if (
+        this.root &&
+        (event.key === "PageUp" || event.key === "PageDown") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.defaultPrevented &&
+        !event.nativeEvent.isComposing
+      ) {
+        const selection = this.selectionMapper.Read();
+        if (selection) {
+          const result = this.screenTravel.move(
+            this.root,
+            selection.point,
+            event.key === "PageDown",
+            this.editWindow.GetView().GetDocShell().GetContentGeneration(),
+          );
+          if (result !== undefined) {
+            event.preventDefault();
+            this.cancelTravelReveal?.();
+            this.verticalTravel = undefined;
+            if (result) {
+              const destination = {
+                point: result,
+                ...(event.shiftKey ? { mark: selection.mark ?? selection.point } : {}),
+              };
+              if (!this.ApplySelection(destination)) {
+                this.screenTravel.reset();
+                return;
+              }
+              if (!shell.IsTableMode()) this.RestoreSelection(destination);
+              this.RevealTravel(true);
+            }
+            return;
+          }
+        }
+      }
+      this.screenTravel.reset();
       const previous = this.verticalTravel;
       this.verticalTravel = undefined;
       if (
@@ -460,7 +501,7 @@ export class BrowserWriterEditWindow {
         }
       } else if (event.key === "Tab" && !event.metaKey && !event.nativeEvent.isComposing) {
         if (event.ctrlKey || event.altKey) {
-          if (event.shiftKey) return;
+          if (event.shiftKey || (event.ctrlKey && event.altKey)) return;
           const selection = this.selectionMapper.Read();
           if (!selection) return;
           const { paragraphId, offset } = selection.point;
@@ -678,6 +719,7 @@ export class BrowserWriterEditWindow {
     /** Starts pointer selection stabilization. @param event - React mouse event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
+      this.screenTravel.reset();
       this.verticalTravel = undefined;
       this.clickDrag = undefined;
       if (this.frameCreation?.MouseDown(event.nativeEvent)) {

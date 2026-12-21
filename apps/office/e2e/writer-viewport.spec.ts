@@ -315,3 +315,147 @@ test("Navigator returns to the start of a tall table from a later cell", /** Kee
     )
     .toBe(true);
 });
+
+test("Writer screen travel follows the native page step and returns to the saved caret", /** Checks the projected content coordinate and selection anchor. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 560 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("First paragraph\n" + "A long line of text\n".repeat(130));
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("ArrowRight");
+  const read =
+    /** Reads physical coordinates independently of document scrolling. @returns Content and view. */ () =>
+      canvas.evaluate(
+        /** Measures the actual focus range. @param host - Canvas. @returns Caret and canvas coordinates. */ (
+          host,
+        ) => {
+          const selection = window.getSelection();
+          if (!selection?.focusNode) throw new Error("Missing body focus");
+          const range = document.createRange();
+          range.setStart(selection.focusNode, selection.focusOffset);
+          range.collapse(true);
+          const rect = range.getBoundingClientRect();
+          return {
+            start: selection.anchorOffset,
+            end: selection.focusOffset,
+            collapsed: selection.isCollapsed,
+            y: rect.top + rect.height / 2 - host.getBoundingClientRect().top + host.scrollTop,
+            height: host.clientHeight,
+            line: rect.height,
+            scroll: host.scrollTop,
+          };
+        },
+      );
+  await expect.poll(async () => (await read()).scroll).toBeLessThan(130);
+  const before = await read();
+  await page.keyboard.press("Shift+PageDown");
+  const after = await read();
+  expect(after.collapsed).toBe(false);
+  expect(after.start).toBe(before.start);
+  expect(Math.abs(after.y - before.y - before.height * 0.85)).toBeLessThan(before.line);
+  await page.keyboard.press("Shift+PageUp");
+  await expect.poll(async () => (await read()).y).toBe(before.y);
+  expect((await read()).collapsed).toBe(true);
+  expect((await read()).end).toBe(before.end);
+});
+
+test("Writer physical page shortcut uses the first visible page for a horizontally clipped caret", /** Checks both axes on a narrow canvas. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 410, height: 740 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 200, y: 130 } });
+  await page.keyboard.insertText("Printed line\n".repeat(135));
+  const pages = body.locator("[data-writer-page]");
+  await expect(pages.nth(2)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Alt+PageDown");
+  const current = /** Reads the projected physical page. @returns Page number. */ () =>
+    page.evaluate(
+      /** Reads the focus frame. @returns Page attribute. */ () => {
+        const node = getSelection()?.focusNode;
+        return (node instanceof Element ? node : node?.parentElement)
+          ?.closest("[data-writer-page]")
+          ?.getAttribute("data-writer-page");
+      },
+    );
+  await expect.poll(current).toBe("2");
+  await expect(pages.nth(1)).toBeInViewport();
+  const scroll = await canvas.evaluate(
+    /** Clips the caret horizontally while leaving two consecutive pages visible. @param host - View. @returns Horizontal offset. */ (
+      host,
+    ) => {
+      const second = host.querySelector('[data-writer-page="2"]');
+      if (!second) throw new Error("Missing second page");
+      host.scrollTop += second.getBoundingClientRect().top - host.getBoundingClientRect().top - 80;
+      host.scrollLeft = host.scrollWidth;
+      return host.scrollLeft;
+    },
+  );
+  expect(scroll).toBeGreaterThan(200);
+  await expect(pages.first()).toBeInViewport();
+  await page.keyboard.press("Alt+PageDown");
+  await expect(pages.first()).not.toBeInViewport({ timeout: 3000 });
+  expect(await current()).toBe("2");
+  expect(
+    await canvas.evaluate(
+      /** Checks the horizontal origin. @param host - Canvas. @returns Left offset. */ (host) =>
+        host.scrollLeft,
+    ),
+  ).toBe(scroll);
+});
+
+test("Writer screen travel starts from the viewport centre after manual scrolling", /** Verifies that offscreen selection geometry does not pull the document to its beginning. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 560 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("one two three four five six seven eight nine ".repeat(340));
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await expect(body.locator("[data-writer-page]").first()).toBeInViewport();
+  const expected = await canvas.evaluate(
+    /** Scrolls to the second page without moving the caret. @param host - Canvas. @returns Target y coordinate. */ (
+      host,
+    ) => {
+      const second = host.querySelector('[data-writer-page="2"]');
+      if (!second) throw new Error("Missing follow");
+      host.scrollTop += second.getBoundingClientRect().top - host.getBoundingClientRect().top;
+      return host.scrollTop + host.clientHeight * 1.35;
+    },
+  );
+  await page.keyboard.press("PageDown");
+  const result = await canvas.evaluate(
+    /** Reads the caret measured relative to the document. @param host - Canvas. @returns Current document ordinate. */ (
+      host,
+    ) => {
+      const selection = window.getSelection();
+      if (!selection?.focusNode) throw new Error("Missing focus");
+      const range = document.createRange();
+      range.setStart(selection.focusNode, selection.focusOffset);
+      // A collapsed range at a soft wrap also has the previous line's trailing edge.
+      // Measure the glyph the caret precedes, independently of the editor's rectangle choice.
+      range.setEnd(selection.focusNode, selection.focusOffset + 1);
+      const rect = range.getBoundingClientRect();
+      const frame = range.startContainer.parentElement?.closest("[data-writer-paragraph-id]");
+      if (!frame) throw new Error("Missing target paragraph");
+      return {
+        inline: rect.left - frame.getBoundingClientRect().left,
+        y: rect.top + rect.height / 2 - host.getBoundingClientRect().top + host.scrollTop,
+        line: rect.height,
+      };
+    },
+  );
+  expect(result.inline).toBeLessThan(2);
+  expect(Math.abs(result.y - expected)).toBeLessThan(result.line / 2);
+});
