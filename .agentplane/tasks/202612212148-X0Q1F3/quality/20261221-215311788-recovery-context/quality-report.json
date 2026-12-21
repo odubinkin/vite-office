@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212148-X0Q1F3",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:53:11.788Z",
+  "verdict": "pass",
+  "summary": "Find and More Options now use the original Colibre assets and native sizes.",
+  "evaluated_sha": "56fc1a1055f759f64167f4ed735d982ecbd1457b",
+  "blueprint_digest": "6f0d442f8d63e33a36e7213c36fc4e020821717b016642b1ee7063670a358fd1",
+  "findings": [
+    "Generic SVG tests did not distinguish substitute drawings from bundled images. Assertions now decode resources and measure actual extents."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212148-X0Q1F3/README.md",
+    "apps/office/e2e/writer-search-toolbar.spec.ts",
+    "apps/office/e2e/shared/command-images.ts",
+    "apps/office/e2e/calc/formatting-toolbar.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Probed Chrome with the default theme. Toolbar state coverage does not include all document types."
+  ]
+}
