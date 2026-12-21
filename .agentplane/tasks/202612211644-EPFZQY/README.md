@@ -1,10 +1,11 @@
 ---
 id: "202612211644-EPFZQY"
 title: "Audit Writer table selection reversal and boundaries"
-status: "DOING"
+result_summary: "Aligned Writer Shift arrow table boundaries, text-edge fallback and selection reversal."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-selection.test.ts"
   findings:
     - "Both axes retain the anchor cell on reversal. Ordinary and Escape movement, mouse reversal, adjacent and nested tables and vertical text remain covered."
-commit: null
+commit:
+  hash: "9e4698ffe590dd284d014628210fb5860ce0393c"
+  message: "🐛 EPFZQY code: preserve Writer box selections and respect Shift arrow table boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect connected Writer table selection paths."
+  -
+    author: "CODER"
+    body: "Verified: 35 focused Writer unit tests, 28 Chrome checks, build, typecheck, scoped lint and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9e4698ffe with 35 focused Writer tests and 28 Chrome scenarios, build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T16:55:32.796Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 35 focused Writer unit tests, 28 Chrome checks, build, typecheck, scoped lint and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:54:21.120Z"
+doc_updated_at: "2026-12-21T16:55:32.797Z"
 doc_updated_by: "CODER"
 description: "Compare connected keyboard selection in Writer tables against native Writer, including extension, reversal, boundaries and interaction with cell text. Correct existing paths only. Exclude dialog and file workflows."
 sections:
