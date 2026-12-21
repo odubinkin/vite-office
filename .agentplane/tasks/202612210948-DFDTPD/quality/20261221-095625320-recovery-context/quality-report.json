@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210948-DFDTPD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T09:56:25.320Z",
+  "verdict": "pass",
+  "summary": "Writer Find bar follows native image and text commands and keeps search matches visible in Chrome.",
+  "evaluated_sha": "f658b4ee4e414efb0d01371c8bf7948d1baed5a8",
+  "blueprint_digest": "a5e260308f472914d95fcbf1522fd072d8f737f69019226b03b334061d05cff0",
+  "findings": [
+    "Field focus now retains the visible Writer result through CSS highlights and keeps the repeat accelerator."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210948-DFDTPD/README.md",
+    "apps/office/e2e/writer-search-toolbar.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Primary match painting with field focus relies on the browser CSS Custom Highlight API."
+  ]
+}
