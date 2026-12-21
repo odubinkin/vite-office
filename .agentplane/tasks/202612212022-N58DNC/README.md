@@ -1,10 +1,11 @@
 ---
 id: "202612212022-N58DNC"
 title: "Audit Writer Tab and Shift+Tab at nested cell boundaries"
-status: "DOING"
+result_summary: "Preserved Writer user colors and marker formatting in cells created by Tab."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
   findings:
     - "Confirmed negative number formatting remains on the source cell and fresh text uses the user or default color."
-commit: null
+commit:
+  hash: "f26df5fcb395afa2b338dd7ffcc4a86b8a2816c0"
+  message: "🐛 N58DNC code: preserve Writer user colors when Tab appends formatted cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Tab and Shift+Tab travel and end-of-table insertion in nested tables."
+  -
+    author: "CODER"
+    body: "Verified: Verified 33 Writer tests and 30 Chrome cases for nested travel and formatted row insertion."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f26df5fcb with 33 focused tests and 30 Writer table Chrome cases, build, typecheck, lint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T20:30:07.073Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 33 Writer tests and 30 Chrome cases for nested travel and formatted row insertion."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:28:58.976Z"
+doc_updated_at: "2026-12-21T20:30:07.074Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer next and previous cell handling with upstream nested tables, cursor location and final row insertion. Correct discrepancies and verify with focused checks."
 sections:
