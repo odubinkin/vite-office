@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211749-E0VK60",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:52:32.221Z",
+  "verdict": "pass",
+  "summary": "Name box travel, cancellation and focus follow traced Calc handlers.",
+  "evaluated_sha": "903f39715e62c0ed2a80210c7cea611b60cfd355",
+  "blueprint_digest": "5ac5c62466a7176a1071fbb621ae80009c7a0310e6f765a743567825b79443a6",
+  "findings": [
+    "Named range preview preserved the cursor at B2 until activation. Formula draft accepted text after Escape."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211749-E0VK60/README.md",
+    "apps/office/e2e/calc/name-box.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Page travel uses default maximum. Platform-specific list geometry was not tested."
+  ]
+}
