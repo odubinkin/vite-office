@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211033-15HWST",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:40:51.036Z",
+  "verdict": "pass",
+  "summary": "Writer table travel keeps the active endpoint visible across tall rows.",
+  "evaluated_sha": "dc72d955d29f1053a80644e0ecb696a2f5d3b4cb",
+  "blueprint_digest": "173337da503551e806bd6e26627d7de7176354d40d3e76d1831821aae3996287",
+  "findings": [
+    "Verified reverse and forward traversal, active box reveal, short paragraph positioning and soft wraps."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211033-15HWST/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted browser cases ran in Chrome only."
+  ]
+}
