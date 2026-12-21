@@ -230,8 +230,12 @@ function getMerge(doc: ScDocument, col: number, row: number, tab: number): ScMer
     ScMergeAttr | undefined;
 }
 
-/** Moves the reference before applying native merge and boundary adjustments. @param this - View. @param dx - Column delta. @param dy - Row delta. @returns Nothing. */
-export function ExpandReference(this: ScTabView, dx: number, dy: number): void {
+/** Moves the reference before applying native merge and boundary adjustments. @param this - View. @param dx - Column delta. @param dy - Row delta. @returns Cursor target before UpdateRef expands the displayed range to merged boundaries. */
+export function ExpandReference(
+  this: ScTabView,
+  dx: number,
+  dy: number,
+): [number, number] | undefined {
   if (!dx && !dy) return;
   const data = this.GetViewData(),
     doc = data.GetDocument();
@@ -272,6 +276,7 @@ export function ExpandReference(this: ScTabView, dx: number, dy: number): void {
   }
   const [col, row] = doc.SkipOverlapped(point[0], point[1], tab);
   this.UpdateRef(col, row, tab);
+  return [col, row];
 }
 
 /** Resolves a contracting block edge against every merge intersecting its perpendicular span. @param doc - Workbook. @param point - Mutable endpoint. @param anchor - Original anchor. @param dx - Column delta. @param dy - Row delta. @param tab - Data sheet. @param beforeMove - Seek the near side before crossing the anchor. @returns Nothing. */

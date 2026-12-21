@@ -198,3 +198,55 @@ test("dispatches pointing-created formulas through actual owners in Chromium and
   };
   expect(result).toEqual({ main: expected, other: { value: expected, dom: "undefined" } });
 });
+
+test("Calc follows the formula endpoint while the edit origin scrolls away", /** Verifies keyboard reference movement and cancellation through the mounted cell editor. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const origin = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await origin.click();
+  await page.keyboard.type("=");
+  const inline = page.getByRole("textbox", { name: "Edit cell A1" });
+  await page.keyboard.press("ArrowRight");
+  await expect(inline).toHaveValue("=B1");
+  for (let i = 0; i < 7; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect(inline).toHaveValue("=B1:I1");
+  await expect(grid.getByRole("gridcell", { name: /^I1(?:\s|$)/ })).toBeInViewport();
+  await expect(inline).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(inline).toHaveValue("=J1");
+  await expect(grid.getByRole("gridcell", { name: /^J1(?:\s|$)/ })).toBeInViewport();
+  await expect(inline).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(origin).toBeInViewport();
+  await expect(origin).toHaveText("");
+});
+
+test("Calc jumps from the formula reference endpoint to data boundaries", /** Checks area navigation without leaving formula input. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  for (const address of ["J1", "K1", "A1"]) {
+    await name.fill(address);
+    await name.press("Enter");
+    if (address !== "A1") {
+      await page.keyboard.type("1");
+      await page.keyboard.press("Enter");
+    }
+  }
+  await page.keyboard.type("=");
+  const inline = page.getByRole("textbox", { name: "Edit cell A1" });
+  await page.keyboard.press("ArrowRight");
+  await expect(inline).toHaveValue("=B1");
+  await page.keyboard.press("Control+Shift+ArrowRight");
+  await expect(inline).toHaveValue("=B1:J1");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(inline).toHaveValue("=K1");
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(inline).toHaveValue("=J1");
+  await expect(inline).toBeFocused();
+  await page.keyboard.press("Escape");
+});

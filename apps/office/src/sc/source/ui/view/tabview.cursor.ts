@@ -42,15 +42,18 @@ export function GetAreaMoveEndPosition(
   const view = this.GetViewData();
   const doc = view.GetDocument();
   const tab = view.CurrentTabForData();
-  const [col, row] = GetBlockEnd.call(this);
+  const ref = view.IsRefMode();
+  const [col, row] = ref ? [view.GetRefEndX(), view.GetRefEndY()] : GetBlockEnd.call(this);
+  const virtualCol = legacy ? col : ref ? view.GetRefStartX() : view.GetCurX();
+  const virtualRow = legacy ? row : ref ? view.GetRefStartY() : view.GetCurY();
   const horizontal = dx !== 0;
   const count = horizontal ? dx : dy;
   const step = count < 0 ? -1 : 1;
   let endpoint = horizontal ? col : row;
   for (let i = 0; i < Math.abs(count); ++i) {
     const next = horizontal
-      ? doc.FindAreaPos(endpoint, legacy ? row : view.GetCurY(), tab, true, step)
-      : doc.FindAreaPos(legacy ? col : view.GetCurX(), endpoint, tab, false, step);
+      ? doc.FindAreaPos(endpoint, virtualRow, tab, true, step)
+      : doc.FindAreaPos(virtualCol, endpoint, tab, false, step);
     if (next === endpoint) break;
     endpoint = next;
   }

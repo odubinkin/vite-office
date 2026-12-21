@@ -111,3 +111,38 @@ test("Calc keeps the moving Shift endpoint visible and reveals the anchor again 
   await expect(name).toHaveValue("C2");
   await expect(anchor).toHaveAttribute("aria-selected", "false");
 });
+
+test("Calc restores the incoming axis through a merge and skips hidden neighbors", /** Verifies actual sheet commands and keyboard paths in both directions. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  const merged = grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ });
+  await expect(merged).toHaveAttribute("aria-colspan", "2");
+  await expect(merged).toHaveAttribute("aria-rowspan", "2");
+  await grid.getByRole("gridcell", { name: /^E5(?:\s|$)/ }).click();
+  for (const command of ["Format", "Columns", "Hide Columns"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+  await grid.getByRole("gridcell", { name: /^B5(?:\s|$)/ }).click();
+  for (const command of ["Format", "Rows", "Hide Rows"])
+    await page.getByRole("menuitem", { name: command, exact: true }).click();
+  await grid.getByRole("gridcell", { name: /^B4(?:\s|$)/ }).click();
+  for (const [key, address] of [
+    ["ArrowRight", "C3:D4"],
+    ["ArrowRight", "F4"],
+    ["ArrowLeft", "C3:D4"],
+    ["ArrowDown", "C6"],
+    ["ArrowRight", "D6"],
+    ["ArrowUp", "C3:D4"],
+    ["ArrowUp", "D2"],
+    ["ArrowDown", "C3:D4"],
+    ["ArrowLeft", "B3"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(address);
+  }
+});

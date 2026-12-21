@@ -384,9 +384,9 @@ export class CalcViewController {
   DragReference(position: ScAddress): void {
     referenceInput.DragReference.call(this, position);
   }
-  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend reference anchor. @returns Nothing. */
-  NavigateReference(dx: number, dy: number, extend: boolean): void {
-    referenceInput.NavigateReference.call(this, dx, dy, extend);
+  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend reference anchor. @param area - Jump to the next data boundary. @returns Nothing. */
+  NavigateReference(dx: number, dy: number, extend: boolean, area = false): void {
+    referenceInput.NavigateReference.call(this, dx, dy, extend, area);
   }
   /** Borrows current reference geometry for grid painting. @returns Reference or null. */
   ReferenceRange(): ScRange | null {

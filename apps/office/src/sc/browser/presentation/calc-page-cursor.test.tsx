@@ -225,3 +225,58 @@ it("retains the pane origin for whole-axis marks and reveals the row limit for p
   cleanup();
   session.Close();
 });
+
+it("tracks formula arrows over hidden rows and a merged range without moving the edit origin", /** Exercises native reference expansion through a hidden run and merge, followed by an ordinary step. @returns Nothing. */ () => {
+  const { session, c, table } = fixture(300, 122);
+  table.SetRowHidden(2, 5, true);
+  table.SetMergedCells(1, 7, 1, 13);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "=" });
+  const input = screen.getByRole("textbox", { name: "Edit cell A1" });
+  fireEvent.keyDown(input, { key: "ArrowRight" });
+  expect(input).toHaveValue("=B1");
+  for (const expected of ["=B1:B2", "=B1:B7", "=B1:B14"]) {
+    fireEvent.keyDown(input, { key: "Shift", shiftKey: true });
+    fireEvent.keyDown(input, { key: "ArrowDown", shiftKey: true });
+    fireEvent.keyUp(input, { key: "Shift" });
+    expect(input).toHaveValue(expected);
+  }
+  expect(c.viewport.firstRow).toBe(0);
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input).toHaveValue("=B15");
+  expect(c.viewport.firstRow).toBeGreaterThan(0);
+  expect(grid.scrollTop).toBeGreaterThan(0);
+  expect(c.Address()).toBe("A1");
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(c.Address()).toBe("A1");
+  cleanup();
+  session.Close();
+});
+
+it("preserves the incoming row and column through a merged block next to hidden lines", /** Exercises both axes and direction changes through the real grid dispatcher. @returns Nothing. */ () => {
+  const { session, c, table } = fixture(520, 280);
+  table.SetMergedCells(2, 2, 3, 3);
+  table.SetRowHidden(4, 5, true);
+  table.SetColHidden(4, 5, true);
+  c.Select(1, 3);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  for (const [key, address] of [
+    ["ArrowRight", "C3"],
+    ["ArrowRight", "G4"],
+    ["ArrowLeft", "C3"],
+    ["ArrowDown", "C7"],
+    ["ArrowRight", "D7"],
+    ["ArrowUp", "C3"],
+    ["ArrowUp", "D2"],
+    ["ArrowDown", "C3"],
+    ["ArrowLeft", "B3"],
+  ] as const) {
+    fireEvent.keyDown(grid, { key });
+    expect(c.Address()).toBe(address);
+  }
+  cleanup();
+  session.Close();
+});

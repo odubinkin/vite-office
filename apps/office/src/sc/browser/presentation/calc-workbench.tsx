@@ -300,6 +300,8 @@ export function CalcWorkbench({
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
+    // A browser sends a separate keydown for Shift before the range extension key.
+    if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(event.key)) return;
     if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
       return;
     const shortcut = FindCalcEditShortcut(event, frame);
@@ -314,7 +316,6 @@ export function CalcWorkbench({
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
       controller.inputHandler.IsFormulaMode() &&
       event.key.startsWith("Arrow") &&
-      !event.ctrlKey &&
       !event.metaKey &&
       !event.altKey
     ) {
@@ -331,6 +332,7 @@ export function CalcWorkbench({
             : 0,
         event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0,
         event.shiftKey,
+        event.ctrlKey,
       );
       return;
     }

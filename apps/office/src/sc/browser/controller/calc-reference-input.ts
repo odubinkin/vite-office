@@ -2,6 +2,7 @@
 import type { CalcViewController } from "./calc-view-controller";
 import { ESelection } from "../../../editeng/inc/ESelection";
 import { ScRange, ScAddress } from "../../inc/address";
+import { GetAreaMoveEndPosition } from "../../source/ui/view/tabview.cursor";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 /** Borrows the controller's sole draft and native UTF16 selection for the active browser edit view. @param this - Actual controller. @returns Nothing. */
 export function BindReferenceInput(this: CalcViewController): void {
@@ -76,28 +77,49 @@ export function ReferenceRange(this: CalcViewController): ScRange | null {
   return range;
 }
 
-/** Native TYPE reference-cursor motion uses ref end separately from the actual editing cell;TABLE/TOP arrows remain DOM caret input. @param this - Actual controller. @param dx - Column movement. @param dy - Row movement. @param extend - Shift extends the reference anchor. @returns Nothing. */
+/** Native TYPE reference-cursor motion uses ref end separately from the actual editing cell;TABLE/TOP arrows remain DOM caret input. @param this - Actual controller. @param dx - Column movement. @param dy - Row movement. @param extend - Shift extends the reference anchor. @param area - Jump to the next data boundary. @returns Nothing. */
 export function NavigateReference(
   this: CalcViewController,
   dx: number,
   dy: number,
   extend: boolean,
+  area = false,
 ): void {
   const data = this.viewData,
     view = this["viewShell"];
-  if (extend) {
-    view.ExpandReference(dx, dy);
-    this["Changed"]();
-    return;
+  const old: [number, number] = data.IsRefMode()
+    ? [data.GetRefEndX(), data.GetRefEndY()]
+    : [data.GetCurX(), data.GetCurY()];
+  const doc = data.GetDocument();
+  if (area) {
+    [dx, dy] = GetAreaMoveEndPosition.call(
+      view,
+      dx,
+      dy,
+      this.scModule.GetInputOptions().GetLegacyCellSelection(),
+    );
+    if (!dx && !dy) return;
   }
-  const active = data.IsRefMode();
-  const oldCol = active ? data.GetRefEndX() : data.GetCurX(),
-    oldRow = active ? data.GetRefEndY() : data.GetCurY();
-  const target = view.GetRelativeCursor(oldCol, oldRow, dx, dy);
+  const jump =
+    area && !(dx && old[0] + dx === doc.MaxCol()) && !(dy && old[1] + dy === doc.MaxRow());
+  const target = extend ? view.ExpandReference(dx, dy) : view.GetRelativeCursor(...old, dx, dy);
   if (!target) return;
-  const [col, row] = target;
-  if (view.CanSelectCell(col, row))
-    this.PointReference(new ScAddress(col, row, data.GetTabNumber()), false, false);
+  if (extend) {
+    // ExpandBlock aligns an entire row or column with the original edit position.
+    if (target[0] !== doc.MaxCol() || target[1] !== doc.MaxRow()) {
+      if (data.GetRefStartX() === 0 && target[0] === doc.MaxCol()) target[0] = data.GetCurX();
+      if (data.GetRefStartY() === 0 && target[1] === doc.MaxRow()) target[1] = data.GetCurY();
+    }
+    this["Changed"]();
+  } else {
+    if (
+      !view.CanSelectCell(...target) ||
+      !this.PointReference(new ScAddress(...target, data.GetTabNumber()), false, false)
+    )
+      return;
+  }
+  if (this["gridViewport"].FollowCursor(data, old, target, jump ? "jump" : "line"))
+    this["PublishView"](true);
 }
 
 /** Shows the original F9 formula preview without changing the selection or accepting the edit. @param this - Actual controller. @returns Nothing. */
