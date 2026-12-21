@@ -206,3 +206,50 @@ for (const width of [1280, 390]) {
     imported.document.Dispose();
   });
 }
+
+test("Writer sidebar spin buttons repeat only inside the pressed arrow", /** Checks VCL timings and final release through mounted paragraph controls. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/writer");
+  const field = page.getByRole("spinbutton", { name: "Above Paragraph Spacing", exact: true });
+  const up = page.getByRole("button", { name: "Increase Above Paragraph Spacing", exact: true });
+  const down = page.getByRole("button", { name: "Decrease Above Paragraph Spacing", exact: true });
+  await expect(up.locator("svg")).toBeVisible();
+  await expect(up).toHaveText("");
+  await expect(down).toBeDisabled();
+  await up.click();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("0.10 cm");
+  await down.click();
+  await expect(field).toHaveValue("0.00 cm");
+  await expect(down).toBeDisabled();
+  const box = await up.boundingBox();
+  if (!box) throw Error("Missing spin button");
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.clock.runFor(459);
+  await expect(field).toHaveValue("0.00 cm", { timeout: 1000 });
+  await page.clock.runFor(1);
+  await expect(field).toHaveValue("0.10 cm", { timeout: 1000 });
+  await page.clock.runFor(90);
+  await expect(field).toHaveValue("0.20 cm", { timeout: 1000 });
+  await page.mouse.move(x, y + box.height);
+  await page.clock.runFor(500);
+  await expect(field).toHaveValue("0.20 cm", { timeout: 1000 });
+  await page.mouse.move(x, y);
+  await page.clock.runFor(90);
+  await expect(field).toHaveValue("0.30 cm", { timeout: 1000 });
+  await page.mouse.up();
+  await page.clock.runFor(500);
+  await expect(field).toHaveValue("0.40 cm", { timeout: 1000 });
+  await page.mouse.down();
+  await page.mouse.move(x - 25, y);
+  await page.mouse.up();
+  await page.clock.runFor(500);
+  await expect(field).toHaveValue("0.40 cm", { timeout: 1000 });
+});

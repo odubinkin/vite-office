@@ -256,3 +256,30 @@ it("applies an explicit blank Reset without assigning a fabricated numeric zero"
   expect(field).toHaveValue("25.92 mm");
   expect(change).toHaveBeenCalledExactlyOnceWith(1469);
 });
+
+it("aligns sidebar steps on both sides of zero and consumes the wheel only in the focused field", /** Exercises native formatted spin motion without changing dialog steps. @returns Nothing. */ () => {
+  render(<Binding sidebar minimum={-1440} maximum={1440} initial={0} />);
+  const field = screen.getByRole("spinbutton");
+  expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(true);
+  expect(field).toHaveValue("0.00 cm");
+  field.focus();
+  for (const [typed, key, result] of [
+    ["1.27", "ArrowUp", "1.30 cm"],
+    ["1.27", "ArrowDown", "1.20 cm"],
+    ["-1.27", "ArrowUp", "-1.20 cm"],
+    ["-1.27", "ArrowDown", "-1.30 cm"],
+    ["-1.30", "ArrowDown", "-1.40 cm"],
+    ["1.27", "PageUp", "2.54 cm"],
+    ["1.27", "PageDown", "-2.54 cm"],
+  ]) {
+    fireEvent.change(field, { target: { value: typed } });
+    fireEvent.keyDown(field, { key });
+    expect(field).toHaveValue(result);
+  }
+  fireEvent.keyDown(field, { key: "ArrowUp", shiftKey: true });
+  expect(field).toHaveValue("-2.54 cm");
+  expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(false);
+  expect(field).toHaveValue("-2.50 cm");
+  expect(fireEvent.wheel(field, { deltaY: 1, ctrlKey: true })).toBe(true);
+  expect(field).toHaveValue("-2.50 cm");
+});

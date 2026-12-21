@@ -135,6 +135,7 @@ export function ParaPropertyPanel(props: ParaPropertyPanelProps): React.JSX.Elem
               index,
             ) => (
               <MetricSpinButton
+                sidebar
                 key={label}
                 aria-label={label}
                 title={label}
@@ -163,6 +164,7 @@ export function ParaPropertyPanel(props: ParaPropertyPanelProps): React.JSX.Elem
               index,
             ) => (
               <MetricSpinButton
+                sidebar
                 key={label}
                 aria-label={label}
                 title={label}

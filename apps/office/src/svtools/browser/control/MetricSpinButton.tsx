@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type InputHTMLAttributes,
 } from "react";
+import { SpinArrows } from "./SpinArrows";
 import { MetricSpinBinding } from "./metric-spin-binding";
 import { FieldUnit } from "../../../tools/inc/fldunit";
 import {
@@ -25,6 +26,7 @@ export interface MetricSpinButtonProps extends Omit<
   readonly maximum?: number;
   /** Native page Reset/assignment identity;ordinary twip notifications do not reset normalized input. */
   readonly resetKey?: unknown;
+  readonly sidebar?: boolean;
 }
 
 /** Presents native unit suffix entry without rounding untouched physical values back into the document. @param props - Twip binding,display unit and native bounds. @returns Metric entry. */
@@ -34,6 +36,7 @@ export function MetricSpinButton({
   unit = FieldUnit.CM,
   minimum = 0,
   maximum = 2147483647,
+  sidebar = false,
   resetKey,
   disabled = false,
   onBlur,
@@ -93,7 +96,11 @@ export function MetricSpinButton({
             event,
           ) => {
             onKeyDown?.(event);
-            if (event.defaultPrevented) return;
+            if (
+              event.defaultPrevented ||
+              (sidebar && (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey))
+            )
+              return;
             const key = event.key;
             if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) return;
             event.preventDefault();
@@ -101,48 +108,66 @@ export function MetricSpinButton({
               binding.Step(
                 key === "ArrowDown" || key === "PageDown" ? -1 : 1,
                 key === "PageUp" || key === "PageDown",
+                sidebar,
               ),
             );
           }
         }
       />
-      <span className="grid shrink-0 grid-rows-2">
-        {([1n, -1n] as const).map(
-          /** Presents native increase/decrease buttons. @param direction - Step sign. @returns Spin arrow. */ (
-            direction,
-          ) => (
-            <button
-              key={String(direction)}
-              type="button"
-              tabIndex={-1}
-              aria-label={
-                (direction > 0n ? "Increase " : "Decrease ") + (attributes["aria-label"] ?? "value")
-              }
-              disabled={
-                disabled ||
-                snapshot.value === undefined ||
-                (direction > 0n
-                  ? snapshot.value >= snapshot.maximum
-                  : snapshot.value <= snapshot.minimum)
-              }
-              className="border border-slate-300 px-1 text-[9px] leading-none disabled:text-slate-300"
-              onMouseDown={
-                /** Retains entry focus during native spinner use. @param event - Pointer down. @returns Nothing. */ (
-                  event,
-                ) => event.preventDefault()
-              }
-              onClick={
-                /** Applies a configured native step in the mounted entry. @returns Nothing. */ () => {
-                  (input.current as HTMLInputElement).focus();
-                  onValueChange(binding.Step(direction > 0n ? 1 : -1));
+      {sidebar ? (
+        <SpinArrows
+          input={input}
+          label={attributes["aria-label"] ?? "value"}
+          disableUp={disabled || snapshot.value === undefined || snapshot.value >= snapshot.maximum}
+          disableDown={
+            disabled || snapshot.value === undefined || snapshot.value <= snapshot.minimum
+          }
+          step={
+            /** Applies the native normalized step. @param direction - Spin direction. @returns Nothing. */ (
+              direction,
+            ) => onValueChange(binding.Step(direction, false, true))
+          }
+        />
+      ) : (
+        <span className="grid shrink-0 grid-rows-2">
+          {([1n, -1n] as const).map(
+            /** Presents native increase/decrease buttons. @param direction - Step sign. @returns Spin arrow. */ (
+              direction,
+            ) => (
+              <button
+                key={String(direction)}
+                type="button"
+                tabIndex={-1}
+                aria-label={
+                  (direction > 0n ? "Increase " : "Decrease ") +
+                  (attributes["aria-label"] ?? "value")
                 }
-              }
-            >
-              {direction > 0n ? "▴" : "▾"}
-            </button>
-          ),
-        )}
-      </span>
+                disabled={
+                  disabled ||
+                  snapshot.value === undefined ||
+                  (direction > 0n
+                    ? snapshot.value >= snapshot.maximum
+                    : snapshot.value <= snapshot.minimum)
+                }
+                className="border border-slate-300 px-1 text-[9px] leading-none disabled:text-slate-300"
+                onMouseDown={
+                  /** Retains entry focus during native spinner use. @param event - Pointer down. @returns Nothing. */ (
+                    event,
+                  ) => event.preventDefault()
+                }
+                onClick={
+                  /** Applies a configured native step in the mounted entry. @returns Nothing. */ () => {
+                    (input.current as HTMLInputElement).focus();
+                    onValueChange(binding.Step(direction > 0n ? 1 : -1));
+                  }
+                }
+              >
+                {direction > 0n ? "▴" : "▾"}
+              </button>
+            ),
+          )}
+        </span>
+      )}
     </span>
   );
 }

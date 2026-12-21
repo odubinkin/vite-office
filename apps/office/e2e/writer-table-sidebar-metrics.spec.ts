@@ -24,6 +24,13 @@ for (const width of [1280, 390]) {
     await expect(height).toHaveValue("0.04 cm");
     await page.getByRole("button", { name: "Redo", exact: true }).click();
     await expect(height).toHaveValue("1.27 cm");
+    const increase = panel.getByRole("button", { name: "Increase Row height", exact: true });
+    await expect(increase.locator("svg")).toBeVisible();
+    await increase.click();
+    await expect(height).toBeFocused();
+    await expect(height).toHaveValue("1.30 cm");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(height).toHaveValue("1.27 cm");
     const column = panel.getByRole("spinbutton", { name: "Column width", exact: true });
     await column.fill("2 in");
     await column.blur();

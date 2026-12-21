@@ -73,9 +73,12 @@ it("uses actual eight native modes and keeps mode/value editing open while prese
       ).GetLineHeight(),
     ).toBe(749);
     fireEvent.keyDown(value, { key: "PageUp" });
-    expect(value).toHaveValue("0.72″");
+    expect(value.getAttribute("aria-valuenow")).toBe(value.getAttribute("aria-valuemax"));
+    expect(screen.getByRole("button", { name: "Increase line spacing value" })).toBeDisabled();
     fireEvent.keyDown(value, { key: "PageDown" });
-    expect(value).toHaveValue("0.52″");
+    expect(value.getAttribute("aria-valuenow")).toBe(value.getAttribute("aria-valuemin"));
+    expect(screen.getByRole("button", { name: "Decrease line spacing value" })).toBeDisabled();
+    fireEvent.change(value, { target: { value: '0.51"' } });
     fireEvent.keyDown(value, { key: "ArrowDown" });
     expect(value).toHaveValue("0.50″");
     fireEvent.change(value, { target: { value: "invalid" } });

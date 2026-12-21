@@ -1,5 +1,6 @@
 /** @fileoverview Browser presentation of original paralinespacingcontrol.ui and its actual source controller. */
 import { useEffect, useId, useRef, useState } from "react";
+import { SpinArrows } from "../../../../svtools/browser/control/SpinArrows";
 import spacePara1 from "../../../../icon-themes/colibre_svg/cmd/lc_spacepara1.svg";
 import spacePara15 from "../../../../icon-themes/colibre_svg/cmd/lc_spacepara15.svg";
 import spacePara2 from "../../../../icon-themes/colibre_svg/cmd/lc_spacepara2.svg";
@@ -35,6 +36,7 @@ export function ParaLineSpacingControl(props: ParaLineSpacingControlProps): Reac
       new NativeControl(props.unit, props.state, props.item, true, props.dispatch, props.close),
   );
   const valueId = useId();
+  const input = useRef<HTMLInputElement>(null);
   const [, render] = useState(0),
     [text, setText] = useState<string | undefined>(),
     root = useRef<HTMLDivElement>(null);
@@ -84,13 +86,9 @@ export function ParaLineSpacingControl(props: ParaLineSpacingControlProps): Reac
       ) => value + 1,
     );
   }
-  /** Applies the original normalized spin increments through the actual field range. @param direction - Spin direction. @param page - Use original page increment. @returns Nothing. */
-  function stepField(direction: bigint, page: boolean): void {
-    const increments = field.get_increments(F.NONE);
-    field.set_value(
-      field.get_value(F.NONE) + direction * (page ? increments[1] : increments[0]),
-      F.NONE,
-    );
+  /** Applies formatted spin steps and range endpoints. @param direction - Spin sign. @param page - Page key. @returns Nothing. */
+  function stepField(direction: 1 | -1, page: boolean): void {
+    field.StepFormatted(direction, page);
     owner.LineSPDistAtHdl_Impl();
     setText(undefined);
     refresh();
@@ -160,6 +158,7 @@ export function ParaLineSpacingControl(props: ParaLineSpacingControlProps): Reac
           <label htmlFor={valueId}>Value:</label>
           <span className="inline-flex min-w-0 items-stretch">
             <input
+              ref={input}
               id={valueId}
               aria-label="Line spacing value"
               role="spinbutton"
@@ -197,42 +196,28 @@ export function ParaLineSpacingControl(props: ParaLineSpacingControlProps): Reac
                 /** Uses original normalized increments and limits. @param event - Real keyboard event. @returns Nothing. */ (
                   event,
                 ) => {
+                  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
                   if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) return;
                   event.preventDefault();
-                  stepField(event.key.endsWith("Down") ? -1n : 1n, event.key.startsWith("Page"));
+                  stepField(event.key.endsWith("Down") ? -1 : 1, event.key.startsWith("Page"));
                 }
               }
             />
-            <span className="grid shrink-0 grid-rows-2">
-              {([1n, -1n] as const).map(
-                /** Presents the original numeric field spin arrows. @param direction - Native spin direction. @returns Pointer control. */
-                (direction) => (
-                  <button
-                    type="button"
-                    key={String(direction)}
-                    tabIndex={-1}
-                    disabled={!owner.valueEnabled}
-                    aria-label={
-                      direction === 1n
-                        ? "Increase line spacing value"
-                        : "Decrease line spacing value"
-                    }
-                    className="border border-slate-300 px-1 text-[8px] leading-none disabled:opacity-50"
-                    onMouseDown={
-                      /** Keeps the native entry's keyboard focus on pointer spin. @param event - Actual pointer. @returns Nothing. */ (
-                        event,
-                      ) => event.preventDefault()
-                    }
-                    onClick={
-                      /** Uses the same native numeric step as arrow keys. @returns Nothing. */ () =>
-                        stepField(direction, false)
-                    }
-                  >
-                    {direction === 1n ? "▴" : "▾"}
-                  </button>
-                ),
-              )}
-            </span>
+            <SpinArrows
+              input={input}
+              label="line spacing value"
+              disableUp={
+                !owner.valueEnabled || field.get_value(F.NONE) >= field.get_range(F.NONE)[1]
+              }
+              disableDown={
+                !owner.valueEnabled || field.get_value(F.NONE) <= field.get_range(F.NONE)[0]
+              }
+              step={
+                /** Uses the normalized field step. @param direction - Spin direction. @returns Nothing. */ (
+                  direction,
+                ) => stepField(direction, false)
+              }
+            />
           </span>
         </div>
       </fieldset>

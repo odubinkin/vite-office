@@ -186,6 +186,7 @@ export function TableEditPanel(
               <label key={entry.url} className="grid min-w-0 gap-1 text-xs">
                 {entry.label}:
                 <MetricSpinButton
+                  sidebar
                   aria-label={entry.label}
                   className="w-full min-w-0 rounded border border-slate-300 px-1 text-sm"
                   value={
@@ -263,6 +264,7 @@ export function TableEditPanel(
               <label key={entry.label} className="grid min-w-0 gap-1 text-xs">
                 {entry.label}:
                 <MetricSpinButton
+                  sidebar
                   aria-label={entry.label}
                   className="w-full min-w-0 rounded border border-slate-300 px-1 text-sm"
                   value={entry.value}

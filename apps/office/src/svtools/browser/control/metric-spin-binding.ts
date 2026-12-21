@@ -156,15 +156,18 @@ export class MetricSpinBinding {
     this.text = this.defined ? this.Format() : "";
     this.Publish();
   }
-  /** Native step operates on the retained normalized numeric state after pending text parsing. @param direction - Step sign. @param page - Whole page increment selection. @returns Physical twip notification. */
-  Step(direction: 1 | -1, page = false): number {
+  /** Native step operates on the retained normalized numeric state after pending text parsing. @param direction - Step sign. @param page - Page key selection. @param formatted - Use the VCL formatted field step and endpoints. @returns Physical twip notification. */
+  Step(direction: 1 | -1, page = false, formatted = false): number {
     this.model.set_text(this.text, this.configuration.decimal, this.configuration.alternate);
-    const increments = this.model.get_increments(FieldUnit.NONE),
-      increment = page ? increments[1] : increments[0];
-    this.model.set_value(
-      this.model.get_value(FieldUnit.NONE) + BigInt(direction) * increment,
-      FieldUnit.NONE,
-    );
+    if (formatted) this.model.StepFormatted(direction, page);
+    else {
+      const increments = this.model.get_increments(FieldUnit.NONE),
+        increment = page ? increments[1] : increments[0];
+      this.model.set_value(
+        this.model.get_value(FieldUnit.NONE) + BigInt(direction) * increment,
+        FieldUnit.NONE,
+      );
+    }
     const value = Number(this.model.denormalize(this.model.get_value(FieldUnit.TWIP)));
     this.pendingFeedback = value;
     this.defined = true;

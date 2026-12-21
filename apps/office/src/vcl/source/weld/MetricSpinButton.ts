@@ -70,6 +70,21 @@ export class MetricSpinButton {
   get_value(unit: FieldUnit): bigint {
     return this.ConvertValue(this.value, this.unit, unit);
   }
+  /** Applies VCL FormattedField Up/Down or Last/First on the scaled value. @param direction - Step sign. @param boundary - Move directly to a range endpoint. @returns Nothing. */
+  StepFormatted(direction: 1 | -1, boundary = false): void {
+    if (boundary) {
+      this.set_value(direction === 1 ? this.maximum : this.minimum, FieldUnit.NONE);
+      return;
+    }
+    if (this.step === 0n) return;
+    const remainder = this.value % this.step;
+    // The remainder has the sign of the value. Toward zero, drop it without stepping past the nearest multiple.
+    const advance = direction === 1 ? remainder >= 0n : remainder <= 0n;
+    this.set_value(
+      this.value - remainder + (advance ? BigInt(direction) * this.step : 0n),
+      FieldUnit.NONE,
+    );
+  }
   /** Original normalize. @param value - Unscaled value. @returns Scaled value. */
   normalize(value: bigint): bigint {
     return normalize(value, this.digits);
