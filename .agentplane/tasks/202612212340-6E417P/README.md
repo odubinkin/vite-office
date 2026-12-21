@@ -1,10 +1,11 @@
 ---
 id: "202612212340-6E417P"
 title: "Align Calc AutoFilter search timing and date tree traversal"
-status: "DOING"
+result_summary: "Aligned AutoFilter search timing and date branch navigation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
   findings:
     - "Restartable search preserves displayed checks until expiry and date arrow travel preserves checks."
-commit: null
+commit:
+  hash: "00e688328f5ee5bce5d7b9043a2c7c41a63a8bbb"
+  message: "🐛 6E417P code: match Calc checklist search timing and date branch navigation"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc incremental AutoFilter search timing and keyboard travel inside date branches."
+  -
+    author: "CODER"
+    body: "Verified: Verified the 350 ms delay, current check acceptance and tree navigation in 21 unit and 3 browser checks, plus typecheck, build and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 00e688328 with 21 focused Calc checks and 3 Chrome tests including date tree parent focus and page travel, build, scoped lint, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T23:45:37.044Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified the 350 ms delay, current check acceptance and tree navigation in 21 unit and 3 browser checks, plus typecheck, build and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:44:26.821Z"
+doc_updated_at: "2026-12-21T23:45:37.044Z"
 doc_updated_by: "CODER"
 description: "Audit connected incremental filtering, immediate acceptance, cancellation and date branch keyboard movement against upstream checklist behavior without new commands."
 sections:
