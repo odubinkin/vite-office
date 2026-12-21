@@ -1,10 +1,11 @@
 ---
 id: "202612211228-ENXV03"
 title: "Keep Calc conditional formatting icons available without a reference checkout"
-status: "DOING"
+result_summary: "Packaged 56 native bitmaps and corrected Calc conditional icon scaling."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScCellIconSet.test.tsx"
   findings:
     - "Isolated build now displays and updates Calc icons at both 100 and 110 percent zoom."
-commit: null
+commit:
+  hash: "b5d5b252f541705f04200f1e74d2c34767d3fa9b"
+  message: "🐛 ENXV03 code: package Calc conditional icons and scale them with the worksheet"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc conditional format icon mapping and build resources."
+  -
+    author: "CODER"
+    body: "Verified: Calc conditional icons and worksheet scaling pass the targeted isolated build and browser checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b5d5b252f with isolated build, five Chrome checks, 22 Calc unit checks, bitmap identity and type/lint checks."
+  -
+    type: "status"
+    at: "2026-12-21T12:34:19.957Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc conditional icons and worksheet scaling pass the targeted isolated build and browser checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:33:07.577Z"
+doc_updated_at: "2026-12-21T12:34:19.959Z"
 doc_updated_by: "CODER"
 description: "Validate existing conditional icon bitmap mapping and painting against Calc. Restore missing resources in the tracked browser build and verify real ODS painting without vendor in the build context."
 sections:
