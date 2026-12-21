@@ -1,10 +1,11 @@
 ---
 id: "202612211123-JCJCHS"
 title: "Audit Calc cell arrow movement and range extension"
-status: "DOING"
+result_summary: "Aligned Calc selection feedback with native range movement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview2.ts"
   findings:
     - "The two stale name-box values reproduced in Chrome now match the selected ranges and repeated keyboard selection is published."
-commit: null
+commit:
+  hash: "d4adc5172f2b7d409c78ccc60ca153a9f2ea2947"
+  message: "🐛 JCJCHS code: refresh Calc range feedback on Shift travel and repeated selections"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc arrow key movement and selection."
+  -
+    author: "CODER"
+    body: "Verified: Calc cell navigation and range selection feedback pass the focused checks and static validation."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d4adc5172 with 58 focused unit tests, 9 Chrome checks, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T11:29:58.115Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc cell navigation and range selection feedback pass the focused checks and static validation."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:28:44.448Z"
+doc_updated_at: "2026-12-21T11:29:58.116Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc keyboard cell movement and Shift selection against upstream ScTabView including merged and hidden cells. Correct mismatches without new commands, dialog or file workflow changes."
 sections:
