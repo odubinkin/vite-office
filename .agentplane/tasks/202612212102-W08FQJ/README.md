@@ -1,10 +1,11 @@
 ---
 id: "202612212102-W08FQJ"
 title: "Align Writer deletion of another author's pending table insertion"
-status: "DOING"
+result_summary: "Preserved earlier authorship and identity under Writer table deletion and review."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
   findings:
     - "Imported ODT row acceptance, original change identity and marker history passed alongside same-author cases."
-commit: null
+commit:
+  hash: "12065a09b759739635b392a15ce2783c98edf6fe"
+  message: "🐛 W08FQJ code: preserve foreign insertions under tracked Writer table deletions"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer deletion over another author's pending row or column insertion."
+  -
+    author: "CODER"
+    body: "Verified: Writer foreign insertion review passed 77 targeted tests, four Chrome scenarios, build, typecheck and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 12065a09b with 77 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T21:08:57.667Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer foreign insertion review passed 77 targeted tests, four Chrome scenarios, build, typecheck and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:07:46.550Z"
+doc_updated_at: "2026-12-21T21:08:57.668Z"
 doc_updated_by: "CODER"
 description: "Trace and correct tracked row and column deletion over a different author's insertion including review and undo behavior. Verify with focused Writer checks."
 sections:
