@@ -27,20 +27,41 @@ export function calcGridScrollStep(
   return direction * Math.max(1, axis.Extent(index, index));
 }
 
-/** Measures the pointer relative to the current cell of its independently visible pane. @param grid - Actual browser grid. @param pointer - Location in browser client pixels. @param geometry - Current measured logical pane device. @param view - Native view data. @param snap - Whether to measure the full cell merge for GetMouseQuadrant. @returns Native position and physical panning direction. */
+/** Maps the browser client to ScGridWindow, excluding the separate header and outline windows.
+ * @param grid - Scrollable grid.
+ * @param pointer - Captured client point.
+ * @param geometry - Worksheet insets.
+ * @param selection - Apply the zero pixel adjustment from ScViewFunctionSet::SetCursorAtPoint.
+ * @returns Coordinates and extents of the worksheet body.
+ */
+export function calcGridBodyPoint(
+  grid: HTMLDivElement,
+  pointer: CalcGridClientPoint,
+  geometry: CalcGridPointerGeometry,
+  selection = false,
+) {
+  const bounds = grid.getBoundingClientRect();
+  const x = calcGridInlineOffset(grid, pointer.clientX) - geometry.headerWidth;
+  const y = pointer.clientY - bounds.top - grid.clientTop - geometry.headerHeight;
+  return {
+    x: selection && x === 0 ? -1 : x,
+    y: selection && y === 0 ? -1 : y,
+    width: (grid.clientWidth || bounds.width || Infinity) - geometry.headerWidth,
+    height: (grid.clientHeight || bounds.height || Infinity) - geometry.headerHeight,
+  };
+}
+
+/** Measures the pointer relative to the current cell of its independently visible pane. @param grid - Actual browser grid. @param pointer - Location in browser client pixels. @param geometry - Current measured logical pane device. @param view - Native view data. @param snap - Measure the full merge for GetMouseQuadrant and apply selection edges for AutoFill. @returns Native position and physical panning direction. */
 export function measureCalcGridPointer(
   grid: HTMLDivElement,
   pointer: CalcGridClientPoint,
   geometry: CalcGridPointerGeometry,
   view: ScViewData,
-  snap = false,
+  snap: boolean | "fill" = false,
 ) {
-  const { xAxis, yAxis, headerWidth, headerHeight } = geometry;
-  const bounds = grid.getBoundingClientRect();
-  const physicalX = calcGridInlineOffset(grid, pointer.clientX);
-  const physicalY = pointer.clientY - bounds.top;
-  const x = physicalX - headerWidth;
-  const y = physicalY - headerHeight;
+  const { xAxis, yAxis } = geometry;
+  const body = calcGridBodyPoint(grid, pointer, geometry, snap === "fill");
+  const { x, y, width, height } = body;
   const xBand = xAxis.BandAt(x);
   const yBand = yAxis.BandAt(y);
   const document = view.GetDocument();
@@ -58,15 +79,14 @@ export function measureCalcGridPointer(
     height: yAxis.Extent(row, snap && merge ? merge.aEnd.Row() : row),
     rtl: grid.dir === "rtl",
   };
-  const width = grid.clientWidth || bounds.width;
-  const height = grid.clientHeight || bounds.height;
   return {
     point,
+    body,
     xBand,
     yBand,
-    inside: x >= 0 && y >= 0 && physicalX < (width || Infinity) && physicalY < (height || Infinity),
-    dx: physicalX < 0 ? -1 : width && physicalX >= width ? 1 : 0,
-    dy: physicalY < 0 ? -1 : height && physicalY >= height ? 1 : 0,
+    inside: x >= 0 && y >= 0 && x < width && y < height,
+    dx: x < 0 ? -1 : x >= width ? 1 : 0,
+    dy: y < 0 ? -1 : y >= height ? 1 : 0,
   };
 }
 
@@ -84,10 +104,10 @@ export function calcSelectionDelay(
   const bounds = grid.getBoundingClientRect();
   const host = grid.ownerDocument.defaultView;
   const rtl = grid.dir === "rtl";
-  const left = bounds.left + (rtl ? 0 : geometry.headerWidth);
-  const right = bounds.left + grid.clientWidth - (rtl ? geometry.headerWidth : 0);
-  const top = bounds.top + geometry.headerHeight;
-  const bottom = bounds.top + grid.clientHeight;
+  const left = bounds.left + grid.clientLeft + (rtl ? 0 : geometry.headerWidth);
+  const right = bounds.left + grid.clientLeft + grid.clientWidth - (rtl ? geometry.headerWidth : 0);
+  const top = bounds.top + grid.clientTop + geometry.headerHeight;
+  const bottom = bounds.top + grid.clientTop + grid.clientHeight;
   const acceleration = Math.max(
     0,
     (left - pointer.clientX) / Math.max(1, left),

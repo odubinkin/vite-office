@@ -288,3 +288,46 @@ it("promotes a fixed leading pane and stops native AutoFill scrolling when the p
     closeFixture(Close);
   }
 });
+
+it.each([
+  { rtl: false, hidden: false },
+  { rtl: true, hidden: false },
+  { rtl: false, hidden: true },
+  { rtl: true, hidden: true },
+])(
+  "scrolls AutoFill back at the worksheet origin (rtl=$rtl, hidden=$hidden)",
+  /** Tracks both leading worksheet edges inside the same browser grid. @param options - Layout. @param options.rtl - Mirrored columns. @param options.hidden - Hide both headers. @returns Nothing. */ ({
+    rtl,
+    hidden,
+  }) => {
+    const { controller, point, dispatch, Close } = setup();
+    try {
+      act(
+        /** Sets the actual sheet direction and header visibility. @returns Nothing. */ () => {
+          if (rtl) dispatch.Execute(".uno:SheetRightToLeft");
+          if (hidden) dispatch.Execute(".uno:ViewRowColumnHeaders");
+        },
+      );
+      const from = point(1, 1);
+      if (rtl) from.clientX = 900 - from.clientX;
+      fireEvent.pointerDown(handle(), { ...from, button: 0 });
+      fireEvent.pointerMove(window, { ...from, clientX: rtl ? -10 : 910, clientY: 530 });
+      const { firstRow, firstColumn } = controller.viewport;
+      expect(firstRow).toBeGreaterThan(0);
+      expect(firstColumn).toBeGreaterThan(0);
+      const { left, top } = calcGridInsets(controller.viewData, controller.viewport.rowHeight);
+      expect(left === 0 && top === 0).toBe(hidden);
+      const edgeX = hidden ? 0 : left - 1;
+      fireEvent.pointerMove(window, {
+        ...from,
+        clientX: rtl ? 900 - edgeX : edgeX,
+        clientY: hidden ? 0 : top - 1,
+      });
+      expect(controller.viewport.firstRow).toBeLessThan(firstRow);
+      expect(controller.viewport.firstColumn).toBeLessThan(firstColumn);
+      fireEvent.pointerCancel(window, from);
+    } finally {
+      closeFixture(Close);
+    }
+  },
+);

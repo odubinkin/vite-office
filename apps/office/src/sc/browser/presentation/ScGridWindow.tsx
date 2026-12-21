@@ -23,7 +23,6 @@ import type { SvxHorJustifyItem } from "../../../editeng/inc/justifyitem";
 import type { ScTable } from "../../inc/table";
 import {
   calcGridInsets,
-  calcGridInlineOffset,
   columnLabel,
   cellInsets,
   firstVisible,
@@ -61,7 +60,7 @@ import { browserColor } from "../../../vcl/browser/color";
 import { ScAddress } from "../../inc/address";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScGridWindowProps } from "./ScGridWindow.types";
-import { calcSelectionDelay } from "./calc-grid-pointer";
+import { calcGridBodyPoint, calcSelectionDelay } from "./calc-grid-pointer";
 import { ScDragRectOverlay } from "./ScDragRectOverlay";
 import { useScBlockDrag } from "./use-sc-block-drag";
 import { ScRangeFinderOverlay } from "./ScRangeFinderOverlay";
@@ -231,25 +230,21 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     },
     [inputMode],
   );
-  /** Maps the actual browser pointer through native visible row/column geometry. @param pointer - Window pointer. @returns Native cell. */
+  /** Maps the actual browser pointer through native visible row/column geometry. @param target - Browser hit target. @param body - Coordinates relative to the worksheet. @returns Native cell. */
   function pointerCell(
-    pointer: Pick<globalThis.PointerEvent, "clientX" | "clientY" | "target">,
+    target: EventTarget | null,
+    body: ReturnType<typeof calcGridBodyPoint>,
   ): ScAddress {
-    const target = pointer.target;
     if (target instanceof Element) {
       const cell = target.closest<HTMLElement>("[data-calc-column][data-calc-row]");
       if (cell)
         return new ScAddress(Number(cell.dataset.calcColumn), Number(cell.dataset.calcRow), tab);
     }
     const current = currentViewport.current;
-    const bounds = (grid.current as HTMLElement).getBoundingClientRect();
+    const { x, y } = body;
     return new ScAddress(
-      new CalcGridAxis(table, current, true, document.MaxCol(), factor).Hit(
-        calcGridInlineOffset(grid.current as HTMLElement, pointer.clientX) - headerWidth,
-      ),
-      new CalcGridAxis(table, current, false, document.MaxRow(), factor).Hit(
-        pointer.clientY - bounds.top - headerHeight,
-      ),
+      new CalcGridAxis(table, current, true, document.MaxCol(), factor).Hit(x),
+      new CalcGridAxis(table, current, false, document.MaxRow(), factor).Hit(y),
       tab,
     );
   }
@@ -268,20 +263,17 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     /** Maps real client geometry before revealing the endpoint,then repeats only while the pointer is outside the client. @param pointer - Current pointer coordinates. @returns Nothing. */
     function move(pointer: Pick<globalThis.PointerEvent, "clientX" | "clientY" | "target">): void {
       stopRepeat();
-      const position = pointerCell(pointer);
+      const client = grid.current as HTMLDivElement;
+      const body = calcGridBodyPoint(client, pointer, geometry, kind === "cell");
+      const position = pointerCell(pointer.target, body);
       props.onDrag?.(position, kind);
       props.onReveal?.(position, kind);
-      const client = grid.current as HTMLDivElement,
-        bounds = client.getBoundingClientRect();
-      const inlinePosition = calcGridInlineOffset(client, pointer.clientX);
+      const { x, y, width, height } = body;
       const outside =
         client.clientHeight > 0 &&
         client.clientWidth > 0 &&
-        ((kind !== "row" &&
-          (inlinePosition <= headerWidth || inlinePosition >= client.clientWidth)) ||
-          (kind !== "column" &&
-            (pointer.clientY <= bounds.top + headerHeight ||
-              pointer.clientY >= bounds.top + client.clientHeight)));
+        ((kind !== "row" && (x < 0 || x >= width)) ||
+          (kind !== "column" && (y < 0 || y >= height)));
       if (outside)
         timer = setTimeout(
           /** Repeats actual pointer hit testing after viewport movement. @returns Nothing. */ () =>
@@ -300,7 +292,10 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
             pointer &&
             (pointer.clientX !== event.clientX || pointer.clientY !== event.clientY)
           ) {
-            const position = pointerCell(pointer);
+            const position = pointerCell(
+              pointer.target,
+              calcGridBodyPoint(grid.current as HTMLDivElement, pointer, geometry, kind === "cell"),
+            );
             props.onDrag?.(position, kind);
             props.onReveal?.(position, kind);
           }

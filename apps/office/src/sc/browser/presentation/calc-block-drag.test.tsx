@@ -265,3 +265,30 @@ it("copies into a shifted strip and links empty as well as populated source cell
     vi.restoreAllMocks();
   }
 });
+
+it("scrolls a marked block back from the first 20 pixels of the worksheet body", /** Exercises both axes without allowing a drop on a header. @returns Nothing. */ () => {
+  const { controller, point, Close } = setup();
+  try {
+    const from = point(1, 2);
+    fireEvent.pointerDown(screen.getByRole("gridcell", { name: /^B3(?:\s|$)/ }), {
+      ...from,
+      button: 0,
+    });
+    fireEvent.pointerMove(window, { ...from, clientX: 899, clientY: 519 });
+    const { firstRow, firstColumn } = controller.viewport;
+    expect(firstRow).toBeGreaterThan(0);
+    expect(firstColumn).toBeGreaterThan(0);
+    const { left, top } = calcGridInsets(controller.viewData, controller.viewport.rowHeight);
+    fireEvent.pointerMove(window, { ...from, clientX: left + 20, clientY: top + 20 });
+    expect(controller.viewport.firstRow).toBe(firstRow);
+    expect(controller.viewport.firstColumn).toBe(firstColumn);
+    fireEvent.pointerMove(window, { ...from, clientX: left + 19, clientY: top + 19 });
+    expect(controller.viewport.firstRow).toBeLessThan(firstRow);
+    expect(controller.viewport.firstColumn).toBeLessThan(firstColumn);
+    fireEvent.pointerCancel(window, from);
+  } finally {
+    cleanup();
+    Close();
+    vi.restoreAllMocks();
+  }
+});

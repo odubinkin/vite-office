@@ -9,7 +9,6 @@ import {
   type ScPrivateDrop,
 } from "../../source/ui/view/gridwin.drag-drop";
 import type { ScCellDragSource } from "../../source/ui/view/select";
-import { calcGridInlineOffset } from "./calc-grid-axis";
 import {
   calcGridScrollStep,
   measureCalcGridPointer,
@@ -38,11 +37,16 @@ type BlockDragPointer = Pick<
 const dragThreshold = 4;
 const dropScrollSensitive = 20;
 
-/** Applies the native DropScroll sensitive edge in client pixels. @param position - Client position. @param extent - Visible pane client size. @returns Logical step. */
-function dropScrollDirection(position: number, extent: number): number {
+/** Applies the native DropScroll sensitive edge in client pixels. @param position - Client position. @param extent - Visible pane client size. @param first - Pane origin. @param maximum - Last worksheet index. @returns Logical step. */
+function dropScrollDirection(
+  position: number,
+  extent: number,
+  first: number,
+  maximum: number,
+): number {
   if (extent <= dropScrollSensitive * 3) return 0;
-  if (position < dropScrollSensitive) return -1;
-  return position >= extent - dropScrollSensitive ? 1 : 0;
+  if (position < dropScrollSensitive) return first > 0 ? -1 : 0;
+  return first < maximum && position >= extent - dropScrollSensitive ? 1 : 0;
 }
 
 /** Borrows window tracking and latest pane geometry through the original marked-area wait and drag lifetime. @param gridRef - Mounted worksheet client. @param view - Actual view data. @param geometry - Current measured panel. @param bindings - Native selection callbacks. @param enabled - Gesture admission. @returns Drag start, cursor and accepted drop frame. */
@@ -114,14 +118,18 @@ export function useScBlockDrag(
         ...(target ? { drop: target } : {}),
         cursor: !target ? "not-allowed" : target.action === "link" ? "alias" : target.action,
       });
-      const bounds = grid.getBoundingClientRect();
+      const { x, y, width, height } = measurement.body;
       const dx = dropScrollDirection(
-        calcGridInlineOffset(grid, pointer.clientX),
-        grid.clientWidth || bounds.width,
+        x,
+        width,
+        measurement.xBand.first,
+        view.GetDocument().MaxCol(),
       );
       const dy = dropScrollDirection(
-        pointer.clientY - bounds.top,
-        grid.clientHeight || bounds.height,
+        y,
+        height,
+        measurement.yBand.first,
+        view.GetDocument().MaxRow(),
       );
       if (!measurement.inside || (!dx && !dy)) return;
       const left = measurement.xBand.leading;

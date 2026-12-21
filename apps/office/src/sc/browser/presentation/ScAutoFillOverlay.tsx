@@ -181,7 +181,7 @@ export function ScAutoFillOverlay({
         pointer,
         inner,
         view,
-        true,
+        "fill",
       );
       const promoteX = fixedX && leadingX && !xBand.leading;
       const promoteY = fixedY && leadingY && !yBand.leading;
