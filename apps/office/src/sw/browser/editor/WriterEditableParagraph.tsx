@@ -366,6 +366,7 @@ export function WriterEditableParagraph({
           data-writer-node-index={paragraph.nodeIndex}
           data-writer-fragment-start={fragmentStart}
           data-writer-fragment-end={fragmentEnd}
+          data-writer-has-follow={fragmentEnd < paragraph.text.length || undefined}
           ref={
             /** Retains the mounted paragraph projection. @param element - Mounted paragraph or null. @returns Nothing. */ (
               element,

@@ -530,3 +530,84 @@ for (const target of ["body", "table"] as const) {
     }
   });
 }
+
+for (const action of ["travel", "edit", "replace"] as const) {
+  test(`Writer split paragraph ${action} stays on the caret page at a shared boundary`, /** Checks the third physical page of one paragraph. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 570 });
+    await page.goto("/writer");
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    const text = "A short sample of wrapping text. ".repeat(500);
+    await page.keyboard.insertText(text);
+    const frames = body.locator("[data-writer-paragraph-id]");
+    const third = frames.nth(2);
+    await expect(third).toBeVisible();
+    await third.click({ position: { x: 40, y: 8 } });
+    await page.keyboard.press("Home");
+    const start = Number(await third.getAttribute("data-writer-fragment-start"));
+    expect(start).toBeGreaterThan(1000);
+    const read =
+      /** Measures paragraph-relative focus and viewport clipping. @returns Active offset, physical page and visibility. */ () =>
+        canvas.evaluate((el) => {
+          const sel = window.getSelection();
+          if (!sel?.focusNode) return;
+          const p = (
+            sel.focusNode instanceof Element ? sel.focusNode : sel.focusNode.parentElement
+          )?.closest<HTMLElement>("[data-writer-paragraph-id]");
+          if (!p) return;
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          range.setEnd(sel.focusNode, sel.focusOffset);
+          const offset = Number(p.dataset.writerFragmentStart) + range.toString().length;
+          range.collapse(false);
+          const rect = range.getBoundingClientRect(),
+            clip = el.getBoundingClientRect();
+          return {
+            offset,
+            page: Number(p.closest<HTMLElement>("[data-writer-page]")?.dataset.writerPage),
+            visible: rect.height > 0 && rect.top >= clip.top - 1 && rect.bottom <= clip.bottom + 1,
+            scrolled: el.scrollTop > 1000,
+          };
+        });
+    /** Checks model offset and the actual line independently of page height. @param offset - Paragraph position. @param physicalPage - Target page. @returns Completion. */
+    async function checkCaret(offset: number, physicalPage: number) {
+      await expect
+        .poll(read, { timeout: 2500 })
+        .toMatchObject({ offset, page: physicalPage, visible: true, scrolled: true });
+    }
+    await checkCaret(start, 3);
+    if (action === "edit") {
+      await page.keyboard.type("!");
+      await checkCaret(start + 1, 3);
+      await page.keyboard.press("Control+z");
+      await checkCaret(start, 3);
+      await page.keyboard.press("Control+y");
+      await checkCaret(start + 1, 3);
+      await page.keyboard.press("Backspace");
+    } else {
+      await page.keyboard.press("ArrowLeft");
+      await checkCaret(start - 1, 2);
+      await page.keyboard.press("ArrowRight");
+      await checkCaret(start, 3);
+      await page.keyboard.press("Shift+ArrowLeft");
+      await checkCaret(start - 1, 2);
+      if (action === "replace") {
+        await page.keyboard.type("!");
+        const content =
+          /** Joins the projected fragments without synthesizing paragraph breaks. @returns Paragraph text. */ async () =>
+            (await frames.allTextContents()).join("");
+        await expect.poll(content).toBe(text.slice(0, start - 1) + "!" + text.slice(start));
+        await expect.poll(read).toMatchObject({ offset: start, visible: true, scrolled: true });
+        await page.keyboard.press("Control+z");
+        await expect.poll(content).toBe(text);
+        await expect.poll(read).toMatchObject({ visible: true, scrolled: true });
+        return;
+      }
+      await page.keyboard.press("ArrowRight");
+    }
+    await checkCaret(start, 3);
+  });
+}

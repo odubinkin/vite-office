@@ -224,10 +224,19 @@ it("steps from the active text endpoint across a page split and a paragraph boun
   const host = document.createElement("div");
   host.dataset.writerEditingHost = "";
   host.innerHTML =
-    '<p data-writer-paragraph-id="a" data-writer-fragment-start="0" data-writer-fragment-end="2">אב</p><p data-writer-paragraph-id="a" data-writer-fragment-start="2" data-writer-fragment-end="4">😀</p><p data-writer-paragraph-id="b" data-writer-fragment-start="0" data-writer-fragment-end="1">Z</p>';
+    '<p data-writer-paragraph-id="a" data-writer-fragment-start="0" data-writer-fragment-end="2" data-writer-has-follow="true">אב</p><p data-writer-paragraph-id="a" data-writer-fragment-start="2" data-writer-fragment-end="4">😀</p><p data-writer-paragraph-id="b" data-writer-fragment-start="0" data-writer-fragment-end="1">Z</p>';
   const [first, second, last] = host.querySelectorAll("p");
   if (!first || !second || !last) throw Error("Missing frames");
   const point = { paragraphId: "a", offset: 2 };
+  expect(
+    writerArrowTarget(first, { ...point, offset: 1 }, "ArrowRight", undefined, false),
+  ).toMatchObject({ point: { offset: 2 } });
+  expect(writerArrowTarget(first, point, "ArrowRight", undefined, false)).toMatchObject({
+    point: { offset: 4 },
+  });
+  expect(writerArrowTarget(second, point, "ArrowLeft", undefined, false)).toMatchObject({
+    point: { offset: 1 },
+  });
   expect(writerArrowTarget(first, point, "ArrowRight", undefined, "releaseText")).toMatchObject({
     point: { offset: 4 },
   });

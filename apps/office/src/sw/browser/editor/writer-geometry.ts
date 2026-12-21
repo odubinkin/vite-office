@@ -308,9 +308,8 @@ export function writerLineTarget(
       }
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.
-    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
     let distance = Infinity;
-    for (const part of segmenter.segment(range.toString() + " ")) {
+    for (const part of textSegmenters.grapheme.segment(range.toString() + " ")) {
       const candidate = line.start - start + part.index;
       const delta = Math.abs(inlineCaret(frame, candidate, targetVertical) - inline);
       if (delta < distance) {
@@ -332,7 +331,7 @@ function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forwar
     /** Preserves only the model text, excluding painted expansions. @param node - Text portion. @returns Native units. */
     (node) => node.data,
   ).join("");
-  const segment = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+  const segment = textSegmenters.grapheme
     .segment(text)
     .containing(point.offset - start - (forward ? 0 : 1));
   if (!segment) return;
@@ -341,6 +340,7 @@ function stepInlineText(source: HTMLElement, point: WriterCursorPosition, forwar
 }
 
 const textSegmenters = {
+  grapheme: new Intl.Segmenter(undefined, { granularity: "grapheme" }),
   word: wordSegments,
   sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
 };
@@ -446,15 +446,24 @@ export function writerArrowTarget(
   if (point.inFrontOfLabel) return;
   if (point.offset !== Number(edge)) {
     if (mode !== "horizontal-tb" || releasing) return stepInlineText(source, point, forward);
+    // SwTextFrame::GetFrameAtPos assigns the shared offset to the follow.
+    // A native DOM step would leave the caret at the preceding page's end.
+    if (forward && source.dataset.writerHasFollow) {
+      const step = stepInlineText(source, point, true);
+      if (step?.point.offset === Number(edge)) return step;
+    }
     return;
   }
   // ShellMoveCursor clears the mark at the moving point before LeftRight.
   // Browser range collapse would instead stop at an ordered selection edge.
-  const frame: HTMLElement | undefined = releasing
-    ? adjacentTextFrames(source, forward).next().value
-    : adjacentFrame(source, forward, undefined);
+  const split = forward ? !!source.dataset.writerHasFollow : point.offset > 0;
+  const frame: HTMLElement | undefined =
+    releasing || split
+      ? adjacentTextFrames(source, forward).next().value
+      : adjacentFrame(source, forward, undefined);
+  // A page boundary inside one paragraph consumes no model character.
   if (frame?.dataset.writerParagraphId === point.paragraphId)
-    return releasing ? stepInlineText(frame, point, forward) : undefined;
+    return stepInlineText(frame, point, forward);
   if (cursor && point.nodeIndex !== undefined && source.closest("[data-writer-table-box]")) {
     const span = cursor.HorizontalSpanTarget(point.nodeIndex, forward);
     if (span === null) return null;
