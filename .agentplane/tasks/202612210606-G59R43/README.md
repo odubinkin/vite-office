@@ -1,10 +1,11 @@
 ---
 id: "202612210606-G59R43"
 title: "Audit and correct upstream behavior of connected office UI"
-status: "DOING"
+result_summary: "Repaired reproduced Writer and Calc UI discrepancies and added behavioral regression checks."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-viewport.spec.ts"
   findings:
     - "Focused browser and model tests cover reproduced discrepancies with no new command registrations."
-commit: null
+commit:
+  hash: "43b04dfc42c7e70c873a4b57745f36c20d0c83fb"
+  message: "🐛 G59R43 code: align Writer table navigation, viewport and office controls with upstream"
 comments:
   -
     author: "CODER"
     body: "Start: Compare existing controls and editing behavior to vendored LibreOffice and add regression coverage."
+  -
+    author: "CODER"
+    body: "Verified: Corrected and tested Writer table cursor, picker, scrolling, toolbar icons and Calc leading-edge selection in 43b04dfc4."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Compared vendored sources, verified production build, focused lint and office tests, including 21 final Chrome cases with both numbering fixtures. Implementation 43b04dfc4."
+  -
+    type: "status"
+    at: "2026-12-21T06:30:44.763Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Corrected and tested Writer table cursor, picker, scrolling, toolbar icons and Calc leading-edge selection in 43b04dfc4."
 doc_version: 3
-doc_updated_at: "2026-12-21T06:28:39.148Z"
+doc_updated_at: "2026-12-21T06:30:44.764Z"
 doc_updated_by: "CODER"
 description: "Trace existing UI against upstream, correct discrepancies including toolbar icons, table interaction and Writer scroll, and cover with regression tests without adding UI commands."
 sections:
