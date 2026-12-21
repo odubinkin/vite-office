@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   BrowserWriterPointerSelectionController,
   writerClickRange,
+  extendWriterClickSelection,
   getBrowserWriterCaretFromPoint,
 } from "./writer-geometry";
 
@@ -120,4 +121,32 @@ it("cycles through Writer boundaries using UTF-16 offsets and excluding sentence
   expect(writerClickRange(text, text.length, 7)).toEqual([22, 27]);
   expect(writerClickRange("", 0, 3)).toEqual([0, 0]);
   expect(writerClickRange("   ", 1, 3)).toEqual([1, 1]);
+});
+
+it("preserves the entire original unit when a drag reverses across nodes", /** Checks mark direction independently of the mounted fragments. @returns Nothing. */ () => {
+  const unit =
+    /** Creates a forward text unit. @param nodeIndex - Model paragraph. @param offset - First character. @returns Two model endpoints. */ (
+      nodeIndex: number,
+      offset: number,
+    ) => {
+      const mark = { nodeIndex, paragraphId: String(nodeIndex), offset };
+      return { mark, point: { ...mark, offset: offset + 4 } };
+    };
+  const origin = unit(4, 9);
+  const previous = unit(3, 120);
+  const before = unit(4, 2);
+  const after = unit(5, 1);
+  expect(extendWriterClickSelection(origin, previous)).toEqual({
+    mark: origin.point,
+    point: previous.mark,
+  });
+  expect(extendWriterClickSelection(origin, before)).toEqual({
+    mark: origin.point,
+    point: before.mark,
+  });
+  expect(extendWriterClickSelection(origin, origin)).toEqual(origin);
+  expect(extendWriterClickSelection(origin, after)).toEqual({
+    mark: origin.mark,
+    point: after.point,
+  });
 });

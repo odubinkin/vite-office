@@ -2,7 +2,7 @@
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
-import type { WriterCursorPosition } from "./writer-selection-types";
+import type { WriterCursorPosition, WriterCursorSelection } from "./writer-selection-types";
 
 /** Browser caret endpoint resolved from viewport coordinates. */
 export interface BrowserWriterCaretPoint {
@@ -354,6 +354,11 @@ export function writerArrowTarget(
   if (position) return { point: position, x: undefined };
 }
 
+const clickSegmenters = {
+  word: new Intl.Segmenter(undefined, { granularity: "word" }),
+  sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
+};
+
 /** Resolves the four-click cycle from SwEditWin::MouseButtonDown against the entire visible paragraph.
  * @param text - Paragraph text across all fragments.
  * @param offset - Hit in UTF-16 view coordinates.
@@ -369,7 +374,7 @@ export function writerClickRange(
   if (count === 4) return [0, text.length];
   if (count === 1 || !text) return [offset, offset];
   const granularity = count === 2 ? "word" : "sentence";
-  const part = new Intl.Segmenter(undefined, { granularity })
+  const part = clickSegmenters[granularity]
     .segment(text)
     .containing(Math.min(offset, text.length - 1));
   if (!part) return [offset, offset];
@@ -377,4 +382,22 @@ export function writerClickRange(
   const start = part.index + part.segment.length - part.segment.trimStart().length;
   const end = part.index + part.segment.trimEnd().length;
   return end > start ? [start, end] : [offset, offset];
+}
+
+/** Combines units as in SwWrtShell::ExtSelWrd and ExtSelLn, reversing the mark on backward drags.
+ * @param origin - Whole unit under the initial press.
+ * @param target - Whole unit under the moving pointer.
+ * @returns Directional selection for the current drag.
+ */
+export function extendWriterClickSelection(
+  origin: Required<WriterCursorSelection>,
+  target: Required<WriterCursorSelection>,
+): WriterCursorSelection {
+  const backward =
+    target.mark.nodeIndex === origin.mark.nodeIndex
+      ? target.mark.offset < origin.mark.offset
+      : (target.mark.nodeIndex ?? 0) < (origin.mark.nodeIndex ?? 0);
+  return backward
+    ? { mark: origin.point, point: target.mark }
+    : { mark: origin.mark, point: target.point };
 }

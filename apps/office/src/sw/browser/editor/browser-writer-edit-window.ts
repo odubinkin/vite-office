@@ -19,6 +19,7 @@ import {
   getBrowserWriterCaretFromPoint,
   writerArrowTarget,
   writerClickRange,
+  extendWriterClickSelection,
   tableSelectionAxes,
 } from "./writer-geometry";
 import { BrowserWriterSelectionMapper, getWriterDomPosition } from "./writer-selection";
@@ -57,6 +58,7 @@ export class BrowserWriterEditWindow {
   private cancelTravelReveal: (() => void) | undefined;
   private verticalTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
+  private clickDrag: { clicks: number; origin: Required<WriterCursorSelection> } | undefined;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
   private root: HTMLElement | undefined;
@@ -128,6 +130,11 @@ export class BrowserWriterEditWindow {
           event.preventDefault();
           return;
         }
+        if (this.clickDrag) {
+          if (!(event.buttons & 1)) this.clickDrag = undefined;
+          else this.ExtendRepeatedClick(event);
+          return;
+        }
         if (!this.tableCapture) return;
         this.MeasureTableFrames();
         this.editWindow.MouseMove({ x: event.clientX, y: event.clientY });
@@ -137,6 +144,7 @@ export class BrowserWriterEditWindow {
     const up =
       /** Accepts the final native mouse position and releases browser capture. @param event - Device release. @returns Nothing. */
       (event: MouseEvent): void => {
+        if (event.button === 0) this.clickDrag = undefined;
         if (frameCreation.MouseUp(event)) {
           event.preventDefault();
           return;
@@ -147,6 +155,7 @@ export class BrowserWriterEditWindow {
     const cancel =
       /** Discards a preview when platform focus is lost. @returns Nothing. */
       (): void => {
+        this.clickDrag = undefined;
         this.editWindow.StopInsFrame();
         this.EndTableCapture(true);
       };
@@ -667,6 +676,7 @@ export class BrowserWriterEditWindow {
       event: React.MouseEvent<HTMLElement>,
     ): void => {
       this.verticalTravel = undefined;
+      this.clickDrag = undefined;
       if (this.frameCreation?.MouseDown(event.nativeEvent)) {
         this.FocusHost(event.currentTarget);
         event.preventDefault();
@@ -717,10 +727,9 @@ export class BrowserWriterEditWindow {
           return;
         }
       }
-      // Keep browser word selection and double-click drag until the cycles diverge.
       if (
         event.button === 0 &&
-        event.detail >= 3 &&
+        event.detail >= 2 &&
         !event.shiftKey &&
         !event.ctrlKey &&
         !event.metaKey &&
@@ -1010,21 +1019,45 @@ export class BrowserWriterEditWindow {
     return getWriterDomPosition(caret.node, caret.offset);
   }
 
-  /** Selects a sentence or paragraph, then repeats Writer's four-click cycle. @param event - Primary press over text. @returns Whether the model accepted the range. */
-  private SelectRepeatedClick(event: React.MouseEvent<HTMLElement>): boolean {
+  /** Resolves a whole unit in paragraph coordinates even across split frames. @param event - Device hit. @param clicks - Initial click count. @returns Forward range when the hit belongs to text. */
+  private ClickUnit(
+    event: MouseEvent,
+    clicks: number,
+  ): Required<WriterCursorSelection> | undefined {
     const hit = this.GetViewPositionAtPoint(event.clientX, event.clientY);
-    if (hit?.nodeIndex === undefined || hit.inFrontOfLabel) return false;
+    if (hit?.nodeIndex === undefined || hit.inFrontOfLabel) return undefined;
     const node = this.editWindow.GetDoc().GetNodes().at(hit.nodeIndex)?.GetTextNode();
-    if (!node) return false;
+    if (!node) return undefined;
     const merge = GetRedlineMerge(node);
     const text = merge?.first === node ? merge.text : node.GetText();
-    const [start, end] = writerClickRange(text, hit.offset, event.detail);
-    const point = { ...hit, offset: end };
-    const selection = start === end ? { point } : { point, mark: { ...hit, offset: start } };
+    const [start, end] = writerClickRange(text, hit.offset, clicks);
+    return { point: { ...hit, offset: end }, mark: { ...hit, offset: start } };
+  }
+
+  /** Starts Writer's word or sentence drag and handles the remaining click cycle. @param event - Primary press over text. @returns Whether the model accepted the range. */
+  private SelectRepeatedClick(event: React.MouseEvent<HTMLElement>): boolean {
+    const origin = this.ClickUnit(event.nativeEvent, event.detail);
+    if (!origin) return false;
+    const count = event.detail % 4;
+    const collapsed = origin.mark.offset === origin.point.offset;
+    if (collapsed && count === 2) return false;
+    const selection = collapsed ? { point: origin.point } : origin;
     this.FocusHost(event.currentTarget);
     if (!this.ApplySelection(selection)) return false;
     this.RestoreSelection(selection);
+    if (count === 2 || count === 3) this.clickDrag = { clicks: count, origin };
     return true;
+  }
+
+  /** Extends from the far end of the initial word or sentence. @param event - Primary drag. @returns Nothing. */
+  private ExtendRepeatedClick(event: MouseEvent): void {
+    const drag = this.clickDrag;
+    if (!drag || this.editWindow.GetView().GetWrtShell().IsTableMode()) return;
+    const target = this.ClickUnit(event, drag.clicks);
+    if (!target) return;
+    const selection = extendWriterClickSelection(drag.origin, target);
+    if (this.ApplySelection(selection)) this.RestoreSelection(selection);
+    event.preventDefault();
   }
 
   /** Converts one DOM endpoint to current SwNodes coordinates. @param position - Browser endpoint. @returns Edit-window endpoint or undefined. */
