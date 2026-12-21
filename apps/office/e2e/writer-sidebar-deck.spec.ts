@@ -125,6 +125,25 @@ test("opens and traverses the Styles panel by keyboard and returns to the Writer
   const listFamily = sidebar.getByRole("button", { name: "List Styles", exact: true });
   const rail = sidebar.getByRole("button", { name: "Styles", exact: true });
   const styles = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  const images = sidebar
+    .getByRole("toolbar", { name: "Style families" })
+    .locator("svg.office-colibre image");
+  await expect(images).toHaveCount(5);
+  await images.evaluateAll(
+    /** Decodes every resolved family image in the production build. @param nodes - Mounted SVG images. @returns Completed loads. */ async (
+      nodes,
+    ) => {
+      for (const node of nodes) {
+        const image = new Image();
+        image.src = node.getAttribute("href") ?? "";
+        await image.decode();
+      }
+    },
+  );
+  await expect(paragraph).toBeFocused();
+  await paragraph.press("End");
+  await expect(listFamily).toBeFocused();
+  await listFamily.press("Home");
   await expect(paragraph).toBeFocused();
   await paragraph.press("ArrowRight");
   await expect(character).toBeFocused();
@@ -485,6 +504,12 @@ test("uses category filters and activates inherited styles with the Hierarchical
   await parent.press("ArrowRight");
   await expect(child).toBeVisible();
   await parent.press("ArrowRight");
+  await expect(parent).toBeFocused({ timeout: 2000 });
+  await parent.press("-");
+  await expect(child).toHaveCount(0);
+  await parent.press("+");
+  await expect(child).toBeVisible();
+  await parent.press("ArrowDown");
   const firstChild = parent.getByRole("treeitem", { name: "Appendix", exact: true });
   await expect(firstChild).toBeFocused();
   await firstChild.press("ArrowDown");
@@ -718,4 +743,109 @@ test("resets a paragraph template's Outline and List page to its parent (tdf1158
     await dialog.getByRole("button", { name: "OK", exact: true }).click();
     await expect(dialog).toHaveCount(0);
   }
+});
+
+test("pages through Styles by visible rows even when a branch is expanded", /** Checks VCL page size in both style views. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByLabel("Writer document body", { exact: true }).press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  for (const hierarchical of [true, false]) {
+    await sidebar
+      .getByRole("checkbox", { name: "Hierarchical", exact: true })
+      .setChecked(hierarchical);
+    const list = sidebar.getByRole(hierarchical ? "tree" : "listbox", { name: "Paragraph Styles" });
+    const rows = list.getByRole(hierarchical ? "treeitem" : "option");
+    if (hierarchical) {
+      await rows.first().press("Control++");
+      await expect(list.getByRole("treeitem", { name: "Heading 1", exact: true })).toBeVisible();
+    }
+    const first = rows.first();
+    await first.locator(":scope > div").click();
+    const step = await list.evaluate(
+      /** Computes the native scrollbar page step. @param element - Style list. @returns Row count. */ (
+        element,
+      ) =>
+        Math.floor(
+          element.clientHeight / (element.querySelector("li > div") as HTMLElement).offsetHeight,
+        ) - 2,
+    );
+    expect(step).toBeGreaterThan(1);
+    await page.keyboard.press("PageDown");
+    await expect(rows.nth(step)).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+    await page.keyboard.press("Control+PageDown");
+    await expect(rows.nth(step)).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+    const rowHeight = await first
+      .locator(":scope > div")
+      .evaluate(
+        /** Measures the entry without descendants. @param element - Style row. @returns Row height. */ (
+          element,
+        ) => element.clientHeight,
+      );
+    const scrollTop =
+      /** Reads the native style list scroll offset. @returns Viewport origin. */ () =>
+        list.evaluate(
+          /** Reads CSS pixels. @param element - List. @returns Scroll position. */ (element) =>
+            element.scrollTop,
+        );
+    const before = await scrollTop();
+    await page.keyboard.press("PageDown");
+    await expect(rows.nth(step * 2)).toHaveAttribute("aria-selected", "true");
+    expect(await scrollTop()).toBe(before + step * rowHeight);
+    await page.keyboard.press("PageUp");
+    await expect(rows.nth(step)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("PageUp");
+    await expect(first).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+  }
+});
+
+test("selects multiple Styles for the existing Hide and Show commands", /** Checks the cursor, anchor and selected rows independently. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByLabel("Writer document body", { exact: true }).press("F11");
+  const sidebar = page.getByRole("complementary", { name: "Writer styles sidebar" });
+  const list = sidebar.getByRole("listbox", { name: "Paragraph Styles" });
+  const selected = list.getByRole("option", { selected: true });
+  const first = list.getByRole("option", { name: "Heading 1", exact: true });
+  const second = list.getByRole("option", { name: "Heading 2", exact: true });
+  const third = list.getByRole("option", { name: "Heading 3", exact: true });
+  await first.click();
+  await list.press("Control+a");
+  await expect(selected).toHaveCount(await list.getByRole("option").count());
+  await list.press("Control+,");
+  await expect(selected).toHaveCount(0);
+  await list.press("Space");
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await list.press("Shift+ArrowDown");
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+  await list.press("Shift+ArrowUp");
+  await expect(selected).toHaveCount(1);
+  await third.click({ modifiers: ["Shift"] });
+  await expect(selected).toHaveCount(3);
+  await second.click({ modifiers: ["ControlOrMeta"] });
+  await expect(second).toHaveAttribute("aria-selected", "false");
+  await list.press("Control+ArrowDown");
+  await expect(selected).toHaveCount(2);
+  await list.press("Control+Space");
+  await expect(selected).toHaveCount(1);
+  await list.press("Control+Space");
+  await expect(selected).toHaveCount(2);
+  const menu = page.getByRole("menu", { name: "Style context menu" });
+  await third.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "Hide" }).click();
+  await expect(first).toHaveCount(0);
+  await expect(third).toHaveCount(0);
+  await expect(second).toHaveCount(1);
+  await sidebar.getByRole("button", { name: "Style Filters" }).click();
+  await sidebar.getByRole("checkbox", { name: "All Styles" }).uncheck();
+  await sidebar.getByRole("checkbox", { name: "Hidden Styles" }).check();
+  await sidebar.getByRole("button", { name: "OK", exact: true }).click();
+  await first.click();
+  await third.click({ modifiers: ["ControlOrMeta"] });
+  await list.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "Show" }).click();
+  await expect(first).toHaveCount(0);
+  await expect(third).toHaveCount(0);
 });

@@ -156,11 +156,15 @@ describe("Writer style-box focus", /** Defines actual client contracts. @returns
     expect(fixture.editor.contains(document.activeElement)).toBe(true);
     expect(fixture.document.GetUndoManager().GetUndoActionCount()).toBe(1);
   });
-  it("accepts Tab without releasing focus and clears stale drafts on document replacement", /** Checks native Tab and live graph ownership. @returns Nothing. */ () => {
+  it("accepts Tab into the next toolbar control and clears stale drafts on document replacement", /** Checks native Tab and live graph ownership. @returns Nothing. */ () => {
     const fixture = mount();
     fixture.select.focus();
     fireEvent.keyDown(fixture.select, { key: "ArrowDown" });
-    expect(fireEvent.keyDown(fixture.select, { key: "Tab" })).toBe(true);
+    expect(fireEvent.keyDown(fixture.select, { key: "Tab" })).toBe(false);
+    const toolbar = fixture.frame.getByRole("toolbar", { name: "Writer formatting toolbar" });
+    const update = within(toolbar).getByRole("button", { name: "Update" });
+    expect(update).toHaveFocus();
+    fireEvent.keyDown(update, { key: "Tab", shiftKey: true });
     expect(fixture.select).toHaveFocus();
     expect(fixture.shell.GetActiveParagraph().GetParagraphStyle()).toBe("OwnedB");
     fireEvent.keyDown(fixture.select, { key: "ArrowUp" });
