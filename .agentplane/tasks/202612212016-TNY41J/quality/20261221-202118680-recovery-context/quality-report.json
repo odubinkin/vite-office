@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212016-TNY41J",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:21:18.680Z",
+  "verdict": "pass",
+  "summary": "Selected table owns the formatting and its undo history.",
+  "evaluated_sha": "2d2653fafbc34df4abf95af41f6a69b07b24d2e2",
+  "blueprint_digest": "e069fdbb884380c1493d9604a7189b69347aa3d2e0f0998916b19f8c0a7397f7",
+  "findings": [
+    "Nested table borders and the enclosing table remain independently editable. The toolbar fills the selected outer cells even with a nested endpoint."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212016-TNY41J/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/native-select-all.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome covered one nested level in the document body. No full-suite claims."
+  ]
+}
