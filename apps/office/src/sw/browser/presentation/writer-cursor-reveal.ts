@@ -138,8 +138,24 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
     point instanceof HTMLElement &&
     point.hasAttribute("data-writer-paragraph-id") &&
     !point.textContent
-  )
-    caret = point.getBoundingClientRect();
+  ) {
+    const line = point.getBoundingClientRect();
+    const style = getComputedStyle(point);
+    const rtl = style.direction === "rtl";
+    const indent =
+      (parseFloat(style.textIndent) || 0) *
+      (point.offsetWidth ? line.width / point.offsetWidth : 1);
+    const left = line.left + (rtl ? 0 : indent);
+    const right = line.right - (rtl ? indent : 0);
+    const align = style.textAlign;
+    const x =
+      align === "center"
+        ? (left + right) / 2
+        : align === "right" || (align === "end" ? !rtl : align !== "left" && rtl)
+          ? right
+          : left;
+    caret = new DOMRect(x, line.top, 0, line.height);
+  }
   return caret?.height ? caret : undefined;
 }
 

@@ -12,6 +12,10 @@
       "sha256": "38df763dae0c505844727eb39a7234f63f614d3a98492a5a3265838c9f607607"
     },
     {
+      "path": "sc/uiconfig/scalc/popupmenu/formulabar.xml",
+      "sha256": "c96dd21c3cb3f5990d4629bff7a91998d7a1fbb6e987e51d995ba0178a68f628"
+    },
+    {
       "path": "sc/uiconfig/scalc/popupmenu/audit.xml",
       "sha256": "644283bbaecdd426c9dc42c44ed817099b9d167f8e3f9a835667bc71984d0956"
     },
@@ -3355,6 +3359,14 @@
       { "kind": "separator" },
       { "commandUrl": ".uno:ResetAttributes", "kind": "command", "visible": true },
       { "commandUrl": ".uno:FontDialog", "kind": "command", "visible": true }
+    ],
+    "formulabar": [
+      { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Copy", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:Paste", "kind": "command", "visible": true },
+      { "commandUrl": ".uno:SelectAll", "kind": "command", "visible": true },
+      { "kind": "separator" },
+      { "commandUrl": ".uno:InsertSymbol", "kind": "command", "visible": true }
     ],
     "audit": [
       { "commandUrl": ".uno:Cut", "kind": "command", "visible": true },

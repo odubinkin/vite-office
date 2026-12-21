@@ -8,6 +8,7 @@ import { selectAvailableMenuItems } from "../../../framework/browser/presentatio
 import {
   calcAuditingPopupItems,
   calcCellEditPopupItems,
+  calcFormulaBarPopupItems,
   calcCellPopupItems,
   calcPageBreakPopupItems,
   calcColumnHeaderPopupItems,
@@ -19,6 +20,60 @@ import { CanSelectStructuralHeader } from "../../source/ui/view/viewfunc.structu
 import type { CalcViewController } from "../controller/calc-view-controller";
 import { resolveCalcCommandArguments } from "./calc-workbench-keys";
 import { readSelection } from "./cell-input-selection";
+
+/** ScGridWindow::Command anchors keyboard menus on the moving edge of the edit cursor. @param editor - Cell edit surface. @param bounds - Editor placement. @returns Popup point in viewport pixels. */
+function cellCursorPosition(editor: HTMLElement, bounds: DOMRect) {
+  const doc = editor.ownerDocument;
+  // An input exposes offsets but no DOM Range. Measure its text with the same
+  // font and bidi layout, including any horizontal scrolling in the input.
+  if (editor instanceof HTMLInputElement && editor.value) {
+    const style = getComputedStyle(editor);
+    const mirror = doc.createElement("span");
+    Object.assign(mirror.style, {
+      position: "fixed",
+      visibility: "hidden",
+      top: "0",
+      left: "0",
+      whiteSpace: "pre",
+      font: style.font,
+      letterSpacing: style.letterSpacing,
+      direction: style.direction,
+      unicodeBidi: style.unicodeBidi,
+    });
+    const text = doc.createTextNode(editor.value);
+    mirror.append(text);
+    doc.body.append(mirror);
+    try {
+      const range = doc.createRange();
+      range.setStart(text, readSelection(editor, true)?.[1] ?? text.length);
+      range.collapse(true);
+      const caret = range.getBoundingClientRect?.();
+      if (caret?.height) {
+        const x =
+          bounds.left +
+          editor.clientLeft +
+          parseFloat(style.paddingLeft) +
+          caret.right -
+          editor.scrollLeft;
+        return {
+          x: Math.min(bounds.right, Math.max(bounds.left, x)),
+          y: bounds.top + bounds.height / 2,
+        };
+      }
+    } finally {
+      mirror.remove();
+    }
+  }
+  const selection = doc.getSelection();
+  if (selection?.focusNode && editor.contains(selection.focusNode)) {
+    const range = doc.createRange();
+    range.setStart(selection.focusNode, selection.focusOffset);
+    range.collapse(true);
+    const caret = range.getBoundingClientRect?.();
+    if (caret?.height) return { x: caret.right, y: caret.top + caret.height / 2 };
+  }
+  return { x: bounds.left, y: bounds.top + bounds.height / 2 };
+}
 
 /** Connects the cell popup only within this frame's admitted grid.
  * @param props - Active view ports.
@@ -47,7 +102,7 @@ export function CalcCellContextMenu({
     view: CalcViewController["viewData"];
     auditing: boolean;
     pageBreak?: boolean;
-    editing?: boolean;
+    editing?: "cell" | "formula";
     header?: "row" | "column";
   }>();
   useEffect(
@@ -71,22 +126,26 @@ export function CalcCellContextMenu({
       /** Displays the native EditShell popup with the captured browser selection. @param event - Context request. @param editor - Actual editor. @returns Nothing. */
       function showEdit(event: KeyboardEvent | MouseEvent, editor: HTMLElement): void {
         if (!controller.inputHandler.IsInputMode()) return;
-        const selection = readSelection(editor);
+        const formula = editor instanceof HTMLTextAreaElement;
+        const selection = readSelection(editor, true);
+        const bounds = editor.getBoundingClientRect();
+        const position =
+          event instanceof MouseEvent
+            ? { x: event.clientX, y: event.clientY }
+            : formula
+              ? { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
+              : cellCursorPosition(editor, bounds);
         if (selection)
           flushSync(
             /** Lets the editor restore its selection before the popup takes focus. @returns Nothing. */ () =>
               controller.SetInputSelection(...selection),
           );
-        const bounds = editor.getBoundingClientRect();
         event.preventDefault();
         setPopup({
-          position: {
-            x: (event instanceof MouseEvent && event.clientX) || bounds.left,
-            y: (event instanceof MouseEvent && event.clientY) || bounds.bottom,
-          },
+          position,
           view: controller.viewData,
           auditing: false,
-          editing: true,
+          editing: formula ? "formula" : "cell",
         });
       }
       /** Opens the matching native header popup and preserves selections touching that header. @param event - Context request. @param element - Native header element. @returns Nothing. */
@@ -196,7 +255,7 @@ export function CalcCellContextMenu({
         const cell = active ? grid.ownerDocument.getElementById(active) : null;
         const corner = (cell ?? grid).getBoundingClientRect();
         event.preventDefault();
-        show(corner.right, corner.bottom);
+        show(grid.dir === "rtl" ? corner.left : corner.right, corner.bottom);
       }
       workspace.addEventListener("contextmenu", open);
       workspace.addEventListener("keydown", openFromKeyboard);
@@ -223,15 +282,17 @@ export function CalcCellContextMenu({
   return (
     <CommandPopupMenu
       ariaLabel={
-        popup.editing
-          ? "Calc cell edit context menu"
-          : popup.header
-            ? `Calc ${popup.header} header context menu`
-            : popup.auditing
-              ? "Calc Detective context menu"
-              : popup.pageBreak
-                ? "Calc page break context menu"
-                : "Calc cell context menu"
+        popup.editing === "formula"
+          ? "Calc formula bar context menu"
+          : popup.editing
+            ? "Calc cell edit context menu"
+            : popup.header
+              ? `Calc ${popup.header} header context menu`
+              : popup.auditing
+                ? "Calc Detective context menu"
+                : popup.pageBreak
+                  ? "Calc page break context menu"
+                  : "Calc cell context menu"
       }
       commandSource={source}
       position={popup.position}
@@ -239,7 +300,10 @@ export function CalcCellContextMenu({
       getCommandResource={getCalcPopupCommandResource}
       items={
         popup.editing
-          ? selectAvailableMenuItems(calcCellEditPopupItems, source)
+          ? selectAvailableMenuItems(
+              popup.editing === "formula" ? calcFormulaBarPopupItems : calcCellEditPopupItems,
+              source,
+            )
           : popup.header
             ? selectAvailableMenuItems(
                 popup.header === "column" ? calcColumnHeaderPopupItems : calcRowHeaderPopupItems,

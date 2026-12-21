@@ -59,6 +59,10 @@ export const calcColumnHeaderPopupItems = adaptItems(
 export const calcCellEditPopupItems = adaptItems(
   generated.surfaces.celledit as readonly ResourceNode[],
 );
+/** The top edit view uses the smaller formulabar.xml menu. */
+export const calcFormulaBarPopupItems = adaptItems(
+  generated.surfaces.formulabar as readonly ResourceNode[],
+);
 /** Native auditing context surface registered by ScAuditingShell. */
 export const calcAuditingPopupItems = adaptItems(
   generated.surfaces.audit as readonly ResourceNode[],

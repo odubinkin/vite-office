@@ -2,7 +2,8 @@
 
 import { visibleTableEndpoint } from "./writer-table-endpoint";
 import { WriterScreenTravel } from "./writer-screen-travel";
-import { queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
+import { SwTextCursor } from "../../source/core/text/itrtxt";
+import { getWriterCaretRect, queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
@@ -775,21 +776,9 @@ export class BrowserWriterEditWindow {
       return false;
     const object = event.currentTarget.querySelector("[data-writer-object-selected]");
     if (!object) this.SynchronizeSelection();
-    const selection = this.environment.getSelection();
-    const range =
-      selection !== null && selection.focusNode !== null
-        ? this.environment.document.createRange()
-        : undefined;
-    if (range !== undefined) {
-      range.setStart(
-        (selection as Selection).focusNode as Node,
-        (selection as Selection).focusOffset,
-      );
-      range.collapse(true);
-    }
     const rect =
       object?.getBoundingClientRect() ??
-      range?.getBoundingClientRect?.() ??
+      getWriterCaretRect(event.currentTarget, !SwTextCursor.IsRightMargin()) ??
       event.currentTarget.getBoundingClientRect();
     this.editWindow.ContextMenu(
       undefined,

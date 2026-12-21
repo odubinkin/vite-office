@@ -21,6 +21,7 @@ const root = "vendor/libreoffice-reference/",
 const surfaces = {
   cell: "sc/uiconfig/scalc/popupmenu/cell.xml",
   celledit: "sc/uiconfig/scalc/popupmenu/celledit.xml",
+  formulabar: "sc/uiconfig/scalc/popupmenu/formulabar.xml",
   audit: "sc/uiconfig/scalc/popupmenu/audit.xml",
   pagebreak: "sc/uiconfig/scalc/popupmenu/pagebreak.xml",
   rowheader: "sc/uiconfig/scalc/popupmenu/rowheader.xml",
