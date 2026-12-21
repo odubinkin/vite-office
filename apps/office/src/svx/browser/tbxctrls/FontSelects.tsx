@@ -1,5 +1,9 @@
 /** @fileoverview Actual Writer font-family/point-size widgets shared with Calc;the frame supplies selected value,availability and acceptance ports. */
 import { useEffect, useMemo, useState, useRef } from "react";
+import {
+  makeFontListSearchString,
+  makeFontListSearchStringFromName,
+} from "../../../svtools/source/control/ctrltool";
 import { ComboBox } from "../../../vcl/browser/ComboBox";
 import { FontNamePreview } from "../../../svtools/browser/FontNamePreview";
 import { BrowserFontPreviewResources } from "../../../svtools/browser/font-preview-resources";
@@ -122,9 +126,25 @@ export function FontNameSelect({
   );
   const unavailable =
     embeddedFontFamilies.includes(selected) && fontAvailability[selected] === false;
+  const key = makeFontListSearchStringFromName(selected);
+  const unknown =
+    unavailable ||
+    (selected !== "" &&
+      previewSource?.identity === inventoryIdentity &&
+      !options.some(
+        /** Matches the first requested family independently of its OpenType features. @param family - Available name. @returns Whether the family exists. */ (
+          family,
+        ) => makeFontListSearchString(family) === key,
+      ) &&
+      !previewSource.list.GetBrowserFaces(selected).length);
   return (
     <span className="contents">
       <ComboBox
+        {...(unknown
+          ? {
+              savedWarning: "Font Name. The current font is not available and will be substituted.",
+            }
+          : {})}
         popupWidth={320}
         resetKey={selected}
         options={options}

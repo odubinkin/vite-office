@@ -227,3 +227,82 @@ for (const suite of ["Writer", "Calc"]) {
     },
   );
 }
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " font size travel stays tentative until Tab and respects a typed replacement",
+    /** Exercises the active formatting toolbar on actual text or cells. @param fixtures - Browser fixtures. @param fixtures.page - Office page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const size = bar.getByRole("combobox", { name: /^Font size$/i });
+      if (suite === "Writer") {
+        const body = page.getByLabel("Writer document body", { exact: true });
+        await body.click({ position: { x: 200, y: 130 } });
+        await page.keyboard.insertText("Selected");
+        await page.keyboard.press("Shift+Home");
+      } else {
+        await page.getByRole("gridcell", { name: "B2", exact: true }).click();
+        await page.keyboard.press("Shift+ArrowRight");
+      }
+      await size.fill("12");
+      await size.press("ArrowDown");
+      await expect(size).toHaveValue("13 pt", { timeout: 1500 });
+      await expect(size).toHaveAttribute("aria-expanded", "false");
+      await size.press("Tab");
+      await expect(bar.getByRole("button", { name: "Bold", exact: true })).toBeFocused();
+      await expect(size).toHaveValue(/^13( pt)?$/);
+      await size.press("Alt+ArrowDown");
+      const list = bar.getByRole("listbox", { name: /^Font size$/i });
+      await expect(list.getByRole("option", { selected: true })).toHaveText("13 pt", {
+        timeout: 1500,
+      });
+      await size.press("PageDown");
+      const row = list.getByRole("option", { selected: true });
+      await expect(row).toBeInViewport({ ratio: 0.99 });
+      expect(await row.innerText()).not.toBe("96 pt");
+      await size.press("Alt+ArrowUp");
+      await expect(list).toBeHidden();
+      await size.press("Escape");
+      await expect(size).toHaveValue(/^13( pt)?$/);
+      await bar.getByRole("button", { name: /^Show Font size$/i }).click();
+      await size.fill("17");
+      await size.press("Enter");
+      await expect(size).toHaveValue(/^17( pt)?$/, { timeout: 2000 });
+      if (suite === "Writer") {
+        expect(
+          await page.evaluate(
+            /** Reads retained text. @returns Selected content. */ () => getSelection()?.toString(),
+          ),
+        ).toBe("Selected");
+      } else {
+        await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("B2:C2");
+      }
+      await page.keyboard.press("Control+z");
+      await expect(size).toHaveValue(/^13( pt)?$/, { timeout: 2000 });
+    },
+  );
+  test(
+    suite + " font family popup travels one visible page and closes on Alt+Up",
+    /** Preserves the tentative font and original focus. @param fixtures - Browser fixtures. @param fixtures.page - Office page. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const font = bar.getByRole("combobox", { name: /^Font name$/i });
+      const initial = await font.inputValue();
+      await font.press("Alt+ArrowDown");
+      const list = page.locator("id=" + (await font.getAttribute("aria-controls")));
+      await expect(list).toBeVisible({ timeout: 1800 });
+      await font.press("PageDown");
+      await expect(list.getByRole("option", { selected: true })).toBeInViewport({ ratio: 0.99 });
+      await expect(list.getByRole("option").last()).not.toHaveAttribute("aria-selected", "true");
+      await font.press("Alt+ArrowUp");
+      await expect(list).toBeHidden();
+      await expect(font).toBeFocused();
+      await font.press("Escape");
+      await expect(font).toHaveValue(initial);
+    },
+  );
+}

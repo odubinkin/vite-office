@@ -10,10 +10,12 @@ import {
   type HTMLAttributes,
 } from "react";
 import { createPortal } from "react-dom";
+import { comboTravel } from "./combobox-travel";
 import { ChevronDown } from "lucide-react";
 
 /** Browser widget ports; document commands and focus ownership belong to the calling controller. */
 export interface ComboBoxProps<T> {
+  readonly savedWarning?: string;
   readonly popupWidth?: number;
   readonly options: readonly T[];
   readonly mruOptions?: readonly T[];
@@ -65,6 +67,7 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
   // Native find_text/set_active assignments search the main list,not recent copies.
   const activeIndex =
     travelIndex >= 0 ? travelIndex : mainIndex < 0 ? -1 : recent.length + mainIndex;
+  const warning = selected === saved ? props.savedWarning : undefined;
   const activeId = activeIndex < 0 ? undefined : `${listId}-${activeIndex}`;
   useLayoutEffect(
     /** Keeps actual popup travel visible without moving input focus. @returns Nothing. */
@@ -73,6 +76,12 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
         document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
     },
     [open, activeId],
+  );
+  useLayoutEffect(
+    /** Selects the tentative entry so typing replaces it. @returns Nothing. */ () => {
+      if (travelIndex >= 0 && input.current === document.activeElement) input.current?.select();
+    },
+    [travelIndex],
   );
   /** Releases focus before dispatch, preserving the exact raw typed name. @param text - Accepted entry text. @param release - Whether Tab suppresses explicit document focus. @returns Nothing. */
   function accept(text: string, release: boolean): void {
@@ -108,6 +117,9 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
         aria-activedescendant={open ? activeId : undefined}
         disabled={!enabled}
         value={selected}
+        title={warning ?? label}
+        aria-description={warning}
+        style={warning ? { fontStyle: "italic", borderColor: "var(--color-amber-600)" } : undefined}
         className="h-8 w-44 min-w-0 rounded-l-md border border-slate-300 bg-white px-2 text-sm text-slate-700"
         onFocus={
           /** Native focus selects the entire entry. @param event - Entry focus. @returns Nothing. */
@@ -121,6 +133,19 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
           /** Routes original Enter, Tab, Escape and nondispatching travel. @param event - Actual key. @returns Nothing. */
           (event) => {
             if (!enabled) return;
+            if (event.nativeEvent.isComposing) return;
+            if (
+              event.altKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              (event.key === "ArrowDown" || event.key === "ArrowUp")
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(event.key === "ArrowDown");
+              event.currentTarget.select();
+              return;
+            }
             if (event.key === "Escape") {
               setDraft(undefined);
               setOpen(false);
@@ -140,24 +165,8 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
               accept(selected, true);
               return;
             }
-            const index = activeIndex;
-            let next: number;
-            switch (event.key) {
-              case "ArrowDown":
-                next = Math.min(rows.length - 1, index + 1);
-                break;
-              case "ArrowUp":
-                next = Math.max(0, index - 1);
-                break;
-              case "PageUp":
-                next = 0;
-                break;
-              case "PageDown":
-                next = rows.length - 1;
-                break;
-              default:
-                return;
-            }
+            const next = comboTravel(event.key, activeIndex, rows.length, popup.current);
+            if (next === undefined) return;
             event.preventDefault();
             const entry = rows[next];
             if (entry !== undefined)

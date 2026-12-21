@@ -216,3 +216,20 @@ it("keeps fallback rows readable during inventory loading and does not warn for 
   );
   expect(screen.getByRole("option", { name: "Beta" })).toHaveTextContent("Beta");
 });
+
+it("marks missing families and restores normal text for a known family with features", /** Uses the published inventory and native first-family lookup. @returns Completion. */ async () => {
+  vi.spyOn(FontList, "FromBrowser").mockResolvedValue(new FontList(["Alpha", "Beta"]));
+  const props = { enabled: true, label: "Family", onSelect: vi.fn() };
+  const view = render(<FontNameSelect {...props} value="Absent;Alpha" />);
+  const input = screen.getByRole("combobox", { name: "Family" });
+  await act(
+    /** Settles the font list. @returns Completion. */ async () => {
+      await Promise.resolve();
+    },
+  );
+  expect(input).toHaveStyle({ fontStyle: "italic" });
+  expect(input).toHaveAccessibleDescription(/not available/);
+  view.rerender(<FontNameSelect {...props} value="ALPHA:liga=0;Beta" />);
+  expect(input).not.toHaveStyle({ fontStyle: "italic" });
+  expect(input).not.toHaveAttribute("aria-description");
+});

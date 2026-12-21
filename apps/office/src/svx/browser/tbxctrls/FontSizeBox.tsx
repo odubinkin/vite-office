@@ -1,6 +1,7 @@
 /** @fileoverview Editable browser combo for original absolute FontSizeBox and SvxFontSizeBox_Base controllers. */
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { positionToolboxPanel } from "./use-toolbox-popup";
+import { comboTravel } from "../../../vcl/browser/combobox-travel";
 import { ChevronDown } from "lucide-react";
 import { FontSizeBinding, type FontSizeSelectProps } from "./font-size-binding";
 /** Shared actual frame contract. */
@@ -15,8 +16,15 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
   );
   const owner = binding.owner;
   const text = useSyncExternalStore(binding.Subscribe, binding.GetSnapshot, binding.GetSnapshot);
-  const [open, setOpen] = useState(false),
-    [active, setActive] = useState(-1);
+  const [open, setOpen] = useState(false);
+  const active = owner.widget.GetEntries().indexOf(owner.widget.get_value());
+  const travel = useRef(false);
+  useLayoutEffect(
+    /** Selects the full entry after a tentative list change. @returns Nothing. */ () => {
+      if (travel.current) input.current?.select();
+      travel.current = false;
+    },
+  );
   useLayoutEffect(
     /** Updates real parent status and execution ports before paint. @returns Nothing. */ () => {
       binding.Update(props);
@@ -98,6 +106,11 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
         disabled={!props.enabled}
         value={text}
         className="h-8 w-20 min-w-0 rounded-l-md border border-slate-300 bg-white px-2 text-sm text-slate-700"
+        onFocus={
+          /** Selects the current size on entry. @param event - Focus event. @returns Nothing. */ (
+            event,
+          ) => event.currentTarget.select()
+        }
         onChange={
           /** Editable text never dispatches a partially typed size. @param event - Entry change. @returns Nothing. */ (
             event,
@@ -109,25 +122,37 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
           /** Projects actual combo navigation and native toolbox acceptance. @param event - Actual key. @returns Nothing. */ (
             event,
           ) => {
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            if (event.nativeEvent.isComposing) return;
+            if (
+              event.altKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              (event.key === "ArrowDown" || event.key === "ArrowUp")
+            ) {
               event.preventDefault();
-              setOpen(true);
-              setActive(
-                Math.max(
-                  0,
-                  Math.min(
-                    owner.widget.GetEntries().length - 1,
-                    (open ? active : owner.widget.GetEntries().indexOf(owner.widget.get_value())) +
-                      (event.key === "ArrowDown" ? 1 : -1),
-                  ),
-                ),
-              );
+              event.stopPropagation();
+              setOpen(event.key === "ArrowDown");
+              event.currentTarget.select();
+              return;
+            }
+            const entries = owner.widget.GetEntries();
+            const next = comboTravel(
+              event.key,
+              active,
+              entries.length,
+              document.getElementById(listId),
+            );
+            if (next !== undefined && !event.altKey && !event.ctrlKey && !event.metaKey) {
+              event.preventDefault();
+              const formatted = owner.widget.format_number(entries[next] as number);
+              travel.current = formatted !== text;
+              if (!travel.current) event.currentTarget.select();
+              binding.SetText(formatted);
               return;
             }
             if (event.key === "Enter") {
               event.preventDefault();
-              if (open && active >= 0) pick(active);
-              else owner.ActivateHdl();
+              owner.ActivateHdl();
               setOpen(false);
             } else if (owner.DoKeyInput(event.key, props.inSidebar === true)) {
               event.preventDefault();
@@ -156,7 +181,7 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
           /** Opens the full original unfiltered size resource. @returns Nothing. */ () => {
             input.current?.focus();
             setOpen(!open);
-            setActive(owner.widget.GetEntries().indexOf(owner.widget.get_value()));
+            input.current?.select();
           }
         }
       >

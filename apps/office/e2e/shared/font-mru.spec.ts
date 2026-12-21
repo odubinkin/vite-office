@@ -39,7 +39,15 @@ for (const app of ["writer", "calc"] as const)
       const popup = page.locator(`id=${await font.getAttribute("aria-controls")}`);
       const recent = popup.locator("[data-office-combobox-recent-option]");
       await expect(recent).toHaveText(["Liberation Mono", "Liberation Serif"]);
-      await font.press("PageUp");
+      // PageUp first reaches the visible edge and then moves one page at a time.
+      const firstId = await recent.first().getAttribute("id");
+      const count = await popup.getByRole("option").count();
+      for (
+        let step = 0;
+        step < count && (await font.getAttribute("aria-activedescendant")) !== firstId;
+        step++
+      )
+        await font.press("PageUp");
       await expect(font).toHaveAttribute(
         "aria-activedescendant",
         (await recent.nth(0).getAttribute("id")) as string,

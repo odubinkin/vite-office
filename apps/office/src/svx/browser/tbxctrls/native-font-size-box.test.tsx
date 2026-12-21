@@ -143,3 +143,22 @@ it("retains text during composite focus and begins list traversal at the actual 
   fireEvent.keyDown(input, { key: "Enter" });
   expect(onSelect).toHaveBeenLastCalledWith(13);
 });
+
+it("selects tentative sizes and accepts the latest entry without dispatching travel", /** Checks Alt toggling and replacement of highlighted text. @returns Nothing. */ () => {
+  const onSelect = vi.fn();
+  render(<FontSizeSelect value={12} enabled label="Size" onSelect={onSelect} />);
+  const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Size" });
+  input.focus();
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input).toHaveValue("13 pt");
+  expect(input.selectionStart).toBe(0);
+  expect(input.selectionEnd).toBe(5);
+  expect(screen.queryByRole("listbox")).toBeNull();
+  fireEvent.keyDown(input, { key: "ArrowDown", altKey: true });
+  expect(screen.getByRole("option", { selected: true })).toHaveTextContent("13 pt");
+  fireEvent.change(input, { target: { value: "17" } });
+  expect(screen.queryByRole("option", { selected: true })).toBeNull();
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(17);
+});
