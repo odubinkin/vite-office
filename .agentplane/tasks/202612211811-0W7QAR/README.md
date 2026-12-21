@@ -1,10 +1,11 @@
 ---
 id: "202612211811-0W7QAR"
 title: "Review Writer table Select All progression"
-status: "DOING"
+result_summary: "Aligned Writer table selection, merged cell endpoints and replacement behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/core/table/native-independent-table-selection.test.ts"
   findings:
     - "Chrome now selects all visible text and permits replacement and undo while protected selections remain blocked."
-commit: null
+commit:
+  hash: "1eb5c5d8dc88d2c1d756c376f99c3ead3d96da1c"
+  message: "🐛 0W7QAR code: preserve Writer selections through vertically merged table cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table Select All progression and document selection."
+  -
+    author: "CODER"
+    body: "Verified: Writer table selection, protection and undo checks passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 1eb5c5d8d with 92 targeted unit and 23 Chrome checks including merged replacement, protected ranges, leading table removal and undo, plus build, types and lint."
+  -
+    type: "status"
+    at: "2026-12-21T18:25:18.025Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table selection, protection and undo checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:24:07.051Z"
+doc_updated_at: "2026-12-21T18:25:18.027Z"
 doc_updated_by: "CODER"
 description: "Trace repeated Select All in Writer cells, whole tables and surrounding document text. Correct differences in the already connected selection routes and cover with targeted checks."
 sections:
