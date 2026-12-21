@@ -1,10 +1,11 @@
 ---
 id: "202612211014-TJYH1S"
 title: "Align Calc keyboard navigation across merged and hidden cells"
-status: "DOING"
+result_summary: "Aligned formula selection and viewport tracking for Calc keyboard navigation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Merged axes, hidden neighbors and formula reference motion passed."
-commit: null
+commit:
+  hash: "56d95b5368f2933f95350ac3b839f906534f4a02"
+  message: "🐛 TJYH1S code: preserve Calc keyboard references and follow the moving endpoint"
 comments:
   -
     author: "CODER"
     body: "Start: trace existing Calc arrow and selection paths across merged cells and hidden lines."
+  -
+    author: "CODER"
+    body: "Verified: Calc formula arrows and merged cursor movements pass the focused checks with no drift."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 56d95b536 with 38 focused tests, 9 Chrome scenarios, typecheck, build, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T10:26:08.625Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc formula arrows and merged cursor movements pass the focused checks with no drift."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:24:57.894Z"
+doc_updated_at: "2026-12-21T10:26:08.626Z"
 doc_updated_by: "CODER"
 description: "Compare the existing arrow and selection paths to pinned Calc cursor handling, reproduce and correct discrepancies for merged and hidden cells, and verify with focused tests."
 sections:
