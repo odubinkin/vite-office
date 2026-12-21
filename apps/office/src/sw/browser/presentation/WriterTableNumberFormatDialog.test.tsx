@@ -1,4 +1,7 @@
 /** @fileoverview Exercises the native Writer table number format command, selection and history. */
+import { SvxColorItem } from "../../../editeng/source/items/textitem.color";
+import { Color } from "../../../tools/inc/color";
+import { RES_CHRATR_COLOR } from "../../inc/hintids";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { SvxAdjust } from "../../../editeng/inc/svxenum";
@@ -335,3 +338,42 @@ it("preserves the original recognition-off redo of a typed number", /** Verifies
     session.Close();
   }
 });
+
+it.each([undefined, 0x123456])(
+  "Tab carries the user color %s through a negative number format",
+  /** Exercises native table input, formatter and append history. @param rgb - Optional explicit foreground. @returns Nothing. */ (
+    rgb,
+  ) => {
+    const { session, shell, table, mounted } = insertTable();
+    try {
+      const box = table.GetTabLines()[1]?.GetTabBoxes()[1],
+        node = box?.GetParagraphs()[0];
+      assert(box && node);
+      act(
+        /** Formats the final cell with a red negative section. @returns Nothing. */ () => {
+          node.SetText("-42");
+          if (rgb !== undefined) node.SetAttr(new SvxColorItem(new Color(rgb), RES_CHRATR_COLOR));
+          shell.FocusNode(node);
+          session.view.Execute(Commands.numberFormat, [
+            new SfxStringItem(getWriterSlotId(Commands.numberFormat), "0.00;[RED]-0.00"),
+          ]);
+        },
+      );
+      expect(node.GetText()).toBe("-42.00");
+      const formatterColor = box.GetSaveNumFormatColor();
+      assert(formatterColor);
+      const displayed = node.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false);
+      assert(displayed instanceof SvxColorItem);
+      expect(displayed.GetValue().equals(formatterColor)).toBe(true);
+      fireEvent.keyDown(screen.getByLabelText("Row 2 column 2 paragraph 1"), { key: "Tab" });
+      const fresh = table.GetTabLines()[2]?.GetTabBoxes()[1]?.GetParagraphs()[0];
+      assert(fresh);
+      const color = fresh.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false);
+      expect(color instanceof SvxColorItem ? color.GetValue().toUInt32() : undefined).toBe(rgb);
+      expect(node.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false)).toBe(displayed);
+    } finally {
+      mounted.unmount();
+      session.Close();
+    }
+  },
+);

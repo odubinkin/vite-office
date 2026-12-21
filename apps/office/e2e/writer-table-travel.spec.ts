@@ -749,3 +749,34 @@ test("Writer changes borders in the nested table only and restores them on undo"
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(outer).toHaveCSS("border-top-style", "solid");
 });
+
+test("Writer Tab follows the active nested table and keeps its new row through history", /** Checks outer skips, inner boundaries and actual typing. @param fixtures - Browser fixtures. @param fixtures.page - Writer document. @returns Completion. */ async ({
+  page,
+}) => {
+  await openNestedTable(page);
+  await page.getByText("Left", { exact: true }).click();
+  await travel(page, "Tab", "Before");
+  await travel(page, "Tab", "Right");
+  await travel(page, "Shift+Tab", "Before");
+  await page.getByText("Inside1", { exact: true }).click();
+  await travel(page, "Shift+Tab", "Inside1");
+  await travel(page, "Tab", "Inside2");
+  await travel(page, "Shift+Tab", "Inside1");
+  await travel(page, "Tab", "Inside2");
+  const inner = page.getByRole("table", { name: "Inner", exact: true });
+  const cells = inner.locator("[data-writer-table-box]");
+  await page.keyboard.press("Tab");
+  await expect(cells).toHaveCount(4, { timeout: 2500 });
+  await page.keyboard.type("Fresh");
+  await expect(cells.nth(2)).toHaveText("Fresh", { timeout: 2500 });
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveCount(2, { timeout: 2500 });
+  await page.keyboard.press("Control+y");
+  await page.keyboard.press("Control+y");
+  await expect(cells.nth(2)).toHaveText("Fresh", { timeout: 2500 });
+  await travel(page, "Shift+Tab", "Inside2");
+  await page.keyboard.type("Z");
+  await expect(cells.nth(1)).toHaveText("ZInside2");
+  await expect(page.getByText("After", { exact: true })).toBeVisible();
+});

@@ -6,7 +6,9 @@ import type { SwAttrSet } from "../attr/swatrset";
 import type { Graphic } from "../../../../vcl/source/gdi/graph";
 import type { SwGrfFormatColl } from "../../../inc/fmtcol";
 import { SwGrfNode } from "../graphic/ndgrf";
-import { RES_PAGEDESC } from "../../../inc/hintids";
+import { SvxColorItem } from "../../../../editeng/inc/colritem";
+import { SwFormatAutoFormat } from "../txtnode/fmtatr2";
+import { RES_CHRATR_COLOR, RES_PARATR_LIST_AUTOFMT, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwStartNodeType } from "../../../inc/ndtyp";
 import type { SwTextFormatColl } from "../doc/fmtcol";
 import { SwNumRule } from "../doc/number";
@@ -421,7 +423,27 @@ export class SwNodes {
       end = new SwEndNode(this, start);
     start.setEndOfSection(end);
     const items = original.GetpSwAttrSet();
-    if (items !== undefined) paragraph.SetAttr(items);
+    if (items) {
+      // InsTableBox copies the marker's text properties but excludes formatter colors.
+      const automatic = items.GetItemIfSet(RES_PARATR_LIST_AUTOFMT, false);
+      const handle =
+        automatic instanceof SwFormatAutoFormat ? automatic.GetStyleHandle() : undefined;
+      if (!handle && !source.GetSaveNumFormatColor()) paragraph.SetAttr(items);
+      else {
+        const copy = items.CloneAsValue();
+        try {
+          if (handle) copy.PutSet(handle);
+          if (source.GetSaveNumFormatColor()) {
+            const color = source.GetSaveUserColor();
+            if (color) copy.Put(new SvxColorItem(color, RES_CHRATR_COLOR));
+            else copy.ClearItem(RES_CHRATR_COLOR);
+          }
+          paragraph.SetAttr(copy);
+        } finally {
+          copy.Dispose();
+        }
+      }
+    }
     return { box: new SwTableBox(source.GetFrameFormat(), start), nodes: [start, paragraph, end] };
   }
   /** Connects an actual native cell section at its row coordinate. @param table - Owner. @param line - Connected row. @param section - Detached native box. @param column - Insertion coordinate. @returns Nothing. */

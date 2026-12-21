@@ -112,3 +112,31 @@ test("Tab cannot append a row from a protected final cell", /** Verifies protect
   );
   await expect(last).toHaveText("Locked");
 });
+
+test("Writer Tab leaves the red negative number color in the original row", /** Checks the visible color after typing into the appended row. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+  await last.click();
+  await page.keyboard.type("-42");
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Number Format/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Format Number" });
+  await dialog.getByRole("textbox", { name: "Format Code" }).fill("0.00;[RED]-0.00");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(last).toHaveText("-42.00", { timeout: 3000 });
+  const source = page.getByText("-42.00", { exact: true });
+  const red = await source.evaluate((el) => getComputedStyle(el).color);
+  await last.click();
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Plain");
+  const first = page.getByText("Plain", { exact: true });
+  const normal = await first.evaluate((el) => getComputedStyle(el).color);
+  expect(red).not.toBe(normal);
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Next");
+  await expect(page.getByText("Next", { exact: true })).toHaveCSS("color", normal, {
+    timeout: 2000,
+  });
+});

@@ -6,7 +6,15 @@ import { SwDoc } from "../doc/doc";
 import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { SvxBoxItem } from "../../../../editeng/source/items/frmitems";
 import { SvxBorderLine } from "../../../../editeng/source/items/borderline";
-import { RES_BOX } from "../../../inc/hintids";
+import { SwFormatAutoFormat } from "../txtnode/fmtatr2";
+import { SvxColorItem } from "../../../../editeng/inc/colritem";
+import { SfxItemSet } from "../../../../svl/source/items/itemset";
+import {
+  RES_BOX,
+  RES_PARATR_LIST_AUTOFMT,
+  RES_CHRATR_COLOR,
+  WRITER_CHARACTER_WHICH_RANGES,
+} from "../../../inc/hintids";
 /** Requires a native owner. @param value - Optional owner. @returns Owner. */
 function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Missing numeric row owner");
@@ -131,4 +139,28 @@ it("native numeric rows preserve absent top items", /** Checks source defaults r
         ),
     ).toEqual(formats);
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+});
+
+it("copies paragraph marker formatting into a new row without changing the original text", /** Checks InsTableBox marker precedence in a cell with direct character color. @returns Nothing. */ () => {
+  const { doc, table } = fixture(false);
+  const row = required(table.GetTabLines().at(-1));
+  const original = required(required(row.GetTabBoxes()[0]).GetParagraphs()[0]);
+  const properties = new SfxItemSet(doc.GetAttrPool(), WRITER_CHARACTER_WHICH_RANGES);
+  properties.Put(new SvxColorItem(new Color(0x004422), RES_CHRATR_COLOR));
+  const marker = new SwFormatAutoFormat(RES_PARATR_LIST_AUTOFMT);
+  try {
+    marker.SetStyleHandle(properties);
+    original.SetAttr(marker);
+  } finally {
+    marker.Dispose();
+  }
+  original.SetAttr(new SvxColorItem(new Color(0x993300), RES_CHRATR_COLOR));
+  expect(doc.InsertRow(row.GetTabBoxes(), 1, true, true)).toBe(true);
+  const fresh = required(table.GetTabLines().at(-1)?.GetTabBoxes()[0]?.GetParagraphs()[0]);
+  expect(fresh.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false)).toEqual(
+    new SvxColorItem(new Color(0x004422), RES_CHRATR_COLOR),
+  );
+  expect(original.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false)).toEqual(
+    new SvxColorItem(new Color(0x993300), RES_CHRATR_COLOR),
+  );
 });
