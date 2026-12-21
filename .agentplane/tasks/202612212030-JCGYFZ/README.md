@@ -1,10 +1,11 @@
 ---
 id: "202612212030-JCGYFZ"
 title: "Audit Writer row insertion through vertical table spans"
-status: "DOING"
+result_summary: "Preserved Writer vertical merges when inserting rows above or below the cursor."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/table/native-numeric-row-insertion.test.ts"
   findings:
     - "The new row remains covered inside vertical merges and independent outside them. Hidden copies do not advance numbered lists."
-commit: null
+commit:
+  hash: "8e45bc7977a5df49d3a5d4bfc0047e5257da0b09"
+  message: "🐛 JCGYFZ code: keep Writer vertical merges intact when inserting rows"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer inserted rows across merged cells, caret and undo behavior."
+  -
+    author: "CODER"
+    body: "Verified: Verified merged row insertion, numbering, undo and actual typing with 33 Writer tests and 6 Chrome cases."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8e45bc797 with 33 focused tests and 6 Chrome checks, Vite build, lint, type and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T20:36:46.976Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified merged row insertion, numbering, undo and actual typing with 33 Writer tests and 6 Chrome cases."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:35:37.696Z"
+doc_updated_at: "2026-12-21T20:36:46.976Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer insert row actions before and after vertically merged cells against upstream. Fix confirmed span, caret and history mismatches and verify via scoped tests."
 sections:
