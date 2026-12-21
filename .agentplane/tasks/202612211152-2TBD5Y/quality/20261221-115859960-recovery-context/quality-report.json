@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211152-2TBD5Y",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:58:59.960Z",
+  "verdict": "pass",
+  "summary": "Calc selection and aggregate status menus follow SVX resources and dispatch semantics.",
+  "evaluated_sha": "b8bebed72a0b097265c3f79674ac2b56df06fe6d",
+  "blueprint_digest": "e4777734b15e5700d46d866a4dcffeb052bd78dd3a2166c0a59f581ee3fa8959",
+  "findings": [
+    "Selection icons respond to keyboard locks. The checked functions menu closes on a choice and repeated None keeps the summary empty."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211152-2TBD5Y/README.md",
+    "apps/office/e2e/calc/status-controls.spec.ts",
+    "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome checks cover two widths. Browser keyboard activation is supported in addition to pointer handling."
+  ]
+}
