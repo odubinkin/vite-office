@@ -1,10 +1,11 @@
 ---
 id: "202612211026-DBHY9R"
 title: "Align Writer Home and End travel in tables with upstream"
-status: "DOING"
+result_summary: "Revealed Writer keyboard boundary destinations in tables and across pages."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-viewport.spec.ts"
   findings:
     - "Verified cell selection direction and visibility across physical pages."
-commit: null
+commit:
+  hash: "1e6d9fede692bc5672e10b50a441c8c12967a99e"
+  message: "🐛 DBHY9R code: reveal Writer Home and End destinations after keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: audit Writer boundary navigation in table cells and verify the existing shortcuts."
+  -
+    author: "CODER"
+    body: "Verified: Writer line and section boundary movement passed focused navigation and visibility checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 1e6d9fede with 56 targeted unit tests and 16 distinct Chrome scenarios, typecheck, build, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T10:32:50.167Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer line and section boundary movement passed focused navigation and visibility checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:31:45.326Z"
+doc_updated_at: "2026-12-21T10:32:50.167Z"
 doc_updated_by: "CODER"
 description: "Audit existing document and line boundary shortcuts in Writer table cells against the pinned native handlers. Correct navigation and selection discrepancies without adding commands or touching dialogs."
 sections:
