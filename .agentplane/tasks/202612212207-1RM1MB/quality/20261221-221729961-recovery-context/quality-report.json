@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212207-1RM1MB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:17:29.961Z",
+  "verdict": "pass",
+  "summary": "Writer preserves the axis of edge-selected rows and columns through structural cut and paste.",
+  "evaluated_sha": "a361a3b1a2ec54f670277840c2a451487238bdd7",
+  "blueprint_digest": "a49ee628dfe1e184baa6f0274e0ed13c9cfa63480aab8f090b98359709865543",
+  "findings": [
+    "Tests distinguish matching menu and edge selections and check history, wide targets and ordinary copy reset."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212207-1RM1MB/README.md",
+    "apps/office/e2e/writer-native-table-paste.spec.ts",
+    "apps/office/src/sw/source/core/frmedt/native-table-mouse.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chromium and model tests do not exhaust irregular imported table structures or every tracked change combination."
+  ]
+}
