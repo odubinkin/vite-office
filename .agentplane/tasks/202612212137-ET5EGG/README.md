@@ -1,10 +1,11 @@
 ---
 id: "202612212137-ET5EGG"
 title: "Align Writer mixed-direction arrow navigation"
-status: "DOING"
+result_summary: "Aligned Writer selection release with logical cursor travel."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Ordered DOM range collapse did not follow the moving Writer endpoint."
-commit: null
+commit:
+  hash: "29579abdddbfa26d995da3e60181043f63ebe580"
+  message: "🐛 ET5EGG code: step from the active Writer text endpoint when clearing a range"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer character movement and selection across bidi runs and cell boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Seven focused Chrome and four geometry tests passed for mixed text, released ranges and paragraph edges."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 29579abdd with seven focused Chrome cases, four geometry tests, lint, build and typecheck."
+  -
+    type: "status"
+    at: "2026-12-21T21:42:36.606Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Seven focused Chrome and four geometry tests passed for mixed text, released ranges and paragraph edges."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:41:26.461Z"
+doc_updated_at: "2026-12-21T21:42:36.606Z"
 doc_updated_by: "CODER"
 description: "Check existing Writer arrow movement and selections through mixed-direction content and table edges against native cursor handling. Fix confirmed differences and verify with focused cases."
 sections:
