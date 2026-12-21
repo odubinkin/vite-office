@@ -1,10 +1,11 @@
 ---
 id: "202612212201-KC5M44"
 title: "Align Calc cursor follow with visible pane boundaries"
-status: "DOING"
+result_summary: "Aligned Calc arrow and screen-end navigation with pane visibility after wheel travel."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Current displacement counts only for visible endpoint checks and screen end, preserving real page steps."
-commit: null
+commit:
+  hash: "d539778d2109710ea4348226f39fdcd12bcb70c2"
+  message: "🐛 KC5M44 code: keep visible Calc cursor targets stationary after pixel scrolling"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc pane cursor follow after pixel scrolling including trailing edges and large cells."
+  -
+    author: "CODER"
+    body: "Verified: Five focused Calc tests and five Chrome pane checks passed alongside build, typecheck, scoped lint and diff validation."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d539778d2 with 5 targeted mounted tests and 5 Chrome checks, build, typecheck, lint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T22:07:32.670Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Five focused Calc tests and five Chrome pane checks passed alongside build, typecheck, scoped lint and diff validation."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:06:20.305Z"
+doc_updated_at: "2026-12-21T22:07:32.671Z"
 doc_updated_by: "CODER"
 description: "Review grid arrow travel after pixel scrolling in regular, frozen and split panes, including trailing edges and large cells. Fix observed view jumps or clipping against native Calc and verify by focused tests."
 sections:
