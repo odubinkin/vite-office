@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211123-JCJCHS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:28:44.892Z",
+  "verdict": "pass",
+  "summary": "Calc shows the current selection when extending and shrinking ranges.",
+  "evaluated_sha": "d4adc5172f2b7d409c78ccc60ca153a9f2ea2947",
+  "blueprint_digest": "9dee279a7952b96e4027f39162b6c0bf497c41c51a93ea6a146b4a1954f5db49",
+  "findings": [
+    "The two stale name-box values reproduced in Chrome now match the selected ranges and repeated keyboard selection is published."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211123-JCJCHS/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx",
+    "apps/office/src/sc/source/ui/view/tabview2.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used Chrome on macOS only."
+  ]
+}
