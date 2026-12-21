@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212142-BPMZZV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:47:21.112Z",
+  "verdict": "pass",
+  "summary": "Page boundaries no longer introduce an extra character step in a split Writer paragraph.",
+  "evaluated_sha": "d67a069e23674cdeceb467892cfe02f61c646958",
+  "blueprint_digest": "063e788ef3586836224b12763c7335f12f9a5650ba4203dcb939c1579080ad1f",
+  "findings": [
+    "DOM frame transitions consumed a key without changing the paragraph offset."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212142-BPMZZV/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome cases cover body paragraphs at default zoom. Other page reflows and browser engines remain outside these focused checks."
+  ]
+}
