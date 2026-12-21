@@ -1,10 +1,11 @@
 ---
 id: "202612211922-BZW8D2"
 title: "Audit Writer table selection clipboard behavior"
-status: "DOING"
+result_summary: "Aligned selected Writer cell transfer and relative paste for paragraph cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
   findings:
     - "Both directions failed before the fix. Browser coverage includes copy, cut, paste and undo on a selected row."
-commit: null
+commit:
+  hash: "bd6afc9b1113d00fb8c3fb502ac94528e3349365"
+  message: "🐛 BZW8D2 code: transfer selected Writer table cells and paste into existing rows"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table selection copy, cut and paste behavior."
+  -
+    author: "CODER"
+    body: "Verified: Writer clipboard checks passed in 77 unit cases and eight Chrome scenarios including copy, cut, paste and undo."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified bd6afc9b1 with 77 targeted Writer unit cases and eight Chrome clipboard scenarios, typecheck, scoped lint and build."
+  -
+    type: "status"
+    at: "2026-12-21T19:31:16.145Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer clipboard checks passed in 77 unit cases and eight Chrome scenarios including copy, cut, paste and undo."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:30:08.181Z"
+doc_updated_at: "2026-12-21T19:31:16.145Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer copy, cut and paste for selected table cells with upstream and correct mismatches in connected paths. Use only targeted tests."
 sections:
