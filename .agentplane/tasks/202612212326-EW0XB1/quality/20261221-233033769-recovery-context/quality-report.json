@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212326-EW0XB1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:30:33.769Z",
+  "verdict": "pass",
+  "summary": "Successful searches now reveal distant Writer matches while retaining text entry focus.",
+  "evaluated_sha": "fab21111a48ec2b582c727b20081e94eaefb6675",
+  "blueprint_digest": "578faadaff1cecf308a7de6065a50cdfd8b8a5d0821b1ee8080ab2a8ffe85a2c",
+  "findings": [
+    "Tested actual geometry and insertion at the restored point after Replace All."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212326-EW0XB1/README.md",
+    "apps/office/e2e/writer-search-toolbar.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests use CSS Custom Highlight support and do not cover all browsers."
+  ]
+}
