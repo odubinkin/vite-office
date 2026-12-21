@@ -1,10 +1,11 @@
 ---
 id: "202612211721-QDEMKJ"
 title: "Audit Writer table Tab and reverse Tab traversal"
-status: "DOING"
+result_summary: "Corrected protected Writer cell Tab traversal and blocked unintended row insertion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/docvw/native-list-tab.test.ts"
   findings:
     - "Both regressions passed alongside editable insertion history, marked traversal, RTL and merged cell scenarios."
-commit: null
+commit:
+  hash: "f046fc20a53ec2a893c26e3c9b4c2e443f4f9cc5"
+  message: "🐛 QDEMKJ code: respect protected Writer cells during Tab traversal and row insertion"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Tab and Shift Tab traversal within existing tables."
+  -
+    author: "CODER"
+    body: "Verified: Targeted Writer protected list, table traversal and insertion history checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f046fc20a with 95 targeted Writer unit cases and 34 Chrome table scenarios plus build, typecheck, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T17:28:17.018Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Targeted Writer protected list, table traversal and insertion history checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:27:08.237Z"
+doc_updated_at: "2026-12-21T17:28:17.018Z"
 doc_updated_by: "CODER"
 description: "Compare connected table Tab movement, selection release, cell entry and final-row insertion with Writer upstream. Correct discrepancies without extending the command surface."
 sections:
