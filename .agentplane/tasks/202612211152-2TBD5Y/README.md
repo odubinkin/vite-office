@@ -1,10 +1,11 @@
 ---
 id: "202612211152-2TBD5Y"
 title: "Align Calc selection and aggregate status controls with upstream"
-status: "DOING"
+result_summary: "Restored Calc status selection icons, function menu semantics and keyboard focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/CalcStatusBar.tsx"
   findings:
     - "Selection icons respond to keyboard locks. The checked functions menu closes on a choice and repeated None keeps the summary empty."
-commit: null
+commit:
+  hash: "b8bebed72a0b097265c3f79674ac2b56df06fe6d"
+  message: "🐛 2TBD5Y code: restore native Calc selection icons and status popup behavior"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc selection and summary interactions."
+  -
+    author: "CODER"
+    body: "Verified: Calc selection and summary status menus pass the targeted unit and Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b8bebed72 with eight targeted Calc unit tests, eight Chrome scenarios, asset comparison, build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T12:00:12.639Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc selection and summary status menus pass the targeted unit and Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:58:59.510Z"
+doc_updated_at: "2026-12-21T12:00:12.640Z"
 doc_updated_by: "CODER"
 description: "Audit and correct existing Calc status bar selection mode and aggregate interactions against vendored LibreOffice. Exclude dialogs and file workflows."
 sections:
