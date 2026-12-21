@@ -1,5 +1,5 @@
 /** @fileoverview Writer history with a live selection spanning newly inserted cells. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 for (const command of ["Insert Columns Before", "Insert Rows Above"]) {
@@ -49,30 +49,36 @@ for (const command of ["Insert Columns Before", "Insert Rows Above"]) {
   });
 }
 
+/** Enables change recording after creating the original two by two table. @param page - Writer window. @returns Table cells and menu opener. */
+async function recordedTable(page: Page) {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  await page.keyboard.type("Original");
+  const table = page.getByRole("table", { name: "Table1" });
+  const cells = table.locator("[data-writer-table-box]");
+  /** Opens the existing changes submenu. @returns Completion. */
+  async function changes() {
+    await openBrowserMenu(page, "Edit");
+    await hoverBrowserMenuItem(
+      page,
+      page
+        .getByRole("menu", { name: "Edit menu" })
+        .getByRole("menuitem", { name: "Track Changes", exact: true }),
+    );
+  }
+  await changes();
+  await page
+    .getByRole("menuitemcheckbox", { name: "Record", exact: true })
+    .click({ timeout: 3000 });
+  return { cells, changes };
+}
+
 for (const command of ["Insert Columns After", "Insert Rows Below"]) {
   test(`Writer records and rejects ${command}`, /** Uses live recording, history and the structural review command. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
     page,
   }) => {
-    await page.goto("/writer");
-    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
-    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
-    await page.keyboard.type("Original");
-    const table = page.getByRole("table", { name: "Table1" });
-    const cells = table.locator("[data-writer-table-box]");
-    /** Opens the existing changes submenu. @returns Completion. */
-    async function changes() {
-      await openBrowserMenu(page, "Edit");
-      await hoverBrowserMenuItem(
-        page,
-        page
-          .getByRole("menu", { name: "Edit menu" })
-          .getByRole("menuitem", { name: "Track Changes", exact: true }),
-      );
-    }
-    await changes();
-    await page
-      .getByRole("menuitemcheckbox", { name: "Record", exact: true })
-      .click({ timeout: 3000 });
+    const { cells, changes } = await recordedTable(page);
     await page
       .getByRole("toolbar", { name: "Writer table toolbar" })
       .getByRole("button", { name: command, exact: true })
@@ -90,3 +96,28 @@ for (const command of ["Insert Columns After", "Insert Rows Below"]) {
     await expect(cells).toHaveCount(6, { timeout: 3000 });
   });
 }
+
+test("Writer deletes its own pending row insertion before accepting changes", /** Ports the same-author sequence from tdf#150666. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { cells, changes } = await recordedTable(page);
+  const toolbar = page.getByRole("toolbar", { name: "Writer table toolbar" });
+  await toolbar.getByRole("button", { name: "Insert Rows Below", exact: true }).click();
+  await expect(cells).toHaveCount(6);
+  await page.keyboard.press("ArrowDown");
+  const remove = toolbar.getByRole("button", { name: "Delete Rows", exact: true });
+  await expect(remove).toBeEnabled({ timeout: 2500 });
+  await remove.click();
+  await expect(cells).toHaveCount(6);
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+y");
+  await changes();
+  await page.getByRole("menuitem", { name: "Accept All", exact: true }).click({ timeout: 3000 });
+  await expect(cells).toHaveCount(4, { timeout: 3000 });
+  await expect(cells.first()).toHaveText("Original");
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveCount(6);
+  await page.keyboard.press("Control+y");
+  await expect(cells).toHaveCount(4);
+  expect(await page.pageErrors()).toEqual([]);
+});

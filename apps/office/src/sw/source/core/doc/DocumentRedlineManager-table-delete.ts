@@ -1,5 +1,9 @@
 /** @fileoverview Builds the native tracked deletion ranges for Writer rows and columns. */
 import { RedlineType } from "../../../../svx/inc/ctredlin";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { CH_TXT_TRACKED_DUMMY_CHAR } from "../../../inc/hintids";
+import type { SwRangeRedline } from "./docredln";
+import { ResolveRedlineReviewRange } from "./DocumentRedlineManager-review";
 import { SwPosition } from "../crsr/pam";
 import type { SwTableBox, SwTableLine } from "../table/swtable";
 import { GetStructuralRowRedline, GetTextChangesOnly } from "../table/swtable-redline";
@@ -14,6 +18,7 @@ export interface SwTableDeleteRedlines {
     readonly first: SwUndoCursorPosition;
     readonly last: SwUndoCursorPosition;
   }[];
+  readonly cancelled: readonly SwRangeRedline[];
   readonly dummies: readonly SwTextNode[];
 }
 
@@ -24,6 +29,7 @@ export function CollectTableDeleteRedlines(
 ): SwTableDeleteRedlines | undefined {
   const markers: SwTextNode[] = [],
     dummies: SwTextNode[] = [],
+    cancelled: SwRangeRedline[] = [],
     ranges: SwTableDeleteRedlines["ranges"][number][] = [],
     boxes = new Set<SwTableBox>(),
     rows = new Map<SwTableLine, { first: SwTextNode; empty: boolean }>();
@@ -41,7 +47,7 @@ export function CollectTableDeleteRedlines(
     if (!first || !last || start.EndOfSectionIndex() - start.GetIndex() !== paragraphs.length + 1)
       return undefined;
     boxes.add(box);
-    const gaps = CollectUntrackedCellRanges(first, last);
+    const gaps = CollectUntrackedCellRanges(first, last, cancelled);
     if (!gaps) return undefined;
     ranges.push(...gaps);
     if (columns) {
@@ -58,24 +64,36 @@ export function CollectTableDeleteRedlines(
   }
   for (const [row, record] of rows) {
     if (GetTextChangesOnly(row.GetFrameFormat()) !== false) markers.push(record.first);
-    if (record.empty) dummies.push(record.first);
+    // tdf#150666 keeps one deletion marker when cancelling the author's
+    // original insertion would leave the row without any tracked text.
+    const anchor = GetStructuralRowRedline(row);
+    if (
+      record.empty ||
+      (anchor &&
+        cancelled.includes(anchor) &&
+        anchor.Start().GetNode().GetTextNode()?.GetText()[anchor.Start().GetContentIndex()] ===
+          CH_TXT_TRACKED_DUMMY_CHAR)
+    )
+      dummies.push(record.first);
   }
-  return ranges.length || dummies.length || markers.length
-    ? { boxes, markers, ranges, dummies }
+  return ranges.length || dummies.length || markers.length || cancelled.length
+    ? { boxes, markers, ranges, dummies, cancelled }
     : undefined;
 }
 
-/** Returns the uncovered text of a cell, preserving existing deletion redlines. @param first - Leading paragraph. @param last - Trailing paragraph. @returns Untracked cell-local ranges, or absence for layered or structural overlaps. */
+/** Returns the uncovered text of a cell, preserving existing deletion redlines. @param first - Leading paragraph. @param last - Trailing paragraph. @param cancelled - Own insertion ranges removed as text. @returns Untracked cell-local ranges, or absence for layered or structural overlaps. */
 function CollectUntrackedCellRanges(
   first: SwTextNode,
   last: SwTextNode,
+  cancelled: SwRangeRedline[],
 ): SwTableDeleteRedlines["ranges"] | undefined {
   const start = new SwPosition(first),
     end = new SwPosition(last, last.Len()),
     ranges: SwTableDeleteRedlines["ranges"][number][] = [];
   let next = start;
   try {
-    for (const change of first.GetDoc().GetIDocumentRedlineAccess().GetRedlineTable().entries()) {
+    const access = first.GetDoc().GetIDocumentRedlineAccess();
+    for (const change of access.GetRedlineTable().entries()) {
       const left = change.Start(),
         right = change.End();
       if (left.compare(end) >= 0) break;
@@ -83,12 +101,24 @@ function CollectUntrackedCellRanges(
       if (
         left.compare(start) < 0 ||
         right.compare(end) > 0 ||
-        change.GetRedlineData().GetType() !== RedlineType.Delete ||
         change.GetRedlineData().GetNext() ||
         change.GetRedlineData().GetMovedID() ||
         change.GetContentIdx()
       )
         return undefined;
+      const data = change.GetRedlineData();
+      if (data.GetType() === RedlineType.Insert) {
+        const stamp = data.GetTimeStamp();
+        if (
+          data.GetAuthor() !== access.GetRedlineAuthor() ||
+          access.GetRedlineFlags() & RedlineFlags.DontCombineRedlines ||
+          (stamp.GetYear() === 1970 && stamp.GetMonth() === 1 && stamp.GetDay() === 1) ||
+          left.compare(next) < 0 ||
+          !ResolveRedlineReviewRange(change, false)
+        )
+          return undefined;
+        cancelled.push(change);
+      } else if (data.GetType() !== RedlineType.Delete) return undefined;
       if (next.compare(left) < 0) ranges.push(DescribeCellRange(next, left));
       if (next.compare(right) < 0) next = right;
     }

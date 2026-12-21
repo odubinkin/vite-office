@@ -409,3 +409,108 @@ it.each([Commands.insertRowsAfter, Commands.insertColumnsAfter])(
     }
   },
 );
+
+it.each([false, true])(
+  "records deletion of an author's own inserted row with typed text=%s",
+  /** Covers tdf#150666 and reattachment to recreated row nodes. @param typed - Enter additional tracked text. @returns Nothing. */ (
+    typed,
+  ) => {
+    const f = fixture(2, 2);
+    try {
+      const original = f.cells[0]?.[0];
+      assert(original);
+      original.SetText("Keep");
+      f.shell.FocusNode(original);
+      expect(f.view.Execute(Commands.insertRowsAfter).status).toBe("executed");
+      const inserted = f.table.GetTabLines()[1]?.GetTabBoxes()[0]?.GetParagraphs()[0];
+      assert(inserted);
+      f.shell.FocusNode(inserted);
+      if (typed) expect(f.shell.Insert("Draft")).toBe(true);
+      const table = f.access.GetRedlineTable(),
+        initial = [...table.entries()];
+      expect(f.view.QueryState(Commands.deleteRows).enabled).toBe(true);
+      expect(f.view.Execute(Commands.deleteRows).status).toBe("executed");
+      const deletion = table.entries()[0];
+      assert(deletion);
+      expect(deletion.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+      expect(table.entries()).toHaveLength(1);
+      expect(inserted.GetText()).toBe(CH_TXT_TRACKED_DUMMY_CHAR);
+      expect(f.shell.Undo()).toBe(true);
+      for (const [i, change] of initial.entries()) expect(table.entries()[i]).toBe(change);
+      if (typed) expect(inserted.GetText()).toContain("Draft");
+      else {
+        expect(f.shell.Undo()).toBe(true);
+        expect(f.table.GetTabLines()).toHaveLength(2);
+        expect(f.shell.Redo()).toBe(true);
+      }
+      expect(f.shell.Redo()).toBe(true);
+      expect(table.entries()[0]).toBe(deletion);
+      expect(f.view.Execute(Commands.acceptAllTrackedChanges).status).toBe("executed");
+      expect(f.table.GetTabLines()).toHaveLength(2);
+      expect(original.GetText()).toBe("Keep");
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.table.GetTabLines()).toHaveLength(3);
+      expect(f.shell.Undo()).toBe(true);
+      expect(table.entries()).toHaveLength(initial.length);
+    } finally {
+      f.session.Close();
+    }
+  },
+);
+
+it("cancels pending column cell text without creating a second insertion range", /** DeleteCol only creates a deletion dummy for a previously empty box. @returns Nothing. */ () => {
+  const f = fixture(2, 2);
+  try {
+    const original = f.cells[0]?.[0];
+    assert(original);
+    f.shell.FocusNode(original);
+    expect(f.view.Execute(Commands.insertColumnsAfter).status).toBe("executed");
+    const inserted = f.table.GetTabLines()[0]?.GetTabBoxes()[1]?.GetParagraphs()[0];
+    assert(inserted);
+    f.shell.FocusNode(inserted);
+    const table = f.access.GetRedlineTable();
+    expect(table.entries()).toHaveLength(2);
+    expect(f.view.Execute(Commands.deleteColumns).status).toBe("executed");
+    expect(inserted.GetText()).toBe("");
+    expect(table.entries()).toHaveLength(0);
+    expect(f.shell.Undo()).toBe(true);
+    expect(inserted.GetText()).toBe(CH_TXT_TRACKED_DUMMY_CHAR);
+    expect(table.entries()).toHaveLength(2);
+    expect(f.shell.Redo()).toBe(true);
+    expect(table.entries()).toHaveLength(0);
+  } finally {
+    f.session.Close();
+  }
+});
+
+it("preserves original text on each side of the author's cancelled cell insertion", /** Tests live bounds in a mixed cell across table deletion, undo and redo. @returns Nothing. */ () => {
+  const f = fixture(2, 2);
+  try {
+    const text = f.cells[0]?.[0];
+    assert(text);
+    text.SetText("AB");
+    const caret = new SwPosition(text, 1);
+    try {
+      f.shell.UpdateCursor(caret);
+    } finally {
+      caret.Dispose();
+    }
+    expect(f.shell.Insert("new")).toBe(true);
+    expect(text.GetText()).toBe("AnewB");
+    const table = f.access.GetRedlineTable(),
+      change = table.entries()[0];
+    assert(change);
+    expect(f.view.Execute(Commands.deleteRows).status).toBe("executed");
+    expect(text.GetText()).toBe("AB");
+    for (const range of table.entries())
+      expect(range.GetRedlineData().GetType()).toBe(RedlineType.Delete);
+    expect(f.shell.Undo()).toBe(true);
+    expect(text.GetText()).toBe("AnewB");
+    expect(table.entries()[0]).toBe(change);
+    expect(f.shell.Redo()).toBe(true);
+    expect(f.view.Execute(Commands.acceptAllTrackedChanges).status).toBe("executed");
+    expect(f.table.GetTabLines()).toHaveLength(1);
+  } finally {
+    f.session.Close();
+  }
+});

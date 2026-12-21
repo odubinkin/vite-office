@@ -8,7 +8,9 @@ import { SwPosition } from "../crsr/pam";
 import type { SwTableDeleteRedlines } from "../doc/DocumentRedlineManager-table-delete";
 import { SwRedlineData } from "../doc/docredln";
 import { SwUndoRedlineEntries } from "./unredln-entries";
-import type { SwRedlineTable } from "../doc/docredln";
+import { SwUndoReviewRedlines } from "./unredln-review";
+import { ResolveRedlineReviewRange } from "../doc/DocumentRedlineManager-review";
+import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import type { SwTableNode } from "../docnode/node";
 import { GetTextChangesOnly } from "../table/swtable-redline";
 import type { SwTextNode } from "../txtnode/ndtxt";
@@ -36,8 +38,11 @@ export class SwUndoTableDeleteRedline extends SwUndo {
   private readonly markerIndices: number[] = [];
   private readonly previous: (boolean | undefined)[] = [];
   private readonly dummyIndices: number[] = [];
+  private readonly appliedDummies: number[] = [];
   private readonly ranges: DeletionRange[] = [];
   private readonly inserted = new SwUndoRedlineEntries();
+  private readonly cancelled: readonly SwRangeRedline[];
+  private cancellation: SwUndoReviewRedlines | undefined;
   private createdParagraph: SwTextNode | undefined;
 
   /** Records original numeric coordinates and native cursor history. @param table - Actual structural table. @param plan - Native format and range plan. @param columns - Whether RES_PRINT belongs to boxes. @param target - Existing paragraph for the post-command caret. @param before - Cursor before recording. @param complete - Whether the command deletes the complete table. @returns Nothing. */
@@ -56,6 +61,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
     );
     super(complete ? "Delete Table" : columns ? "Delete Columns" : "Delete Rows", before, after);
     after.pendingCharacterItems.Dispose();
+    this.cancelled = plan.cancelled;
     this.author = table.GetDoc().GetIDocumentRedlineAccess().GetRedlineAuthor();
     this.tableIndex = table.GetIndex();
     this.caretIndex = target?.GetIndex();
@@ -76,8 +82,11 @@ export class SwUndoTableDeleteRedline extends SwUndo {
       access = doc.GetIDocumentRedlineAccess().GetRedlineTable(),
       nodes = doc.GetNodes();
     this.inserted.Remove(access);
-    for (const index of this.dummyIndices)
+    for (const index of this.appliedDummies.splice(0))
       (nodes.at(index) as SwTextNode).EraseText(0, CH_TXT_TRACKED_DUMMY_CHAR.length);
+    this.cancellation?.UndoWithContext(this.ModelContext(context));
+    this.cancellation?.Dispose();
+    this.cancellation = undefined;
     for (const [position, index] of this.markerIndices.entries()) {
       const format = this.ClaimMarkerFormat(nodes.at(index) as SwTextNode);
       const value = this.previous[position];
@@ -102,12 +111,11 @@ export class SwUndoTableDeleteRedline extends SwUndo {
       this.previous.push(GetTextChangesOnly(format, false));
       format.SetFormatAttr(new SvxPrintItem(RES_PRINT, false));
     }
+    let target =
+      this.caretIndex === undefined ? undefined : (nodes.at(this.caretIndex) as SwTextNode);
+    // Cancelling a multi-paragraph insertion can shift later node indices.
+    const dummies = this.dummyIndices.map((index) => nodes.at(index) as SwTextNode);
     let ordinal = 0;
-    for (const index of this.dummyIndices) {
-      const node = nodes.at(index) as SwTextNode;
-      node.InsertText(CH_TXT_TRACKED_DUMMY_CHAR, 0, SwInsertFlags.NOHINTEXPAND);
-      this.InsertRedline(access, ordinal++, node, 0, node, CH_TXT_TRACKED_DUMMY_CHAR.length);
-    }
     for (const range of this.ranges)
       this.InsertRedline(
         access,
@@ -117,8 +125,36 @@ export class SwUndoTableDeleteRedline extends SwUndo {
         nodes.at(range.last) as SwTextNode,
         range.end,
       );
-    let target =
-      this.caretIndex === undefined ? undefined : (nodes.at(this.caretIndex) as SwTextNode);
+    // Register deletion bounds before removing text so live positions follow
+    // the edits. A replayed insertion can have entirely new paragraph owners.
+    if (this.cancelled.length) {
+      const ranges = this.cancelled.map(
+        /** Cancel only text here. Structural review belongs to Accept or Reject. @param change - Reattached insertion. @returns Live text range. */
+        (change) => {
+          const range = ResolveRedlineReviewRange(change, false);
+          if (!range) throw new Error("Missing tracked table insertion during deletion");
+          return { ...range, structural: false };
+        },
+      );
+      const point = ranges[0]?.first;
+      if (!point) throw new Error("Missing table insertion endpoint");
+      const state = {
+        activeParagraph: point.node,
+        point,
+        pendingCharacterItems: point.node.GetCharacterItemsAt(point.offset),
+      };
+      try {
+        this.cancellation = new SwUndoReviewRedlines(ranges, false, state);
+        this.cancellation.RedoWithContext(this.ModelContext(context));
+      } finally {
+        state.pendingCharacterItems.Dispose();
+      }
+    }
+    for (const node of dummies) {
+      this.appliedDummies.push(node.GetIndex());
+      node.InsertText(CH_TXT_TRACKED_DUMMY_CHAR, 0, SwInsertFlags.NOHINTEXPAND);
+      this.InsertRedline(access, ordinal++, node, 0, node, CH_TXT_TRACKED_DUMMY_CHAR.length);
+    }
     if (!target) {
       const table = nodes.at(this.tableIndex) as SwTableNode;
       target = this.createdParagraph = nodes.MakeTextNode(
@@ -137,8 +173,17 @@ export class SwUndoTableDeleteRedline extends SwUndo {
 
   /** Releases detached recorded ranges. @returns Nothing. */
   public override Dispose(): void {
+    this.cancellation?.Dispose();
     this.inserted.Dispose();
     super.Dispose();
+  }
+
+  /** Leaves cursor restoration to the enclosing table command. @param context - Table undo context. @returns Text-only context. */
+  private ModelContext(context: SwUndoRedoContext): SwUndoRedoContext {
+    return {
+      GetDoc: () => context.GetDoc(),
+      RestoreCursor: (state) => state.pendingCharacterItems.Dispose(),
+    };
   }
 
   /** Reattaches the native range with the timestamp and author of the original command. @param table - Live redline table. @param ordinal - Stable action position. @param first - Leading owner. @param start - Leading offset. @param last - Trailing owner. @param end - Trailing offset. @returns Nothing. */
