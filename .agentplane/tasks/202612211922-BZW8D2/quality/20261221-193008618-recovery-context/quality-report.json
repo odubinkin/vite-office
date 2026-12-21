@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211922-BZW8D2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:30:08.618Z",
+  "verdict": "pass",
+  "summary": "Selected cells transfer as table fragments with native relative paste over flat cells.",
+  "evaluated_sha": "bd6afc9b1113d00fb8c3fb502ac94528e3349365",
+  "blueprint_digest": "46061766448061fc5fcc5387b184ad163121cbe14cf1912d964d396bc3d6ad46",
+  "findings": [
+    "Both directions failed before the fix. Browser coverage includes copy, cut, paste and undo on a selected row."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211922-BZW8D2/README.md",
+    "apps/office/e2e/writer-native-table-paste.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Relative mapping covers paragraph cells. Nested structural source content still takes the structural import path. Complex merged geometry and OS clipboard integration were not verified."
+  ]
+}
