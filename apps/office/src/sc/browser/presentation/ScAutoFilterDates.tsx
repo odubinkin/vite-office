@@ -90,6 +90,12 @@ function DateBranch({
   const expanded = searching ? (searchDisclosure ?? true) : opened;
   const input = useRef<HTMLInputElement>(null);
 
+  /** Opens or closes the date group without changing its checks. @param expand - Expanded state. @returns Nothing. */
+  function disclose(expand: boolean): void {
+    if (searching) setSearchDisclosure(expand);
+    else setOpened(expand);
+  }
+
   useLayoutEffect(
     /** Projects the mixed native check into the browser control. @returns Nothing. */ () => {
       if (input.current) input.current.indeterminate = selected > 0 && !checked;
@@ -98,7 +104,25 @@ function DateBranch({
   );
 
   return (
-    <div role="group" aria-label={label}>
+    <div
+      role="group"
+      aria-label={label}
+      onKeyDown={
+        /** Follows SvImpLBox left and right traversal. A collapsed child passes Left to its parent. @param event - Checklist key. @returns Nothing. */
+        (event) => {
+          if (!(event.target instanceof HTMLInputElement) || event.nativeEvent.isComposing) return;
+          if (event.key === "ArrowRight" && event.target === input.current) {
+            if (!expanded) disclose(true);
+          } else if (event.key === "ArrowLeft") {
+            if (event.target !== input.current) input.current?.focus();
+            else if (expanded) disclose(false);
+            else return;
+          } else return;
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }
+    >
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -107,8 +131,7 @@ function DateBranch({
           aria-label={`${expanded ? "Collapse" : "Expand"} ${label}`}
           onClick={
             /** Toggles this native disclosure without changing selected dates. @returns Nothing. */ () => {
-              if (searching) setSearchDisclosure(!expanded);
-              else setOpened(!expanded);
+              disclose(!expanded);
             }
           }
         >

@@ -1,6 +1,6 @@
 /** @fileoverview Native Calc AutoFilter UI, worksheet state, and history. */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { SvxBrushItem } from "../../../editeng/inc/brushitem";
 import { SvxColorItem } from "../../../editeng/source/items/textitem.color";
 import { NfIndexTableOffset } from "../../../svl/inc/zforlist";
@@ -59,6 +59,21 @@ function open(label: string) {
   return within(screen.getByRole("dialog", { name: `AutoFilter ${label}` }));
 }
 
+/** Advances only the native checklist delay for one edit. @param input - Search box. @param value - Typed text. @returns Nothing. */
+function filterSearch(input: HTMLElement, value: string): void {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    fireEvent.change(input, { target: { value } });
+    act(
+      /** Delivers the pending checklist update. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(350);
+      },
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 /** Accepts the current native checklist. @param label - Header cell address. @returns Completion. */
 async function confirm(label: string): Promise<void> {
   await act(
@@ -91,9 +106,7 @@ it("draws native header buttons and filters several columns with undo and ODS pe
   expect(regionMark.querySelector("svg rect")).toBeNull();
   const region = open("A1");
   expect(region.getByRole("checkbox", { name: "(empty)" })).toBeChecked();
-  fireEvent.change(region.getByRole("searchbox", { name: "Search" }), {
-    target: { value: "West" },
-  });
+  filterSearch(region.getByRole("searchbox", { name: "Search" }), "West");
   expect(region.queryByRole("checkbox", { name: "East" })).toBeNull();
   const west = region.getByRole("checkbox", { name: "West" });
   fireEvent.click(west);
@@ -724,9 +737,7 @@ it("groups date-only leaves by year and month and searches the native localized 
   expect(month.getByRole("checkbox", { name: "20" })).toBeChecked();
   expect(popup.getByRole("checkbox", { name: "2024-01-10 12:00:00" })).toBeChecked();
 
-  fireEvent.change(popup.getByRole("searchbox", { name: "Search" }), {
-    target: { value: january },
-  });
+  filterSearch(popup.getByRole("searchbox", { name: "Search" }), january);
   expect(popup.queryByRole("group", { name: "2023" })).not.toBeInTheDocument();
   expect(popup.queryByRole("checkbox", { name: "2024-01-10 12:00:00" })).not.toBeInTheDocument();
   const matched = within(popup.getByRole("group", { name: january }));
@@ -860,26 +871,26 @@ it("keeps locked AutoFilter hits across searches and unlocks the combined select
   const search = popup.getByRole("searchbox");
   const all = popup.getByRole("checkbox", { name: "All" });
   const lock = popup.getByRole("checkbox", { name: "Lock" });
-  fireEvent.change(search, { target: { value: "absent" } });
+  filterSearch(search, "absent");
   expect(all).toBeDisabled();
   expect(popup.getByRole("button", { name: "OK" })).toBeDisabled();
-  fireEvent.change(search, { target: { value: "east" } });
+  filterSearch(search, "east");
   expect(all).toBePartiallyChecked();
   fireEvent.click(all);
   expect(popup.getByRole("checkbox", { name: "East" })).not.toBeChecked();
   fireEvent.click(all);
   fireEvent.click(lock);
-  fireEvent.change(search, { target: { value: "west" } });
+  filterSearch(search, "west");
   const east = popup.getByRole("checkbox", { name: "East" });
   expect(east).toBeDisabled();
   expect(east).toBeChecked();
   const west = popup.getByRole("checkbox", { name: "West" });
   expect(west).toBeEnabled();
   expect(west.compareDocumentPosition(east) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  fireEvent.change(search, { target: { value: "" } });
+  filterSearch(search, "");
   expect(popup.getByRole("checkbox", { name: "West" })).not.toBeChecked();
   expect(popup.getByRole("checkbox", { name: "North" })).not.toBeChecked();
-  fireEvent.change(search, { target: { value: "west" } });
+  filterSearch(search, "west");
   fireEvent.click(lock);
   expect(popup.getByRole("checkbox", { name: "East" })).toBeEnabled();
   expect(popup.getByRole("checkbox", { name: "West" })).toBeChecked();
@@ -897,9 +908,9 @@ it("retains pinned dates when a matched month or the entire result is cleared", 
   await command(".uno:DataFilterAutoFilter");
   const popup = open("A1");
   const search = popup.getByRole("searchbox");
-  fireEvent.change(search, { target: { value: "2024-01-10" } });
+  filterSearch(search, "2024-01-10");
   fireEvent.click(popup.getByRole("checkbox", { name: "Lock" }));
-  fireEvent.change(search, { target: { value: "2024-01" } });
+  filterSearch(search, "2024-01");
   const month = popup.getByRole("checkbox", { name: GetFilterMonthName(1) });
   const locked = popup.getByRole("checkbox", { name: "10" });
   expect(locked).toBeDisabled();
@@ -916,4 +927,43 @@ it("retains pinned dates when a matched month or the entire result is cleared", 
     true,
     true,
   ]);
+});
+
+it("restarts the AutoFilter search timer and accepts the displayed checks before timeout", /** Simulates typing, activation and teardown against a real sheet. @returns Completion. */ async () => {
+  const { controller } = mount([["Value"], ["12"], ["23"], ["34"]]);
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  const query = popup.getByRole("searchbox");
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    fireEvent.change(query, { target: { value: "1" } });
+    act(
+      /** Pauses before the first refresh. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(300);
+      },
+    );
+    fireEvent.change(query, { target: { value: "2" } });
+    act(
+      /** Crosses only the superseded deadline. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(349);
+      },
+    );
+    expect(popup.getByRole("checkbox", { name: "34" })).toBeChecked();
+    act(
+      /** Reaches the current deadline. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(1);
+      },
+    );
+    expect(popup.queryByRole("checkbox", { name: "34" })).toBeNull();
+    fireEvent.change(query, { target: { value: "34" } });
+    await confirm("A1");
+    const doc = controller.shell.GetDocument();
+    expect([doc.RowFiltered(1, 0), doc.RowFiltered(2, 0), doc.RowFiltered(3, 0)]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

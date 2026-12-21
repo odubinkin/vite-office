@@ -105,3 +105,60 @@ test("AutoFilter separates search acceptance from keyboard checks and locked mat
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("textbox", { name: "Name Box", exact: true })).toHaveValue("B1");
 });
+
+test("AutoFilter date keys expand and collapse without changing checks and return to the parent", /** Traverses a year and month in the real filter tree. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const header = grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await header.click();
+  for (let month = 0; month <= 12; month++) {
+    await page.keyboard.type(month ? "2024-" + String(month).padStart(2, "0") + "-10" : "Date");
+    await page.keyboard.press("Enter");
+  }
+  await header.click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  await grid.getByRole("button", { name: "AutoFilter A1" }).click({ timeout: 3000 });
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  const year = popup.getByRole("checkbox", { name: "2024", exact: true });
+  const months = popup
+    .getByRole("group", { name: "2024", exact: true })
+    .getByRole("group")
+    .getByRole("checkbox");
+  const month = months.first();
+  const day = popup.getByRole("checkbox", { name: "10", exact: true });
+  await year.press("ArrowDown", { timeout: 3000 });
+  await expect(month).toBeFocused();
+  await expect(months).toHaveCount(12);
+  const pageStep = await month.evaluate(
+    /** Counts whole rows and retains the VCL page overlap. @param node - First month. @returns Page increment. */
+    (node) => {
+      const list = node.closest("fieldset");
+      const row = node.parentElement;
+      if (!list || !row) throw Error("Missing checklist geometry");
+      return Math.floor(list.clientHeight / row.offsetHeight) - 2;
+    },
+  );
+  await page.keyboard.press("PageDown");
+  await expect(months.nth(pageStep)).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("PageUp");
+  await expect(month).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(day).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(month).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(day).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(month).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(day).toBeHidden();
+  await page.keyboard.press("ArrowLeft");
+  await expect(year).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(month).toBeHidden();
+  await expect(year).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+});

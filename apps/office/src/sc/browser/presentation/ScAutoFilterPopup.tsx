@@ -1,5 +1,6 @@
 /** @fileoverview Browser presentation of the native Calc AutoFilter checklist. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { EDIT_UPDATEDATA_TIMEOUT } from "../../../vcl/inc/timer";
 import { createPortal } from "react-dom";
 import { FilterMemberMatches, type ScCheckListMember } from "../../source/ui/cctrl/checklistmenu";
 import { ScAutoFilterDates } from "./ScAutoFilterDates";
@@ -373,19 +374,7 @@ export function ScAutoFilterPopup({
           </button>
         )}
       </div>
-      <input
-        aria-label="Search"
-        autoFocus
-        type="search"
-        placeholder="Search items"
-        className="w-full rounded border border-slate-300 px-2 py-1"
-        value={search}
-        onChange={
-          /** Searches checklist values. @param event - Browser input. @returns Nothing. */ (
-            event,
-          ) => updateSearch(event.currentTarget.value)
-        }
-      />
+      <FilterSearch onUpdate={updateSearch} />
       <div className="flex items-center justify-between gap-2 px-1">
         <label className="flex gap-1">
           <input
@@ -470,27 +459,33 @@ export function ScAutoFilterPopup({
             if (!["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key))
               return;
             event.preventDefault();
+            const paging = event.key.startsWith("Page");
+            if (paging && (event.ctrlKey || event.metaKey)) return;
             const list = event.currentTarget;
             const rows = [
-              ...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:enabled'),
+              ...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
             ].filter(
               /** Ignores collapsed date branches. @param input - Candidate checkbox. @returns Whether expanded. */ (
                 input,
-              ) => !input.closest("[hidden]"),
+              ) => !input.closest("[hidden]") && (paging || !input.disabled),
             );
             const index = rows.indexOf(target);
+            // SvImpLBox counts all painted rows for a page, then backs up
+            // toward the original cursor when the landing row is insensitive.
             const step = Math.max(
               1,
-              Math.floor(list.clientHeight / (target.parentElement?.offsetHeight || 1)) - 1,
+              Math.floor(list.clientHeight / (target.parentElement?.offsetHeight || 1)) - 2,
             );
             const next =
               event.key === "Home"
                 ? 0
                 : event.key === "End"
                   ? rows.length - 1
-                  : index +
-                    (event.key.endsWith("Up") ? -1 : 1) * (event.key.startsWith("Page") ? step : 1);
-            const row = rows[Math.max(0, Math.min(next, rows.length - 1))];
+                  : index + (event.key.endsWith("Up") ? -1 : 1) * (paging ? step : 1);
+            let destination = Math.max(0, Math.min(next, rows.length - 1));
+            while (destination !== index && rows[destination]?.disabled)
+              destination += Math.sign(index - destination);
+            const row = rows[destination];
             row?.focus({ preventScroll: true });
             row?.scrollIntoView?.({ block: "nearest" });
           }
@@ -524,5 +519,41 @@ export function ScAutoFilterPopup({
       </div>
     </form>,
     anchor.ownerDocument.body,
+  );
+}
+
+/** Keeps edits local until the checklist timer fires. @param props - Filter callback. @param props.onUpdate - Rebuilds visible checks. @returns Search entry. */
+function FilterSearch({
+  onUpdate,
+}: {
+  readonly onUpdate: (value: string) => void;
+}): React.JSX.Element {
+  const [draft, setDraft] = useState<string>();
+  const refresh = useEffectEvent(onUpdate);
+  useEffect(
+    /** EdModifyHdl restarts the timer. EdActivateHdl accepts the displayed checks. @returns Timer cancellation on edit or close. */
+    () => {
+      if (draft === undefined) return;
+      const timer = window.setTimeout(
+        /** Refreshes with the latest lock state. @returns Nothing. */ () => refresh(draft),
+        EDIT_UPDATEDATA_TIMEOUT,
+      );
+      return /** Cancels the pending search. @returns Nothing. */ () => window.clearTimeout(timer);
+    },
+    [draft],
+  );
+  return (
+    <input
+      aria-label="Search"
+      autoFocus
+      type="search"
+      placeholder="Search items"
+      className="w-full rounded border border-slate-300 px-2 py-1"
+      value={draft ?? ""}
+      onChange={
+        /** Searches checklist values. @param event - Browser input. @returns Nothing. */ (event) =>
+          setDraft(event.currentTarget.value)
+      }
+    />
   );
 }
