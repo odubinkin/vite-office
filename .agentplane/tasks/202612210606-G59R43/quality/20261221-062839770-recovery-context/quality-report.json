@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210606-G59R43",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T06:28:39.770Z",
+  "verdict": "pass",
+  "summary": "Confirmed fixes for the audited controls and keyboard and viewport regressions.",
+  "evaluated_sha": "43b04dfc42c7e70c873a4b57745f36c20d0c83fb",
+  "blueprint_digest": "2127599c82b2615df48bbe7c179175c6e5d9af32a6ee7dd36e86f36d1cd97d5b",
+  "findings": [
+    "Focused browser and model tests cover reproduced discrepancies with no new command registrations."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210606-G59R43/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/e2e/writer-viewport.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Complete behavioral equivalence across every UI state was not established."
+  ]
+}
