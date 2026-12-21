@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211051-7QPD0S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:58:16.091Z",
+  "verdict": "pass",
+  "summary": "Writer property fields follow VCL spin semantics and timing.",
+  "evaluated_sha": "9fc459ae8ed7273741f3f174a1384746f1fbbff5",
+  "blueprint_digest": "205b65b626b900a475b414358d738a3b6f2524e9344437a34518b5c0858cbafb",
+  "findings": [
+    "Confirmed focus, release, repeat, range endpoints, signed steps and table metric history."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211051-7QPD0S/README.md",
+    "apps/office/e2e/writer-properties-sidebar.spec.ts",
+    "apps/office/src/svtools/browser/control/MetricSpinButton.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks cover Chrome and use the VCL reference backend."
+  ]
+}
