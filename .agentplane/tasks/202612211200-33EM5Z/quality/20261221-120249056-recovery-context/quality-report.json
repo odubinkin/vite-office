@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211200-33EM5Z",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:02:49.056Z",
+  "verdict": "pass",
+  "summary": "Both connected Calc indicators now use original assets and native state transitions.",
+  "evaluated_sha": "3049e503704698ece75e1ab6ca00acd618a2ff75",
+  "blueprint_digest": "baeabc874891eb66f58215165ec1def99a6c1169ff3802f23fc857f9fa0c4eac",
+  "findings": [
+    "AutoCalculate shows its red image only while disabled. Undo briefly shows clean feedback and editing cancels it."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211200-33EM5Z/README.md",
+    "apps/office/src/sc/browser/presentation/calc-status-bar.test.tsx",
+    "apps/office/e2e/calc/status-controls.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome coverage. Browsers without idle callbacks use a timer. Save behavior remains intentionally unchanged."
+  ]
+}
