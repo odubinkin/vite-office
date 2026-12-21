@@ -178,6 +178,13 @@ it("opens from the split button and respects ValueSet boundaries", /** Checks na
   const last = screen.getByRole("button", { name: "Left and Right Borders" });
   fireEvent.keyDown(last, { key: "ArrowRight" });
   expect(last).toHaveFocus();
+  fireEvent.keyDown(last, { key: "PageUp", shiftKey: true });
+  expect(last).toHaveFocus();
+  fireEvent.keyDown(last, { key: "PageUp" });
+  const fourth = screen.getByRole("button", { name: "Criss-Cross Border" });
+  expect(fourth).toHaveFocus();
+  fireEvent.keyDown(fourth, { key: "PageDown" });
+  expect(last).toHaveFocus();
   fireEvent.keyDown(last, { key: "Escape" });
   expect(main).toHaveFocus();
   expect(dispatch).not.toHaveBeenCalled();

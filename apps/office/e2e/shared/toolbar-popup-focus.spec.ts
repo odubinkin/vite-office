@@ -87,3 +87,35 @@ for (const name of ["Edit cell A1", "Input line"]) {
     });
   });
 }
+
+for (const suite of ["writer", "calc"] as const) {
+  test(`${suite} palette travel preserves the current column until the short final row`, /** Exercises VCL IconView paging and activation. @param fixtures - Browser fixtures. @param fixtures.page - Document page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/" + suite);
+    const bar = page.getByRole("toolbar", { name: /formatting toolbar$/i });
+    const font = bar.getByRole("button", { name: "Font Color", exact: true });
+    await font.press("ArrowDown");
+    const palette = bar.locator("[data-office-palette]");
+    await palette.locator("select").selectOption({ label: "LibreOffice" });
+    const colors = palette.getByRole("button", { name: /^Font Color #/ });
+    await expect(colors).toHaveCount(32);
+    await colors.first().press("ArrowRight");
+    await page.keyboard.press("PageDown");
+    await expect(colors.nth(25)).toBeFocused({ timeout: 1500 });
+    await page.keyboard.press("Shift+PageUp");
+    await expect(colors.nth(1)).toBeFocused();
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowUp");
+    await expect(colors.nth(19)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await expect(colors.last()).toBeFocused();
+    await page.keyboard.press("PageUp");
+    await expect(colors.nth(7)).toBeFocused();
+    await expect(palette.locator('div.grid button[tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(palette).toHaveCount(0);
+    await expect(font).toBeFocused();
+  });
+}

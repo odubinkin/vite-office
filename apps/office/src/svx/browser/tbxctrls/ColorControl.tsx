@@ -144,11 +144,12 @@ export function ColorControl({
               )}
             </select>
             <div
+              key={palette}
               className="grid grid-cols-12 gap-1"
               onKeyDown={
                 /** Moves across the twelve columns in colorwindow.ui. @param event - Grid key. @returns Nothing. */ (
                   event,
-                ) => movePopupFocus(event, 12)
+                ) => movePopupFocus(event, 12, "IconView")
               }
             >
               {PALETTES[palette].map(
@@ -181,7 +182,7 @@ export function ColorControl({
                   onKeyDown={
                     /** Moves across the twelve columns in colorwindow.ui. @param event - Grid key. @returns Nothing. */ (
                       event,
-                    ) => movePopupFocus(event, 12)
+                    ) => movePopupFocus(event, 12, "IconView")
                   }
                 >
                   {recent.map(

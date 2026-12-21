@@ -36,39 +36,76 @@ export function openToolbarDropdown(event: ReactKeyboardEvent<HTMLButtonElement>
   if (consumeDropdownArrow(event) && event.currentTarget.getAttribute("aria-expanded") === "false")
     event.currentTarget.click();
 }
-/** Native ValueSet keyboard navigation across the configured column count. @param event - Platform key. @param columns - Popup column count. @returns Nothing. */
-export function movePopupFocus(event: ReactKeyboardEvent<HTMLDivElement>, columns: number): void {
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button")),
-    index = items.indexOf(event.target as HTMLButtonElement);
+/** Moves a VCL IconView or ValueSet cursor without activating the entry. @param event - Platform key. @param columns - Popup column count. @param view - Upstream grid control. @returns Nothing. */
+export function movePopupFocus(
+  event: ReactKeyboardEvent<HTMLDivElement>,
+  columns: number,
+  view: "IconView" | "ValueSet" = "ValueSet",
+): void {
+  const grid = event.currentTarget;
+  const items = Array.from(grid.querySelectorAll<HTMLButtonElement>("button"));
+  const index = items.indexOf(event.target as HTMLButtonElement);
   if (index < 0) return;
-  const next =
-    event.key === "ArrowRight"
-      ? index + 1
-      : event.key === "ArrowLeft"
-        ? index - 1
-        : event.key === "ArrowDown"
-          ? index + columns
-          : event.key === "ArrowUp"
-            ? index - columns
-            : event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? items.length - 1
-                : undefined;
-  if (next !== undefined) {
-    event.preventDefault();
-    event.stopPropagation();
-    const lastRow = Math.floor((items.length - 1) / columns);
-    const target =
-      event.key === "ArrowDown" && Math.floor(index / columns) < lastRow
-        ? items[Math.min(next, items.length - 1)]
-        : items[next];
-    if (!target) return;
-    (event.target as HTMLButtonElement).tabIndex = -1;
-    target.tabIndex = 0;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  const last = items.length - 1;
+  let next = index;
+  switch (event.key) {
+    case "ArrowRight":
+      next++;
+      break;
+    case "ArrowLeft":
+      next--;
+      break;
+    case "Home":
+      next = 0;
+      break;
+    case "End":
+      next = last;
+      break;
+    case "ArrowUp":
+    case "ArrowDown":
+    case "PageUp":
+    case "PageDown": {
+      let rows = 1;
+      if (event.key.startsWith("Page")) {
+        if (
+          event.ctrlKey ||
+          event.metaKey ||
+          (view === "ValueSet" && (event.shiftKey || event.altKey))
+        )
+          return;
+        const pitch = (items[columns]?.offsetTop ?? 0) - (items[0]?.offsetTop ?? 0);
+        const viewport = grid.closest<HTMLElement>("[data-office-palette]") ?? grid;
+        rows =
+          pitch > 0
+            ? Math.max(1, Math.floor(viewport.clientHeight / pitch))
+            : Math.ceil(items.length / columns);
+      }
+      const down = event.key.endsWith("Down");
+      if (view === "IconView") {
+        // IconViewImpl::GoToNextRow/GoToPrevRow clamp the row before resolving the column.
+        const row = Math.floor(index / columns) + (down ? rows : -rows);
+        const targetRow = Math.min(Math.floor(last / columns), Math.max(0, row));
+        next = Math.min(last, targetRow * columns + (index % columns));
+      } else {
+        // ValueSet::KeyInput clamps the item itself on the way down.
+        const step = rows * columns;
+        if (down) next = Math.min(last, index + step);
+        else if (index >= step) next = index - step;
+        else if (index > columns) next = index % columns;
+      }
+      break;
+    }
+    default:
+      return;
   }
+  event.preventDefault();
+  event.stopPropagation();
+  const target = items[next];
+  if (!target) return;
+  for (const item of items) if (item.tabIndex === 0) item.tabIndex = -1;
+  target.tabIndex = 0;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 }
 /** Uses Writer's bounded viewport geometry and above/below space selection for the actual popup. @param details - Real popup element. @returns Nothing. */
 function position(details: HTMLDetailsElement | null): void {
