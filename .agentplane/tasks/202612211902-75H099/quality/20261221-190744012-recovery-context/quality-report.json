@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211902-75H099",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:07:44.012Z",
+  "verdict": "pass",
+  "summary": "Calc grid and text editors retain focus during docked toolbar commands.",
+  "evaluated_sha": "f576eadd87718db438f1f189ca395173c03f1aa7",
+  "blueprint_digest": "679229b17f1b82c0a6cf300ae2e1ed633fa70d37777e35e3b0d9cdbf4d703823",
+  "findings": [
+    "All three focus regressions now pass in Chrome, with Writer history selection and popup keyboard navigation preserved."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211902-75H099/README.md",
+    "apps/office/e2e/calc/formatting-toolbar.spec.ts",
+    "apps/office/src/framework/browser/presentation/CommandToolbar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Pointer activation of primary commands only. Embedded input fields and popup controls retain their existing focus rules."
+  ]
+}
