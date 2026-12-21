@@ -1,10 +1,11 @@
 ---
 id: "202612211415-HSZT4W"
 title: "Align Writer ruler indent and tab gestures with upstream"
-status: "DOING"
+result_summary: "Aligned Writer ruler marker gestures with native device rounding, cancellation and tab history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-view-ruler-tab-identity.test.tsx"
   findings:
     - "Typed grouped tabs preserve raw identity and undo together. Chrome confirms cancellation and deletion."
-commit: null
+commit:
+  hash: "049609d7b37a6e7e22f211717238216d101ecd81"
+  message: "🐛 HSZT4W code: align Writer ruler snapping, tab group gestures and drag cancellation"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer indent and tab ruler gestures."
+  -
+    author: "CODER"
+    body: "Verified: Writer ruler snapping, tracking, modifier groups and undo checks passed in targeted tests."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 049609d7b against native handlers with 181 targeted unit and 23 browser cases. Scoped lint, build, typecheck and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-21T14:27:46.385Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer ruler snapping, tracking, modifier groups and undo checks passed in targeted tests."
 doc_version: 3
-doc_updated_at: "2026-12-21T14:26:35.541Z"
+doc_updated_at: "2026-12-21T14:27:46.385Z"
 doc_updated_by: "CODER"
 description: "Review connected paragraph and tab ruler interactions against native Writer including modifiers, snapping and cancellation. Preserve dialog and file behavior."
 sections:
