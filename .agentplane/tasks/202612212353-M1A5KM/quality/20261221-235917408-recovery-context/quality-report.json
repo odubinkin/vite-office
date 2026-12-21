@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212353-M1A5KM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:59:17.408Z",
+  "verdict": "pass",
+  "summary": "Oversized Writer table frame alignment and captured drag reversal verified.",
+  "evaluated_sha": "dfeae0970826f2be5060f0e34e8651a7210155ad",
+  "blueprint_digest": "ef48273daf56d7737597d3c12de6dada0cd45ad11647ff1fa98bae156314c3c6",
+  "findings": [
+    "Retained table selection across a row taller than two viewports and verified timer acceleration with device time."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212353-M1A5KM/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/native-table-mouse.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks use Chrome. Accelerated intervals use virtual device time and do not measure operating system timer jitter."
+  ]
+}
