@@ -1,10 +1,11 @@
 ---
 id: "202612211734-FQD930"
 title: "Audit remaining Writer and Calc toolbar images and text fallbacks"
-status: "DOING"
+result_summary: "Restored Colibre deck and Navigator images and preserved collapsed Navigator categories."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx"
   findings:
     - "Three failing browser checks now verify rendered images in both suites and the Scenarios toggle."
-commit: null
+commit:
+  hash: "0e740096353a9c30f86e70bad99cedf8d21e619d"
+  message: "🐛 FQD930 code: restore Colibre sidebar and Calc Navigator images and retain tree state"
 comments:
   -
     author: "CODER"
     body: "Start: inspect remaining Writer and Calc toolbar symbols and text fallbacks."
+  -
+    author: "CODER"
+    body: "Verified: Sidebar and Calc Navigator stock images, keyboard and state checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 0e7400963 with 38 targeted unit checks, 25 Chrome cases, SVG comparisons, build, typecheck, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T17:41:20.435Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Sidebar and Calc Navigator stock images, keyboard and state checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:40:11.849Z"
+doc_updated_at: "2026-12-21T17:41:20.435Z"
 doc_updated_by: "CODER"
 description: "Compare connected toolbar controls and visible text and symbol fallbacks against upstream toolbar definitions and stock images. Correct existing presentation and verify rendered controls without changing dialogs or file workflows."
 sections:
