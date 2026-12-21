@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211253-EC4FNV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:58:28.912Z",
+  "verdict": "pass",
+  "summary": "The existing Calc traversal matches native results for the checked input and selection sequences.",
+  "evaluated_sha": "9dde1bd04c81d4e857ffac3dd65a1c2199926e7c",
+  "blueprint_digest": "a1fa3eb2d3b651eabc5fc4a635eee912308e979062dae31121cd1810f369d513",
+  "findings": [
+    "The browser preserves selection and focus during reverse wrapping. Enter returns to the first Tab column until ordinary movement."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211253-EC4FNV/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks cover a rectangular selection and default Enter preference. Protected workbook cases use focused unit tests."
+  ]
+}
