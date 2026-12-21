@@ -239,10 +239,14 @@ function adjacentFrame(
     const vertical = owner === table ? tableVertical : writingMode(owner) !== "horizontal-tb";
     const low = vertical ? "top" : "left",
       high = vertical ? "bottom" : "right";
-    const target = Math.max(
-      bounds[low] + 1,
-      Math.min(bounds[high] - 1, nested || middle === undefined ? x : bounds[low] + middle),
-    );
+    // Only an outer table clamps hits to its print area. Clamping every
+    // nested table would pull travel sideways into an unrelated parent cell.
+    const target = nested
+      ? x
+      : Math.max(
+          bounds[low] + 1,
+          Math.min(bounds[high] - 1, middle === undefined ? x : bounds[low] + middle),
+        );
     if (rect[low] <= target && target < rect[high]) return frame;
   }
 }
@@ -257,15 +261,19 @@ function verticalTarget(
 ) {
   const vertical = writingMode(source) !== "horizontal-tb";
   const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
-  const x =
-    retainedX ??
-    inlineCaret(source, point.offset - Number(source.dataset.writerFragmentStart ?? 0), vertical) -
-      origin;
+  // lcl_UpDown chooses the cell using GetCharRect. SwCursor::UpDown
+  // then projects the retained offset onto the destination text line.
+  const caretInline = inlineCaret(
+    source,
+    point.offset - Number(source.dataset.writerFragmentStart ?? 0),
+    vertical,
+  );
+  const x = retainedX ?? caretInline - origin;
   const lines = measureWriterCursorTextLines(source);
   let index = lines.length - 1;
   while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
   let line = selecting ? undefined : lines[index + (down ? 1 : -1)];
-  const frame = line ? source : adjacentFrame(source, down, origin + x, selecting);
+  const frame = line ? source : adjacentFrame(source, down, caretInline, selecting);
   // SwCursor::UpDown falls back to the paragraph boundary at document edges.
   if (!frame || selecting) {
     const destination = frame ?? source;

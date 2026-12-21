@@ -1108,3 +1108,68 @@ test("Writer deletes another author's pending row insertion", /** Ports the impo
   await expect(rows).toHaveCount(1);
   expect(await page.pageErrors()).toEqual([]);
 });
+
+test("vertical travel skips nested tables in the other column of uneven rows", /** Checks the inline hit against nested boxes in both directions. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Outside", { width: 7200 });
+  table.AddColumnWidth(3600);
+  table.AddColumnWidth(3600);
+  for (const row of [1, 2]) {
+    const [left, right] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    if (!left || !right) throw new Error("Missing cells");
+    left.GetParagraphs()[0]?.SetText("Left" + row);
+    right.GetParagraphs()[0]?.SetText("Right" + row);
+    const parent = row === 1 ? right : left;
+    const inner = doc.nodes.MakeTableNodeBefore(
+      parent.GetStartNode().EndOfSectionNode(),
+      "Inner" + row,
+      { width: 3000 },
+    );
+    inner.AddColumnWidth(3000);
+    doc.nodes
+      .AppendTableRow(inner, 1)
+      .GetTabBoxes()[0]
+      ?.GetParagraphs()[0]
+      ?.SetText("Nested" + row);
+    doc.nodes.AppendTableCellParagraph(parent).SetText("Tail" + row);
+  }
+  await openTables(page, doc);
+  await page.getByText("Left1", { exact: true }).click();
+  await travel(page, "ArrowDown", "Left2");
+  await travel(page, "ArrowDown", "Nested2");
+  await travel(page, "ArrowDown", "Tail2");
+  await page.getByText("Right2", { exact: true }).click();
+  await travel(page, "ArrowUp", "Tail1");
+  await travel(page, "ArrowUp", "Nested1");
+  await travel(page, "ArrowUp", "Right1");
+});
+
+test("vertical travel from a short paragraph chooses the cell at the actual caret", /** Checks destination box and retained text coordinate independently. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const long = "MMMMMMMMMMMMMMMM";
+  doc.paragraphs[0]?.SetText(long);
+  const before = doc.nodes.MakeTextNode("X");
+  const table = doc.nodes.MakeTableNode("ShortLine", { width: 4800 }, before);
+  table.AddColumnWidth(1800);
+  table.AddColumnWidth(3000);
+  const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  first?.GetParagraphs()[0]?.SetText("First");
+  second?.GetParagraphs()[0]?.SetText("Second");
+  doc.nodes.MakeTextNode("Y");
+  doc.nodes.MakeTextNode(long + "!");
+  await openTables(page, doc);
+  await page.getByText(long, { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "ArrowDown", "X");
+  await travel(page, "ArrowDown", "First");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowDown", "Y");
+  await travel(page, "ArrowDown", long + "!");
+  expect(await caretIndex(page)).toBe(long.length);
+  await travel(page, "ArrowUp", "Y");
+  await travel(page, "ArrowUp", "First");
+});
