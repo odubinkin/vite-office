@@ -99,13 +99,22 @@ function findVertical(
 ): [number, number] | undefined {
   const step = delta < 0 ? -1 : 1;
   const doc = table.GetDoc();
+  const first: [number] = [0],
+    last: [number] = [0];
   let wraps = 0;
   for (;;) {
+    const column = table.GetColumnData(col);
     while (doc.ValidRow(row)) {
-      if (protectedSheet && table.HasAttrib(col, row, col, row, HasAttrFlags.Protected))
-        row = row > bounds.bottom ? (step < 0 ? bounds.bottom : doc.MaxRow() + delta) : row + delta;
-      else if (table.RowHidden(row) || table.HasAttrib(col, row, col, row, HasAttrFlags.Overlapped))
-        row += delta;
+      // ScTable::SkipRow checks protection before visibility. A protected run
+      // cannot yield a destination, even if it contains a different hidden span.
+      if (protectedSheet && table.HasAttrib(col, row, col, row, HasAttrFlags.Protected)) {
+        if (row > bounds.bottom) row = step < 0 ? bounds.bottom : doc.MaxRow() + delta;
+        else if (Math.abs(delta) === 1 && column.GetPatternRange(first, last, row))
+          row = step < 0 ? first[0] - 1 : last[0] + 1;
+        else row += delta;
+      } else if (table.RowHidden(row, first, last)) {
+        row = Math.abs(delta) === 1 ? (step < 0 ? first[0] - 1 : last[0] + 1) : row + delta;
+      } else if (table.HasAttrib(col, row, col, row, HasAttrFlags.Overlapped)) row += delta;
       else break;
       if (marked) row = marks.GetNextMarked(col, row, step < 0);
     }
@@ -131,7 +140,7 @@ function nextUnprotected(table: ScTable, col: number, row: number, step: 1 | -1)
   while (doc.ValidRow(row)) {
     const pattern = column.GetPatternRange(first, last, row);
     const protection = pattern?.GetItem(ATTR_PROTECTION) as ScProtectionAttr | undefined;
-    if (!protection?.GetProtection()) break;
+    if (!protection?.GetProtection() && !protection?.GetHideCell()) break;
     row = (step < 0 ? first[0] : last[0]) + step;
   }
   return row;

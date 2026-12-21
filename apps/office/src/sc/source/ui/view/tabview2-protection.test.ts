@@ -1,5 +1,5 @@
 /** @fileoverview Source protected cursor and range admission through the normal Calc views. */
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { CalcViewController } from "../../../browser/controller/calc-view-controller";
 import { ScAddress } from "../../../inc/address";
 import { ScProtectionAttr } from "../../../inc/attrib";
@@ -271,6 +271,45 @@ it("expands the reversed formula anchor and initializes an inactive Shift refere
     controller.NavigateReference(0, 1, true);
     expect(controller.Input()).toBe("=C3");
   } finally {
+    controller.Close();
+  }
+});
+
+it("moves Enter across long protected form gaps in both directions by attribute runs", /** Checks position and the number of cell probes independently of elapsed time. @returns Nothing. */ () => {
+  const controller = fixture(false, true);
+  const doc = controller.shell.GetDocument();
+  const table = doc.FetchTable(0);
+  if (!table) throw Error("Missing form sheet");
+  const unlocked = new ScProtectionAttr(false);
+  const hidden = new ScProtectionAttr(false, false, true);
+  const probes = vi.spyOn(table, "HasAttrib");
+  try {
+    doc.SetValue(new ScAddress(2, 4096, 0), 7);
+    doc.ApplyAttr(2, 4096, 0, unlocked);
+    doc.ApplyAttr(2, 3200, 0, hidden);
+    doc.ApplyAttr(2, 2048, 0, unlocked);
+    doc.SetRowHidden(1024, 3071, 0, true);
+    for (const reverse of [false, true]) {
+      const col: [number] = [2],
+        row: [number] = [reverse ? 4096 : 4];
+      probes.mockClear();
+      doc.GetNextPos(
+        col,
+        row,
+        0,
+        0,
+        reverse ? -1 : 1,
+        false,
+        true,
+        controller.viewData.GetMarkData(),
+      );
+      expect([col[0], row[0]]).toEqual([2, reverse ? 4 : 4096]);
+      expect(probes.mock.calls.length).toBeLessThan(20);
+    }
+  } finally {
+    probes.mockRestore();
+    hidden.Dispose();
+    unlocked.Dispose();
     controller.Close();
   }
 });
