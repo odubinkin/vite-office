@@ -165,3 +165,37 @@ test("Calc activates the pressed header pane and retains the other axis", /** Ch
     await expect(grid).toBeFocused();
   }
 });
+
+test("Calc activates the split pane holding a dragged reference and keeps formula focus", /** Moves a reference outside the editing pane. @param fixtures - Browser fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid } = await openSplitSheet(page);
+  const line = page.getByRole("textbox", { name: "Input line" });
+  await line.fill("=SUM(G3:H4)");
+  await line.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await line.click();
+  await expect(page.locator('[data-calc-range-finder="0"]').first()).toBeVisible();
+  const start = await firstCell(grid, 1).boundingBox();
+  const end = await grid.locator('[data-calc-pane="1"][aria-label="H4"]').boundingBox();
+  if (!start || !end) throw new Error("Missing reference cells");
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await expect(grid).toHaveCSS("cursor", "grab");
+  await page.mouse.down();
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-1$/u);
+  await expect(grid).toHaveCSS("cursor", "grab");
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2);
+  await page.mouse.up();
+  await expect(line).toHaveValue("=SUM(H4:I5)");
+  await expect(line).toBeFocused();
+  await page.mouse.move(end.x + 3, end.y + 3);
+  await expect(grid).toHaveCSS("cursor", "crosshair");
+  await page.mouse.down();
+  const opposite = await grid.locator('[data-calc-pane="1"][aria-label="J6"]').boundingBox();
+  if (!opposite) throw new Error("Missing target beyond the opposite corner");
+  await page.mouse.move(opposite.x + opposite.width / 2, opposite.y + opposite.height / 2);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(line).toHaveValue("=SUM(I5:J6)");
+  await expect(line).toBeFocused();
+});

@@ -32,7 +32,7 @@ export function useScRangeFinder(
 ) {
   const tracking = useWindowTracking(Boolean(bindings), bindings?.list);
   const current = useRef({ geometry, bindings });
-  const [hover, setHover] = useState<string>();
+  const [hover, setHover] = useState<{ list: ScRangeFindList; cursor: string }>();
   useLayoutEffect(
     /** Refreshes the measured client state borrowed by an owned pointer sequence. @returns Nothing. */
     () => {
@@ -60,7 +60,13 @@ export function useScRangeFinder(
   function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
     if (event.buttons || tracking.IsTracking()) return;
     const hit = hitAt(event);
-    setHover(hit === undefined ? undefined : hit.corner === RfCorner.NONE ? "grab" : "crosshair");
+    if (!bindings || !hit) {
+      setHover(undefined);
+      return;
+    }
+    const cursor = hit.corner === RfCorner.NONE ? "grab" : "crosshair";
+    if (hover?.list !== bindings.list || hover.cursor !== cursor)
+      setHover({ list: bindings.list, cursor });
   }
 
   /** Clears hover on exit when a reference does not own the cursor. @returns Nothing. */
@@ -143,8 +149,15 @@ export function useScRangeFinder(
     event.stopPropagation();
     tracking.StartTracking(event, {
       onStart:
-        /** Selects the original hand or resize cursor without focusing the grid. @returns Nothing. */
-        () => setHover(hit.corner === RfCorner.NONE ? "grabbing" : "crosshair"),
+        /** Activates the reference pane without taking focus from the formula editor. @returns Nothing. */
+        () => {
+          if (pane !== view.GetActivePart()) view.SetActivePart(pane);
+          // Repaint the active pane even if the pointer shape did not change.
+          setHover({
+            list: origin.list,
+            cursor: hit.corner === RfCorner.NONE ? "grab" : "crosshair",
+          });
+        },
       onMove:
         /** Moves the same native formula reference during window capture. @param event - Actual pointer coordinates. @returns Nothing. */
         (event) => {
@@ -162,7 +175,7 @@ export function useScRangeFinder(
   }
 
   return {
-    cursor: bindings ? hover : undefined,
+    cursor: hover?.list === bindings?.list ? hover?.cursor : undefined,
     handlers: { onPointerMove, onPointerLeave, onPointerDownCapture },
   };
 }
