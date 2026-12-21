@@ -1,10 +1,11 @@
 ---
 id: "202612212148-X0Q1F3"
 title: "Audit mounted Writer and Calc toolbar icon rendering"
-status: "DOING"
+result_summary: "Aligned Writer Find and shared sidebar images with Colibre."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/calc/formatting-toolbar.spec.ts"
   findings:
     - "Generic SVG tests did not distinguish substitute drawings from bundled images. Assertions now decode resources and measure actual extents."
-commit: null
+commit:
+  hash: "56fc1a1055f759f64167f4ed735d982ecbd1457b"
+  message: "🐛 X0Q1F3 code: use Colibre images on Writer Find and shared sidebar options"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc mounted toolbar images and text at regular and narrow widths."
+  -
+    author: "CODER"
+    body: "Verified: Eight focused Chrome cases and a Writer Find test passed with exact upstream images and toolbar focus."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 56fc1a105 with 8 focused Chrome cases, 1 targeted Vitest and binary comparison of the 5 images. Build, lint and typecheck passed."
+  -
+    type: "status"
+    at: "2026-12-21T21:54:20.083Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Eight focused Chrome cases and a Writer Find test passed with exact upstream images and toolbar focus."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:53:11.347Z"
+doc_updated_at: "2026-12-21T21:54:20.084Z"
 doc_updated_by: "CODER"
 description: "Inspect connected toolbars at regular and narrow widths, including contextual controls. Compare visible labels, image assets and button rendering with LibreOffice and fix confirmed fallback mismatches without adding commands."
 sections:
