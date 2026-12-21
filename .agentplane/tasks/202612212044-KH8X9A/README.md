@@ -1,10 +1,11 @@
 ---
 id: "202612212044-KH8X9A"
 title: "Audit Writer column insertion at merged cells"
-status: "DOING"
+result_summary: "Preserved vertical merges, formats and history across Writer column insertion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/table/native-column-insertion.test.ts"
   findings:
     - "Caret, Tab travel, undo, redo, counted insertion and irregular edge checks passed."
-commit: null
+commit:
+  hash: "c73c9d94162323fc575191cbf7630c7337beece1"
+  message: "🐛 KH8X9A code: preserve vertical merges in inserted Writer columns"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer column insertion to either side of merged cells and undo history."
+  -
+    author: "CODER"
+    body: "Verified: Writer merged column insertion passed 30 focused tests, five browser scenarios, typecheck, build and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified c73c9d941 with 30 focused Writer tests, five Chrome scenarios, build, typecheck, ESLint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T20:48:55.221Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer merged column insertion passed 30 focused tests, five browser scenarios, typecheck, build and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:47:46.160Z"
+doc_updated_at: "2026-12-21T20:48:55.222Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer column insertion at vertical merges with the pinned upstream, correct confirmed differences and verify editable targets and undo history."
 sections:
