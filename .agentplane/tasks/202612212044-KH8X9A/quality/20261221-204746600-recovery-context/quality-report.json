@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212044-KH8X9A",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:47:46.600Z",
+  "verdict": "pass",
+  "summary": "Writer preserves merged cells on either side of the original column.",
+  "evaluated_sha": "c73c9d94162323fc575191cbf7630c7337beece1",
+  "blueprint_digest": "9ef09ac17a06f3a6130d1ec326d976b06cded045081ae1fd29ccda896a0f3a24",
+  "findings": [
+    "Caret, Tab travel, undo, redo, counted insertion and irregular edge checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212044-KH8X9A/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/core/table/native-column-insertion.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused tests only. Change tracking during insertion is outside this merge-specific check."
+  ]
+}
