@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211415-HSZT4W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T14:26:35.975Z",
+  "verdict": "pass",
+  "summary": "Writer ruler handles follow native snapping and cross-axis tracking.",
+  "evaluated_sha": "049609d7b37a6e7e22f211717238216d101ecd81",
+  "blueprint_digest": "a5bbf032689a5535bbda62b6aa88762bc0f730961f45713462859af3f57549fa",
+  "findings": [
+    "Typed grouped tabs preserve raw identity and undo together. Chrome confirms cancellation and deletion."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211415-HSZT4W/README.md",
+    "apps/office/e2e/writer-ruler-tab-identity.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-view-ruler-tab-identity.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome and unit coverage only. No exhaustive RTL or platform parity claim."
+  ]
+}
