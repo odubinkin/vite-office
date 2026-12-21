@@ -1,10 +1,11 @@
 ---
 id: "202612211204-6W7515"
 title: "Audit Writer deletion across table cells and boundaries"
-status: "DOING"
+result_summary: "Fixed deletion of the empty paragraph before a table and restored cursor and pagination through undo and redo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
   findings:
     - "After structural removal the post-action position uses the updated index. Nonempty and tracked paragraph boundaries remain intact."
-commit: null
+commit:
+  hash: "cea2597d24878c64077f6489eaebe6d49b65e8da"
+  message: "🐛 6W7515 code: delete an empty Writer paragraph before a table with reversible pagination"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table deletion and cell boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Writer table boundary deletion and history passed the targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified cea2597d2 through native source comparison, 830 focused Writer cases and 8 Chrome scenarios, typecheck, ESLint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T12:11:38.439Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table boundary deletion and history passed the targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:10:25.697Z"
+doc_updated_at: "2026-12-21T12:11:38.441Z"
 doc_updated_by: "CODER"
 description: "Compare Delete and Backspace in connected Writer table interactions against upstream and correct discrepancies without adding commands or changing dialogs."
 sections:
