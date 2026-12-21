@@ -1,10 +1,11 @@
 ---
 id: "202612212037-SPMMCD"
 title: "Audit Writer row deletion across vertical merges"
-status: "DOING"
+result_summary: "Aligned Writer row deletion caret positioning through vertical merges."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx"
   findings:
     - "Single and multiple selection endpoints match the pinned row span rules. Typing now lands in the following visible cell."
-commit: null
+commit:
+  hash: "bf06f4902255917219e7fc353db03a74eaf36d00"
+  message: "🐛 SPMMCD code: keep the Writer caret visible after deleting rows through merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Delete Rows through vertical merges, cursor and history."
+  -
+    author: "CODER"
+    body: "Verified: Writer deletion and history passed 40 focused unit tests, five Chrome tests, build, type and lint checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified bf06f4902 with 40 targeted Writer tests and five Chrome checks plus Vite build, typecheck, ESLint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T20:44:05.400Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer deletion and history passed 40 focused unit tests, five Chrome tests, build, type and lint checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:42:55.160Z"
+doc_updated_at: "2026-12-21T20:44:05.400Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer Delete Rows command against upstream when deleting a row crossing or starting a vertical merge. Correct confirmed span and cursor discrepancies with targeted history and browser tests."
 sections:
