@@ -95,3 +95,57 @@ test("Calc Enter pastes at the new cursor and ends copy mode on a fresh profile"
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("D4");
 });
+
+test("Escape cancels a pending Enter clipboard read", /** Delays the page-local clipboard reply until after Escape. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  await grid.evaluate(
+    /** Installs a controllable page clipboard. @param el - Worksheet. @returns Nothing. */ (
+      el,
+    ) => {
+      el.dispatchEvent(
+        new ClipboardEvent("copy", {
+          clipboardData: new DataTransfer(),
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          /** Defers the first read. @returns Portable text. */ readText: () => {
+            if (el.hasAttribute("data-reading")) return Promise.resolve("94");
+            el.setAttribute("data-reading", "");
+            return new Promise<string>(
+              /** Waits for the release event. @param resolve - Reply. @returns Nothing. */ (
+                resolve,
+              ) => {
+                el.addEventListener(
+                  "release",
+                  /** Returns clipboard text. @returns Nothing. */ () => resolve("94"),
+                  { once: true },
+                );
+              },
+            );
+          },
+          /** Records a write. @returns Completion. */ writeText: () => {
+            el.setAttribute("data-cleared", "");
+            return Promise.resolve();
+          },
+        },
+      });
+    },
+  );
+  const target = grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ });
+  await target.click();
+  await page.keyboard.press("Enter");
+  await expect(grid).toHaveAttribute("data-reading", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-calc-copy-source]")).toHaveCount(0);
+  await grid.dispatchEvent("release");
+  expect(await grid.getAttribute("data-cleared")).toBeNull();
+  await expect(target).toHaveText("");
+});

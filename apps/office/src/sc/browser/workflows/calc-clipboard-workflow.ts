@@ -664,23 +664,40 @@ export class CalcClipboardWorkflow {
     const viewBefore = controller.viewData,
       ownedBefore = this.owned;
     let readTransfer: Transfer | undefined;
+    let owned = ownedBefore;
+    /** Rejects stale browser replies and modal results before touching the target or clearing the clipboard. @returns Whether the original paste is still active. */
+    const current = (): boolean => {
+      const valid =
+        !this.closed &&
+        doc === controller.shell.GetDocument() &&
+        controller.viewData === viewBefore &&
+        this.owned === owned &&
+        (!enter || viewBefore.IsPasteMode()) &&
+        revision === controller.GetCommandStateRevision();
+      if (!valid) readTransfer = undefined;
+      return valid;
+    };
     try {
-      const transfer = (readTransfer =
-        (request.kind === "normal" ? request.transfer : undefined) ?? (await ReadSystemTransfer()));
-      /** Checks that the browser response still targets the initiating selection. @returns Whether current. */
-      const current =
-        /** Rejects stale asynchronous paste work after a document swap or a clipboard generation change. @returns Whether the request still belongs to the live session. */ (): boolean =>
-          !this.closed &&
-          doc === controller.shell.GetDocument() &&
-          revision === controller.GetCommandStateRevision();
+      const transfer =
+        (request.kind === "normal" ? request.transfer : undefined) ?? (await ReadSystemTransfer());
       if (!current()) return false;
-      const owned = this.owned;
+      readTransfer = transfer;
+      // Browsers may omit the custom MIME type and convert platform line endings.
+      if (
+        owned &&
+        (transfer.token
+          ? transfer.token !== owned.token
+          : transfer.plainText.replaceAll("\r\n", "\n") !==
+            owned.plainText.replaceAll("\r\n", "\n"))
+      ) {
+        owned.clip.Dispose();
+        this.owned = owned = undefined;
+      }
       if (
         kind !== "unformatted" &&
         kind !== "textImport" &&
         owned?.source === doc &&
-        (owned.token === transfer.token ||
-          (enter && !transfer.token && owned.plainText === transfer.plainText))
+        (owned.token === transfer.token || enter)
       ) {
         const chosen =
           kind === "special"
@@ -747,14 +764,13 @@ export class CalcClipboardWorkflow {
       if (!this.closed) controller.shell.ErrorMessage(scPasteResourcesEnglish.STR_PASTE_ERROR);
       return false;
     } finally {
-      if (
-        enter &&
-        this.owned === ownedBefore &&
-        controller.viewData === viewBefore &&
-        !this.closed
-      ) {
-        this.CancelPasteMode();
-        if (readTransfer) await this.ClearEnteredClipboard(readTransfer, ownedBefore, viewBefore);
+      if (!this.closed && controller.viewData === viewBefore && this.owned === owned) {
+        if (enter && viewBefore.IsPasteMode() && (readTransfer || current())) {
+          this.CancelPasteMode();
+          if (readTransfer) await this.ClearEnteredClipboard(readTransfer, owned, viewBefore);
+        } else if (ownedBefore !== owned) {
+          controller.SyncSheetView();
+        }
       }
       this.reading = false;
     }

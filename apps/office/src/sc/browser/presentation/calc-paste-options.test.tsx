@@ -174,3 +174,77 @@ it("keeps Enter as grid movement when the saved profile disables clipboard paste
   expect(c.Address()).toBe("D5");
   expect(clipboard.read).not.toHaveBeenCalled();
 });
+
+it("keeps clipboard data after Escape interrupts an Enter read", /** Cancels before the asynchronous response and retries with a normal paste. @returns Completion. */ async () => {
+  const native = transfer();
+  const clipboard = browserClipboard(native);
+  const c = mount();
+  seed(c);
+  select("A1");
+  fireEvent.copy(grid(), { clipboardData: native });
+  select("D4");
+  await act(
+    /** Interrupts the pending read. @returns Completion. */ async () => {
+      fireEvent.keyDown(grid(), { key: "Enter" });
+      fireEvent.keyDown(grid(), { key: "Escape" });
+    },
+  );
+  expect(clipboard.read).toHaveBeenCalled();
+  const dest = new ScAddress(3, 3, 0);
+  expect(c.shell.GetDocument().GetValue(dest)).toBe(0);
+  expect(clipboard.writeText).not.toHaveBeenCalled();
+  expect(c.viewData.IsPasteMode()).toBe(false);
+  await act(
+    /** Reuses the original clipboard after cancellation. @returns Completion. */ async () => {
+      fireEvent.paste(grid(), { clipboardData: native });
+    },
+  );
+  expect(c.shell.GetDocument().GetValue(dest)).toBe(17);
+});
+
+it("retires the copy overlay when Paste receives another owner's transfer", /** Distinguishes an external text paste from Calc's own cells. @returns Completion. */ async () => {
+  const native = transfer();
+  browserClipboard(native);
+  const c = mount();
+  seed(c);
+  select("A1");
+  fireEvent.copy(grid(), { clipboardData: native });
+  select("D4");
+  await act(
+    /** Imports a replacement transfer. @returns Completion. */ async () => {
+      fireEvent.paste(grid(), { clipboardData: transfer("94") });
+    },
+  );
+  expect(c.shell.GetDocument().GetValue(new ScAddress(3, 3, 0))).toBe(94);
+  expect(document.querySelector("[data-calc-copy-source]")).toBeNull();
+});
+
+it("keeps copy mode when the cursor moved before the Enter reply", /** Ignores a delayed paste at a stale selection and retries at the new address. @returns Completion. */ async () => {
+  const native = transfer();
+  const clipboard = browserClipboard(native);
+  const c = mount();
+  seed(c);
+  select("A1");
+  fireEvent.copy(grid(), { clipboardData: native });
+  select("D4");
+  await act(
+    /** Moves while the browser is reading. @returns Completion. */ async () => {
+      fireEvent.keyDown(grid(), { key: "Enter" });
+      fireEvent.keyDown(grid(), { key: "ArrowRight" });
+    },
+  );
+  expect(c.Address()).toBe("E4");
+  const doc = c.shell.GetDocument();
+  const dest = new ScAddress(4, 3, 0);
+  expect(doc.GetValue(new ScAddress(3, 3, 0))).toBe(0);
+  expect(doc.GetValue(dest)).toBe(0);
+  expect(clipboard.writeText).not.toHaveBeenCalled();
+  expect(c.viewData.IsPasteMode()).toBe(true);
+  await act(
+    /** Starts a fresh paste. @returns Completion. */ async () => {
+      fireEvent.keyDown(grid(), { key: "Enter" });
+    },
+  );
+  expect(doc.GetValue(dest)).toBe(17);
+  expect(clipboard.writeText).toHaveBeenCalledWith("");
+});
