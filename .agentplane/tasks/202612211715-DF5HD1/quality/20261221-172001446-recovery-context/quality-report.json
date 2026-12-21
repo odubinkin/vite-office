@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211715-DF5HD1",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:20:01.446Z",
+  "verdict": "pass",
+  "summary": "Repeated selection at the table edge retains cell ranges until ordinary travel.",
+  "evaluated_sha": "246213f348b8bb2f7428fe7b7e67b7b32ece31c3",
+  "blueprint_digest": "adeefb03a06cf8c60fce18e71d84545ffd954a38f0f78048510188c9af0d55b1",
+  "findings": [
+    "Chrome confirmed four boxes remain selected, plain Ctrl End exits and typing after the table preserves both cell texts."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211715-DF5HD1/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-section-navigation.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The browser case covers a flat two by two table. Both directions are checked with multiple cell paragraphs in the shell."
+  ]
+}
