@@ -92,18 +92,25 @@ export function DeleteTableSelection(
     let preferPrevious = false;
     let first = Infinity,
       last = -Infinity;
-    for (const box of selection.boxes) {
-      first = Math.min(first, box.GetSttIdx());
-      last = Math.max(last, box.GetSttIdx());
-    }
     if (columns) {
-      const point = before.point.node.GetTableBox(),
-        mark = before.mark?.node.GetTableBox() ?? point;
-      if (point && mark) {
-        first = Math.min(point.GetSttIdx(), mark.GetSttIdx());
-        last = Math.max(point.GetSttIdx(), mark.GetSttIdx());
-        const end = point.GetSttIdx() === last ? point : mark;
-        preferPrevious = end.GetUpper()?.GetTabBoxes().at(-1) === end;
+      // ParkCursorInTab uses the entire cursor ring before column expansion.
+      // A diagonal drag can omit both document-order extremes from point and mark.
+      for (const cursor of shell.GetCursor().GetRingContainer()) {
+        for (const position of [cursor.GetPoint(), cursor.GetMark()]) {
+          const box = position.GetNode().GetTableBox();
+          if (!box) continue;
+          const index = box.GetSttIdx();
+          first = Math.min(first, index);
+          if (index > last) {
+            last = index;
+            preferPrevious = box.GetUpper()?.GetTabBoxes().at(-1) === box;
+          }
+        }
+      }
+    } else {
+      for (const box of selection.boxes) {
+        first = Math.min(first, box.GetSttIdx());
+        last = Math.max(last, box.GetSttIdx());
       }
     }
     let next: SwTextNode | undefined, previous: SwTextNode | undefined;

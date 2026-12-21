@@ -111,6 +111,9 @@ export class SwUndoTableDelete extends SwUndo {
       target = nodes.at(this.targetIndex) as SwTextNode,
       removed = new Set<SwTableBox>();
     for (const start of this.removed) removed.add(table.GetTableBox(start) as SwTableBox);
+    // Park the live cursor before detaching boxes. Format notifications can
+    // query the selection synchronously during both initial deletion and redo.
+    context.ParkCursor?.(target);
     table.SetHTMLTableLayout(null);
     if (this.selection) PrepareDeleteCol(table, this.selection.min, this.selection.max);
     PrepareDelBoxes(lines, removed);

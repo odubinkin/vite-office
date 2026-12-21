@@ -124,6 +124,10 @@ export class SwWrtShell extends SwFEShell {
         this.docShell.GetDoc(),
       GetCursor: /** Borrows the displayed shell selection. @returns Current cursor. */ () =>
         this.getShellCursor(),
+      ParkCursor:
+        /** Releases the cell selection before structural notifications. @param target - Surviving paragraph. @returns Nothing. */ (
+          target,
+        ) => this.AssignCursor(target, 0),
       RestoreCursor:
         /** Restores one action cursor boundary. @param state - Stored state. @returns Nothing. */ (
           state,

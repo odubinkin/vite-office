@@ -359,6 +359,8 @@ export interface SwUndoRedoContext {
   GetDoc(): SwDoc;
   /** Borrows the currently displayed selection for a layout-invalidating operation. @returns Live shell selection. */
   GetCursor?(): SwPaM;
+  /** Collapses a live selection before detaching its cells. @param target - Surviving paragraph. @returns Nothing. */
+  ParkCursor?(target: SwTextNode): void;
   /** Restores persistent shell cursor and pending attributes. @param state - Stored action endpoint state. @returns Nothing. */
   RestoreCursor(state: SwUndoCursorState): void;
   /** Restores native fly mode after layout undo. @param format - Restored fly or no object after redo. @returns Nothing. */

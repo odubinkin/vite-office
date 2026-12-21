@@ -107,3 +107,31 @@ test("Delete removes only an empty paragraph before a table and preserves cell b
   await page.keyboard.type("X");
   await expect(first).toHaveText("XFirst");
 });
+
+for (const command of ["Delete Columns", "Delete Rows"])
+  test(`Writer parks the caret beside a diagonal block after ${command}`, /** Checks the full cursor ring in the browser after undo and redo. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page
+      .getByLabel("Table size")
+      .getByRole("button", { name: "3 columns, 3 rows", exact: true })
+      .click();
+    const table = page.getByRole("table", { name: "Table1" });
+    const selected = table.locator('[data-writer-editor-selected="true"]');
+    await page.getByLabel("Row 1 column 3 paragraph 1", { exact: true }).hover();
+    await page.mouse.down();
+    await page.getByLabel("Row 2 column 2 paragraph 1", { exact: true }).hover();
+    await page.mouse.up();
+    await expect(selected).toHaveCount(4);
+    await page.getByRole("button", { name: command, exact: true }).click();
+    await expect(table.locator("td,th")).toHaveCount(3);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(selected).toHaveCount(4);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    await expect(selected).toHaveCount(0);
+    await page.keyboard.type("Here");
+    await expect(page.getByLabel("Row 1 column 1 paragraph 1", { exact: true })).toHaveText("Here");
+    expect(await page.pageErrors()).toEqual([]);
+  });

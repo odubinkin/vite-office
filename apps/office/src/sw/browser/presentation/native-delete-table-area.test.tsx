@@ -266,3 +266,48 @@ it.each([1, 2])(
     }
   },
 );
+
+it.each([false, true])(
+  "parks beside the entire selected column block when dragging across the other diagonal (reverse=%s)",
+  /** Exercises both directions of a C1 to B2 selection. @param reverse - Whether to begin at B2. @returns Nothing. */ (
+    reverse,
+  ) => {
+    const { session, view, shell, cells, mounted } = mountTable(3, 3);
+    try {
+      const c1 = cells[0]?.[2],
+        b2 = cells[1]?.[1],
+        a1 = cells[0]?.[0];
+      assert(c1 && b2 && a1);
+      const start = new SwPosition(reverse ? b2 : c1),
+        end = new SwPosition(reverse ? c1 : b2);
+      try {
+        act(
+          /** Selects four boxes and removes the last two columns. @returns Nothing. */ () => {
+            shell.UpdateCursor(end, start);
+            expect(shell.GetTableSel()).toHaveLength(4);
+            expect(view.Execute(Commands.deleteColumns).status).toBe("executed");
+          },
+        );
+        expect(shell.GetCursor().GetPoint().GetNode()).toBe(a1);
+        act(
+          /** Restores the original diagonal selection. @returns Nothing. */ () => {
+            expect(shell.Undo()).toBe(true);
+          },
+        );
+        expect(shell.GetTableSel()).toHaveLength(4);
+        act(
+          /** Replays the same deletion. @returns Nothing. */ () => {
+            expect(shell.Redo()).toBe(true);
+          },
+        );
+        expect(shell.GetCursor().GetPoint().GetNode()).toBe(a1);
+      } finally {
+        end.Dispose();
+        start.Dispose();
+      }
+    } finally {
+      mounted.unmount();
+      session.Close();
+    }
+  },
+);
