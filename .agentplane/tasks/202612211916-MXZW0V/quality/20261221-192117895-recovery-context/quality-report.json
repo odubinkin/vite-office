@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211916-MXZW0V",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:21:17.895Z",
+  "verdict": "pass",
+  "summary": "Keyboard paging matches the two connected grid types.",
+  "evaluated_sha": "05cf88b179b58ee5b2bbbd0c7b1a15935cac9d89",
+  "blueprint_digest": "d6e4bc48e8131c8f1442bce08653b01c93d1069401695c439d18470bc4482364",
+  "findings": [
+    "Chrome reproduced missing page travel before the change and passed for both editors afterward."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211916-MXZW0V/README.md",
+    "apps/office/e2e/shared/toolbar-popup-focus.spec.ts",
+    "apps/office/src/svx/browser/tbxctrls/border-popup.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage limited to targeted Chrome cases."
+  ]
+}
