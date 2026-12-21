@@ -108,7 +108,7 @@ for (const width of [1280, 390]) {
     await assertAnchors([152, 262]);
     for (const item of [
       { name: "Paragraph left indent", pixels: [173, 262] },
-      { name: "Paragraph right indent", pixels: [152, 283] },
+      { name: "Paragraph right indent", pixels: [152, 284] },
     ]) {
       const handle = toolbar.getByRole("button", { name: item.name, exact: true });
       const box = await handle.boundingBox();

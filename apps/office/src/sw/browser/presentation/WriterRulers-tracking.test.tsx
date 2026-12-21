@@ -57,7 +57,10 @@ describe("ruler handle tracking", /** Groups coordinate preservation and transie
       });
       expect(axis === "x" ? handle.style.left : handle.style.top).not.toBe(initial);
       expect(fireEvent.keyDown(handle, { key: "Enter" })).toBe(false);
-      expect(data.onPageChange).toHaveBeenCalledExactlyOnceWith(axis === "x" ? "left" : "top", 283);
+      expect(data.onPageChange).toHaveBeenCalledExactlyOnceWith(
+        axis === "x" ? "left" : "top",
+        axis === "x" ? 300 : 315,
+      );
       expect(axis === "x" ? handle.style.left : handle.style.top).toBe(initial);
       fireEvent.pointerUp(window, { pointerId: 7, clientX: 900, clientY: 900 });
       expect(data.onPageChange).toHaveBeenCalledOnce();
@@ -118,7 +121,7 @@ describe("ruler handle tracking", /** Groups coordinate preservation and transie
     const handle = screen.getByRole("button", { name: "Top page margin" });
     fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientY: 100 });
     fireEvent.pointerUp(window, { pointerId: 1, clientY: 120 });
-    expect(data.onPageChange).toHaveBeenCalledExactlyOnceWith("top", 283);
+    expect(data.onPageChange).toHaveBeenCalledExactlyOnceWith("top", 315);
     fireEvent.pointerDown(handle, { button: 0, pointerId: 2, clientY: 100 });
     fireEvent.pointerMove(window, { pointerId: 2, clientY: 120 });
     fireEvent(window, new Event("blur"));
@@ -199,7 +202,7 @@ describe("ruler handle tracking", /** Groups coordinate preservation and transie
     fireEvent.pointerDown(surface, { button: 0, pointerId: 7, clientX: 240 });
     fireEvent.pointerMove(window, { pointerId: 7, clientX: 255 });
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 260 });
-    expect(onTabStopAdd).toHaveBeenCalledExactlyOnceWith(2098);
+    expect(onTabStopAdd).toHaveBeenCalledExactlyOnceWith(2160);
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 280 });
     expect(onTabStopAdd).toHaveBeenCalledOnce();
   });
@@ -228,11 +231,11 @@ it("uses independently supplied native ruler units for horizontal and vertical p
   const horizontal = screen.getByRole("button", { name: "Left page margin" });
   fireEvent.pointerDown(horizontal, { button: 0, pointerId: 31, clientX: 100 });
   fireEvent.pointerUp(window, { pointerId: 31, clientX: 120 });
-  expect(data.onPageChange).toHaveBeenLastCalledWith("left", 270);
+  expect(data.onPageChange).toHaveBeenLastCalledWith("left", 360);
   const vertical = screen.getByRole("button", { name: "Top page margin" });
   fireEvent.pointerDown(vertical, { button: 0, pointerId: 32, clientY: 100 });
   fireEvent.pointerUp(window, { pointerId: 32, clientY: 120 });
-  expect(data.onPageChange).toHaveBeenLastCalledWith("top", 240);
+  expect(data.onPageChange).toHaveBeenLastCalledWith("top", 480);
   expect(data.onPageChange).toHaveBeenCalledTimes(2);
   expect(horizontal).toHaveStyle({ left: `${data.page.leftMargin / 15}px` });
   expect(vertical).toHaveStyle({ top: `${data.page.topMargin / 15}px` });
@@ -243,5 +246,5 @@ it("uses independently supplied native ruler units for horizontal and vertical p
     clientX: 100,
   });
   fireEvent.pointerUp(window, { pointerId: 33, clientX: 120 });
-  expect(data.onPageChange).toHaveBeenLastCalledWith("left", 283);
+  expect(data.onPageChange).toHaveBeenLastCalledWith("left", 300);
 });

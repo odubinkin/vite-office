@@ -238,7 +238,7 @@ describe("Writer imported formatting controls", /** Covers visual line numbers a
     const handle = screen.getByRole("button", { name: "Tab stop 1" });
     fireEvent.pointerDown(handle, { clientX: 100 });
     fireEvent.pointerUp(window, { clientX: 115 });
-    expect(onTabStopMove).toHaveBeenCalledWith(0, 231);
+    expect(onTabStopMove).toHaveBeenCalledWith(0, 240);
   });
 
   it("retains other tab stops when dragging a marker", /** Checks multi-stop ruler editing. @returns Nothing. */ () => {
@@ -266,7 +266,7 @@ describe("Writer imported formatting controls", /** Covers visual line numbers a
     const handle = screen.getByRole("button", { name: "Tab stop 1" });
     fireEvent.pointerDown(handle, { clientX: 100 });
     fireEvent.pointerUp(window, { clientX: 115 });
-    expect(onTabStopMove).toHaveBeenCalledWith(0, 231);
+    expect(onTabStopMove).toHaveBeenCalledWith(0, 240);
     rerender(
       <WriterRulers
         horizontalVisible
@@ -587,16 +587,16 @@ describe("Writer physical page browser UI", /** Registers page-layout UI cases. 
     const handle = screen.getByRole("button", { name: "Left page margin" });
     fireEvent.pointerDown(handle, { clientX: 100 });
     fireEvent.pointerMove(window, { clientX: 107 });
-    expect(handle).toHaveStyle({ left: `${page.leftMargin / 15 + 2 * (1440 / 2.54 / 10 / 15)}px` });
+    expect(handle).toHaveStyle({ left: "83px" });
     expect(document.querySelector('[data-ruler-guide="x"]')).not.toBeNull();
     fireEvent.pointerUp(window, { clientX: 107 });
-    expect(onPageChange).toHaveBeenCalledWith("left", 113);
+    expect(onPageChange).toHaveBeenCalledWith("left", 111);
     expect(document.querySelector('[data-ruler-guide="x"]')).toBeNull();
     fireEvent.pointerDown(screen.getByRole("button", { name: "Paragraph left indent" }), {
       clientX: 100,
     });
     fireEvent.pointerUp(window, { clientX: 107 });
-    expect(onParagraphIndentChange).toHaveBeenCalledWith("left", 101);
+    expect(onParagraphIndentChange).toHaveBeenCalledWith("left", 107);
   });
 
   it("docks page rulers at the canvas edge and keeps their page-relative origins through scrolling", /** Verifies the fixed lane and page origins. @returns Nothing. */ () => {

@@ -336,11 +336,7 @@ export class SvxRuler extends Ruler {
     }
     if (!this.mbSnapping) return position;
     const origin = this.GetDragType() === RulerType.Margin1 ? end : start;
-    const relative = pixel - origin;
-    const logical = Math.sign(relative) * Math.round(Math.abs(relative) / pixelsPerUnit);
-    const ticks = (logical + tick / 2) / tick;
-    const snapped = Math.trunc(Math.sign(ticks) * Math.round(Math.abs(ticks)) * tick);
-    const distance = Math.sign(snapped) * Math.round(Math.abs(snapped) * pixelsPerUnit);
+    const distance = snapRulerDistance(pixel - origin, tick, pixelsPerUnit);
     return frame.left + Math.round((origin + distance) * this.scale);
   }
 
@@ -469,4 +465,12 @@ export class SvxRuler extends Ruler {
   public IsCoarseSnapping(): boolean {
     return this.mbCoarseSnapping;
   }
+}
+
+/** Maps a signed device offset through SvxRuler::MakePositionSticky. @param relative - Pixels from the reference edge. @param tick - Current fine or coarse division. @param pixelsPerUnit - Device scale of one map unit. @returns Signed device distance. */
+export function snapRulerDistance(relative: number, tick: number, pixelsPerUnit: number): number {
+  const logical = Math.sign(relative) * Math.round(Math.abs(relative) / pixelsPerUnit);
+  const ticks = (logical + tick / 2) / tick;
+  const snapped = Math.trunc(Math.sign(ticks) * Math.round(Math.abs(ticks)) * tick);
+  return Math.sign(snapped) * Math.round(Math.abs(snapped) * pixelsPerUnit);
 }

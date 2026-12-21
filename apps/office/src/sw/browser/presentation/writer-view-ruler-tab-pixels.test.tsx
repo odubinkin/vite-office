@@ -155,13 +155,13 @@ describe("Writer explicit tab pixel conversion", /** Groups complete-origin roun
     fireEvent.pointerMove(window, { pointerId: 7, clientX: 120 });
     expect(value(owner.shell)).toEqual(before);
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 120 });
-    expect(move).toHaveBeenLastCalledWith(1, 289);
+    expect(move).toHaveBeenLastCalledWith(1, 340);
     expect(value(owner.shell)).toEqual({
       ...before,
-      stops: [before.stops[0], { ...before.stops[1], position: 1989 }],
+      stops: [before.stops[0], { ...before.stops[1], position: 2040 }],
     });
-    expect(screen.getByRole("button", { name: "Tab stop 1" })).toHaveStyle({ left: "253px" });
-    expect(owner.store.GetSnapshot().activeParagraph.rulerTabStops?.[0]?.positionPt).toBe(99.45);
+    expect(screen.getByRole("button", { name: "Tab stop 1" })).toHaveStyle({ left: "256px" });
+    expect(owner.store.GetSnapshot().activeParagraph.rulerTabStops?.[0]?.positionPt).toBe(102);
     expect(retained).toEqual([{ index: 1, positionPt: 85, adjustment: SvxTabAdjust.Right }]);
     expect(owner.session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
     act(
@@ -176,6 +176,6 @@ describe("Writer explicit tab pixel conversion", /** Groups complete-origin roun
         expect(owner.shell.Redo()).toBe(true);
       },
     );
-    expect(screen.getByRole("button", { name: "Tab stop 1" })).toHaveStyle({ left: "253px" });
+    expect(screen.getByRole("button", { name: "Tab stop 1" })).toHaveStyle({ left: "256px" });
   });
 });

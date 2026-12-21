@@ -88,8 +88,8 @@ describe("Writer ruler tracking", /** Groups accepted and cancelled model transi
     expect(execute).not.toHaveBeenCalled();
     expect(session.docShell.GetDocumentState().contentGeneration).toBe(generation);
     expect(fireEvent.keyDown(handle, { key: "Enter", altKey: true })).toBe(false);
-    expect(apply).toHaveBeenCalledExactlyOnceWith("left", 283);
-    expect(shell.GetDoc().GetPageDesc().GetValue().leftMargin).toBe(original.leftMargin + 283);
+    expect(apply).toHaveBeenCalledExactlyOnceWith("left", 300);
+    expect(shell.GetDoc().GetPageDesc().GetValue().leftMargin).toBe(original.leftMargin + 300);
     expect(session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 180 });
     expect(apply).toHaveBeenCalledOnce();

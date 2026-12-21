@@ -27,7 +27,7 @@ const cases = [
     adjustment: SvxTabAdjust.Right,
     index: 2,
     position: 1200,
-    delta: 274,
+    delta: 330,
     offset: -8,
     width: 9,
     rectangles: [
@@ -39,7 +39,7 @@ const cases = [
     adjustment: SvxTabAdjust.Center,
     index: 3,
     position: 1800,
-    delta: 298,
+    delta: 360,
     offset: -3,
     width: 8,
     rectangles: [
@@ -51,7 +51,7 @@ const cases = [
     adjustment: SvxTabAdjust.Decimal,
     index: 4,
     position: 2400,
-    delta: 321,
+    delta: 315,
     offset: -3,
     width: 8,
     rectangles: [

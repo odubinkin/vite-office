@@ -47,7 +47,7 @@ for (const width of [1280, 390]) {
         /** Reads the moved explicit tab after model reprojection. @param element - Marker. @returns Coordinate. */
         (element) => Number.parseFloat(element.style.left),
       ),
-    ).toBe(218);
+    ).toBe(222);
     await editor.press("Control+z");
     expect(
       await handle.evaluate(
@@ -62,7 +62,7 @@ for (const width of [1280, 390]) {
         /** Reads the reapplied explicit position. @param element - Marker. @returns Coordinate. */
         (element) => Number.parseFloat(element.style.left),
       ),
-    ).toBe(218);
+    ).toBe(222);
     await begin();
     await page.keyboard.press("Escape");
     await page.mouse.up();
@@ -71,7 +71,7 @@ for (const width of [1280, 390]) {
         /** Reads the unchanged accepted position after cancellation. @param element - Marker. @returns Coordinate. */
         (element) => Number.parseFloat(element.style.left),
       ),
-    ).toBe(218);
+    ).toBe(222);
     await editor.press("Control+z");
     expect(
       await handle.evaluate(
@@ -84,3 +84,36 @@ for (const width of [1280, 390]) {
     await expect(editor).toContainText("RulerTabInputProof");
   });
 }
+
+test("Writer suspends, resumes and deletes a ruler tab across the strip", /** Checks cross-axis tracking and undo. @param fixtures - Browser fixtures. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByLabel("Writer document body", { exact: true });
+  await editor.focus();
+  const surface = page.getByRole("toolbar", { name: "Writer horizontal ruler" });
+  const box = await surface.locator(":scope > div").boundingBox();
+  if (!box) throw new Error("Missing ruler");
+  const x = box.x + 200,
+    y = box.y + box.height - 5;
+  await page.mouse.click(x, box.y + 12);
+  const handle = surface.getByRole("button", { name: "Tab stop 1" });
+  await expect(handle).toHaveCSS("left", "200px");
+  await page.mouse.move(x + 2, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 28, box.y - 4);
+  await expect(page.locator('[data-ruler-guide="x"]')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(handle).toHaveCSS("left", "200px");
+  await page.mouse.move(x + 2, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 28, box.y - 4);
+  await page.mouse.move(x + 28, y);
+  await expect(page.locator('[data-ruler-guide="x"]')).toHaveCount(1);
+  await page.mouse.move(x + 28, y + 20);
+  await page.keyboard.press("Enter");
+  await page.mouse.up();
+  await expect(handle).toHaveCount(0);
+  await editor.press("Control+z");
+  await expect(handle).toHaveCSS("left", "200px");
+});

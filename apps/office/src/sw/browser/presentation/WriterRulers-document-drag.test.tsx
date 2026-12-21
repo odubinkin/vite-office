@@ -216,7 +216,7 @@ describe("native document ruler indent drag", /** Groups admission and terminati
     const f = mount({ left: 10800 });
     down(f.label, 800 - 80);
     fireEvent.pointerUp(window, { pointerType: "mouse", clientX: 840 });
-    expect(f.apply).toHaveBeenCalledExactlyOnceWith({ left: 10800, firstLine: 0, right: -321 });
+    expect(f.apply).toHaveBeenCalledExactlyOnceWith({ left: 10800, firstLine: 0, right: -340 });
   });
   for (const ending of ["Escape", "pointercancel", "blur", "hide", "owner", "unmount"] as const)
     it(`cancels copied document state on ${ending}`, /** Checks no late release after native cancellation or owner loss. @returns Nothing. */ function cancelsDoc() {

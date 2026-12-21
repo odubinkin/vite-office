@@ -148,7 +148,7 @@ for (const width of [1280, 390]) {
           element,
         ) => Number.parseFloat(element.style.left),
       ),
-    ).toBe(218);
+    ).toBe(222);
     await editor.press("Control+z");
     expect(
       await right.evaluate(
@@ -164,7 +164,7 @@ for (const width of [1280, 390]) {
           element,
         ) => Number.parseFloat(element.style.left),
       ),
-    ).toBe(218);
+    ).toBe(222);
     await editor.press("Control+z");
     const surface = toolbar.locator(":scope > div");
     const box = await surface.boundingBox();

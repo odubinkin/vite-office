@@ -82,13 +82,15 @@ describe("Writer ruler tab item identity", /** Groups raw indices, collisions an
     mount(session);
     expect(screen.getAllByRole("button", { name: /^Tab stop \d+$/ })).toHaveLength(2);
     drag("Tab stop 1", 20);
-    expect(move).toHaveBeenCalledExactlyOnceWith(1, 291);
+    expect(move).toHaveBeenCalledExactlyOnceWith(1, 345);
     expect(itemValue(shell)).toEqual({
       ...before,
-      stops: before.stops.map(
-        /** Changes only the selected model stop. @param stop - Before value. @param index - Raw item index. @returns Expected stop. */
-        (stop, index) => (index === 1 ? { ...stop, position: 1191 } : stop),
-      ),
+      stops: [
+        before.stops[0],
+        before.stops[2],
+        { ...before.stops[1], position: 1245 },
+        ...before.stops.slice(3),
+      ],
     });
     expect(session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
     act(
@@ -103,8 +105,8 @@ describe("Writer ruler tab item identity", /** Groups raw indices, collisions an
       },
     );
     expect(
-      (shell.GetActiveParagraph().GetAttr(RES_PARATR_TABSTOP) as SvxTabStopItem).At(1).GetTabPos(),
-    ).toBe(1191);
+      (shell.GetActiveParagraph().GetAttr(RES_PARATR_TABSTOP) as SvxTabStopItem).At(2).GetTabPos(),
+    ).toBe(1245);
     expect(screen.getByLabelText("Writer document body")).toHaveTextContent(
       "RulerTabIdentityProof",
     );
@@ -116,22 +118,22 @@ describe("Writer ruler tab item identity", /** Groups raw indices, collisions an
     const move = vi.spyOn(shell, "MoveRulerTabStop");
     mount(session);
     drag("Tab stop 1", 80);
-    expect(move).toHaveBeenLastCalledWith(1, 1198);
+    expect(move).toHaveBeenLastCalledWith(1, 1260);
     const afterFirst = itemValue(shell);
     expect(
       afterFirst.stops.map(
         /** Reads the new sorted item positions. @param stop - Primitive stop. @returns Position. */
         (stop) => stop.position,
       ),
-    ).toEqual([500, 1200, 1500, 1800, 2098]);
+    ).toEqual([500, 1200, 1500, 1800, 2160]);
     drag("Tab stop 1", 20);
-    expect(move).toHaveBeenLastCalledWith(2, 314);
+    expect(move).toHaveBeenLastCalledWith(2, 315);
     expect(
       itemValue(shell).stops.map(
         /** Reads the second accepted ordering. @param stop - Primitive stop. @returns Position. */
         (stop) => stop.position,
       ),
-    ).toEqual([500, 1200, 1800, 1814, 2098]);
+    ).toEqual([500, 1200, 1800, 1815, 2160]);
     act(
       /** Navigates both independent accepted gestures. @returns Nothing. */ () => {
         expect(shell.Undo()).toBe(true);
@@ -211,3 +213,52 @@ describe("Writer ruler tab item identity", /** Groups raw indices, collisions an
     expect(session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history);
   });
 });
+
+for (const [modifier, next] of [
+  ["shiftKey", 243],
+  ["ctrlKey", 240],
+] as const) {
+  it(`moves following tabs with ${modifier} in a single history step`, /** Checks the native thousandths ratio or linear delta before and after commit. @returns Nothing. */ () => {
+    const { session, shell } = fixture();
+    const before = itemValue(shell);
+    const history = session.docShell.GetUndoManager().GetUndoActionCount();
+    mount(session);
+    const first = screen.getByRole("button", { name: "Tab stop 1" });
+    fireEvent.pointerDown(first, { button: 0, pointerId: 7, clientX: 100, [modifier]: true });
+    fireEvent.pointerMove(window, { pointerId: 7, clientX: 120 });
+    expect(screen.getByRole("button", { name: "Tab stop 2" }).style.left).toBe(`${next}px`);
+    expect(itemValue(shell)).toEqual(before);
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(itemValue(shell).stops).toEqual([
+      before.stops[0],
+      before.stops[2],
+      { ...before.stops[1], position: 1245 },
+      // Ctrl lands exactly on the hidden 1800-twip stop and replaces it.
+      ...(next === 240 ? [] : [before.stops[4]]),
+      { ...before.stops[3], position: (next - 120) * 15 },
+    ]);
+    expect(session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
+    act(
+      /** Restores the full typed group. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+      },
+    );
+    expect(itemValue(shell)).toEqual(before);
+  });
+}
+
+for (const [shiftKey, target] of [
+  [false, 201],
+  [true, 214],
+] as const) {
+  it(`captures Alt and Shift=${shiftKey} at tab press`, /** Checks disabled and coarse snapping through release without modifiers. @returns Nothing. */ () => {
+    const { session } = fixture();
+    mount(session);
+    const first = screen.getByRole("button", { name: "Tab stop 1" });
+    fireEvent.pointerDown(first, { button: 0, pointerId: 7, clientX: 100, altKey: true, shiftKey });
+    fireEvent.pointerMove(window, { pointerId: 7, clientX: 121 });
+    expect(first.style.left).toBe(`${target}px`);
+    fireEvent.pointerUp(window, { pointerId: 7, clientX: 121 });
+    expect(screen.getByRole("button", { name: "Tab stop 1" }).style.left).toBe(`${target}px`);
+  });
+}

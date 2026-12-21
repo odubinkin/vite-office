@@ -153,26 +153,26 @@ describe("Writer paragraph indent pixel conversion", /** Groups source-domain pr
     {
       edge: "left",
       name: "Paragraph left indent",
-      delta: 314,
+      delta: 307,
       field: "left",
-      value: 801,
-      pixels: [173, 198, 262],
+      value: 794,
+      pixels: [173, 197, 262],
     },
     {
       edge: "firstLine",
       name: "First line indent",
-      delta: 279,
+      delta: 313,
       field: "firstLine",
-      value: 646,
-      pixels: [152, 196, 262],
+      value: 680,
+      pixels: [152, 198, 262],
     },
     {
       edge: "right",
       name: "Paragraph right indent",
-      delta: 308,
+      delta: 323,
       field: "right",
-      value: 6195,
-      pixels: [152, 177, 283],
+      value: 6180,
+      pixels: [152, 177, 284],
     },
   ] as const)
     it(`tracks ${item.edge} from the native pixel anchor`, /** Checks actual accepted tuple transition and one Undo while no-motion/cancel preserve precision. @returns Nothing. */ function movesIndentAnchor() {
@@ -249,3 +249,28 @@ function firstValues(item: { QueryValue(member?: number): unknown } | undefined)
   const value = item.QueryValue(8);
   return item.QueryValue(10) === true ? [value, 1] : value;
 }
+
+it("keeps the first line fixed during a Ctrl left indent drag", /** Checks the alias for OBJECT_LEFT_INDENT_ONLY and exact undo. @returns Nothing. */ () => {
+  const owner = fixture();
+  const before = values(owner.shell);
+  render(
+    <WriterWorkbench
+      fileDialogs={owner.session.fileDialogs}
+      isActive
+      services={owner.session.services}
+      view={owner.session.view}
+    />,
+  );
+  const handle = screen.getByRole("button", { name: "Paragraph left indent" });
+  fireEvent.pointerDown(handle, { button: 0, pointerId: 7, clientX: 100, ctrlKey: true });
+  fireEvent.pointerMove(window, { pointerId: 7, clientX: 120 });
+  expect(anchors()).toEqual(["173px", "177px", "262px"]);
+  fireEvent.pointerUp(window, { pointerId: 7, clientX: 120 });
+  expect(values(owner.shell)).toEqual({ ...before, left: 794, firstLine: 60 });
+  act(
+    /** Restores both values together. @returns Nothing. */ () => {
+      expect(owner.shell.Undo()).toBe(true);
+    },
+  );
+  expect(values(owner.shell)).toEqual(before);
+});

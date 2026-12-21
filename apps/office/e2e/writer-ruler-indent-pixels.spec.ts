@@ -64,9 +64,9 @@ for (const width of [1280, 390]) {
       scale: "css",
     });
     for (const item of [
-      { name: names[0] as string, pixels: [173, 198, 262] },
-      { name: names[1] as string, pixels: [152, 196, 262] },
-      { name: names[2] as string, pixels: [152, 177, 283] },
+      { name: names[0] as string, pixels: [173, 197, 262] },
+      { name: names[1] as string, pixels: [152, 198, 262] },
+      { name: names[2] as string, pixels: [152, 177, 284] },
     ]) {
       const handle = toolbar.getByRole("button", { name: item.name, exact: true });
       const box = await handle.boundingBox();

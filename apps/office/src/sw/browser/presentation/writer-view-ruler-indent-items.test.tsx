@@ -242,7 +242,7 @@ describe("Writer paragraph ruler item history", /** Groups typed-item transition
     fireEvent.pointerDown(handle, { button: 0, pointerId: 7, clientX: 100 });
     fireEvent.pointerMove(window, { pointerId: 7, clientX: 120 });
     fireEvent.pointerUp(window, { pointerId: 7, clientX: 120 });
-    expect(state(node).effective.slice(0, 3)).toEqual([[367, 1], 801, 6503]);
+    expect(state(node).effective.slice(0, 3)).toEqual([[367, 1], 794, 6503]);
     expect(screen.queryByRole("button", { name: "First line indent" })).toBeNull();
     expect(owner.session.docShell.GetUndoManager().GetUndoActionCount()).toBe(history + 1);
     act(
@@ -256,7 +256,7 @@ describe("Writer paragraph ruler item history", /** Groups typed-item transition
         expect(owner.shell.Redo()).toBe(true);
       },
     );
-    expect(state(node).effective.slice(0, 3)).toEqual([[367, 1], 801, 6503]);
+    expect(state(node).effective.slice(0, 3)).toEqual([[367, 1], 794, 6503]);
     expect(screen.queryByRole("button", { name: "First line indent" })).toBeNull();
   });
 });

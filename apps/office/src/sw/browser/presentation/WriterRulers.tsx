@@ -10,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { snapRulerDistance } from "../../../svx/source/dialog/svxruler";
 import { SvxTabAdjust } from "../../../editeng/inc/tstpitem";
 
 import type { WriterPageDescriptorValue } from "../../source/core/layout/pagedesc";
@@ -44,6 +45,7 @@ export interface WriterRulersProps {
   readonly page: WriterPageDescriptorValue;
   readonly paragraph: WriterParagraphProjection;
   readonly onTabStopAdd?: (positionTwips: number) => void;
+  readonly onTabGroupMove?: (positions: ReadonlyMap<number, number>) => void;
   readonly onTabStopMove?: (index: number, deltaTwips: number) => void;
 }
 
@@ -54,9 +56,15 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
     props.horizontalVisible && props.active !== false,
     props.documentOwner,
   );
+  const frame = {
+    start: toRulerPixel(props.page.leftMargin),
+    end: toRulerPixel(props.page.width - props.page.rightMargin),
+  };
   const rulerSurface = useRef<HTMLDivElement | null>(null);
   const [documentIndent, setDocumentIndent] = useState<WriterParagraphIndentValue | null>(null);
   const [documentDragEdge, setDocumentDragEdge] = useState<"left" | "right">("left");
+  const [followingTabs, setFollowingTabs] = useState<ReadonlyMap<number, number> | null>(null);
+  const [firstTravel, setFirstTravel] = useState(0);
   const [newTab, setNewTab] = useState<number | null>(null);
   const [newTabWorkspace, setNewTabWorkspace] = useState<HTMLElement | null>(null);
   useImperativeHandle(
@@ -127,7 +135,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
             event,
             "x",
             position,
-            props.page.leftMargin / TWIPS_PER_CSS_PIXEL,
+            { ...frame, kind: edge, value: initial[edge] },
             /** Paints copied indent geometry without retaining a label node. @param delta - Preview distance or release. @returns Nothing. */ (
               delta,
             ) =>
@@ -217,7 +225,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
                   event,
                   "x",
                   pagePosition / TWIPS_PER_CSS_PIXEL,
-                  props.page.leftMargin / TWIPS_PER_CSS_PIXEL,
+                  { ...frame, kind: "tab" },
                   /** Paints a new tab locally until tracking accepts it. @param delta - Transient pixel delta. @returns Nothing. */
                   (delta) =>
                     setNewTab(delta === null ? null : pagePosition / TWIPS_PER_CSS_PIXEL + delta),
@@ -251,7 +259,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
               ariaLabel="Left page margin"
               axis="x"
               className="h-full w-2 bg-indigo-700/70"
-              origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
+              geometry={{ ...frame, kind: "marginStart" }}
               position={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
               onCommit={
                 /** Commits the left page margin. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -265,7 +273,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
               ariaLabel="Right page margin"
               axis="x"
               className="h-full w-2 bg-indigo-700/70"
-              origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
+              geometry={{ ...frame, kind: "marginEnd" }}
               position={(props.page.width - props.page.rightMargin) / TWIPS_PER_CSS_PIXEL}
               onCommit={
                 /** Commits the right page margin. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -276,11 +284,26 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
             <RulerHandle
               tracking={tracking}
               unitData={unitData}
+              onTravel={setFirstTravel}
+              onLeftOnly={
+                props.onDocumentIndentChange &&
+                /** Keeps the first line anchored for the proportional modifier. @param delta - Left indent change. @returns Nothing. */ ((
+                  delta,
+                ) => {
+                  const left = Math.max(0, paragraphLeft + delta);
+                  if (left !== paragraphLeft)
+                    props.onDocumentIndentChange?.({
+                      left,
+                      right: paragraphRight,
+                      firstLine: firstLine + paragraphLeft - left,
+                    });
+                })
+              }
               ariaLabel="Paragraph left indent"
               axis="x"
               className="h-0 w-0 border-x-[6px] border-b-[8px] border-x-transparent border-b-slate-950"
               edge="bottom"
-              origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
+              geometry={{ ...frame, kind: "left", value: paragraphLeft }}
               position={toRulerPixel(props.page.leftMargin + paragraphLeft)}
               onCommit={
                 /** Commits the paragraph left indent. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -295,8 +318,15 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
                 ariaLabel="First line indent"
                 axis="x"
                 className="h-0 w-0 border-x-[6px] border-t-[8px] border-x-transparent border-t-indigo-700"
-                origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
-                position={toRulerPixel(props.page.leftMargin + paragraphLeft + firstLine)}
+                geometry={{
+                  ...frame,
+                  kind: "firstLine",
+                  value: firstLine,
+                  base: toRulerPixel(props.page.leftMargin + paragraphLeft),
+                }}
+                position={
+                  toRulerPixel(props.page.leftMargin + paragraphLeft + firstLine) + firstTravel
+                }
                 onCommit={
                   /** Commits the first-line indent. @param delta - Drag delta in twips. @returns Nothing. */ (
                     delta,
@@ -311,7 +341,7 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
               axis="x"
               className="h-0 w-0 border-x-[6px] border-b-[8px] border-x-transparent border-b-slate-950"
               edge="bottom"
-              origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
+              geometry={{ ...frame, kind: "right", value: paragraphRight }}
               position={toRulerPixel(props.page.width - props.page.rightMargin - paragraphRight)}
               onCommit={
                 /** Commits the paragraph right indent. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -330,11 +360,53 @@ export function WriterRulers(props: WriterRulersProps): React.JSX.Element {
                   ariaLabel={`Tab stop ${ordinal + 1}`}
                   axis="x"
                   className="h-3 text-indigo-700"
+                  onDelete={
+                    /** Removes the original explicit stop through the same history transaction. @returns Nothing. */ () =>
+                      props.onTabStopMove?.(index, -Math.round(positionPt * 20))
+                  }
                   tabAdjustment={adjustment}
                   edge="bottom"
                   key={`${positionPt}-${index}`}
-                  origin={props.page.leftMargin / TWIPS_PER_CSS_PIXEL}
-                  position={toRulerPixel(tabOrigin + positionPt * 20)}
+                  geometry={{
+                    ...frame,
+                    kind: "tab",
+                    value: Math.round(positionPt * 20),
+                    base: toRulerPixel(tabOrigin),
+                  }}
+                  position={followingTabs?.get(index) ?? toRulerPixel(tabOrigin + positionPt * 20)}
+                  onGroup={
+                    /** Distributes subsequent tabs in device coordinates before converting the accepted group once. @param delta - Pixel movement. @param proportional - Ctrl instead of Shift. @param commit - Whether to write the item. @returns Nothing. */ (
+                      delta,
+                      proportional,
+                      commit,
+                    ) => {
+                      if (delta === null || delta === 0) {
+                        setFollowingTabs(null);
+                        return;
+                      }
+                      const anchor = toRulerPixel(tabOrigin + positionPt * 20);
+                      const available = frame.end - anchor;
+                      const targets = new Map<number, number>();
+                      for (const stop of rulerTabStops.slice(commit ? ordinal : ordinal + 1)) {
+                        const pixel = toRulerPixel(tabOrigin + stop.positionPt * 20);
+                        const offset = pixel - anchor;
+                        const fraction =
+                          available > 0 ? Math.trunc((offset * 1000) / available) : 0;
+                        const next =
+                          anchor +
+                          delta +
+                          (proportional && available > 0
+                            ? Math.trunc(((available - delta) * fraction) / 1000)
+                            : offset);
+                        targets.set(
+                          stop.index,
+                          commit ? (next - toRulerPixel(tabOrigin)) * TWIPS_PER_CSS_PIXEL : next,
+                        );
+                      }
+                      if (commit) props.onTabGroupMove?.(targets);
+                      else setFollowingTabs(targets);
+                    }
+                  }
                   onCommit={
                     /** Handles Writer formatting state. @param delta - Input value. @returns Callback result. */ (
                       delta,
@@ -405,6 +477,10 @@ export function WriterVerticalRuler({
   unitData?: RulerUnitData;
 }>): React.JSX.Element {
   const tracking = useRulerTracking(active);
+  const frame = {
+    start: toRulerPixel(page.topMargin),
+    end: toRulerPixel(page.height - page.bottomMargin),
+  };
   return (
     <div
       aria-label="Writer vertical ruler"
@@ -434,7 +510,7 @@ export function WriterVerticalRuler({
         ariaLabel="Top page margin"
         axis="y"
         className="h-2 w-full bg-indigo-700/70"
-        origin={page.topMargin / TWIPS_PER_CSS_PIXEL}
+        geometry={{ ...frame, kind: "marginStart" }}
         position={page.topMargin / TWIPS_PER_CSS_PIXEL}
         onCommit={
           /** Commits the top page margin. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -448,7 +524,7 @@ export function WriterVerticalRuler({
         ariaLabel="Bottom page margin"
         axis="y"
         className="h-2 w-full bg-indigo-700/70"
-        origin={page.topMargin / TWIPS_PER_CSS_PIXEL}
+        geometry={{ ...frame, kind: "marginEnd" }}
         position={(page.height - page.bottomMargin) / TWIPS_PER_CSS_PIXEL}
         onCommit={
           /** Commits the bottom page margin. @param delta - Drag delta in twips. @returns Nothing. */ (
@@ -466,8 +542,12 @@ function RulerHandle({
   axis,
   className,
   edge,
-  origin,
+  geometry,
   onCommit,
+  onDelete,
+  onGroup,
+  onTravel,
+  onLeftOnly,
   position,
   tracking,
   tabAdjustment,
@@ -477,8 +557,12 @@ function RulerHandle({
   axis: "x" | "y";
   className: string;
   edge?: "top" | "bottom";
-  origin: number;
+  geometry: RulerGeometry;
   onCommit: (deltaTwips: number) => void;
+  onDelete?: () => void;
+  onGroup?: (delta: number | null, proportional: boolean, commit: boolean) => void;
+  onTravel?: (delta: number) => void;
+  onLeftOnly?: ((delta: number) => void) | undefined;
   position: number;
   tracking: RulerTracking;
   tabAdjustment?: SvxTabAdjust;
@@ -512,13 +596,40 @@ function RulerHandle({
             event,
           ) => {
             const owner = event.currentTarget;
+            const proportional = event.ctrlKey || event.metaKey;
+            const group = !event.altKey && proportional !== event.shiftKey ? onGroup : undefined;
+            const leftOnly =
+              (event.ctrlKey || event.metaKey) &&
+              !event.shiftKey &&
+              !event.altKey &&
+              onLeftOnly !== undefined;
             const cancel = startDrag(
               event,
               axis,
               position,
-              origin,
-              setDragDelta,
-              onCommit,
+              geometry,
+              /** Follows the left marker with the first line unless Ctrl holds it fixed. @param delta - Transient pixels. @returns Nothing. */
+              (delta) => {
+                setDragDelta(delta);
+                group?.(delta, proportional, false);
+                if (!leftOnly) onTravel?.(delta ?? 0);
+              },
+              group
+                ? /** Accepts the selected group in one undo record. @param delta - Item change. @returns Nothing. */ (
+                    delta,
+                  ) => {
+                    if (delta !== 0)
+                      group(
+                        (delta + (geometry.value ?? 0)) / TWIPS_PER_CSS_PIXEL +
+                          (geometry.base ?? 0) -
+                          position,
+                        proportional,
+                        true,
+                      );
+                  }
+                : leftOnly
+                  ? onLeftOnly
+                  : onCommit,
               tracking,
               /** Captures presentation ownership only for an admitted drag. @returns Nothing. */ () => {
                 setDragWorkspace(owner.closest('[aria-label="Writer workspace"]'));
@@ -528,6 +639,7 @@ function RulerHandle({
                 );
               },
               unitData,
+              onDelete,
             );
             if (cancel !== undefined) cancelDrag.current = cancel;
           }
@@ -697,28 +809,61 @@ function renderDragGuides(
   );
 }
 
-/** Paints one admitted gesture and converts its selected-axis delta to twips. @param event - Pointer-down event. @param axis - Active axis. @param position - Handle position in pixels. @param origin - Tick origin in pixels. @param onPreview - Transient pixel delta callback. @param onCommit - Final twip delta callback. @param tracking - Owning ruler tracking. @param onBegin - Captures presentation ownership. @param unitData - Actual selected ruler map unit. @returns Admitted gesture cancellation. */
+/** Device frame bounds and the original logical value for a dragged item. */
+interface RulerGeometry {
+  readonly value?: number;
+  readonly base?: number;
+  readonly start: number;
+  readonly end: number;
+  readonly kind: "marginStart" | "marginEnd" | "left" | "right" | "firstLine" | "tab";
+}
+
+/** Paints one admitted gesture and converts its selected-axis delta to twips. @param event - Pointer-down event. @param axis - Active axis. @param position - Handle position in pixels. @param geometry - Frame edges and native handle kind. @param onPreview - Transient pixel delta callback. @param onCommit - Final twip delta callback. @param tracking - Owning ruler tracking. @param onBegin - Captures presentation ownership. @param unitData - Actual selected ruler map unit. @param onDelete - Removes an existing tab dropped below the strip. @returns Admitted gesture cancellation. */
 function startDrag(
   event: ReactPointerEvent<HTMLElement> | ReactMouseEvent<HTMLElement>,
   axis: "x" | "y",
   position: number,
-  origin: number,
+  geometry: RulerGeometry,
   onPreview: (deltaPixels: number | null) => void,
   onCommit: (deltaTwips: number) => void,
   tracking: RulerTracking,
   onBegin: () => void,
   unitData: RulerUnitData,
+  onDelete?: () => void,
 ): (() => void) | undefined {
-  const tickPixels = getRulerTickTwips(unitData) / TWIPS_PER_CSS_PIXEL;
+  const { kind } = geometry;
+  const margin = kind === "marginStart" || kind === "marginEnd";
+  const alt =
+    event.altKey && !event.ctrlKey && !event.metaKey && kind !== "right" && kind !== "firstLine";
+  const tick = alt && event.shiftKey ? unitData.nTick2 : unitData.nTick1;
+  const scale = getRulerTickTwips(unitData) / unitData.nTick1 / TWIPS_PER_CSS_PIXEL;
+  const half = Math.round(Math.trunc(tick) * scale) / 2;
+  const origin = kind === "marginStart" || kind === "right" ? geometry.end : geometry.start;
+  const bounds = event.currentTarget.closest('[role="toolbar"]')?.getBoundingClientRect();
   const start = axis === "x" ? event.clientX : event.clientY;
   let last = start;
-  const snap =
-    /** Snaps a pointer delta to the smallest ruler division. @param rawDelta - Raw drag distance in pixels. @returns Snapped distance in pixels. */ (
-      rawDelta: number,
-    ): number =>
-      rawDelta === 0
-        ? 0
-        : origin + Math.round((position + rawDelta - origin) / tickPixels) * tickPixels - position;
+  let outside = false,
+    deleting = false;
+  /** Remembers the last tracking state so Enter accepts exactly the preview. @param pointer - Owned input. */
+  function track(pointer: PointerEvent): void {
+    last = axis === "x" ? pointer.clientX : pointer.clientY;
+    if (!bounds) return;
+    const cross = axis === "x" ? pointer.clientY - bounds.top : pointer.clientX - bounds.left;
+    const extent = axis === "x" ? bounds.height : bounds.width;
+    outside = extent > 0 && cross < 0;
+    deleting = extent > 0 && kind === "tab" && cross > extent + 2;
+  }
+  /** Applies frame magnets before the optional map unit grid. @returns Device pixel delta. */
+  function snap(): number {
+    if (last === start) return 0;
+    const pixel = Math.round(position + last - start);
+    if (!margin) {
+      if (Math.abs(pixel - geometry.start) < half) return geometry.start - position;
+      if (Math.abs(pixel - geometry.end) < half) return geometry.end - position;
+    }
+    if (alt && !event.shiftKey) return pixel - position;
+    return origin + snapRulerDistance(pixel - origin, tick, scale) - position;
+  }
   return tracking.StartTracking(event, {
     /** Starts transient painting after tracking admission. @returns Nothing. */
     onStart: () => {
@@ -727,15 +872,41 @@ function startDrag(
     },
     /** Updates the retained position and snapped preview. @param pointer - Owned input. @returns Nothing. */
     onMove: (pointer) => {
-      last = axis === "x" ? pointer.clientX : pointer.clientY;
-      onPreview(snap(last - start));
+      track(pointer);
+      onPreview(outside || deleting ? null : snap());
     },
     /** Discards cancellation or applies one accepted final position. @param cancelled - Cancellation flag. @param pointer - Optional final pointer input. @returns Nothing. */
     onEnd: (cancelled, pointer) => {
       onPreview(null);
       if (cancelled) return;
-      const end = pointer === undefined ? last : axis === "x" ? pointer.clientX : pointer.clientY;
-      onCommit(Math.round(snap(end - start) * TWIPS_PER_CSS_PIXEL));
+      if (pointer) track(pointer);
+      if (outside) return;
+      if (deleting) {
+        onDelete?.();
+        return;
+      }
+      const delta = snap();
+      if (!delta || geometry.value === undefined) {
+        onCommit(Math.round(delta * TWIPS_PER_CSS_PIXEL));
+        return;
+      }
+      const sign = kind === "right" ? -1 : 1;
+      const logical = sign * (position + delta - (geometry.base ?? origin)) * TWIPS_PER_CSS_PIXEL;
+      // ApplyIndents rounds only after converting the device position to the ruler map.
+      const value =
+        kind === "tab" || (alt && !event.shiftKey) ? logical : roundIndent(logical, unitData);
+      onCommit(sign * (value - geometry.value));
     },
   });
+}
+
+/** Projects the changed indent through SvxRuler::RoundToCurrentMapMode. @param value - Signed twips. @param unit - Current map. @returns Twips on the fine grid. */
+function roundIndent(value: number, unit: RulerUnitData): number {
+  const scale = getRulerTickTwips(unit) / unit.nTick1;
+  const logical = Math.round(Math.abs(value) / scale);
+  const factor = unit.nTickUnit / unit.nTick1;
+  const rounded = Math.trunc(
+    (Math.round((logical / unit.nTickUnit) * factor) / factor) * unit.nTickUnit,
+  );
+  return Math.sign(value) * Math.round(rounded * scale);
 }

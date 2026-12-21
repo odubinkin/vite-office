@@ -59,7 +59,7 @@ for (const width of [1280, 390]) {
         element,
       ) => Number.parseFloat(element.style.left),
     );
-    expect(committed).toBeCloseTo(original + 283 / 15, 3);
+    expect(committed).toBeCloseTo(original + 300 / 15, 3);
     await page.mouse.move(position.x + 60, position.y);
     await page.mouse.up();
     expect(
@@ -87,7 +87,7 @@ for (const width of [1280, 390]) {
           element,
         ) => Number.parseFloat(element.style.left),
       ),
-    ).toBeCloseTo(original + 283 / 15, 3);
+    ).toBeCloseTo(original + 300 / 15, 3);
     await editor.press("Control+z");
 
     const surface = page

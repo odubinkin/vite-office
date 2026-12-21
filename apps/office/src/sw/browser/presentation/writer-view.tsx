@@ -734,6 +734,13 @@ export function WriterWorkbench({
                 view.GetWrtShell().AddRulerTabStop(position);
               }
             }
+            onTabGroupMove={
+              /** Applies all moved tab positions as one paragraph item. @param positions - Raw indices and positions. @returns Nothing. */ (
+                positions,
+              ) => {
+                view.GetWrtShell().MoveRulerTabStops(positions);
+              }
+            }
             onTabStopMove={
               /** Moves a ruler tab through the shell. @param index - Stop index. @param delta - Twip delta. @returns Nothing. */ (
                 index,

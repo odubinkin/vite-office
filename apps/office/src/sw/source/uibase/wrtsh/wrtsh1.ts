@@ -747,20 +747,39 @@ export class SwWrtShell extends SwFEShell {
       !Number.isFinite(delta)
     )
       return false;
-    const selected = current.At(index);
-    const position = Math.round(selected.GetTabPos() + delta);
-    if (position > 32767) return false;
+    return this.MoveRulerTabStops(
+      new Map([[index, Math.round(current.At(index).GetTabPos() + delta)]]),
+    );
+  }
+
+  /** Repositions original item indices together, preserving tab types, leaders and hidden defaults. @param positions - Original indices and target twips. @returns Whether the paragraph changed. */
+  public MoveRulerTabStops(positions: ReadonlyMap<number, number>): boolean {
+    if (!positions.size) return false;
+    const current = this.GetActiveParagraph().GetAttr(RES_PARATR_TABSTOP) as SvxTabStopItem;
     const moved = current.Clone();
-    moved.Remove(index);
-    if (position > 0)
-      moved.Insert(
-        new SvxTabStop(
-          position,
-          selected.GetAdjustment(),
-          selected.GetDecimal(),
-          selected.GetFill(),
-        ),
-      );
+    // Remove all old positions before insertion so overlapping moves do not erase a neighbor.
+    for (let index = current.Count() - 1; index >= 0; index--)
+      if (positions.has(index)) moved.Remove(index);
+    for (const [index, position] of positions) {
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= current.Count() ||
+        !Number.isInteger(position) ||
+        position > 32767
+      )
+        return false;
+      const selected = current.At(index);
+      if (position > 0)
+        moved.Insert(
+          new SvxTabStop(
+            position,
+            selected.GetAdjustment(),
+            selected.GetDecimal(),
+            selected.GetFill(),
+          ),
+        );
+    }
     return this.SetParagraphItem(moved);
   }
 

@@ -127,11 +127,11 @@ for (const width of [1280, 390]) {
     await page.mouse.down();
     await page.mouse.move(point.x + 20, point.y, { steps: 3 });
     await page.mouse.up();
-    await expect(first).toHaveCSS("left", "196px");
+    await expect(first).toHaveCSS("left", "198px");
     await editor.press("Control+z");
     await expect(first).toHaveCSS("left", "177px");
     await editor.press("Control+Shift+z");
-    await expect(first).toHaveCSS("left", "196px");
+    await expect(first).toHaveCSS("left", "198px");
     await editor.press("Control+z");
     await expect(first).toHaveCSS("left", "177px");
     await editor.press("Control+z");
