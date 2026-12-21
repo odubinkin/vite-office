@@ -19,6 +19,7 @@ export function Navigate(
   const locked = applyLock ? view.GetLockedModifiers() : 0;
   const old: [number, number] = [this.viewData.GetCurX(), this.viewData.GetCurY()];
   let target: [number, number];
+  let moved = true;
   if (extend === "endpoint") {
     // ExecutePage uses MoveCursorRel and SetCursorAtCell even with Shift held.
     if (!this.Commit()) return false;
@@ -30,7 +31,10 @@ export function Navigate(
     this.SelectionChanged();
     target = point;
   } else if (extend || locked & KEY_SHIFT) {
-    if (!this.Commit() || !view.ExpandBlock(columns, rows)) return false;
+    if ((!columns && !rows) || !this.Commit()) return false;
+    moved = view.ExpandBlock(columns, rows);
+    // AlignToCursor follows the block even if the last visible cell did not change.
+    if (!view.IsBlockMode()) return false;
     this.SelectionChanged();
     target = GetBlockEnd.call(view);
 
@@ -59,7 +63,7 @@ export function Navigate(
   }
   if (this["gridViewport"].FollowCursor(this.viewData, old, target, mode))
     this["PublishView"](true);
-  return true;
+  return moved;
 }
 
 /** Moves to the next unprotected or input cell, preserving the Tab sequence origin. @param this - Input controller. @param horizontal - Tab family. @param reverse - Shift direction. @param api - Source API invocation. @returns Whether accepted. */

@@ -344,11 +344,14 @@ export function ExpandBlock(this: ScTabView, dx: number, dy: number): boolean {
     mark = data.GetMarkData();
   const tab = data.CurrentTabForData();
   // ResetMark retains the old rectangle even when there is no longer a selection.
-  const previous = mark.IsMarked() ? new ScRange(mark.GetMarkArea()) : undefined;
   const active = this.IsBlockMode();
   const origin: [number, number] = [data.GetCurX(), data.GetCurY()];
+  const previous = mark.IsMarked() ? new ScRange(mark.GetMarkArea()) : new ScRange(...origin, tab);
   let end: [number, number] = active ? [this["nBlockEndX"], this["nBlockEndY"]] : [...origin];
   if (!active) {
+    if (!this.CanSelectCell(...origin, tab)) return false;
+    // ExpandBlock establishes the anchor even when a sheet edge prevents growth.
+    this.InitBlockMode(...origin, tab, true);
     const merge = getMerge(doc, origin[0], origin[1], tab);
     if (merge?.IsMerged())
       end = [origin[0] + merge.GetColMerge() - 1, origin[1] + merge.GetRowMerge() - 1];
@@ -359,10 +362,8 @@ export function ExpandBlock(this: ScTabView, dx: number, dy: number): boolean {
   moveBlockEdge(doc, end, anchor, dx, dy, tab, false);
   end[0] = Math.max(0, Math.min(doc.MaxCol(), end[0]));
   end[1] = Math.max(0, Math.min(doc.MaxRow(), end[1]));
-  if (!active && end[0] === origin[0] && end[1] === origin[1]) return false;
-  if (!active) this.InitBlockMode(origin[0], origin[1], tab, true);
   this.MarkCursor(end[0], end[1], tab, false, false, true);
-  return !previous?.equals(mark.GetMarkArea());
+  return !previous.equals(mark.GetMarkArea());
 }
 
 /** Native IsMarking compares the retained block anchor. @param this - Actual view. @param col - Column. @param row - Row. @param tab - Sheet. @returns Anchor matches. */

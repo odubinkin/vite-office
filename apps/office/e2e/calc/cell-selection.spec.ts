@@ -354,3 +354,45 @@ test("Calc Shift Home and End select from the merged origin", /** Checks fixed o
     await expect(name).toHaveValue(address, { timeout: 2500 });
   }
 });
+
+test("Calc Shift arrows reveal the unchanged selection edge behind hidden rows and columns", /** Drives hide commands and scrolls the active range out of view. @param fixtures - Fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  for (const [axis, range] of [
+    ["Columns", "A1:C1"],
+    ["Rows", "D1:D3"],
+  ] as const) {
+    await name.fill(range);
+    await name.press("Enter");
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+  }
+  const first = grid.getByRole("gridcell", { name: "D4", exact: true });
+  await first.click();
+  await page.mouse.wheel(1050, 960);
+  await expect(first).not.toBeInViewport({ timeout: 2500 });
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(first).toBeInViewport({ ratio: 0.99, timeout: 2500 });
+  await expect(name).toHaveValue("D4");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(name).toHaveValue("D4:D5");
+  const last = grid.getByRole("gridcell", { name: "D5", exact: true });
+  await last.hover();
+  await page.mouse.wheel(1050, 960);
+  await expect(last).not.toBeInViewport({ timeout: 2500 });
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect(last).toBeInViewport({ ratio: 0.99, timeout: 2500 });
+  await expect(name).toHaveValue("D4:D5");
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(first).toBeInViewport({ ratio: 0.99, timeout: 2500 });
+  const original = await first.boundingBox();
+  await first.hover();
+  await page.mouse.wheel(19, 9);
+  await expect.poll(() => first.boundingBox(), { timeout: 2500 }).not.toEqual(original);
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect.poll(() => first.boundingBox(), { timeout: 2500 }).toEqual(original);
+  await expect(name).toHaveValue("D4");
+});

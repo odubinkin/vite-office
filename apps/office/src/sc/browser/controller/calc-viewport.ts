@@ -259,7 +259,14 @@ export class CalcViewport {
         cellSize,
         corner,
       );
-      if (origin === first) continue;
+      // Pixel wheel travel can leave the first cell clipped under a heading
+      // even when AlignToCursor resolves to the same worksheet index.
+      const displacement = leading
+        ? leading.displacement
+        : horizontal
+          ? this.current.columnOffset
+          : this.current.rowOffset;
+      if (origin === first && (target[axis] !== first || !displacement)) continue;
       const pixels = horizontal
         ? columnPixels(table, 0, origin - 1, axes.factor)
         : rowPixels(table, 0, origin - 1, axes.factor);

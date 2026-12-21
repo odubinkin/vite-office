@@ -451,3 +451,35 @@ it("scrolls the grid wheel by complete lines and pages through hidden rows", /**
     session.Close();
   }
 });
+
+it("aligns a blocked Shift edge after scrolling away from the first visible row and column", /** Checks native ExpandBlock even when the range cannot grow. @returns Nothing. */ () => {
+  const { session, c, table } = fixture(300, 122);
+  table.SetRowHidden(0, 2, true);
+  table.SetColHidden(0, 2, true);
+  c.Select(3, 3);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  try {
+    fireEvent.wheel(grid, { deltaX: 19, deltaY: 9 });
+    expect([c.viewport.columnOffset, c.viewport.rowOffset]).toEqual([19, 9]);
+    fireEvent.keyDown(grid, { key: "ArrowLeft", shiftKey: true });
+    expect([c.viewport.columnOffset, c.viewport.rowOffset]).toEqual([0, 0]);
+    fireEvent.wheel(grid, { deltaX: 400, deltaY: 250 });
+    expect(c.viewport.firstRow).toBeGreaterThan(3);
+    expect(c.viewport.firstColumn).toBeGreaterThan(3);
+    fireEvent.keyDown(grid, { key: "ArrowUp", shiftKey: true });
+    expect([c.viewport.firstColumn, c.viewport.firstRow]).toEqual([3, 3]);
+    expect(c.GetViewShell().IsBlockMode()).toBe(true);
+    expect(c.viewData.GetMarkData().IsCellMarked(3, 3)).toBe(true);
+    fireEvent.keyDown(grid, { key: "ArrowDown", shiftKey: true });
+    expect(c.viewData.GetMarkData().IsCellMarked(3, 4)).toBe(true);
+    fireEvent.wheel(grid, { deltaX: 400, deltaY: 250 });
+    fireEvent.keyDown(grid, { key: "ArrowLeft", shiftKey: true });
+    expect([c.viewport.firstColumn, c.viewport.firstRow]).toEqual([3, 4]);
+    expect(c.Address()).toBe("D4");
+    expect(c.viewData.GetMarkData().GetMarkArea().aEnd.GetVars()).toEqual([3, 4, 0]);
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
