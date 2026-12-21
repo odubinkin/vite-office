@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212115-54X5VV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:21:20.714Z",
+  "verdict": "pass",
+  "summary": "Worksheet wheel distances verified across zoom and pane modes.",
+  "evaluated_sha": "e5e026d50795adf48939f89fca82c7d07863b6dd",
+  "blueprint_digest": "ef8ef89d02feb0017119152f947c7d183246a57b6cea009172fd73ee6f8bb7a5",
+  "findings": [
+    "Direct DOM scroll magnified small deltas on compressed sheet tracks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212115-54X5VV/README.md",
+    "apps/office/e2e/calc/grid-wheel.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Physical OS trackpad events not tested. Browser pixel events use logical worksheet pixels."
+  ]
+}
