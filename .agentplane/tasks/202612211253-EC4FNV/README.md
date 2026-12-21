@@ -1,10 +1,11 @@
 ---
 id: "202612211253-EC4FNV"
 title: "Audit Calc Tab and Enter traversal of selected cells"
-status: "DOING"
+result_summary: "Verified Calc Tab and Enter traversal and added live input regression checks"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-input-traversal.test.tsx"
   findings:
     - "The browser preserves selection and focus during reverse wrapping. Enter returns to the first Tab column until ordinary movement."
-commit: null
+commit:
+  hash: "9dde1bd04c81d4e857ffac3dd65a1c2199926e7c"
+  message: "🧪 EC4FNV code: verify Calc Tab and Enter traversal with live input"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc input traversal and marked selection navigation."
+  -
+    author: "CODER"
+    body: "Verified: Calc traversal matched native behavior across targeted unit and browser checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9dde1bd04 against upstream paths with 10 unit and 6 browser checks. Both live input checks passed again after strengthening assertions. Typecheck, lint and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-21T12:58:58.289Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc traversal matched native behavior across targeted unit and browser checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:58:28.429Z"
+doc_updated_at: "2026-12-21T12:58:58.290Z"
 doc_updated_by: "CODER"
 description: "Trace the existing Calc keyboard navigation and input submission paths against native Calc. Check Tab sequence origin and movement within marked ranges. Fix verified differences without adding commands."
 sections:
