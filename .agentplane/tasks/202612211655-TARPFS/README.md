@@ -1,10 +1,11 @@
 ---
 id: "202612211655-TARPFS"
 title: "Audit Calc sheet tab selection and scrolling"
-status: "DOING"
+result_summary: "Aligned Calc sheet strip selection, wheel handling, edge alignment and symbols with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-sheet-commands.test.tsx"
   findings:
     - "Both previously failing browser cases passed including RTL and blank-strip group handling."
-commit: null
+commit:
+  hash: "2749c3f78df6ce8e870b65e8dbf8da321bd41f88"
+  message: "🐛 TARPFS code: align Calc sheet press selection, strip scrolling and symbols with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: compare sheet tab controls and selection behavior against native Calc and VCL."
+  -
+    author: "CODER"
+    body: "Verified: Sheet selection, scrolling, mirrored layout and popup checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2749c3f78 with 21 sheet unit tests, 4 targeted Chrome tests, Vite build, TypeScript, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T17:03:36.017Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Sheet selection, scrolling, mirrored layout and popup checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:02:25.478Z"
+doc_updated_at: "2026-12-21T17:03:36.018Z"
 doc_updated_by: "CODER"
 description: "Compare connected sheet tabs with Calc and VCL including modifiers, pointer selection, tab strip visibility and navigation. Correct existing behavior without adding controls, changing dialogs or touching file flows."
 sections:
