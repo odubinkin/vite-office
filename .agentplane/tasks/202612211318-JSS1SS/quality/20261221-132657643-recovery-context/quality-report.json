@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211318-JSS1SS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T13:26:57.643Z",
+  "verdict": "pass",
+  "summary": "The fill handle responds to modifier changes and Return at a stationary pointer. Preview remains readable near the screen edge.",
+  "evaluated_sha": "8894ff1db79f8177d35e3e4fa93498ebb5c4afea",
+  "blueprint_digest": "909679568b01c7574ce1034772a989ac8454d5857ae9117caace25cee67ac821",
+  "findings": [
+    "Retaining the last tracked coordinates aligns native modifier replay and keyboard completion without changing the fill algorithms."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211318-JSS1SS/README.md",
+    "apps/office/e2e/calc/auto-fill.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted desktop Chrome tests and mounted matrix tests. The browser viewport substitutes for the native desktop bounds."
+  ]
+}
