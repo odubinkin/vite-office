@@ -66,3 +66,35 @@ for (const width of [390, 1280]) {
     await expect(summary).toBeFocused();
   });
 }
+
+test("Calc status images follow document edits and manual calculation", /** Checks the existing display and toggle without a file operation. @param fixtures - Chrome fixture. @param fixtures.page - Calc client. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const status = page.getByRole("status", { name: "Calc status bar" });
+  const saved = status.getByRole("img", { name: "Document saved" });
+  await expect(saved).toHaveJSProperty("naturalWidth", 16);
+  const initial = await saved.getAttribute("src");
+  if (!initial) throw new Error("Missing unmodified image");
+  const grid = page.getByRole("grid");
+  await grid.press("4");
+  await page.keyboard.press("Enter");
+  const modified = status.getByRole("img", { name: "Document modified" });
+  await expect(modified).toHaveJSProperty("naturalWidth", 16);
+  await expect(modified).not.toHaveAttribute("src", initial);
+  await page.keyboard.press("Control+z");
+  await expect(saved).toHaveAttribute("src", initial);
+  const summary = status.getByRole("button", { name: /Selection summary/ });
+  const before = await summary.boundingBox();
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Data", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Calculate", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "AutoCalculate" }).click();
+  const automatic = status.getByRole("button", { name: "Enable automatic calculation" });
+  await expect(automatic.locator("img")).toHaveJSProperty("naturalWidth", 16);
+  await expect(automatic).toHaveText("");
+  await expect(automatic).toHaveAttribute("title", "AutoCalculate: Off\nClick to enable.");
+  expect(await summary.boundingBox()).toEqual(before);
+  await automatic.click();
+  await expect(automatic).toBeHidden();
+  await expect(grid).toBeFocused();
+});

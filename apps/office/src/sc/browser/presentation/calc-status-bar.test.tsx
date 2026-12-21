@@ -90,3 +90,48 @@ it("projects live Calc status and dispatches native status actions and visibilit
   fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Status Bar" }));
   expect(screen.getByRole("status", { name: "Calc status bar" })).toBeVisible();
 });
+
+it("shows modification feedback on undo and cancels stale feedback on a new edit", /** Exercises the shell save position without saving files. @returns Nothing. */ () => {
+  const idle = vi.fn<(callback: () => void) => number>().mockReturnValue(7);
+  const cancel = vi.fn();
+  vi.stubGlobal("requestIdleCallback", idle);
+  vi.stubGlobal("cancelIdleCallback", cancel);
+  session = createCalcSession();
+  const { controller } = session;
+  render(<CalcWorkbench {...session} />);
+  const status = within(screen.getByRole("status", { name: "Calc status bar" }));
+  const icon = status.getByRole("img", { name: "Document saved" });
+  const clean = icon.getAttribute("src");
+  act(
+    /** Marks the sheet modified. @returns Nothing. */ () => {
+      controller.EnterString("1");
+    },
+  );
+  const changed = icon.getAttribute("src");
+  expect(changed).not.toBe(clean);
+  act(
+    /** Reaches the initial position. @returns Nothing. */ () => {
+      controller.Undo();
+    },
+  );
+  expect(icon.getAttribute("src")).not.toBe(clean);
+  expect(icon.getAttribute("src")).not.toBe(changed);
+  act(
+    /** Interrupts pending feedback. @returns Nothing. */ () => {
+      controller.EnterString("2");
+    },
+  );
+  expect(cancel).toHaveBeenCalledWith(7);
+  expect(icon.getAttribute("src")).toBe(changed);
+  act(
+    /** Returns to the unmodified state again. @returns Nothing. */ () => {
+      controller.Undo();
+    },
+  );
+  act(
+    /** Delivers the latest scheduled idle. @returns Nothing. */ () => {
+      idle.mock.calls.at(-1)?.[0]();
+    },
+  );
+  expect(icon.getAttribute("src")).toBe(clean);
+});

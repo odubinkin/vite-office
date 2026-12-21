@@ -1,5 +1,5 @@
 /** @fileoverview Native Calc status entry order projected onto the browser worksheet. */
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { CalcZoomStatus } from "./CalcZoomStatus";
 import {
   useBrowserCommandState,
@@ -13,6 +13,10 @@ import {
   type CommandPopupMenuProps,
 } from "../../../framework/browser/presentation/CommandPopupMenu";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
+import calculator from "../../../icon-themes/colibre_svg/sc/res/calculator_red.svg";
+import changed from "../../../icon-themes/colibre_dark_svg/svx/res/doc_modified_yes.svg";
+import clean from "../../../icon-themes/colibre_dark_svg/svx/res/doc_modified_no.svg";
+import feedback from "../../../icon-themes/colibre_dark_svg/svx/res/doc_modified_feedback.svg";
 import standard from "../../../icon-themes/colibre_dark_svg/svx/res/standard-selection.svg";
 import extending from "../../../icon-themes/colibre_dark_svg/svx/res/extending-selection.svg";
 import adding from "../../../icon-themes/colibre_dark_svg/svx/res/adding-selection.svg";
@@ -45,6 +49,46 @@ interface Props {
 export function CalcStatusBar(props: Props) {
   const visibility = useBrowserCommandState(props.source, ".uno:StatusBarVisible");
   return visibility.checked ? <VisibleStatusBar {...props} /> : null;
+}
+
+/** Displays the SVX feedback image until the browser is idle after a modified-to-clean transition. @param props - Current state. @param props.modified - Live shell flag. @returns Status image. */
+function ModifiedIndicator({ modified }: { modified: boolean }) {
+  const [wasModified, setWasModified] = useState(modified);
+  if (modified && !wasModified) setWasModified(true);
+  useEffect(
+    /** Cancels pending feedback when editing resumes or the bar is removed. @returns Cleanup while feedback is active. */
+    () => {
+      if (modified || !wasModified) return;
+      /** Returns to the ordinary clean document image. @returns Nothing. */
+      function finishFeedback(): void {
+        setWasModified(false);
+      }
+      if (typeof window.requestIdleCallback === "function") {
+        const idle = window.requestIdleCallback(finishFeedback);
+        return /** Cancels stale feedback. @returns Nothing. */ () =>
+          window.cancelIdleCallback(idle);
+      }
+      const timer = window.setTimeout(finishFeedback, 0);
+      return /** Cancels the fallback task. @returns Nothing. */ () => window.clearTimeout(timer);
+    },
+    [modified, wasModified],
+  );
+  return (
+    <img
+      width={16}
+      height={16}
+      className="shrink-0"
+      alt={modified ? "Document modified" : "Document saved"}
+      aria-label={modified ? "Document modified" : "Document saved"}
+      title={
+        modified
+          ? "The document has been modified."
+          : "The document has not been modified since the last save."
+      }
+      data-modified={modified}
+      src={modified ? changed : wasModified ? feedback : clean}
+    />
+  );
 }
 
 /** Binds the visible native status sections to Sfx. @param props - Active command source and availability. @returns Status bar. */
@@ -121,20 +165,7 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
       inert={inactive}
       className="flex min-h-7 shrink-0 flex-wrap items-center gap-x-1 border-t border-slate-700 bg-slate-950 px-2 text-xs text-slate-300"
     >
-      <span
-        className="px-1"
-        role="img"
-        aria-label={modified.checked ? "Document modified" : "Document saved"}
-        title={modified.checked ? "Document modified" : "Document saved"}
-        data-modified={Boolean(modified.checked)}
-      >
-        <span
-          aria-hidden="true"
-          className={modified.checked ? "text-orange-400" : "text-slate-400"}
-        >
-          ●
-        </span>
-      </span>
+      <ModifiedIndicator modified={Boolean(modified.checked)} />
       <button
         type="button"
         className={buttonStyle}
@@ -194,18 +225,24 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
       >
         {selection.enabled && <img alt="" src={selectionImages[mode]} width={32} height={16} />}
       </button>
-      {automatic.enabled && !automatic.checked && (
-        <button
-          type="button"
-          className={`${buttonStyle} font-medium text-red-300`}
-          onClick={
-            /** Re-enables automatic calculation, like the source red indicator. @returns Dispatch result. */ () =>
-              source.Execute(".uno:AutomaticCalculation", true)
-          }
-        >
-          Enable automatic calculation
-        </button>
-      )}
+      <span className="flex size-4 shrink-0">
+        {automatic.enabled && !automatic.checked && (
+          <button
+            type="button"
+            aria-label="Enable automatic calculation"
+            title={"AutoCalculate: Off\nClick to enable."}
+            className="rounded hover:bg-slate-800"
+            onClick={
+              /** Re-enables automatic calculation from the inactive indicator. @returns Nothing. */ () => {
+                source.Execute(".uno:AutomaticCalculation", true);
+                focusDocument();
+              }
+            }
+          >
+            <img src={calculator} alt="" width={16} height={16} />
+          </button>
+        )}
+      </span>
       <button
         type="button"
         className="ml-auto min-h-5 min-w-[200px] grow rounded px-2 py-0.5 text-center hover:bg-slate-800"
