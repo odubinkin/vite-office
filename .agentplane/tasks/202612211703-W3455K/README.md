@@ -1,10 +1,11 @@
 ---
 id: "202612211703-W3455K"
 title: "Audit Writer status bar interactions and symbols"
-status: "DOING"
+result_summary: "Aligned Writer status field press timing and bookmark focus with VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterGotoPage.test.tsx"
   findings:
     - "The two press failures passed after changes. Bookmark navigation was verified by inserting text at the destination."
-commit: null
+commit:
+  hash: "072a30517666c344d3541c1e1ce9b72abb7e0ae8"
+  message: "🐛 W3455K code: dispatch Writer status fields on mouse press and preserve editor focus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer status actions, symbol mapping and restoration of document focus."
+  -
+    author: "CODER"
+    body: "Verified: Writer status pressing, keyboard and bookmark navigation checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 072a30517 with 17 Writer unit tests, 3 targeted Chrome scenarios, Vite build, typecheck, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T17:09:24.218Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer status pressing, keyboard and bookmark navigation checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:08:13.345Z"
+doc_updated_at: "2026-12-21T17:09:24.219Z"
 doc_updated_by: "CODER"
 description: "Compare already connected Writer status bar actions and visual states with upstream and correct discrepancies while preserving dialogs and file workflows."
 sections:
