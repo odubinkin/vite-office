@@ -1,10 +1,11 @@
 ---
 id: "202612211909-KY3VGA"
 title: "Audit Writer and Calc toolbox popup focus return"
-status: "DOING"
+result_summary: "Aligned Writer and Calc focus restoration for docked formatting popups."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/browser/tbxctrls/border-popup.test.tsx"
   findings:
     - "Both applications support immediate typing or travel after palette selection, with outside focus transfers and keyboard activation covered."
-commit: null
+commit:
+  hash: "98f7967f41060d5d1f68e0a48587471a176dadb0"
+  message: "🐛 KY3VGA code: return toolbar popup focus to the previous editor or keyboard tool"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc popup control activation and editor focus restoration."
+  -
+    author: "CODER"
+    body: "Verified: Shared palette and split popup focus passed 13 unit and 26 Chrome scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 98f7967f4 with 13 focused Vitest checks and 26 Chrome scenarios, build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T19:15:47.019Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Shared palette and split popup focus passed 13 unit and 26 Chrome scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:14:39.511Z"
+doc_updated_at: "2026-12-21T19:15:47.020Z"
 doc_updated_by: "CODER"
 description: "Compare focus restoration for existing color, currency and border popup controls after pointer or keyboard activation, selection and dismissal. Preserve editor selections and toolbar keyboard travel."
 sections:
