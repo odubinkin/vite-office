@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211130-S7ZZ81",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:39:31.984Z",
+  "verdict": "pass",
+  "summary": "Shared formatting and contextual buttons use the native Colibre assets and render within the current button sizes.",
+  "evaluated_sha": "20a18da8efff62bba12ace52938e46c6b003952d",
+  "blueprint_digest": "6ed35d1a74c10ae6c2dc9d4e6188946ea72c87b5b01c3253f9df41d2c56eea00",
+  "findings": [
+    "Checked 73 identities, decoded toolbar images and inspected active state contrast in built Writer and Calc."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211130-S7ZZ81/README.md",
+    "apps/office/src/framework/browser/presentation/formatting-command-icons.tsx",
+    "apps/office/e2e/shared/command-images.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome macOS checks cover the default light workspace. Remaining app-specific standard controls retain their existing imagery."
+  ]
+}
