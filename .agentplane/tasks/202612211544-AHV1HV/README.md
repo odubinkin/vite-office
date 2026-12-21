@@ -1,10 +1,11 @@
 ---
 id: "202612211544-AHV1HV"
 title: "Match Writer word deletion at paragraph and table boundaries"
-status: "DOING"
+result_summary: "Aligned Writer word deletion in table and body text with visible boundaries and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-editing.test.ts"
   findings:
     - "Both browser failures resolved. Confirmed undo and stable last-page viewport."
-commit: null
+commit:
+  hash: "09fe499a98b47051a324905de83d53aeeb6c3e90"
+  message: "🐛 AHV1HV code: respect Writer word deletion boundaries and visible text"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer word deletion, selection and undo behavior."
+  -
+    author: "CODER"
+    body: "Verified: 48 Writer unit and 27 targeted Chrome checks passed with typecheck, build and lint."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 09fe499a9 with 48 focused Writer unit tests, 27 Chrome checks, lint, build, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T15:53:25.255Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 48 Writer unit and 27 targeted Chrome checks passed with typecheck, build and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:52:20.384Z"
+doc_updated_at: "2026-12-21T15:53:25.255Z"
 doc_updated_by: "CODER"
 description: "Review mounted Writer deletion keys and native word boundary behavior in body paragraphs and table cells, including selection, undo, caret and scroll. Preserve dialog and file workflows."
 sections:
