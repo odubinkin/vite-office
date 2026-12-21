@@ -472,7 +472,13 @@ export function CalcWorkbench({
       <div className="contents" inert={modal}>
         <div className="contents" inert={referenceOpen}>
           <OfficeWorkspaceHeader
-            focusDocument={focusToolbarClient}
+            focusDocument={
+              /** Honor SID_CANCEL before toolbar Escape returns focus to the sheet. @returns Nothing. */
+              () => {
+                controller.CancelFormatPaintbrush();
+                focusToolbarClient();
+              }
+            }
             documentTitle={controller.shell.GetTitle()}
             onDocumentTitleChange={
               /** Renames the actual shell through Writer-compatible title editing. @param title - Accepted name. @returns Nothing. */ (

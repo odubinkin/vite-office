@@ -1,8 +1,11 @@
 /** @fileoverview Writer standard-bar Insert Table grid and More Options popover. */
+import { standardCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { openToolbarDropdown } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { createPortal } from "react-dom";
-import { Table2 } from "lucide-react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
+
+const InsertTableIcon = standardCommandIcons[".uno:InsertTable"];
 
 const COLUMNS = 10;
 const ROWS = 15;
@@ -20,6 +23,17 @@ export function WriterTableInsertControl({
   const popupRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<readonly [number, number]>([0, 0]);
   const [open, setOpen] = useState(false);
+  /** Starts a fresh preview or dismisses the existing grid. @returns Nothing. */
+  function toggle(): void {
+    setHover([0, 0]);
+    setOpen(!open);
+  }
+  /** Closes before dispatching the size under the pointer or keyboard cursor. @param columns - Selected width. @param rows - Selected height. @returns Nothing. */
+  function commit(columns: number, rows: number): void {
+    setOpen(false);
+    if (columns && rows) onInsert(columns, rows);
+    else ref.current?.querySelector("button")?.focus({ preventScroll: true });
+  }
   const [position, setPosition] = useState({ left: 0, top: 0, maxHeight: 0 });
   useLayoutEffect(
     /** Keeps the portaled grid anchored to its toolbar button. @returns Cleanup. */ () => {
@@ -28,7 +42,10 @@ export function WriterTableInsertControl({
       function updatePosition(): void {
         const anchor = (ref.current as HTMLDivElement).getBoundingClientRect();
         setPosition({
-          left: Math.max(8, Math.min(anchor.left, window.innerWidth - 212)),
+          left: Math.max(
+            8,
+            Math.min(anchor.left, window.innerWidth - 8 - (popupRef.current?.offsetWidth ?? 0)),
+          ),
           top: anchor.bottom,
           maxHeight: Math.max(80, window.innerHeight - anchor.bottom - 8),
         });
@@ -77,16 +94,28 @@ export function WriterTableInsertControl({
         onKeyDown={openToolbarDropdown}
         aria-label="Insert Table"
         data-office-tooltip="Insert Table"
-        className="grid size-7 cursor-pointer list-none place-items-center rounded-md hover:bg-indigo-50"
+        className="flex h-7 shrink-0 cursor-pointer items-center gap-1 px-1.5 rounded-md hover:bg-indigo-50"
         type="button"
+        onMouseDown={
+          /** Opens on press so one drag can select and insert the table. @param event - Button press. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            if (open) event.currentTarget.focus({ preventScroll: true });
+            toggle();
+          }
+        }
         onClick={
-          /** Starts a fresh table preview on every open. @returns Nothing. */ () => {
-            setHover([0, 0]);
-            setOpen(!open);
+          /** Keyboard and assistive activation have no mouse press. @param event - Button activation. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.detail === 0) toggle();
           }
         }
       >
-        <Table2 aria-hidden={true} size={16} />
+        <InsertTableIcon aria-hidden size={16} />
+        <ToolboxDropdownArrow />
       </button>
       {open &&
         createPortal(
@@ -99,7 +128,7 @@ export function WriterTableInsertControl({
               {hover[0] > 0 ? `${hover[0]} × ${hover[1]}` : "Insert Table"}
             </p>
             <div
-              className="grid grid-cols-10 gap-0.5"
+              className="grid grid-cols-10 w-[151px] border-r border-b border-slate-300 select-none"
               aria-label="Table size"
               ref={gridRef}
               role="group"
@@ -117,9 +146,7 @@ export function WriterTableInsertControl({
                   if (event.key === "Enter") {
                     event.preventDefault();
                     event.stopPropagation();
-                    setOpen(false);
-                    if (hover[0] && hover[1]) onInsert(hover[0], hover[1]);
-                    else ref.current?.querySelector("button")?.focus({ preventScroll: true });
+                    commit(...hover);
                     return;
                   }
                   if (event.ctrlKey) return;
@@ -144,7 +171,11 @@ export function WriterTableInsertControl({
                     setOpen(false);
                     ref.current?.querySelector("button")?.focus({ preventScroll: true });
                   } else {
-                    setHover([Math.max(1, columns), Math.max(1, rows)]);
+                    const column = Math.max(1, columns);
+                    const row = Math.max(1, rows);
+                    setHover([column, row]);
+                    const cell = gridRef.current?.children[(row - 1) * COLUMNS + column - 1];
+                    cell?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
                   }
                 }
               }
@@ -160,20 +191,33 @@ export function WriterTableInsertControl({
                   return (
                     <button
                       aria-label={`${columns} columns, ${rows} rows`}
-                      className={`size-4 border ${columns <= hover[0] && rows <= hover[1] ? "border-indigo-600 bg-indigo-200" : "border-slate-300 bg-white"}`}
+                      className={`size-[15px] border-t border-l ${columns <= hover[0] && rows <= hover[1] ? "border-indigo-600 bg-indigo-200" : "border-slate-300 bg-white"}`}
                       key={index}
                       tabIndex={-1}
+                      onMouseDown={
+                        /** Keeps keyboard focus on the preview during a drag. @param event - Mouse press. @returns Nothing. */ (
+                          event,
+                        ) => event.preventDefault()
+                      }
+                      onMouseUp={
+                        /** The release cell may differ from the pressed cell. @param event - Mouse release. @returns Nothing. */ (
+                          event,
+                        ) => {
+                          if (event.button === 0) commit(columns, rows);
+                        }
+                      }
                       onClick={
-                        /** Inserts the selected size. @returns Nothing. */ () => {
-                          setOpen(false);
-                          onInsert(columns, rows);
+                        /** Honors programmatic activation without a second pointer dispatch. @param event - Cell activation. @returns Nothing. */ (
+                          event,
+                        ) => {
+                          if (event.detail === 0) commit(columns, rows);
                         }
                       }
                       onFocus={
                         /** Updates the selection preview. @returns Nothing. */ () =>
                           setHover([columns, rows])
                       }
-                      onMouseEnter={
+                      onMouseMove={
                         /** Updates the selection preview. @returns Nothing. */ () =>
                           setHover([columns, rows])
                       }

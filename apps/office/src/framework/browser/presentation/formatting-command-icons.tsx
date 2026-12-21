@@ -1,90 +1,71 @@
 /** @fileoverview Small Colibre command images for formatting and contextual controls. */
-import type { CommandIcon } from "./CommandToolbar";
-import alignblock from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignblock.svg";
-import alignbottom from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignbottom.svg";
-import alignhorizontalcenter from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignhorizontalcenter.svg";
-import alignleft from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignleft.svg";
-import alignright from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignright.svg";
-import aligntop from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_aligntop.svg";
-import alignverticalcenter from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_alignverticalcenter.svg";
-import autosum from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_autosum.svg";
-import backcolor from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_backcolor.svg";
-import backgroundcolor from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_backgroundcolor.svg";
-import bold from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_bold.svg";
-import color from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_color.svg";
-import conditionalformatdialog from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_conditionalformatdialog.svg";
-import continuenumbering from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_continuenumbering.svg";
-import dbviewfunctions from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_dbviewfunctions.svg";
-import decrementindent from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_decrementindent.svg";
-import decrementlevel from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_decrementlevel.svg";
-import defaultbullet from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_defaultbullet.svg";
-import defaultnumbering from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_defaultnumbering.svg";
-import deletecolumns from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_deletecolumns.svg";
-import deleterows from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_deleterows.svg";
-import deletetable from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_deletetable.svg";
-import distributerows from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_distributerows.svg";
-import entirecell from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_entirecell.svg";
-import entirecolumn from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_entirecolumn.svg";
-import entirerow from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_entirerow.svg";
-import formatpaintbrush from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_formatpaintbrush.svg";
-import framelinecolor from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_framelinecolor.svg";
-import grow from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_grow.svg";
-import incrementindent from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_incrementindent.svg";
-import incrementlevel from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_incrementlevel.svg";
-import insertcaptiondialog from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_insertcaptiondialog.svg";
-import insertcolumnsafter from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_insertcolumnsafter.svg";
-import insertcolumnsbefore from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_insertcolumnsbefore.svg";
-import insertrowsafter from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_insertrowsafter.svg";
-import insertrowsbefore from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_insertrowsbefore.svg";
-import italic from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_italic.svg";
-import linestyle from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_linestyle.svg";
-import mergecells from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_mergecells.svg";
-import numberformatcurrency from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatcurrency.svg";
-import numberformatdate from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatdate.svg";
-import numberformatdecdecimals from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatdecdecimals.svg";
-import numberformatdecimal from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatdecimal.svg";
-import numberformatincdecimals from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatincdecimals.svg";
-import numberformatpercent from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_numberformatpercent.svg";
-import protect from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_protect.svg";
-import removebullets from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_removebullets.svg";
-import resetattributes from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_resetattributes.svg";
-import selecttable from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_selecttable.svg";
-import setborderstyle from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_setborderstyle.svg";
-import setminimalrowheight from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_setminimalrowheight.svg";
-import setoptimalrowheight from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_setoptimalrowheight.svg";
-import shrink from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_shrink.svg";
-import spacepara15 from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_spacepara15.svg";
-import splitcell from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_splitcell.svg";
-import strikeout from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_strikeout.svg";
-import stylenewbyexample from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_stylenewbyexample.svg";
-import styleupdatebyexample from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_styleupdatebyexample.svg";
-import subscript from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_subscript.svg";
-import superscript from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_superscript.svg";
-import tabledialog from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_tabledialog.svg";
-import tablenumberformatdialog from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_tablenumberformatdialog.svg";
-import togglemergecells from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_togglemergecells.svg";
-import underline from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_underline.svg";
-import unsetcellsreadonly from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_unsetcellsreadonly.svg";
-import wraptext from "../../../../../../vendor/libreoffice-reference/icon-themes/colibre_svg/cmd/sc_wraptext.svg";
-/** Fits a native SVG into the shared toolbar viewport, isolating its paint and fragment IDs. @param href - Pinned Colibre asset URL. @returns Toolbar glyph. */
-function glyph(href: string): CommandIcon {
-  return /** Renders a decorative icon under the button's accessible label. @param props - Command dimensions. @param props.size - Pixel size. @returns SVG viewport. */ function ColibreIcon({
-    size = 16,
-  }) {
-    return (
-      <svg
-        aria-hidden="true"
-        width={size}
-        height={size}
-        viewBox="0 0 16 16"
-        className="office-colibre pointer-events-none"
-      >
-        <image href={href} width="16" height="16" />
-      </svg>
-    );
-  };
-}
-
+import { glyph } from "./colibre-icon";
+import alignblock from "../../../icon-themes/colibre_svg/cmd/sc_alignblock.svg";
+import alignbottom from "../../../icon-themes/colibre_svg/cmd/sc_alignbottom.svg";
+import alignhorizontalcenter from "../../../icon-themes/colibre_svg/cmd/sc_alignhorizontalcenter.svg";
+import alignleft from "../../../icon-themes/colibre_svg/cmd/sc_alignleft.svg";
+import alignright from "../../../icon-themes/colibre_svg/cmd/sc_alignright.svg";
+import aligntop from "../../../icon-themes/colibre_svg/cmd/sc_aligntop.svg";
+import alignverticalcenter from "../../../icon-themes/colibre_svg/cmd/sc_alignverticalcenter.svg";
+import autosum from "../../../icon-themes/colibre_svg/cmd/sc_autosum.svg";
+import backcolor from "../../../icon-themes/colibre_svg/cmd/sc_backcolor.svg";
+import backgroundcolor from "../../../icon-themes/colibre_svg/cmd/sc_backgroundcolor.svg";
+import bold from "../../../icon-themes/colibre_svg/cmd/sc_bold.svg";
+import color from "../../../icon-themes/colibre_svg/cmd/sc_color.svg";
+import conditionalformatdialog from "../../../icon-themes/colibre_svg/cmd/sc_conditionalformatdialog.svg";
+import continuenumbering from "../../../icon-themes/colibre_svg/cmd/sc_continuenumbering.svg";
+import dbviewfunctions from "../../../icon-themes/colibre_svg/cmd/sc_dbviewfunctions.svg";
+import decrementindent from "../../../icon-themes/colibre_svg/cmd/sc_decrementindent.svg";
+import decrementlevel from "../../../icon-themes/colibre_svg/cmd/sc_decrementlevel.svg";
+import defaultbullet from "../../../icon-themes/colibre_svg/cmd/sc_defaultbullet.svg";
+import defaultnumbering from "../../../icon-themes/colibre_svg/cmd/sc_defaultnumbering.svg";
+import deletecolumns from "../../../icon-themes/colibre_svg/cmd/sc_deletecolumns.svg";
+import deleterows from "../../../icon-themes/colibre_svg/cmd/sc_deleterows.svg";
+import deletetable from "../../../icon-themes/colibre_svg/cmd/sc_deletetable.svg";
+import distributerows from "../../../icon-themes/colibre_svg/cmd/sc_distributerows.svg";
+import entirecell from "../../../icon-themes/colibre_svg/cmd/sc_entirecell.svg";
+import entirecolumn from "../../../icon-themes/colibre_svg/cmd/sc_entirecolumn.svg";
+import entirerow from "../../../icon-themes/colibre_svg/cmd/sc_entirerow.svg";
+import formatpaintbrush from "../../../icon-themes/colibre_svg/cmd/sc_formatpaintbrush.svg";
+import framelinecolor from "../../../icon-themes/colibre_svg/cmd/sc_framelinecolor.svg";
+import grow from "../../../icon-themes/colibre_svg/cmd/sc_grow.svg";
+import incrementindent from "../../../icon-themes/colibre_svg/cmd/sc_incrementindent.svg";
+import incrementlevel from "../../../icon-themes/colibre_svg/cmd/sc_incrementlevel.svg";
+import insertcaptiondialog from "../../../icon-themes/colibre_svg/cmd/sc_insertcaptiondialog.svg";
+import insertcolumnsafter from "../../../icon-themes/colibre_svg/cmd/sc_insertcolumnsafter.svg";
+import insertcolumnsbefore from "../../../icon-themes/colibre_svg/cmd/sc_insertcolumnsbefore.svg";
+import insertrowsafter from "../../../icon-themes/colibre_svg/cmd/sc_insertrowsafter.svg";
+import insertrowsbefore from "../../../icon-themes/colibre_svg/cmd/sc_insertrowsbefore.svg";
+import italic from "../../../icon-themes/colibre_svg/cmd/sc_italic.svg";
+import linestyle from "../../../icon-themes/colibre_svg/cmd/sc_linestyle.svg";
+import mergecells from "../../../icon-themes/colibre_svg/cmd/sc_mergecells.svg";
+import numberformatcurrency from "../../../icon-themes/colibre_svg/cmd/sc_numberformatcurrency.svg";
+import numberformatdate from "../../../icon-themes/colibre_svg/cmd/sc_numberformatdate.svg";
+import numberformatdecdecimals from "../../../icon-themes/colibre_svg/cmd/sc_numberformatdecdecimals.svg";
+import numberformatdecimal from "../../../icon-themes/colibre_svg/cmd/sc_numberformatdecimal.svg";
+import numberformatincdecimals from "../../../icon-themes/colibre_svg/cmd/sc_numberformatincdecimals.svg";
+import numberformatpercent from "../../../icon-themes/colibre_svg/cmd/sc_numberformatpercent.svg";
+import protect from "../../../icon-themes/colibre_svg/cmd/sc_protect.svg";
+import removebullets from "../../../icon-themes/colibre_svg/cmd/sc_removebullets.svg";
+import resetattributes from "../../../icon-themes/colibre_svg/cmd/sc_resetattributes.svg";
+import selecttable from "../../../icon-themes/colibre_svg/cmd/sc_selecttable.svg";
+import setborderstyle from "../../../icon-themes/colibre_svg/cmd/sc_setborderstyle.svg";
+import setminimalrowheight from "../../../icon-themes/colibre_svg/cmd/sc_setminimalrowheight.svg";
+import setoptimalrowheight from "../../../icon-themes/colibre_svg/cmd/sc_setoptimalrowheight.svg";
+import shrink from "../../../icon-themes/colibre_svg/cmd/sc_shrink.svg";
+import spacepara15 from "../../../icon-themes/colibre_svg/cmd/sc_spacepara15.svg";
+import splitcell from "../../../icon-themes/colibre_svg/cmd/sc_splitcell.svg";
+import strikeout from "../../../icon-themes/colibre_svg/cmd/sc_strikeout.svg";
+import stylenewbyexample from "../../../icon-themes/colibre_svg/cmd/sc_stylenewbyexample.svg";
+import styleupdatebyexample from "../../../icon-themes/colibre_svg/cmd/sc_styleupdatebyexample.svg";
+import subscript from "../../../icon-themes/colibre_svg/cmd/sc_subscript.svg";
+import superscript from "../../../icon-themes/colibre_svg/cmd/sc_superscript.svg";
+import tabledialog from "../../../icon-themes/colibre_svg/cmd/sc_tabledialog.svg";
+import tablenumberformatdialog from "../../../icon-themes/colibre_svg/cmd/sc_tablenumberformatdialog.svg";
+import togglemergecells from "../../../icon-themes/colibre_svg/cmd/sc_togglemergecells.svg";
+import underline from "../../../icon-themes/colibre_svg/cmd/sc_underline.svg";
+import unsetcellsreadonly from "../../../icon-themes/colibre_svg/cmd/sc_unsetcellsreadonly.svg";
+import wraptext from "../../../icon-themes/colibre_svg/cmd/sc_wraptext.svg";
 // Aliases follow icon-themes/colibre/links.txt, including Writer's CellVert commands.
 export const formattingCommandIcons = {
   ".uno:InsertRowsBefore": glyph(insertrowsbefore),

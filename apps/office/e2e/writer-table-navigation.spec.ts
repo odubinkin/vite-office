@@ -144,3 +144,47 @@ test("Writer reveals the moving cell boundary before another edit", /** Checks b
     await expect(target).toBeInViewport({ ratio: 0.95, timeout: 3000 });
   }
 });
+
+test("Writer table picker commits the cell under mouse release", /** Verifies continuous grid tracking and only one insertion. @param fixtures - Browser fixture. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const control = page.getByRole("button", { name: "Insert Table", exact: true });
+  await control.click();
+  const grid = page.getByLabel("Table size");
+  await grid.getByRole("button", { name: "1 columns, 1 rows", exact: true }).hover();
+  await page.mouse.down();
+  await grid.getByRole("button", { name: "3 columns, 2 rows", exact: true }).hover();
+  await expect(page.getByText("3 × 2", { exact: true })).toBeVisible();
+  await page.mouse.up();
+  await expect(grid).toBeHidden({ timeout: 2000 });
+  const table = page.getByRole("table", { name: "Table1" });
+  await expect(table.locator("tr")).toHaveCount(2);
+  await expect(table.locator("th,td")).toHaveCount(6);
+});
+
+test("Writer tracks a drag directly from Insert Table and keeps the keyboard preview visible", /** Exercises toolbar press and the last row in a short viewport. @param fixtures - Browser fixture. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 350 });
+  await page.goto("/writer");
+  const control = page.getByRole("button", { name: "Insert Table", exact: true });
+  await control.hover();
+  await page.mouse.down();
+  const grid = page.getByLabel("Table size");
+  await expect(grid).toBeVisible({ timeout: 2000 });
+  await expect(grid).toHaveCSS("width", "151px");
+  await expect(grid).toHaveCSS("height", "226px");
+  await grid.getByRole("button", { name: "2 columns, 3 rows", exact: true }).hover();
+  await page.mouse.up();
+  const table = page.getByRole("table", { name: "Table1" });
+  await expect(table.locator("tr")).toHaveCount(3);
+  await expect(table.locator("th,td")).toHaveCount(6);
+  await control.press("ArrowDown");
+  for (let i = 0; i < 15; i++) await page.keyboard.press("ArrowDown");
+  await expect(
+    grid.getByRole("button", { name: "1 columns, 15 rows", exact: true }),
+  ).toBeInViewport({ ratio: 0.99, timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(control).toBeFocused();
+});

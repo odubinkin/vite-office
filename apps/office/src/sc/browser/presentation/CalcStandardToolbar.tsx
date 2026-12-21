@@ -1,14 +1,17 @@
 /** @fileoverview Source Calc standard toolbar and its special-character popup. */
 import { positionToolboxPanel } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, Omega } from "lucide-react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
 import {
   useBrowserCommandState,
   type BrowserCommandSurfaceProps,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
-import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
+import {
+  officeCommandIcons,
+  standardCommandIcons,
+} from "../../../framework/browser/presentation/office-command-icons";
 import {
   readCharacterList,
   writeCharacterList,
@@ -22,6 +25,8 @@ import { SvxCharacterMap } from "../../../svx/browser/dialog/character-map";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import { CalcFormatPaintbrushControl } from "./CalcFormatPaintbrushControl";
 import { calcStandardBarItems } from "../../uiconfig/scalc/toolbar/standardbar";
+
+const SymbolIcon = standardCommandIcons[".uno:CharmapControl"];
 
 /** Shows the pinned standardbar order with the native character toolbar popup. @param props - Source toolbar dispatch. @returns Toolbar contents. */
 export function CalcStandardToolbar(props: BrowserCommandSurfaceProps): React.JSX.Element {
@@ -131,11 +136,11 @@ function CalcCharacterMapControl({
         type="button"
         ref={button}
         disabled={!enabled}
-        title="Symbol"
+        data-office-tooltip="Symbol"
         aria-label="Symbol"
         aria-haspopup="dialog"
         aria-expanded={open && enabled}
-        className="flex h-7 items-center gap-1 rounded px-2 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+        className="flex h-7 shrink-0 items-center gap-1 rounded px-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
         onClick={
           /** Toggles the actual control popup. @returns Nothing. */ () => {
             if (!open) {
@@ -147,8 +152,8 @@ function CalcCharacterMapControl({
           }
         }
       >
-        <Omega className="size-4" aria-hidden="true" />
-        <ChevronDown className="size-3" aria-hidden="true" />
+        <SymbolIcon aria-hidden size={16} />
+        <ToolboxDropdownArrow />
       </button>
       {open && enabled && (
         <div

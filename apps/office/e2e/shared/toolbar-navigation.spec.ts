@@ -1,4 +1,5 @@
 /** @fileoverview Real horizontal toolbox navigation in both document windows. */
+import { expectCommandImages } from "./command-images";
 import { expect, test } from "@playwright/test";
 for (const suite of ["Writer", "Calc"]) {
   test(
@@ -9,6 +10,7 @@ for (const suite of ["Writer", "Calc"]) {
       await page.setViewportSize({ width: 390, height: 820 });
       await page.goto("/" + suite.toLowerCase());
       const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
+      await expectCommandImages(standard.getByRole("button"));
       const formatting = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
       const commands = standard.locator("button:enabled");
       const first = commands.first(),
@@ -94,4 +96,18 @@ test("Calc keyboard navigation treats split actions as a single item and opens S
   await expect(input).toBeFocused();
   await page.keyboard.type("!");
   await expect(input).toHaveValue("Draft!");
+});
+
+test("Escape on a Calc toolbar cancels the persistent paintbrush and restores grid focus", /** Exercises the native double-click and SID_CANCEL route. @param fixtures - Browser fixture. @param fixtures.page - Sheet workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const brush = page
+    .getByRole("toolbar", { name: "Calc standard toolbar" })
+    .getByRole("button", { name: "Clone Formatting" });
+  await brush.dblclick();
+  await expect(brush).toHaveAttribute("aria-pressed", "true");
+  await brush.press("Escape");
+  await expect(brush).toHaveAttribute("aria-pressed", "false", { timeout: 2000 });
+  await expect(page.getByRole("grid")).toBeFocused();
 });

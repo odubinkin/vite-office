@@ -7,15 +7,20 @@ import {
 import { writerStandardBarItems } from "../../uiconfig/swriter/toolbar/standardbar";
 import { selectWriterCommandResource } from "./writer-command-presentation";
 import { useState } from "react";
-import { Braces, ChevronDown } from "lucide-react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { CommandPopupMenu } from "../../../framework/browser/presentation/CommandPopupMenu";
 import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
-import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
+import {
+  officeCommandIcons,
+  standardCommandIcons,
+} from "../../../framework/browser/presentation/office-command-icons";
 import {
   useBrowserCommandState,
   type BrowserCommandSurfaceProps,
 } from "../../../framework/browser/presentation/command-surface";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
+
+const InsertFieldIcon = standardCommandIcons[".uno:InsertFieldCtrl"];
 
 const tableIndex = writerStandardBarItems.findIndex(
   /** Finds Insert Table in pinned order. @param item - Toolbar placement. @returns Match. */ (
@@ -49,7 +54,7 @@ function WriterFieldToolbarControl({
         aria-expanded={position !== undefined}
         disabled={!state.enabled}
         data-office-tooltip={label}
-        className="flex h-7 shrink-0 items-center gap-0.5 rounded-md px-1 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50"
+        className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-50"
         onClick={
           /** Places the resource popup below its controlling tool. @param event - Button activation. @returns Nothing. */ (
             event,
@@ -59,8 +64,8 @@ function WriterFieldToolbarControl({
           }
         }
       >
-        <Braces aria-hidden size={16} />
-        <ChevronDown aria-hidden size={10} />
+        <InsertFieldIcon aria-hidden size={16} />
+        <ToolboxDropdownArrow />
       </button>
       {position && (
         <CommandPopupMenu

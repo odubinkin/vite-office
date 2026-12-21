@@ -1,11 +1,14 @@
 /** @fileoverview Original single- and double-click dispatch for the Calc format paintbrush. */
+import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { useEffect, useRef } from "react";
-import { Paintbrush } from "lucide-react";
+
 import {
   useBrowserCommandPresentation,
   type BrowserCommandSource,
 } from "../../../framework/browser/presentation/command-surface";
 import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
+
+const Paintbrush = formattingCommandIcons[".uno:FormatPaintbrush"];
 
 const command = ".uno:FormatPaintbrush";
 const doubleClickTime = 500;
@@ -56,7 +59,7 @@ export function CalcFormatPaintbrushControl({
         }
       }
     >
-      <Paintbrush aria-hidden="true" size={16} />
+      <Paintbrush aria-hidden size={16} />
     </button>
   );
 }

@@ -1,4 +1,6 @@
 /** @fileoverview Shared office icon extraction preserves actual Writer toolbar visuals and resource order. */
+import hyperlink from "../../../icon-themes/colibre_svg/cmd/sc_inserthyperlink.svg";
+import annotation from "../../../icon-themes/colibre_svg/cmd/sc_shownote.svg";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { createWriterDocumentSession } from "../composition/writer-module";
@@ -6,7 +8,7 @@ import { createBrowserCommandSource } from "../../../framework/browser/presentat
 import { WriterCommandToolbar } from "./WriterCommandToolbar";
 import { writerStandardBarItems } from "../../uiconfig/swriter/toolbar/standardbar";
 import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
-it("preserves Writer standard toolbar source order and original Lucide symbols", /** Uses actual Writer Sfx bindings with the shared icon vocabulary. @returns Nothing. */ () => {
+it("preserves Writer standard toolbar source order and pinned Colibre symbols", /** Uses actual Writer Sfx bindings with the shared icon vocabulary. @returns Nothing. */ () => {
   const session = createWriterDocumentSession();
   try {
     render(
@@ -40,26 +42,15 @@ it("preserves Writer standard toolbar source order and original Lucide symbols",
             : getWriterCommandResource(item.commandId).label,
       ),
     );
-    for (const [url, icon] of [
-      [".uno:AddDirect", "file-plus"],
-      [".uno:Open", "folder-open"],
-      [".uno:Print", "printer"],
-      [".uno:Cut", "scissors"],
-      [".uno:Copy", "copy"],
-      [".uno:Paste", "clipboard-paste"],
-      [".uno:Undo", "undo-2"],
-      [".uno:Redo", "redo-2"],
-      [".uno:HyperlinkDialog", "link"],
-      [".uno:InsertBookmark", "bookmark"],
-      [".uno:InsertGraphic", "image"],
-      [".uno:InsertAnnotation", "message-square"],
-      [".uno:InsertPagebreak", "separator-horizontal"],
-    ] as const) {
-      expect(
-        screen
-          .getByRole("button", { name: getWriterCommandResource(url).label })
-          .querySelector(`svg.lucide-${icon}`),
-      ).not.toBeNull();
+    const images = screen.getAllByRole("button").map(
+      /** Reads the Vite URL, which may be inlined. @param button - Live tool. @returns Command image. */
+      (button) => button.querySelector("svg.office-colibre image")?.getAttribute("href"),
+    );
+    expect(images.every(Boolean)).toBe(true);
+    expect(new Set(images).size).toBe(items.length);
+    for (const [index, item] of items.entries()) {
+      if (item.commandId === ".uno:HyperlinkDialog") expect(images[index]).toBe(hyperlink);
+      if (item.commandId === ".uno:InsertAnnotation") expect(images[index]).toBe(annotation);
     }
   } finally {
     cleanup();
