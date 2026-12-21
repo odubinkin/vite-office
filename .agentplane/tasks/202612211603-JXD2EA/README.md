@@ -1,10 +1,11 @@
 ---
 id: "202612211603-JXD2EA"
 title: "Align connected Writer Navigator tree and controls"
-status: "DOING"
+result_summary: "Aligned Writer Navigator controls and prevented unintended category deletion."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterNavigator.test.tsx"
   findings:
     - "Confirmed unintended category removal before repair. Verified retained explicit group operations and single-item history."
-commit: null
+commit:
+  hash: "613772c0b44b8489a732dda247db30072d8485be"
+  message: "🐛 JXD2EA code: align Navigator keyboard actions and prevent accidental group deletion"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Navigator tree and toolbar parity."
+  -
+    author: "CODER"
+    body: "Verified: 26 focused unit and 13 Chrome checks passed with lint, build and types."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 613772c0b with 26 focused Writer unit and 13 Chrome checks, lint, build, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T16:14:47.768Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 26 focused unit and 13 Chrome checks passed with lint, build and types."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:13:39.675Z"
+doc_updated_at: "2026-12-21T16:14:47.770Z"
 doc_updated_by: "CODER"
 description: "Compare Navigator selection, keyboard travel, actions and toolbar presentation with upstream. Correct discrepancies for existing headings, tables, bookmarks and other mounted categories without extending available commands, dialogs or file workflows."
 sections:
