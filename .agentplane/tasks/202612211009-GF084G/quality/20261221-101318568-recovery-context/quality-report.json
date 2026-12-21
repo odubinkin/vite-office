@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211009-GF084G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:13:18.568Z",
+  "verdict": "pass",
+  "summary": "Writer Table panel now uses the shared native options trigger.",
+  "evaluated_sha": "a1ccdfa93dbb9f1bbf470e29225120eac6a2bac4",
+  "blueprint_digest": "c3a517ed2c2122e4055aa8417d5b7337ca8e81d5d367ca1f34ff3a69129d9f46",
+  "findings": [
+    "The title bar and the object toolbar have their own distinct accessible names and activation paths."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211009-GF084G/README.md",
+    "apps/office/src/sw/browser/sidebar/TableEditPanel.tsx",
+    "apps/office/e2e/writer-native-table-selection.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The changed browser locators were reviewed together and tested through the targeted sidebar and selection cases."
+  ]
+}
