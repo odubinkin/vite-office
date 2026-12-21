@@ -1,10 +1,11 @@
 ---
 id: "202612211754-RXKXAM"
 title: "Review Writer comment focus and scrolling"
-status: "DOING"
+result_summary: "Aligned Writer annotation placement, travel and return to the field cursor."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
   findings:
     - "Split paragraph and crowded page tests confirm active note visibility and document return."
-commit: null
+commit:
+  hash: "60b8f3dbcbcd397337071e3b37996d4f484d4a94"
+  message: "🐛 RXKXAM code: anchor Writer comments to page fragments and restore keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer comment editing, anchor visibility and focus behavior."
+  -
+    author: "CODER"
+    body: "Verified: Writer comment layout and keyboard focus checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 60b8f3dbc with 28 unit and 8 Chrome tests, scoped lint, typecheck, build and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T18:02:55.828Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer comment layout and keyboard focus checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:01:47.423Z"
+doc_updated_at: "2026-12-21T18:02:55.829Z"
 doc_updated_by: "CODER"
 description: "Trace connected Writer comment editing, anchor and focus behavior against upstream. Correct verified discrepancies and cover them with focused regression tests."
 sections:
