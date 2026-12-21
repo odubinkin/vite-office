@@ -315,3 +315,109 @@ test("a mouse drag back to its starting cell releases the other selected boxes",
   await expect(cells.nth(1)).toHaveText("Neighbor");
   await expect(cells.last()).toHaveText("Final");
 });
+
+/** Creates a row taller than the document viewport with a short intermediate paragraph. @param page - Writer window. @returns Completion. */
+async function openTallRow(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 580 });
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Tall", { width: 6000 });
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  const [first, second] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+  if (!first || !second) throw Error("Missing fixture cells");
+  first.GetParagraphs()[0]?.SetText("ABCD");
+  doc.nodes.AppendTableCellParagraph(first).SetText("A");
+  doc.nodes.AppendTableCellParagraph(first).SetText("WXYZ");
+  for (let i = 0; i < 20; i++) doc.nodes.AppendTableCellParagraph(first).SetText("Line" + i);
+  second.GetParagraphs()[0]?.SetText("Second");
+  for (const [index, box] of doc.nodes.AppendTableRow(table, 2).GetTabBoxes().entries())
+    box.GetParagraphs()[0]?.SetText("Bottom" + index);
+  await openTables(page, doc);
+}
+
+test("Tab and Shift Tab reveal both ends of a tall row", /** Checks offscreen forward and backward travel. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openTallRow(page);
+  await page.getByText("Second", { exact: true }).click();
+  await travel(page, "Tab", "Bottom0");
+  await expect(page.getByText("Bottom0", { exact: true })).toBeInViewport({ timeout: 2500 });
+  await travel(page, "Shift+Tab", "Second");
+  await expect(page.getByText("Second", { exact: true })).toBeInViewport({ timeout: 2500 });
+});
+
+test("Shift arrows preserve the inline coordinate through a short paragraph", /** Checks repeated Shift keydowns within one cell. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openTallRow(page);
+  await page.getByText("ABCD", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowDown", "A");
+  await travel(page, "Shift+ArrowDown", "WXYZ");
+  expect(
+    await page.evaluate(
+      /** Reads the selection focus. @returns Text offset. */ () =>
+        window.getSelection()?.focusOffset,
+    ),
+  ).toBe(4);
+});
+
+test("Shift arrows reveal the active box across a tall row", /** Checks horizontal box extension into the next row. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openTallRow(page);
+  await page.getByText("Line19", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "Second");
+  await expect(page.getByText("Second", { exact: true })).toBeInViewport({ timeout: 2500 });
+  await travel(page, "Shift+ArrowRight", "Bottom0");
+  await expect(page.getByText("Bottom0", { exact: true })).toBeInViewport({ timeout: 2500 });
+});
+
+test("Vertical arrows follow the insertion line inside a tall row", /** Checks that a paragraph larger than the scroll port reveals its active line. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await openTallRow(page);
+  await page.getByText("Second", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.insertText(" text".repeat(155));
+  await page.keyboard.press("Control+Home");
+  const caret =
+    /** Measures the next-line side of a soft wrap. @returns Current location relative to the scroll port. */ () =>
+      page.evaluate(
+        /** Uses the final rectangle at ambiguous line breaks. @returns Visible position and inline displacement. */ () => {
+          const selection = window.getSelection();
+          const canvas = document.querySelector('[data-layout-mode="paged"]');
+          if (!selection?.focusNode || !canvas) throw Error("Missing selection");
+          const rects = selection.getRangeAt(0).getClientRects();
+          const rect = rects[rects.length - 1];
+          const clip = canvas.getBoundingClientRect();
+          if (!rect) throw Error("No painted caret");
+          return {
+            left: rect.left,
+            top: rect.top + canvas.scrollTop,
+            visible: rect.top >= clip.top && rect.bottom <= clip.bottom,
+          };
+        },
+      );
+  const initial = await caret();
+  let previous = initial;
+  for (const key of ["ArrowDown", "ArrowUp"]) {
+    for (let step = 0; step < 14; step++) {
+      await page.keyboard.press(key);
+      await expect
+        .poll(
+          /** Waits for the scroll frame. @returns Whether the current insertion line is visible. */ async () =>
+            (await caret()).visible,
+          { timeout: 1500 },
+        )
+        .toBe(true);
+      const current = await caret();
+      if (key === "ArrowDown") expect(current.top).toBeGreaterThan(previous.top);
+      else expect(current.top).toBeLessThan(previous.top);
+      expect(Math.abs(current.left - initial.left)).toBeLessThan(1);
+      previous = current;
+    }
+  }
+  expect(previous.top).toBeCloseTo(initial.top, 0);
+});

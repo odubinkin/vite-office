@@ -107,8 +107,8 @@ function revealDelta(start: number, extent: number, size: number): number {
   return start < 0 ? Math.floor(start - margin) : Math.ceil(start + extent - size + margin);
 }
 
-/** Makes just the selection focus visible in the document canvas. @param host - Painted Writer body. @returns Nothing. */
-function revealWriterCaret(host: HTMLElement): void {
+/** Makes just the selection focus visible in the document canvas. @param host - Painted Writer body. @param downstream - Follow the next line at a soft wrap. @returns Nothing. */
+function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
   const selection = host.ownerDocument.getSelection();
   const point = selection?.focusNode;
@@ -116,7 +116,8 @@ function revealWriterCaret(host: HTMLElement): void {
   const range = host.ownerDocument.createRange();
   range.setStart(point, selection.focusOffset);
   range.collapse(true);
-  let caret = range.getBoundingClientRect?.();
+  const rects = downstream ? range.getClientRects?.() : undefined;
+  let caret = rects?.[rects.length - 1] ?? range.getBoundingClientRect?.();
   // A new empty paragraph has no text range, but its line box is already painted.
   if (
     !caret?.height &&
@@ -152,14 +153,18 @@ function revealWriterRect(canvas: HTMLElement, caret: DOMRect): void {
 
 /** Follows the projected focus after a keyboard move or edit has reached the DOM.
  * @param body - Body editing host.
+ * @param downstream - Use the leading edge of a wrapped line during vertical travel.
  * @returns Pending frame cleanup when the device is mounted.
  */
-export function queueWriterCaretReveal(body: HTMLElement): (() => void) | undefined {
+export function queueWriterCaretReveal(
+  body: HTMLElement,
+  downstream = false,
+): (() => void) | undefined {
   const browser = body.ownerDocument.defaultView;
   if (!browser?.requestAnimationFrame) return;
   const frame = browser.requestAnimationFrame(
     /** Leaves other editing hosts and detached documents untouched. @returns Nothing. */ () => {
-      if (body.ownerDocument.activeElement === body) revealWriterCaret(body);
+      if (body.ownerDocument.activeElement === body) revealWriterCaret(body, downstream);
     },
   );
   return /** Cancels a superseded cursor update. @returns Nothing. */ () =>

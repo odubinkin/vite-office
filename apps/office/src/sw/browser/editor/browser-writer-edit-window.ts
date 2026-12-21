@@ -53,7 +53,7 @@ export interface BrowserWriterEditWindowEnvironment {
  * all document operations are forwarded to the DOM-neutral SwEditWin.
  */
 export class BrowserWriterEditWindow {
-  private cancelBoundaryReveal: (() => void) | undefined;
+  private cancelTravelReveal: (() => void) | undefined;
   private tableTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
@@ -200,8 +200,8 @@ export class BrowserWriterEditWindow {
       detachFrameCreation();
       detachDocumentPoint();
       this.frameCreation = undefined;
-      this.cancelBoundaryReveal?.();
-      this.cancelBoundaryReveal = undefined;
+      this.cancelTravelReveal?.();
+      this.cancelTravelReveal = undefined;
       this.root = undefined;
       this.editWindow.SetTableMouseFrames([]);
       for (const frame of this.tableFrames.values()) frame.DestroyImpl();
@@ -293,9 +293,10 @@ export class BrowserWriterEditWindow {
     };
 
   /** Follows the moving point even when navigation leaves the document revision unchanged. @returns Nothing. */
-  private RevealBoundary(): void {
-    this.cancelBoundaryReveal?.();
-    if (this.root) this.cancelBoundaryReveal = queueWriterCaretReveal(this.root);
+  private RevealTravel(): void {
+    this.cancelTravelReveal?.();
+    if (this.root)
+      this.cancelTravelReveal = queueWriterCaretReveal(this.root, this.tableTravel !== undefined);
   }
 
   public readonly HandleKeyDown =
@@ -318,6 +319,8 @@ export class BrowserWriterEditWindow {
         } else if (event.key === "Enter") event.preventDefault();
         return;
       }
+      // Pressing Shift between vertical moves leaves the preferred inline position intact.
+      if (event.key === "Shift") return;
       const previous = this.tableTravel;
       this.tableTravel = undefined;
       if (
@@ -343,7 +346,7 @@ export class BrowserWriterEditWindow {
           );
           if (target !== undefined) event.preventDefault();
           if (typeof target === "string") {
-            this.editWindow.ExtendTableSelection(target === "next");
+            if (this.editWindow.ExtendTableSelection(target === "next")) this.RevealTravel();
             return;
           }
           if (
@@ -354,7 +357,7 @@ export class BrowserWriterEditWindow {
             })
           ) {
             if (target.x !== undefined) this.tableTravel = { ...target.point, x: target.x };
-            target.frame.scrollIntoView({ block: "nearest", inline: "nearest" });
+            this.RevealTravel();
           }
           return;
         }
@@ -371,7 +374,7 @@ export class BrowserWriterEditWindow {
       ) {
         if (this.SynchronizeSelection()) {
           this.editWindow.MoveSectionBoundary(event.key === "Home", event.shiftKey);
-          this.RevealBoundary();
+          this.RevealTravel();
           event.preventDefault();
         }
       } else if (
@@ -417,7 +420,7 @@ export class BrowserWriterEditWindow {
             )
           ) {
             this.editWindow.MoveLineBoundary(event.key === "Home", event.shiftKey);
-            this.RevealBoundary();
+            this.RevealTravel();
             event.preventDefault();
           }
         }
@@ -432,8 +435,10 @@ export class BrowserWriterEditWindow {
             event.preventDefault();
             this.editWindow.InsertText("\t");
           }
-        } else if (this.SynchronizeSelection() && this.editWindow.HandleTab(event.shiftKey))
+        } else if (this.SynchronizeSelection() && this.editWindow.HandleTab(event.shiftKey)) {
+          this.RevealTravel();
           event.preventDefault();
+        }
       } else if (
         event.key === "Backspace" &&
         !event.ctrlKey &&

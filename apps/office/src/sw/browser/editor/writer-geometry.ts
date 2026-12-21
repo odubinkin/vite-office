@@ -151,7 +151,9 @@ function inlineCaret(paragraph: HTMLElement, offset: number, vertical: boolean):
   const range = paragraph.ownerDocument.createRange();
   range.setStart(node, index);
   range.collapse(true);
-  const rect = range.getClientRects()[0];
+  // A collapsed range at a soft wrap also exposes the previous line's trailing edge.
+  const rects = range.getClientRects();
+  const rect = rects[rects.length - 1];
   if (vertical)
     return (
       rect?.top ??
@@ -252,7 +254,7 @@ function verticalTableTarget(
     const caret = getWriterTextCaretPoint(destination, edge ? Number.MAX_SAFE_INTEGER : 0);
     const position = getWriterDomPosition(caret.node, caret.offset);
     if (!position || (!frame && position.offset === point.offset)) return;
-    return { point: position, frame: destination, x: undefined };
+    return { point: position, x: undefined };
   }
   line ??= measureWriterCursorTextLines(frame).at(down ? 0 : -1);
   const start = Number(frame.dataset.writerFragmentStart ?? 0);
@@ -273,7 +275,7 @@ function verticalTableTarget(
       );
       if (hit && frame.contains(hit.startContainer)) {
         const position = getWriterDomPosition(hit.startContainer, hit.startOffset);
-        if (position) return { point: position, frame, x };
+        if (position) return { point: position, x };
       }
     }
     // Outside the viewport the browser cannot hit-test. Compare actual grapheme boundaries.
@@ -290,7 +292,7 @@ function verticalTableTarget(
   }
   const target = getWriterTextCaretPoint(frame, offset);
   const position = getWriterDomPosition(target.node, target.offset);
-  return position && { point: position, frame, x };
+  return position && { point: position, x };
 }
 
 /** Resolves inline motion when a physical arrow is rotated for vertical text. @param source - Current frame. @param point - Source node position. @param forward - Logical direction. @returns A grapheme boundary in the source node. */
@@ -306,7 +308,7 @@ function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forw
     .containing(point.offset - start - (forward ? 0 : 1));
   if (!segment) return;
   const offset = start + segment.index + (forward ? segment.segment.length : 0);
-  return { point: { ...point, offset }, frame: source, x: undefined };
+  return { point: { ...point, offset }, x: undefined };
 }
 
 /** Skips non-editable table wrappers at paragraph boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @returns A destination, null at a consumed edge, or undefined for browser movement. */
@@ -360,5 +362,5 @@ export function tableArrowTarget(
   if (!frame || frame.dataset.writerParagraphId === point.paragraphId) return;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
   const position = getWriterDomPosition(caret.node, caret.offset);
-  if (position) return { point: position, frame, x: undefined };
+  if (position) return { point: position, x: undefined };
 }
