@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211452-T9NS8T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T15:06:18.786Z",
+  "verdict": "pass",
+  "summary": "Mounted command rows preserve toolbar actions through overflow.",
+  "evaluated_sha": "380ea6a2d63776e2e7f13790f32076a6da16f618",
+  "blueprint_digest": "73cf4e6243eb49e56251df8040ff7299a9f1c7d5c0c888677b865e4b5915e851",
+  "findings": [
+    "Whole split controls and native menu focus verified at narrow and desktop widths."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211452-T9NS8T/README.md",
+    "apps/office/e2e/shared/toolbar-navigation.spec.ts",
+    "apps/office/src/framework/browser/presentation/ToolbarOverflow.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome checks cover selected widths and commands, not exhaustive desktop platform behavior."
+  ]
+}
