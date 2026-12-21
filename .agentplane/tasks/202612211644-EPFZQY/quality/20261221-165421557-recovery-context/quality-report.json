@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211644-EPFZQY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T16:54:21.557Z",
+  "verdict": "pass",
+  "summary": "Writer Shift travel respects table boundaries and reversal.",
+  "evaluated_sha": "9e4698ffe590dd284d014628210fb5860ce0393c",
+  "blueprint_digest": "a074792a53a20a2ec329e2a4b1ae41ec5c52349fcd013248756eb83594b9530a",
+  "findings": [
+    "Both axes retain the anchor cell on reversal. Ordinary and Escape movement, mouse reversal, adjacent and nested tables and vertical text remain covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211644-EPFZQY/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-selection.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Writer tests and Chrome only. No full suite."
+  ]
+}
