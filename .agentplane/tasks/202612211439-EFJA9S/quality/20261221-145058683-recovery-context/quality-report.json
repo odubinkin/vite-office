@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211439-EFJA9S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T14:50:58.683Z",
+  "verdict": "pass",
+  "summary": "Writer content travel follows screen geometry and resolves split paragraph ownership.",
+  "evaluated_sha": "c67c66e7ea34f9b0a216c6734dba4cc98504c0fe",
+  "blueprint_digest": "a0f0e9a0cac35a63e87e08a632cabe0620fa75afcac86dcf43b51056b66f1ef5",
+  "findings": [
+    "The active fragment now follows native right-margin affinity. Chrome retained the second column through repeated screen moves and returned to the original caret."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211439-EFJA9S/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/e2e/writer-viewport.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Validated mounted text and table travel in Chrome. Other rendering engines, rotated text and selected floating frames are not exhaustively covered."
+  ]
+}
