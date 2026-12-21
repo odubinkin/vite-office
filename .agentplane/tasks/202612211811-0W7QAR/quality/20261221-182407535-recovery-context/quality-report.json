@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211811-0W7QAR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:24:07.535Z",
+  "verdict": "pass",
+  "summary": "Writer cell, table and document selection handles vertically merged endpoints.",
+  "evaluated_sha": "1eb5c5d8dc88d2c1d756c376f99c3ead3d96da1c",
+  "blueprint_digest": "7a4a004bb87ee64fba0323ce2dff784f3bb0e9a8f063438a9d77ca066083c094",
+  "findings": [
+    "Chrome now selects all visible text and permits replacement and undo while protected selections remain blocked."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211811-0W7QAR/README.md",
+    "apps/office/e2e/writer-native-select-all.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-merge-cells.test.tsx",
+    "apps/office/src/sw/source/core/table/native-independent-table-selection.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage focuses on flat tables with signed row spans. Nested table traversal was not verified."
+  ]
+}
