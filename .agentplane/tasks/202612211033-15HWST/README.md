@@ -1,10 +1,11 @@
 ---
 id: "202612211033-15HWST"
 title: "Keep Writer table travel and selection visible"
-status: "DOING"
+result_summary: "Kept active Writer table endpoints and preferred inline positions during keyboard travel."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "Verified reverse and forward traversal, active box reveal, short paragraph positioning and soft wraps."
-commit: null
+commit:
+  hash: "dc72d955d29f1053a80644e0ecb696a2f5d3b4cb"
+  message: "🐛 15HWST code: follow Writer table travel and preserve the inline position across short lines"
 comments:
   -
     author: "CODER"
     body: "Start: verify Writer keyboard travel through tall cells, selection and offscreen destinations."
+  -
+    author: "CODER"
+    body: "Verified: Writer table keyboard travel and selection passed focused unit and mounted Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified dc72d955d with 55 targeted unit tests, 21 Chrome cases, scoped lint, build, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T10:41:58.489Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table keyboard travel and selection passed focused unit and mounted Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:40:50.603Z"
+doc_updated_at: "2026-12-21T10:41:58.490Z"
 doc_updated_by: "CODER"
 description: "Compare existing Tab and arrow handling across Writer cell edges and tall paragraphs to upstream. Fix selection direction, preferred position and scrolling where reproduced."
 sections:
