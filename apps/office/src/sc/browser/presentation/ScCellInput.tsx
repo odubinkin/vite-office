@@ -272,6 +272,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
         ref={rich}
         role="textbox"
         aria-label={props.label}
+        data-office-retain-editor-focus=""
         aria-multiline="true"
         contentEditable="plaintext-only"
         onInput={
@@ -306,6 +307,7 @@ export function ScCellInput(props: ScCellInputProps): React.JSX.Element {
     <input
       ref={plain}
       aria-label={props.label}
+      data-office-retain-editor-focus=""
       value={props.value}
       onChange={
         /** Forwards native input text and selection. @param event - Input event. @returns Nothing. */

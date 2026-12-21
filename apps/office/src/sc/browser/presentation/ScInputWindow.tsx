@@ -147,6 +147,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
         <textarea
           ref={input}
           aria-label="Input line"
+          data-office-retain-editor-focus=""
           value={props.inputText}
           rows={lines}
           wrap={wrap ? "soft" : "off"}

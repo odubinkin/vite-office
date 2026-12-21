@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { BrowserCommandSource } from "./command-surface";
 import { CommandButton, CommandToolbarItems, type CommandIcon } from "./CommandToolbar";
+import { OfficeToolbar } from "./OfficeToolbar";
 
 const definition = {
   execute: /** Implements the inert descriptor. @returns Undefined. */ () => undefined,
@@ -144,4 +145,31 @@ describe("CommandToolbar", /** Groups generic toolbar behavior. @returns Nothing
     expect(screen.getByTestId("command-icon")).toBeInTheDocument();
     expect(screen.queryByText("Special 1")).not.toBeInTheDocument();
   });
+});
+
+it("retains editor focus only on primary presses over docked tools", /** Checks cancellation of the browser focus transfer, including icon hit targets. @returns Nothing. */ () => {
+  const { unmount } = render(
+    <>
+      <input aria-label="Editor" data-office-retain-editor-focus="" />
+      <OfficeToolbar label="Tools" className="">
+        <button type="button">
+          <svg data-testid="primary-tool" />
+        </button>
+        <button type="button" aria-haspopup="menu">
+          Popup
+        </button>
+        <input aria-label="Font" role="combobox" aria-expanded="false" />
+      </OfficeToolbar>
+    </>,
+  );
+  const icon = screen.getByTestId("primary-tool"),
+    font = screen.getByLabelText("Font");
+  screen.getByLabelText("Editor").focus();
+  expect(fireEvent.mouseDown(icon, { button: 0 })).toBe(false);
+  expect(fireEvent.mouseDown(icon, { button: 2 })).toBe(true);
+  expect(fireEvent.mouseDown(screen.getByText("Popup"))).toBe(true);
+  expect(fireEvent.mouseDown(font)).toBe(true);
+  font.focus();
+  expect(fireEvent.mouseDown(icon, { button: 0 })).toBe(true);
+  unmount();
 });

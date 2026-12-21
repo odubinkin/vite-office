@@ -404,6 +404,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         ref={grid}
         dir={sheetRtl ? "rtl" : "ltr"}
         role="grid"
+        data-office-retain-editor-focus=""
         data-calc-paintbrush={props.paintbrush || undefined}
         aria-label="Spreadsheet"
         aria-rowcount={document.MaxRow() + 1 + Number(headers)}

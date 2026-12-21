@@ -1,5 +1,5 @@
 /** @fileoverview Horizontal VCL ToolBox travel for docked document toolbars. */
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import { clipped, toolbarPlacement } from "./toolbar-clipping";
 import { ToolbarOverflow } from "./ToolbarOverflow";
@@ -37,6 +37,22 @@ export function OfficeToolbar({
   className: string;
   focusDocument?: (() => void) | undefined;
 }): React.JSX.Element {
+  /** Keep the current edit client while pressing a primary tool. Popup controls and keyboard traversal manage their own focus. @param event - Toolbox press. @returns Nothing. */
+  function mouseDown(event: MouseEvent<HTMLDivElement>): void {
+    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    const bar = event.currentTarget;
+    const button = event.target.closest("button");
+    if (!button || !owned(button, bar) || button.matches("[aria-haspopup], [aria-expanded]"))
+      return;
+    const active = bar.ownerDocument.activeElement;
+    if (
+      active?.matches("[data-office-retain-editor-focus]") ||
+      (active instanceof HTMLElement &&
+        active.isContentEditable &&
+        active.closest("[data-office-retain-editor-focus]"))
+    )
+      event.preventDefault();
+  }
   /** Routes unconsumed toolbox keys, preserving native text editing and popup ownership. @param event - Actual key. @returns Nothing. */
   function keyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const bar = event.currentTarget,
@@ -99,7 +115,13 @@ export function OfficeToolbar({
     toolbarPlacement(next).scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
   return (
-    <div role="toolbar" aria-label={label} className={className} onKeyDown={keyDown}>
+    <div
+      role="toolbar"
+      aria-label={label}
+      className={className}
+      onKeyDown={keyDown}
+      onMouseDown={mouseDown}
+    >
       <ToolbarOverflow key={label}>{children}</ToolbarOverflow>
     </div>
   );

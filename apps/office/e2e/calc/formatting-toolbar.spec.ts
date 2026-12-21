@@ -173,3 +173,54 @@ test("Calc Number Format panel uses an image button without overflowing the titl
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Format Cells" })).toBeVisible();
 });
+
+test("Calc toolbar press keeps arrow travel and typing on the grid", /** Checks the primary command, split action and undo focus. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1800, height: 850 });
+  await page.goto("/calc");
+  const grid = page.getByRole("grid"),
+    name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click();
+  await expect(grid).toBeFocused();
+  for (const [command, address] of [
+    ["Bold", "C2"],
+    ["Currency", "D2"],
+    ["Undo", "D2"],
+  ] as const) {
+    await page.getByRole("button", { name: command, exact: true }).click();
+    await expect(grid).toBeFocused({ timeout: 1600 });
+    await page.keyboard.press("ArrowRight");
+    await expect(name).toHaveValue(address, { timeout: 1600 });
+  }
+  await page.keyboard.type("37");
+  await page.keyboard.press("Enter");
+  await expect(grid.getByRole("gridcell", { name: /^D2(?:\s|$)/ })).toHaveText("37", {
+    timeout: 1800,
+  });
+});
+
+for (const editor of ["Edit cell A1", "Input line"]) {
+  test(`Calc toolbar press retains the ${editor} text selection`, /** Checks live edit ownership as the selection becomes rich text. @param fixtures - Browser fixtures. @param fixtures.page - Calc workspace. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/calc");
+    const input = page.getByRole("textbox", { name: editor, exact: true });
+    if (editor === "Input line") await input.click();
+    else await page.getByRole("grid").press("F2");
+    await expect(input).toBeFocused({ timeout: 2000 });
+    await page.keyboard.type("abc");
+    await page.keyboard.press("Shift+ArrowLeft");
+    for (const command of ["Bold", "Italic"]) {
+      const button = page.getByRole("button", { name: command, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+      await expect(input).toBeFocused({ timeout: 1600 });
+    }
+    await page.keyboard.type("Z");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("gridcell", { name: /^A1(?:\s|$)/ })).toHaveText("abZ", {
+      timeout: 1800,
+    });
+  });
+}
