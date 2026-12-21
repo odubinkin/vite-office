@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211655-TARPFS",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:02:25.920Z",
+  "verdict": "pass",
+  "summary": "Sheet bar matches the reviewed VCL press and wheel paths.",
+  "evaluated_sha": "2749c3f78df6ce8e870b65e8dbf8da321bd41f88",
+  "blueprint_digest": "29fd7bb6be8054d5a8ce6b8f23e0afe7710ac46c88f403d67e0cde89104af792",
+  "findings": [
+    "Both previously failing browser cases passed including RTL and blank-strip group handling."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211655-TARPFS/README.md",
+    "apps/office/e2e/calc/sheet-tabs.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-sheet-commands.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome coverage does not exercise every platform input device."
+  ]
+}
