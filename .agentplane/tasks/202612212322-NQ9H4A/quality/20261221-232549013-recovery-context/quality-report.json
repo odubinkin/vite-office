@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212322-NQ9H4A",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:25:49.013Z",
+  "verdict": "pass",
+  "summary": "Calc range extension uses bounded visibility and protection lookups for long selections.",
+  "evaluated_sha": "8e087bdd3044a97e04a8b11492897f46d9c2426d",
+  "blueprint_digest": "556435a1af91a38161633a156754d3d7c68356fd59e39f54ec2fe0e543c8904c",
+  "findings": [
+    "Preserves hidden run overshoot, protected visible stops and actual data endpoints in the covered cases."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212322-NQ9H4A/README.md",
+    "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts",
+    "apps/office/e2e/calc/cell-selection.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Protected horizontal motion still checks per-column permissions. Lookup bounds are not a wall-clock benchmark."
+  ]
+}
