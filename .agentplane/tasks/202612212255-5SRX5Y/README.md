@@ -1,10 +1,11 @@
 ---
 id: "202612212255-5SRX5Y"
 title: "Audit Writer zoom and viewport anchoring"
-status: "DOING"
+result_summary: "Aligned Writer wheel scrolling with native line increments and physical page anchoring."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 9
+revision: 10
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/use-writer-page-viewport.ts"
   findings:
     - "Chrome checks cover discrete wheel modes including two visible pages, blank page skipping and retained text selection."
-commit: null
+commit:
+  hash: "9af59e4dac851b5b9aae73260c84515bd874a8aa"
+  message: "🐛 5SRX5Y code: follow Writer scrollbar steps and physical pages on discrete wheel input"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer status and wheel zoom anchoring in long paged documents."
+  -
+    author: "CODER"
+    body: "Verified: Passed 19 Writer tests and 7 targeted Chrome scenarios plus build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9af59e4da with 19 Writer tests and 7 targeted Chrome checks including automatic blanks, horizontal offset and editing on later pages. Typecheck, lint and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T23:00:45.381Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 19 Writer tests and 7 targeted Chrome scenarios plus build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:59:35.864Z"
+doc_updated_at: "2026-12-21T23:00:45.382Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer status zoom and wheel zoom in long documents against native viewport behavior. Fix confirmed discrepancies and verify focused paths."
 sections:
