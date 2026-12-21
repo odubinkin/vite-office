@@ -138,3 +138,94 @@ test("Writer copies and cuts a row as a table and pastes into existing boxes", /
   await expect(first).toHaveText("First");
   await expect(second).toHaveText("Second");
 });
+
+test("Writer paste stays in column C below a horizontal merge in A1 and B1", /** Checks actual mixed row widths through Merge Cells and relative paste. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "3 columns, 2 rows", exact: true }).click();
+  const table = page.getByRole("table", { name: "Table1" });
+  const top = table.locator("tr").first().locator("td, th");
+  const bottom = table.locator("tr").last().locator("td, th");
+  await bottom.nth(1).click();
+  await page.keyboard.type("Keep");
+  await top.first().click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(table.locator('[data-writer-editor-selected="true"]')).toHaveCount(2, {
+    timeout: 2500,
+  });
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  await expect(top).toHaveCount(2);
+  await top.last().click();
+  await top.last().evaluate(
+    /** Pastes two rows at the single native caret. @param cell - Top right box. @returns Nothing. */ (
+      cell,
+    ) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData(
+        "text/html",
+        "<table><tr><td>Alpha</td></tr><tr><td>Beta</td></tr></table>",
+      );
+      cell.dispatchEvent(
+        new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+      );
+    },
+  );
+  await expect(top.last()).toHaveText("Alpha", { timeout: 2500 });
+  await expect(bottom.nth(1)).toHaveText("Keep", { timeout: 2500 });
+  await expect(bottom.last()).toHaveText("Beta");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(bottom.last()).toHaveText("");
+  await expect(top).toHaveCount(2);
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(bottom.last()).toHaveText("Beta");
+  await expect(bottom.nth(1)).toHaveText("Keep");
+});
+
+test("Writer row paste leaves a vertical merge untouched and retains the third source column", /** Checks the mouse row selection over a covered middle cell. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "3 columns, 2 rows", exact: true }).click();
+  const table = page.getByRole("table", { name: "Table1" });
+  const middle = table.locator("tr").first().locator("td, th").nth(1);
+  const bottom = table.locator("tr").last().locator("td, th");
+  await middle.click();
+  await page.keyboard.type("Keep");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(table.locator('[data-writer-editor-selected="true"]')).toHaveCount(2, {
+    timeout: 2500,
+  });
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  await expect(bottom).toHaveCount(2);
+  await selectBrowserTableRow(page, "Table1", 2);
+  await expect(table.locator('[data-writer-editor-selected="true"]')).toHaveCount(2, {
+    timeout: 2500,
+  });
+  await bottom.first().evaluate(
+    /** Delivers one row across the hidden box. @param cell - Left selected cell. @returns Nothing. */ (
+      cell,
+    ) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData(
+        "text/html",
+        "<table><tr><td>Alpha</td><td>Skip</td><td>Gamma</td></tr></table>",
+      );
+      cell.dispatchEvent(
+        new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+      );
+    },
+  );
+  await expect(bottom.first()).toHaveText("Alpha", { timeout: 2500 });
+  await expect(bottom.last()).toHaveText("Gamma", { timeout: 2500 });
+  await expect(middle).toHaveText("Keep");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(bottom.last()).toHaveText("");
+  await expect(middle).toHaveText("Keep");
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(bottom.last()).toHaveText("Gamma");
+});

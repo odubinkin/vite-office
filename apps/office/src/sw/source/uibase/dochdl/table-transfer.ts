@@ -64,7 +64,13 @@ export function pasteClipboardTable(
     ) => line.GetTabBoxes().includes(first),
   );
   if (start < 0) return false;
-  const anchor = lines[start]?.GetTabBoxes().indexOf(first) ?? -1;
+  // TableStructure compares column spans over the union of row edges. Comparing
+  // the same edges directly keeps exact twip boundaries on independently sized rows.
+  let left = 0;
+  for (const box of lines[start]?.GetTabBoxes() ?? []) {
+    if (box === first) break;
+    left += box.GetFrameSize().GetWidth();
+  }
   const selected = new Set(selection);
   const single = selected.size === 1;
   const extra = single ? Math.max(0, start + source.length - lines.length) : 0;
@@ -74,10 +80,19 @@ export function pasteClipboardTable(
     const row = source[(index - start) % source.length];
     const boxes = table?.GetTabLines()[index]?.GetTabBoxes();
     if (!row || !boxes) return false;
-    let column = 0;
+    let right = 0;
+    let origin = -1;
     for (const [i, box] of boxes.entries()) {
-      if (single ? i < anchor || column >= row.length : !selected.has(box)) continue;
-      const paste = row[column++ % row.length];
+      if (single) {
+        right += box.GetFrameSize().GetWidth();
+        if (right <= left) continue;
+      } else if (!selected.has(box)) continue;
+      if (origin < 0) origin = i;
+      // A covered box still occupies its source position, even when the row
+      // selection contains only its visible neighbors.
+      const column = i - origin;
+      if (single && column >= row.length) break;
+      const paste = row[column % row.length];
       if (!paste || box.getRowSpan() < 1) continue;
       const owner = box.GetStartNode();
       if (

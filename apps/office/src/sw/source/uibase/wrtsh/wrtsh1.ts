@@ -1042,7 +1042,7 @@ export class SwWrtShell extends SwFEShell {
   }
   /** Publishes shell-local selection state invalidation. @returns Nothing. */
   private NotifySelection(): void {
-    this.tableCursor?.NewTableSelection();
+    if (this.tableCursor?.IsCursorMovedUpdate()) this.tableCursor.NewTableSelection();
     if (!this.IsInRepeatedHeadline()) this.SetInRepeatedHeadline(false);
     this.CheckTableBoxContent();
     this.CallSwClientNotify({ kind: "cursor-selection-changed" });

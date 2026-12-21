@@ -367,3 +367,75 @@ it("keeps a changed non-leading cell when a platform cut completes late", /** Pr
   expect(nodes[4]?.GetText()).toBe("Changed");
   expect(nodes[7]?.GetText()).toBe("Cell7");
 });
+
+it("resolves the paste anchor by the first right edge beyond it on each row", /** Checks exact native widths across nonmatching grid boundaries. @returns Nothing. */ () => {
+  const { shell, boxes, nodes } = fixture(false, false);
+  for (const [index, width] of [2000, 2000, 2000, 999, 1001, 4000, 2001, 1999, 2000].entries()) {
+    const box = required(boxes[index]);
+    const size = box.GetFrameSize();
+    size.SetWidth(width);
+    box.SetFrameSize(size);
+  }
+  const point = new SwPosition(required(nodes[1]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  const structuralHtml = "<table><tr><td>A</td></tr><tr><td>B</td></tr><tr><td>C</td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  expect(boxes[1]?.GetParagraphs()[0]?.GetText()).toBe("A");
+  expect(boxes[4]?.GetParagraphs()[0]?.GetText()).toBe("Cell4");
+  expect(boxes[5]?.GetParagraphs()[0]?.GetText()).toBe("B");
+  expect(boxes[6]?.GetParagraphs()[0]?.GetText()).toBe("C");
+  expect(boxes[7]?.GetParagraphs()[0]?.GetText()).toBe("Cell7");
+  expect(shell.Undo()).toBe(true);
+  expect(boxes[5]?.GetParagraphs()[0]?.GetText()).toBe("Cell5");
+  expect(boxes[6]?.GetParagraphs()[0]?.GetText()).toBe("Cell6");
+});
+
+it("consumes the source column under a vertical merge without writing its covered box", /** Checks that a covered cell never steals the value of a visible neighbor. @returns Nothing. */ () => {
+  const { shell, boxes, nodes } = fixture(false, false);
+  required(boxes[0]).setRowSpan(2);
+  required(boxes[3]).setRowSpan(-1);
+  const point = new SwPosition(required(nodes[0]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  const structuralHtml =
+    "<table><tr><td>A</td><td>B</td></tr><tr><td>Hidden</td><td>D</td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  expect(boxes[0]?.GetParagraphs()[0]?.GetText()).toBe("A");
+  expect(boxes[1]?.GetParagraphs()[0]?.GetText()).toBe("B");
+  expect(boxes[3]?.GetParagraphs()[0]?.GetText()).toBe("Cell3");
+  expect(boxes[4]?.GetParagraphs()[0]?.GetText()).toBe("D");
+  expect(shell.Undo()).toBe(true);
+  expect(boxes[4]?.GetParagraphs()[1]?.GetText()).toBe("Tail4");
+  expect(boxes[0]?.getRowSpan()).toBe(2);
+});
+
+it("keeps a covered position between the visible ends of a selected row", /** Checks the gap filled by TableStructure::addBox. @returns Nothing. */ () => {
+  const { shell, boxes, nodes } = fixture(false, false);
+  required(boxes[1]).setRowSpan(2);
+  required(boxes[4]).setRowSpan(-1);
+  const point = new SwPosition(required(nodes[3]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  expect(selectTableRow(new SwEditWin(shell.GetView()), required(nodes[3]).GetIndex())).toBe(true);
+  expect(shell.GetTableSel()).toEqual([boxes[3], boxes[5]]);
+  const structuralHtml = "<table><tr><td>A</td><td>Skip</td><td>C</td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  expect(boxes[3]?.GetParagraphs()[0]?.GetText()).toBe("A");
+  expect(boxes[4]?.GetParagraphs()[0]?.GetText()).toBe("Cell4");
+  expect(boxes[5]?.GetParagraphs()[0]?.GetText()).toBe("C");
+  expect(shell.Undo()).toBe(true);
+  expect(boxes[5]?.GetParagraphs()[0]?.GetText()).toBe("Cell5");
+});

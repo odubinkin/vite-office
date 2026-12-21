@@ -305,7 +305,9 @@ function ReadStructuralFragment(
     const last = blocks.at(-1)?.GetTextNode();
     const limit = last?.Len() === 0 ? last.GetIndex() : stage.EndOfSectionIndex();
     const table = blocks[0];
-    const cursor = shell.GetCursor();
+    // Temporary parser nodes shift document indices. Resolving the editing
+    // ring here would rebuild an unchanged table selection from its endpoints.
+    const cursor = shell.getShellCursor();
     if (
       table instanceof SwTableNode &&
       table.EndOfSectionIndex() + 1 === limit &&
