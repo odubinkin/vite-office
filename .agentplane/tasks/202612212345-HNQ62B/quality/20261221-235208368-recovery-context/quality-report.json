@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212345-HNQ62B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:52:08.368Z",
+  "verdict": "pass",
+  "summary": "Writer table selection survives scrolling across pages and tracks outside the visible region.",
+  "evaluated_sha": "818c1e7a92a56fb245521d77e779f24563349cfe",
+  "blueprint_digest": "dc1e7dfffcc8c985edefaea9dbcbb1d1abf6404bd794d8977860fbf9a46d07f2",
+  "findings": [
+    "Cross-page and stationary pointer reproductions passed along with existing RTL and vertical writing cases."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212345-HNQ62B/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-table-selection-drag.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser projection uses the measured cell edge as the content limit. Exact native scroll distances in unusually tall cells and accelerated timing across platforms remain unverified."
+  ]
+}
