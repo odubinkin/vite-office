@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210957-VBXWMZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:01:09.108Z",
+  "verdict": "pass",
+  "summary": "Writer Find reveals distant lines without taking the query caret.",
+  "evaluated_sha": "b75a73cea6ff8211120fb92cbf1bae55a66c60fb",
+  "blueprint_digest": "1ce15126d2d9cf1f4fbef06914134094a4b572c544e00fb1df355b398591820d",
+  "findings": [
+    "The browser canvas now follows the painted match and remains stationary after a miss."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210957-VBXWMZ/README.md",
+    "apps/office/e2e/writer-search-toolbar.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Input-focused match reveal relies on custom highlight support."
+  ]
+}
