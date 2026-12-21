@@ -420,3 +420,34 @@ it("targets the absolute boundary from a merged origin for shifted Home and End"
   cleanup();
   session.Close();
 });
+
+it("scrolls the grid wheel by complete lines and pages through hidden rows", /** Exercises VCL partial line accumulation and pane dimensions through the real event listener. @returns Nothing. */ () => {
+  const { session, c, table } = fixture(300, 122);
+  table.SetRowHidden(3, 3, true);
+  table.SetRowHeightOnly(4, 4, 600);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  try {
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: 0.5 });
+    expect(c.viewport.firstRow).toBe(0);
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: 0.5 });
+    expect(c.viewport.firstRow).toBe(1);
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: 2 });
+    expect(c.viewport.firstRow).toBe(4);
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: -1 });
+    expect(c.viewport.firstRow).toBe(2);
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: -2 });
+    expect(c.viewport.firstRow).toBe(0);
+    fireEvent.wheel(grid, { deltaMode: 2, deltaY: 1 });
+    expect(c.viewport.firstRow).toBe(5);
+    fireEvent.wheel(grid, { deltaMode: 2, deltaY: -1 });
+    expect(c.viewport.firstRow).toBe(0);
+    fireEvent.wheel(grid, { deltaMode: 1, deltaY: 2, shiftKey: true });
+    expect(c.viewport.firstColumn).toBe(2);
+    expect(c.viewport.firstRow).toBe(0);
+    expect(c.Address()).toBe("A1");
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});

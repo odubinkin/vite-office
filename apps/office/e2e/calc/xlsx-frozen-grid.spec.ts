@@ -213,3 +213,31 @@ test("Calc freezes the first row from View even when it is scrolled out of the g
     /<pane xSplit="0" ySplit="1" [^>]*state="frozen"\/>/u,
   );
 });
+
+test("Calc wheel moves only the unfrozen axes under the pointer", /** Checks the wheel across each band of a frozen sheet. @param fixtures - Browser fixture. @param fixtures.page - Calc sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  const { grid, corner } = await openFrozenGrid(page);
+  const fixedColumn = grid.locator('[data-calc-column="0"][data-calc-row="13"]');
+  const fixedRow = grid.locator('[data-calc-column="7"][data-calc-row="0"]');
+  const top = await fixedRow.boundingBox({ timeout: 1500 }),
+    left = await fixedColumn.boundingBox({ timeout: 1500 });
+  if (!top || !left) throw new Error("Missing frozen cells");
+  await corner.hover({ timeout: 3000 });
+  await page.mouse.wheel(25, 25);
+  await fixedColumn.hover({ timeout: 3000 });
+  await page.mouse.wheel(25, 25);
+  await expect
+    .poll(async () => (await fixedColumn.boundingBox({ timeout: 1500 }))?.y, { timeout: 2500 })
+    .toBe(left.y - 25);
+  await expect.poll(() => fixedRow.boundingBox({ timeout: 1500 }), { timeout: 2500 }).toEqual(top);
+  await fixedRow.hover({ timeout: 3000 });
+  await page.mouse.wheel(25, 25);
+  await expect
+    .poll(async () => (await fixedRow.boundingBox({ timeout: 1500 }))?.x, { timeout: 2500 })
+    .toBe(top.x - 25);
+  await expect
+    .poll(async () => (await fixedColumn.boundingBox({ timeout: 1500 }))?.y, { timeout: 2500 })
+    .toBe(left.y - 25);
+  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("F11");
+});

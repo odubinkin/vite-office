@@ -426,6 +426,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         tabIndex={0}
         {...(props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers)}
         onPointerDownCapture={noteOverlay.hide}
+        onWheelCapture={noteOverlay.hide}
         onScroll={(event) => {
           noteOverlay.hide();
           props.onScroll(event);
