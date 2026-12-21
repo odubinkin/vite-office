@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212007-1ZKP35",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:15:03.921Z",
+  "verdict": "pass",
+  "summary": "Writer edge selection stays with direct text and nested mouse resizing accepts both axes.",
+  "evaluated_sha": "50cf8305397656734369d71907acde7c81ff1534",
+  "blueprint_digest": "1c1c5130d6ca0bf6d73b5850c8a7381bb4a64766492980f788a3606cc7e2081b",
+  "findings": [
+    "Chrome verified both dimensions and undo in a nested ODT. Unit tests cover direct text after a child table and no direct text."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212007-1ZKP35/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/core/frmedt/native-table-mouse.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser fixture covers one nesting level in a body table. Vertical writing and fly frames were not verified."
+  ]
+}
