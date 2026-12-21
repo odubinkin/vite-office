@@ -8,7 +8,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { PanelsTopLeft, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
+import closeImage from "../../../icon-themes/colibre_svg/vcl/res/closedoc.svg";
+import propertiesImage from "../../../icon-themes/colibre_svg/cmd/lc_configuredialog.svg";
+import stylesImage from "../../../icon-themes/colibre_svg/cmd/lc_designerdialog.svg";
 import { SidebarFocusContext, SidebarFocusManager } from "./SidebarFocusManager";
 import { SidebarDockingWindow } from "./SidebarDockingWindow";
 
@@ -23,7 +25,7 @@ interface SidebarAlternateDeck {
   readonly title: string;
   readonly ariaLabel: string;
   readonly children: ReactNode;
-  readonly icon?: LucideIcon;
+  readonly icon?: string;
   readonly retain?: boolean;
 }
 
@@ -180,6 +182,7 @@ export function SidebarDeck({
           </h2>
           <button
             aria-label={closeLabel}
+            title={closeLabel}
             className="grid size-7 shrink-0 place-items-center rounded hover:bg-slate-100"
             onClick={
               /** Requests a closed deck while retaining the tab bar and children. @returns Nothing. */ () =>
@@ -189,7 +192,7 @@ export function SidebarDeck({
             ref={closeRef}
             type="button"
           >
-            <X aria-hidden size={16} />
+            <img alt="" src={closeImage} width={8} height={8} draggable={false} />
           </button>
         </header>
         <div
@@ -225,13 +228,14 @@ export function SidebarDeck({
           /** Renders each original deck tab in rail order. @param styles - Whether this is the Styles tab. @returns Native deck button. */
           (styles) => {
             const active = styles === Boolean(activeStyles);
-            const Icon = styles ? (secondaryDeck?.icon ?? PanelsTopLeft) : SlidersHorizontal;
+            const image = styles ? (secondaryDeck?.icon ?? stylesImage) : propertiesImage;
             const ref = styles ? stylesRef : propertiesRef;
             return (
               <button
                 key={String(styles)}
                 aria-controls={contentId}
                 aria-label={styles ? secondaryDeck?.title : title}
+                title={styles ? secondaryDeck?.title : title}
                 aria-pressed={active && isOpen}
                 className={`grid size-7 place-items-center rounded ${active && isOpen ? "bg-indigo-100 text-indigo-800" : "hover:bg-slate-100"}`}
                 onClick={
@@ -248,7 +252,7 @@ export function SidebarDeck({
                 }
                 type="button"
               >
-                <Icon aria-hidden size={16} />
+                <img alt="" src={image} width={24} height={24} draggable={false} />
               </button>
             );
           },

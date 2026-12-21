@@ -1,6 +1,7 @@
 /** @fileoverview Calc's sheet surface beside its Sfx Sidebar child and above the status bar. */
 import type { ReactNode } from "react";
-import { SquareFunction } from "lucide-react";
+import functionsImage from "../../../icon-themes/colibre_svg/cmd/lc_dbviewfunctions.svg";
+import closeImage from "../../../icon-themes/colibre_svg/vcl/res/closedoc.svg";
 import { SidebarDeck } from "../../../sfx2/browser/presentation/SidebarDeck";
 import {
   type BrowserCommandSource,
@@ -57,7 +58,7 @@ export function CalcSheetDock({
               alternateDeck={{
                 title: "Functions",
                 ariaLabel: "Calc Functions sidebar",
-                icon: SquareFunction,
+                icon: functionsImage,
                 retain: true,
                 children: (
                   <ScFunctionWin
@@ -89,6 +90,8 @@ export function CalcSheetDock({
               <button
                 type="button"
                 aria-label="Close Navigator"
+                title="Close Navigator"
+                className="grid size-7 place-items-center rounded hover:bg-slate-200"
                 onClick={
                   /** Closes Navigator and returns focus to the document. @returns Nothing. */ () => {
                     commandSource.Execute(NAVIGATOR_COMMAND);
@@ -96,7 +99,7 @@ export function CalcSheetDock({
                   }
                 }
               >
-                ×
+                <img src={closeImage} width={8} height={8} alt="" draggable={false} />
               </button>
             </div>
             <ScNavigatorDlg
