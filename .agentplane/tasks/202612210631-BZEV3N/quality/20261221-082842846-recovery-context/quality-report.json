@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210631-BZEV3N",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T08:28:42.846Z",
+  "verdict": "pass",
+  "summary": "Writer traversal regressions reproduced and fixed in 6f069be6d.",
+  "evaluated_sha": "6f069be6dbc50c7e8ce78be4b5d37ead576c2321",
+  "blueprint_digest": "11ca3bdb397b32a9d99d092c2c8634806c1531e462dc3ccc28b5e2e9553f3504",
+  "findings": [
+    "Actual caret positions, edits, protection and merged box destinations pass focused checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210631-BZEV3N/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/core/crsr/native-table-shell-owner.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome coverage does not certify other browser engines or every layout combination."
+  ]
+}
