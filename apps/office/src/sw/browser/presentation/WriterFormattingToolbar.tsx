@@ -214,10 +214,17 @@ function ParagraphStyleSelect({
     WRITER_COMMAND_IDS.styleApply,
     getCommandResource,
   );
+  const localization = useBrowserLocalization();
   const preview = useWriterStylePreviews(objectShell, paragraphStyleOptions, getCommandResource);
   return (
     <StyleToolboxSelect
       {...preview}
+      moreStyles={{
+        label: localization.GetText("writer.styles.more", "More Styles..."),
+        show: /** Opens the existing Styles deck without applying a paragraph style. @returns Nothing. */ () => {
+          commandSource.Execute(WRITER_COMMAND_IDS.manageStyles);
+        },
+      }}
       acceptName={
         /** Uses the entire native pool, not just visible rows, to choose Apply or NewByExample. @param name - Exact accepted name. @returns Nothing. */
         (name) => {

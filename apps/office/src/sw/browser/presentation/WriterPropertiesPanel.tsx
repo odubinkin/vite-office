@@ -84,6 +84,12 @@ export function WriterPropertiesPanel(
     <>
       <StylesPropertyPanel
         {...preview}
+        moreStyles={{
+          label: localization.GetText("writer.styles.more", "More Styles..."),
+          show: /** Opens the existing Styles deck without applying a paragraph style. @returns Nothing. */ () => {
+            props.commandSource.Execute(WRITER_COMMAND_IDS.manageStyles);
+          },
+        }}
         title={localization.GetText("writer.properties.style", "Style")}
         inSidebar
         tools={

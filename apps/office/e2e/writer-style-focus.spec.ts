@@ -202,3 +202,54 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("Writer style list opens More Styles without changing the current paragraph", /** Checks both tentative and direct selections. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const toolbar = page.getByRole("toolbar", { name: "Writer formatting toolbar" });
+  const styles = toolbar.getByRole("combobox", { name: "Paragraph style", exact: true });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 200, y: 130 } });
+  await page.keyboard.insertText("Keep my style");
+  await page.keyboard.press("Shift+Home");
+  await pickWriterStyle(styles, "Heading 1");
+  const paragraph = body.locator("[data-writer-paragraph-id]").first();
+  await expect(paragraph).toHaveAttribute("data-style", "heading-1");
+  await styles.press("Alt+ArrowDown");
+  const list = page.locator("id=" + (await styles.getAttribute("aria-controls")));
+  const more = list.getByRole("option").last();
+  await expect(more).toHaveText("More Styles...", { timeout: 1500 });
+  await more.click();
+  await expect(page.getByRole("toolbar", { name: "Style families" })).toBeVisible({
+    timeout: 2000,
+  });
+  await expect(styles).toHaveValue("Heading 1");
+  await expect(paragraph).toHaveAttribute("data-style", "heading-1");
+  await expect(paragraph).toHaveText("Keep my style");
+});
+
+test("Writer properties style list returns to the saved value before opening More Styles", /** Checks keyboard travel from a sidebar control. @param fixtures - Browser. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const properties = page.getByRole("complementary", { name: "Writer properties sidebar" });
+  const styles = properties.getByRole("combobox", { name: "Paragraph style", exact: true });
+  const toolbar = page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("combobox", { name: "Paragraph style", exact: true });
+  const original = await toolbar.inputValue();
+  await styles.press("Alt+ArrowDown");
+  const list = page.locator("id=" + (await styles.getAttribute("aria-controls")));
+  const count = await list.getByRole("option").count();
+  for (let index = 0; index < count && (await styles.inputValue()) !== "More Styles..."; index++)
+    await styles.press("ArrowDown");
+  await expect(styles).toHaveValue("More Styles...", { timeout: 1500 });
+  await expect(toolbar).toHaveValue(original);
+  await styles.press("Enter");
+  await expect(page.getByRole("button", { name: "Paragraph Styles", exact: true })).toBeFocused({
+    timeout: 2500,
+  });
+  await expect(toolbar).toHaveValue(original);
+  await expect(list).toHaveCount(0);
+});

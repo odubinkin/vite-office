@@ -5,6 +5,7 @@ import type { StyleToolboxEntry } from "./style-toolbox-control";
 
 /** Original frame-owned style pool lookup and dispatch ports. */
 export interface StyleToolboxSelectProps {
+  readonly moreStyles?: { readonly label: string; readonly show: () => void };
   readonly popupWidth?: number;
   readonly options: readonly StyleToolboxEntry[];
   readonly value: string;
@@ -24,28 +25,51 @@ export function StyleToolboxSelect(props: StyleToolboxSelectProps): React.JSX.El
     /** Resolves the actual document style identity. @param entry - Pool row. @returns Match. */
     (entry) => entry.id === props.value,
   );
+  const more = props.moreStyles;
+  const rows = more ? [...props.options, more] : props.options;
   return (
     <ComboBox
       {...(props.popupWidth === undefined ? {} : { popupWidth: props.popupWidth })}
       resetKey={props.options}
-      options={props.options}
+      options={rows}
       value={current === undefined ? "" : props.getLabel(current)}
       enabled={props.enabled}
       label={props.label}
-      getText={props.getLabel}
+      getText={
+        /** Resolves the command caption without creating a pool entry. @param row - Style or action. @returns Accessible text. */ (
+          row,
+        ) => ("show" in row ? row.label : props.getLabel(row))
+      }
       getId={
         /** Supplies native identity independently of translated display text. @param entry - Pool row. @returns Identity. */
-        (entry) => entry.id
+        (entry) => ("show" in entry ? "more" : "style:" + entry.id)
       }
-      {...(props.renderItem === undefined ? {} : { renderItem: props.renderItem })}
+      renderItem={
+        /** Only real styles use the document preview. @param row - Visible row. @param selected - Current list selection. @returns Row content. */ (
+          row,
+          selected,
+        ) =>
+          "show" in row
+            ? row.label
+            : props.renderItem
+              ? props.renderItem(row, selected)
+              : props.getLabel(row)
+      }
       onAccept={
-        /** Releases focus before dispatch, preserving raw names for creation. @param text - Accepted text. @param release - Whether controller focus release is requested. @returns Nothing. */
-        (text, release) => {
-          const entry = props.options.find(
-            /** Translates visible names to real pool identities. @param style - Pool row. @returns Match. */
-            (style) => props.getLabel(style) === text,
-          );
+        /** Releases focus before dispatch, preserving raw names for creation. @param text - Accepted text. @param release - Whether controller focus release is requested. @param row - Explicitly accepted row. @returns Nothing. */
+        (text, release, row) => {
           if (release) props.focusDocument?.();
+          if (row && "show" in row) {
+            // SvxStyleBox posts ShowMoreHdl after popup dismissal and focus release.
+            queueMicrotask(row.show);
+            return;
+          }
+          const entry =
+            row ??
+            props.options.find(
+              /** Translates visible names to real pool identities. @param style - Pool row. @returns Match. */
+              (style) => props.getLabel(style) === text,
+            );
           if (entry !== undefined) props.applyStyle(entry);
           else props.acceptName(text);
         }

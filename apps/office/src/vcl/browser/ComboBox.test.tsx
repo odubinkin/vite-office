@@ -49,7 +49,7 @@ it("travels through repeated recent/main rows by row identity and skips their se
     ),
   ).toHaveLength(1);
   fireEvent.keyDown(box, { key: "Enter" });
-  expect(accept).toHaveBeenCalledWith("Beta", true);
+  expect(accept).toHaveBeenCalledWith("Beta", true, rows[1]);
 });
 afterEach(
   /** Releases real DOM fixtures and geometry instrumentation. @returns Nothing. */ () => {
@@ -116,7 +116,7 @@ it("keeps custom rows outside clipping containers with actual accessible active 
   expect(f.list).toBeInTheDocument();
   fireEvent.mouseDown(beta);
   fireEvent.click(beta);
-  expect(f.accept).toHaveBeenCalledWith("Beta", true);
+  expect(f.accept).toHaveBeenCalledWith("Beta", true, rows[1]);
   expect(f.list).not.toBeInTheDocument();
 });
 

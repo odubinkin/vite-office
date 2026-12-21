@@ -26,7 +26,7 @@ export interface ComboBoxProps<T> {
   readonly label: string;
   readonly getText: (entry: T) => string;
   readonly getId: (entry: T) => string;
-  readonly onAccept: (text: string, release: boolean) => void;
+  readonly onAccept: (text: string, release: boolean, entry: T | undefined) => void;
   readonly onCancel: () => boolean;
   readonly renderItem?: (entry: T, selected: boolean) => ReactNode;
 }
@@ -83,12 +83,12 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
     },
     [travelIndex],
   );
-  /** Releases focus before dispatch, preserving the exact raw typed name. @param text - Accepted entry text. @param release - Whether Tab suppresses explicit document focus. @returns Nothing. */
-  function accept(text: string, release: boolean): void {
+  /** Releases focus before dispatch, preserving the exact raw typed name. @param text - Accepted entry text. @param release - Whether Tab suppresses explicit document focus. @param entry - Explicitly chosen row, distinct from a typed name. @returns Nothing. */
+  function accept(text: string, release: boolean, entry = rows[travelIndex]): void {
     if (!enabled) return;
     setDraft(undefined);
     setOpen(false);
-    props.onAccept(text, release);
+    props.onAccept(text, release, entry);
   }
   return (
     <span
@@ -245,7 +245,7 @@ export function ComboBox<T>(props: ComboBoxProps<T>): React.JSX.Element {
                     }
                     onClick={
                       /** Accepts the direct native row. @returns Nothing. */
-                      () => accept(getLabel(entry), true)
+                      () => accept(getLabel(entry), true, entry)
                     }
                   >
                     {props.renderItem === undefined

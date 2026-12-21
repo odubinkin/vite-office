@@ -149,12 +149,11 @@ describe("native style-box acceptance", /** Defines widget contracts. @returns N
   });
   it("leaves unrelated and modified keys to their owner", /** Checks native modifier admission. @returns Nothing. */ () => {
     const fixture = mount();
-    for (const overrides of [
-      { altKey: true },
-      { ctrlKey: true },
-      { metaKey: true },
-      { shiftKey: true },
-    ])
+    expect(press(fixture.box, "ArrowDown", { altKey: true }).defaultPrevented).toBe(true);
+    expect(fixture.box).toHaveAttribute("aria-expanded", "true");
+    expect(press(fixture.box, "ArrowUp", { altKey: true }).defaultPrevented).toBe(true);
+    expect(fixture.box).toHaveAttribute("aria-expanded", "false");
+    for (const overrides of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }])
       expect(press(fixture.box, "ArrowDown", overrides).defaultPrevented).toBe(false);
     expect(press(fixture.box, "F10").defaultPrevented).toBe(false);
     expect(fixture.box).toHaveValue("Owned: & 字");
@@ -300,4 +299,55 @@ it("passes custom style rows through the common widget while resolving actual st
   expect(screen.getByText("b preview")).toHaveAttribute("data-active", "true");
   fireEvent.click(screen.getByRole("option", { name: "Owned: & 字" }));
   expect(applied).toEqual([options[1]]);
+});
+
+it("keeps a custom style named More Styles... distinct from the trailing action", /** Verifies row identity, keyboard dismissal and posted dispatch. @returns Completion. */ async () => {
+  const label = "More Styles...";
+  const styles = [...options, { id: "more", name: label }];
+  const trace: string[] = [];
+  render(
+    <StyleToolboxSelect
+      value="c"
+      options={styles}
+      label="Style"
+      enabled
+      getLabel={/** Reads a style. @param row - Pool entry. @returns Name. */ (row) => row.name}
+      applyStyle={
+        /** Captures a pool entry. @param row - Entry. @returns Nothing. */ (row) => {
+          trace.push(row.id);
+        }
+      }
+      acceptName={
+        /** Records free text. @param name - Typed value. @returns Nothing. */ (name) => {
+          trace.push("new:" + name);
+        }
+      }
+      focusDocument={
+        /** Records a focus transfer. @returns Nothing. */ () => {
+          trace.push("focus");
+        }
+      }
+      moreStyles={{
+        label,
+        show: /** Records deck activation. @returns Nothing. */ () => {
+          trace.push("deck");
+        },
+      }}
+    />,
+  );
+  const box = screen.getByRole("combobox");
+  press(box, "ArrowDown");
+  press(box, "Enter");
+  expect(trace).toEqual(["focus", "more"]);
+  press(box, "ArrowDown");
+  press(box, "ArrowDown");
+  press(box, "Escape");
+  expect(box).toHaveValue("Zulu");
+  expect(trace).toEqual(["focus", "more", "focus"]);
+  press(box, "ArrowDown");
+  press(box, "ArrowDown");
+  press(box, "Tab");
+  await Promise.resolve();
+  expect(trace).toEqual(["focus", "more", "focus", "deck"]);
+  expect(box).toHaveValue("Zulu");
 });
