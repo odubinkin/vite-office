@@ -1,5 +1,4 @@
 /** @fileoverview Browser anchor for the native Calc header AutoFilter popup. */
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { ScSplitPos } from "../../source/ui/inc/viewdata";
 import type { ScAddress } from "../../inc/address";
@@ -14,6 +13,9 @@ export interface ScAutoFilterButtonProps {
   readonly position: ScAddress;
   readonly pane: ScSplitPos;
   readonly rtl: boolean;
+  readonly width: number;
+  readonly rowHeight: number;
+  readonly zoom: number;
 }
 
 /** Renders the original filter button and anchors a single live popup. @param props - Actual header binding. @returns Native control. */
@@ -22,19 +24,43 @@ export function ScAutoFilterButton({
   position,
   pane,
   rtl,
+  width,
+  rowHeight,
+  zoom,
 }: ScAutoFilterButtonProps): React.JSX.Element {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const active = useCalcDialog(workflow.popups);
   const shown =
     active?.request.pane === pane && active.request.position.equals(position) ? active : undefined;
+  const filtered = workflow.HasFilterCriterion(position);
+  // ScDPFieldButton::getPopupBoundingBox receives the cell without its grid lines.
+  const scale = (size: number) => Math.max(0, zoom > 1 ? Math.trunc(zoom * (size - 1)) : size);
+  const w = scale(Math.min(18, Math.floor((width - 1) / 2)));
+  const h = scale(Math.min(18, rowHeight - 1));
+  const x = Math.floor(w / 2),
+    y = Math.floor(h / 2);
+  /** Opens the filter or releases the currently pressed header. @returns Nothing. */
+  function toggle(): void {
+    if (shown) workflow.popups.Cancel(shown.id);
+    else void workflow.OpenPopup(position, pane);
+  }
   const label = `${columnLabel(position.Col())}${position.Row() + 1}`;
   return (
     <>
       <button
         ref={setAnchor}
         type="button"
-        className="absolute bottom-px z-[4] grid size-[16px] place-items-center rounded-sm border border-slate-300 bg-white text-slate-700"
-        style={{ left: rtl ? 1 : undefined, right: rtl ? undefined : 1 }}
+        className="absolute z-[4] overflow-hidden p-0"
+        style={{
+          left: rtl ? 0 : undefined,
+          right: rtl ? undefined : 0,
+          top: rowHeight - 1 - h,
+          width: w,
+          height: h,
+          backgroundColor: filtered ? "Highlight" : shown ? "GrayText" : "ButtonFace",
+          color: filtered ? "HighlightText" : "ButtonText",
+          boxShadow: "inset 0 0 0 1px ButtonText",
+        }}
         aria-label={`AutoFilter ${label}`}
         aria-haspopup="dialog"
         aria-expanded={Boolean(shown)}
@@ -48,17 +74,32 @@ export function ScAutoFilterButton({
             event,
           ) => event.stopPropagation()
         }
-        onClick={
-          /** Opens or closes the anchored list. @param event - Button click. @returns Nothing. */ (
+        onMouseDown={
+          /** Handles the primary press before release, as in ScGridWindow::DoAutoFilterButton. @param event - Mouse press. @returns Nothing. */ (
             event,
           ) => {
             event.stopPropagation();
-            if (shown) workflow.popups.Cancel(shown.id);
-            else void workflow.OpenPopup(position, pane);
+            if (event.button !== 0 || event.detail === 2) return;
+            event.preventDefault();
+            toggle();
+          }
+        }
+        onClick={
+          /** Preserves keyboard and assistive activation without repeating the mouse press. @param event - Button click. @returns Nothing. */ (
+            event,
+          ) => {
+            event.stopPropagation();
+            if (event.detail === 0) toggle();
           }
         }
       >
-        <ChevronDown size={13} aria-hidden="true" />
+        <svg aria-hidden="true" width={w} height={h} fill="currentColor">
+          <polygon
+            points={`${x - 4},${y - 2} ${x + 4},${y - 2} ${x},${y + 2}`}
+            stroke="currentColor"
+          />
+          {filtered && <rect x={w - 5} y={h - 5} width={3} height={3} />}
+        </svg>
       </button>
       {shown && anchor && (
         <ScAutoFilterPopup

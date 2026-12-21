@@ -62,6 +62,12 @@ export class CalcAutoFilterWorkflow {
     private readonly canOpen: () => boolean,
   ) {}
 
+  /** Reads the grid arrow state from all in-place criteria for the header field. @param position - Header address. @returns Whether this column participates in the active filter. */
+  HasFilterCriterion(position: ScAddress): boolean {
+    const database = this.controller.shell.GetDocument().GetDBCollection().GetDBAtCursor(position);
+    return database?.HasInPlaceQueryForField(position.Col()) ?? false;
+  }
+
   /** Queries one original AutoFilter command. @param command - Native action. @returns Slot state. */
   GetState(command: ScAutoFilterCommand): { enabled: boolean; checked?: boolean } {
     return this.CanUseCells()

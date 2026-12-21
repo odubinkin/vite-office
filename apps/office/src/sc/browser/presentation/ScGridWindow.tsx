@@ -836,6 +836,9 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         <ScCellDiagonalBorders pattern={pattern} width={width} height={height} />
                         <ScCellCornerMarks
                           workflow={props.autoFilter}
+                          width={width}
+                          rowHeight={merge ? yAxis.Extent(firstRow, firstRow) : height}
+                          zoom={zoom}
                           pane={pane}
                           pattern={pattern}
                           position={position}

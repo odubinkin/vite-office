@@ -86,6 +86,9 @@ it("draws native header buttons and filters several columns with undo and ODS pe
   expect(data?.GetQueryParam().bHasHeader).toBe(true);
   expect(data?.GetArea().equals(new ScRange(0, 0, 0, 1, 4, 0))).toBe(true);
 
+  const regionMark = screen.getByRole("button", { name: "AutoFilter A1" });
+  const quantityMark = screen.getByRole("button", { name: "AutoFilter B1" });
+  expect(regionMark.querySelector("svg rect")).toBeNull();
   const region = open("A1");
   expect(region.getByRole("checkbox", { name: "(empty)" })).toBeChecked();
   fireEvent.change(region.getByRole("searchbox", { name: "Search" }), {
@@ -101,10 +104,13 @@ it("draws native header buttons and filters several columns with undo and ODS pe
   expect(doc.RowFiltered(2, 0)).toBe(true);
   expect(doc.RowHidden(4, 0)).toBe(true);
 
+  expect(regionMark.querySelector("svg rect")).not.toBeNull();
+  expect(quantityMark.querySelector("svg rect")).toBeNull();
   const quantity = open("B1");
   expect(quantity.getByRole("checkbox", { name: "5" })).toBeDisabled();
   fireEvent.click(quantity.getByRole("checkbox", { name: "2" }));
   await confirm("B1");
+  expect(quantityMark.querySelector("svg rect")).not.toBeNull();
   expect(doc.RowHidden(1, 0)).toBe(true);
   expect(doc.RowHidden(3, 0)).toBe(false);
 
@@ -113,6 +119,8 @@ it("draws native header buttons and filters several columns with undo and ODS pe
       expect(controller.Undo()).toBe(true);
     },
   );
+  expect(regionMark.querySelector("svg rect")).not.toBeNull();
+  expect(quantityMark.querySelector("svg rect")).toBeNull();
   expect(doc.RowHidden(1, 0)).toBe(false);
   expect(doc.RowHidden(2, 0)).toBe(true);
   act(
@@ -505,6 +513,9 @@ it("ports the native Top 10 threshold and preserves ties, Bottom 10 and rank des
   expect(doc.RowFiltered(2, 0)).toBe(false);
   expect(doc.RowFiltered(3, 0)).toBe(false);
   expect(doc.RowFiltered(13, 0)).toBe(true);
+  expect(
+    screen.getByRole("button", { name: "AutoFilter A1" }).querySelector("svg rect"),
+  ).not.toBeNull();
   expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.eOp).toBe(ScQueryOp.SC_TOPVAL);
   const reopened = await readOdsDocument(await writeOdsDocument(doc));
   try {
@@ -816,4 +827,20 @@ it("uses the workbook null date and a whole month checkbox without matching an e
   expect(doc.GetAnonymousDBData(0)?.GetQueryParam().entries[0]?.items).toEqual([
     { type: "number", value: 2.5, lexical: "1904-01-03 12:00:00" },
   ]);
+});
+
+it("fits the filter button to a narrow RTL header", /** Checks the half-column width and row grid line at normal zoom. @returns Completion. */ async () => {
+  const { controller } = mount([["Quantity"], ["2"], ["5"]]);
+  const table = controller.shell.GetDocument().FetchTable(0);
+  if (!table) throw new Error("Missing AutoFilter sheet");
+  table.SetLayoutRTL(true);
+  table.SetColWidth(0, 360);
+  table.SetRowHeightOnly(0, 0, 210);
+  await command(".uno:DataFilterAutoFilter");
+  const button = screen.getByRole("button", { name: "AutoFilter A1" });
+  expect(button.style.width).toBe("11px");
+  expect(button.style.height).toBe("13px");
+  expect(button.style.left).toBe("0px");
+  expect(button.style.right).toBe("");
+  expect(button.style.top).toBe("0px");
 });

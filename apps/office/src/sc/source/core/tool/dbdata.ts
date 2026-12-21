@@ -269,6 +269,18 @@ export class ScDBData {
     return this.query.entries.length !== 0;
   }
 
+  /** Checks the header field without cloning a potentially large list of selected values for every visible button. @param column - Absolute column. @returns Whether the query filters this column in place. */
+  HasInPlaceQueryForField(column: number): boolean {
+    return (
+      this.query.bInplace &&
+      this.query.entries.some(
+        /** Includes every query operator. @param entry - Active criterion. @returns Field match. */ (
+          entry,
+        ) => entry.nField === column,
+      )
+    );
+  }
+
   /** Checks the first native key used by Refresh Range. @returns Whether an ordered criterion is active. */
   HasSortParam(): boolean {
     return this.sort.maKeyState[0]?.bDoSort ?? false;
