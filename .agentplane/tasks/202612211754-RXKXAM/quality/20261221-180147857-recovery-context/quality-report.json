@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211754-RXKXAM",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:01:47.857Z",
+  "verdict": "pass",
+  "summary": "Writer comments follow their text frames, keyboard travel and the restored document caret.",
+  "evaluated_sha": "60b8f3dbcbcd397337071e3b37996d4f484d4a94",
+  "blueprint_digest": "4aea0ad42a1ea3a8017cf3ac38e1d9cc56f555f6ef0abc05712ef606c51cbff6",
+  "findings": [
+    "Split paragraph and crowded page tests confirm active note visibility and document return."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211754-RXKXAM/README.md",
+    "apps/office/e2e/writer-comment-travel.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterCommentsSidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Dense page overflow was verified by keyboard only. Native margin arrow controls were not added. Thread height is measured as a group."
+  ]
+}
