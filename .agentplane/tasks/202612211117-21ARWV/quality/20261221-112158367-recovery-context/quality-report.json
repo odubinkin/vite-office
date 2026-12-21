@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211117-21ARWV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:21:58.367Z",
+  "verdict": "pass",
+  "summary": "Writer keeps the preferred visual column across body and cell boundaries.",
+  "evaluated_sha": "deb8761b3cc94869fd334c9772dbb49631d3011c",
+  "blueprint_digest": "a1c46ec610877e0983dd4e5049190ac07116401a6f36747181d3351dd1e75085",
+  "findings": [
+    "Reproduced offset 1 instead of 5 and verified the corrected result in both directions."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211117-21ARWV/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/e2e/native-line-margin.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome on macOS only, no exhaustive script or writing mode matrix."
+  ]
+}
