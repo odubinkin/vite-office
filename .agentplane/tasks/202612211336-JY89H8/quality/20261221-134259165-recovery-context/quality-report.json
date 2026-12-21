@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211336-JY89H8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T13:42:59.165Z",
+  "verdict": "pass",
+  "summary": "Writer parks the live caret outside deleted boxes during deletion and redo.",
+  "evaluated_sha": "b0ecadadfdd58e75fc7f66d44f3595487d6d503f",
+  "blueprint_digest": "862ff90927b0428b14bc8332b2298e0c8fdbd2187a346f799c7904cbe62a1565",
+  "findings": [
+    "Both drag directions and real browser row and column deletions preserve the expected surviving cell and undo selection."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211336-JY89H8/README.md",
+    "apps/office/e2e/writer-native-table-delete.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome interaction tests use a rectangular table. Nested cases have scoped unit coverage."
+  ]
+}
