@@ -1,10 +1,11 @@
 ---
 id: "202612211247-8JK2AA"
 title: "Align Writer drag selection following repeated clicks"
-status: "DOING"
+result_summary: "Aligned Writer drag extension with word and sentence boundaries"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Backward selection keeps the far edge of the initial unit and mouse release ends tracking."
-commit: null
+commit:
+  hash: "7a5aca94da33953f62097145a88f1290616a4691"
+  message: "🐛 8JK2AA code: extend Writer drags by whole words and sentences"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer drag extension after repeated clicks."
+  -
+    author: "CODER"
+    body: "Verified: targeted Writer selection, table and pointer tests passed alongside static checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7a5aca94d with 27 focused unit tests and 14 targeted Chrome checks plus build, typecheck, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T12:53:41.537Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Writer selection, table and pointer tests passed alongside static checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:52:15.642Z"
+doc_updated_at: "2026-12-21T12:53:41.538Z"
 doc_updated_by: "CODER"
 description: "Compare changes in selected word and sentence ranges on drag in existing Writer text and table surfaces against SwWrtShell. Fix confirmed discrepancies and check selection direction and release."
 sections:
