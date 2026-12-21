@@ -113,3 +113,52 @@ test("Writer protects selected cells and unprotects the table from Navigator", /
     .click();
   await expect(first).toHaveAttribute("aria-readonly", "true");
 });
+
+test("Escape releases a backward table selection at the moving point without changing either cell", /** Exercises the active table cursor and retained text. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  await insert(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("First");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Second");
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Control+Shift+Home");
+  const selected = page.locator('[data-writer-editor-selected="true"]');
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(selected).toHaveCount(0, { timeout: 2000 });
+  await page.keyboard.type("X");
+  await expect(first).toHaveText("XFirst");
+  await expect(second).toHaveText("Second");
+  await page.keyboard.press("Control+z");
+  await expect(first).toHaveText("First");
+  await expect(selected).toHaveCount(0);
+  await selectBrowserTableRow(page, "Table1", 1);
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(selected).toHaveCount(0);
+  await page.keyboard.type("!");
+  await expect(first).toHaveText("First!", { timeout: 3000 });
+  await expect(second).toHaveText("Second");
+});
+
+test("Escape collapses a backward text selection at its active end", /** Checks the next insertion in Writer. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const paragraph = page.locator("[data-writer-paragraph-id]").first();
+  await paragraph.click();
+  await page.keyboard.type("abc");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("x");
+  await expect(paragraph).toHaveText("abxc", { timeout: 2000 });
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("!");
+  await expect(paragraph).toHaveText("abxc!");
+});

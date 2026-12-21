@@ -359,3 +359,24 @@ it("keeps a tracked empty paragraph before the table and supports deletion witho
     shell.Close();
   }
 });
+
+it("Escape releases all editing ranges at the displayed table point without history", /** Checks cancellation after materializing complete cell ranges. @returns Nothing. */ () => {
+  const f = fixture();
+  try {
+    const display = column(f);
+    const point = display.GetPoint().GetNode();
+    const offset = display.GetPoint().GetContentIndex();
+    expect(f.shell.GetCursor().IsMultiSelection()).toBe(true);
+    expect(f.edit.CancelSelection()).toBe(true);
+    expect(f.shell.IsTableMode()).toBe(false);
+    const cursor = f.shell.GetCursor();
+    expect(cursor.IsMultiSelection()).toBe(false);
+    expect(cursor.HasMark()).toBe(false);
+    expect(cursor.GetPoint().GetNode()).toBe(point);
+    expect(cursor.GetPoint().GetContentIndex()).toBe(offset);
+    expect(f.edit.CancelSelection()).toBe(false);
+    expect(f.shell.Undo()).toBe(false);
+  } finally {
+    f.shell.Close();
+  }
+});

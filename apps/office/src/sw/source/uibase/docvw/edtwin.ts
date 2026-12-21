@@ -461,6 +461,21 @@ export class SwEditWin {
     return true;
   }
 
+  /** Handles FN_ESCAPE for a live document selection at its displayed endpoint. @returns Whether Writer released a selection. */
+  public CancelSelection(): boolean {
+    const shell = this.m_rView.GetWrtShell();
+    const cursor = shell.getShellCursor();
+    if (
+      !shell.IsTableMode() &&
+      !cursor.IsMultiSelection() &&
+      (!cursor.HasMark() || cursor.Start().compare(cursor.End()) === 0)
+    )
+      return false;
+    shell.EnterStdMode();
+    shell.NotifySelectionChanged();
+    return this.Complete(true);
+  }
+
   /** Selects the complete Writer body. @returns Nothing. */
   public SelectAll(): void {
     this.m_rView.GetWrtShell().SelectAll();

@@ -327,6 +327,24 @@ export class BrowserWriterEditWindow {
       const previous = this.verticalTravel;
       this.verticalTravel = undefined;
       if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !event.nativeEvent.isComposing &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
+        // The DOM holds only one range and cannot describe a table or Find All cursor ring.
+        if (!shell.IsTableMode() && !shell.getShellCursor().IsMultiSelection())
+          this.SynchronizeSelection();
+        if (this.editWindow.CancelSelection()) {
+          event.preventDefault();
+          this.RevealTravel();
+        }
+        return;
+      }
+      if (
         event.key.startsWith("Arrow") &&
         !event.ctrlKey &&
         !event.metaKey &&
