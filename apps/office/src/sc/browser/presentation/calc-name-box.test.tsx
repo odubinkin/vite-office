@@ -183,7 +183,13 @@ it("uses keyboard access, native position hints, and two-stage Escape", /** Uses
     /** Moves focus to the position entry before the keyboard dropdown action. @returns Nothing. */ () =>
       name.focus(),
   );
+  fireEvent.keyDown(name, { key: "ArrowUp" });
+  expect(name).toHaveValue("Manage Names...");
+  expect(screen.queryByRole("menu", { name: "Named ranges" })).toBeNull();
   fireEvent.keyDown(name, { key: "ArrowDown" });
+  expect(name).toHaveValue("CurrentCellName");
+  expect(name).toHaveFocus();
+  fireEvent.keyDown(name, { key: "ArrowDown", altKey: true });
   const menu = screen.getByRole("menu", { name: "Named ranges" });
   fireEvent.keyDown(menu, { key: "End" });
   const entry = within(menu).getByRole("menuitem", { name: "CurrentCellName" });

@@ -1,4 +1,5 @@
 /** @fileoverview Editable Calc position box and its original named-range menu in the formula bar. */
+import { flushSync } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -22,11 +23,11 @@ import { resolveCalcCommandArguments } from "./calc-workbench-keys";
 export function ScPosWnd({
   controller,
   commandSource,
-  focusGrid,
+  releaseFocus,
 }: {
   controller: CalcViewController;
   commandSource: BrowserCommandSource;
-  focusGrid: () => void;
+  releaseFocus: () => void;
 }): React.JSX.Element {
   const [position, setPosition] = useState<{ x: number; y: number }>();
   const [tip, setTip] = useState<string>();
@@ -44,13 +45,39 @@ export function ScPosWnd({
   function activate(value: string): void {
     setTip(undefined);
     if (value === ManageNamesLabel && !formulaMode) {
-      focusGrid();
+      controller.ChangeAddress(PositionText.call(controller));
+      releaseFocus();
       commandSource.Execute(".uno:DefineName");
       return;
     }
     if (value !== controller.addressText) controller.ChangeAddress(value);
     controller.GoToAddress();
-    focusGrid();
+    releaseFocus();
+  }
+
+  /** Reads the same ordered values for the closed entry and its popup. @returns Named ranges. */
+  function ranges(): string[] {
+    const doc = controller.shell.GetDocument();
+    return GetAreaNames(doc, GetTableNames(doc));
+  }
+
+  /** Previews a VCL combo travel selection without a direct pick. @param event - Entry key. @returns Nothing. */
+  function travel(event: KeyboardEvent<HTMLInputElement>): void {
+    const values = [ManageNamesLabel, ...ranges()];
+    const current = values.indexOf(controller.addressText);
+    // VCL StyleSettings defaults to 25 visible rows, including the starting row.
+    const step = event.key.startsWith("Page") ? 24 : 1;
+    const delta = event.key.endsWith("Up") ? -step : step;
+    const next = current < 0 ? 0 : Math.min(values.length - 1, Math.max(0, current + delta));
+    const value = values[next];
+    if (next === current || value === undefined) return;
+    flushSync(
+      /** Paints the preview before selecting the replacement text. @returns Nothing. */ () => {
+        controller.ChangeAddress(value);
+        setTip(GetNameInputTip(controller.viewData, value));
+      },
+    );
+    event.currentTarget.select();
   }
 
   /** Applies the original editing and dismissal interactions. @param event - Name input key. @returns Nothing. */
@@ -63,12 +90,21 @@ export function ScPosWnd({
       event.preventDefault();
       if (tip) setTip(undefined);
       else {
-        controller.ChangeAddress(PositionText.call(controller));
-        focusGrid();
+        if (!formulaMode) controller.ChangeAddress(PositionText.call(controller));
+        releaseFocus();
       }
-    } else if (event.key === "ArrowDown" && !formulaMode) {
+    } else if (event.key === "ArrowDown" && event.altKey && !formulaMode) {
       event.preventDefault();
+      event.currentTarget.select();
       open();
+    } else if (
+      !formulaMode &&
+      !event.altKey &&
+      ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key) &&
+      !(event.ctrlKey && event.key.startsWith("Page"))
+    ) {
+      event.preventDefault();
+      travel(event);
     }
   }
 
@@ -84,9 +120,23 @@ export function ScPosWnd({
     };
   }
 
-  const document = controller.shell.GetDocument();
   return (
-    <div className="relative flex shrink-0 items-center" ref={control}>
+    <div
+      className="relative flex shrink-0 items-center"
+      ref={control}
+      onKeyDownCapture={
+        /** Closes the owned combo popup before shared menu key travel. @param event - Popup key. @returns Nothing. */ (
+          event,
+        ) => {
+          if (position && event.altKey && event.key === "ArrowUp") {
+            event.preventDefault();
+            event.stopPropagation();
+            setPosition(undefined);
+            control.current?.querySelector("input")?.focus({ preventScroll: true });
+          }
+        }
+      }
+    >
       <input
         aria-label="Name Box"
         aria-describedby={tip ? tipId : undefined}
@@ -151,11 +201,7 @@ export function ScPosWnd({
           commandSource={commandSource}
           getCommandResource={getCalcPopupCommandResource}
           resolveArguments={resolveCalcCommandArguments}
-          items={[
-            item(ManageNamesLabel),
-            { kind: "separator" },
-            ...GetAreaNames(document, GetTableNames(document)).map(item),
-          ]}
+          items={[item(ManageNamesLabel), { kind: "separator" }, ...ranges().map(item)]}
           position={position}
           onClose={/** Dismisses the range menu. @returns Nothing. */ () => setPosition(undefined)}
         />

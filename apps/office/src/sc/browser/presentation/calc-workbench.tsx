@@ -535,7 +535,22 @@ export function CalcWorkbench({
             commandSource={source}
             inputWindow={controller.inputWindow}
             lines={view.GetFormulaBarLines()}
-            positionBox={<ScPosWnd {...{ controller, commandSource: source, focusGrid }} />}
+            positionBox={
+              <ScPosWnd
+                controller={controller}
+                commandSource={source}
+                releaseFocus={
+                  /** Returns to the active input row or worksheet as in ScPosWnd. @returns Nothing. */ () => {
+                    if (
+                      controller.inputHandler.IsTopMode() &&
+                      focusCellInput(root.current, true, controller.inputSelection)
+                    )
+                      return;
+                    focusGrid();
+                  }
+                }
+              />
+            }
             inputText={controller.Input()}
             rangeFinderRuns={referenceRuns}
             inputTips={
