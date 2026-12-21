@@ -1,6 +1,19 @@
 /** @fileoverview Projects the original Writer input window's controls and function menu. */
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { Check, FunctionSquare, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  openFormulaDropdown,
+  FormulaFunctions,
+  FormulaCancel,
+  FormulaAccept,
+} from "../../../framework/browser/presentation/formula-bar-controls";
+import {
+  CommandPopupMenu,
+  type PopupMenuItemPlacement,
+} from "../../../framework/browser/presentation/CommandPopupMenu";
+import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
+import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
+import { getWriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
+import { resolveWriterCommandArguments } from "./writer-command-presentation";
 import { UpdateFormulaRange } from "../../source/uibase/ribbar/inputwin";
 import type { SwView } from "../../source/uibase/uiview/view";
 
@@ -21,6 +34,7 @@ const groups = [
       ["Greater Than or Equal", "geq"],
       ["Less", "l"],
       ["Greater", "g"],
+      null,
       ["Boolean Or", "or"],
       ["Boolean Xor", "xor"],
       ["Boolean And", "and"],
@@ -46,6 +60,7 @@ const groups = [
       ["Arcsine", "asin"],
       ["Arccosine", "acos"],
       ["Arctangent", "atan"],
+      null,
       ["Abs", "abs"],
       ["Sign", "sign"],
       ["Int", "int"],
@@ -57,16 +72,20 @@ const groups = [
 export function WriterFormulaToolbar({
   view,
   focusDocument,
-}: Readonly<{ view: SwView; focusDocument: () => void }>): React.JSX.Element | null {
+  commandSource,
+}: Readonly<{
+  commandSource: BrowserCommandSource;
+  view: SwView;
+  focusDocument: () => void;
+}>): React.JSX.Element | null {
   const owner = view.GetInputWindow();
   const current = useSyncExternalStore(owner.Subscribe, owner.GetSnapshot, owner.GetSnapshot);
   const entry = useRef<HTMLInputElement>(null);
-  const menu = useRef<HTMLDetailsElement>(null);
   const initial = current?.initial;
   const range = current?.range;
   useLayoutEffect(
     /** Focuses the original formula text field at the end of the draft. @returns Nothing. */ () => {
-      if (!entry.current || initial === undefined) return;
+      if (initial === undefined || !entry.current) return;
       const input = entry.current;
       input.value = initial;
       input.focus();
@@ -111,22 +130,7 @@ export function WriterFormulaToolbar({
     if (!input) return;
     input.setRangeText(token + " ", input.selectionStart ?? 0, input.selectionEnd ?? 0, "end");
     owner.SetDraft(input.value);
-    if (menu.current) menu.current.open = false;
     input.focus();
-  }
-
-  /** Renders one function menu entry. @param choice - Native display text and token. @returns Function button. */
-  function renderChoice([label, token]: readonly [string, string]): React.JSX.Element {
-    return (
-      <button
-        key={token}
-        type="button"
-        className="block w-full rounded px-2 py-1 text-left hover:bg-slate-100"
-        onClick={/** Inserts the native token. @returns Nothing. */ () => insert(token)}
-      >
-        {label}
-      </button>
-    );
   }
 
   return (
@@ -160,45 +164,23 @@ export function WriterFormulaToolbar({
         value={current.position}
         className="w-24 rounded border px-2 py-1"
       />
-      <details ref={menu} className="relative">
-        <summary
-          title="Functions"
-          aria-label="Functions"
-          className="cursor-pointer rounded px-2 py-1"
-        >
-          <FunctionSquare aria-hidden="true" size={16} />
-        </summary>
-        <div className="absolute z-20 w-52 rounded border bg-white p-1 shadow">
-          {functions.map(renderChoice)}
-          {groups.map(
-            /** Presents each native submenu group. @param group - Group label and commands. @returns Submenu. */ ([
-              name,
-              choices,
-            ]) => (
-              <details key={name} className="border-t px-2 py-1">
-                <summary className="cursor-pointer">{name}</summary>
-                {choices.map(renderChoice)}
-              </details>
-            ),
-          )}
-        </div>
-      </details>
+      <FormulaMenu commandSource={commandSource} entry={entry} insert={insert} />
       <button
-        title="Cancel"
+        data-office-tooltip="Cancel"
         aria-label="Cancel"
-        className="rounded p-1 hover:bg-slate-100"
+        className={officeToolbarButtonClassName}
         type="button"
         onClick={cancel}
       >
-        <X aria-hidden="true" size={16} />
+        <FormulaCancel />
       </button>
       <button
-        title="Apply"
+        data-office-tooltip="Apply"
         aria-label="Apply"
-        className="rounded p-1 hover:bg-slate-100"
+        className={officeToolbarButtonClassName}
         type="submit"
       >
-        <Check aria-hidden="true" size={16} />
+        <FormulaAccept />
       </button>
       <input
         ref={entry}
@@ -211,5 +193,92 @@ export function WriterFormulaToolbar({
         className="min-w-0 flex-1 rounded border px-2 py-1 font-mono"
       />
     </form>
+  );
+}
+
+/** Keeps the function popup lifetime scoped to the active formula edit. @param props - Edit selection and menu bindings. @param props.commandSource - Frame bindings. @param props.entry - Formula input. @param props.insert - Token insertion. @returns Dropdown and active menu. */
+function FormulaMenu({
+  commandSource,
+  entry,
+  insert,
+}: Readonly<{
+  commandSource: BrowserCommandSource;
+  entry: React.RefObject<HTMLInputElement | null>;
+  insert: (token: string) => void;
+}>): React.JSX.Element {
+  const [menu, setMenu] = useState<{ x: number; y: number }>();
+  /** Maps an inputwinmenu.ui item to its original formula token. @param choice - Caption and token, or a separator. @returns Menu placement. */
+  function choiceItem(choice: readonly [string, string] | null): PopupMenuItemPlacement {
+    if (!choice) return { kind: "separator" };
+    const [label, id] = choice;
+    return {
+      kind: "local",
+      id,
+      label,
+      semantics: "action",
+      activate: /** Inserts the selected function. @returns Nothing. */ () => insert(id),
+    };
+  }
+
+  return (
+    <div className="flex shrink-0">
+      <button
+        type="button"
+        className={
+          officeToolbarButtonClassName +
+          " relative pr-1 after:absolute after:right-0.5 after:border-x-[3px] after:border-t-4 after:border-x-transparent"
+        }
+        aria-label="Functions"
+        data-office-tooltip="Functions"
+        aria-haspopup="menu"
+        aria-expanded={menu !== undefined}
+        onKeyDown={openFormulaDropdown}
+        onMouseDown={
+          /** Keeps the input selection while opening the popup. @param event - Pointer press. @returns Nothing. */ (
+            event,
+          ) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }
+        onClick={
+          /** Anchors the native dropdown at the toolbar button. @param event - Trigger activation. @returns Nothing. */ (
+            event,
+          ) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            entry.current?.focus({ preventScroll: true });
+            setMenu(menu ? undefined : { x: rect.left, y: rect.bottom });
+          }
+        }
+      >
+        <FormulaFunctions />
+      </button>
+      {menu && (
+        <CommandPopupMenu
+          ariaLabel="Formula functions"
+          position={menu}
+          commandSource={commandSource}
+          getCommandResource={getWriterCommandResource}
+          resolveArguments={resolveWriterCommandArguments}
+          items={[
+            ...functions.map(choiceItem),
+            ...groups.map(
+              /** Projects nested function groups. @param group - Caption and entries. @returns Submenu. */ ([
+                label,
+                choices,
+              ]): PopupMenuItemPlacement => ({
+                kind: "submenu",
+                id: label,
+                label,
+                items: choices.map(choiceItem),
+              }),
+            ),
+          ]}
+          onClose={
+            /** Releases only the function menu. @returns Nothing. */ () => setMenu(undefined)
+          }
+        />
+      )}
+    </div>
   );
 }

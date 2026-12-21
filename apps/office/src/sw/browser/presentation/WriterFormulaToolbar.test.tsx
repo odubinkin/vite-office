@@ -51,7 +51,7 @@ it("uses the native cell selection, function menu and typed apply to calculate i
     const toolbar = within(screen.getByRole("toolbar", { name: "Formula Tool Bar" }));
     expect(toolbar.getByRole("textbox", { name: "Formula Type" })).toHaveValue("C1");
     fireEvent.click(toolbar.getByLabelText("Functions"));
-    fireEvent.click(toolbar.getByRole("button", { name: "Sum" }));
+    fireEvent.click(toolbar.getByRole("menuitem", { name: "Sum" }));
     expect(entry).toHaveValue("=sum ");
     const start = new SwPosition(a, 0),
       end = new SwPosition(b, b.Len());
@@ -238,8 +238,8 @@ it("preserves the original tangent menu token and resulting calculation error", 
     const toolbar = within(screen.getByRole("toolbar", { name: "Formula Tool Bar" }));
     const top = toolbar.getByLabelText("Functions");
     fireEvent.click(top);
-    fireEvent.click(toolbar.getByText("Functions", { selector: "summary" }));
-    fireEvent.click(toolbar.getByRole("button", { name: "Tangent" }));
+    fireEvent.mouseDown(toolbar.getByRole("menuitem", { name: "Functions" }));
+    fireEvent.click(toolbar.getByRole("menuitem", { name: "Tangent" }));
     expect(entry).toHaveValue("=tag ");
     fireEvent.change(entry, { target: { value: "=tag 0" } });
     fireEvent.submit(screen.getByRole("toolbar", { name: "Formula Tool Bar" }));

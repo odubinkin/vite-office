@@ -48,7 +48,8 @@ export function ScAutoSumMenu({
           ) => {
             const trigger = event.currentTarget;
             const rect = (trigger.parentElement ?? trigger).getBoundingClientRect();
-            trigger.focus();
+            if (event.detail !== 0 || !trigger.parentElement?.contains(document.activeElement))
+              trigger.focus();
             setPosition({ x: rect.left, y: rect.bottom });
           }
         }

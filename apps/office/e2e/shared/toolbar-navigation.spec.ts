@@ -12,6 +12,9 @@ for (const suite of ["Writer", "Calc"]) {
       const standard = page.getByRole("toolbar", { name: suite + " standard toolbar" });
       await expectCommandImages(standard.getByRole("button"));
       const formatting = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      await expectCommandImages(
+        formatting.locator("[data-toolbar-strip] button:not([data-office-combobox-toggle])"),
+      );
       const commands = standard.locator("button:enabled");
       const first = commands.first(),
         last = commands.last();

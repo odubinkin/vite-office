@@ -1,4 +1,5 @@
 /** @fileoverview Actual shared-style formula bar executes native empty-block AutoSum,history and browser ODS persistence. */
+import { expectCommandImages } from "../shared/command-images";
 import { expect, test } from "@playwright/test";
 import { installKernelFixture } from "../shared/kernel-fixture";
 for (const width of [1280, 390])
@@ -111,3 +112,29 @@ for (const width of [1280, 390])
     await page.screenshot({ path: test.info().outputPath(`sum-block-${width}.png`) });
     expect(errors).toEqual([]);
   });
+
+test("Calc formula toolbar switches native images with input mode", /** Checks decoded icons and keyboard editing. @param fixtures - Browser fixture. @param fixtures.page - Calc. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const bar = page.getByRole("group", { name: "Formula bar", exact: true });
+  const idle = bar.getByRole("button", { name: /^(Function Wizard|Sum|Formula)$/ });
+  await expect(idle).toHaveCount(3, { timeout: 4000 });
+  await expectCommandImages(idle);
+  const sum = bar.getByRole("button", { name: "Sum", exact: true });
+  for (const key of ["ArrowDown", "Space"]) {
+    await sum.focus();
+    await page.keyboard.press(key);
+    await expect(page.getByRole("menu", { name: "AutoSum" })).toBeVisible({ timeout: 2000 });
+    await page.keyboard.press("Escape");
+    await expect(sum).toBeFocused();
+  }
+  await bar.getByRole("button", { name: "Formula", exact: true }).click();
+  const editing = bar.getByRole("button", {
+    name: /^(Function Wizard|Accept input|Cancel input)$/,
+  });
+  await expect(editing).toHaveCount(3);
+  await expectCommandImages(editing);
+  await bar.getByRole("button", { name: "Cancel input" }).click();
+  await expect(idle).toHaveCount(3);
+});

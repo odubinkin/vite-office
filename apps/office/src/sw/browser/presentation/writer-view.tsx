@@ -772,7 +772,11 @@ export function WriterWorkbench({
           />
         }
       >
-        <WriterFormulaToolbar view={view} focusDocument={focusDocument} />
+        <WriterFormulaToolbar
+          commandSource={commandSource}
+          view={view}
+          focusDocument={focusDocument}
+        />
         <WriterPlainTextEditor
           {...(onContextPopup === undefined ? {} : { onContextPopup })}
           onNumLabelMouseDown={

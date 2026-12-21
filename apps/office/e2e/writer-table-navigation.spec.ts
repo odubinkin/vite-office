@@ -420,3 +420,40 @@ test("Writer word deletion joins paragraphs within a cell and handles virtual in
   await page.keyboard.type("!");
   await expect(first).toHaveText("first! third");
 });
+
+test("Writer formula toolbar dismisses its function popup without losing the draft", /** Checks focus, submenu selection and native command images. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+  await page.keyboard.press("F2");
+  const bar = page.getByRole("toolbar", { name: "Formula Tool Bar" });
+  const entry = bar.getByRole("textbox", { name: "Formula Text" });
+  await expect(entry).toBeFocused({ timeout: 3500 });
+  await entry.fill("=1+");
+  const trigger = bar.getByLabel("Functions", { exact: true });
+  const bounds = await entry.boundingBox();
+  await trigger.click();
+  expect(await entry.boundingBox()).toEqual(bounds);
+  await page.keyboard.press("Escape");
+  await expect(entry).toHaveValue("=1+", { timeout: 2000 });
+  await expect(entry).toBeFocused();
+  await expectCommandImages(bar.getByRole("button"));
+  await trigger.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menu", { name: "Formula functions" })).toBeVisible({
+    timeout: 2000,
+  });
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(entry).toHaveValue("=1+sum ");
+  await entry.selectText();
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "Statistical Functions" }).click();
+  await page.getByRole("menuitem", { name: "Mean", exact: true }).click();
+  await expect(entry).toHaveValue("mean ");
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
+});

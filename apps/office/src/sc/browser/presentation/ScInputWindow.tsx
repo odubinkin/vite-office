@@ -14,16 +14,17 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import { calcFunctionDialogCommand } from "../workflows/calc-formula-workflow";
 import { ScAutoSumMenu } from "./ScAutoSumMenu";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
-  Sigma,
-  Equal,
-  X,
-  Check,
-  SquareFunction,
-  ChevronDown,
-  ChevronUp,
-  type LucideIcon,
-} from "lucide-react";
+  openFormulaDropdown,
+  FormulaFunctions,
+  FormulaCancel,
+  FormulaAccept,
+} from "../../../framework/browser/presentation/formula-bar-controls";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import type { CommandIcon } from "../../../framework/browser/presentation/CommandToolbar";
+import sumImage from "../../../icon-themes/colibre_svg/cmd/sc_autosum.svg";
+import equalImage from "../../../icon-themes/colibre_svg/sc/res/sc26049.svg";
 import type { CalcInputWindow } from "../controller/calc-input-window";
 import { FORMULA_BAR_MIN_LINES } from "../../source/ui/view/viewdata.formula-bar";
 import { FORMULA_BAR_LINE_HEIGHT, ScInputBarResize } from "./ScInputBarResize";
@@ -55,6 +56,9 @@ export interface ScInputWindowProps {
   readonly onInputKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly onAction: (action: CalcInputAction, code?: OpCode) => void;
 }
+const AutoSum = glyph(sumImage);
+const FormulaEqual = glyph(equalImage);
+
 /** Renders source input-window controls, replacing sum/equals with cancel/accept in native editing mode. @param props - Controlled input-line bindings. @returns Calc formula bar. */
 export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | null {
   const { inputWindow, lines = FORMULA_BAR_MIN_LINES } = props;
@@ -63,15 +67,16 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
   const expanded = lines > FORMULA_BAR_MIN_LINES;
   const colored = Boolean(props.rangeFinderRuns?.length);
   const inputHeight = 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT;
-  const controls: readonly (readonly [CalcInputAction, string, LucideIcon])[] = props.editing
-    ? [
-        ["cancel", "Cancel input", X],
-        ["accept", "Accept input", Check],
-      ]
-    : [
-        ["sum", "Sum", Sigma],
-        ["equals", "Formula", Equal],
-      ];
+  const controls: readonly (readonly [CalcInputAction, string, string, CommandIcon])[] =
+    props.editing
+      ? [
+          ["cancel", "Cancel input", "Cancel", FormulaCancel],
+          ["accept", "Accept input", "Accept", FormulaAccept],
+        ]
+      : [
+          ["sum", "Sum", "Select Function", AutoSum],
+          ["equals", "Formula", "Formula", FormulaEqual],
+        ];
   return (
     <div
       role="group"
@@ -86,12 +91,18 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
         /** Renders one source-mode action. @param control - Action identity, accessible label and glyph. @returns Button. */ ([
           action,
           label,
+          help,
           Icon,
         ]) => (
-          <div key={action} className="flex items-center">
+          <div
+            key={action}
+            className="flex items-center"
+            onKeyDown={action === "sum" ? openFormulaDropdown : undefined}
+          >
             <button
               type="button"
               aria-label={label}
+              data-office-tooltip={help}
               disabled={!props.enabledActions.has(action)}
               onMouseDown={
                 /** Keeps the current edit selection until the command decides focus. @param event - Platform pointer. @returns Nothing. */ (
@@ -104,7 +115,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
               }
               className={officeToolbarButtonClassName}
             >
-              <Icon aria-hidden="true" size={16} />
+              <Icon />
             </button>
             {action === "sum" && props.commandSource && (
               <ScAutoSumMenu
@@ -217,6 +228,7 @@ function ScFunctionWizardButton({
     <button
       type="button"
       aria-label="Function Wizard"
+      data-office-tooltip="Function Wizard"
       className={officeToolbarButtonClassName}
       disabled={!state.enabled}
       onMouseDown={
@@ -230,7 +242,7 @@ function ScFunctionWizardButton({
         }
       }
     >
-      <SquareFunction aria-hidden="true" size={17} />
+      <FormulaFunctions />
     </button>
   );
 }
