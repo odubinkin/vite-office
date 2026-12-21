@@ -1,10 +1,11 @@
 ---
 id: "202612212241-N23GGX"
 title: "Audit Writer table selection typing and deletion"
-status: "DOING"
+result_summary: "Retained active cells for tracked Writer edits and refreshed selection geometry after endpoint changes."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
   findings:
     - "Verified both selection directions and undo redo, including restoration of row and column edge gestures."
-commit: null
+commit:
+  hash: "b4776fdf5de46707a20b0d0bb2776745dbd40fcf"
+  message: "🐛 N23GGX code: preserve Writer table endpoints on tracked edits and refresh moved edge selections"
 comments:
   -
     author: "CODER"
     body: "Start: inspect typing, deleting and undoing selected table contents in Writer."
+  -
+    author: "CODER"
+    body: "Verified: Passed 137 focused Writer tests and 13 Chrome scenarios plus build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b4776fdf5 with 137 focused Writer tests and 13 Chrome cases covering tracked edits, history and table gestures. Typecheck, lint and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T22:48:18.866Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 137 focused Writer tests and 13 Chrome scenarios plus build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:47:10.559Z"
+doc_updated_at: "2026-12-21T22:48:18.867Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer typing, deletion and undo paths on table box selections to native Writer and repair confirmed discrepancies."
 sections:
