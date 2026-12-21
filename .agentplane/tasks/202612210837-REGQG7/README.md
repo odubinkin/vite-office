@@ -1,10 +1,11 @@
 ---
 id: "202612210837-REGQG7"
 title: "Align Calc grid cursor movement and range selection with upstream"
-status: "DOING"
+result_summary: "Aligned Calc scrolling with keyboard selection, cursor jumps and protected sheet admission."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Reproduced incorrect first visible row and verified the corrected pane and actual browser geometry."
-commit: null
+commit:
+  hash: "308efad6a21246fccb29f5ab4f8d40b0f28f0d6e"
+  message: "🐛 REGQG7 code: follow Calc keyboard selection edges and align cursor jumps with upstream"
 comments:
   -
     author: "CODER"
     body: "Start: Trace the connected Calc cursor paths against native Calc and verify keyboard movement and range edges with focused regressions."
+  -
+    author: "CODER"
+    body: "Verified: Calc keyboard navigation keeps moving block edges visible, follows native jump and page alignment and respects pane boundaries."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 308efad6a with 55 focused Vitest and 6 Chrome cases, types, scoped lint, registry markers and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T08:47:48.234Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc keyboard navigation keeps moving block edges visible, follows native jump and page alignment and respects pane boundaries."
 doc_version: 3
-doc_updated_at: "2026-12-21T08:46:29.395Z"
+doc_updated_at: "2026-12-21T08:47:48.235Z"
 doc_updated_by: "CODER"
 description: "Audit already connected Calc keyboard navigation and selection against vendored Calc. Reproduce and fix discrepancies, including range and sheet edges. No dialogs or file behavior changes."
 sections:
