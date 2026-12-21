@@ -150,8 +150,78 @@ test("Calc restores the incoming axis through a merge and skips hidden neighbors
     ["Shift+ArrowDown", "B3:B6"],
     ["Shift+ArrowUp", "B3:B4"],
     ["Shift+ArrowUp", "B3"],
+    ["ArrowDown", "B4"],
+    ["Tab", "C3:D4"],
+    ["Tab", "F4"],
+    ["Enter", "B6"],
+    ["Shift+Enter", "B4"],
+    ["Tab", "C3:D4"],
+    ["Shift+Tab", "B4"],
+    ["Enter", "B6"],
   ] as const) {
     await page.keyboard.press(key);
     await expect(name).toHaveValue(address, { timeout: 2000 });
+  }
+});
+
+test("Calc traversal keeps the marked rectangle through input and reverse wrapping", /** Checks row-major and column-major mark navigation. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  const first = grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  const last = grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ });
+  await first.click();
+  await last.click({ modifiers: ["Shift"] });
+  await expect(name).toHaveValue("B2:C3");
+  let value = 0;
+  for (const [key, col, row] of [
+    ["Shift+Tab", 2, 2],
+    ["Tab", 1, 1],
+    ["Shift+Enter", 2, 2],
+    ["Enter", 1, 1],
+    ["Tab", 2, 1],
+    ["Tab", 1, 2],
+    ["Enter", 2, 1],
+    ["Shift+Enter", 1, 2],
+  ] as const) {
+    await page.keyboard.press(String(++value));
+    await page.keyboard.press(key);
+    await expect(grid).toHaveAttribute("aria-activedescendant", new RegExp(`-0-${col}-${row}$`), {
+      timeout: 2500,
+    });
+    await expect(first).toHaveAttribute("aria-selected", "true", { timeout: 2500 });
+    await expect(last).toHaveAttribute("aria-selected", "true", { timeout: 2500 });
+    await expect(name).toHaveValue("B2:C3", { timeout: 2500 });
+    await expect(grid).toBeFocused();
+  }
+  for (const address of ["B2 5", "C2 8", "B3 7", "C3 4"])
+    await expect(grid.getByRole("gridcell", { name: address, exact: true })).toBeVisible({
+      timeout: 2500,
+    });
+});
+
+test("Calc traversal remembers the original input column until ordinary movement", /** Checks live input focus and sequence termination. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ }).click();
+  for (const [key, expected] of [
+    ["Shift+Tab", "B3"],
+    ["Shift+Enter", "C2"],
+    ["Tab", "D2"],
+    ["Tab", "E2"],
+    ["Enter", "C3"],
+    ["Tab", "D3"],
+    ["ArrowRight", "E3"],
+    ["Enter", "E4"],
+  ] as const) {
+    if (key !== "ArrowRight") await page.keyboard.press("5");
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(expected, { timeout: 2500 });
+    await expect(grid).toBeFocused();
   }
 });
