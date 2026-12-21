@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212308-AMQ0V8",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:14:57.278Z",
+  "verdict": "pass",
+  "summary": "Writer style selector navigation now restores the saved style and opens the connected Styles deck from both placements.",
+  "evaluated_sha": "9fa282d48ef9876da9c1537cd3a6bb96eca3486b",
+  "blueprint_digest": "46734df212a796790c5c8e03031abb4e161747962a2a60f1b5d3c09b76acfc3b",
+  "findings": [
+    "The selected row is retained separately from its text so identical captions dispatch correctly."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212308-AMQ0V8/README.md",
+    "apps/office/e2e/writer-style-focus.spec.ts",
+    "apps/office/src/svx/browser/tbxctrls/StyleToolboxSelect.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "ResetAttributes is absent from the active frame and was not newly connected."
+  ]
+}
