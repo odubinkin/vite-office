@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211108-DKPX8W",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T11:16:00.410Z",
+  "verdict": "pass",
+  "summary": "Sheet tabs follow native scrolling and anchored selection in the tested paths.",
+  "evaluated_sha": "754c4a52a5f3f85fe8dc6969a13cd0543f800d66",
+  "blueprint_digest": "2cff43a58d70e8dfcec2ae2d1fa510343fd64090c576d1d6dbee5d8adacafce3",
+  "findings": [
+    "Measured tab steps, edge sensitivity, active reveal and multiple sheet selection covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211108-DKPX8W/README.md",
+    "apps/office/e2e/calc/sheet-tabs.spec.ts",
+    "apps/office/src/sc/browser/presentation/ScTabControl.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser tests ran in Chrome on macOS only."
+  ]
+}
