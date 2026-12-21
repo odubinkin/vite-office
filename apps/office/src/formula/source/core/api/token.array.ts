@@ -267,6 +267,21 @@ export class FormulaTokenArray {
     index &= 0xffff;
     return index >= this.nLen ? null : ((this.pCode as FormulaToken[])[index] as FormulaToken);
   }
+  /** Tests whether the last non-space token admits a new reference during signed input. @returns Whether navigation can start a reference. */
+  MayReferenceFollow(): boolean {
+    let index = this.GetLen();
+    while (index > 0) {
+      const op = this.OpCodeBefore(index--);
+      if (op === OpCode.ocSpaces || op === OpCode.ocWhitespace) continue;
+      return (
+        (op >= OpCode.ocStartBinaryOperators && op < OpCode.ocStopBinaryOperators) ||
+        (op >= OpCode.ocStartUnaryOperators && op < OpCode.ocStopUnaryOperators) ||
+        op === OpCode.ocOpen ||
+        op === OpCode.ocSep
+      );
+    }
+    return false;
+  }
   /** Original previous opcode with bounds checks. @param index - UInt16 position. @returns Opcode or ocNone. */
   OpCodeBefore(index: number): OpCode {
     index &= 0xffff;

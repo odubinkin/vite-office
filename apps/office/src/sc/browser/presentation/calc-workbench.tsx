@@ -55,6 +55,7 @@ import {
   FindCalcEditShortcut,
   FindCalcGridShortcut,
   HandleCalcGridEscape,
+  HandleKeepSelectionKey,
   getCalcWorkspaceEventHandlers,
   resolveCalcCommandArguments,
   useCalcCommandSource,
@@ -318,47 +319,26 @@ export function CalcWorkbench({
     }
     if (
       controller.mode === ScInputMode.SC_INPUT_TYPE &&
-      controller.inputHandler.IsFormulaMode() &&
-      event.key.startsWith("Arrow") &&
-      !event.metaKey &&
-      !event.altKey
+      (event.key.startsWith("Arrow") || ["PageUp", "PageDown", "Home", "End"].includes(event.key))
     ) {
-      event.preventDefault();
-      controller.NavigateReference(
-        event.key === "ArrowLeft"
-          ? sheetRtl
-            ? 1
-            : -1
-          : event.key === "ArrowRight"
-            ? sheetRtl
-              ? -1
-              : 1
-            : 0,
-        event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0,
-        event.shiftKey,
-        event.ctrlKey,
-      );
-      return;
+      const command = FindCalcGridShortcut(event, frame, true);
+      if (command) {
+        event.preventDefault();
+        if (controller.IsRefInputMode()) {
+          frame.GetDispatcher().Execute(command);
+        } else {
+          controller.Commit(
+            /** Dispatches the original movement after the typed value is accepted. @returns Nothing. */ () => {
+              frame.GetDispatcher().Execute(command);
+              focusGrid();
+            },
+          );
+        }
+        return;
+      }
     }
     if (event.key !== "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey)
       inputCommand(event);
-    if (
-      controller.mode === ScInputMode.SC_INPUT_TYPE &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey &&
-      event.key.startsWith("Arrow")
-    ) {
-      event.preventDefault();
-      const command = FindCalcGridShortcut(event, frame);
-      controller.Commit(
-        /** Continues the original direction after completing input. @returns Nothing. */ () => {
-          if (command) frame.GetDispatcher().Execute(command);
-          focusGrid();
-        },
-      );
-      return;
-    }
     if (event.key === "Escape") {
       event.preventDefault();
       controller.Cancel();
@@ -391,6 +371,7 @@ export function CalcWorkbench({
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
+    if (HandleKeepSelectionKey(event, frame)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();
       return;

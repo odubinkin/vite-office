@@ -620,6 +620,11 @@ export class ScCompiler extends FormulaCompiler {
     else this.ParseSingleReference(match[0], this.aPos.Tab(), true, !!qualifier[1], true);
     return qualifier[0].length + match[0].length;
   }
+  private mbCloseBrackets = true;
+  /** Keeps incomplete input open for ScTabViewShell::IsRefInputMode. @param close - Complete trailing expression and array brackets. */
+  SetCloseBrackets(close: boolean): void {
+    this.mbCloseBrackets = close;
+  }
   /** Scans the represented numeric ODFF subset into its actual Calc array, preserving native leading equals, forced recalc and default bracket completion. @param formula - Unicode formula. @returns Source-order token owner. */
   CompileString(formula: OUStringConstReference): ScTokenArray {
     const ooxml = this.meGrammar === FormulaGrammar.Grammar.GRAM_OOXML;
@@ -984,12 +989,15 @@ export class ScCompiler extends FormulaCompiler {
       last = op;
       index += comparison === undefined ? 1 : 2;
     }
-    if (inArray && !array.AddOpCode(OpCode.ocArrayClose)) this.SetError(FormulaError.CodeOverflow);
-    while (brackets-- > 0)
-      if (!array.AddOpCode(OpCode.ocClose)) {
+    if (this.mbCloseBrackets) {
+      if (inArray && !array.AddOpCode(OpCode.ocArrayClose))
         this.SetError(FormulaError.CodeOverflow);
-        break;
-      }
+      while (brackets-- > 0)
+        if (!array.AddOpCode(OpCode.ocClose)) {
+          this.SetError(FormulaError.CodeOverflow);
+          break;
+        }
+    }
     if (forced >= 2) array.SetRecalcModeForced();
     array.GenHash();
     return array;

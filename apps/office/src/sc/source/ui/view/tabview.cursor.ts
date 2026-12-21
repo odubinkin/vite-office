@@ -22,13 +22,16 @@ export function MoveCursorEnd(
   const usedCol: [number] = [0],
     usedRow: [number] = [0];
   if (dx > 0 || dy > 0) view.GetDocument().GetPrintArea(view.CurrentTabForData(), usedCol, usedRow);
-  const [col, row] = extend ? GetBlockEnd.call(this) : [view.GetCurX(), view.GetCurY()];
+  const cursor = view.IsRefMode()
+    ? ([view.GetRefEndX(), view.GetRefEndY()] as const)
+    : ([view.GetCurX(), view.GetCurY()] as const);
+  const [col, row] = extend && !view.IsRefMode() ? GetBlockEnd.call(this) : cursor;
   const x = dx < 0 && layout?.horizontalMode === SheetSplitMode.FIX ? layout.horizontalPosition : 0;
   const y = dy < 0 && layout?.verticalMode === SheetSplitMode.FIX ? layout.verticalPosition : 0;
   view.ResetOldCursor();
   return [
-    (dx ? (dx > 0 ? usedCol[0] : x) : view.GetCurX()) - col,
-    (dy ? (dy > 0 ? usedRow[0] : y) : view.GetCurY()) - row,
+    (dx ? (dx > 0 ? usedCol[0] : x) : cursor[0]) - col,
+    (dy ? (dy > 0 ? usedRow[0] : y) : cursor[1]) - row,
   ];
 }
 

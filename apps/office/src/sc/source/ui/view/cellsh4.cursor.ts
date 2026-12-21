@@ -13,6 +13,14 @@ import type { ScGridWindowSize } from "./viewdata.page";
 export interface CalcCursorCommandTarget {
   readonly scModule: ScModule;
   Commit(): boolean;
+  IsRefInputMode(): boolean;
+  NavigateReference(
+    dx: number,
+    dy: number,
+    extend: boolean,
+    area: boolean,
+    mode: ScFollowMode,
+  ): void;
   MarkMatrixFormula(): boolean;
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
@@ -50,7 +58,8 @@ export function ExecuteCursorBoundary(
       item.Which() === 21160,
   );
   const lock = !selected && args.length === 0;
-  if (!target.Commit()) return false;
+  const reference = target.IsRefInputMode();
+  if (!reference && !target.Commit()) return false;
   const view = target.GetViewShell();
   const data = view.GetViewData();
   const extend =
@@ -59,6 +68,12 @@ export function ExecuteCursorBoundary(
     (lock && !!(view.GetLockedModifiers() & KEY_SHIFT));
   const count = repeat instanceof SfxInt16Item ? repeat.GetValue() : 1;
   const rtl = data.GetDocument().IsLayoutRTL(data.CurrentTabForData());
+  /** Routes resolved motion to the active reference or worksheet. @param dx - Column delta. @param dy - Row delta. @param mode - Viewport policy. @returns Whether handled. */
+  function move(dx: number, dy: number, mode: ScFollowMode): boolean {
+    if (!reference) return target.Navigate(dx, dy, extend, lock, mode);
+    if (dx || dy || motion.kind !== "area") target.NavigateReference(dx, dy, extend, false, mode);
+    return true;
+  }
   let accepted: boolean;
   if (motion.kind === "page") {
     // The ordinary upstream horizontal page slots use sheet order. The selected slots mirror RTL.
@@ -69,7 +84,7 @@ export function ExecuteCursorBoundary(
       motion.dy * count,
       target.GetCursorPaneSize(),
     );
-    accepted = target.Navigate(dx, dy, extend, lock, "fix");
+    accepted = move(dx, dy, "fix");
   } else if (motion.kind === "area") {
     const [dx, dy] = GetAreaMoveEndPosition.call(
       view,
@@ -78,23 +93,17 @@ export function ExecuteCursorBoundary(
       target.scModule.GetInputOptions().GetLegacyCellSelection(),
     );
     const doc = data.GetDocument();
-    const [col, row] = GetBlockEnd.call(view);
+    const [col, row] = data.IsRefMode()
+      ? [data.GetRefEndX(), data.GetRefEndY()]
+      : GetBlockEnd.call(view);
     const edge =
       (motion.dx && col + dx === doc.MaxCol()) || (motion.dy && row + dy === doc.MaxRow());
-    accepted = target.Navigate(dx, dy, extend, lock, edge ? "line" : "jump");
+    accepted = move(dx, dy, edge ? "line" : "jump");
   } else if (motion.kind === "relative") {
-    accepted = target.Navigate(
-      motion.dx * count * (rtl ? -1 : 1),
-      motion.dy * count,
-      extend,
-      lock,
-      "line",
-    );
+    accepted = move(motion.dx * count * (rtl ? -1 : 1), motion.dy * count, "line");
   } else {
-    accepted = target.Navigate(
+    accepted = move(
       ...MoveCursorEnd.call(view, motion.dx, motion.dy, extend),
-      extend,
-      lock,
       motion.dx < 0 ? "line" : motion.dy ? "jump-end" : "jump",
     );
     request.AppendItem(new SfxBoolItem(21161, extend));

@@ -272,3 +272,19 @@ it("appends the original non-interned bad-source token through the shared array 
   another.dispose();
   array.Clear();
 });
+
+it("checks the last non-space source token before reference entry", /** Verifies the input predicate without an evaluated RPN stream. @returns Nothing. */ () => {
+  const value = new Exposed();
+  expect(value.MayReferenceFollow()).toBe(false);
+  value.AddToken(new FormulaByteToken(OpCode.ocSpaces, 2));
+  expect(value.MayReferenceFollow()).toBe(false);
+  for (const op of [OpCode.ocNegSub, OpCode.ocAdd, OpCode.ocSep, OpCode.ocOpen]) {
+    value.AddToken(new FormulaByteToken(op, 0));
+    value.AddToken(new FormulaByteToken(OpCode.ocWhitespace, 1));
+    expect(value.MayReferenceFollow()).toBe(true);
+    value.AddDouble(12);
+    expect(value.MayReferenceFollow()).toBe(false);
+  }
+  value.AddToken(new FormulaByteToken(OpCode.ocClose, 0));
+  expect(value.MayReferenceFollow()).toBe(false);
+});

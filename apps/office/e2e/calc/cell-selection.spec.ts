@@ -225,3 +225,21 @@ test("Calc traversal remembers the original input column until ordinary movement
     await expect(grid).toBeFocused();
   }
 });
+
+test("Calc moves the cursor while preserving a marked range for one shortcut", /** Checks temporary ADD behavior through the grid dispatcher. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const origin = grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  const end = grid.getByRole("gridcell", { name: /^C2(?:\s|$)/ });
+  await origin.click();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Control+Alt+Shift+Home");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-1$/);
+  await expect(origin).toHaveAttribute("aria-selected", "true");
+  await expect(end).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-2$/);
+  await expect(end).toHaveAttribute("aria-selected", "false");
+});

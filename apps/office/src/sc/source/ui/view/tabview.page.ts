@@ -16,8 +16,8 @@ export function GetPageMoveEndPosition(
     ? [data.GetRefEndX(), data.GetRefEndY()]
     : GetBlockEnd.call(view);
   return [
-    Math.max(1, CellsAt(data, column, dx < 0 ? -1 : 1, size[0], true)) * dx,
-    Math.max(1, CellsAt(data, row, dy < 0 ? -1 : 1, size[1], false)) * dy,
+    CellsAt(data, column, dx < 0 ? -1 : 1, size[0], true) * dx || Math.sign(dx),
+    CellsAt(data, row, dy < 0 ? -1 : 1, size[1], false) * dy || Math.sign(dy),
   ];
 }
 

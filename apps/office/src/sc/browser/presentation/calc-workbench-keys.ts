@@ -1,5 +1,6 @@
 /** @fileoverview Dispatches source Calc shortcuts shared by the workspace and its input surfaces. */
 import { useMemo, type ClipboardEvent, type KeyboardEvent } from "react";
+import { KEY_MOD1 } from "../../../vcl/keycodes";
 import { getBrowserShortcut } from "../../../framework/browser/accelerators/keymapping";
 import {
   createBrowserCommandSource,
@@ -156,15 +157,16 @@ export function HandleCalcGridEscape(
   return false;
 }
 
-/** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @param frame - Calc view frame. @returns Native command identity. */
+/** Resolves a grid shortcut through the current native Sfx frame. @param event - Keyboard event. @param frame - Calc view frame. @param cursorOnly - Limit typed reference input to cell motion. @returns Native command identity. */
 export function FindCalcGridShortcut(
   event: KeyboardEvent,
   frame: SfxViewFrame<CalcViewController>,
+  cursorOnly = false,
 ): string | undefined {
   const shortcut = getBrowserShortcut(event);
-  return shortcut === undefined
-    ? undefined
-    : frame.GetDispatcher().FindCommandByShortcut(shortcut)?.command.id;
+  if (!shortcut) return;
+  const command = frame.GetDispatcher().FindCommandByShortcut(shortcut);
+  if (command && (!cursorOnly || IsCalcCursorSlot(command.slot.slotId))) return command.command.id;
 }
 /** Resolves native edit accelerators, including the platform's Unicode notation key. @param event - A key from the cell editor or input line. @param frame - Active frame. @returns The matching edit command, when one owns the key. */
 export function FindCalcEditShortcut(
@@ -208,3 +210,38 @@ const editSelectionShortcuts = new Set([
   ".uno:InsertCurrentTime",
   unicodeNotationCommand,
 ]);
+
+/** Temporarily borrows ADD mode for ScTabViewShell::TabKeyInput cursor movement. @param event - Grid key. @param frame - Active Calc dispatcher. @returns Whether the shortcut was handled. */
+export function HandleKeepSelectionKey(
+  event: KeyboardEvent,
+  frame: SfxViewFrame<CalcViewController>,
+): boolean {
+  if (
+    !event.ctrlKey ||
+    !event.altKey ||
+    !event.shiftKey ||
+    event.metaKey ||
+    !(event.key.startsWith("Arrow") || ["Home", "End", "PageDown", "PageUp"].includes(event.key))
+  )
+    return false;
+  const shortcut = getBrowserShortcut({
+    key: event.key,
+    altKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    metaKey: false,
+  });
+  const view = frame.GetActiveView()?.GetViewShell();
+  const dispatcher = frame.GetDispatcher();
+  const command = shortcut && dispatcher.FindCommandByShortcut(shortcut);
+  if (!view || !command) return false;
+  event.preventDefault();
+  const lock = view.GetLockedModifiers();
+  view.LockModifiers(KEY_MOD1);
+  try {
+    dispatcher.Execute(command.command.id);
+  } finally {
+    view.LockModifiers(lock);
+  }
+  return true;
+}

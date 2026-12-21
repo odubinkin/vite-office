@@ -1,4 +1,5 @@
 /** @fileoverview Native Calc page and visible-screen cursor commands in the mounted workbench. */
+import { NfIndexTableOffset } from "../../../svl/inc/zforlist";
 import { ScAddress } from "../../inc/address";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -277,6 +278,111 @@ it("preserves the incoming row and column through a merged block next to hidden 
     fireEvent.keyDown(grid, { key });
     expect(c.Address()).toBe(address);
   }
+  cleanup();
+  session.Close();
+});
+
+it("uses reference endpoints for Home, End and page keys while typing a formula", /** Checks page offsets, selection and edit ownership. @returns Nothing. */ () => {
+  const { session, c, doc } = fixture(300, 122);
+  doc.SetValue(new ScAddress(6, 10, 0), 42);
+  c.Select(2, 2);
+  render(<CalcWorkbench {...session} />);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+  const input = screen.getByRole("textbox", { name: "Edit cell C3" });
+  fireEvent.keyDown(input, { key: "Home" });
+  expect(input).toHaveValue("=A3");
+  fireEvent.keyDown(input, { key: "PageDown", shiftKey: true });
+  expect(input).toHaveValue("=A3:A8");
+  fireEvent.keyDown(input, { key: "End" });
+  expect(input).toHaveValue("=G8");
+  fireEvent.keyDown(input, { key: "Home", ctrlKey: true });
+  expect(input).toHaveValue("=A1");
+  fireEvent.keyDown(input, { key: "End", ctrlKey: true, shiftKey: true });
+  expect(input).toHaveValue("=A1:G11");
+  fireEvent.keyDown(input, { key: "PageUp" });
+  expect(input).toHaveValue("=G6");
+  fireEvent.keyDown(input, { key: "PageUp", altKey: true });
+  expect(input).toHaveValue("=C6");
+  expect(c.Address()).toBe("C3");
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "Escape" });
+  cleanup();
+  session.Close();
+});
+
+it("temporarily keeps the marked range for Ctrl Alt Shift motion", /** Checks ADD behavior and restoration of the previous EXT lock. @returns Nothing. */ () => {
+  const { session, c } = fixture(300, 122);
+  c.Select(1, 1);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "ArrowRight", shiftKey: true });
+  const view = c.GetViewShell();
+  view.LockModifiers(KEY_SHIFT);
+  const marks = view.GetViewData().GetMarkData();
+  for (const [key, expected] of [
+    ["PageDown", "B7"],
+    ["Home", "A7"],
+    ["ArrowRight", "B7"],
+    // CellsAtY counts the last evaluated boundary row when it reaches zero.
+    ["PageUp", "B1"],
+  ] as const) {
+    fireEvent.keyDown(grid, { key, ctrlKey: true, altKey: true, shiftKey: true });
+    expect(c.Address()).toBe(expected);
+    expect(view.GetLockedModifiers()).toBe(KEY_SHIFT);
+    expect(marks.IsCellMarked(1, 1)).toBe(true);
+    expect(marks.IsCellMarked(2, 1)).toBe(true);
+    expect(marks.IsCellMarked(1, 6)).toBe(false);
+  }
+  cleanup();
+  session.Close();
+});
+
+it("commits a signed number but continues a pending signed formula", /** Checks native MayReferenceFollow before moving the editing cell. @returns Nothing. */ () => {
+  const { session, c, doc } = fixture(300, 122);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  fireEvent.keyDown(grid, { key: "-" });
+  const input = screen.getByRole("textbox", { name: "Edit cell A1" });
+  fireEvent.change(input, { target: { value: "-12" } });
+  fireEvent.keyDown(input, { key: "PageDown" });
+  expect(c.Address()).toBe("A6");
+  expect(doc.GetValue(new ScAddress(0, 0, 0))).toBe(-12);
+  fireEvent.keyDown(grid, { key: "-" });
+  const formula = screen.getByRole("textbox", { name: "Edit cell A6" });
+  fireEvent.change(formula, { target: { value: "-12+(" } });
+  expect(c.inputText).toBe("-12+(");
+  expect(c.IsRefInputMode()).toBe(true);
+  expect(c.inputSelection).toEqual([5, 5]);
+  fireEvent.keyDown(formula, { key: "ArrowRight" });
+  expect(formula).toHaveValue("-12+(B6");
+  expect(c.Address()).toBe("A6");
+  fireEvent.keyDown(formula, { key: "Escape" });
+  cleanup();
+  session.Close();
+});
+it("commits literal formula text in a text-formatted cell", /** Checks the format guard before reference motion. @returns Nothing. */ () => {
+  const { session, c, doc } = fixture(300, 122);
+  doc.SetNumberFormat(
+    new ScAddress(0, 0, 0),
+    doc.GetFormatTable().GetFormatIndex(NfIndexTableOffset.NF_TEXT, 0x0409),
+  );
+  render(<CalcWorkbench {...session} />);
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "=" });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Edit cell A1" }), { key: "ArrowRight" });
+  expect(c.Address()).toBe("B1");
+  cleanup();
+  session.Close();
+});
+it("falls back to one cell when a page cannot fit even one row", /** Checks a repeated slot applies its fallback after multiplication. @returns Nothing. */ () => {
+  const { session, c, table, dispatch } = fixture(300, 122);
+  table.SetRowHeightOnly(0, 0, 3000);
+  render(<CalcWorkbench {...session} />);
+  act(
+    /** Runs the represented page command with a repeat. @returns Nothing. */ () => {
+      dispatch.ExecuteRequest(new SfxRequest(5735, [new SfxInt16Item(21160, 3)]));
+    },
+  );
+  expect(c.Address()).toBe("A2");
   cleanup();
   session.Close();
 });

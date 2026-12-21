@@ -1,7 +1,10 @@
 /** @fileoverview Browser caret/draft binding for original input reference contracts;no cell data or formula evaluator is retained here. */
+import { ScCompiler } from "../../source/core/tool/compiler";
+import { unicode } from "../../../i18nlangtag/source/isolang/isolang.tables";
 import type { CalcViewController } from "./calc-view-controller";
 import { ESelection } from "../../../editeng/inc/ESelection";
 import { ScRange, ScAddress } from "../../inc/address";
+import type { ScFollowMode } from "../../source/ui/view/tabview.page";
 import { GetAreaMoveEndPosition } from "../../source/ui/view/tabview.cursor";
 import { ScRefType } from "../../source/ui/inc/viewdata";
 /** Borrows the controller's sole draft and native UTF16 selection for the active browser edit view. @param this - Actual controller. @returns Nothing. */
@@ -77,13 +80,14 @@ export function ReferenceRange(this: CalcViewController): ScRange | null {
   return range;
 }
 
-/** Native TYPE reference-cursor motion uses ref end separately from the actual editing cell;TABLE/TOP arrows remain DOM caret input. @param this - Actual controller. @param dx - Column movement. @param dy - Row movement. @param extend - Shift extends the reference anchor. @param area - Jump to the next data boundary. @returns Nothing. */
+/** Native TYPE reference-cursor motion uses ref end separately from the actual editing cell;TABLE/TOP arrows remain DOM caret input. @param this - Actual controller. @param dx - Column movement. @param dy - Row movement. @param extend - Shift extends the reference anchor. @param area - Jump to the next data boundary. @param mode - Follow policy of a resolved cursor slot. @returns Nothing. */
 export function NavigateReference(
   this: CalcViewController,
   dx: number,
   dy: number,
   extend: boolean,
   area = false,
+  mode?: ScFollowMode,
 ): void {
   const data = this.viewData,
     view = this["viewShell"];
@@ -118,7 +122,7 @@ export function NavigateReference(
     )
       return;
   }
-  if (this["gridViewport"].FollowCursor(data, old, target, jump ? "jump" : "line"))
+  if (this["gridViewport"].FollowCursor(data, old, target, mode ?? (jump ? "jump" : "line")))
     this["PublishView"](true);
 }
 
@@ -131,4 +135,27 @@ export function FormulaPreview(this: CalcViewController): void {
     this.inputSelection,
   );
   this["Changed"]();
+}
+
+/** Checks the cell format and signed expression state from ScTabViewShell::IsRefInputMode. @param this - Active controller. @returns Whether cursor keys can supply a reference. */
+export function IsRefInputMode(this: CalcViewController): boolean {
+  if (!this.inputHandler.IsFormulaMode()) return false;
+  const doc = this.shell.GetDocument(),
+    pos = this.Position();
+  if (doc.GetFormatTable().IsTextFormat(doc.GetNumberFormat(pos.Col(), pos.Row(), pos.Tab())))
+    return false;
+  const draft = this.inputText;
+  if (this.inputHandler.IsReferenceSelection() || draft.length <= 1 || !/^[-+]/u.test(draft))
+    return true;
+  const compiler = new ScCompiler(doc, pos, doc.GetGrammar());
+  compiler.SetCloseBrackets(false);
+  const value = unicode(draft);
+  try {
+    return compiler.CompileString(value).MayReferenceFollow();
+  } catch {
+    // Keep unsupported, incomplete expressions in the editor.
+    return true;
+  } finally {
+    value.dispose();
+  }
 }

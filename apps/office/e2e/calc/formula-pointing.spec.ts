@@ -250,3 +250,49 @@ test("Calc jumps from the formula reference endpoint to data boundaries", /** Ch
   await expect(inline).toBeFocused();
   await page.keyboard.press("Escape");
 });
+
+test("Calc page and edge keys move formula references without committing", /** Checks the real cell editor and retained focus across viewport changes. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ }).click();
+  await page.keyboard.press("=");
+  const input = page.getByRole("textbox", { name: "Edit cell C3" });
+  await page.keyboard.press("Home");
+  await expect(input).toHaveValue("=A3");
+  await page.keyboard.press("Shift+PageDown");
+  await expect(input).toHaveValue(/^=A3:A[1-9]\d+$/);
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Control+Home");
+  await expect(input).toHaveValue("=A1");
+  await page.keyboard.press("Escape");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-2-2$/);
+  await page.keyboard.type("28");
+  await page.keyboard.press("Home");
+  await expect(grid).toBeFocused();
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-2$/);
+  await expect(grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ })).toContainText("28");
+});
+
+test("Calc distinguishes a signed number from an open signed formula", /** Checks browser key sequences and caret ownership. @param fixtures - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ }).click();
+  await page.keyboard.type("-12");
+  await page.keyboard.press("Home");
+  await expect(grid).toHaveAttribute("aria-activedescendant", /-0-0-1$/);
+  await expect(grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ })).toContainText("-12");
+  await page.keyboard.type("-12+(");
+  await page.keyboard.press("ArrowRight");
+  const editor = page.getByRole("textbox", { name: "Edit cell A2" });
+  await expect(editor).toHaveValue("-12+(B2");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("F2");
+  await page.keyboard.type("=B2");
+  await page.keyboard.press("Home");
+  await expect(editor).toHaveValue("=B2");
+  await expect(editor).toBeFocused();
+});

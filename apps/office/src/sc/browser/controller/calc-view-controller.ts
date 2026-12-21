@@ -1,6 +1,7 @@
 /** @fileoverview Browser input/viewport binding for the current scalar Calc model. Actual cells,marks,formula evaluation and undo stacks remain with native-shaped owners. */
 import { CalcLinksWorkflow } from "../workflows/calc-links-workflow";
 import { CalcInputWindow } from "./calc-input-window";
+import type { ScFollowMode } from "../../source/ui/view/tabview.page";
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
@@ -384,9 +385,19 @@ export class CalcViewController {
   DragReference(position: ScAddress): void {
     referenceInput.DragReference.call(this, position);
   }
-  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend reference anchor. @param area - Jump to the next data boundary. @returns Nothing. */
-  NavigateReference(dx: number, dy: number, extend: boolean, area = false): void {
-    referenceInput.NavigateReference.call(this, dx, dy, extend, area);
+  /** Mirrors IsRefInputMode for grid navigation during typed formula entry. @returns Whether the editing origin must be preserved. */
+  IsRefInputMode(): boolean {
+    return this.mode === ScInputMode.SC_INPUT_TYPE && referenceInput.IsRefInputMode.call(this);
+  }
+  /** Moves the native reference endpoint without committing the edited cell. @param dx - Column movement. @param dy - Row movement. @param extend - Extend reference anchor. @param area - Jump to the next data boundary. @param mode - Resolved follow policy. @returns Nothing. */
+  NavigateReference(
+    dx: number,
+    dy: number,
+    extend: boolean,
+    area = false,
+    mode?: ScFollowMode,
+  ): void {
+    referenceInput.NavigateReference.call(this, dx, dy, extend, area, mode);
   }
   /** Borrows current reference geometry for grid painting. @returns Reference or null. */
   ReferenceRange(): ScRange | null {
