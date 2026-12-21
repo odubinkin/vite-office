@@ -1,10 +1,11 @@
 ---
 id: "202612212231-74JW9P"
 title: "Align connected context menu shortcuts and keyboard behavior"
-status: "DOING"
+result_summary: "Aligned Writer and Calc keyboard context menus and Calc formula bar resources."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx"
   findings:
     - "Chrome reproductions now pass with aligned empty lines and directional in-cell ranges."
-commit: null
+commit:
+  hash: "d9c6ceb9a1f5fd2670d3a32270d6a3458557d458"
+  message: "🐛 74JW9P code: anchor keyboard context menus at the native caret and use Calc formula bar resources"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc context popup shortcuts, labels and keyboard access."
+  -
+    author: "CODER"
+    body: "Verified: Passed 24 targeted Vitest cases and 8 Chrome menu tests plus build, lint, resources and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d9c6ceb9a with 24 targeted Vitest cases and 8 Chrome scenarios including keyboard dismissal, focus and replacement. Resource checks, lint, typecheck and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T22:41:04.590Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 24 targeted Vitest cases and 8 Chrome menu tests plus build, lint, resources and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:39:52.370Z"
+doc_updated_at: "2026-12-21T22:41:04.591Z"
 doc_updated_by: "CODER"
 description: "Audit Writer and Calc context popup command labels, accelerator hints and keyboard handling in active text, table and grid contexts against the vendored upstream, correcting mismatches without adding commands or changing dialogs and storage."
 sections:
