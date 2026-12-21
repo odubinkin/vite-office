@@ -38,6 +38,15 @@ test("table arrows retain column and selection direction across cell and body bo
   await expectCommandImages(
     page.getByRole("toolbar", { name: "Writer table toolbar" }).getByRole("button"),
   );
+  const tableButtons = page
+    .getByRole("toolbar", { name: "Writer table toolbar" })
+    .locator("button:enabled");
+  await tableButtons.first().press("End");
+  await expect(tableButtons.last()).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(tableButtons.first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-writer-editing-host]").first()).toBeFocused();
   for (const name of [
     "Delete Table",
     "Number Format",

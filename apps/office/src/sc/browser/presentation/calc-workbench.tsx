@@ -224,6 +224,10 @@ export function CalcWorkbench({
   function grid(): HTMLDivElement {
     return (root.current as HTMLElement).querySelector('[role="grid"]') as HTMLDivElement;
   }
+  /** Returns toolbar focus to the current cell editor, formula line or grid. @returns Nothing. */
+  function focusToolbarClient(): void {
+    focusCellFormattingTarget(root.current, controller.mode, controller.inputSelection);
+  }
   /** Returns focus to the owning document client. @returns Nothing. */
   function focusGrid(): void {
     grid().focus();
@@ -468,6 +472,7 @@ export function CalcWorkbench({
       <div className="contents" inert={modal}>
         <div className="contents" inert={referenceOpen}>
           <OfficeWorkspaceHeader
+            focusDocument={focusToolbarClient}
             documentTitle={controller.shell.GetTitle()}
             onDocumentTitleChange={
               /** Renames the actual shell through Writer-compatible title editing. @param title - Accepted name. @returns Nothing. */ (
@@ -501,15 +506,7 @@ export function CalcWorkbench({
             }
             formattingToolbar={
               <CalcFormattingToolbar
-                focusDocument={
-                  /** Returns font controls to the owning document editor. @returns Nothing. */
-                  () =>
-                    focusCellFormattingTarget(
-                      root.current,
-                      controller.mode,
-                      controller.inputSelection,
-                    )
-                }
+                focusDocument={focusToolbarClient}
                 objectShell={controller.shell}
                 commandSource={source}
                 resolveArguments={resolveCalcCommandArguments}

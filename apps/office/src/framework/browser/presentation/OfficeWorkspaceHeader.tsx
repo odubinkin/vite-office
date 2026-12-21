@@ -1,4 +1,5 @@
 /** @fileoverview Shared office workspace header extracted from Writer without changing title,menu or toolbar layout and styles. */
+import { OfficeToolbar } from "./OfficeToolbar";
 import { useId, useState, type ReactNode } from "react";
 /** Suite resources and actual semantic actions injected into identical office chrome. */
 export interface OfficeWorkspaceHeaderProps {
@@ -9,6 +10,7 @@ export interface OfficeWorkspaceHeaderProps {
   readonly subtitle: string;
   readonly standardToolbarLabel: string;
   readonly formattingToolbarLabel: string;
+  readonly focusDocument?: (() => void) | undefined;
   readonly menuBar: ReactNode;
   readonly toolbar: ReactNode;
   readonly formattingToolbar?: ReactNode;
@@ -22,6 +24,7 @@ export function OfficeWorkspaceHeader({
   subtitle,
   standardToolbarLabel,
   formattingToolbarLabel,
+  focusDocument,
   menuBar,
   toolbar,
   formattingToolbar,
@@ -92,22 +95,22 @@ export function OfficeWorkspaceHeader({
         <div className="min-w-0 max-w-full">{menuBar}</div>
       </div>
 
-      <div
-        aria-label={standardToolbarLabel}
+      <OfficeToolbar
+        focusDocument={focusDocument}
+        label={standardToolbarLabel}
         className="flex min-h-9 min-w-0 items-center gap-0.5 overflow-x-auto border-b border-slate-200 px-2 py-0.5"
-        role="toolbar"
       >
         {toolbar}
-      </div>
+      </OfficeToolbar>
 
       {formattingToolbar === undefined ? null : (
-        <div
-          aria-label={formattingToolbarLabel}
+        <OfficeToolbar
+          focusDocument={focusDocument}
+          label={formattingToolbarLabel}
           className="flex min-h-9 min-w-0 flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5"
-          role="toolbar"
         >
           {formattingToolbar}
-        </div>
+        </OfficeToolbar>
       )}
     </header>
   );

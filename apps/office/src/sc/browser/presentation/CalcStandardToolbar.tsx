@@ -1,5 +1,6 @@
 /** @fileoverview Source Calc standard toolbar and its special-character popup. */
-import { useEffect, useRef, useState } from "react";
+import { positionToolboxPanel } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, Omega } from "lucide-react";
 import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
 import {
@@ -67,7 +68,7 @@ function CalcCharacterMapControl({
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
 
-  useEffect(
+  useLayoutEffect(
     /** Gives focus to the popup and follows normal outside dismissal. @returns Listener cleanup. */
     () => {
       if (!open || !enabled) return;
@@ -82,7 +83,14 @@ function CalcCharacterMapControl({
           undefined,
       );
       const document = root.current?.ownerDocument;
-      popup.current?.querySelector("button")?.focus();
+      /** Tracks the scrolling toolbar and viewport. @returns Nothing. */
+      function place(): void {
+        if (button.current && popup.current) positionToolboxPanel(button.current, popup.current);
+      }
+      place();
+      popup.current?.querySelector("button")?.focus({ preventScroll: true });
+      window.addEventListener("resize", place);
+      document?.addEventListener("scroll", place, true);
       /** Closes the toolbar popup when input leaves its buttons. @param event - Outside focus or pointer action. @returns Nothing. */
       function dismiss(event: Event): void {
         if (!root.current?.contains(event.target as Node)) setOpen(false);
@@ -90,6 +98,8 @@ function CalcCharacterMapControl({
       document?.addEventListener("pointerdown", dismiss);
       document?.addEventListener("focusin", dismiss);
       return /** Releases listeners when the popup closes. @returns Nothing. */ () => {
+        window.removeEventListener("resize", place);
+        document?.removeEventListener("scroll", place, true);
         active = false;
         document?.removeEventListener("pointerdown", dismiss);
         document?.removeEventListener("focusin", dismiss);

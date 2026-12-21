@@ -89,6 +89,7 @@ export function ColorControl({
       </button>
       <details className="relative" ref={paletteRef}>
         <summary
+          data-office-split-arrow="true"
           onKeyDown={openOnArrow}
           aria-label={`${label} palette`}
           aria-disabled={disabled}

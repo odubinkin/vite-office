@@ -4,6 +4,7 @@
  */
 
 import { useState, type ReactNode } from "react";
+import { OfficeToolbar } from "../../../framework/browser/presentation/OfficeToolbar";
 import { OfficeWorkspaceHeader } from "../../../framework/browser/presentation/OfficeWorkspaceHeader";
 import { SidebarDeck, type SidebarDeckProps } from "../../../sfx2/browser/presentation/SidebarDeck";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
@@ -115,6 +116,7 @@ export function WriterWorkspaceChrome({
       className="flex h-dvh w-full min-h-0 min-w-0 flex-col overflow-hidden bg-slate-100"
     >
       <OfficeWorkspaceHeader
+        focusDocument={focusDocument}
         documentTitle={documentTitle}
         onDocumentTitleChange={onDocumentTitleChange}
         titleLabel={localization.GetText("writer.workspace.title-label", "Document title")}
@@ -197,15 +199,13 @@ export function WriterWorkspaceChrome({
       </div>
 
       {(tableToolbar ?? numberingToolbar) !== undefined && (
-        <div
-          role="toolbar"
-          aria-label={
-            tableToolbar !== undefined ? "Writer table toolbar" : "Writer numbering toolbar"
-          }
+        <OfficeToolbar
+          focusDocument={focusDocument}
+          label={tableToolbar !== undefined ? "Writer table toolbar" : "Writer numbering toolbar"}
           className="flex shrink-0 items-center gap-1 overflow-x-auto border-t border-slate-300 bg-white px-3 py-1"
         >
           {tableToolbar ?? numberingToolbar}
-        </div>
+        </OfficeToolbar>
       )}
 
       {findToolbar}

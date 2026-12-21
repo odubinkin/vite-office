@@ -16,14 +16,14 @@ interface ToolboxPopup {
   readonly toggle: () => void;
   readonly close: (restore?: boolean) => void;
 }
-/** Accepts only unmodified vertical arrows on a horizontal ToolBox. @param event - Toolbar key. @returns Whether the dropdown owns this event. */
+/** Accepts unmodified vertical arrows and Space on a horizontal ToolBox. @param event - Toolbar key. @returns Whether the dropdown owns this event. */
 function consumeDropdownArrow(event: ReactKeyboardEvent<HTMLElement>): boolean {
   if (
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
     event.shiftKey ||
-    (event.key !== "ArrowDown" && event.key !== "ArrowUp")
+    (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== " ")
   )
     return false;
   event.preventDefault();
@@ -75,6 +75,10 @@ function position(details: HTMLDetailsElement | null): void {
   const anchor = details.firstElementChild as HTMLElement | null,
     panel = details.lastElementChild as HTMLElement | null;
   if (!anchor || !panel || anchor === panel) return;
+  positionToolboxPanel(anchor, panel);
+}
+/** Places a toolbox popup inside the viewport even on a horizontally scrolled toolbar. @param anchor - Trigger. @param panel - Popup. @returns Nothing. */
+export function positionToolboxPanel(anchor: HTMLElement, panel: HTMLElement): void {
   const rect = anchor.getBoundingClientRect(),
     margin = 8,
     gap = 4;

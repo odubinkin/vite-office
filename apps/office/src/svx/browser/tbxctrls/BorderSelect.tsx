@@ -104,6 +104,7 @@ export function BorderSelect({
       </button>
       <details ref={popup} className="relative">
         <summary
+          data-office-split-arrow="true"
           onKeyDown={openOnArrow}
           aria-label={`${label} presets`}
           aria-disabled={!enabled}

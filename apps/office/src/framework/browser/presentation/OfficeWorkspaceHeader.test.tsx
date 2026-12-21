@@ -1,7 +1,8 @@
 /** @fileoverview Shared office header retains optional formatting-region visibility independent of suite composition. */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { fireEvent, cleanup, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { OfficeWorkspaceHeader } from "./OfficeWorkspaceHeader";
+import { OfficeToolbar } from "./OfficeToolbar";
 it("omits an absent formatting region and mounts the owning view's supplied controls", /** Verifies the header's public optional-region contract when both current applications normally supply it. @returns Nothing. */ () => {
   const common = {
     documentTitle: "Shared document",
@@ -33,4 +34,68 @@ it("omits an absent formatting region and mounts the owning view's supplied cont
   ).toBeVisible();
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Shared document");
   cleanup();
+});
+
+it("traverses only live toolbox items and respects editor and popup key ownership", /** Exercises VCL highlight cycling over an interleaved toolbar. @returns Nothing. */ () => {
+  const focusDocument = vi.fn(),
+    command = vi.fn();
+  const { unmount } = render(
+    <OfficeToolbar label="Travel" className="" focusDocument={focusDocument}>
+      <button type="button">First</button>
+      <button type="button" disabled>
+        Disabled
+      </button>
+      <div hidden>
+        <button type="button">Invisible</button>
+      </div>
+      <button type="button" aria-disabled="true">
+        Unavailable
+      </button>
+      <span role="separator" />
+      <button type="button" tabIndex={-1}>
+        Secondary
+      </button>
+      <button type="button" onClick={command} aria-expanded={false}>
+        Menu
+      </button>
+      <div role="dialog" aria-label="Popup">
+        <button type="button">Inside</button>
+      </div>
+      <input role="combobox" aria-label="Value" aria-expanded={false} aria-controls="values" />
+      <button type="button">Last</button>
+    </OfficeToolbar>,
+  );
+  try {
+    const first = screen.getByText("First"),
+      last = screen.getByText("Last"),
+      menu = screen.getByText("Menu"),
+      input = screen.getByRole("combobox"),
+      inside = screen.getByText("Inside");
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(first, { key: "ArrowRight", isComposing: true });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(menu).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(command).toHaveBeenCalledOnce();
+    fireEvent.keyDown(menu, { key: "ArrowRight" });
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: "Home" });
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "ArrowRight" });
+    expect(first).toHaveFocus();
+    inside.focus();
+    fireEvent.keyDown(inside, { key: "ArrowRight" });
+    fireEvent.keyDown(inside, { key: "Escape" });
+    expect(inside).toHaveFocus();
+    expect(focusDocument).not.toHaveBeenCalled();
+    first.focus();
+    fireEvent.keyDown(first, { key: "Escape" });
+    expect(focusDocument).toHaveBeenCalledOnce();
+  } finally {
+    unmount();
+  }
 });

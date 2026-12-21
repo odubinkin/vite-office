@@ -22,6 +22,10 @@ for (const suite of ["Writer", "Calc"]) {
     await expect(tooltip).toHaveText("Open");
     await page.keyboard.press("Escape");
     await expect(tooltip).toHaveCount(0);
-    await expect(open).toBeFocused();
+    await expect(
+      suite === "Writer"
+        ? page.locator("[data-writer-editing-host]").first()
+        : page.getByRole("grid"),
+    ).toBeFocused();
   });
 }

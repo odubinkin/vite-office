@@ -92,6 +92,7 @@ export function CurrencyToolBoxControl({
       </button>
       <details ref={popup} className="relative">
         <summary
+          data-office-split-arrow="true"
           tabIndex={enabled ? 0 : -1}
           onKeyDown={openOnArrow}
           aria-label="Currency formats"
