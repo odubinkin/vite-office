@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212137-ET5EGG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:41:26.905Z",
+  "verdict": "pass",
+  "summary": "Logical text movement after selection release verified for mixed Hebrew and Latin in both paragraph directions.",
+  "evaluated_sha": "29579abdddbfa26d995da3e60181043f63ebe580",
+  "blueprint_digest": "b8cfaffc974d6367c364302a26d2b3ea17ccaa7fe7de0e63f96505e0b31c5604",
+  "findings": [
+    "Ordered DOM range collapse did not follow the moving Writer endpoint."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212137-ET5EGG/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/e2e/writer-document-selection.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Mixed-direction checks used Chrome with default logical CTL movement. Page fragment release was checked using mounted test frames."
+  ]
+}
