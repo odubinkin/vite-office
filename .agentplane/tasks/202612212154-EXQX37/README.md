@@ -1,10 +1,11 @@
 ---
 id: "202612212154-EXQX37"
 title: "Audit Calc arrow travel over hidden axes"
-status: "DOING"
+result_summary: "Aligned Calc selection follow at hidden sheet edges."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "The controller treated an unchanged range as a reason to skip AlignToCursor. A partial wheel displacement also left the target under the headers."
-commit: null
+commit:
+  hash: "775496f9f9ed7c716dea116ee9ec98c90e9de158"
+  message: "🐛 EXQX37 code: reveal unchanged Calc selection edges across hidden rows and columns"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc arrow navigation and Shift travel through hidden rows and columns."
+  -
+    author: "CODER"
+    body: "Verified: Ten targeted Calc unit checks and six Chrome cases passed for hidden axes, selection reversal and wheel follow."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 775496f9f with 10 targeted Vitest and 6 Chrome cases covering selection, protected and merged cells, wheel and pane follow."
+  -
+    type: "status"
+    at: "2026-12-21T22:01:27.210Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Ten targeted Calc unit checks and six Chrome cases passed for hidden axes, selection reversal and wheel follow."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:00:10.632Z"
+doc_updated_at: "2026-12-21T22:01:27.211Z"
 doc_updated_by: "CODER"
 description: "Compare existing grid travel, Shift extension and viewport changes with upstream when rows and columns are hidden. Cover reversal, hidden runs and merged boundaries, and correct demonstrated differences."
 sections:
