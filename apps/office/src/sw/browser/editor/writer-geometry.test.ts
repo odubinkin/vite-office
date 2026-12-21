@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   BrowserWriterPointerSelectionController,
+  writerClickRange,
   getBrowserWriterCaretFromPoint,
 } from "./writer-geometry";
 
@@ -107,4 +108,16 @@ describe("browser Writer geometry" /** Groups injected geometry behavior. @retur
     expect(unavailable.Move(0, 0)).toBe(false);
     expect(unavailable.Place(0, 0)).toBe(false);
   });
+});
+
+it("cycles through Writer boundaries using UTF-16 offsets and excluding sentence padding", /** Covers punctuation, whitespace and paragraph ends. @returns Nothing. */ () => {
+  const text = "One.  Второе слово!   Last.  ";
+  const at = text.indexOf("слово") + 2;
+  expect(writerClickRange(text, at, 3)).toEqual([6, 19]);
+  expect(writerClickRange(text, at, 4)).toEqual([0, text.length]);
+  expect(writerClickRange(text, at, 5)).toEqual([at, at]);
+  expect(writerClickRange(text, at, 6)).toEqual([13, 18]);
+  expect(writerClickRange(text, text.length, 7)).toEqual([22, 27]);
+  expect(writerClickRange("", 0, 3)).toEqual([0, 0]);
+  expect(writerClickRange("   ", 1, 3)).toEqual([1, 1]);
 });

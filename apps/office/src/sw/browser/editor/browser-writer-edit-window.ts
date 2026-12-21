@@ -18,6 +18,7 @@ import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
   writerArrowTarget,
+  writerClickRange,
   tableSelectionAxes,
 } from "./writer-geometry";
 import { BrowserWriterSelectionMapper, getWriterDomPosition } from "./writer-selection";
@@ -716,6 +717,22 @@ export class BrowserWriterEditWindow {
           return;
         }
       }
+      // Keep browser word selection and double-click drag until the cycles diverge.
+      if (
+        event.button === 0 &&
+        event.detail >= 3 &&
+        !event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        event.target instanceof Element &&
+        event.target.closest("[data-writer-paragraph-id]") &&
+        !event.target.closest("img,[data-writer-fly-frame]") &&
+        this.SelectRepeatedClick(event)
+      ) {
+        event.preventDefault();
+        return;
+      }
       /* istanbul ignore start -- Native text caret geometry retains its isolated adapter and Chromium checks. */
       if (this.pointerSelection.Start(event.button, event.clientX, event.clientY))
         this.SynchronizeSelection();
@@ -970,6 +987,12 @@ export class BrowserWriterEditWindow {
 
   /** Uses the active device's caret hit testing for document positions. @param x - Client x. @param y - Client y. @returns Current Writer model endpoint. */
   private GetEditPositionAtPoint(x: number, y: number): SwEditWindowSelection["point"] | undefined {
+    const point = this.GetViewPositionAtPoint(x, y);
+    return point === undefined ? undefined : this.ToEditPosition(point);
+  }
+
+  /** Resolves a click before mapping hidden changes into model offsets. @param x - Client x. @param y - Client y. @returns Projected endpoint under the pointer. */
+  private GetViewPositionAtPoint(x: number, y: number): WriterCursorSelection["point"] | undefined {
     const doc = this.environment.document;
     const caret = getBrowserWriterCaretFromPoint(
       {
@@ -984,8 +1007,24 @@ export class BrowserWriterEditWindow {
       y,
     );
     if (!caret || !this.root?.contains(caret.paragraph)) return undefined;
-    const point = getWriterDomPosition(caret.node, caret.offset);
-    return point === undefined ? undefined : this.ToEditPosition(point);
+    return getWriterDomPosition(caret.node, caret.offset);
+  }
+
+  /** Selects a sentence or paragraph, then repeats Writer's four-click cycle. @param event - Primary press over text. @returns Whether the model accepted the range. */
+  private SelectRepeatedClick(event: React.MouseEvent<HTMLElement>): boolean {
+    const hit = this.GetViewPositionAtPoint(event.clientX, event.clientY);
+    if (hit?.nodeIndex === undefined || hit.inFrontOfLabel) return false;
+    const node = this.editWindow.GetDoc().GetNodes().at(hit.nodeIndex)?.GetTextNode();
+    if (!node) return false;
+    const merge = GetRedlineMerge(node);
+    const text = merge?.first === node ? merge.text : node.GetText();
+    const [start, end] = writerClickRange(text, hit.offset, event.detail);
+    const point = { ...hit, offset: end };
+    const selection = start === end ? { point } : { point, mark: { ...hit, offset: start } };
+    this.FocusHost(event.currentTarget);
+    if (!this.ApplySelection(selection)) return false;
+    this.RestoreSelection(selection);
+    return true;
   }
 
   /** Converts one DOM endpoint to current SwNodes coordinates. @param position - Browser endpoint. @returns Edit-window endpoint or undefined. */

@@ -353,3 +353,28 @@ export function writerArrowTarget(
   const position = getWriterDomPosition(caret.node, caret.offset);
   if (position) return { point: position, x: undefined };
 }
+
+/** Resolves the four-click cycle from SwEditWin::MouseButtonDown against the entire visible paragraph.
+ * @param text - Paragraph text across all fragments.
+ * @param offset - Hit in UTF-16 view coordinates.
+ * @param clicks - Consecutive primary clicks.
+ * @returns Selection endpoints in view coordinates.
+ */
+export function writerClickRange(
+  text: string,
+  offset: number,
+  clicks: number,
+): readonly [number, number] {
+  const count = ((clicks - 1) % 4) + 1;
+  if (count === 4) return [0, text.length];
+  if (count === 1 || !text) return [offset, offset];
+  const granularity = count === 2 ? "word" : "sentence";
+  const part = new Intl.Segmenter(undefined, { granularity })
+    .segment(text)
+    .containing(Math.min(offset, text.length - 1));
+  if (!part) return [offset, offset];
+  // BreakIterator_Unicode drops surrounding whitespace from sentence boundaries.
+  const start = part.index + part.segment.length - part.segment.trimStart().length;
+  const end = part.index + part.segment.trimEnd().length;
+  return end > start ? [start, end] : [offset, offset];
+}
