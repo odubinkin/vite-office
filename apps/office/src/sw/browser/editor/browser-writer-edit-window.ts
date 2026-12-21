@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { visibleTableEndpoint } from "./writer-table-endpoint";
 import { WriterScreenTravel } from "./writer-screen-travel";
 import { queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
@@ -1170,18 +1171,24 @@ export class BrowserWriterEditWindow {
     const point = this.ToEditPosition(selection.point);
     const mark = selection.mark === undefined ? undefined : this.ToEditPosition(selection.mark);
     if (point === undefined || (selection.mark !== undefined && mark === undefined)) return false;
-    // DOM Selection loses its anchor when both table endpoints coincide.
-    // Keep the box mark on readback, but still accept explicit caret moves.
-    if (synchronize && !mark) {
-      const table = this.editWindow.GetView().GetWrtShell().GetTableCrs();
-      if (
-        table &&
-        table.HasMark() &&
-        table.GetPoint().compare(table.GetMark()) === 0 &&
-        table.GetPoint().GetNodeIndex() === point.nodeIndex &&
-        table.GetPoint().GetContentIndex() === point.contentIndex
-      )
-        return true;
+    // A covered endpoint is represented by the nearest visible selected text.
+    // DOM Selection also loses its mark if both displayed endpoints coincide.
+    if (synchronize) {
+      const shell = this.editWindow.GetView().GetWrtShell();
+      const range = shell.getShellCursor();
+      if (range.HasMark() && (mark || shell.IsTableMode())) {
+        const visiblePoint = visibleTableEndpoint(range, range.GetPoint());
+        const visibleMark = visibleTableEndpoint(range, range.GetMark());
+        const anchor = mark ?? point;
+        if (
+          (visiblePoint || visibleMark || !mark) &&
+          point.nodeIndex === (visiblePoint?.node.GetIndex() ?? range.GetPoint().GetNodeIndex()) &&
+          point.contentIndex === (visiblePoint?.offset ?? range.GetPoint().GetContentIndex()) &&
+          anchor.nodeIndex === (visibleMark?.node.GetIndex() ?? range.GetMark().GetNodeIndex()) &&
+          anchor.contentIndex === (visibleMark?.offset ?? range.GetMark().GetContentIndex())
+        )
+          return true;
+      }
     }
     return this.editWindow.SetSelection({ ...(mark === undefined ? {} : { mark }), point });
   }

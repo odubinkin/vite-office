@@ -244,3 +244,46 @@ it("moves nested content and its bookmark with the original nodes through both h
     session.Close();
   }
 });
+
+it("allows a complete merged selection while retaining protection on the master", /** Verifies covered continuations never act as standalone edit targets. @returns Nothing. */ () => {
+  const { session, shell, originals, mounted, table } = mountTable(2, 2);
+  try {
+    const first = originals[0]?.[0],
+      second = originals[0]?.[1],
+      last = originals[1]?.[1];
+    assert(first && second && last);
+    act(
+      /** Builds a real vertical merge at the selection end. @returns Nothing. */ () => {
+        second.SetText("Keep");
+        selectRange(shell, second, last);
+      },
+    );
+    mergeFromMenu();
+    act(
+      /** Compares whole-table and single-cell protection. @returns Nothing. */ () => {
+        shell.FocusNode(first);
+        expect(shell.SelectTable()).toBe(true);
+        expect(shell.HasReadonlySel()).toBe(false);
+        const covered = table.GetTabLines()[1]?.GetTabBoxes()[1]?.GetParagraphs()[0];
+        assert(covered);
+        shell.EnterStdMode();
+        shell.FocusNode(covered);
+        expect(shell.HasReadonlySel()).toBe(true);
+        shell.FocusNode(second);
+        expect(shell.ProtectCells()).toBe(true);
+        shell.FocusNode(first);
+        expect(shell.SelectTable()).toBe(true);
+        expect(shell.HasReadonlySel()).toBe(true);
+        expect(shell.Insert("Blocked")).toBe(false);
+        shell.SelectAll();
+        expect(shell.IsTableMode()).toBe(false);
+        expect(shell.HasReadonlySel()).toBe(true);
+        expect(shell.Insert("Blocked")).toBe(false);
+        expect(second.GetText()).toBe("Keep");
+      },
+    );
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});

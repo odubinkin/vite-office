@@ -1,4 +1,5 @@
 /** @fileoverview Adapts native merged paragraph extents to browser text and selection coordinates. */
+import { visibleTableEndpoint } from "../editor/writer-table-endpoint";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { FontLineStyle, FontStrikeout } from "../../../tools/inc/fontenum";
 import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
@@ -187,11 +188,12 @@ export function projectWriterSelection(
 ): WriterCursorSelection {
   /** Projects one endpoint, keeping the model coordinate on ordinary frames. @param position - Original model position. @returns Browser coordinate. */
   function projectPosition(position: SwPosition): WriterCursorPosition {
-    const node = position.GetNode() as SwTextNode;
+    const visible = visibleTableEndpoint(range, position);
+    const node = visible?.node ?? (position.GetNode() as SwTextNode);
     const merge = merges.get(node);
-    const offset = position.GetContentIndex();
+    const offset = visible?.offset ?? position.GetContentIndex();
     return {
-      nodeIndex: merge?.first.GetIndex() ?? position.GetNodeIndex(),
+      nodeIndex: merge?.first.GetIndex() ?? node.GetIndex(),
       offset: merge?.MapModelToView(node, offset) ?? offset,
       paragraphId: getNodeId(merge?.first ?? node),
     };

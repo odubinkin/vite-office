@@ -91,3 +91,83 @@ test("Writer empty cell Select All immediately selects the native table", /** Ch
   expect(await selected(page)).toContain("First");
   expect(await selected(page)).not.toContain("Before");
 });
+
+test("Writer Select All reaches outer text when the final cell is vertically merged", /** Exercises the last physical box and its visible owner. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const f = await fixture(page);
+  const boxes = page.locator('[data-writer-editor-selected="true"]');
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(boxes).toHaveCount(2);
+  await page.getByRole("menuitem", { name: "Table", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Merge Cells", exact: true }).click();
+  await expect(page.getByLabel("Row 2 column 2 paragraph 1", { exact: true })).toHaveCount(0);
+  await f.first.click();
+  await page.keyboard.press("Control+a");
+  expect(await selected(page)).toContain("First");
+  await page.keyboard.press("Control+a");
+  await expect(boxes).toHaveCount(3);
+  expect(await selected(page)).toContain("Second");
+  await page.keyboard.press("Control+a");
+  await expect(boxes).toHaveCount(0);
+  expect(await selected(page)).toContain("Before");
+  expect(await selected(page)).toContain("Tail");
+  await f.first.click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+a");
+  await expect(boxes).toHaveCount(3);
+  await page.keyboard.type("X");
+  await expect(boxes).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Table1" })).toContainText("X", { timeout: 1800 });
+  await page.keyboard.press("Control+z");
+  await expect(boxes).toHaveCount(3);
+  await expect(f.first).toHaveText("First");
+  await expect(f.second).toHaveText("Second");
+  await page.keyboard.press("Control+a");
+  await expect(boxes).toHaveCount(0);
+  expect(await selected(page)).toContain("Before");
+  await page.keyboard.press("Delete");
+  await expect(f.first).toHaveCount(0, { timeout: 2000 });
+  await page.keyboard.press("Control+z");
+  await expect(f.first).toHaveText("First");
+  await expect(f.second).toHaveText("Second");
+});
+
+test("Writer Select All leaves a leading table through the following paragraph", /** Preserves the structural table boundary during replacement and undo. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await body.click();
+  await page.keyboard.type("After table");
+  await page.keyboard.press("Home");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page
+    .getByLabel("Table size")
+    .locator("..")
+    .getByRole("button", { name: "More Options" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Insert Table" })
+    .getByRole("button", { name: "Insert", exact: true })
+    .click();
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("Start");
+  await page.keyboard.press("Control+a");
+  expect(await selected(page)).toBe("Start");
+  await page.keyboard.press("Control+a");
+  const boxes = page.locator('[data-writer-editor-selected="true"]');
+  await expect(boxes).toHaveCount(4);
+  expect(await selected(page)).not.toContain("After table");
+  await page.keyboard.press("Control+a");
+  await expect(boxes).toHaveCount(0);
+  expect(await selected(page)).toContain("After table");
+  expect(await selected(page)).toContain("Start");
+  await page.keyboard.press("Delete");
+  await expect(first).toHaveCount(0);
+  await expect(body).toHaveText("");
+  await page.keyboard.press("Control+z");
+  await expect(first).toHaveText("Start");
+  await expect(body).toHaveText("After table");
+});

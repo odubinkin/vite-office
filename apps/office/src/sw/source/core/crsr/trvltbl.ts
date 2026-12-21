@@ -22,12 +22,34 @@ export function isContentProtected(format: SwFrameFormat | undefined): boolean {
   return format?.GetProtect().IsContentProtected() === true;
 }
 
-/** Follows the native containing table formats up to an enclosing cell or story. @param node - Text or nested table owner. @returns Whether a layout ancestor protects the content. */
-export function isInProtectedTable(node: SwNode): boolean {
+/** Checks text ranges across complete tables, including extended selection at a document edge. @param range - Ordinary text selection. @param table - Enclosed table. @returns Whether the range covers every cell. */
+function coversTable(range: SwPaM, table: SwTableNode): boolean {
+  const start = range.Start(),
+    end = range.End();
+  // A table and its first/last box each contribute a section boundary.
+  return (
+    (start.GetNodeIndex() < table.GetIndex() ||
+      (start.GetNodeIndex() === table.GetIndex() + 2 && start.GetContentIndex() === 0)) &&
+    (end.GetNodeIndex() > table.EndOfSectionIndex() ||
+      (end.GetNodeIndex() === table.EndOfSectionIndex() - 2 &&
+        end.GetContentIndex() === end.GetNode().GetTextNode()?.Len()))
+  );
+}
+
+/** Follows the native containing table formats up to an enclosing cell or story. @param node - Text or nested table owner. @param selection - Cell selection or a text range spanning a whole table. @returns Whether a layout ancestor protects the content. */
+export function isInProtectedTable(node: SwNode, selection?: SwPaM): boolean {
   for (let box = node.GetTableBox(); box !== null;) {
     const table = box.GetStartNode().FindTableNode();
     if (table === null) return false;
-    if (box.getRowSpan() < 1 || isContentProtected(table.GetTable().GetFrameFormat())) return true;
+    // A continuation is never an independent caret target. Its actual protection
+    // and the master's protection are both checked for complete box selections.
+    if (box.getRowSpan() < 1) {
+      if (!selection?.HasMark()) return true;
+      if (selection instanceof SwTableCursor) {
+        if (!selection.SelectedBoxMaster(box)) return true;
+      } else if (!coversTable(selection, table)) return true;
+    }
+    if (isContentProtected(table.GetTable().GetFrameFormat())) return true;
     for (let parent: SwTableBox | null = box; parent !== null;) {
       const line = parent.GetUpper();
       if (isContentProtected(parent.GetFrameFormat()) || isContentProtected(line?.GetFrameFormat()))
@@ -41,12 +63,17 @@ export function isInProtectedTable(node: SwNode): boolean {
 
 /** Tests the represented frame and section protection of a text position. @param node - Document node. @returns Whether an owning format protects its text. */
 export function IsProtectedContent(node: SwNode): boolean {
+  return protectedContent(node);
+}
+
+/** Checks native content including physical table selection endpoints. @param node - Endpoint. @param selection - Selected cell owners. @returns Whether protected. */
+function protectedContent(node: SwNode, selection?: SwPaM): boolean {
   const visited = new Set<SwNode>();
   for (let owner: SwNode | undefined = node; owner !== undefined;) {
     if (visited.has(owner)) return true;
     visited.add(owner);
     const fly = owner.GetFlyFormat();
-    if (isInProtectedTable(owner) || isContentProtected(fly)) return true;
+    if (isInProtectedTable(owner, selection) || isContentProtected(fly)) return true;
     for (
       let section = owner.FindSectionNode();
       section;
@@ -62,7 +89,8 @@ export function IsProtectedContent(node: SwNode): boolean {
 export function IsProtectedRange(range: SwPaM): boolean {
   const start = range.Start(),
     end = range.End();
-  if (IsProtectedContent(start.GetNode()) || IsProtectedContent(end.GetNode())) return true;
+  if (protectedContent(start.GetNode(), range) || protectedContent(end.GetNode(), range))
+    return true;
   const nodes = start.GetNode().GetNodes();
   if (start.GetNodeIndex() + 3 >= end.GetNodeIndex()) return false;
   for (let index = start.GetNodeIndex() + 1; index < end.GetNodeIndex(); ++index) {
@@ -360,14 +388,14 @@ export abstract class SwCursorShell extends SwViewShell {
     if (this.tableCursor)
       return this.tableCursor.GetSelectedBoxes().some(
         /** Checks actual boxes in the rectangular selection. @param box - Selected cell. @returns Whether this cell is protected. */
-        (box) => isInProtectedTable(box.GetStartNode()),
+        (box) => isInProtectedTable(box.GetStartNode(), this.tableCursor),
       );
     for (const member of this.cursor.GetRingContainer()) {
       const start = member.Start(),
         end = member.End();
       const nodes = start.GetNode().GetNodes();
       for (let index = start.GetNodeIndex(); index <= end.GetNodeIndex(); index++)
-        if (isInProtectedTable(nodes.at(index))) return true;
+        if (isInProtectedTable(nodes.at(index), member)) return true;
     }
     return false;
   }

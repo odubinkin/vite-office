@@ -518,6 +518,13 @@ export class SwTableCursor extends SwCursor {
   public GetSelectedBoxes(): readonly SwTableBox[] {
     return this.selectedBoxes;
   }
+  /** Returns the editable owner of a covered box only when the selection includes its master. @param box - Physical member. @returns Visible selected box, if available. */
+  public SelectedBoxMaster(box: SwTableBox): SwTableBox | undefined {
+    if (box.getRowSpan() > 0) return box;
+    const table = box.GetStartNode().FindTableNode()?.GetTable();
+    const master = table && SplitBoxMasters(table, [box])[0];
+    return master && this.selectedBoxes.includes(master) ? master : undefined;
+  }
   /** Inserts one identity into the native sorted set. @param box - Box owner. @returns Nothing. */
   public InsertBox(box: SwTableBox): void {
     this.changed = true;

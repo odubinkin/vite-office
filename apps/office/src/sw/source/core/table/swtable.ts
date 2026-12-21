@@ -4,6 +4,7 @@ export { SwTableSortBoxes } from "./swtable-content-boxes";
 import type { SwHTMLTableLayout } from "../doc/htmltbl";
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
 
+import { GetAllMergedBoxes, SplitBoxMasters } from "./swnewtable";
 import { SwTableBox, SwTableLine } from "./swtable-boxline";
 export { SwTableBox, SwTableLine, sw_GetTableBoxColStr } from "./swtable-boxline";
 
@@ -878,12 +879,13 @@ export class SwTable extends SwClient {
     return box;
   }
 
-  /** Collects flat cells by native center and majority overlap. @param line - Original row. @param min - Left search border. @param max - Right search border. @param selected - Native identity set. @returns Nothing. */
+  /** Collects physical cells by native center and majority overlap. @param line - Original row. @param min - Left search border. @param max - Right search border. @param selected - Native identity set. @param column - Expand newly discovered merged cells across their continuations. @returns Nothing. */
   private SearchSelection(
     line: SwTableLine,
     min: number,
     max: number,
     selected: Set<SwTableBox>,
+    column: boolean,
   ): void {
     let left = 0,
       right = 0;
@@ -895,7 +897,13 @@ export class SwTable extends SwClient {
           right <= max
             ? left >= min || right >= mid || right - min > min - left
             : left <= mid || right - max < max - left;
-        if (add) selected.add(box);
+        if (add && !selected.has(box)) {
+          selected.add(box);
+          if (column && box.getRowSpan() !== 1) {
+            const master = box.getRowSpan() > 0 ? box : SplitBoxMasters(this, [box])[0];
+            if (master) for (const member of GetAllMergedBoxes(this, master)) selected.add(member);
+          }
+        }
       }
       if (right >= max) break;
       left = right;
@@ -910,6 +918,7 @@ export class SwTable extends SwClient {
     search: 0 | 1 | 2,
   ): void {
     boxes.length = 0;
+    let bottom = 0;
     const endpoints: { row: number; min: number; max: number }[] = [],
       selected = new Set<SwTableBox>();
     for (const [row, line] of this.lines.entries()) {
@@ -918,6 +927,8 @@ export class SwTable extends SwClient {
         const left = right;
         right += box.GetFrameSize().GetWidth();
         if (box.GetStartNode() === start || box.GetStartNode() === end) {
+          // A single endpoint intentionally stays on its own row (SwTable::CreateSelection).
+          bottom = Math.max(bottom, row + (start === end ? 0 : Math.max(0, box.getRowSpan() - 1)));
           boxes.push(box);
           selected.add(box);
           endpoints.push({ row, min: left, max: right });
@@ -928,29 +939,38 @@ export class SwTable extends SwClient {
     if (endpoints.length !== 2) return;
     const first = endpoints[0] as { row: number; min: number; max: number },
       last = endpoints[1] as { row: number; min: number; max: number };
+    bottom = Math.min(bottom, this.lines.length - 1);
     if (search === SwTable.SEARCH_ROW) {
-      for (let row = first.row; row <= last.row; row++)
-        for (const box of (this.lines[row] as SwTableLine).GetTabBoxes()) selected.add(box);
+      for (let row = first.row; row <= bottom; row++)
+        for (const box of (this.lines[row] as SwTableLine).GetTabBoxes())
+          if (box.getRowSpan() > 0) selected.add(box);
     } else {
       const minWidth = Math.min(first.max - first.min, last.max - last.min),
         overlap = Math.min(first.max, last.max) - Math.max(first.min, last.min);
-      if (first.row === last.row || overlap + overlap < minWidth) {
+      if (first.row === bottom || overlap + overlap < minWidth) {
         first.min = last.min = Math.min(first.min, last.min);
         first.max = last.max = Math.max(first.max, last.max);
       }
       if (search === SwTable.SEARCH_COL)
         for (let row = 0; row < first.row; row++)
-          this.SearchSelection(this.lines[row] as SwTableLine, first.min, first.max, selected);
-      for (let row = first.row; row <= last.row; row++)
+          this.SearchSelection(
+            this.lines[row] as SwTableLine,
+            first.min,
+            first.max,
+            selected,
+            true,
+          );
+      for (let row = first.row; row <= bottom; row++)
         this.SearchSelection(
           this.lines[row] as SwTableLine,
           Math.min(first.min, last.min),
           Math.max(first.max, last.max),
           selected,
+          search === SwTable.SEARCH_COL,
         );
       if (search === SwTable.SEARCH_COL)
-        for (let row = last.row + 1; row < this.lines.length; row++)
-          this.SearchSelection(this.lines[row] as SwTableLine, last.min, last.max, selected);
+        for (let row = bottom + 1; row < this.lines.length; row++)
+          this.SearchSelection(this.lines[row] as SwTableLine, last.min, last.max, selected, true);
     }
     boxes.length = 0;
     for (const line of this.lines)

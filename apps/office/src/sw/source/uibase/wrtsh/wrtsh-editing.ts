@@ -394,12 +394,10 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
         before.pendingCharacterItems.Dispose();
       }
     }
-    const target =
-      before.tableSelection === true
-        ? (before.point.node
-            .GetNodes()
-            .at(before.point.node.StartOfSectionNode().GetIndex() + 1) as SwTextNode)
-        : undefined;
+    const box = before.tableSelection ? before.point.node.GetTableBox() : undefined;
+    const target = box
+      ? shell.GetTableCrs()?.SelectedBoxMaster(box)?.GetParagraphs()[0]
+      : undefined;
     const after = target === undefined ? undefined : shell.CreateCollapsedCursorState(target, 0);
     const operation = createWriterDeleteSelectionOperation(cursor, direction, before, after);
     if (operation !== undefined) {

@@ -297,3 +297,59 @@ it("physical selection shell rings format actual independent cells with reversib
     }
   }
 });
+
+it("expands distinct endpoints through both merged rows but skips covered boxes for row selection", /** Checks the physical rectangle, row selection and single endpoint exception. @returns Nothing. */ () => {
+  const { table, boxes } = fixture([
+    [3000, 3000],
+    [3000, 3000],
+    [3000, 3000],
+  ]);
+  const first = required(boxes[0]),
+    merged = required(boxes[1]),
+    covered = required(boxes[3]);
+  merged.setRowSpan(2);
+  covered.setRowSpan(-1);
+  const selected: SwTableBox[] = [];
+  table.CreateSelection(first.GetStartNode(), merged.GetStartNode(), selected, SwTable.SEARCH_NONE);
+  expect(selected).toEqual(boxes.slice(0, 4));
+  table.CreateSelection(merged.GetStartNode(), first.GetStartNode(), selected, SwTable.SEARCH_ROW);
+  expect(selected).toEqual(boxes.slice(0, 3));
+  table.CreateSelection(
+    merged.GetStartNode(),
+    merged.GetStartNode(),
+    selected,
+    SwTable.SEARCH_NONE,
+  );
+  expect(selected).toEqual([merged]);
+  table.CreateSelection(
+    covered.GetStartNode(),
+    required(boxes[4]).GetStartNode(),
+    selected,
+    SwTable.SEARCH_ROW,
+  );
+  expect(selected).toEqual(boxes.slice(2));
+});
+
+it("extends column selection to all continuations when a wider merged box crosses a column border", /** Checks the master lookup for a signed continuation in a nonuniform grid. @returns Nothing. */ () => {
+  const { table, boxes } = fixture([
+    [1000, 5000],
+    [1000, 5000],
+    [1000, 5000],
+    [1000, 5000],
+    [3000, 3000],
+  ]);
+  const master = required(boxes[3]);
+  master.setRowSpan(3);
+  required(boxes[5]).setRowSpan(-2);
+  required(boxes[7]).setRowSpan(-1);
+  const selected: SwTableBox[] = [];
+  table.CreateSelection(
+    required(boxes[4]).GetStartNode(),
+    required(boxes[8]).GetStartNode(),
+    selected,
+    SwTable.SEARCH_COL,
+  );
+  expect(selected).toContain(master);
+  expect(selected).toContain(boxes[5]);
+  expect(selected).toContain(boxes[7]);
+});
