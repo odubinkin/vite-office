@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212301-GF3EYW",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:07:29.537Z",
+  "verdict": "pass",
+  "summary": "Font controls preserve draft selection and honor native travel, acceptance and missing font behavior.",
+  "evaluated_sha": "4b2d7b460c6a227a948b0f6582c929e37eac37da",
+  "blueprint_digest": "cbf0de24f03864bb833cbe5263d8cfc22c014363ea2342779c502673ab742d1a",
+  "findings": [
+    "Both editors accept typed replacements with an open dropdown, keep selected content and allow immediate Undo."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212301-GF3EYW/README.md",
+    "apps/office/e2e/shared/toolbar-navigation.spec.ts",
+    "apps/office/src/svx/browser/tbxctrls/FontNameBox.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Available families depend on the inventory accessible to the browser."
+  ]
+}
