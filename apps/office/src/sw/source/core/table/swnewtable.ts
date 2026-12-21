@@ -3,13 +3,14 @@ import { SwFormatFrameSize, SwFrameSize } from "../../../inc/fmtfsize";
 import { SwNodeRange } from "../../../inc/ndindex";
 import { RndStdIds } from "../../../../svx/inc/swframetypes";
 import { SvxBoxItemLine } from "../../../../editeng/source/items/frmitems";
-import { SwPosition } from "../crsr/pam";
+import { SwPaM, SwPosition } from "../crsr/pam";
 import { DelBookmarks } from "../doc/docbm";
 import { SaveLeftRightBorder, SaveUpperLowerBorder } from "../doc/tblrwcl";
 import { SwTableNode } from "../docnode/node";
 import type { SwTextNode } from "../txtnode/ndtxt";
 import type { SwTableBox, SwTableLine } from "./swtable-boxline";
 import type { SwUndoTableMerge } from "../undo/untbl";
+import type { SwDoc } from "../doc/doc";
 import type { SwTable } from "./swtable";
 
 /** One original row of the physical selection. */
@@ -448,18 +449,57 @@ function InsertSpannedRow(table: SwTable, row: number, count: number): void {
     }
     nodes.InsertTableRow(table, section, row + i);
   }
-  let distance = 0;
+  ExtendRowSpans(lines, row, count, false);
+}
+
+/** Extends signed spans above a row insertion using lcl_ChangeRowSpan. @param lines - Table rows. @param row - Last row above the new ones. @param count - Inserted row count. @param single - Keep spans that end just above an ordinary insertion unchanged. @returns Nothing. */
+export function ExtendRowSpans(
+  lines: readonly SwTableLine[],
+  row: number,
+  count: number,
+  single: boolean,
+): void {
+  let distance = single ? 1 : 0;
   let goOn: boolean;
   do {
     goOn = false;
-    for (const box of (lines[row - distance] as SwTableLine).GetTabBoxes()) {
+    for (const box of (lines[row] as SwTableLine).GetTabBoxes()) {
       const span = box.getRowSpan();
       if (Math.abs(span) <= distance) continue;
       if (span < 0) goOn = true;
       box.setRowSpan(span + Math.sign(span) * count);
     }
     ++distance;
-  } while (goOn && distance <= row);
+    --row;
+  } while (goOn && row >= 0);
+}
+
+/** Assigns signed remaining heights to inserted covered boxes in SwTable::InsertRow. @param doc - Active document. @param source - Copied row. @param inserted - New connected row. @param behind - Insertion after the source. @param following - Number of new rows still below this one. @returns Nothing. */
+export function SetInsertedRowSpans(
+  doc: SwDoc,
+  source: SwTableLine,
+  inserted: SwTableLine,
+  behind: boolean,
+  following: number,
+): void {
+  for (const [column, box] of inserted.GetTabBoxes().entries()) {
+    const span = (source.GetTabBoxes()[column] as SwTableBox).getRowSpan();
+    if (behind ? Math.abs(span) <= 1 : span >= 0) continue;
+    box.setRowSpan(behind ? -Math.abs(span) - following : span - 1 - following);
+    // tdf#123102. A newly hidden paragraph must not advance the master's list.
+    if (behind && span > 1) {
+      const text = box.GetCellContent();
+      if (!text?.GetNumRule()) continue;
+      const position = new SwPosition(text);
+      const range = new SwPaM(position);
+      position.Dispose();
+      try {
+        doc.DelNumRules(range);
+      } finally {
+        range.Dispose();
+      }
+    }
+  }
 }
 
 /** Calculates native line insertions for a split by row count. @param table - Actual owner. @param masters - Selected master boxes. @param parts - Requested final cell count. @returns Original row indices and insertion counts. */

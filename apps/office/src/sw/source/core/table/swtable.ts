@@ -4,7 +4,12 @@ export { SwTableSortBoxes } from "./swtable-content-boxes";
 import type { SwHTMLTableLayout } from "../doc/htmltbl";
 import { SvxIndentValue } from "../../../../editeng/inc/lrspitem";
 
-import { GetAllMergedBoxes, SplitBoxMasters } from "./swnewtable";
+import {
+  GetAllMergedBoxes,
+  SplitBoxMasters,
+  ExtendRowSpans,
+  SetInsertedRowSpans,
+} from "./swnewtable";
 import { SwTableBox, SwTableLine } from "./swtable-boxline";
 export { SwTableBox, SwTableLine, sw_GetTableBoxColStr } from "./swtable-boxline";
 
@@ -663,8 +668,17 @@ export class SwTable extends SwClient {
         ),
     );
     if (selected.includes(-1)) return false;
-    const row = behind ? Math.max(...selected) : Math.min(...selected),
-      source = this.lines[row] as SwTableLine,
+    // lcl_LineIndex uses the last covered row when every selected box is a master.
+    const afterMerged = behind && boxes.every((box) => box.getRowSpan() > 1);
+    const row = afterMerged
+      ? Math.max(
+          ...selected.map((position, i) => position + (boxes[i] as SwTableBox).getRowSpan() - 1),
+        )
+      : behind
+        ? Math.max(...selected)
+        : Math.min(...selected);
+    if (row >= this.lines.length) return false;
+    const source = this.lines[row] as SwTableLine,
       index = row + (behind ? 1 : 0);
     for (let i = 0; i < count; i++) {
       const section = document.GetNodes().PrepareTableRow(this, source);
@@ -679,7 +693,9 @@ export class SwTable extends SwClient {
         },
       );
       document.GetNodes().InsertTableRow(this, section, index + i);
+      SetInsertedRowSpans(document, source, section.line, behind, count - 1 - i);
     }
+    if (index > 0) ExtendRowSpans(this.lines, index - 1, count, true);
     return true;
   }
 

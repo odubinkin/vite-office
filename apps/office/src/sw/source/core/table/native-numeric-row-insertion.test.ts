@@ -1,4 +1,6 @@
 /** @fileoverview Literal native row counts, independent formats and top-border transfer without upstream execution. */
+import { SwNumRule } from "../doc/number";
+import { SwPaM, SwPosition } from "../crsr/pam";
 import { Color } from "../../../../tools/inc/color";
 import { nativeRowFormatForTest } from "../../../../test/table-row-test-helpers";
 import { expect, it } from "vitest";
@@ -163,4 +165,75 @@ it("copies paragraph marker formatting into a new row without changing the origi
   expect(original.GetpSwAttrSet()?.GetItemIfSet(RES_CHRATR_COLOR, false)).toEqual(
     new SvxColorItem(new Color(0x993300), RES_CHRATR_COLOR),
   );
+});
+
+it.each([
+  [0, true, [5, -4, -3, -2, -1]],
+  [1, false, [5, -4, -3, -2, -1]],
+  [1, true, [5, -4, -3, -2, -1]],
+  [2, false, [5, -4, -3, -2, -1]],
+  [0, false, [1, 1, 3, -2, -1]],
+  [2, true, [3, -2, -1, 1, 1]],
+] as const)(
+  "inserts two rows at row %s behind=%s and maintains signed spans",
+  /** Checks insertion within and outside a vertical merge. @param row - Source row. @param behind - Trailing edge. @param expected - Native signed span chain. @returns Nothing. */ (
+    row,
+    behind,
+    expected,
+  ) => {
+    const doc = new SwDoc(),
+      table = doc.nodes.MakeTableNode("Merged");
+    table.AddColumnWidth(1500);
+    table.AddColumnWidth(1500);
+    for (const span of [3, -2, -1])
+      required(doc.nodes.AppendTableRow(table, 2).GetTabBoxes()[0]).setRowSpan(span);
+    const selected = required(table.GetTabLines()[row]?.GetTabBoxes()[1]);
+    expect(doc.InsertRow([selected], 2, behind)).toBe(true);
+    expect(table.GetTabLines().map((line) => line.GetTabBoxes()[0]?.getRowSpan())).toEqual(
+      expected,
+    );
+    expect(table.GetTabLines().every((line) => line.GetTabBoxes()[1]?.getRowSpan() === 1)).toBe(
+      true,
+    );
+  },
+);
+
+it("inserts below the last covered row for a selection made entirely of merged masters", /** Checks the special trailing line lookup in lcl_LineIndex. @returns Nothing. */ () => {
+  const doc = new SwDoc(),
+    table = doc.nodes.MakeTableNode("Merged");
+  table.AddColumnWidth(1500);
+  for (const span of [2, -1])
+    required(doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]).setRowSpan(span);
+  const master = required(table.GetTabLines()[0]?.GetTabBoxes()[0]);
+  expect(doc.InsertRow([master], 1, true)).toBe(true);
+  expect(table.GetTabLines().map((line) => line.GetTabBoxes()[0]?.getRowSpan())).toEqual([
+    2, -1, 1,
+  ]);
+});
+
+it("does not number hidden copies of a merged cell's list paragraph", /** Replays tdf#123102 with a real numbering rule. @returns Nothing. */ () => {
+  const doc = new SwDoc(),
+    table = doc.nodes.MakeTableNode("Numbered");
+  table.AddColumnWidth(1500);
+  table.AddColumnWidth(1500);
+  const source = doc.nodes.AppendTableRow(table, 2);
+  const master = required(source.GetTabBoxes()[0]);
+  master.setRowSpan(2);
+  required(doc.nodes.AppendTableRow(table, 2).GetTabBoxes()[0]).setRowSpan(-1);
+  const node = required(master.GetCellContent());
+  const position = new SwPosition(node),
+    range = new SwPaM(position);
+  position.Dispose();
+  try {
+    doc.SetNumRule(range, new SwNumRule("Counted", "label-alignment"));
+  } finally {
+    range.Dispose();
+  }
+  expect(node.GetNumRule()).toBeDefined();
+  expect(doc.InsertRow(source.GetTabBoxes(), 2, true)).toBe(true);
+  for (const line of table.GetTabLines().slice(1, 3)) {
+    const text = required(line.GetTabBoxes()[0]?.GetCellContent());
+    expect(text.GetNumRule()).toBeUndefined();
+  }
+  expect(node.GetNumRule()).toBeDefined();
 });

@@ -780,3 +780,44 @@ test("Writer Tab follows the active nested table and keeps its new row through h
   await expect(cells.nth(1)).toHaveText("ZInside2");
   await expect(page.getByText("After", { exact: true })).toBeVisible();
 });
+
+for (const behind of [false, true]) {
+  test(`Writer inserts a row ${behind ? "below" : "above"} the cursor inside a vertical merge`, /** Checks rendered spans, native caret and history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc(),
+      table = doc.nodes.MakeTableNode("Vertical", { width: 4800 });
+    table.AddColumnWidth(2400);
+    table.AddColumnWidth(2400);
+    for (const [r, span] of [3, -2, -1].entries()) {
+      const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      boxes[0]?.setRowSpan(span);
+      if (r === 0) boxes[0]?.GetParagraphs()[0]?.SetText("Merged");
+      boxes[1]?.GetParagraphs()[0]?.SetText("Side" + r);
+    }
+    await openTables(page, doc);
+    const grid = page.getByRole("table", { name: "Vertical", exact: true });
+    const first = grid.locator("[data-writer-table-box]").first();
+    const rows = grid.locator("tr");
+    await expect(first).toHaveAttribute("rowspan", "3");
+    await page.getByText("Side1", { exact: true }).click();
+    await page.keyboard.press("End");
+    await page
+      .getByRole("toolbar", { name: "Writer table toolbar" })
+      .getByRole("button", {
+        name: behind ? "Insert Rows Below" : "Insert Rows Above",
+        exact: true,
+      })
+      .click();
+    await expect(rows).toHaveCount(4, { timeout: 2500 });
+    await expect(first).toHaveAttribute("rowspan", "4", { timeout: 2500 });
+    await expect(rows.nth(behind ? 2 : 1).locator("[data-writer-table-box]")).toHaveCount(1);
+    await page.keyboard.press("Control+z");
+    await expect(first).toHaveAttribute("rowspan", "3");
+    await expect(rows).toHaveCount(3);
+    await page.keyboard.press("Control+y");
+    await expect(first).toHaveAttribute("rowspan", "4");
+    await page.keyboard.type("X");
+    await expect(page.getByText("Side1X", { exact: true })).toBeVisible({ timeout: 2500 });
+  });
+}
