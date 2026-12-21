@@ -1,10 +1,11 @@
 ---
 id: "202612211517-HRX4YQ"
 title: "Audit Writer modified arrow travel across table cells"
-status: "DOING"
+result_summary: "Aligned word and paragraph travel with Writer table and body text order."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Word, paragraph and directional selection verified in text and table cells, including empty edges and replacement typing."
-commit: null
+commit:
+  hash: "a93b647ae62cd55114cb27edf468f1146766f0bd"
+  message: "🐛 HRX4YQ code: route Writer word and paragraph travel across table cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table keyboard travel and selection."
+  -
+    author: "CODER"
+    body: "Verified: Modified Writer arrows passed 25 unit tests, 44 Chrome checks and 10 final table navigation checks, build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a93b647ae with 25 Writer units, 44 browser cases plus 10 navigation cases after final edge adjustment, build, lint, whitespace and typecheck."
+  -
+    type: "status"
+    at: "2026-12-21T15:26:39.475Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Modified Writer arrows passed 25 unit tests, 44 Chrome checks and 10 final table navigation checks, build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:25:28.809Z"
+doc_updated_at: "2026-12-21T15:26:39.476Z"
 doc_updated_by: "CODER"
 description: "Trace existing Writer word and paragraph keyboard movement and selection at table and body boundaries. Align mounted behavior to upstream without new commands, file or dialog changes."
 sections:
