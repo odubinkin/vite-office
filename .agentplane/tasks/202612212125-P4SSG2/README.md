@@ -1,10 +1,11 @@
 ---
 id: "202612212125-P4SSG2"
 title: "Audit Writer merged cell keyboard travel"
-status: "DOING"
+result_summary: "Fixed Writer horizontal travel through vertically merged cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-traversal.test.ts"
   findings:
     - "Visible adjacent paragraphs skipped covered cells. The model tracks signed spans for arrows and Tab."
-commit: null
+commit:
+  hash: "603dc6306742b5b947f5c0f4a75d139e67f95e1b"
+  message: "🐛 P4SSG2 code: keep Writer horizontal arrows on the logical row of merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer keyboard traversal and selection through merged cells."
+  -
+    author: "CODER"
+    body: "Verified: Four targeted model tests and six Chrome scenarios passed including arrows, Shift and Tab through vertical merges."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 603dc6306 with 4 model tests and 6 distinct Chrome scenarios covering merged cells, Tab, selection, protected content and adjacent tables."
+  -
+    type: "status"
+    at: "2026-12-21T21:31:14.072Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Four targeted model tests and six Chrome scenarios passed including arrows, Shift and Tab through vertical merges."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:30:05.996Z"
+doc_updated_at: "2026-12-21T21:31:14.073Z"
 doc_updated_by: "CODER"
 description: "Compare existing keyboard travel across Writer row spans and merged boxes against native cursor behavior and fix deviations with targeted regressions."
 sections:
