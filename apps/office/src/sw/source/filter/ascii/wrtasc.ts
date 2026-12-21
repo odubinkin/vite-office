@@ -4,7 +4,7 @@ import type { SwDoc } from "../../core/doc/doc";
 import type { SwNode } from "../../core/docnode/node";
 import { SwNodes } from "../../core/docnode/nodes";
 import { Point } from "../../../../tools/inc/gen";
-import type { SwTable } from "../../core/table/swtable";
+import type { SwTable, SwTableBox } from "../../core/table/swtable";
 import type { SwTextNode } from "../../core/txtnode/ndtxt";
 import { OutASC_SwTextNode } from "./ascatr";
 
@@ -114,6 +114,22 @@ export class SwASCWriter {
     } finally {
       this.lineEnd = previousLineEnd;
     }
+  }
+
+  /** Exports a clipboard table with tab-separated boxes and a line ending per row. @param rows - Selected boxes in document order. @returns Clipboard text. */
+  public WriteSelectedTable(rows: readonly (readonly SwTableBox[])[]): string {
+    let text = "";
+    for (const row of rows) {
+      const cells: string[] = [];
+      for (const box of row) {
+        const paragraphs: string[] = [];
+        for (const node of box.GetParagraphs())
+          paragraphs.push(OutASC_SwTextNode(this, node, 0, node.Len(), true, false));
+        cells.push(paragraphs.join(this.lineEnd));
+      }
+      text += cells.join("\t") + this.lineEnd;
+    }
+    return text;
   }
 
   /** Writes the actual original PaM span without changing its persistent endpoints. @param pam - Source native range. @returns Selected ASCII text. */

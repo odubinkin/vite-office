@@ -1,15 +1,38 @@
 /** @fileoverview Writes model-owned Writer table rows and cell sections to HTML. */
 import type { SwNode } from "../../core/docnode/node";
-import type { SwTable } from "../../core/table/swtable";
+import type { SwTable, SwTableBox } from "../../core/table/swtable";
 import { SwXMLTableLines } from "../xml/xmltble";
 
-/** Serializes the original grid and recursively writes complete cell contents. @param table - Native table. @param writeNodes - Original cell content exporter. @returns Portable table markup. */
+/** Serializes the original grid and recursively writes complete cell contents. @param table - Native table. @param writeNodes - Original cell content exporter. @param selection - Selected box rows in document order. @returns Portable table markup. */
 export function WriteHTMLTable(
   table: SwTable,
   writeNodes: (nodes: readonly SwNode[]) => string,
+  selection?: readonly (readonly SwTableBox[])[],
 ): string {
   const grid = new SwXMLTableLines(table);
-  const columns = grid.GetColumnWidths();
+  const lines =
+    selection ??
+    table.GetTabLines().map(
+      /** Keeps all boxes when writing a complete table. @param line - Table row. @returns Its boxes. */
+      (line) => line.GetTabBoxes(),
+    );
+  let columns = grid.GetColumnWidths();
+  if (selection) {
+    const selected = new Set(selection.flat());
+    const used = new Set<number>();
+    for (const line of table.GetTabLines()) {
+      let column = 0;
+      for (const box of line.GetTabBoxes()) {
+        const end = column + grid.GetColumnSpan(box);
+        if (selected.has(box)) for (let i = column; i < end; i++) used.add(i);
+        column = end;
+      }
+    }
+    columns = columns.filter(
+      /** Renormalizes widths across only the exported grid. @param _width - Column width. @param index - Source column. @returns Whether exported. */
+      (_width, index) => used.has(index),
+    );
+  }
   const total = columns.reduce(
     /** Sums the model's union-grid widths. @param sum - Accumulated width. @param width - Original column width. @returns New sum. */
     (sum, width) => sum + width,
@@ -24,15 +47,14 @@ export function WriteHTMLTable(
           )
           .join("")
       : "";
-  const lines = table.GetTabLines();
   const repeat = table.GetRowsToRepeat();
   let html = "<table>" + (cols ? `<colgroup>${cols}</colgroup>` : "");
   for (const [index, line] of lines.entries()) {
     if (index === 0 && repeat > 0) html += "<thead>";
     if (index === repeat) html += (repeat > 0 ? "</thead>" : "") + "<tbody>";
     html += "<tr>";
-    for (const box of line.GetTabBoxes()) {
-      const rows = box.getRowSpan();
+    for (const box of line) {
+      const rows = Math.min(box.getRowSpan(), lines.length - index);
       if (rows < 1) continue;
       const cols = grid.GetColumnSpan(box);
       const start = box.GetStartNode();

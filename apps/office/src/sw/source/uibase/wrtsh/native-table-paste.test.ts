@@ -23,7 +23,14 @@ function required<T>(value: T | undefined): T {
 }
 /** Creates native noncontiguous selected boxes with retained earlier paragraphs. @param reverse - Selection direction. @param empty - Empty insertion nodes. @returns Native owners. */
 function fixture(reverse: boolean, empty: boolean) {
-  const doc = new SwDoc(),
+  const doc = new SwDoc({
+      defaultFontDevice: {
+        /** Uses configured Writer fallback fonts. @returns No override. */
+        getDefaultFont: () => undefined,
+        /** Measures through the same output-device interface as the workbench. @param _font - Actual font. @param _text - Text. @param _start - UTF16 start. @param length - UTF16 length. @returns Deterministic twip width. */
+        measureTextWidth: (_font, _text, _start, length) => length * 30,
+      },
+    }),
     body = required(doc.paragraphs[0]);
   body.SetText("Body");
   const table = doc.nodes.MakeTableNode("Grid", {}, body);
@@ -265,3 +272,98 @@ function requireInsertedHint<T>(hint: T | undefined): T {
     throw new Error("Expected native insertion to retain its actual hint owner.");
   return hint;
 }
+
+for (const reverse of [true, false]) {
+  it(`copies only the selected column including all paragraphs reverse=${reverse}`, /** Checks both clipboard representations without projecting the active cursor alone. @returns Nothing. */ () => {
+    const { shell } = fixture(reverse, false);
+    const selection = shell.CreateTransferable().CreateSelection();
+    expect(selection?.plainText).toBe("Cell1\nTail1\nCell4\nTail4\nCell7\nTail7\n");
+    const root = document.createElement("div");
+    root.innerHTML = selection?.html ?? "";
+    expect(root.querySelectorAll("tr")).toHaveLength(3);
+    expect(root.querySelectorAll("td")).toHaveLength(3);
+    expect(root.querySelectorAll("col")).toHaveLength(1);
+    expect(root.textContent).toBe("Cell1Tail1Cell4Tail4Cell7Tail7");
+    expect(shell.GetTableSel()).toHaveLength(3);
+  });
+}
+
+it("tiles a clipboard column over selected cells and restores all original paragraphs", /** Checks relative table copy and grouped history. @returns Nothing. */ () => {
+  const { shell, boxes, doc } = fixture(false, false);
+  const transfer = shell.CreateTransferable();
+  const structuralHtml = "<table><tr><td><p>A</p><p>B</p></td></tr><tr><td>C</td></tr></table>";
+  expect(transfer.Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] })).toBe(
+    true,
+  );
+  const contents = /** Reads text by current cell ownership. @returns Ordered cell texts. */ () =>
+    boxes.map(
+      /** Reads paragraphs. @param box - Original cell. @returns Cell text. */ (box) =>
+        box
+          .GetParagraphs()
+          .map(
+            /** Reads text. @param node - Cell paragraph. @returns Text. */ (node) =>
+              node.GetText(),
+          )
+          .join("|"),
+    );
+  const pasted = ["Cell0", "A|B", "Cell2", "Cell3", "C", "Cell5", "Cell6", "A|B", "Cell8"];
+  expect(contents()).toEqual(pasted);
+  expect(doc.GetTables()).toHaveLength(1);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+  for (let i = 0; i < 2; i++) {
+    expect(shell.Undo()).toBe(true);
+    expect(contents()).toEqual([
+      "Cell0",
+      "Cell1|Tail1",
+      "Cell2",
+      "Cell3",
+      "Cell4|Tail4",
+      "Cell5",
+      "Cell6",
+      "Cell7|Tail7",
+      "Cell8",
+    ]);
+    expect(shell.Redo()).toBe(true);
+    expect(contents()).toEqual(pasted);
+  }
+});
+
+it("extends a table down from the last cell row and clips at the right edge", /** Checks relative copy, row growth and Undo. @returns Nothing. */ () => {
+  const { shell, table, boxes, nodes } = fixture(false, false);
+  const point = new SwPosition(required(nodes[7]), 1);
+  shell.SetCursor(point);
+  point.Dispose();
+  const structuralHtml =
+    "<table><tr><td>A</td><td>B</td><td>clip</td></tr><tr><td>C</td><td>D</td><td>clip</td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  expect(table.GetTabLines()).toHaveLength(4);
+  expect(boxes[7]?.GetParagraphs()[0]?.GetText()).toBe("A");
+  expect(boxes[8]?.GetParagraphs()[0]?.GetText()).toBe("B");
+  const added = table.GetTabLines()[3]?.GetTabBoxes();
+  expect(added?.[1]?.GetParagraphs()[0]?.GetText()).toBe("C");
+  expect(added?.[2]?.GetParagraphs()[0]?.GetText()).toBe("D");
+  expect(shell.Undo()).toBe(true);
+  expect(table.GetTabLines()).toHaveLength(3);
+  expect(boxes[7]?.GetParagraphs()[1]?.GetText()).toBe("Tail7");
+  expect(shell.Redo()).toBe(true);
+  expect(table.GetTabLines()).toHaveLength(4);
+  expect(table.GetTabLines()[3]?.GetTabBoxes()[2]?.GetParagraphs()[0]?.GetText()).toBe("D");
+});
+
+it("keeps a changed non-leading cell when a platform cut completes late", /** Protects edits outside the primary SwPaM. @returns Completion after the delayed write. */ async () => {
+  const { shell, nodes } = fixture(false, false);
+  const done = shell
+    .CreateTransferable()
+    .Cut(
+      /** Accepts the clipboard asynchronously. @returns Pending write. */ () => Promise.resolve(),
+    );
+  required(nodes[4]).SetText("Changed");
+  await expect(done).rejects.toThrow();
+  expect(nodes[1]?.GetText()).toBe("Cell1");
+  expect(nodes[4]?.GetText()).toBe("Changed");
+  expect(nodes[7]?.GetText()).toBe("Cell7");
+});

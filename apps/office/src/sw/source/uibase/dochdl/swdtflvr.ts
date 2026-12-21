@@ -6,6 +6,7 @@ import { RTL_TEXTENCODING_UTF8 } from "../../../../sal/inc/rtl/textenc";
 import { SvParserState } from "../../../../svtools/inc/svparser";
 import { SvStream } from "../../../../tools/source/stream/stream";
 import { SwStartNodeType } from "../../../inc/ndtyp";
+import { captureClipboardTable, pasteClipboardTable } from "./table-transfer";
 import { SwUndoCpyDoc } from "../../core/undo/untblk";
 import { SwHTMLParser } from "../../filter/html/swhtml";
 import { getWriterNumFormatBullet } from "../../core/doc/number";
@@ -88,13 +89,30 @@ export class SwTransferable {
       pointNode: point.GetNode(),
       pointOffset: point.GetContentIndex(),
     };
-    const result = this.Copy(write);
+    const boxes = this.shell.HasBoxSelection() ? this.shell.GetTableSel() : [];
+    const selection = this.CreateSelection();
+    if (!selection) throw new WriterTransferError();
+    const result = write(selection);
     if (result === undefined) {
       this.DeleteSelection(expected);
       return;
     }
     return result.then(
       /** Removes the selection only after the platform accepts the transfer. @returns Nothing. */ () => {
+        if (boxes.length || this.shell.HasBoxSelection()) {
+          const current = this.shell.HasBoxSelection() ? this.shell.GetTableSel() : [];
+          const content = this.CreateSelection();
+          if (
+            current.length !== boxes.length ||
+            boxes.some(
+              /** Rejects another selection sharing the first range. @param box - Original cell. @param index - Original position. @returns Whether ownership changed. */
+              (box, index) => current[index] !== box,
+            ) ||
+            content?.html !== selection.html ||
+            content.plainText !== selection.plainText
+          )
+            throw new WriterTransferError();
+        }
         this.DeleteSelection(expected);
       },
     );
@@ -158,8 +176,27 @@ export class SwTransferable {
     if (pam.GetPoint().GetNode().GetNodes() !== document.GetNodes()) return undefined;
     const first = pam.Start(),
       last = pam.End();
-    const table = this.shell.HasWholeTabSelection() ? this.shell.IsCursorInTable() : undefined;
-    if (first.compare(last) === 0 && !table) return undefined;
+    const asciiWriter = new SwASCWriter();
+    asciiWriter.m_bWriteClipboardDoc = true;
+    if (this.shell.HasBoxSelection()) {
+      const table = this.shell.IsCursorInTable()?.GetTable();
+      if (!table) return undefined;
+      const selected = new Set(this.shell.GetTableSel());
+      const rows = [];
+      for (const line of table.GetTabLines()) {
+        const boxes = line.GetTabBoxes().filter(
+          /** Excludes adjacent unselected cells from both MIME formats. @param box - Native cell. @returns Whether selected. */
+          (box) => selected.has(box),
+        );
+        if (boxes.length) rows.push(boxes);
+      }
+      if (!rows.length) return undefined;
+      return {
+        html: WriteHTMLTable(table, WriteNodeHtml, rows),
+        plainText: asciiWriter.WriteSelectedTable(rows),
+      };
+    }
+    if (first.compare(last) === 0) return undefined;
     const expanded = this.shell.ExtendedSelectedAll();
     const range = new SwPaM(pam.GetPoint(), pam.GetMark());
     try {
@@ -170,12 +207,8 @@ export class SwTransferable {
         if (section && range.End().GetNodeIndex() < section.EndOfSectionIndex())
           range.End().Assign(document.GetNodes().at(section.EndOfSectionIndex() + 1));
       }
-      const asciiWriter = new SwASCWriter();
-      asciiWriter.m_bWriteClipboardDoc = true;
       return {
-        html: table
-          ? WriteHTMLTable(table.GetTable(), WriteNodeHtml)
-          : WriteSelectionHtml(range.Start(), range.End()),
+        html: WriteSelectionHtml(range.Start(), range.End()),
         plainText: asciiWriter.Write(pam),
       };
     } finally {
@@ -207,12 +240,13 @@ function InsertStructuralFragment(shell: SwWrtShell, html: string): boolean {
     SwStartNodeType.SwNormalStartNode,
     doc.GetDfltTextFormatColl(),
   );
-  let imported: readonly SwNode[];
+  let imported: readonly SwNode[] | { cells: WriterPasteDocument[][] };
   try {
     imported = ReadStructuralFragment(shell, stage, html);
   } finally {
     doc.GetDocumentContentOperationsManager().DeleteSection(stage);
   }
+  if ("cells" in imported) return pasteClipboardTable(shell, imported.cells);
   if (imported.length === 0) return false;
 
   let adopted = false;
@@ -244,7 +278,7 @@ function ReadStructuralFragment(
   shell: SwWrtShell,
   stage: SwStartNode,
   html: string,
-): readonly SwNode[] {
+): readonly SwNode[] | { cells: WriterPasteDocument[][] } {
   const doc = shell.GetDoc();
   const nodes = doc.GetNodes();
   const point = new SwPosition(nodes.at(stage.GetIndex() + 1));
@@ -270,6 +304,17 @@ function ReadStructuralFragment(
       return [];
     const last = blocks.at(-1)?.GetTextNode();
     const limit = last?.Len() === 0 ? last.GetIndex() : stage.EndOfSectionIndex();
+    const table = blocks[0];
+    const cursor = shell.GetCursor();
+    if (
+      table instanceof SwTableNode &&
+      table.EndOfSectionIndex() + 1 === limit &&
+      shell.IsCursorInTable() &&
+      (shell.HasBoxSelection() || !cursor.HasMark())
+    ) {
+      const cells = captureClipboardTable(table.GetTable());
+      if (cells) return { cells };
+    }
     return nodes.DetachNodeRange(stage.GetIndex() + 1, limit);
   } finally {
     parser.SourceDispose();
