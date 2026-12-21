@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211741-FS1TH0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:47:44.865Z",
+  "verdict": "pass",
+  "summary": "Calc contents tree matches traced activation and travel.",
+  "evaluated_sha": "eca3c2896718c59bb0ccc72bd0a00949415a8ed3",
+  "blueprint_digest": "26ec3fe9b13c798e4ad9f99c58d11634590fa3a98799f508d11f474b666683bb",
+  "findings": [
+    "Single Tab stop and separate activation survived panel reopen in Chrome."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211741-FS1TH0/README.md",
+    "apps/office/e2e/calc/navigator-tree.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Only connected categories and targeted Chrome paths were tested."
+  ]
+}
