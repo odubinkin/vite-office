@@ -1,10 +1,11 @@
 ---
 id: "202612212218-GWDV4D"
 title: "Audit Writer and Calc menu keyboard accelerators"
-status: "DOING"
+result_summary: "Aligned menu shortcut labels and dispatch across Writer and Calc initial command stacks."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/shortcut-audit.test.ts"
   findings:
     - "Checks compare initial active slot registrations, verify Shift+digit formatting and Repeat effects, and exercise real keyboard input, clipboard and menu text."
-commit: null
+commit:
+  hash: "09d79edaf897c6666220ab758b8d2f60cbe50913"
+  message: "🐛 GWDV4D code: align Writer and Calc accelerator labels and dispatch with registered commands"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc menu shortcut labels and dispatch for connected commands."
+  -
+    author: "CODER"
+    body: "Verified: 32 focused shortcut tests and five Chrome checks passed together with build, typecheck, lint and whitespace validation."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 09d79edaf with 32 targeted unit checks and five Chrome scenarios, build, typecheck, scoped lint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T22:30:53.189Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 32 focused shortcut tests and five Chrome checks passed together with build, typecheck, lint and whitespace validation."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:29:44.038Z"
+doc_updated_at: "2026-12-21T22:30:53.190Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer and Calc menu shortcut labels and keyboard dispatch with upstream accelerator configuration. Correct mismatches in connected commands and test representative UI paths without changing file workflows or dialogs."
 sections:
