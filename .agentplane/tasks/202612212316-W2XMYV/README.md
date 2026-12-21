@@ -1,10 +1,11 @@
 ---
 id: "202612212316-W2XMYV"
 title: "Audit Writer vertical table travel across uneven cells"
-status: "DOING"
+result_summary: "Aligned Writer vertical cell targeting through nested and uneven table rows."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "Actual caret determines the destination column separately from the retained line coordinate."
-commit: null
+commit:
+  hash: "a29145536a4354be2b1acb3eb49b48441ae30864"
+  message: "🐛 W2XMYV code: choose Writer table cells at the actual caret during vertical travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer vertical table travel through uneven and merged rows."
+  -
+    author: "CODER"
+    body: "Verified: Both ODT regression cases passed with eight related browser scenarios, 39 unit checks, typecheck and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a29145536 with 39 Writer unit checks, ten Chrome cases including both reproduced regressions, scoped lint, typecheck, build and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T23:22:03.819Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Both ODT regression cases passed with eight related browser scenarios, 39 unit checks, typecheck and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:21:08.829Z"
+doc_updated_at: "2026-12-21T23:22:03.820Z"
 doc_updated_by: "CODER"
 description: "Trace connected Writer up and down key paths for unequal height cells, wrapping and merged rows. Correct confirmed discrepancies against native behavior and run targeted checks."
 sections:
