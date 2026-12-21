@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211014-TJYH1S",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:24:58.351Z",
+  "verdict": "pass",
+  "summary": "Calc keyboard navigation follows the formula endpoint and respects data boundaries.",
+  "evaluated_sha": "56d95b5368f2933f95350ac3b839f906534f4a02",
+  "blueprint_digest": "428aa759b8a1e7269abc5bda1ffce385203914e8429c1a9fe8e72556dee4e0c9",
+  "findings": [
+    "Merged axes, hidden neighbors and formula reference motion passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211014-TJYH1S/README.md",
+    "apps/office/e2e/calc/formula-pointing.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome scenarios only."
+  ]
+}
