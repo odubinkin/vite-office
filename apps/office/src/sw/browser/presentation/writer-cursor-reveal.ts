@@ -1,7 +1,7 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
-import type { WriterCursorPosition } from "../editor/writer-selection-types";
+import type { WriterCursorSelection } from "../editor/writer-selection-types";
 import type { SwDoc } from "../../source/core/doc/doc";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
 
@@ -184,26 +184,32 @@ export function queueWriterCaretReveal(
     browser.cancelAnimationFrame(frame);
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param point - Projected editing position. @param text - Current paragraph content. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param history - Completed undo and redo revision. @param selection - Projected point and optional mark. @param text - Current paragraph content. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
   revision: number,
-  point: WriterCursorPosition,
+  history: number,
+  selection: WriterCursorSelection,
   text: string,
 ): void {
-  const { paragraphId, offset } = point;
-  const previous = useRef({ document, revision, paragraphId, offset, text });
+  const { paragraphId, offset } = selection.point;
+  const marked = selection.mark !== undefined;
+  const previous = useRef({ document, revision, history, paragraphId, offset, text });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
       const last = previous.current;
-      previous.current = { document, revision, paragraphId, offset, text };
-      if (last.document !== document || last.revision === revision) return;
-      // A table resize changes layout while the insertion point may be off
-      // screen. Only follow the caret when the point or its content changed.
-      if (last.paragraphId === paragraphId && last.offset === offset && last.text === text) return;
+      previous.current = { document, revision, history, paragraphId, offset, text };
+      if (last.document !== document) return;
+      // SwWrtShell::Do reveals a restored selection even if its text and point
+      // were unchanged. Keep a stationary caret out of table resize history.
+      if (!marked || last.history === history) {
+        if (last.revision === revision) return;
+        if (last.paragraphId === paragraphId && last.offset === offset && last.text === text)
+          return;
+      }
       if (host.current) return queueWriterCaretReveal(host.current);
     },
-    [host, document, revision, paragraphId, offset, text],
+    [host, document, revision, history, marked, paragraphId, offset, text],
   );
 }

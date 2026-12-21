@@ -102,6 +102,7 @@ export class SwWrtShell extends SwFEShell {
   private readonly listShell: SwListShell;
   private pendingCharacterItems: SfxItemSet;
   private readonly undoContext: SwUndoRedoContext;
+  private historyRevision = 0;
   /** Creates a shell at the end of the first Writer paragraph. @param docShell - Persistent owning document shell. @param dialogController - Writer dialog lifecycle controller. @param layout - Persistent view layout, or standalone shell layout. @param viewOptions - Existing view options or standalone defaults. @param m_rView - Exact native view, absent for standalone core shells. @returns Nothing. */
   public constructor(
     private readonly docShell: SwDocShell,
@@ -961,6 +962,11 @@ export class SwWrtShell extends SwFEShell {
     );
   }
 
+  /** Identifies completed Undo and Redo operations in this view, including unchanged cursor positions. @returns History navigation revision. */
+  public GetHistoryRevision(): number {
+    return this.historyRevision;
+  }
+
   /** Runs one history navigation as one editing-shell notification transaction. @param navigate - Undo or Redo callback. @returns Whether navigation occurred. */
   private NavigateHistory(navigate: () => boolean): boolean {
     if (this.docShell.GetUndoManager().IsInListAction()) return false;
@@ -971,7 +977,10 @@ export class SwWrtShell extends SwFEShell {
         if (this.IsTableMode()) this.ClearMark();
         this.ClearTableBoxContent();
         const changed = navigate();
-        if (changed) this.NotifySelection();
+        if (changed) {
+          ++this.historyRevision;
+          this.NotifySelection();
+        }
         return changed;
       },
     );

@@ -293,8 +293,9 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     rootElement,
     document,
     modelRevision,
-    props.cursorSelection.point,
-    props.editWindow.GetView().GetWrtShell().GetActiveParagraph().GetText(),
+    shell.GetHistoryRevision(),
+    props.cursorSelection,
+    shell.GetActiveParagraph().GetText(),
   );
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(
@@ -786,6 +787,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
           className="grid w-max min-w-full content-start justify-center [--writer-page-gap:1.5rem] gap-(--writer-page-gap) px-8 text-slate-950 outline-none"
           contentEditable
           data-writer-editing-host="true"
+          data-office-retain-editor-focus=""
           onClick={
             /** Keeps the clicked cell's focus when its native cursor position was already current. @param event - Browser click. @returns Nothing. */ (
               event,

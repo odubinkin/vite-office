@@ -482,3 +482,51 @@ test("Writer word deletion retains the visible caret on the final page", /** Ver
   await expect(body).toContainText("last word");
   expect(await scroll()).toBe(before);
 });
+
+for (const target of ["body", "table"] as const) {
+  test(`Writer reveals the restored ${target} selection after scrolling away from formatting`, /** Checks the same-position history transition after manual scrolling. @param fixtures - Playwright fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    const canvas = page.getByRole("region", { name: "Writer document canvas" });
+    const body = page.getByLabel("Writer document body", { exact: true });
+    await body.click({ position: { x: 220, y: 130 } });
+    await page.keyboard.insertText("Earlier page\n".repeat(115) + "Earlier line");
+    const last = body.locator("[data-writer-paragraph-id]").last();
+    await expect(last).toContainText("Earlier line");
+    await page.keyboard.press("Control+End");
+    await page.keyboard.press("Enter");
+    if (target === "table") {
+      await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+      await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+      await page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }).click();
+    }
+    await page.keyboard.insertText("Last line");
+    const line =
+      target === "table" ? page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }) : last;
+    await expect(line).toContainText("Last line", { timeout: 1800 });
+    await page.keyboard.press(target === "table" ? "Control+a" : "Shift+Home");
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("Last line");
+    await page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Bold", exact: true })
+      .click();
+    await expect(line.locator("strong")).toContainText("Last line", { timeout: 2000 });
+    await expect(body).toBeFocused({ timeout: 2000 });
+    for (const redo of [false, true]) {
+      await canvas.evaluate(
+        /** Moves the viewport without changing the selection. @param el - Canvas. @returns Nothing. */ (
+          el,
+        ) => {
+          el.scrollTop = 0;
+        },
+      );
+      await expect(line).not.toBeInViewport();
+      if (target === "body") await page.keyboard.press(redo ? "Control+y" : "Control+z");
+      else await page.getByRole("button", { name: redo ? "Redo" : "Undo", exact: true }).click();
+      await expect(line.locator("strong")).toHaveCount(redo ? 1 : 0);
+      await expect(line).toBeInViewport({ timeout: 2500 });
+      await expect(body).toBeFocused();
+    }
+  });
+}

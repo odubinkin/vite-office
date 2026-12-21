@@ -331,6 +331,7 @@ it("numeric shell history remains current after document replacement cancels com
   second.SetText("uvwxyz");
   expect(shell.EndComposition()).toBe(false);
   expect(shell.Undo()).toBe(false);
+  expect(shell.GetHistoryRevision()).toBe(0);
   expect(first.GetText()).toBe("abcdef");
   const before = createWriterUndoCursorState(first, 1, second, 4, first, items(doc)),
     after = createWriterCollapsedCursorState(second, 2, items(doc, false)),
@@ -338,11 +339,13 @@ it("numeric shell history remains current after document replacement cancels com
   let currentFirst = replace(first),
     currentSecond = replace(second);
   expect(shell.ApplyAction(action)).toBe(true);
+  expect(shell.GetHistoryRevision()).toBe(0);
   expect(shell.GetCursor().GetPoint().GetNode()).toBe(currentSecond);
   expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(2);
   expect(shell.GetCursor().HasMark()).toBe(false);
   expect(projectWriterCharacterAttributes(shell.GetPendingCharacterItems()).bold).toBe(false);
   expect(shell.Undo()).toBe(true);
+  expect(shell.GetHistoryRevision()).toBe(1);
   expect(shell.GetCursor().GetPoint().GetNode()).toBe(currentFirst);
   expect(shell.GetCursor().GetMark().GetNode()).toBe(currentSecond);
   expect(shell.GetActiveParagraph()).toBe(currentFirst);
@@ -350,6 +353,7 @@ it("numeric shell history remains current after document replacement cancels com
   currentFirst = replace(currentFirst);
   currentSecond = replace(currentSecond);
   expect(shell.Redo()).toBe(true);
+  expect(shell.GetHistoryRevision()).toBe(2);
   expect(shell.GetCursor().GetPoint().GetNode()).toBe(currentSecond);
   expect(shell.GetCursor().HasMark()).toBe(false);
   expect(shell.Undo()).toBe(true);

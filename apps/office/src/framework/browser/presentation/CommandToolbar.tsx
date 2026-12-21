@@ -58,6 +58,20 @@ export function CommandButton({
       }
       data-active={pressed}
       disabled={!presentation.enabled}
+      onMouseDown={
+        /** Keep a document text selection focused while pressing a docked tool. @param event - Toolbox press. @returns Nothing. */ (
+          event,
+        ) => {
+          const button = event.currentTarget;
+          const active = button.ownerDocument.activeElement;
+          if (
+            event.button === 0 &&
+            active?.closest("[data-office-retain-editor-focus]") &&
+            button.closest('[role="toolbar"]')
+          )
+            event.preventDefault();
+        }
+      }
       onClick={
         /** Dispatches through the same Sfx source that supplied state. @returns Nothing. */ () =>
           commandSource.Execute(commandId, resolveArguments(commandId))
