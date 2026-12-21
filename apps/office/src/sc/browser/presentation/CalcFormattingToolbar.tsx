@@ -22,11 +22,13 @@ import type { ScDocShell } from "../../source/ui/docshell/docsh";
 import type { BrowserCommandSource } from "../../../framework/browser/presentation/command-surface";
 import type { SfxObjectShell } from "../../../sfx2/source/doc/objsh";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
+import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
-import { getOfficeFormattingButtonContent } from "../../../framework/browser/presentation/office-formatting-content";
 import type { BrowserCommandSurfaceProps } from "../../../framework/browser/presentation/command-surface";
 import { calcMenus, getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import { calcFormatObjectBarItems } from "../../uiconfig/scalc/toolbar/formatobjectbar";
+const FontColorIcon = formattingCommandIcons[".uno:Color"];
+const BackgroundIcon = formattingCommandIcons[".uno:BackgroundColor"];
 const BorderPresetIcon = officeCommandIcons.get(".uno:SetBorderStyle");
 const BorderStyleIcon = officeCommandIcons.get(".uno:LineStyle");
 const BorderColorIcon = officeCommandIcons.get(".uno:FrameLineColor");
@@ -98,7 +100,6 @@ export function CalcFormattingToolbar({
       resolveArguments={resolveArguments}
       items={calcFormatObjectBarItems}
       icons={officeCommandIcons}
-      getButtonContent={getOfficeFormattingButtonContent}
       getCommandResource={getCalcCommandResource}
       buttonClassName={officeToolbarButtonClassName}
       renderCommandItem={
@@ -146,6 +147,9 @@ export function CalcFormattingToolbar({
                   ) => (
                     <ColorSelect
                       {...binding}
+                      icon={
+                        item.commandId === ".uno:Color" ? <FontColorIcon /> : <BackgroundIcon />
+                      }
                       objectShell={objectShell}
                       slotId={item.commandId === ".uno:Color" ? 10017 : 10186}
                       label={item.label}

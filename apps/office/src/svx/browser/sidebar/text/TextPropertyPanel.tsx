@@ -1,16 +1,6 @@
 /** @fileoverview Consumed Character panel font/effects/color controls from sidebartextpanel.ui over actual Sfx bindings. */
 import { useRef } from "react";
-import {
-  Bold,
-  RemoveFormatting,
-  Italic,
-  Underline,
-  Strikethrough,
-  Superscript,
-  Subscript,
-  AArrowUp,
-  AArrowDown,
-} from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../../framework/browser/presentation/formatting-command-icons";
 import { SidebarPanel } from "../../../../sfx2/browser/presentation/SidebarPanel";
 import { CommandSelectControl } from "../../../../framework/browser/presentation/CommandSelectControl";
 import { CommandButton } from "../../../../framework/browser/presentation/CommandToolbar";
@@ -33,7 +23,7 @@ export interface TextPropertyPanelProps extends BrowserCommandSurfaceProps {
 
 /** Renders the supported native Character slice;unsupported native effects and advanced typography remain unported. @param props - Frame bindings,resource and focus ports. @returns Character panel. */
 export function TextPropertyPanel(props: TextPropertyPanelProps): React.JSX.Element {
-  const { commandSource, getCommandResource, resolveArguments } = props,
+  const { commandSource, getCommandResource } = props,
     content = useRef<HTMLDivElement>(null),
     color = useBrowserCommandState(commandSource, ".uno:Color"),
     highlight = useBrowserCommandState(commandSource, ".uno:CharBackColor");
@@ -85,43 +75,29 @@ export function TextPropertyPanel(props: TextPropertyPanelProps): React.JSX.Elem
           </CommandSelectControl>
         </div>
         <div className="flex flex-wrap gap-1" role="group" aria-label="Font Effects">
-          {[
-            [".uno:Bold", Bold],
-            [".uno:Italic", Italic],
-            [".uno:Underline", Underline],
-            [".uno:Strikeout", Strikethrough],
-          ].map(
-            /** Projects source effect toolbar order. @param entry - Slot and icon. @returns Actual command button. */ ([
+          {([".uno:Bold", ".uno:Italic", ".uno:Underline", ".uno:Strikeout"] as const).map(
+            /** Projects source effect toolbar order. @param commandId - Slot. @returns Command button. */ (
               commandId,
-              icon,
-            ]) => (
+            ) => (
               <CommandButton
-                key={commandId as string}
-                commandId={commandId as string}
-                icon={icon as typeof Bold}
-                commandSource={commandSource}
-                resolveArguments={resolveArguments}
-                getCommandResource={getCommandResource}
+                {...props}
+                key={commandId}
+                commandId={commandId}
+                icon={icons[commandId]}
               />
             ),
           )}
         </div>
         <div className="flex gap-1" role="group" aria-label="Character Position">
-          {(
-            [
-              [".uno:SuperScript", Superscript],
-              [".uno:SubScript", Subscript],
-            ] as const
-          ).map(
-            /** Binds the original separate position toolbar in source order. @param entry - Native slot and icon. @returns Command. */
-            ([commandId, icon]) => (
+          {([".uno:SuperScript", ".uno:SubScript"] as const).map(
+            /** Binds the original position toolbar. @param commandId - Native slot. @returns Command. */ (
+              commandId,
+            ) => (
               <CommandButton
+                {...props}
                 key={commandId}
                 commandId={commandId}
-                icon={icon}
-                commandSource={commandSource}
-                resolveArguments={resolveArguments}
-                getCommandResource={getCommandResource}
+                icon={icons[commandId]}
               />
             ),
           )}
@@ -173,10 +149,14 @@ export function TextPropertyPanel(props: TextPropertyPanelProps): React.JSX.Elem
           role="group"
           aria-label="Direct Formatting and Font Size"
         >
-          <CommandButton {...props} commandId=".uno:ResetAttributes" icon={RemoveFormatting} />
+          <CommandButton
+            {...props}
+            commandId=".uno:ResetAttributes"
+            icon={icons[".uno:ResetAttributes"]}
+          />
           <div className="flex gap-1">
-            <CommandButton {...props} commandId=".uno:Grow" icon={AArrowUp} />
-            <CommandButton {...props} commandId=".uno:Shrink" icon={AArrowDown} />
+            <CommandButton {...props} commandId=".uno:Grow" icon={icons[".uno:Grow"]} />
+            <CommandButton {...props} commandId=".uno:Shrink" icon={icons[".uno:Shrink"]} />
           </div>
         </div>
       </div>

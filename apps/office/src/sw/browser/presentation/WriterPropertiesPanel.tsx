@@ -2,7 +2,7 @@
 import type { SwDocShell } from "../../source/uibase/app/docsh";
 import { useWriterStylePreviews } from "./use-writer-style-previews";
 import { TableEditPanel } from "../sidebar/TableEditPanel";
-import { Paintbrush, RefreshCw, FilePlus } from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { StylesPropertyPanel } from "../../../svx/browser/sidebar/styles/StylesPropertyPanel";
 import { TextPropertyPanel } from "../../../svx/browser/sidebar/text/TextPropertyPanel";
 import { ParaPropertyPanel } from "../../../svx/browser/sidebar/paragraph/ParaPropertyPanel";
@@ -88,18 +88,20 @@ export function WriterPropertiesPanel(
         inSidebar
         tools={
           <>
-            {[
-              [WRITER_COMMAND_IDS.formatPaintbrush, Paintbrush],
-              [WRITER_COMMAND_IDS.styleUpdateByExample, RefreshCw],
-              [WRITER_COMMAND_IDS.styleNewByExample, FilePlus],
-            ].map(
-              /** Retains original sidebarstylespanel command order and actual availability. @param entry - Native command and icon. @returns Bound control. */
-              ([commandId, icon]) => (
+            {(
+              [
+                ".uno:FormatPaintbrush",
+                ".uno:StyleUpdateByExample",
+                ".uno:StyleNewByExample",
+              ] as const
+            ).map(
+              /** Retains sidebar styles command order. @param commandId - Native command. @returns Bound control. */
+              (commandId) => (
                 <CommandButton
                   {...props}
-                  key={commandId as string}
-                  commandId={commandId as string}
-                  icon={icon as typeof Paintbrush}
+                  key={commandId}
+                  commandId={commandId}
+                  icon={icons[commandId]}
                   getCommandResource={resource}
                 />
               ),

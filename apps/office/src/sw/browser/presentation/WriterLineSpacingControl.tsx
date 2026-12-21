@@ -1,5 +1,5 @@
 /** @fileoverview Writer frame binding and popup lifecycle for the original eight-mode native line-spacing control. */
-import { ListChevronsUpDown } from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { openToolbarDropdown } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import {
 import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-commands";
 import type { WriterCommandResource } from "../../uiconfig/swriter/writer-command-resources";
 
+const LineSpacingIcon = icons[".uno:LineSpacing"];
 /** Executes line spacing from a compact upstream-style control. @param props - Command source and resources. @returns Quick control. */
 export function WriterLineSpacingControl({
   commandSource,
@@ -101,7 +102,7 @@ export function WriterLineSpacingControl({
         type="button"
         onClick={/** Toggles the control. @returns Nothing. */ () => setOpen(!open)}
       >
-        <ListChevronsUpDown size={16} aria-hidden="true" />
+        <LineSpacingIcon />
       </button>
       {open &&
         createPortal(

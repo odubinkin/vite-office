@@ -1,18 +1,6 @@
 /** @fileoverview Consumed native TableEditPanel toolbar composition from sidebartableedit.ui,using existing Writer table slots. */
 import { useRef } from "react";
-import {
-  Minimize2,
-  Rows2,
-  Equal,
-  ArrowUpToLine,
-  ArrowDownToLine,
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  Square,
-  Rows3,
-  Columns3,
-  Table2,
-} from "lucide-react";
+import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { SidebarMoreOptions } from "../../../sfx2/browser/presentation/SidebarMoreOptions";
 import { SidebarPanel } from "../../../sfx2/browser/presentation/SidebarPanel";
 import { CommandButton } from "../../../framework/browser/presentation/CommandToolbar";
@@ -49,17 +37,6 @@ const groups = [
     commands: [".uno:EntireCell", ".uno:EntireRow", ".uno:EntireColumn", ".uno:SelectTable"],
   },
 ] as const;
-
-const icons = {
-  ".uno:InsertRowsBefore": ArrowUpToLine,
-  ".uno:InsertRowsAfter": ArrowDownToLine,
-  ".uno:InsertColumnsBefore": ArrowLeftToLine,
-  ".uno:InsertColumnsAfter": ArrowRightToLine,
-  ".uno:EntireCell": Square,
-  ".uno:EntireRow": Rows3,
-  ".uno:EntireColumn": Columns3,
-  ".uno:SelectTable": Table2,
-} as const;
 
 /** Renders consumed native table metrics,alignment,insertion and selection;additional toolbar groups remain unported. @param props - Actual Writer frame and localization ports. @returns Contextual Table panel. */
 export function TableEditPanel(
@@ -158,7 +135,7 @@ export function TableEditPanel(
                       className="grid size-5 shrink-0 place-items-center rounded text-slate-700 hover:bg-indigo-50 disabled:opacity-50 [&_svg]:size-4"
                       commandId={command}
                       key={command}
-                      icon={icons[command]}
+                      icon={formattingCommandIcons[command]}
                     />
                   ),
                 )}
@@ -213,19 +190,15 @@ export function TableEditPanel(
         </div>
         <div role="group" aria-label="Row sizing" className="flex gap-0.5">
           {(
-            [
-              [".uno:SetMinimalRowHeight", Minimize2],
-              [".uno:SetOptimalRowHeight", Rows2],
-              [".uno:DistributeRows", Equal],
-            ] as const
+            [".uno:SetMinimalRowHeight", ".uno:SetOptimalRowHeight", ".uno:DistributeRows"] as const
           ).map(
-            /** Retains the original three row-sizing controls and shared native binding. @param entry - Slot and icon. @returns Control. */
-            ([commandId, icon]) => (
+            /** Retains the original three row-sizing controls and shared native binding. @param commandId - Row sizing slot. @returns Control. */
+            (commandId) => (
               <CommandButton
                 {...props}
                 key={commandId}
                 commandId={commandId}
-                icon={icon}
+                icon={formattingCommandIcons[commandId]}
                 className="grid size-5 shrink-0 place-items-center rounded text-slate-700 hover:bg-indigo-50 disabled:opacity-50 [&_svg]:size-4"
               />
             ),

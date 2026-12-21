@@ -1,16 +1,6 @@
 /** @fileoverview Consumed Writer Paragraph panel bindings and native fresh-item edit contracts from ParaPropertyPanel.cxx. */
 import { useRef, type ReactNode } from "react";
-import {
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  List,
-  ListOrdered,
-  ListX,
-  IndentIncrease,
-  Outdent,
-} from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../../framework/browser/presentation/formatting-command-icons";
 import { SidebarPanel } from "../../../../sfx2/browser/presentation/SidebarPanel";
 import { MetricSpinButton } from "../../../../svtools/browser/control/MetricSpinButton";
 import { CommandButton } from "../../../../framework/browser/presentation/CommandToolbar";
@@ -26,20 +16,13 @@ import { convert, Length } from "../../../../o3tl/inc/unit_conversion";
 import type { FieldUnit } from "../../../../tools/inc/fldunit";
 
 const alignments = [
-  { command: ".uno:StartPara", icon: AlignLeft },
-  { command: ".uno:CenterPara", icon: AlignCenter },
-  { command: ".uno:EndPara", icon: AlignRight },
-  { command: ".uno:JustifyPara", icon: AlignJustify },
+  ".uno:StartPara",
+  ".uno:CenterPara",
+  ".uno:EndPara",
+  ".uno:JustifyPara",
 ] as const;
-const lists = [
-  { command: ".uno:DefaultBullet", icon: List },
-  { command: ".uno:DefaultNumbering", icon: ListOrdered },
-  { command: ".uno:RemoveBullets", icon: ListX },
-] as const;
-const indents = [
-  { command: ".uno:IncrementIndent", icon: IndentIncrease },
-  { command: ".uno:DecrementIndent", icon: Outdent },
-] as const;
+const lists = [".uno:DefaultBullet", ".uno:DefaultNumbering", ".uno:RemoveBullets"] as const;
+const indents = [".uno:IncrementIndent", ".uno:DecrementIndent"] as const;
 
 /** Consumed Writer text/table context and actual command/resource ports. */
 export interface ParaPropertyPanelProps extends BrowserCommandSurfaceProps {
@@ -88,22 +71,14 @@ export function ParaPropertyPanel(props: ParaPropertyPanelProps): React.JSX.Elem
     return Number(convert(BigInt(value), Length.mm100, Length.twip));
   }
   /** Renders an existing source toolbar group. @param entries - Ordered native commands. @param label - Accessible toolbar label. @returns Bound controls. */
-  function toolbar(
-    entries: readonly { readonly command: string; readonly icon: typeof AlignLeft }[],
-    label: string,
-  ): ReactNode {
+  function toolbar(entries: readonly (keyof typeof icons)[], label: string): ReactNode {
     return (
       <div role="group" aria-label={label} className="flex flex-wrap gap-1">
         {entries.map(
           /** Connects one native toolbar placement. @param entry - Native identity and icon. @returns Bound command. */ (
             entry,
           ) => (
-            <CommandButton
-              key={entry.command}
-              {...props}
-              commandId={entry.command}
-              icon={entry.icon}
-            />
+            <CommandButton key={entry} {...props} commandId={entry} icon={icons[entry]} />
           ),
         )}
       </div>

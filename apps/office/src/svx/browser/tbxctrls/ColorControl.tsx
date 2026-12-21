@@ -1,5 +1,5 @@
 /** @fileoverview Shared browser palette for suite color commands. */
-import { Baseline, Highlighter } from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { type ReactNode, useState } from "react";
 import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
@@ -43,7 +43,7 @@ export function ColorControl({
     /** Matches the applied RGB independently of its spelling. @param color - Palette entry. @returns Whether selected. */
     (color) => color.toLowerCase() === value.toLowerCase(),
   );
-  const Marker = property === "color" ? Baseline : Highlighter;
+  const Marker = property === "color" ? icons[".uno:Color"] : icons[".uno:CharBackColor"];
   const apply =
     /** Handles Writer formatting state. @param next - Input value. @returns Callback result. */ (
       next: string,
@@ -79,7 +79,7 @@ export function ColorControl({
         }
         type="button"
       >
-        <span>{icon ?? <Marker size={16} aria-hidden="true" />}</span>
+        <span>{icon ?? <Marker />}</span>
         <span
           className="h-1 w-5"
           style={{

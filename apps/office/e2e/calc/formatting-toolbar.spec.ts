@@ -1,4 +1,5 @@
 /** @fileoverview Native cell formatting composition rendered by actual shared Writer controls at desktop/mobile sizes. */
+import { expectCommandImages } from "../shared/command-images";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 const labels = [
@@ -53,6 +54,7 @@ for (const viewport of [
     const bar = page.getByRole("toolbar", { name: "Calc formatting toolbar" });
     await expect(bar.getByRole("combobox")).toHaveCount(2);
     const buttons = bar.locator("button:not([data-office-combobox-toggle])");
+    await expectCommandImages(buttons);
     await expect(buttons).toHaveCount(26);
     expect(
       await bar

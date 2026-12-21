@@ -1,6 +1,7 @@
 /** @fileoverview Browser currency split button and source twelve-row list projection. */
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, Coins } from "lucide-react";
+import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
+import { ChevronDown } from "lucide-react";
 import { NUMBERFORMAT_ENTRY_NOT_FOUND } from "../../../svl/inc/zforlist";
 import type { SvNumberFormatter } from "../../../svl/source/numbers/zforlist";
 import {
@@ -9,6 +10,7 @@ import {
 } from "../../source/tbxctrls/tbcontrl.currency";
 import { useToolboxPopup } from "./use-toolbox-popup";
 
+const CurrencyIcon = formattingCommandIcons[".uno:NumberFormatCurrency"];
 /** Provides the native currency button with the active model's number formats. */
 export interface CurrencyToolBoxControlProps {
   readonly enabled: boolean;
@@ -86,7 +88,7 @@ export function CurrencyToolBoxControl({
         onKeyDown={openOnArrow}
         type="button"
       >
-        <Coins aria-hidden size={16} />
+        <CurrencyIcon aria-hidden size={16} />
       </button>
       <details ref={popup} className="relative">
         <summary

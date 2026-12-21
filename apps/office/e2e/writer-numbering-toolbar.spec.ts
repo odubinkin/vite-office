@@ -1,4 +1,5 @@
 /** @fileoverview Production numbering object-bar context,pointer caret,history and imported continuation at desktop/narrow widths. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 for (const width of [1280, 390])
   test(`Writer numbering object toolbar width=${width}`, /** Exercises only actual production UI with no runtime injection. @param fixtures - Browser fixtures. @param fixtures.page - Actual Chromium page. @returns Completion. */ async ({
@@ -24,6 +25,12 @@ for (const width of [1280, 390])
       .getByRole("button", { name: "Ordered List", exact: true })
       .click();
     await expect(bar).toBeVisible();
+    await expectCommandImages(bar.getByRole("button"));
+    await expectCommandImages(
+      page
+        .getByRole("toolbar", { name: "Writer formatting toolbar" })
+        .locator("button:not([data-office-combobox-toggle])"),
+    );
     const down = bar.getByRole("button", { name: "Demote Outline Level" }),
       up = bar.getByRole("button", { name: "Promote Outline Level" });
     await expect(up).toBeDisabled();

@@ -3,7 +3,6 @@ import type { SwDocShell } from "../../source/uibase/app/docsh";
 import { useWriterStylePreviews } from "./use-writer-style-previews";
 import { CommandSelectControl } from "../../../framework/browser/presentation/CommandSelectControl";
 import { FontNameSelect, FontSizeSelect } from "../../../svx/browser/tbxctrls/FontSelects";
-import { getOfficeFormattingButtonContent as getWriterButtonContent } from "../../../framework/browser/presentation/office-formatting-content";
 import { officeCommandIcons as icons } from "../../../framework/browser/presentation/office-command-icons";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import {
@@ -74,7 +73,6 @@ export function WriterFormattingToolbar({
       <CommandToolbarItems
         buttonClassName={officeToolbarButtonClassName}
         commandSource={commandSource}
-        getButtonContent={getWriterButtonContent}
         getCommandResource={getCommandResource}
         icons={icons}
         items={placements}

@@ -1,32 +1,6 @@
 /** @fileoverview Renders the consumed contextual Writer table toolbar through actual Sfx bindings. */
-import {
-  Trash2,
-  LockKeyhole,
-  LockKeyholeOpen,
-  ListOrdered,
-  ArrowUpToLine,
-  ArrowDownToLine,
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  Square,
-  Table2,
-  TableProperties,
-  AlignStartVertical,
-  AlignCenterVertical,
-  AlignEndVertical,
-  FunctionSquare,
-  Sigma,
-  Captions,
-  Combine,
-  Split,
-  Rows2,
-  Columns2,
-  PaintBucket,
-} from "lucide-react";
-import {
-  CommandToolbarItems,
-  type CommandIcon,
-} from "../../../framework/browser/presentation/CommandToolbar";
+import { formattingCommandIcons } from "../../../framework/browser/presentation/formatting-command-icons";
+import { CommandToolbarItems } from "../../../framework/browser/presentation/CommandToolbar";
 import type { SfxObjectShell } from "../../../sfx2/source/doc/objsh";
 import {
   useBrowserCommandState,
@@ -43,30 +17,7 @@ import { WRITER_COMMAND_IDS } from "../../uiconfig/swriter/menubar/menubar-comma
 import { writerTableObjectBarItems } from "../../uiconfig/swriter/toolbar/tableobjectbar";
 import { selectWriterCommandResource } from "./writer-command-presentation";
 
-const icons = new Map<string, CommandIcon>([
-  ...officeCommandIcons,
-  [".uno:InsertRowsBefore", ArrowUpToLine],
-  [".uno:InsertRowsAfter", ArrowDownToLine],
-  [".uno:InsertColumnsBefore", ArrowLeftToLine],
-  [".uno:InsertColumnsAfter", ArrowRightToLine],
-  [".uno:DeleteTable", Trash2],
-  [".uno:TableNumberFormatDialog", ListOrdered],
-  [".uno:Protect", LockKeyhole],
-  [".uno:UnsetCellsReadOnly", LockKeyholeOpen],
-  [".uno:DeleteRows", Rows2],
-  [".uno:DeleteColumns", Columns2],
-  [".uno:EntireCell", Square],
-  [".uno:SelectTable", Table2],
-  [".uno:TableDialog", TableProperties],
-  [".uno:InsertFormula", FunctionSquare],
-  [".uno:AutoSum", Sigma],
-  [".uno:InsertCaptionDialog", Captions],
-  [".uno:MergeCells", Combine],
-  [".uno:SplitCell", Split],
-  [".uno:CellVertTop", AlignStartVertical],
-  [".uno:CellVertCenter", AlignCenterVertical],
-  [".uno:CellVertBottom", AlignEndVertical],
-]);
+const CellBackgroundIcon = formattingCommandIcons[".uno:TableCellBackgroundColor"];
 
 /** Projects source placements without retaining document state in React. @param props - Actual frame command ports. @returns Contextual toolbar items. */
 export function WriterTableObjectBar({
@@ -79,7 +30,7 @@ export function WriterTableObjectBar({
       {...props}
       items={writerTableObjectBarItems}
       buttonClassName={officeToolbarButtonClassName}
-      icons={icons}
+      icons={officeCommandIcons}
       renderCommandItem={
         /** Binds the split palette at the original resource position. @param item - Native toolbar placement. @returns Special control or default rendering. */
         (item) =>
@@ -111,7 +62,7 @@ function TableCellBackgroundButton({
       slotId={slot}
       value={state.value}
       enabled={state.enabled}
-      icon={<PaintBucket size={16} aria-hidden="true" />}
+      icon={<CellBackgroundIcon />}
       onSelect={
         /** Dispatches the complete selected palette item. @param item - Actual color item. @returns Nothing. */
         (item) => {

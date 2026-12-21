@@ -1,4 +1,5 @@
 /** @fileoverview Checks the connected Writer table bar and cursor travel against mounted browser frames. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Creates a default two-by-two table. @param page - Browser fixture. @returns Completion. */
@@ -34,6 +35,9 @@ test("table arrows retain column and selection direction across cell and body bo
 }) => {
   await insertTable(page);
   await page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }).click();
+  await expectCommandImages(
+    page.getByRole("toolbar", { name: "Writer table toolbar" }).getByRole("button"),
+  );
   for (const name of [
     "Delete Table",
     "Number Format",

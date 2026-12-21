@@ -9,17 +9,16 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  FilePlus,
   ListOrdered,
   Pilcrow,
   RectangleHorizontal,
-  RefreshCw,
   Type,
   File,
   ListFilter,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
+import { formattingCommandIcons as icons } from "../../../framework/browser/presentation/formatting-command-icons";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   useBrowserCommandState,
@@ -597,8 +596,12 @@ export function WriterStylesPanel({
           {family.id === Family.Para &&
             (
               [
-                [commands.styleNewByExample, newStyleState, FilePlus],
-                [commands.styleUpdateByExample, updateStyleState, RefreshCw],
+                [commands.styleNewByExample, newStyleState, icons[".uno:StyleNewByExample"]],
+                [
+                  commands.styleUpdateByExample,
+                  updateStyleState,
+                  icons[".uno:StyleUpdateByExample"],
+                ],
               ] as const
             ).map(
               /** Binds the original selection-based style tools. @param entry - Command, live state and icon. @returns Style action button. */
