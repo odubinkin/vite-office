@@ -1,6 +1,7 @@
 /** @fileoverview Implements represented text/table/NumberList GetSelectionType from native wrtsh1.cxx. */
 import type { SwWrtShell } from "./wrtsh1";
 import { SelectionType } from "../inc/wrtsh";
+import { SwTable } from "../../core/table/swtable";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import { WRITER_MAX_LIST_LEVEL } from "../../core/doc/list";
 import { SvxNumType } from "../../../../editeng/inc/svxenum";
@@ -51,11 +52,11 @@ export function RejectRepeatedHeadlineSelection(
     cursor.Dispose();
   }
 }
-/** Reads actual point list context and represented native text/table flags. @param shell - Existing cursor/table owner. @returns Native represented flags; draw/fly/row-col subtypes remain unrepresented. */
+/** Reads actual point list context and represented native text/table flags. @param shell - Existing cursor/table owner. @returns Native represented flags including edge-selected rows and columns. */
 export function GetSelectionType(
   shell: Pick<
     SwWrtShell,
-    "GetCursor" | "IsCursorInTable" | "HasBoxSelection" | "GetSelectedFlyFrame"
+    "GetCursor" | "GetTableCrs" | "IsCursorInTable" | "HasBoxSelection" | "GetSelectedFlyFrame"
   >,
 ): SelectionType {
   const fly = shell.GetSelectedFlyFrame();
@@ -72,7 +73,12 @@ export function GetSelectionType(
   const node = shell.GetCursor().GetPoint().GetNode();
   let type = node instanceof SwTextNode ? SelectionType.Text : SelectionType.NONE;
   if (shell.IsCursorInTable() !== undefined) type |= SelectionType.Table;
-  if (shell.HasBoxSelection()) type |= SelectionType.Table | SelectionType.TableCell;
+  if (shell.HasBoxSelection()) {
+    type |= SelectionType.Table | SelectionType.TableCell;
+    const mode = shell.GetTableCrs()?.enhancedSelection;
+    if (mode === SwTable.SEARCH_ROW) type |= SelectionType.TableRow;
+    if (mode === SwTable.SEARCH_COL) type |= SelectionType.TableCol;
+  }
   if (node instanceof SwTextNode) {
     const rule = node.GetNumRule();
     if (rule !== undefined && node.IsInList()) {

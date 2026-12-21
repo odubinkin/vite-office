@@ -492,8 +492,13 @@ export class SwCursor extends SwPaM {
   }
 }
 
+/** Enhanced table selection from SwCursorShell::SelTableRowOrCol. */
+export type SwTableSelectionAxis = typeof SwTable.SEARCH_ROW | typeof SwTable.SEARCH_COL;
+
 /** Owns native table endpoints, sorted selected boxes and editing-ring synchronization. */
 export class SwTableCursor extends SwCursor {
+  /** Axis selected from a table edge, independent of the rectangle's dimensions. */
+  public enhancedSelection: SwTableSelectionAxis | undefined;
   private readonly selectedBoxes: SwTableBox[] = [];
   private changed = false;
   private tablePointNode = 0;
@@ -622,7 +627,9 @@ export class SwTableCursor extends SwCursor {
     const table = start.StartOfSectionNode() as SwTableNode;
     if (table !== end.StartOfSectionNode()) return false;
     const boxes: SwTableBox[] = [];
-    table.GetTable().CreateSelection(start, end, boxes, SwTable.SEARCH_NONE);
+    table
+      .GetTable()
+      .CreateSelection(start, end, boxes, this.enhancedSelection ?? SwTable.SEARCH_NONE);
     this.ActualizeSelection(boxes);
     return true;
   }

@@ -3,6 +3,7 @@
  * to the shared SwUndo/SwUndRng infrastructure in pinned LibreOffice undobj.cxx.
  */
 
+import type { SwTableSelectionAxis } from "../crsr/swcrsr";
 import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
 import { SwFlyFrameFormat } from "../layout/atrfrm";
 import { GetUndoFlySection } from "./undobj1";
@@ -311,6 +312,7 @@ export interface SwUndoCursorPosition {
 export interface SwUndoCursorState {
   /** Retains native table-mode endpoints separately from editing cell rings. */
   readonly tableSelection?: boolean;
+  readonly enhancedSelection?: SwTableSelectionAxis;
   /** Command-target paragraph identity. */
   readonly activeParagraph: SwTextNode;
   /** Optional fixed selection endpoint; its presence retains direction. */
@@ -608,6 +610,7 @@ interface SwUndoCursorRange {
   readonly activeNode: number;
   readonly pendingCharacterItems: SfxItemSet;
   readonly tableSelection?: boolean;
+  readonly enhancedSelection?: SwTableSelectionAxis;
 }
 
 /** Captures absolute coordinates without registering predicted post-action offsets in live text. @param state - Current shell boundary. @returns Owned numeric history. */
@@ -632,6 +635,7 @@ function captureCursorRange(state: SwUndoCursorState): SwUndoCursorRange {
   }
   return {
     ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
+    ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
     range,
     pointIsStart,
     activeNode: state.activeParagraph.GetIndex(),
@@ -648,6 +652,7 @@ function restoreCursorRange(document: SwDoc, state: SwUndoCursorRange): SwUndoCu
     if (state.pointIsStart) pam.Exchange();
     return {
       ...(state.tableSelection === undefined ? {} : { tableSelection: state.tableSelection }),
+      ...(state.enhancedSelection ? { enhancedSelection: state.enhancedSelection } : {}),
       activeParagraph: document.GetNodes().at(state.activeNode) as SwTextNode,
       ...(pam.HasMark()
         ? {

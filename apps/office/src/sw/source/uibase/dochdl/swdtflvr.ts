@@ -2,6 +2,7 @@
  * @fileoverview Prepares a bounded Writer transfer document from SwPaM, mirroring
  * LibreOffice `sw/source/uibase/dochdl/swdtflvr.cxx` ownership.
  */
+import type { SwTableSelectionAxis } from "../../core/crsr/swcrsr";
 import { RTL_TEXTENCODING_UTF8 } from "../../../../sal/inc/rtl/textenc";
 import { SvParserState } from "../../../../svtools/inc/svparser";
 import { SvStream } from "../../../../tools/source/stream/stream";
@@ -12,6 +13,8 @@ import {
   releaseClipboardTable,
   type ClipboardTable,
 } from "./table-transfer";
+import { DeleteTableSelection } from "../../core/frmedt/fetab-delete";
+import { SwTable } from "../../core/table/swtable";
 import { SwUndoCpyDoc } from "../../core/undo/untblk";
 import { SwHTMLParser } from "../../filter/html/swhtml";
 import { getWriterNumFormatBullet } from "../../core/doc/number";
@@ -78,7 +81,17 @@ export class SwTransferable {
   ): void | Promise<void> {
     const selection = this.CreateSelection();
     if (selection === undefined) throw new WriterTransferError();
-    return write(selection);
+    const result = write(selection);
+    if (result === undefined) {
+      this.shell.tableInsertMode = undefined;
+      return;
+    }
+    return result.then(
+      /** Retains the previous clipboard mode when the platform refuses a write. @returns Nothing. */
+      () => {
+        this.shell.tableInsertMode = undefined;
+      },
+    );
   }
 
   /** Copies before deleting, matching upstream SwTransferable::Cut. @param write - Platform write operation. @returns Completion after a successful cut. */
@@ -89,6 +102,8 @@ export class SwTransferable {
     const point = pam.GetPoint();
     const mark = pam.GetMark();
     const expected = {
+      axis: this.shell.GetTableCrs()?.enhancedSelection,
+      whole: this.shell.HasWholeTabSelection(),
       markNode: mark.GetNode(),
       markOffset: mark.GetContentIndex(),
       pointNode: point.GetNode(),
@@ -155,6 +170,8 @@ export class SwTransferable {
   /** Deletes only the range whose content was transferred, including after an asynchronous browser write. @param expected - Point and mark at transfer time. @returns Nothing. */
   private DeleteSelection(
     expected: Readonly<{
+      axis: SwTableSelectionAxis | undefined;
+      whole: boolean;
       markNode: SwNode;
       markOffset: number;
       pointNode: SwNode;
@@ -168,9 +185,16 @@ export class SwTransferable {
       pam.GetPoint().GetContentIndex() !== expected.pointOffset ||
       pam.GetMark().GetNode() !== expected.markNode ||
       pam.GetMark().GetContentIndex() !== expected.markOffset ||
-      !this.shell.DeleteSelection()
+      this.shell.GetTableCrs()?.enhancedSelection !== expected.axis ||
+      this.shell.HasWholeTabSelection() !== expected.whole
     )
       throw new WriterTransferError();
+    const deleted =
+      expected.axis || expected.whole
+        ? DeleteTableSelection(this.shell, expected.axis === SwTable.SEARCH_COL, expected.whole)
+        : this.shell.DeleteSelection();
+    if (!deleted) throw new WriterTransferError();
+    this.shell.tableInsertMode = expected.axis;
   }
 
   /** Serializes the canonical Writer selection through the bounded HTML/ASCII writers. @returns Paired MIME payload or undefined for an empty selection. */
@@ -243,7 +267,9 @@ function InsertStructuralFragment(shell: SwWrtShell, html: string): boolean {
   const cursor = shell.getShellCursor();
   const first = cursor.Start().GetNode();
   const box = first.FindTableBoxStartNode();
-  const relative = shell.HasBoxSelection() || (!!box && first.GetIndex() === box.GetIndex() + 1);
+  const relative =
+    shell.HasBoxSelection() ||
+    (!!box && (shell.tableInsertMode !== undefined || first.GetIndex() === box.GetIndex() + 1));
   /** Reads a fresh copy for each repeated tile without sharing native node ownership. @param structural - Keep complete interiors on repeat. @returns Staged import. */
   function read(structural = false) {
     const stage = nodes.MakeTextSection(

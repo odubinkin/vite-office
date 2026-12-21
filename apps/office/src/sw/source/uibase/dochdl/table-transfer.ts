@@ -1,5 +1,5 @@
 /** @fileoverview Projects SwTable::InsNewTable source rows onto native destination boxes. */
-import type { SwTable, SwTableBox } from "../../core/table/swtable";
+import { SwTable, type SwTableBox } from "../../core/table/swtable";
 import type { SwNode, SwStartNode } from "../../core/docnode/node";
 import { SwUndoTableCpyTable } from "../../core/undo/untblk";
 import { SwPosition } from "../../core/crsr/pam";
@@ -101,6 +101,59 @@ export function pasteClipboardTable(
   const selection = shell.GetTableSel();
   const first = selection[0];
   if (!table || !first) return false;
+  const mode = shell.tableInsertMode;
+  if (!mode) return fillClipboardTable(shell, table, first, selection, source, repeat);
+  const rows = mode === SwTable.SEARCH_ROW;
+  const count = rows ? source.length : source[0]?.length;
+  const line = first.GetUpper();
+  if (!count || !line || shell.HasReadonlyTableSelection()) return false;
+  const index = table.GetTabLines().indexOf(line);
+  if (index < 0) return false;
+  const column = line.GetTabBoxes().indexOf(first);
+  const previous = rows
+    ? undefined
+    : new Set(
+        table
+          .GetTabLines()
+          .slice(index, index + source.length)
+          .flatMap(
+            /** Retains existing cells where a new column could overlap uneven row widths. @param item - Original line. @returns Existing cells. */
+            (item) => item.GetTabBoxes(),
+          ),
+      );
+  const undo = shell.GetDoc().GetUndoManager();
+  undo.StartUndo("Paste");
+  try {
+    positionCell(shell, first, false);
+    if (!(rows ? shell.InsertRow(count, false) : shell.InsertCol(count, false))) return false;
+    const boxes = table.GetTabLines()[index]?.GetTabBoxes();
+    const anchor = previous
+      ? boxes?.find(
+          /** Finds the inserted column in the active line. @param box - Candidate cell. @returns Whether inserted. */
+          (box) => !previous.has(box),
+        )
+      : boxes?.[column];
+    if (!anchor) return false;
+    // Like FN_LINE_UP / FN_CHAR_LEFT, paste once from the adjacent new cell.
+    // An empty source still changes the structure even if there is no text to apply.
+    fillClipboardTable(shell, table, anchor, [anchor], source, repeat, previous);
+    if (rows) positionCell(shell, first, false);
+    return true;
+  } finally {
+    undo.EndUndo();
+  }
+}
+
+/** Fills a prepared destination using the native table copy operation. @param shell - Writer shell. @param table - Destination. @param first - Anchor box. @param selection - Destination boxes. @param source - Clipboard rows. @param repeat - Repeated tile factory. @param previous - Excluded preexisting cells for column insertion. @returns Whether content changed. */
+function fillClipboardTable(
+  shell: SwWrtShell,
+  table: SwTable,
+  first: SwTableBox,
+  selection: readonly SwTableBox[],
+  source: ClipboardTable,
+  repeat: () => ClipboardTable,
+  previous?: ReadonlySet<SwTableBox>,
+): boolean {
   const lines = table.GetTabLines();
   const start = lines.findIndex(
     /** Finds the topmost destination. @param line - Table row. @returns Whether it owns the anchor. */ (
@@ -118,6 +171,7 @@ export function pasteClipboardTable(
   const selected = new Set(selection);
   const single = selected.size === 1;
   const extra = single ? Math.max(0, start + source.length - lines.length) : 0;
+  const end = single ? Math.min(lines.length, start + source.length) : lines.length;
   const targets: { box: SwTableBox; paste: Cell }[] = [];
   const copies: ClipboardTable[] = [source];
   const uses = new Map<Cell, number>();
@@ -131,7 +185,9 @@ export function pasteClipboardTable(
     for (const [i, box] of boxes.entries()) {
       if (single) {
         right += box.GetFrameSize().GetWidth();
-        if (right <= left) continue;
+        // In existing rows use the new column owners, even across uneven widths.
+        // Additional rows have no previous boxes, so use the physical column edge.
+        if (previous && index < end ? previous.has(box) : right <= left) continue;
       } else if (!selected.has(box)) continue;
       if (origin < 0) origin = i;
       // A covered box still occupies its source position, even when the row
@@ -169,7 +225,6 @@ export function pasteClipboardTable(
     return true;
   }
   try {
-    const end = single ? Math.min(lines.length, start + source.length) : lines.length;
     for (let index = start; index < end; index++) if (!addRow(index)) return false;
     if (!targets.length) return false;
     const undo = shell.GetDoc().GetUndoManager();

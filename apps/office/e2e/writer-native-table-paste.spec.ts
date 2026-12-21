@@ -56,7 +56,7 @@ test("Writer selected row paste appends in every cell and retains native Undo se
   await expect(keep).toHaveText("Keep");
 });
 
-test("Writer copies and cuts a row as a table and pastes into existing boxes", /** Checks both clipboard formats, cell boundaries and grouped history. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+test("Writer copies a row over cells and reinserts a cut row before existing content", /** Checks both clipboard formats, cell boundaries and grouped history. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
 }) => {
   await page.goto("/writer");
@@ -131,9 +131,29 @@ test("Writer copies and cuts a row as a table and pastes into existing boxes", /
     },
   );
   expect(cut).toBe(payload.text);
-  await expect(first).toHaveText("");
-  await expect(second).toHaveText("");
+  const rows = page.getByRole("table", { name: "Table1" }).locator("tr");
+  await expect(rows).toHaveCount(1);
+  await expect(first).toHaveText("Keep");
+  await first.click();
+  await first.evaluate(
+    /** Replays the same clipboard after cutting. @param element - Surviving cell. @param data - Row payload. @returns Nothing. */
+    (element, data) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/html", data.html);
+      clipboardData.setData("text/plain", data.text);
+      element.dispatchEvent(
+        new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+      );
+    },
+    payload,
+  );
+  await expect(rows).toHaveCount(2);
+  await expect(first).toHaveText("First");
+  await expect(second).toHaveText("Second");
   await expect(keep).toHaveText("Keep");
+  await page.keyboard.press("Control+z");
+  await expect(rows).toHaveCount(1);
+  await expect(first).toHaveText("Keep");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(first).toHaveText("First");
   await expect(second).toHaveText("Second");
@@ -275,3 +295,31 @@ for (const later of [false, true]) {
     await expect(right).toHaveText("Keep");
   });
 }
+
+test("Writer cuts a column at the top edge and pastes it before the surviving column", /** Checks actual keyboard shortcuts and table history. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/writer");
+  await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  for (const text of ["One", "Two", "Three", "Four"]) {
+    if (text !== "One") await page.keyboard.press("Tab");
+    await page.keyboard.type(text);
+  }
+  const table = page.getByRole("table", { name: "Table1" });
+  const cells = table.locator("td, th");
+  const first = await cells.first().boundingBox();
+  if (!first) throw new Error("Missing first Writer cell");
+  await page.mouse.click(first.x + first.width / 2, first.y - 7);
+  await expect(table.locator('[data-writer-editor-selected="true"]')).toHaveCount(2);
+  await page.keyboard.press("Control+x");
+  await expect(cells).toHaveText(["Two", "Four"]);
+  await cells.first().click();
+  await page.keyboard.press("Control+v");
+  await expect(cells).toHaveText(["One", "Two", "Three", "Four"]);
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveText(["Two", "Four"]);
+  await page.keyboard.press("Control+z");
+  await expect(cells).toHaveText(["One", "Two", "Three", "Four"]);
+});

@@ -6,6 +6,7 @@ import { SwWrtShell } from "../../uibase/wrtsh/wrtsh1";
 import { SwEditWin } from "../../uibase/docvw/edtwin";
 import { createDocument } from "../../../../sfx2/source/doc/objsh";
 import { SwTabFrame, type SwTableMouseGeometry } from "../layout/tabfrm";
+import { SelectionType } from "../../uibase/inc/wrtsh";
 import { SwTab } from "../../../inc/fesh";
 import { SwTableCursor } from "../crsr/swcrsr";
 import { SwView } from "../../uibase/uiview/view";
@@ -23,7 +24,14 @@ afterEach(
 );
 /** Creates a literal3x3 model with physical native master frame. @returns Actual model and mouse owners. */
 function fixture() {
-  const doc = new SwDoc(),
+  const doc = new SwDoc({
+      defaultFontDevice: {
+        /** Uses default Writer fonts. @returns No device override. */
+        getDefaultFont: () => undefined,
+        /** Supplies widths for imported clipboard cells. @param _font - Font. @param _text - Input. @param _start - Start offset. @param length - Character count. @returns Width in twips. */
+        measureTextWidth: (_font, _text, _start, length) => length * 30,
+      },
+    }),
     body = required(doc.paragraphs[0]),
     table = doc.nodes.MakeTableNode("Grid", {}, body);
   for (let c = 0; c < 3; c++) table.AddColumnWidth(1500);
@@ -293,3 +301,115 @@ it.each([true, false])(
     } else expect(f.shell.HasBoxSelection()).toBe(false);
   },
 );
+
+it.each([
+  [true, false],
+  [true, true],
+  [false, false],
+  [false, true],
+])(
+  "cuts and reinserts a table edge selection with history row=%s multiple=%s",
+  /** Checks physical cell ownership across clipboard and history operations. @param row - Edge axis. @param multiple - Also include the preceding row or column. @returns Nothing. */ (
+    row,
+    multiple,
+  ) => {
+    const { shell, edit, table } = fixture();
+    const values = () =>
+      table
+        .GetTabLines()
+        .map((line) => line.GetTabBoxes().map((box) => box.GetParagraphs()[0]?.GetText()));
+    const before = values();
+    expect(edit.MouseButtonDown(row ? { x: 93, y: 175 } : { x: 250, y: 93 })).toBe(true);
+    if (multiple) expect(edit.MouseMove(row ? { x: 93, y: 125 } : { x: 150, y: 93 })).toBe(true);
+    edit.MouseButtonUp();
+    let html = "";
+    shell.CreateTransferable().Cut((data) => {
+      html = data.html;
+    });
+    const after = row
+      ? multiple
+        ? [before[2]]
+        : [before[0], before[2]]
+      : before.map((cells) => (multiple ? [cells[2]] : [cells[0], cells[2]]));
+    expect(values()).toEqual(after);
+    expect(shell.Undo()).toBe(true);
+    expect(values()).toEqual(before);
+    expect(shell.GetSelectionType() & (SelectionType.TableRow | SelectionType.TableCol)).toBe(
+      row ? SelectionType.TableRow : SelectionType.TableCol,
+    );
+    expect(shell.Redo()).toBe(true);
+    expect(values()).toEqual(after);
+    const target = required(table.GetTabLines()[row && !multiple ? 1 : 0]).GetTabBoxes()[
+      row || multiple ? 0 : 1
+    ];
+    shell.FocusNode(required(target?.GetParagraphs()[0]));
+    expect(
+      shell
+        .CreateTransferable()
+        .Paste({ source: "html", structuralHtml: html, isBlock: true, paragraphs: [] }),
+    ).toBe(true);
+    expect(values()).toEqual(before);
+    expect(shell.Undo()).toBe(true);
+    expect(values()).toEqual(after);
+    expect(shell.Redo()).toBe(true);
+    expect(values()).toEqual(before);
+  },
+);
+
+it("rejects a delayed table edge cut after switching to a menu selection of the same cells", /** Checks that an equivalent rectangle cannot authorize a structural edit. @returns Completion. */ async () => {
+  const { shell, edit, table } = fixture();
+  edit.MouseButtonDown({ x: 93, y: 175 });
+  edit.MouseButtonUp();
+  const pending = shell.CreateTransferable().Cut(() => Promise.resolve());
+  expect(shell.SelectTableRow()).toBe(true);
+  await expect(pending).rejects.toThrow();
+  expect(shell.GetSelectionType() & SelectionType.TableRow).toBe(0);
+  shell.CreateTransferable().Cut(() => undefined);
+  expect(table.GetTabLines()).toHaveLength(3);
+  expect(table.GetTabLines()[1]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText()).toBe("");
+});
+
+it("restores the original grid after a whole table cut", /** Checks structural history for a complete selection without an edge axis. @returns Nothing. */ () => {
+  const { shell, edit, table, doc } = fixture();
+  edit.MouseButtonDown({ x: 93, y: 93 });
+  edit.MouseButtonUp();
+  expect(shell.HasWholeTabSelection()).toBe(true);
+  const count = doc.GetNodes().Count();
+  shell.CreateTransferable().Cut(() => undefined);
+  expect(doc.GetNodes().Count()).toBeLessThan(count);
+  expect(shell.Undo()).toBe(true);
+  expect(doc.GetNodes().Count()).toBe(count);
+  expect(table.GetTabLines()).toHaveLength(3);
+});
+
+it("pastes a table edge cut once into a wider row and clears insertion mode on copy", /** Checks the inserted rectangle, retained cursor and next regular clipboard operation. @returns Nothing. */ () => {
+  const { shell, edit, table } = fixture();
+  edit.MouseButtonDown({ x: 93, y: 125 });
+  edit.MouseButtonUp();
+  let html = "";
+  shell.CreateTransferable().Cut((data) => {
+    html = data.html;
+  });
+  expect(shell.InsertCol(1, true)).toBe(true);
+  const anchor = required(table.GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]);
+  shell.FocusNode(anchor);
+  const paste = () =>
+    shell
+      .CreateTransferable()
+      .Paste({ source: "html", structuralHtml: html, isBlock: true, paragraphs: [] });
+  expect(paste()).toBe(true);
+  expect(
+    table
+      .GetTabLines()[0]
+      ?.GetTabBoxes()
+      .map((box) => box.GetParagraphs()[0]?.GetText()),
+  ).toEqual(["Cell0", "Cell1", "Cell2", ""]);
+  expect(shell.GetActiveParagraph()).toBe(anchor);
+  shell.SelectTableRow();
+  shell.CreateTransferable().Copy((data) => {
+    html = data.html;
+  });
+  shell.EnterStdMode();
+  expect(paste()).toBe(true);
+  expect(table.GetTabLines()).toHaveLength(3);
+});

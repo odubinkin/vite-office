@@ -14,7 +14,7 @@ import type { SwModelHint } from "../../../inc/hints";
 import type { SwViewOption } from "../../../inc/viewopt";
 import type { SwView } from "../uiview/view";
 import { SwPosition, type WriterTextRange } from "../../core/crsr/pam";
-import { SwCursor, SwTableCursor } from "../../core/crsr/swcrsr";
+import { SwCursor, SwTableCursor, type SwTableSelectionAxis } from "../../core/crsr/swcrsr";
 import { PopMode } from "../../core/crsr/trvltbl";
 import { SwTableBoxStartNode, SwTableNode } from "../../core/docnode/node";
 import type { SwDoc as WriterDocument } from "../../core/doc/doc";
@@ -96,6 +96,8 @@ interface WriterCompositionState {
 }
 /** Persistent Writer editing shell over one document shell and one direction-preserving PaM. */
 export class SwWrtShell extends SwFEShell {
+  /** SwFEShell table insertion axis retained from a successful edge cut until the next copy. */
+  public tableInsertMode: SwTableSelectionAxis | undefined;
   private readonly textShell: SwTextShell;
   private composition: WriterCompositionState | undefined;
   private readonly docShellSubscription: () => void;
@@ -991,6 +993,9 @@ export class SwWrtShell extends SwFEShell {
     const mark = this.getShellCursor().HasMark() ? this.getShellCursor().GetMark() : undefined;
     return {
       ...(this.tableCursor === undefined ? {} : { tableSelection: true }),
+      ...(this.tableCursor?.enhancedSelection
+        ? { enhancedSelection: this.tableCursor.enhancedSelection }
+        : {}),
       ...createWriterUndoCursorState(
         point.GetNode() as WriterParagraph,
         point.GetContentIndex(),
@@ -1023,6 +1028,7 @@ export class SwWrtShell extends SwFEShell {
     if (state.tableSelection === true) {
       this.tableCursor = new SwTableCursor(point);
       this.tableCursor.Assign(point, mark);
+      this.tableCursor.enhancedSelection = state.enhancedSelection;
       this.tableCursor.NewTableSelection();
       this.cursor.DeleteMark();
     }
