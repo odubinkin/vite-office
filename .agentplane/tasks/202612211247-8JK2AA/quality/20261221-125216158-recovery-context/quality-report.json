@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211247-8JK2AA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:52:16.158Z",
+  "verdict": "pass",
+  "summary": "Writer extends double and triple click ranges by whole words and sentences across paragraphs in body and cells.",
+  "evaluated_sha": "7a5aca94da33953f62097145a88f1290616a4691",
+  "blueprint_digest": "6e94c61e96487f804ee8321640aca1f36c920108aa4212c7860451c11a235eab",
+  "findings": [
+    "Backward selection keeps the far edge of the initial unit and mouse release ends tracking."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211247-8JK2AA/README.md",
+    "apps/office/e2e/writer-repeated-click.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome scenarios cover text dragging within body and cell paragraphs. Locale boundaries depend on browser ICU."
+  ]
+}
