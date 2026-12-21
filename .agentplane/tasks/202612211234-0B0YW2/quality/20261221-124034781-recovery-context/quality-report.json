@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211234-0B0YW2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:40:34.781Z",
+  "verdict": "pass",
+  "summary": "Focused Writer checks pass and both formerly clipped Navigator destinations remain visible.",
+  "evaluated_sha": "04758e342809a88800235db944f0b179130cc680",
+  "blueprint_digest": "c7db41b07104f4c8753e722c43999eccea183e9a17e09a112c9ef6485070770c",
+  "findings": [
+    "Navigation and page visibility now use the same caret rectangle including empty paragraphs."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211234-0B0YW2/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser coverage limited to targeted Chrome scenarios."
+  ]
+}
