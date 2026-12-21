@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212049-NQTTZY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:54:23.015Z",
+  "verdict": "pass",
+  "summary": "Writer recorded row and column insertions now support structural review and replay.",
+  "evaluated_sha": "293d74b5bc3c8d8d4e8ac77bf64b9de25601e3f8",
+  "blueprint_digest": "f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8",
+  "findings": [
+    "Reject All now removes the inserted area and undo restores it. History preserves recording state and original change identities."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212049-NQTTZY/README.md",
+    "apps/office/e2e/writer-table-insertion-history.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused tests only. Deleting a pending insertion by the same author needs separate comparison."
+  ]
+}

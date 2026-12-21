@@ -4,7 +4,7 @@ title: "Audit Writer tracked row and column insertion"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 5
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -17,11 +17,28 @@ plan_approval:
   updated_by: "ORCHESTRATOR"
   note: null
 verification:
-  state: "pending"
-  updated_at: null
-  updated_by: null
-  note: null
+  state: "ok"
+  updated_at: "2026-12-21T20:54:22.525Z"
+  updated_by: "CODER"
+  note: "Verified 293d74b5b with 52 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-21T20:54:23.015Z"
+  updated_by: "EVALUATOR"
+  note: "Writer recorded row and column insertions now support structural review and replay."
+  evaluated_sha: "293d74b5bc3c8d8d4e8ac77bf64b9de25601e3f8"
+  blueprint_digest: "f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8"
+  evidence_refs:
+    - ".agentplane/tasks/202612212049-NQTTZY/README.md"
+    - ".agentplane/tasks/202612212049-NQTTZY/quality/20261221-205423015-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612212049-NQTTZY/quality/20261221-205423015-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612212049-NQTTZY/quality/20261221-205423015-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612212049-NQTTZY/blueprint/resolved-snapshot.json"
+    - "apps/office/e2e/writer-table-insertion-history.spec.ts"
+    - "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
+  findings:
+    - "Reject All now removes the inserted area and undo restores it. History preserves recording state and original change identities."
 commit: null
 comments:
   -
@@ -35,8 +52,14 @@ events:
     from: "TODO"
     to: "DOING"
     note: "Start: inspect Writer row and column insertion when recording changes and undo or redo."
+  -
+    type: "verify"
+    at: "2026-12-21T20:54:22.525Z"
+    author: "CODER"
+    state: "ok"
+    note: "Verified 293d74b5b with 52 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:49:19.063Z"
+doc_updated_at: "2026-12-21T20:54:22.575Z"
 doc_updated_by: "CODER"
 description: "Trace existing table insertion and record changes controls against upstream, align confirmed redline and history behavior and verify through focused Writer checks."
 sections:
@@ -51,11 +74,41 @@ sections:
   Verify Steps: "Trace Writer NewInsertCol and InsertRow redline paths. Run targeted Writer redline and table insertion unit and browser checks. Run scoped lint, typecheck and whitespace validation."
   Verification: |-
     <!-- BEGIN VERIFICATION RESULTS -->
+    ### 2026-12-21T20:54:22.525Z — VERIFY — ok
+
+    By: CODER
+
+    Note: Verified 293d74b5b with 52 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks.
+    Attempts: 0
+
+    VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-21T20:54:21.881Z, excerpt_hash=sha256:d6213f9aa959dede2222dd8fcfbcb88701042c8ad6442008d8fcf010ad11f436
+
+    Details:
+
+    BlueprintSnapshotRef:
+    - state: current
+    - path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612212049-NQTTZY/blueprint/resolved-snapshot.json
+    - old_digest: f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8
+    - current_digest: f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8
+    - route_changed: no
+    - safe_command: agentplane blueprint snapshot 202612212049-NQTTZY
+
+    DecisionContextRef:
+    - operator_action: run_exact_argv
+    - can_execute_now: true
+    - safe_command: agentplane task verify-show 202612212049-NQTTZY
+    - diagnostic_command: none
+    - source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+    - freshness: route=computed_local remote=remote_skipped
+    - repeat_allowed: false
+    - repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+    - risks: none
+
     <!-- END VERIFICATION RESULTS -->
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: "Compared tblrwcl.cxx row copying and swnewtable.cxx NewInsertCol. In Chrome, Reject All stayed disabled for recorded row and column insertion after redo. Added native RES_PRINT markers, insertion ranges on the first cell of each new row or every new column cell and history ownership of their identities. Verified recording toggles, dummy suppression, acceptance, rejection and history. Ran npm run test:writer -- native-record-table-deletion.test native-review-all-redlines.test native-column-insertion.test native-table-shell-owner.test native-numeric-row-insertion-history.test native-independent-column-insertion-history.test native-table-insertion-history.test native-table-row-commands.test native-table-column-commands.test --maxWorkers=1 (52 passed), Vite build, typecheck, scoped ESLint, diff check and Playwright writer-table-insertion-history (4 passed, temporary Chrome config removed)."
 id_source: "generated"
 ---
 ## Summary
@@ -80,6 +133,36 @@ Trace Writer NewInsertCol and InsertRow redline paths. Run targeted Writer redli
 ## Verification
 
 <!-- BEGIN VERIFICATION RESULTS -->
+### 2026-12-21T20:54:22.525Z — VERIFY — ok
+
+By: CODER
+
+Note: Verified 293d74b5b with 52 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks.
+Attempts: 0
+
+VerifyStepsRef: doc_version=3, doc_updated_at=2026-12-21T20:54:21.881Z, excerpt_hash=sha256:d6213f9aa959dede2222dd8fcfbcb88701042c8ad6442008d8fcf010ad11f436
+
+Details:
+
+BlueprintSnapshotRef:
+- state: current
+- path: /Users/odubinkin/Projects/vite-office/.agentplane/tasks/202612212049-NQTTZY/blueprint/resolved-snapshot.json
+- old_digest: f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8
+- current_digest: f99f1f4e6399f775660c442bf2412d2db509ddc07e0bf923b07e0f55dfc0a6e8
+- route_changed: no
+- safe_command: agentplane blueprint snapshot 202612212049-NQTTZY
+
+DecisionContextRef:
+- operator_action: run_exact_argv
+- can_execute_now: true
+- safe_command: agentplane task verify-show 202612212049-NQTTZY
+- diagnostic_command: none
+- source_of_truth: route=task_next_action diagnostic=task_next_action remote=not_checked
+- freshness: route=computed_local remote=remote_skipped
+- repeat_allowed: false
+- repeat_stop_condition: do not repeat task verify-show; complete the approved semantic work and verification before recomputing the route
+- risks: none
+
 <!-- END VERIFICATION RESULTS -->
 
 ## Rollback Plan
@@ -88,3 +171,5 @@ Trace Writer NewInsertCol and InsertRow redline paths. Run targeted Writer redli
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+Compared tblrwcl.cxx row copying and swnewtable.cxx NewInsertCol. In Chrome, Reject All stayed disabled for recorded row and column insertion after redo. Added native RES_PRINT markers, insertion ranges on the first cell of each new row or every new column cell and history ownership of their identities. Verified recording toggles, dummy suppression, acceptance, rejection and history. Ran npm run test:writer -- native-record-table-deletion.test native-review-all-redlines.test native-column-insertion.test native-table-shell-owner.test native-numeric-row-insertion-history.test native-independent-column-insertion-history.test native-table-insertion-history.test native-table-row-commands.test native-table-column-commands.test --maxWorkers=1 (52 passed), Vite build, typecheck, scoped ESLint, diff check and Playwright writer-table-insertion-history (4 passed, temporary Chrome config removed).
