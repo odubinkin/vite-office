@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211228-ENXV03",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:33:08.021Z",
+  "verdict": "pass",
+  "summary": "All conditional bitmap assets ship with the browser project.",
+  "evaluated_sha": "b5d5b252f541705f04200f1e74d2c34767d3fa9b",
+  "blueprint_digest": "6526ab4c9b73718458fd5c1cff207b09b9dc319a1abefe816626b714b37ef1df",
+  "findings": [
+    "Isolated build now displays and updates Calc icons at both 100 and 110 percent zoom."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211228-ENXV03/README.md",
+    "apps/office/e2e/calc/ods-icon-sets.spec.ts",
+    "apps/office/src/sc/browser/presentation/ScCellIconSet.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome exercised the upstream arrow fixture. All other bitmap slots were checked by rendering, source comparison and file identity."
+  ]
+}
