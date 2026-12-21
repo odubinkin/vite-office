@@ -844,3 +844,76 @@ it("fits the filter button to a narrow RTL header", /** Checks the half-column w
   expect(button.style.right).toBe("");
   expect(button.style.top).toBe("0px");
 });
+
+it("keeps locked AutoFilter hits across searches and unlocks the combined selection", /** Checks MarkCheckedMembers and the actual applied rows. @returns Completion. */ async () => {
+  const { controller } = mount([["Region"], ["East"], ["West"], ["North"]]);
+  await command(".uno:DataFilterAutoFilter");
+  await act(
+    /** Accepts the header for text-only rows. @returns Event result. */ async () =>
+      fireEvent.click(
+        within(screen.getByRole("dialog", { name: "AutoFilter" })).getByRole("button", {
+          name: "Yes",
+        }),
+      ),
+  );
+  const popup = open("A1");
+  const search = popup.getByRole("searchbox");
+  const all = popup.getByRole("checkbox", { name: "All" });
+  const lock = popup.getByRole("checkbox", { name: "Lock" });
+  fireEvent.change(search, { target: { value: "absent" } });
+  expect(all).toBeDisabled();
+  expect(popup.getByRole("button", { name: "OK" })).toBeDisabled();
+  fireEvent.change(search, { target: { value: "east" } });
+  expect(all).toBePartiallyChecked();
+  fireEvent.click(all);
+  expect(popup.getByRole("checkbox", { name: "East" })).not.toBeChecked();
+  fireEvent.click(all);
+  fireEvent.click(lock);
+  fireEvent.change(search, { target: { value: "west" } });
+  const east = popup.getByRole("checkbox", { name: "East" });
+  expect(east).toBeDisabled();
+  expect(east).toBeChecked();
+  const west = popup.getByRole("checkbox", { name: "West" });
+  expect(west).toBeEnabled();
+  expect(west.compareDocumentPosition(east) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.change(search, { target: { value: "" } });
+  expect(popup.getByRole("checkbox", { name: "West" })).not.toBeChecked();
+  expect(popup.getByRole("checkbox", { name: "North" })).not.toBeChecked();
+  fireEvent.change(search, { target: { value: "west" } });
+  fireEvent.click(lock);
+  expect(popup.getByRole("checkbox", { name: "East" })).toBeEnabled();
+  expect(popup.getByRole("checkbox", { name: "West" })).toBeChecked();
+  await confirm("A1");
+  const doc = controller.shell.GetDocument();
+  expect([doc.RowFiltered(1, 0), doc.RowFiltered(2, 0), doc.RowFiltered(3, 0)]).toEqual([
+    false,
+    false,
+    true,
+  ]);
+});
+
+it("retains pinned dates when a matched month or the entire result is cleared", /** Exercises locked leaves and partial branch toggles. @returns Completion. */ async () => {
+  const { controller } = mount([["Date"], ["2024-01-10"], ["2024-01-20"], ["2024-02-01"]]);
+  await command(".uno:DataFilterAutoFilter");
+  const popup = open("A1");
+  const search = popup.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "2024-01-10" } });
+  fireEvent.click(popup.getByRole("checkbox", { name: "Lock" }));
+  fireEvent.change(search, { target: { value: "2024-01" } });
+  const month = popup.getByRole("checkbox", { name: GetFilterMonthName(1) });
+  const locked = popup.getByRole("checkbox", { name: "10" });
+  expect(locked).toBeDisabled();
+  fireEvent.click(month);
+  expect(locked).toBeChecked();
+  expect(month).toBePartiallyChecked();
+  fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
+  fireEvent.click(popup.getByRole("checkbox", { name: "All" }));
+  expect(locked).toBeChecked();
+  await confirm("A1");
+  const doc = controller.shell.GetDocument();
+  expect([doc.RowFiltered(1, 0), doc.RowFiltered(2, 0), doc.RowFiltered(3, 0)]).toEqual([
+    false,
+    true,
+    true,
+  ]);
+});

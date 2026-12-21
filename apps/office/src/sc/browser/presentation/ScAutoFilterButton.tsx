@@ -39,9 +39,15 @@ export function ScAutoFilterButton({
   const h = scale(Math.min(18, rowHeight - 1));
   const x = Math.floor(w / 2),
     y = Math.floor(h / 2);
+  /** Mirrors AutoFilterPopupEndAction by returning keyboard input to the owning pane. @returns Nothing. */
+  function cancelPopup(): void {
+    if (!shown) return;
+    anchor?.closest<HTMLElement>('[role="grid"]')?.focus({ preventScroll: true });
+    workflow.popups.Cancel(shown.id);
+  }
   /** Opens the filter or releases the currently pressed header. @returns Nothing. */
   function toggle(): void {
-    if (shown) workflow.popups.Cancel(shown.id);
+    if (shown) cancelPopup();
     else void workflow.OpenPopup(position, pane);
   }
   const label = `${columnLabel(position.Col())}${position.Row() + 1}`;
@@ -107,14 +113,14 @@ export function ScAutoFilterButton({
           label={label}
           anchor={anchor}
           request={shown.request}
-          onCancel={
-            /** Dismisses the filter list without changing criteria. @returns Whether closed. */ () =>
-              workflow.popups.Cancel(shown.id)
-          }
+          onCancel={cancelPopup}
           onAccept={
-            /** Applies the source popup response. @param result - Checklist response. @returns Whether applied. */ (
+            /** Applies the filter and leaves the grid ready for keyboard input. @param result - Checklist response. @returns Nothing. */ (
               result,
-            ) => workflow.popups.Complete(shown.id, result)
+            ) => {
+              anchor.closest<HTMLElement>('[role="grid"]')?.focus({ preventScroll: true });
+              workflow.popups.Complete(shown.id, result);
+            }
           }
         />
       )}

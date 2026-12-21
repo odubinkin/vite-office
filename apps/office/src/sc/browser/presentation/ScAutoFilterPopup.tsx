@@ -32,7 +32,7 @@ export function ScAutoFilterPopup({
   const initial = entries.filter(
     /** Finds the selected original values. @param member - Source list member. @returns Whether selected. */ (
       member,
-    ) => member.selected,
+    ) => member.selected && member.available,
   );
   const [chosen, setChosen] = useState<ReadonlySet<string>>(
     /** Uses original checked state. @returns Checked values. */ () =>
@@ -46,29 +46,40 @@ export function ScAutoFilterPopup({
   );
   const [search, setSearch] = useState("");
   const [locked, setLocked] = useState<ReadonlySet<string>>();
+  // LockCheckedHdl rebuilds the list before clearing the marks on unlock.
+  const [retained, setRetained] = useState<ReadonlySet<string>>();
+  const [allOverride, setAllOverride] = useState<boolean>();
   const [current, setCurrent] = useState<ReadonlySet<string>>();
   const [showColors, setShowColors] = useState(false);
   const [conditions, setConditions] = useState(false);
   const panel = useRef<HTMLFormElement>(null);
   const all = useRef<HTMLInputElement>(null);
-  const visible = entries.filter(
-    /** Filters the current checklist without changing the native display string. @param member - Original member. @returns Whether shown. */ (
-      member,
-    ) => {
-      return locked?.has(member.id) || FilterMemberMatches(member, search.toLocaleLowerCase());
-    },
-  );
+  const term = search.toLocaleLowerCase();
+  const visible: ScCheckListMember[] = [];
+  const pinned: ScCheckListMember[] = [];
+  let enabledCount = 0;
+  let checked = 0;
+  for (const member of entries) {
+    if (member.available) ++enabledCount;
+    if (term && retained?.has(member.id) && member.available) {
+      if (member.value.date) visible.push(member);
+      else pinned.push(member);
+    } else if ((!term || !retained || member.available) && FilterMemberMatches(member, term))
+      visible.push(member);
+    else continue;
+    if (member.available && chosen.has(member.id)) ++checked;
+  }
+  // loadSearchedMembers appends the previous search's marked scalar values.
+  for (const member of pinned) visible.push(member);
   const available = visible.filter(
-    /** Excludes unavailable values due to another field. @param member - Visible value. @returns Whether selectable. */ (
+    /** Excludes unavailable and locked values from user actions. @param member - Visible value. @returns Whether selectable. */ (
       member,
-    ) => member.available,
+    ) => member.available && !locked?.has(member.id),
   );
-  const checked = available.filter(
-    /** Counts selected values in the visible group. @param member - Candidate. @returns Whether selected. */ (
-      member,
-    ) => chosen.has(member.id),
-  ).length;
-  const every = checked > 0 && checked === available.length;
+  const every = allOverride ?? (checked > 0 && checked === enabledCount);
+  // SearchEditTimeoutHdl changes the displayed tri-state. TriStateHdl still
+  // uses the last explicit toggle or Check result to decide the next action.
+  const previousAll = useRef(every);
   const focused = available.filter(
     /** Resolves any available members in the current row or date branch. @param member - Candidate. @returns Whether focused. */ (
       member,
@@ -78,9 +89,10 @@ export function ScAutoFilterPopup({
 
   useEffect(
     /** Sets the platform indeterminate state on the native All checkbox. @returns Nothing. */ () => {
-      if (all.current) all.current.indeterminate = checked > 0 && !every;
+      if (all.current)
+        all.current.indeterminate = allOverride === undefined && checked > 0 && !every;
     },
-    [checked, every],
+    [checked, every, allOverride],
   );
 
   useEffect(
@@ -105,12 +117,19 @@ export function ScAutoFilterPopup({
   /** Implements the native search action, which selects matched values by default. @param value - Search field input. @returns Nothing. */
   function updateSearch(value: string): void {
     setSearch(value);
+    setRetained(locked);
+    setCurrent(undefined);
+    setAllOverride(undefined);
     const selected = new Set(locked);
     const term = value.toLocaleLowerCase();
     for (const member of entries) {
-      if (member.available && (value ? FilterMemberMatches(member, term) : member.selected))
+      if (
+        member.available &&
+        (value ? FilterMemberMatches(member, term) : !locked && member.selected)
+      )
         selected.add(member.id);
     }
+    if (!value) previousAll.current = selected.size === enabledCount;
     setChosen(selected);
   }
 
@@ -123,9 +142,17 @@ export function ScAutoFilterPopup({
       ) => chosen.has(member.id),
     );
     for (const member of members) {
+      if (locked?.has(member.id)) continue;
       if (allChosen) next.delete(member.id);
       else next.add(member.id);
     }
+    checkMembers(next);
+  }
+
+  /** Updates the All state following a manual checklist action. @param next - New checked members. @returns Nothing. */
+  function checkMembers(next: Set<string>): void {
+    previousAll.current = next.size === enabledCount;
+    setAllOverride(undefined);
     setChosen(next);
   }
 
@@ -150,7 +177,7 @@ export function ScAutoFilterPopup({
         <input
           type="checkbox"
           checked={chosen.has(member.id)}
-          disabled={!member.available}
+          disabled={!member.available || locked?.has(member.id)}
           onFocus={
             /** Retains the focused option. @returns Nothing. */ () => focusMembers([member])
           }
@@ -195,7 +222,6 @@ export function ScAutoFilterPopup({
           if (event.key === "Escape") {
             event.preventDefault();
             onCancel();
-            anchor.focus();
           }
         }
       }
@@ -366,13 +392,16 @@ export function ScAutoFilterPopup({
             ref={all}
             type="checkbox"
             checked={every}
+            disabled={visible.length === 0}
             onChange={
               /** Toggles all currently available search matches. @returns Nothing. */ () => {
                 const next = new Set(chosen);
                 for (const member of available) {
-                  if (every) next.delete(member.id);
+                  if (previousAll.current) next.delete(member.id);
                   else next.add(member.id);
                 }
+                previousAll.current = !previousAll.current;
+                setAllOverride(previousAll.current);
                 setChosen(next);
               }
             }
@@ -384,8 +413,12 @@ export function ScAutoFilterPopup({
             type="checkbox"
             checked={locked !== undefined}
             onChange={
-              /** Locks the currently checked values across searches. @returns Nothing. */ () =>
-                setLocked(locked ? undefined : new Set(chosen))
+              /** Locks the currently checked values across searches. @returns Nothing. */ () => {
+                const marks = new Set(chosen);
+                setRetained(marks);
+                setLocked(locked ? undefined : marks);
+                setCurrent(undefined);
+              }
             }
           />
           Lock
@@ -396,16 +429,11 @@ export function ScAutoFilterPopup({
           disabled={!currentMembers.length}
           aria-label="Show only the current item"
           onClick={
-            /** Selects the current option and no others. @returns Nothing. */ () =>
-              setChosen(
-                new Set(
-                  currentMembers.map(
-                    /** Selects one source leaf. @param member - Focused leaf. @returns Member key. */ (
-                      member,
-                    ) => member.id,
-                  ),
-                ),
-              )
+            /** Keeps the current choice and all locked values. @returns Nothing. */ () => {
+              const next = new Set(locked);
+              for (const member of currentMembers) next.add(member.id);
+              checkMembers(next);
+            }
           }
         >
           Only
@@ -417,10 +445,10 @@ export function ScAutoFilterPopup({
           aria-label="Hide only the current item"
           onClick={
             /** Selects all available options except the current one. @returns Nothing. */ () => {
-              const next = new Set<string>();
+              const next = new Set(locked);
               for (const member of available)
                 if (!currentMembers.includes(member)) next.add(member.id);
-              setChosen(next);
+              checkMembers(next);
             }
           }
         >
@@ -429,11 +457,50 @@ export function ScAutoFilterPopup({
       </div>
       <fieldset
         aria-label="Filter values"
+        onKeyDown={
+          /** Moves the checklist cursor independently from its check marks. @param event - Focused list or tree cell. @returns Nothing. */
+          (event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement) || event.nativeEvent.isComposing) return;
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              target.click();
+              return;
+            }
+            if (!["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key))
+              return;
+            event.preventDefault();
+            const list = event.currentTarget;
+            const rows = [
+              ...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:enabled'),
+            ].filter(
+              /** Ignores collapsed date branches. @param input - Candidate checkbox. @returns Whether expanded. */ (
+                input,
+              ) => !input.closest("[hidden]"),
+            );
+            const index = rows.indexOf(target);
+            const step = Math.max(
+              1,
+              Math.floor(list.clientHeight / (target.parentElement?.offsetHeight || 1)) - 1,
+            );
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? rows.length - 1
+                  : index +
+                    (event.key.endsWith("Up") ? -1 : 1) * (event.key.startsWith("Page") ? step : 1);
+            const row = rows[Math.max(0, Math.min(next, rows.length - 1))];
+            row?.focus({ preventScroll: true });
+            row?.scrollIntoView?.({ block: "nearest" });
+          }
+        }
         className="max-h-40 min-h-16 overflow-auto rounded border border-slate-200 px-2 py-1"
       >
         <ScAutoFilterDates
           members={visible}
           chosen={chosen}
+          locked={locked}
           searching={search.length > 0}
           onToggle={change}
           onFocus={focusMembers}

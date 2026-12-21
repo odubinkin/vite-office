@@ -58,5 +58,50 @@ test("Calc AutoFilter marks the filtered header and scales the popup button", /*
   await button.press("Enter");
   await expect(popup).toBeVisible({ timeout: 2000 });
   await popup.getByRole("searchbox").press("Escape");
-  await expect(button).toBeFocused();
+  await expect(grid).toBeFocused({ timeout: 2000 });
+});
+
+test("AutoFilter separates search acceptance from keyboard checks and locked matches", /** Checks travel and submission on a real sheet. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  for (const value of ["Region", "East", "North", "West"]) {
+    await page.keyboard.type(value);
+    await page.keyboard.press("Enter");
+  }
+  await grid.getByRole("gridcell", { name: /^A1(?:\s|$)/ }).click();
+  await page.getByRole("button", { name: "AutoFilter", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "AutoFilter", exact: true })
+    .getByRole("button", { name: "Yes" })
+    .click();
+  const button = grid.getByRole("button", { name: "AutoFilter A1" });
+  await button.click();
+  const popup = page.getByRole("dialog", { name: "AutoFilter A1" });
+  const query = popup.getByRole("searchbox");
+  const east = popup.getByRole("checkbox", { name: "East" });
+  const north = popup.getByRole("checkbox", { name: "North" });
+  const west = popup.getByRole("checkbox", { name: "West" });
+  await expect(query).toBeFocused();
+  await east.press("ArrowDown");
+  await expect(north).toBeFocused({ timeout: 2000 });
+  await page.keyboard.press("Enter");
+  await expect(north).not.toBeChecked();
+  await page.keyboard.press("End");
+  await expect(west).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(west).not.toBeChecked();
+  await popup.getByRole("checkbox", { name: "Lock" }).click();
+  await query.fill("West");
+  await expect(east).toBeDisabled();
+  await expect(west).toBeChecked();
+  await query.press("Enter");
+  await expect(popup).toBeHidden();
+  await expect(grid).toBeFocused({ timeout: 2000 });
+  await expect(grid.getByRole("gridcell", { name: /^A3(?:\s|$)/ })).toHaveCount(0);
+  await expect(grid.getByRole("gridcell", { name: /^A4(?:\s|$)/ })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("textbox", { name: "Name Box", exact: true })).toHaveValue("B1");
 });

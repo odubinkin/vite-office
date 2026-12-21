@@ -10,6 +10,7 @@ import {
 interface DateTreeProps {
   readonly members: readonly ScCheckListMember[];
   readonly chosen: ReadonlySet<string>;
+  readonly locked: ReadonlySet<string> | undefined;
   readonly searching: boolean;
   readonly onFocus: (members: readonly ScCheckListMember[]) => void;
   readonly onToggle: (members: readonly ScCheckListMember[]) => void;
@@ -63,6 +64,7 @@ function DateBranch({
   year,
   members,
   chosen,
+  locked,
   searching,
   onFocus,
   onToggle,
@@ -72,6 +74,10 @@ function DateBranch({
     /** Accounts for rows disabled by other fields. @param member - Day leaf. @returns Whether selectable. */ (
       member,
     ) => member.available,
+  );
+  const editable = enabled.filter(
+    /** Keeps marked dates out of bulk toggles. @param member - Day leaf. @returns Whether editable. */
+    (member) => !locked?.has(member.id),
   );
   const selected = enabled.filter(
     /** Counts checked leaves in the present branch. @param member - Day leaf. @returns Whether checked. */ (
@@ -113,14 +119,14 @@ function DateBranch({
             ref={input}
             type="checkbox"
             checked={checked}
-            disabled={!enabled.length}
+            disabled={!editable.length}
             onFocus={
               /** Selects this source branch for the Only and Hide actions. @returns Nothing. */ () =>
-                onFocus(enabled)
+                onFocus(editable)
             }
             onChange={
               /** Toggles all selectable date leaves below the branch. @returns Nothing. */ () =>
-                onToggle(enabled)
+                onToggle(editable)
             }
           />
           {label}
