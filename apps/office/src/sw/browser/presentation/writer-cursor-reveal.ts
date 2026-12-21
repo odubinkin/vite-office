@@ -23,6 +23,21 @@ export function findWriterFlyElement(host: HTMLElement, name: string): HTMLEleme
   );
 }
 
+/** Aligns a physical page without moving the caret or horizontal origin. @param host - Painted document. @param page - One-based physical page. @returns Nothing. */
+export function alignWriterPage(host: HTMLElement, page: number): void {
+  const target = host.querySelector<HTMLElement>(`[data-writer-page="${page}"]`);
+  const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+  if (target && canvas?.clientHeight) {
+    // SwView preserves the horizontal origin when aligning a physical page.
+    const y =
+      canvas.scrollTop +
+      target.getBoundingClientRect().top -
+      canvas.getBoundingClientRect().top -
+      canvas.clientTop;
+    canvas.scrollTop = Math.round(y) + (Number.isInteger(y) ? 0 : 3);
+  } else target?.scrollIntoView?.({ block: "start", inline: "nearest" });
+}
+
 /** Scrolls to the projected Writer cursor or an explicitly requested physical page. @param host - Retained editing surface. @param page - Optional physical page number. @returns Pending scroll cancellation. */
 export function queueWriterCursorReveal(
   host: RefObject<HTMLElement | null>,
@@ -34,17 +49,7 @@ export function queueWriterCursorReveal(
       const content = host.current;
       if (!content) return;
       if (page !== undefined) {
-        const target = content.querySelector<HTMLElement>(`[data-writer-page="${page}"]`);
-        const canvas = content.closest<HTMLElement>('[data-layout-mode="paged"]');
-        if (target && canvas?.clientHeight) {
-          // SwView preserves the horizontal origin when aligning a physical page.
-          const y =
-            canvas.scrollTop +
-            target.getBoundingClientRect().top -
-            canvas.getBoundingClientRect().top -
-            canvas.clientTop;
-          canvas.scrollTop = Math.round(y) + (Number.isInteger(y) ? 0 : 3);
-        } else target?.scrollIntoView?.({ block: "start", inline: "nearest" });
+        alignWriterPage(content, page);
         return;
       }
       const object = content.querySelector("[data-writer-object-selected]");

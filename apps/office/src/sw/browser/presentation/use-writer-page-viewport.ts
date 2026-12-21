@@ -3,7 +3,11 @@ import { useEffect, type RefObject } from "react";
 import { SwTextCursor } from "../../source/core/text/itrtxt";
 import type { SwView } from "../../source/uibase/uiview/view";
 import type { SwVisiblePageNumbers } from "../../source/uibase/uiview/viewmdi";
-import { getWriterCaretRect, queueWriterCursorReveal } from "./writer-cursor-reveal";
+import {
+  alignWriterPage,
+  getWriterCaretRect,
+  queueWriterCursorReveal,
+} from "./writer-cursor-reveal";
 
 /** Resolves the actual vertical clipping bounds for the editing surface. @param host - Mounted Writer editing host. @param window - Owner window. @returns Visible vertical interval. */
 function getVerticalClip(host: HTMLElement, window: Window): { top: number; bottom: number } {
@@ -60,6 +64,55 @@ export function useWriterPageViewport(
         view.UpdatePageViewport();
       }
 
+      const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+      let partialX = 0,
+        partialY = 0;
+      /** Applies the Writer scrollbar line size and SwView::PhyPageUp/Down. @param event - Discrete browser scroll request. @returns Nothing. */
+      function wheel(event: WheelEvent): void {
+        if (
+          !canvas ||
+          event.defaultPrevented ||
+          !event.cancelable ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          canvas.closest("[inert]") ||
+          (event.target instanceof Element &&
+            event.target.closest('textarea,input,[role="listbox"]'))
+        )
+          return;
+        const mode = event.deltaMode;
+        if (mode !== WheelEvent.DOM_DELTA_LINE && mode !== WheelEvent.DOM_DELTA_PAGE) return;
+        const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+        const dy = event.shiftKey ? 0 : event.deltaY;
+        if (!dx && !dy) return;
+        event.preventDefault();
+        if (mode === WheelEvent.DOM_DELTA_PAGE) {
+          const first = read()?.first;
+          if (first !== undefined) {
+            const step = Math.sign(dy || dx);
+            const pages = view.GetLayout().GetFormattedPages();
+            let target = first + step;
+            while (pages[target - 1]?.empty) target += step;
+            if (pages[target - 1]) alignWriterPage(host, target);
+          }
+          return;
+        }
+        // SwScrollbar::DocSzChgd uses 250 twips per line at 15 twips
+        // per CSS pixel. Keep subpixel motion across integer DOM offsets.
+        const line = 250 / 15;
+        if (dx) {
+          const x = canvas.scrollLeft + dx * line + partialX;
+          canvas.scrollLeft = x;
+          partialX = Math.abs(x - canvas.scrollLeft) < 1 ? x - canvas.scrollLeft : 0;
+        }
+        if (dy) {
+          const y = canvas.scrollTop + dy * line + partialY;
+          canvas.scrollTop = y;
+          partialY = Math.abs(y - canvas.scrollTop) < 1 ? y - canvas.scrollTop : 0;
+        }
+      }
+      canvas?.addEventListener("wheel", wheel, { passive: false });
       view.SetNavigationViewport({
         GetVisiblePageNumbers: read,
         IsCursorVisible:
@@ -67,7 +120,6 @@ export function useWriterPageViewport(
             const caret = getWriterCaretRect(host, !SwTextCursor.IsRightMargin());
             if (!caret) return undefined;
             const { top, bottom } = getVerticalClip(host, browser);
-            const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
             if (canvas?.clientWidth) {
               const left = canvas.getBoundingClientRect().left + canvas.clientLeft;
               if (caret.right < left || caret.left >= left + canvas.clientWidth) return false;
@@ -87,6 +139,7 @@ export function useWriterPageViewport(
       browser.addEventListener("resize", sync);
       return /** Removes this view's original physical viewport binding. @returns Nothing. */ () => {
         cancelReveal?.();
+        canvas?.removeEventListener("wheel", wheel);
         browser.cancelAnimationFrame(initial);
         browser.removeEventListener("scroll", sync, true);
         browser.removeEventListener("resize", sync);

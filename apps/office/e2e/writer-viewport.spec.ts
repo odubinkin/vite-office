@@ -1,5 +1,6 @@
 /** @fileoverview Checks that provisional pagination cannot clamp a scrolled Writer canvas. */
 import { expect, test } from "@playwright/test";
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
 
 test("adding a comment to a long paragraph retains the body viewport", /** Exercises a real reflow while focus changes. @param root0 - Fixture. @param root0.page - Browser. @returns Completion. */ async ({
   page,
@@ -611,3 +612,131 @@ for (const action of ["travel", "edit", "replace"] as const) {
     await checkCaret(start, 3);
   });
 }
+
+test("Writer page wheel follows physical pages without moving the selection", /** Distinguishes wheel navigation from PageDown and Navigator. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 410, height: 740 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 200, y: 130 } });
+  await page.keyboard.insertText("Printed line\n".repeat(135));
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(body.locator("[data-writer-page]").first()).toBeInViewport();
+  const result = await canvas.evaluate(
+    /** Sends real DOM wheel modes synchronously. @param el - Canvas. @returns Measurements. */ (
+      el,
+    ) => {
+      const pages = el.querySelectorAll("[data-writer-page]");
+      const offset = (i: number) =>
+        pages.item(i).getBoundingClientRect().top - el.getBoundingClientRect().top;
+      const wheel = (deltaY: number) =>
+        el.dispatchEvent(
+          new WheelEvent("wheel", {
+            deltaMode: WheelEvent.DOM_DELTA_PAGE,
+            deltaY,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      el.scrollLeft = 160;
+      el.scrollTop += offset(1) - 80;
+      const handled = !wheel(1);
+      const second = offset(1);
+      wheel(2);
+      const third = offset(2);
+      wheel(-1);
+      const reverse = offset(1);
+      wheel(-1);
+      const top = el.scrollTop;
+      wheel(-1);
+      return {
+        handled,
+        second,
+        third,
+        reverse,
+        top,
+        stop: el.scrollTop,
+        left: el.scrollLeft,
+        text: getSelection()?.toString(),
+      };
+    },
+  );
+  expect(result.handled).toBe(true);
+  for (const y of [result.second, result.third, result.reverse])
+    expect(Math.abs(y)).toBeLessThan(4);
+  expect(result.stop).toBe(result.top);
+  expect(result.left).toBe(160);
+  expect(result.text).toBe("P");
+});
+
+test("Writer line wheel uses the document scrollbar step on both axes", /** Preserves fractional steps and leaves pixel scrolling to the browser. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 410, height: 640 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const result = await canvas.evaluate(
+    /** Runs line, pixel and modified wheel commands. @param el - Canvas. @returns Measured offsets. */ (
+      el,
+    ) => {
+      const wheel = (init: WheelEventInit) =>
+        el.dispatchEvent(
+          new WheelEvent("wheel", {
+            bubbles: true,
+            cancelable: true,
+            deltaMode: WheelEvent.DOM_DELTA_LINE,
+            ...init,
+          }),
+        );
+      for (let i = 0; i < 6; i++) wheel({ deltaY: 0.5 });
+      wheel({ deltaY: 3, shiftKey: true });
+      wheel({ deltaX: 3 });
+      const pixel = wheel({ deltaY: 10, deltaMode: WheelEvent.DOM_DELTA_PIXEL });
+      const modified = wheel({ deltaY: 3, ctrlKey: true });
+      return { pixel, modified, x: el.scrollLeft, y: el.scrollTop };
+    },
+  );
+  expect(result).toEqual({ pixel: true, modified: true, x: 100, y: 50 });
+});
+
+test("Writer page wheel skips the automatic blank before a right page", /** Uses a real alternating page style without changing the document cursor. @param fixtures - Browser. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const text = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await text.fill("Right page");
+  await text.press("Home");
+  await openBrowserMenu(page, "Insert");
+  await hoverBrowserMenuItem(
+    page,
+    page.getByRole("menuitem", { name: "More Breaks", exact: true }),
+  );
+  await page.getByRole("menuitem", { name: /^Manual Break/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert Break", exact: true });
+  await dialog
+    .getByRole("combobox", { name: "Page Style:", exact: true })
+    .selectOption({ label: "Right Page" });
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  const pages = page.locator("[data-writer-page]");
+  await expect(pages.nth(2)).toContainText("Right page", { timeout: 3000 });
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await canvas.evaluate(
+    /** Returns to the first page. @param el - Canvas. @returns Nothing. */ (el) => {
+      el.scrollTop = 0;
+    },
+  );
+  for (const step of [1, -1]) {
+    await canvas.dispatchEvent("wheel", {
+      deltaMode: 2,
+      deltaY: step,
+      bubbles: true,
+      cancelable: true,
+    });
+    await expect(pages.nth(step === 1 ? 2 : 0)).toBeInViewport({ timeout: 2000 });
+    await expect(pages.nth(1)).not.toBeInViewport();
+  }
+});
