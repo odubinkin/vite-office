@@ -1,10 +1,11 @@
 ---
 id: "202612210829-8RADMK"
 title: "Audit keyboard and focus behavior on connected formatting controls"
-status: "DOING"
+result_summary: "Aligned Writer and Calc dropdown keyboard behavior, color layout and focus handling."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-line-spacing.spec.ts"
   findings:
     - "Reproduced missing popup focus, verified owner return and real color application after the fix."
-commit: null
+commit:
+  hash: "02172c5a96d8a888a7b3af7fdaee2601042cd4c4"
+  message: "🐛 8RADMK code: align toolbar dropdown keys and color and border grid focus"
 comments:
   -
     author: "CODER"
     body: "Start: Compare connected toolbar interactions with the vendored keyboard handlers and reproduce differences before applying scoped repairs."
+  -
+    author: "CODER"
+    body: "Verified: Existing formatting controls now follow toolbar dropdown keys, current choice focus and grid boundaries across the focused checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 02172c5a9 with nine targeted component checks, sixteen focused Chrome tests, office types, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T08:36:29.938Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Existing formatting controls now follow toolbar dropdown keys, current choice focus and grid boundaries across the focused checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T08:35:16.354Z"
+doc_updated_at: "2026-12-21T08:36:29.939Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer and Calc formatting controls with vendored LibreOffice, fix reproduced keyboard and focus discrepancies and add targeted tests. Exclude dialogs and file flows."
 sections:
