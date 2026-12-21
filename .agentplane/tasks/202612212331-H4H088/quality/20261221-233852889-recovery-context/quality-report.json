@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212331-H4H088",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:38:52.889Z",
+  "verdict": "pass",
+  "summary": "Calc AutoFilter search locks, keyboard activation and return to grid verified.",
+  "evaluated_sha": "beb15b6458ba761224135f8e62228717cd581461",
+  "blueprint_digest": "98015b91e028dca39a71e4a598ba54d19480b2c1a7244d5901c6d8025a564465",
+  "findings": [
+    "Checked applied worksheet state and immediate ArrowRight movement after submission."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212331-H4H088/README.md",
+    "apps/office/e2e/calc/autofilter-button.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused tests cover connected AutoFilter results, not a general spreadsheet search. Search refresh timing and platform-specific keyboard variants were not verified."
+  ]
+}
