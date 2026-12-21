@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210921-9B5AX6",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T09:38:07.269Z",
+  "verdict": "pass",
+  "summary": "Calc grid repeat timing follows selection distance and header defaults.",
+  "evaluated_sha": "e3fc417fc4fd42b2d2d6cf52a0b35e9e10cc760c",
+  "blueprint_digest": "1f5e2c066d4979819e2a0a88554dcd244ca1607856e6c5aea986b16fbeaf3181",
+  "findings": [
+    "Reproduced a delayed repeat and checked the corrected 150 ms boundary and cancellation."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210921-9B5AX6/README.md",
+    "apps/office/src/sc/browser/presentation/calc-pointer-selection.test.tsx",
+    "apps/office/src/sc/browser/presentation/calc-grid-pointer.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser viewport substitutes for native desktop bounds."
+  ]
+}
