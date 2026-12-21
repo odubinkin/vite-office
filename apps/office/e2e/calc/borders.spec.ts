@@ -40,10 +40,17 @@ for (const width of [1280, 390])
     await expect(cell).toHaveCSS("border-top-width", "0px");
     await page.getByRole("button", { name: "Redo", exact: true }).click();
     await expect(cell).toHaveCSS("border-top-width", "1px");
+    const grid = page.getByRole("grid");
+    await expect(grid).toBeFocused();
     await summary.click();
     await popup.getByRole("button", { name: "No Borders", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(popup.getByRole("button", { name: "Outer Border", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    await expect(grid).toBeFocused();
+    await button.press("ArrowDown");
+    await expect(popup).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(popup).toHaveCount(0);
     await expect(button).toBeFocused();

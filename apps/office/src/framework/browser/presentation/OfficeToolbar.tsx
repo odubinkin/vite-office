@@ -2,6 +2,7 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 
 import { clipped, toolbarPlacement } from "./toolbar-clipping";
+import { activeToolbarEditor } from "./toolbar-focus";
 import { ToolbarOverflow } from "./ToolbarOverflow";
 const controls = 'button, input[role="combobox"], summary';
 
@@ -37,21 +38,14 @@ export function OfficeToolbar({
   className: string;
   focusDocument?: (() => void) | undefined;
 }): React.JSX.Element {
-  /** Keep the current edit client while pressing a primary tool. Popup controls and keyboard traversal manage their own focus. @param event - Toolbox press. @returns Nothing. */
+  /** Keep the current editor through a command or until a toolbox popup can save its focus. @param event - Toolbox press. @returns Nothing. */
   function mouseDown(event: MouseEvent<HTMLDivElement>): void {
     if (event.button !== 0 || !(event.target instanceof Element)) return;
     const bar = event.currentTarget;
-    const button = event.target.closest("button");
-    if (!button || !owned(button, bar) || button.matches("[aria-haspopup], [aria-expanded]"))
+    const item = event.target.closest<HTMLElement>("button, summary");
+    if (!item || !owned(item, bar) || item.matches("button[aria-haspopup], button[aria-expanded]"))
       return;
-    const active = bar.ownerDocument.activeElement;
-    if (
-      active?.matches("[data-office-retain-editor-focus]") ||
-      (active instanceof HTMLElement &&
-        active.isContentEditable &&
-        active.closest("[data-office-retain-editor-focus]"))
-    )
-      event.preventDefault();
+    if (activeToolbarEditor(bar.ownerDocument)) event.preventDefault();
   }
   /** Routes unconsumed toolbox keys, preserving native text editing and popup ownership. @param event - Actual key. @returns Nothing. */
   function keyDown(event: KeyboardEvent<HTMLDivElement>): void {

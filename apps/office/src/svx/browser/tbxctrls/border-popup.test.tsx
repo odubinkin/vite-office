@@ -182,3 +182,32 @@ it("opens from the split button and respects ValueSet boundaries", /** Checks na
   expect(main).toHaveFocus();
   expect(dispatch).not.toHaveBeenCalled();
 });
+
+it("restores the previous editor for a pointer preset and keeps an outside focus transfer", /** Checks that keyboard and pointer openers do not leak into subsequent popups. @returns Nothing. */ () => {
+  render(
+    <>
+      <input aria-label="Cell" data-office-retain-editor-focus="" />
+      <div role="toolbar" aria-label="Formatting">
+        <BorderSelect {...common} dispatch={vi.fn()} />
+      </div>
+      <input aria-label="Other" />
+    </>,
+  );
+  const cell = screen.getByLabelText("Cell"),
+    main = screen.getByRole("button", { name: "Borders" }),
+    arrow = screen.getByLabelText("Borders presets", { selector: "summary" });
+  cell.focus();
+  fireEvent.click(arrow);
+  fireEvent.click(screen.getByRole("button", { name: "Outer Border" }));
+  expect(cell).toHaveFocus();
+  fireEvent.click(arrow);
+  const other = screen.getByLabelText("Other");
+  other.focus();
+  fireEvent.pointerDown(other);
+  expect(other).toHaveFocus();
+  expect(screen.queryByRole("group", { name: "Borders presets" })).toBeNull();
+  main.focus();
+  fireEvent.keyDown(main, { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("button", { name: "No Borders" }), { key: "Escape" });
+  expect(main).toHaveFocus();
+});

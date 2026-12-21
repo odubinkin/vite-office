@@ -1,4 +1,5 @@
 /** @fileoverview Shared Writer/SVX actual popup lifecycle:lazy content,viewport placement,outside-pointer dismissal and native owner focus on Escape. */
+import { activeToolbarEditor } from "../../../framework/browser/presentation/toolbar-focus";
 import {
   useCallback,
   useEffect,
@@ -14,7 +15,7 @@ interface ToolboxPopup {
   readonly open: boolean;
   readonly openOnArrow: (event: ReactKeyboardEvent<HTMLElement>) => void;
   readonly toggle: () => void;
-  readonly close: (restore?: boolean) => void;
+  readonly close: (restore?: boolean, fallback?: HTMLElement | null) => void;
 }
 /** Accepts unmodified vertical arrows and Space on a horizontal ToolBox. @param event - Toolbar key. @returns Whether the dropdown owns this event. */
 function consumeDropdownArrow(event: ReactKeyboardEvent<HTMLElement>): boolean {
@@ -114,16 +115,21 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
     if (!details.open) summary.click();
   }
   const close = useCallback(
-    /** Ends the actual popup before restoring its connected toolbar owner. @param restore - Return native popup focus. @returns Nothing. */ (
+    /** Ends the actual popup before restoring its connected toolbar owner. @param restore - Return native popup focus. @param fallback - Primary tool when there is no saved focus. @returns Nothing. */ (
       restore = false,
+      fallback?: HTMLElement | null,
     ) => {
       const details = ref.current;
       if (!details) return;
       const wasOpen = details.open;
       details.open = false;
       setOpen(false);
-      if (restore && wasOpen)
-        (opener.current ?? details.querySelector("summary"))?.focus({ preventScroll: true });
+      if (restore && wasOpen) {
+        const target = opener.current?.isConnected
+          ? opener.current
+          : (fallback ?? details.querySelector("summary"));
+        target?.focus({ preventScroll: true });
+      }
       opener.current = null;
     },
     [],
@@ -132,11 +138,16 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
     /** Toggles the actual window and publishes its resulting display state. @returns Nothing. */ () => {
       const details = ref.current;
       if (!details) return;
-      if (details.open) opener.current = null;
-      details.open = !details.open;
-      setOpen(details.open);
+      if (details.open) {
+        close(opener.current !== null);
+        return;
+      }
+      if (details.closest('[role="toolbar"]'))
+        opener.current ??= activeToolbarEditor(details.ownerDocument);
+      details.open = true;
+      setOpen(true);
     },
-    [],
+    [close],
   );
   useLayoutEffect(
     /** Places newly created or changed popup contents before browser paint. @returns Nothing. */ () => {
@@ -157,7 +168,9 @@ export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
       const details = ref.current;
       /** Synchronizes the actual details event owner without introducing document state. @param event - Native toggle event from the attached details. @returns Nothing. */
       function changed(event: Event): void {
-        setOpen((event.currentTarget as HTMLDetailsElement).open);
+        const expanded = (event.currentTarget as HTMLDetailsElement).open;
+        if (!expanded) opener.current = null;
+        setOpen(expanded);
       }
       /** Tracks real viewport and ancestor scroll geometry. @returns Nothing. */
       function updatePosition(): void {

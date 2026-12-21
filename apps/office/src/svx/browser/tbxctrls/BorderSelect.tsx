@@ -132,8 +132,7 @@ export function BorderSelect({
                 event,
               ) => {
                 if (event.key === "Escape") {
-                  close();
-                  main.current?.focus();
+                  close(true, main.current);
                 } else movePopupFocus(event, 4);
               }
             }
@@ -168,8 +167,7 @@ export function BorderSelect({
                           ? 0x1000
                           : 0,
                       );
-                      close();
-                      main.current?.focus();
+                      close(true, main.current);
                     }
                   }
                 >
@@ -286,10 +284,7 @@ export function BorderLineStyleSelect({
                       const item = new SvxLineItem(10201);
                       if (style !== undefined) item.SetLine(new SvxBorderLine(null, 15, style));
                       onSelect(item);
-                      close();
-                      (popup.current?.firstElementChild as HTMLElement | null)?.focus({
-                        preventScroll: true,
-                      });
+                      close(true);
                     }
                   }
                 >
