@@ -105,3 +105,29 @@ test("the table picker takes keyboard focus, dismisses at the leading edge and o
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("dialog", { name: "Insert Table" })).toBeVisible();
 });
+
+test("Writer reveals the moving cell boundary before another edit", /** Checks both moving ends of a selection in a tall cell. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.insertText("First");
+  for (let index = 0; index < 24; ++index) await page.keyboard.press("Enter");
+  await page.keyboard.insertText("Last");
+  const last = page.getByLabel("Row 1 column 1 paragraph 25", { exact: true });
+  await expect(last).toBeInViewport();
+  for (const [key, target] of [
+    ["Control+Home", first],
+    ["Control+Shift+End", last],
+    ["Control+Shift+Home", first],
+    ["Control+End", last],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect
+      .poll(/** Reads the actual moving endpoint. @returns Paragraph label. */ () => caret(page))
+      .toBe(await target.getAttribute("aria-label"));
+    await expect(target).toBeInViewport({ ratio: 0.95, timeout: 3000 });
+  }
+});

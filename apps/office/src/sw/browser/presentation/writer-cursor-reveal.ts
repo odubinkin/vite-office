@@ -150,6 +150,22 @@ function revealWriterRect(canvas: HTMLElement, caret: DOMRect): void {
   if (dx) canvas.scrollLeft += dx;
 }
 
+/** Follows the projected focus after a keyboard move or edit has reached the DOM.
+ * @param body - Body editing host.
+ * @returns Pending frame cleanup when the device is mounted.
+ */
+export function queueWriterCaretReveal(body: HTMLElement): (() => void) | undefined {
+  const browser = body.ownerDocument.defaultView;
+  if (!browser?.requestAnimationFrame) return;
+  const frame = browser.requestAnimationFrame(
+    /** Leaves other editing hosts and detached documents untouched. @returns Nothing. */ () => {
+      if (body.ownerDocument.activeElement === body) revealWriterCaret(body);
+    },
+  );
+  return /** Cancels a superseded cursor update. @returns Nothing. */ () =>
+    browser.cancelAnimationFrame(frame);
+}
+
 /** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
@@ -162,17 +178,7 @@ export function useWriterEditReveal(
       const last = previous.current;
       previous.current = { document, revision };
       if (last.document !== document || last.revision === revision) return;
-      const body = host.current;
-      const browser = body?.ownerDocument.defaultView;
-      if (!body || !browser) return;
-      const frame = browser.requestAnimationFrame(
-        /** Checks focus after layout so other editing hosts keep their own viewport. @returns Nothing. */ () => {
-          if (host.current === body && body.ownerDocument.activeElement === body)
-            revealWriterCaret(body);
-        },
-      );
-      return /** Cancels a stale revision. @returns Nothing. */ () =>
-        browser.cancelAnimationFrame(frame);
+      if (host.current) return queueWriterCaretReveal(host.current);
     },
     [host, document, revision],
   );

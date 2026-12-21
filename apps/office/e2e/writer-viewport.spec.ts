@@ -185,3 +185,43 @@ test("editing a clipped caret leaves Writer's default thirty percent scroll marg
   await expect(end).toContainText("!");
   await expect.poll(offset).toBeCloseTo(0.3, 2);
 });
+
+test("document shortcuts reveal the moving end across physical pages", /** Checks navigation through a split paragraph without typing after the move. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("First\n" + "Printed line\n".repeat(112) + "Last");
+  const pages = body.locator("[data-writer-page]");
+  await expect(pages.nth(2)).toBeVisible();
+  const position =
+    /** Reads the visible focus line relative to its physical page. @returns Page index or minus one if clipped. */ () =>
+      pages.evaluateAll(
+        /** Checks the focus independently of selection direction. @param elements - Physical pages. @returns Index. */ (
+          elements,
+        ) => {
+          const selection = window.getSelection();
+          const node = selection?.focusNode;
+          const canvas = elements[0]?.closest('[data-layout-mode="paged"]');
+          if (!node || !selection || !canvas) return -1;
+          const range = document.createRange();
+          range.setStart(node, selection.focusOffset);
+          range.collapse(true);
+          const rect = range.getBoundingClientRect(),
+            clip = canvas.getBoundingClientRect();
+          if (!rect.height || rect.top < clip.top || rect.bottom > clip.bottom) return -1;
+          return elements.findIndex(
+            /** Locates the moving endpoint. @param element - Page. @returns Whether this page owns the focus. */ (
+              element,
+            ) => element.contains(node),
+          );
+        },
+      );
+  const last = (await pages.count()) - 1;
+  await expect.poll(position).toBe(last);
+  await page.keyboard.press("Control+Shift+Home");
+  await expect.poll(position).toBe(0);
+  await page.keyboard.press("Control+End");
+  await expect.poll(position).toBe(last);
+});

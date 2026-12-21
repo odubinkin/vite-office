@@ -1,5 +1,6 @@
 /** @fileoverview Implements the single browser/DOM adapter for Writer's platform-neutral SwEditWin. */
 
+import { queueWriterCaretReveal } from "../presentation/writer-cursor-reveal";
 import type { WriterParagraphProjection } from "../presentation/writer-view-projection";
 import { SwFlyFrameFormat } from "../../source/core/layout/atrfrm";
 import { RES_TXTATR_FIELD } from "../../inc/hintids";
@@ -52,6 +53,7 @@ export interface BrowserWriterEditWindowEnvironment {
  * all document operations are forwarded to the DOM-neutral SwEditWin.
  */
 export class BrowserWriterEditWindow {
+  private cancelBoundaryReveal: (() => void) | undefined;
   private tableTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
@@ -198,6 +200,8 @@ export class BrowserWriterEditWindow {
       detachFrameCreation();
       detachDocumentPoint();
       this.frameCreation = undefined;
+      this.cancelBoundaryReveal?.();
+      this.cancelBoundaryReveal = undefined;
       this.root = undefined;
       this.editWindow.SetTableMouseFrames([]);
       for (const frame of this.tableFrames.values()) frame.DestroyImpl();
@@ -288,6 +292,12 @@ export class BrowserWriterEditWindow {
       if (paragraph !== null) this.editWindow.FocusNode(Number(paragraph.dataset.writerNodeIndex));
     };
 
+  /** Follows the moving point even when navigation leaves the document revision unchanged. @returns Nothing. */
+  private RevealBoundary(): void {
+    this.cancelBoundaryReveal?.();
+    if (this.root) this.cancelBoundaryReveal = queueWriterCaretReveal(this.root);
+  }
+
   public readonly HandleKeyDown =
     /** Translates selection, deletion and table traversal keys to the platform-neutral edit-window owner. @param event - React keyboard event. @returns Nothing. */ (
       event: React.KeyboardEvent<HTMLElement>,
@@ -361,6 +371,7 @@ export class BrowserWriterEditWindow {
       ) {
         if (this.SynchronizeSelection()) {
           this.editWindow.MoveSectionBoundary(event.key === "Home", event.shiftKey);
+          this.RevealBoundary();
           event.preventDefault();
         }
       } else if (
@@ -406,6 +417,7 @@ export class BrowserWriterEditWindow {
             )
           ) {
             this.editWindow.MoveLineBoundary(event.key === "Home", event.shiftKey);
+            this.RevealBoundary();
             event.preventDefault();
           }
         }
