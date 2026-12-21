@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211428-KXDGAY",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T14:37:44.020Z",
+  "verdict": "pass",
+  "summary": "Calc page and edge keys follow native reference and selection routing.",
+  "evaluated_sha": "769e6b8a9ca1481b9f386dae900372136c45e823",
+  "blueprint_digest": "bfd39eeea307ad8265602799bc7b6bf8679cde300c5f7b2562ba1f4a8192e4d9",
+  "findings": [
+    "Observed unit failures for formula Home and retained range PageDown before implementation. Chrome confirms typed entry and F2 separation."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211428-KXDGAY/README.md",
+    "apps/office/e2e/calc/formula-pointing.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Unsupported signed formula syntax keeps the draft in reference mode. No cross-sheet reference expansion or exhaustive platform audit."
+  ]
+}
