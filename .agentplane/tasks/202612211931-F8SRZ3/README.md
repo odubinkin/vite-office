@@ -1,10 +1,11 @@
 ---
 id: "202612211931-F8SRZ3"
 title: "Align Writer clipboard placement in merged table rows"
-status: "DOING"
+result_summary: "Aligned Writer paste across merged table cells and irregular row boundaries."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
   findings:
     - "Horizontal paste no longer overwrites the adjacent cell and row-edge selection survives a vertical merge."
-commit: null
+commit:
+  hash: "19c697451fc96f72cfa640db4f63e8a83b59973e"
+  message: "🐛 F8SRZ3 code: align Writer paste across uneven rows and covered table cells"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table paste across horizontal and vertical merges."
+  -
+    author: "CODER"
+    body: "Verified: Writer merged table paste passed 113 targeted unit tests and 19 Chrome scenarios with history checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 19c697451 with 113 targeted Writer tests and 19 Chrome checks, lint, typecheck and build."
+  -
+    type: "status"
+    at: "2026-12-21T19:38:21.893Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer merged table paste passed 113 targeted unit tests and 19 Chrome scenarios with history checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:37:10.397Z"
+doc_updated_at: "2026-12-21T19:38:21.893Z"
 doc_updated_by: "CODER"
 description: "Compare relative table paste on uneven rows, covered boxes and selection boundaries against LibreOffice tblcpy. Correct connected Writer clipboard behavior and verify through targeted model and Chrome checks."
 sections:
