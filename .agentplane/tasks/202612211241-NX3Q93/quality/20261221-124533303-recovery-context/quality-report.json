@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211241-NX3Q93",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:45:33.303Z",
+  "verdict": "pass",
+  "summary": "The Writer click cycle selects text accurately in both body and cell scenarios.",
+  "evaluated_sha": "d877299c95b0272fb93c127b2b635680362b3baa",
+  "blueprint_digest": "9b4d88a48e03c6261527d74e70955239a20cdc2e12abe18e1d997d84ae5a8da4",
+  "findings": [
+    "Third and fourth primary clicks now select the sentence and paragraph through Writer selection mapping."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211241-NX3Q93/README.md",
+    "apps/office/e2e/writer-repeated-click.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Intl.Segmenter can differ from the upstream ICU release for some language-specific boundaries. Targeted Chrome coverage for unmodified clicks."
+  ]
+}
