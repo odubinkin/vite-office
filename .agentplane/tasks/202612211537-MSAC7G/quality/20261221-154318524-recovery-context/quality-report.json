@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211537-MSAC7G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T15:43:18.524Z",
+  "verdict": "pass",
+  "summary": "Alt arrows resize Calc cursor axes and retain pending input.",
+  "evaluated_sha": "28e28c2be456457aafe34dde45345a03760ec982",
+  "blueprint_digest": "fcdb773b1654371ca59085d2d8d089ab3b5a560c33413b9894b14b0c22c299cf",
+  "findings": [
+    "Verified narrow and long values in one column and existing mouse gestures."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211537-MSAC7G/README.md",
+    "apps/office/e2e/calc/header-gestures.spec.ts",
+    "apps/office/src/sc/source/ui/view/column-width.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser font device and cell font used for live edit text. Mixed rich text metrics and other browser platforms not exhaustively tested."
+  ]
+}
