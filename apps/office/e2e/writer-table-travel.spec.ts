@@ -492,3 +492,116 @@ test("body line travel retains the column through Shift and resets it on a repea
   await page.keyboard.type("!");
   await expect(page.getByText("!M", { exact: true })).toBeVisible();
 });
+
+/** Opens text surrounding two adjacent tables. @param page - Browser client. @returns Completion. */
+async function openSelectionBoundaries(page: Page): Promise<void> {
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("Before tables");
+  for (const name of ["Alpha", "Beta"]) {
+    const table = doc.nodes.MakeTableNode(name, { width: 4500 });
+    table.AddColumnWidth(2250);
+    table.AddColumnWidth(2250);
+    for (let r = 0; r < 2; r++) {
+      const row = doc.nodes.AppendTableRow(table, 2);
+      for (const [index, box] of row.GetTabBoxes().entries())
+        box.GetParagraphs()[0]?.SetText(name + r + index);
+    }
+  }
+  doc.nodes.MakeTextNode("After tables");
+  await openTables(page, doc);
+}
+
+test("Shift travel from body text skips adjacent tables in either direction", /** Checks the native table overrun rule with ordinary and vertical travel. @param fixtures - Fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  await page.getByText("Before tables", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "After tables");
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "Shift+ArrowLeft", "Before tables");
+  expect(await caretIndex(page)).toBe("Before tables".length);
+  await page.getByText("After tables", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowLeft", "Before tables");
+  expect(await caretIndex(page)).toBe("Before tables".length);
+  await travel(page, "Shift+ArrowRight", "After tables");
+  await travel(page, "Shift+ArrowUp", "Before tables");
+  await travel(page, "Shift+ArrowDown", "After tables");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+});
+
+test("Shift travel stays in its starting table at body and adjacent table boundaries", /** Exercises all edges without changing ordinary cursor travel. @param fixtures - Fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  await page.getByText("Alpha00", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowLeft", "Alpha00");
+  await travel(page, "Shift+ArrowUp", "Alpha00");
+  await travel(page, "ArrowLeft", "Before tables");
+  await page.getByText("Alpha11", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowRight", "Alpha11");
+  await travel(page, "Shift+ArrowDown", "Alpha11");
+  await travel(page, "ArrowRight", "Beta00");
+  await travel(page, "Shift+ArrowLeft", "Beta00");
+  await travel(page, "Shift+ArrowUp", "Beta00");
+});
+
+test("Shift travel back to the anchor keeps the original box selected", /** Verifies vertical reversal and subsequent horizontal box extension. @param fixtures - Fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  await page.getByText("Alpha00", { exact: true }).click();
+  await page.keyboard.press("End");
+  const selected = page.locator("[data-writer-editor-selected]");
+  await travel(page, "Shift+ArrowDown", "Alpha10");
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+  await travel(page, "Shift+ArrowUp", "Alpha00");
+  await expect(selected).toHaveCount(1, { timeout: 2000 });
+  await travel(page, "Shift+ArrowRight", "Alpha01");
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+});
+
+test("Shift travel stops at the paragraph edge on blocked vertical movement", /** Verifies SwCursor::UpDown fallback in the first and last table rows. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  await page.getByText("Alpha00", { exact: true }).click();
+  await page.keyboard.press("End");
+  await travel(page, "Shift+ArrowUp", "Alpha00");
+  expect(await caretIndex(page)).toBe(0);
+  expect(
+    await page.evaluate(
+      /** Reads the selected text. @returns Active range. */ () => getSelection()?.toString(),
+    ),
+  ).toBe("Alpha00");
+  await page.keyboard.press("Escape");
+  await page.getByText("Alpha11", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowDown", "Alpha11");
+  expect(await caretIndex(page)).toBe("Alpha11".length);
+  expect(
+    await page.evaluate(
+      /** Reads the selected text. @returns Active range. */ () => getSelection()?.toString(),
+    ),
+  ).toBe("Alpha11");
+});
+
+test("Shift travel preserves the single box after horizontal reversal and releases it on Escape", /** Checks a collapsed DOM range representing a full-cell selection. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await openSelectionBoundaries(page);
+  await page.getByText("Alpha01", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "Shift+ArrowLeft", "Alpha00");
+  const selected = page.locator("[data-writer-editor-selected]");
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+  await travel(page, "Shift+ArrowRight", "Alpha01");
+  await expect(selected).toHaveCount(1, { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(selected).toHaveCount(0, { timeout: 2000 });
+  await page.keyboard.type("X");
+  await expect(page.getByText("XAlpha01", { exact: true })).toBeVisible({ timeout: 2000 });
+});

@@ -456,8 +456,15 @@ export class SwWrtShell extends SwFEShell {
     const doc = this.GetDoc();
     if (point.GetNode().GetDoc() !== doc || (mark !== undefined && mark.GetNode().GetDoc() !== doc))
       return false;
-    const tableSelection = IsTableSelection(point, mark),
-      section = point.GetNode().StartOfSectionNode();
+    const section = point.GetNode().StartOfSectionNode();
+    // UpdateCursor retains an existing table cursor when its moving point
+    // returns to the anchor box. An ordinary text range still starts as text.
+    const tableSelection =
+      IsTableSelection(point, mark) ||
+      (this.IsTableMode() &&
+        section instanceof SwTableBoxStartNode &&
+        section === mark?.GetNode().StartOfSectionNode() &&
+        section === this.getShellCursor().GetMark().GetNode().StartOfSectionNode());
     if (
       inRepeatedHeadline &&
       mark !== undefined &&

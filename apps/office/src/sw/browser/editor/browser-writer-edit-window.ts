@@ -19,6 +19,7 @@ import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
   writerArrowTarget,
+  writerTableSelectionBoundary,
   writerTextArrow,
   writerClickRange,
   extendWriterClickSelection,
@@ -200,7 +201,8 @@ export class BrowserWriterEditWindow {
         selection,
       ) => {
         if (!root.contains(this.environment.document.activeElement)) return;
-        if (!this.tableCapture && !this.editWindow.IsInsFrame()) this.ApplySelection(selection);
+        if (!this.tableCapture && !this.editWindow.IsInsFrame())
+          this.ApplySelection(selection, true);
       },
     );
     return /** Removes native edit-window subscriptions. @returns Nothing. */ () => {
@@ -482,15 +484,17 @@ export class BrowserWriterEditWindow {
             return;
           }
           if (target) {
-            const destination = {
-              point: target.point,
-              ...(event.shiftKey ? { mark: selection.mark ?? point } : {}),
-            };
+            const mark = event.shiftKey ? (selection.mark ?? point) : undefined;
+            const end = mark
+              ? this.SelectionArrowEnd(point, mark, target.point, target.x !== undefined)
+              : target.point;
+            if (!end) return;
+            const destination = { point: end, ...(mark ? { mark } : {}) };
             if (!this.ApplySelection(destination)) return;
             // Native character arrows may still have a pending selectionchange.
             // Returning to the last model position need not trigger a render.
             if (!shell.IsTableMode()) this.RestoreSelection(destination);
-            if (target.x !== undefined) this.verticalTravel = { ...target.point, x: target.x };
+            if (target.x !== undefined) this.verticalTravel = { ...end, x: target.x };
             this.RevealTravel();
           }
           return;
@@ -1123,17 +1127,62 @@ export class BrowserWriterEditWindow {
     input.preventDefault();
   }
 
+  /** Applies SwCursor::IsSelOvr to an extending arrow before publishing either endpoint. @param old - Saved moving point. @param mark - Fixed anchor. @param target - Proposed destination. @param vertical - Unmodified line travel with a retained inline coordinate. @returns Adjusted point or no move. */
+  private SelectionArrowEnd(
+    old: WriterCursorSelection["point"],
+    mark: WriterCursorSelection["point"],
+    target: WriterCursorSelection["point"],
+    vertical: boolean,
+  ): WriterCursorSelection["point"] | undefined {
+    if (
+      mark.nodeIndex === undefined ||
+      target.nodeIndex === undefined ||
+      old.nodeIndex === undefined
+    )
+      return;
+    const nodes = this.editWindow.GetDoc().GetNodes();
+    const anchorTable = nodes.at(mark.nodeIndex)?.FindTableNode();
+    const targetTable = nodes.at(target.nodeIndex)?.FindTableNode();
+    if (anchorTable === targetTable) return target;
+
+    // Toggle uses the saved point for direction, including after a reversal.
+    const forward = target.nodeIndex > old.nodeIndex;
+    if (anchorTable) {
+      // SwCursor::UpDown falls back to the text edge after rejected line travel.
+      if (!vertical) return;
+      const offset = forward ? this.ParagraphText(old)?.length : 0;
+      return offset === undefined || offset === old.offset
+        ? undefined
+        : { ...old, offset, inFrontOfLabel: false };
+    }
+    const frame = this.resolveParagraph(target.paragraphId, target.offset);
+    return frame && writerTableSelectionBoundary(frame, forward);
+  }
+
   /** Synchronizes the current DOM selection through SwNodes coordinates. @returns Whether the selection belongs to Writer. */
   private SynchronizeSelection(): boolean {
     const selection = this.selectionMapper.Read();
-    return selection !== undefined && this.ApplySelection(selection);
+    return selection !== undefined && this.ApplySelection(selection, true);
   }
 
-  /** Converts one DOM projection into the edit-window contract. @param selection - Browser selection. @returns Whether every endpoint was current. */
-  private ApplySelection(selection: WriterCursorSelection): boolean {
+  /** Converts one DOM projection into the edit-window contract. @param selection - Browser selection. @param synchronize - Reading back a projected model range. @returns Whether every endpoint was current. */
+  private ApplySelection(selection: WriterCursorSelection, synchronize = false): boolean {
     const point = this.ToEditPosition(selection.point);
     const mark = selection.mark === undefined ? undefined : this.ToEditPosition(selection.mark);
     if (point === undefined || (selection.mark !== undefined && mark === undefined)) return false;
+    // DOM Selection loses its anchor when both table endpoints coincide.
+    // Keep the box mark on readback, but still accept explicit caret moves.
+    if (synchronize && !mark) {
+      const table = this.editWindow.GetView().GetWrtShell().GetTableCrs();
+      if (
+        table &&
+        table.HasMark() &&
+        table.GetPoint().compare(table.GetMark()) === 0 &&
+        table.GetPoint().GetNodeIndex() === point.nodeIndex &&
+        table.GetPoint().GetContentIndex() === point.contentIndex
+      )
+        return true;
+    }
     return this.editWindow.SetSelection({ ...(mark === undefined ? {} : { mark }), point });
   }
 

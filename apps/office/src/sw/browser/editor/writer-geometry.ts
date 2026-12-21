@@ -188,6 +188,23 @@ function* adjacentTextFrames(source: HTMLElement, down: boolean): Generator<HTML
   }
 }
 
+/** Finds a whole-table selection boundary in the current story, skipping adjacent tables and their follow frames. @param source - Current paragraph. @param forward - Movement direction. @returns First body position beyond the tables, if reachable. */
+export function writerTableSelectionBoundary(
+  source: HTMLElement,
+  forward: boolean,
+): WriterCursorPosition | undefined {
+  for (const frame of adjacentTextFrames(source, forward)) {
+    if (
+      frame.dataset.writerParagraphId === source.dataset.writerParagraphId ||
+      frame.closest("[data-writer-table-node]")
+    )
+      continue;
+    const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
+    return getWriterDomPosition(caret.node, caret.offset);
+  }
+  return;
+}
+
 /** Moves through paragraphs and then through boxes covering the same inline coordinate, including row spans and follow frames. @param source - Current text frame. @param down - Travel direction. @param x - Device coordinate within the viewport, omitted for logical order. @param selecting - Whether a box selection spans multiple cells. @returns Next text frame, if present. */
 function adjacentFrame(
   source: HTMLElement,

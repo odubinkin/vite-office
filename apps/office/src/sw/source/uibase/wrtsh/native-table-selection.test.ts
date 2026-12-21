@@ -229,3 +229,28 @@ it("rejects a row request when retained selected boxes have no endpoint in their
   expect(f.shell.IsCursorInTable()).toBe(other.GetTableNode());
   f.shell.Close();
 });
+
+it("keeps a table cursor when travel returns to the original box", /** Distinguishes ordinary intra-cell text and a reversed box selection at the same endpoints. @returns Nothing. */ () => {
+  const { shell, boxes } = fixture();
+  const first = required(required(boxes[0]).GetParagraphs()[0]);
+  const anchor = new SwPosition(first, first.Len());
+  const point = new SwPosition(first, 0);
+  try {
+    shell.UpdateCursor(point, anchor);
+    expect(shell.IsTableMode()).toBe(false);
+    point.Assign(required(required(boxes[3]).GetParagraphs()[0]), 0);
+    shell.UpdateCursor(point, anchor);
+    shell.GetCursor();
+    expect(shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(2);
+    point.Assign(first, first.Len());
+    shell.UpdateCursor(point, anchor);
+    shell.GetCursor();
+    expect(shell.GetTableCrs()?.GetSelectedBoxes()).toEqual([boxes[0]]);
+    shell.UpdateCursor(point);
+    expect(shell.IsTableMode()).toBe(false);
+  } finally {
+    anchor.Dispose();
+    point.Dispose();
+    shell.Close();
+  }
+});
