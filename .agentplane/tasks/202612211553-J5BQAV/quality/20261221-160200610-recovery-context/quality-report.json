@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211553-J5BQAV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T16:02:00.610Z",
+  "verdict": "pass",
+  "summary": "Formula toolbar command images and function dropdown behavior match pinned resources and preserve current editing state.",
+  "evaluated_sha": "9949b9cd8a66dcfb9da5c5592521040bc9e46dfb",
+  "blueprint_digest": "80f4abb9f65829217b1755f616553b25974fad09cd44681e81b91ad8518cf0b9",
+  "findings": [
+    "Validated draft retention, selection replacement, focus, stable layout, small toolbar command images and input modes."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211553-J5BQAV/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/e2e/calc/formula-bar.spec.ts",
+    "apps/office/e2e/shared/toolbar-navigation.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used Chrome. Does not establish parity for every other sidebar or non-toolbar control."
+  ]
+}
