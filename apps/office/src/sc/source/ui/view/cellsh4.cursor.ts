@@ -28,7 +28,7 @@ export interface CalcCursorCommandTarget {
   Navigate(
     columns: number,
     rows: number,
-    extend?: boolean,
+    extend?: boolean | "endpoint",
     applyLock?: boolean,
     mode?: ScFollowMode,
   ): boolean;
@@ -70,7 +70,8 @@ export function ExecuteCursorBoundary(
   const rtl = data.GetDocument().IsLayoutRTL(data.CurrentTabForData());
   /** Routes resolved motion to the active reference or worksheet. @param dx - Column delta. @param dy - Row delta. @param mode - Viewport policy. @returns Whether handled. */
   function move(dx: number, dy: number, mode: ScFollowMode): boolean {
-    if (!reference) return target.Navigate(dx, dy, extend, lock, mode);
+    if (!reference)
+      return target.Navigate(dx, dy, extend && !motion.kind ? "endpoint" : extend, lock, mode);
     if (dx || dy || motion.kind !== "area") target.NavigateReference(dx, dy, extend, false, mode);
     return true;
   }
@@ -103,7 +104,7 @@ export function ExecuteCursorBoundary(
     accepted = move(motion.dx * count * (rtl ? -1 : 1), motion.dy * count, "line");
   } else {
     accepted = move(
-      ...MoveCursorEnd.call(view, motion.dx, motion.dy, extend),
+      ...MoveCursorEnd.call(view, motion.dx, motion.dy),
       motion.dx < 0 ? "line" : motion.dy ? "jump-end" : "jump",
     );
     request.AppendItem(new SfxBoolItem(21161, extend));

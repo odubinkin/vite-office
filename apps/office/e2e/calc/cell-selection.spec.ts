@@ -329,3 +329,28 @@ test("Calc hiding the current column or row enters a merge along the incoming ax
     await expect(name).toHaveValue(next, { timeout: 2000 });
   }
 });
+
+test("Calc Shift Home and End select from the merged origin", /** Checks fixed origin and reversal through the grid. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid"),
+    name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await grid.getByRole("gridcell", { name: /^G2(?:\s|$)/ }).click();
+  await page.keyboard.type("7");
+  await page.keyboard.press("Enter");
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  await grid.getByRole("gridcell", { name: /^C3(?:\s|$)/ }).click();
+  for (const [key, address] of [
+    ["Shift+Home", "A3:D4"],
+    ["Shift+End", "C3:G4"],
+    ["Shift+ArrowLeft", "C3:F4"],
+    ["Control+Shift+Home", "A1:D4"],
+    ["Shift+End", "C3:G4"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(address, { timeout: 2500 });
+  }
+});

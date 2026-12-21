@@ -5,12 +5,12 @@ import { GetBlockEnd } from "../../source/ui/view/tabview.cursor";
 import { GetInputTraversal } from "../../source/ui/view/tabview.traverse";
 import type { CalcViewController } from "./calc-view-controller";
 
-/** Handles the represented cursor commands. @param this - Controller. @param columns - Relative horizontal move. @param rows - Relative vertical move. @param extend - Physical Shift extension request. @param applyLock - Original cursor request omitted its selection argument. @param mode - Viewport follow policy. @param keepSelection - Traversal explicitly retains the previous marks. @returns Whether handled. */
+/** Handles the represented cursor commands. @param this - Controller. @param columns - Relative horizontal move. @param rows - Relative vertical move. @param extend - Shift extension by block movement or directly to a Home/End destination. @param applyLock - Original cursor request omitted its selection argument. @param mode - Viewport follow policy. @param keepSelection - Traversal explicitly retains the previous marks. @returns Whether handled. */
 export function Navigate(
   this: CalcViewController,
   columns: number,
   rows: number,
-  extend = false,
+  extend: boolean | "endpoint" = false,
   applyLock = true,
   mode: ScFollowMode = "line",
   keepSelection = false,
@@ -19,7 +19,17 @@ export function Navigate(
   const locked = applyLock ? view.GetLockedModifiers() : 0;
   const old: [number, number] = [this.viewData.GetCurX(), this.viewData.GetCurY()];
   let target: [number, number];
-  if (extend || locked & KEY_SHIFT) {
+  if (extend === "endpoint") {
+    // ExecutePage uses MoveCursorRel and SetCursorAtCell even with Shift held.
+    if (!this.Commit()) return false;
+    const point = view.GetRelativeCursor(...old, columns, rows);
+    if (!point || !view.CanSelectCell(...point)) return false;
+    const tab = this.viewData.CurrentTabForData();
+    if (!view.IsBlockMode()) view.InitBlockMode(...old, tab, true);
+    view.MarkCursor(...point, tab, false, false, true);
+    this.SelectionChanged();
+    target = point;
+  } else if (extend || locked & KEY_SHIFT) {
     if (!this.Commit() || !view.ExpandBlock(columns, rows)) return false;
     this.SelectionChanged();
     target = GetBlockEnd.call(view);

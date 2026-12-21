@@ -10,29 +10,20 @@ export function GetBlockEnd(this: ScTabView): [number, number] {
     : [data.GetCurX(), data.GetCurY()];
 }
 
-/** Resolves row and document endpoint motion from the current selection or cursor. @param this - View. @param dx - Horizontal direction. @param dy - Vertical direction. @param extend - Whether to extend the active block. @returns Cursor or block motion. */
-export function MoveCursorEnd(
-  this: ScTabView,
-  dx: number,
-  dy: number,
-  extend: boolean,
-): [number, number] {
+/** Resolves row and document endpoint motion from the active cursor or formula reference. @param this - View. @param dx - Horizontal direction. @param dy - Vertical direction. @returns Cursor or block motion. */
+export function MoveCursorEnd(this: ScTabView, dx: number, dy: number): [number, number] {
   const view = this.GetViewData();
   const layout = view.GetPaneLayout();
   const usedCol: [number] = [0],
     usedRow: [number] = [0];
   if (dx > 0 || dy > 0) view.GetDocument().GetPrintArea(view.CurrentTabForData(), usedCol, usedRow);
-  const cursor = view.IsRefMode()
+  const [col, row] = view.IsRefMode()
     ? ([view.GetRefEndX(), view.GetRefEndY()] as const)
     : ([view.GetCurX(), view.GetCurY()] as const);
-  const [col, row] = extend && !view.IsRefMode() ? GetBlockEnd.call(this) : cursor;
   const x = dx < 0 && layout?.horizontalMode === SheetSplitMode.FIX ? layout.horizontalPosition : 0;
   const y = dy < 0 && layout?.verticalMode === SheetSplitMode.FIX ? layout.verticalPosition : 0;
   view.ResetOldCursor();
-  return [
-    (dx ? (dx > 0 ? usedCol[0] : x) : cursor[0]) - col,
-    (dy ? (dy > 0 ? usedRow[0] : y) : cursor[1]) - row,
-  ];
+  return [dx ? (dx > 0 ? usedCol[0] : x) - col : 0, dy ? (dy > 0 ? usedRow[0] : y) - row : 0];
 }
 
 /** Resolves data movement using the live block end and the native configured orthogonal coordinate. @param this - View. @param dx - Horizontal jump count. @param dy - Vertical jump count. @param legacy - Position data jumps with the selection. @returns Cursor or block motion. */

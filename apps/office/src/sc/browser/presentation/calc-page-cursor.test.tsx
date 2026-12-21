@@ -386,3 +386,37 @@ it("falls back to one cell when a page cannot fit even one row", /** Checks a re
   cleanup();
   session.Close();
 });
+
+it("targets the absolute boundary from a merged origin for shifted Home and End", /** Checks reversed selection, hidden neighbors and the fixed cursor. @returns Nothing. */ () => {
+  const { session, c, table, doc } = fixture(700, 280);
+  table.SetMergedCells(2, 2, 3, 3);
+  doc.SetValue(new ScAddress(6, 6, 0), 7);
+  c.Select(2, 2);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid"),
+    marks = c.viewData.GetMarkData();
+  for (const [key, ctrlKey, left, top, right, bottom] of [
+    ["Home", false, 0, 2, 3, 3],
+    ["End", false, 2, 2, 6, 3],
+    ["Home", true, 0, 0, 3, 3],
+    ["End", true, 2, 2, 6, 6],
+    ["Home", false, 0, 2, 3, 3],
+  ] as const) {
+    fireEvent.keyDown(grid, { key, ctrlKey, shiftKey: true });
+    const { aStart, aEnd } = marks.GetMarkArea();
+    expect([aStart.Col(), aStart.Row(), aEnd.Col(), aEnd.Row()]).toEqual([
+      left,
+      top,
+      right,
+      bottom,
+    ]);
+    expect(c.Address()).toBe("C3");
+  }
+  table.SetColHidden(0, 0, true);
+  fireEvent.keyDown(grid, { key: "End", shiftKey: true });
+  fireEvent.keyDown(grid, { key: "Home", shiftKey: true });
+  expect(marks.GetMarkArea().aStart.Col()).toBe(1);
+  expect(marks.GetMarkArea().aEnd.Col()).toBe(3);
+  cleanup();
+  session.Close();
+});
