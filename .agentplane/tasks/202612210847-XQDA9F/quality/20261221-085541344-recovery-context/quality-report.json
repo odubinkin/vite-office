@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210847-XQDA9F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T08:55:41.344Z",
+  "verdict": "pass",
+  "summary": "Focused Writer edits reveal an off-screen insertion point and retain a visible line.",
+  "evaluated_sha": "8511d4925571055ffe5d61e7fdc00fad7336f9e3",
+  "blueprint_digest": "bc3c8826c9d8679c980dd2eb0634dc31cbbc7ffd744f1212de904cf5451affe9",
+  "findings": [
+    "Actual selection rect, document scroll offsets and strong formatting after undo and redo were verified in Chrome."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210847-XQDA9F/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Coverage is specific to the tested viewport and browser configurations."
+  ]
+}
