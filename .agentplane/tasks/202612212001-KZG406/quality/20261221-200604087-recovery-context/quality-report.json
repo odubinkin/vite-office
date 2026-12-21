@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212001-KZG406",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:06:04.087Z",
+  "verdict": "pass",
+  "summary": "Existing corner and Select All paths match upstream timing and preference.",
+  "evaluated_sha": "6db47b64cd77e88dcf67bf18857db024b4dfe6eb",
+  "blueprint_digest": "98d4f679c2b3bb9d8ecff150e8154a9b5b03c8ad317ff6bc5d8a11862ed575c1",
+  "findings": [
+    "Formula text and editor focus persist on press. Sheet selection honors the configured first-range setting."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212001-KZG406/README.md",
+    "apps/office/e2e/calc/header-gestures.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-data-selection.test.tsx",
+    "apps/office/src/sc/browser/presentation/calc-pointer-selection.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser tests cover desktop Chrome and retain existing dialog-specific reference handling."
+  ]
+}
