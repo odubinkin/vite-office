@@ -882,6 +882,7 @@ export class SwWrtShell extends SwFEShell {
 
   /** Restores the preceding Writer history state. @returns Whether navigation occurred. */
   public Undo(): boolean {
+    if (!this.docShell.GetUndoManager().GetUndoActionCount()) return false;
     return this.NavigateHistory(
       /** Runs shell Undo. @returns Whether navigation occurred. */ () =>
         this.docShell.Undo(this.undoContext),
@@ -890,6 +891,7 @@ export class SwWrtShell extends SwFEShell {
 
   /** Restores the following Writer history state. @returns Whether navigation occurred. */
   public Redo(): boolean {
+    if (!this.docShell.GetUndoManager().GetRedoActionCount()) return false;
     return this.NavigateHistory(
       /** Runs shell Redo. @returns Whether navigation occurred. */ () =>
         this.docShell.Redo(this.undoContext),
@@ -926,8 +928,12 @@ export class SwWrtShell extends SwFEShell {
 
   /** Runs one history navigation as one editing-shell notification transaction. @param navigate - Undo or Redo callback. @returns Whether navigation occurred. */
   private NavigateHistory(navigate: () => boolean): boolean {
+    if (this.docShell.GetUndoManager().IsInListAction()) return false;
     return this.RunNotificationTransaction(
       /** Adds cursor invalidation to the parent transaction. @returns Whether navigation occurred. */ () => {
+        // SwEditShell releases cell selections before replay. Synchronous
+        // format queries must never see boxes detached by the history action.
+        if (this.IsTableMode()) this.ClearMark();
         this.ClearTableBoxContent();
         const changed = navigate();
         if (changed) this.NotifySelection();
