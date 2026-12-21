@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210837-REGQG7",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T08:46:29.845Z",
+  "verdict": "pass",
+  "summary": "Viewport follows Calc moving range boundaries and command-specific jumps.",
+  "evaluated_sha": "308efad6a21246fccb29f5ab4f8d40b0f28f0d6e",
+  "blueprint_digest": "b7baf6562c79cfeaa30dd0fbb5b4826b63479f5b6cbe72658d02a97a00113b60",
+  "findings": [
+    "Reproduced incorrect first visible row and verified the corrected pane and actual browser geometry."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210837-REGQG7/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused installed Chrome and test fixtures do not exhaust browser engines or pane geometries."
+  ]
+}
