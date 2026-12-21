@@ -1,10 +1,11 @@
 ---
 id: "202612212122-JF6GJC"
 title: "Align existing Calc formula indicators with upstream"
-status: "DOING"
+result_summary: "Aligned Calc formula mark zoom and high contrast."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
   findings:
     - "Fixed-size triangles disagreed with DrawFormulaMarks when zoom changed."
-commit: null
+commit:
+  hash: "8d35b05fe773989d20d663261f949d29560fbe14"
+  message: "🐛 JF6GJC code: scale Calc formula triangles and respect high contrast"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc formula indicator sizing and help activation across zoom levels."
+  -
+    author: "CODER"
+    body: "Verified: Chrome merged cell zoom and forced colors plus focused Vitest option persistence passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8d35b05fe with focused Vitest and Chrome tests, lint, typecheck and Vite build."
+  -
+    type: "status"
+    at: "2026-12-21T21:25:25.949Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Chrome merged cell zoom and forced colors plus focused Vitest option persistence passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:24:29.828Z"
+doc_updated_at: "2026-12-21T21:25:25.950Z"
 doc_updated_by: "CODER"
 description: "Review existing Calc grid formula marks and hover help against LibreOffice and correct rendering and interaction mismatches without adding commands."
 sections:
