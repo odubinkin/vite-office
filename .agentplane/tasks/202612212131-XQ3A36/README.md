@@ -1,10 +1,11 @@
 ---
 id: "202612212131-XQ3A36"
 title: "Check Writer directional table travel across spans"
-status: "DOING"
+result_summary: "Mapped Writer arrows before table selection release."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Mapping was based on Shift state instead of the table cursor existing before movement."
-commit: null
+commit:
+  hash: "7a19bb9916c001af7e51e7a2e20dbcee3674e01f"
+  message: "🐛 XQ3A36 code: map Writer table arrows before releasing box selections"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer vertical and RTL table arrow navigation and selection across spans."
+  -
+    author: "CODER"
+    body: "Verified: Eight focused Chrome and three geometry tests passed with merged cells and rotated or RTL text."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 7a19bb991 with 8 targeted Chrome and 3 geometry cases covering table travel, release and grapheme motion."
+  -
+    type: "status"
+    at: "2026-12-21T21:36:51.979Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Eight focused Chrome and three geometry tests passed with merged cells and rotated or RTL text."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:35:42.920Z"
+doc_updated_at: "2026-12-21T21:36:51.980Z"
 doc_updated_by: "CODER"
 description: "Review the existing Writer arrow and Shift navigation for vertical text and right-to-left tables, including merged cells, against LibreOffice and address confirmed differences."
 sections:
