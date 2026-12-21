@@ -169,7 +169,7 @@ export class SwRedlineData {
     stamp: DateTime,
     private readonly m_nMovedID: number,
     private m_sComment: string,
-    private readonly m_pNext: SwRedlineData | undefined = undefined,
+    private m_pNext: SwRedlineData | undefined = undefined,
   ) {
     this.m_aStamp = new DateTime(stamp);
   }
@@ -256,6 +256,13 @@ export class SwRedlineData {
     return copy;
   }
 
+  /** Exchanges ownership of the older layers. @param replacement - Incoming metadata chain. @returns Detached metadata chain. */
+  ExchangeNext(replacement: SwRedlineData | undefined): SwRedlineData | undefined {
+    const next = this.m_pNext;
+    this.m_pNext = replacement;
+    return next;
+  }
+
   /** Releases this change and its complete successor chain. @returns Nothing. */
   Dispose(): void {
     this.m_pExtraData?.Dispose();
@@ -277,7 +284,7 @@ export class SwRangeRedline extends SwPaM {
 
   /** Binds native endpoints and optional saved deletion text. @param data - Native metadata. @param point - Active position. @param mark - Paired endpoint, if expanded. @param deleteLastPara - Original inverse merge-last-paragraph flag. @returns The initialized SwRangeRedline instance. */
   constructor(
-    private readonly data: SwRedlineData,
+    private data: SwRedlineData,
     point: SwPosition,
     mark?: SwPosition,
     private readonly deleteLastPara = false,
@@ -290,6 +297,22 @@ export class SwRangeRedline extends SwPaM {
   /** Borrows the original change metadata. @returns Native metadata. */
   GetRedlineData(): SwRedlineData {
     return this.data;
+  }
+
+  /** Transfers a single layer onto the existing native range. @param layer - Detached top layer. @returns Nothing. */
+  PushData(layer: SwRedlineData): void {
+    if (layer === this.data || layer.GetNext()) throw new Error("Expected detached redline data");
+    layer.ExchangeNext(this.data);
+    this.data = layer;
+  }
+
+  /** Exposes the preceding change without replacing its range. @returns Detached layer owned by the caller. */
+  PopData(): SwRedlineData | undefined {
+    const layer = this.data;
+    const previous = layer.ExchangeNext(undefined);
+    if (!previous) return undefined;
+    this.data = previous;
+    return layer;
   }
 
   /** Intersects the tracked range with one native text node. @param node - Candidate text node. @returns Start and end offsets, if present. */

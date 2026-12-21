@@ -1,6 +1,6 @@
 /** @fileoverview Ports native Writer structural change recording and ODT review scenarios. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { assert, expect, it } from "vitest";
+import { assert, expect, it, vi } from "vitest";
 import { RedlineType } from "../../../svx/inc/ctredlin";
 import { DateTime } from "../../../tools/source/datetime/datetime";
 import { SfxUInt32Item } from "../../../svl/source/items/intitem";
@@ -8,7 +8,7 @@ import { CH_TXT_TRACKED_DUMMY_CHAR } from "../../inc/hintids";
 import { RedlineFlags } from "../../inc/IDocumentRedlineAccess";
 import { getWriterSlotId } from "../../sdi/swriter";
 import { SwPosition } from "../../source/core/crsr/pam";
-import { SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
+import { InsertRedlineAuthor, SwRangeRedline, SwRedlineData } from "../../source/core/doc/docredln";
 import { GetTextChangesOnly } from "../../source/core/table/swtable-redline";
 import type { SwTextNode } from "../../source/core/txtnode/ndtxt";
 import { readOdtDocument } from "../../source/filter/xml/swxml";
@@ -514,3 +514,85 @@ it("preserves original text on each side of the author's cancelled cell insertio
     f.session.Close();
   }
 });
+
+it.each([false, true])(
+  "keeps a foreign insertion under the new table deletion, columns=%s",
+  /** Checks stacked review, original authorship, command history and physical acceptance. @param columns - Exercise the per-cell column markers. @returns Nothing. */ (
+    columns,
+  ) => {
+    const f = fixture(2, 2);
+    try {
+      const keep = f.cells[0]?.[0];
+      assert(keep);
+      keep.SetText("Keep");
+      f.shell.FocusNode(keep);
+      const author = InsertRedlineAuthor("Earlier table reviewer");
+      const previous = vi.spyOn(f.access, "GetRedlineAuthor").mockReturnValue(author);
+      try {
+        expect(
+          f.view.Execute(columns ? Commands.insertColumnsAfter : Commands.insertRowsAfter).status,
+        ).toBe("executed");
+      } finally {
+        previous.mockRestore();
+      }
+      const entries = f.access.GetRedlineTable();
+      const changes = [...entries.entries()];
+      expect(changes).toHaveLength(columns ? 2 : 1);
+      const first = changes[0];
+      assert(first);
+      const original = first.GetRedlineData();
+      original.SetComment("Inserted in review");
+      const text = first.Start().GetNode().GetTextNode();
+      assert(text);
+      f.shell.FocusNode(text);
+      const command = columns ? Commands.deleteColumns : Commands.deleteRows;
+      expect(f.view.QueryState(command).enabled).toBe(true);
+      expect(f.view.Execute(command).status).toBe("executed");
+      for (let cycle = 0; cycle < 2; cycle++) {
+        expect(entries.entries()).toHaveLength(changes.length);
+        for (const [i, change] of changes.entries()) {
+          expect(entries.entries()[i]).toBe(change);
+          const data = change.GetRedlineData();
+          expect(data.GetType()).toBe(RedlineType.Delete);
+          expect(data.GetAuthor()).toBe(f.access.GetRedlineAuthor());
+          expect(data.GetNext()?.GetAuthor()).toBe(author);
+          expect(data.GetNext()?.GetType()).toBe(RedlineType.Insert);
+        }
+        expect(f.shell.Undo()).toBe(true);
+        expect(first.GetRedlineData()).toBe(original);
+        expect(first.GetRedlineData().GetComment()).toBe("Inserted in review");
+        if (!cycle) {
+          expect(f.shell.Undo()).toBe(true);
+          expect(entries.entries()).toHaveLength(0);
+          expect(f.shell.Redo()).toBe(true);
+        }
+        expect(f.shell.Redo()).toBe(true);
+      }
+      review(f.view, Commands.rejectTrackedChange, first);
+      expect(entries.entries()[0]).toBe(first);
+      const box = first.Start().GetNode().GetTableBox();
+      const owner = columns ? box : box?.GetUpper();
+      assert(owner);
+      expect(GetTextChangesOnly(owner.GetFrameFormat())).toBe(true);
+      const restored = entries.entries()[0]?.GetRedlineData();
+      expect(restored?.GetType()).toBe(RedlineType.Insert);
+      expect(restored?.GetAuthor()).toBe(author);
+      expect(restored?.GetComment()).toBe("Inserted in review");
+      expect(f.shell.Undo()).toBe(true);
+      expect(GetTextChangesOnly(owner.GetFrameFormat())).toBe(false);
+      expect(f.shell.Redo()).toBe(true);
+      expect(first.GetRedlineData()).toBe(original);
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.view.Execute(Commands.acceptAllTrackedChanges).status).toBe("executed");
+      expect(entries.entries()).toHaveLength(0);
+      expect(f.table.GetTabSortBoxes().size()).toBe(4);
+      expect(keep.GetText()).toBe("Keep");
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.table.GetTabSortBoxes().size()).toBe(6);
+      expect(f.shell.Undo()).toBe(true);
+      expect(first.GetRedlineData()).toBe(original);
+    } finally {
+      f.session.Close();
+    }
+  },
+);

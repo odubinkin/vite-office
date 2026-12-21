@@ -1,9 +1,20 @@
 /** @fileoverview Checks keyboard and pointer motion across Writer table frames using real ODT nodes. */
+import { hoverBrowserMenuItem, openBrowserMenu } from "../test-support/menu-pointer-e2e";
+import { SvxPrintItem } from "../src/editeng/inc/prntitem";
+import { RedlineType } from "../src/svx/inc/ctredlin";
+import { DateTime } from "../src/tools/source/datetime/datetime";
+import { RedlineFlags } from "../src/sw/inc/IDocumentRedlineAccess";
+import { SwPosition } from "../src/sw/source/core/crsr/pam";
+import {
+  InsertRedlineAuthor,
+  SwRangeRedline,
+  SwRedlineData,
+} from "../src/sw/source/core/doc/docredln";
 import { nativeBoxFormat } from "../src/test/table-box-test-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { SvxFrameDirectionItem } from "../src/editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
-import { RES_FRAMEDIR } from "../src/sw/inc/hintids";
+import { RES_PRINT, RES_FRAMEDIR } from "../src/sw/inc/hintids";
 import { SwDoc } from "../src/sw/source/core/doc/doc";
 import { createDocument } from "../src/sfx2/source/doc/objsh";
 import { writeOdtDocument } from "../src/sw/source/filter/xml/wrtxml";
@@ -883,3 +894,66 @@ for (const behind of [false, true]) {
     await expect(inserted).toHaveText("Z", { timeout: 2500 });
   });
 }
+
+test("Writer deletes another author's pending row insertion", /** Ports the imported insertion case of tdf#150666 through the Writer toolbar. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Tracked", { width: 4800 });
+  table.AddColumnWidth(2400);
+  table.AddColumnWidth(2400);
+  const row = doc.nodes.AppendTableRow(table, 2);
+  const node = row.GetTabBoxes()[0]?.GetParagraphs()[0];
+  if (!node) throw new Error("Missing first row");
+  node.SetText("Pending");
+  doc.nodes.AppendTableRow(table, 2).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("Keep");
+  const access = doc.GetIDocumentRedlineAccess();
+  access.SetRedlineFlags(RedlineFlags.On | RedlineFlags.ShowMask);
+  row.ClaimFrameFormat().SetFormatAttr(new SvxPrintItem(RES_PRINT, false));
+  const start = new SwPosition(node),
+    end = new SwPosition(node, node.Len());
+  access
+    .GetRedlineTable()
+    .Insert(
+      new SwRangeRedline(
+        new SwRedlineData(
+          RedlineType.Insert,
+          InsertRedlineAuthor("Earlier reviewer"),
+          new DateTime(DateTime.SYSTEM),
+          0,
+          "Initial row",
+        ),
+        end,
+        start,
+      ),
+    );
+  end.Dispose();
+  start.Dispose();
+  await openTables(page, doc);
+  const rows = page.getByRole("table", { name: "Tracked", exact: true }).locator("tr");
+  await expect(rows).toHaveCount(2);
+  await page.getByText("Pending", { exact: true }).click({ timeout: 3000 });
+  const remove = page
+    .getByRole("toolbar", { name: "Writer table toolbar" })
+    .getByRole("button", { name: "Delete Rows", exact: true });
+  await expect(remove).toBeEnabled({ timeout: 2500 });
+  await remove.click();
+  await expect(rows).toHaveCount(2, { timeout: 2500 });
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+y");
+  await openBrowserMenu(page, "Edit");
+  await hoverBrowserMenuItem(
+    page,
+    page
+      .getByRole("menu", { name: "Edit menu" })
+      .getByRole("menuitem", { name: "Track Changes", exact: true }),
+  );
+  await page.getByRole("menuitem", { name: "Accept All", exact: true }).click({ timeout: 3000 });
+  await expect(rows).toHaveCount(1, { timeout: 3000 });
+  await expect(rows.first()).toContainText("Keep");
+  await page.keyboard.press("Control+z");
+  await expect(rows).toHaveCount(2);
+  await page.keyboard.press("Control+y");
+  await expect(rows).toHaveCount(1);
+  expect(await page.pageErrors()).toEqual([]);
+});

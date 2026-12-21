@@ -41,6 +41,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
   private readonly appliedDummies: number[] = [];
   private readonly ranges: DeletionRange[] = [];
   private readonly inserted = new SwUndoRedlineEntries();
+  private readonly layered: readonly SwRangeRedline[];
   private readonly cancelled: readonly SwRangeRedline[];
   private cancellation: SwUndoReviewRedlines | undefined;
   private createdParagraph: SwTextNode | undefined;
@@ -61,6 +62,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
     );
     super(complete ? "Delete Table" : columns ? "Delete Columns" : "Delete Rows", before, after);
     after.pendingCharacterItems.Dispose();
+    this.layered = plan.layered;
     this.cancelled = plan.cancelled;
     this.author = table.GetDoc().GetIDocumentRedlineAccess().GetRedlineAuthor();
     this.tableIndex = table.GetIndex();
@@ -82,6 +84,7 @@ export class SwUndoTableDeleteRedline extends SwUndo {
       access = doc.GetIDocumentRedlineAccess().GetRedlineTable(),
       nodes = doc.GetNodes();
     this.inserted.Remove(access);
+    for (const change of this.layered) change.PopData()?.Dispose();
     for (const index of this.appliedDummies.splice(0))
       (nodes.at(index) as SwTextNode).EraseText(0, CH_TXT_TRACKED_DUMMY_CHAR.length);
     this.cancellation?.UndoWithContext(this.ModelContext(context));
@@ -115,6 +118,8 @@ export class SwUndoTableDeleteRedline extends SwUndo {
       this.caretIndex === undefined ? undefined : (nodes.at(this.caretIndex) as SwTextNode);
     // Cancelling a multi-paragraph insertion can shift later node indices.
     const dummies = this.dummyIndices.map((index) => nodes.at(index) as SwTextNode);
+    for (const change of this.layered)
+      change.PushData(new SwRedlineData(RedlineType.Delete, this.author, this.timestamp, 0, ""));
     let ordinal = 0;
     for (const range of this.ranges)
       this.InsertRedline(

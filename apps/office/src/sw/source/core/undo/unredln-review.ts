@@ -11,7 +11,7 @@ import {
   GetAllValidSectionRedlineRanges,
   GetInsertedRedlineSection,
 } from "../doc/docredln.section";
-import type { SwRangeRedline, SwRedlineTable } from "../doc/docredln";
+import type { SwRangeRedline, SwRedlineTable, SwRedlineData } from "../doc/docredln";
 import { sw_GetJoinFlags } from "../doc/docedt";
 import { SwUndoRedlineEntries } from "./unredln-entries";
 import { SwUndoRejectRedlineFormat } from "./unredln-format";
@@ -30,6 +30,7 @@ import {
 
 /** Owns the original review range and the native inner deletion, if any. */
 class SwUndoRedline extends SwUndo {
+  private popped: SwRedlineData | undefined;
   private original: SwRedlineSaveData | undefined;
   private readonly formatting: SwUndoRejectRedlineFormat | undefined;
   private readonly deletion: SwUndoDelete | undefined;
@@ -127,6 +128,10 @@ class SwUndoRedline extends SwUndo {
     this.overlaps?.Restore();
     this.formatting?.Undo();
     this.original?.Restore();
+    if (this.popped) {
+      this.span.change.PushData(this.popped);
+      this.popped = undefined;
+    }
   }
 
   /** Applies native boundary selection cases and retains unresolved left and right ranges. @param context - Writer undo context. @returns Nothing. */
@@ -147,24 +152,39 @@ class SwUndoRedline extends SwUndo {
       !this.span.sectionEdge &&
       first.node.StartOfSectionNode() !== last.node.StartOfSectionNode();
     try {
-      this.original = new SwRedlineSaveData(change, table);
-      this.original.Remove();
-      const index = joinsSections ? 0 : this.InsertRemainders(table, start, end, false);
       const data = change.GetRedlineData();
-      const retainOuter = this.span.formatLayer === "inner";
-      const retainInner =
-        this.span.formatLayer === "outer" ||
-        (!this.span.removeText && data.GetType() === RedlineType.Delete);
-      const remainingData = retainOuter ? data : retainInner ? data.GetNext() : undefined;
-      if (remainingData)
-        this.retained = this.remainders.Insert(
-          table,
-          index,
-          start,
-          end,
-          /** Retains the native remaining layer after a hierarchical decision. @returns Retained metadata. */
-          () => remainingData.Clone(!retainOuter),
-        );
+      // lcl_RejectRedline pops a complete deletion in place. A clipped
+      // selection still needs separate ranges for the surviving pieces.
+      if (
+        this.tableReview &&
+        !this.span.removeText &&
+        !this.span.formatLayer &&
+        data.GetType() === RedlineType.Delete &&
+        data.GetNext()?.GetType() === RedlineType.Insert &&
+        start.compare(change.Start()) === 0 &&
+        end.compare(change.End()) === 0
+      ) {
+        this.popped = change.PopData();
+        this.retained = change;
+      } else {
+        this.original = new SwRedlineSaveData(change, table);
+        this.original.Remove();
+        const index = joinsSections ? 0 : this.InsertRemainders(table, start, end, false);
+        const retainOuter = this.span.formatLayer === "inner";
+        const retainInner =
+          this.span.formatLayer === "outer" ||
+          (!this.span.removeText && data.GetType() === RedlineType.Delete);
+        const remainingData = retainOuter ? data : retainInner ? data.GetNext() : undefined;
+        if (remainingData)
+          this.retained = this.remainders.Insert(
+            table,
+            index,
+            start,
+            end,
+            /** Retains the native remaining layer after a hierarchical decision. @returns Retained metadata. */
+            () => remainingData.Clone(!retainOuter),
+          );
+      }
       const flags = manager.GetRedlineFlags();
       try {
         manager.SetRedlineFlags(flags & ~(RedlineFlags.On | RedlineFlags.Ignore));
@@ -204,7 +224,7 @@ class SwUndoRedline extends SwUndo {
               context,
               cursor,
               this.span.removeText,
-              change.GetRedlineData().GetType(),
+              data.GetType(),
             );
           } finally {
             cursor.pendingCharacterItems.Dispose();
@@ -274,6 +294,7 @@ class SwUndoRedline extends SwUndo {
     this.deletion?.Dispose();
     this.edgeDeletion?.Dispose();
     this.formatting?.Dispose();
+    this.popped?.Dispose();
     this.original?.Dispose();
     super.Dispose();
   }

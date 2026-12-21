@@ -18,6 +18,7 @@ export interface SwTableDeleteRedlines {
     readonly first: SwUndoCursorPosition;
     readonly last: SwUndoCursorPosition;
   }[];
+  readonly layered: readonly SwRangeRedline[];
   readonly cancelled: readonly SwRangeRedline[];
   readonly dummies: readonly SwTextNode[];
 }
@@ -29,6 +30,7 @@ export function CollectTableDeleteRedlines(
 ): SwTableDeleteRedlines | undefined {
   const markers: SwTextNode[] = [],
     dummies: SwTextNode[] = [],
+    layered: SwRangeRedline[] = [],
     cancelled: SwRangeRedline[] = [],
     ranges: SwTableDeleteRedlines["ranges"][number][] = [],
     boxes = new Set<SwTableBox>(),
@@ -47,7 +49,7 @@ export function CollectTableDeleteRedlines(
     if (!first || !last || start.EndOfSectionIndex() - start.GetIndex() !== paragraphs.length + 1)
       return undefined;
     boxes.add(box);
-    const gaps = CollectUntrackedCellRanges(first, last, cancelled);
+    const gaps = CollectUntrackedCellRanges(first, last, cancelled, layered);
     if (!gaps) return undefined;
     ranges.push(...gaps);
     if (columns) {
@@ -76,16 +78,17 @@ export function CollectTableDeleteRedlines(
     )
       dummies.push(record.first);
   }
-  return ranges.length || dummies.length || markers.length || cancelled.length
-    ? { boxes, markers, ranges, dummies, cancelled }
+  return ranges.length || dummies.length || markers.length || cancelled.length || layered.length
+    ? { boxes, markers, ranges, dummies, cancelled, layered }
     : undefined;
 }
 
-/** Returns the uncovered text of a cell, preserving existing deletion redlines. @param first - Leading paragraph. @param last - Trailing paragraph. @param cancelled - Own insertion ranges removed as text. @returns Untracked cell-local ranges, or absence for layered or structural overlaps. */
+/** Returns the uncovered text of a cell, preserving existing deletion redlines. @param first - Leading paragraph. @param last - Trailing paragraph. @param cancelled - Own insertion ranges removed as text. @param layered - Insertions to retain under the new deletion. @returns Untracked cell-local ranges, or absence for layered or structural overlaps. */
 function CollectUntrackedCellRanges(
   first: SwTextNode,
   last: SwTextNode,
   cancelled: SwRangeRedline[],
+  layered: SwRangeRedline[],
 ): SwTableDeleteRedlines["ranges"] | undefined {
   const start = new SwPosition(first),
     end = new SwPosition(last, last.Len()),
@@ -108,16 +111,17 @@ function CollectUntrackedCellRanges(
         return undefined;
       const data = change.GetRedlineData();
       if (data.GetType() === RedlineType.Insert) {
+        if (left.compare(next) < 0 || !ResolveRedlineReviewRange(change, false)) return undefined;
+        // PreAppendForeignRedline also preserves an insertion when combining
+        // is disabled or the original author and timestamp were anonymized.
         const stamp = data.GetTimeStamp();
         if (
           data.GetAuthor() !== access.GetRedlineAuthor() ||
           access.GetRedlineFlags() & RedlineFlags.DontCombineRedlines ||
-          (stamp.GetYear() === 1970 && stamp.GetMonth() === 1 && stamp.GetDay() === 1) ||
-          left.compare(next) < 0 ||
-          !ResolveRedlineReviewRange(change, false)
+          (stamp.GetYear() === 1970 && stamp.GetMonth() === 1 && stamp.GetDay() === 1)
         )
-          return undefined;
-        cancelled.push(change);
+          layered.push(change);
+        else cancelled.push(change);
       } else if (data.GetType() !== RedlineType.Delete) return undefined;
       if (next.compare(left) < 0) ranges.push(DescribeCellRange(next, left));
       if (next.compare(right) < 0) next = right;
