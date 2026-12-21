@@ -1,10 +1,11 @@
 ---
 id: "202612211938-5CNXWB"
 title: "Align Writer clipboard paste for nested table content"
-status: "DOING"
+result_summary: "Aligned Writer nested table paste with the first-paragraph rule and retained cell history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-paste.test.ts"
   findings:
     - "Both failing cases now pass with history checks. Protected nested cells resist replacement."
-commit: null
+commit:
+  hash: "3f9c90f46109b96153d03174f4f31cc582e0baa2"
+  message: "🐛 5CNXWB code: preserve nested Writer table contents and first-paragraph paste placement"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer relative paste of nested table cells and undo."
+  -
+    author: "CODER"
+    body: "Verified: Writer nested table paste passed 105 targeted unit checks and 17 Chrome scenarios including undo and redo."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 3f9c90f46 using 105 targeted unit tests, 17 Chrome clipboard and selection scenarios, scoped lint, build and typecheck."
+  -
+    type: "status"
+    at: "2026-12-21T19:46:41.431Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer nested table paste passed 105 targeted unit checks and 17 Chrome scenarios including undo and redo."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:45:33.472Z"
+doc_updated_at: "2026-12-21T19:46:41.431Z"
 doc_updated_by: "CODER"
 description: "Verify existing Writer table paste with nested source and destination cell blocks against LibreOffice. Correct replacement, ownership and undo behavior with targeted tests."
 sections:
