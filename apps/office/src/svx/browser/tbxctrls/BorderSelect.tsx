@@ -1,5 +1,6 @@
 /** @fileoverview Shared SVX browser toolbox border popup and line-style list over actual native item dispatch,using the Writer popup lifecycle and caller-supplied common toolbar styling. */
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
 import {
   DispatchBorderItem,
@@ -118,7 +119,7 @@ export function BorderSelect({
             }
           }
         >
-          ▾
+          <ToolboxDropdownArrow />
         </summary>
         {open && (
           <div

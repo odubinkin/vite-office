@@ -1,4 +1,7 @@
 /** @fileoverview Native Calc zoom slider and percentage status controls. */
+import increase from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoomin_10.svg";
+import decrease from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoomout_10.svg";
+import thumb from "../../../icon-themes/colibre_dark_svg/svx/res/slidezoombutton_10.svg";
 import { useState } from "react";
 import {
   CommandPopupMenu,
@@ -15,8 +18,10 @@ import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 
 const sliderCenter = 100;
 const sliderEnd = 2 * sliderCenter;
+// scalc/statusbar/statusbar.xml reserves 130 pixels, including 20 at each end.
+const trackWidth = 130 - 2 * 20;
 const snappingPixels = 5;
-const button = "rounded px-1.5 py-0.5 hover:bg-slate-800 disabled:hover:bg-transparent";
+const stepButton = "grid size-5 place-items-center rounded hover:bg-slate-800 disabled:opacity-40";
 
 const popupEntries = [
   ["page", "Entire Page", SvxZoomType.WHOLEPAGE, 0, SvxZoomEnableFlags.WHOLEPAGE],
@@ -55,80 +60,149 @@ export function CalcZoomStatus({ source }: { readonly source: BrowserCommandSour
     if (bounded !== current) source.Execute(".uno:ZoomSlider", [new SvxZoomSliderItem(bounded)]);
   }
 
+  /** Converts a percentage to the pixel occupied by the native slider image. @param value - Zoom percentage. @returns Offset from track start. */
+  function zoomOffset(value: number): number {
+    const half = trackWidth / 2;
+    const left = value <= sliderCenter;
+    const rate = Math.floor((1000 * half) / (left ? sliderCenter - min : max - sliderCenter));
+    return (left ? 0 : half) + Math.floor(((value - (left ? min : sliderCenter)) * rate) / 1000);
+  }
+
+  /** Implements Offset2Zoom with the native integer pixels and thousandths per pixel. @param offset - Track pixel. @returns Nothing. */
+  function applyOffset(offset: number): void {
+    const half = trackWidth / 2;
+    const snap = item.GetSnappingPoints().find(
+      /** Matches the painted tick. @param point - Zoom percentage. @returns Whether within the snap radius. */
+      (point) => Math.abs(zoomOffset(point) - offset) < snappingPixels,
+    );
+    const left = offset < half;
+    const rate = Math.floor((1000 * (left ? sliderCenter - min : max - sliderCenter)) / half);
+    apply(
+      snap ??
+        (left ? min : sliderCenter) + Math.floor(((left ? offset : offset - half) * rate) / 1000),
+    );
+  }
+
+  /** Reads the painted track independently of the platform range thumb width. @param input - Mounted slider. @param x - Client coordinate. @returns Nothing. */
+  function seek(input: HTMLInputElement, x: number): void {
+    const bounds = input.getBoundingClientRect();
+    if (bounds.width && x >= bounds.left && x <= bounds.right)
+      applyOffset(Math.round(((x - bounds.left) * trackWidth) / bounds.width));
+  }
+
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center">
       <button
         type="button"
-        className={button}
+        className={stepButton}
+        title="Zoom Out"
         aria-label="Zoom out"
         disabled={!slider.enabled || current <= min}
         onClick={
           /** Applies the original step down. @returns Nothing. */ () => apply(zoomOut(current))
         }
       >
-        −
+        <img src={decrease} width="10" height="10" alt="" draggable={false} />
       </button>
-      <input
-        type="range"
-        className="h-3 w-24 accent-sky-500"
-        aria-label="Zoom slider"
-        aria-valuetext={`${current}%`}
-        min={0}
-        max={sliderEnd}
-        step="any"
-        value={zoomPosition(current, min, max)}
-        disabled={!slider.enabled}
-        onChange={
-          /** Picks a percentage from the browser slider, including native snap points. @param event - Range input event. @returns Nothing. */
-          (event) => {
-            const { clientWidth, valueAsNumber: position } = event.currentTarget;
-            const snap = item.GetSnappingPoints().find(
-              /** Finds the nearest available snap point in device pixels. @param point - Native zoom snap. @returns Whether the thumb is near the point. */
-              (point) =>
-                Math.abs(zoomPosition(point, min, max) - position) <
-                (snappingPixels * sliderEnd) / (clientWidth || 96),
-            );
-            const percent =
-              position < sliderCenter
-                ? min + (position * (sliderCenter - min)) / sliderCenter
-                : sliderCenter + ((position - sliderCenter) * (max - sliderCenter)) / sliderCenter;
-            apply(snap ?? Math.trunc(percent));
+      <div
+        className="relative flex h-5 items-center focus-within:outline"
+        style={{ width: trackWidth }}
+      >
+        <span aria-hidden="true" className="h-px w-full bg-slate-400 shadow-[0_1px_#475569]" />
+        {item.GetSnappingPoints().map(
+          /** Draws the native zoom snap mark behind the thumb. @param point - Zoom percentage. @returns Tick. */
+          (point) => (
+            <span
+              aria-hidden="true"
+              key={point}
+              className="absolute h-[5px] w-[2px] -translate-x-1/2 bg-slate-400"
+              style={{ left: zoomOffset(point) }}
+            />
+          ),
+        )}
+        <img
+          alt=""
+          draggable={false}
+          src={thumb}
+          width="10"
+          height="10"
+          className="absolute -translate-x-1/2"
+          style={{ left: zoomOffset(current) }}
+        />
+        <input
+          type="range"
+          className="absolute inset-0 size-full touch-none opacity-0"
+          aria-label="Zoom slider"
+          aria-valuetext={`${current}%`}
+          min={0}
+          max={sliderEnd}
+          step="any"
+          value={zoomPosition(current, min, max)}
+          disabled={!slider.enabled}
+          onPointerDown={
+            /** Starts dragging only from within the active track. @param event - Device press. @returns Nothing. */
+            (event) => {
+              if (event.button !== 0 || !slider.enabled) return;
+              event.preventDefault();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              seek(event.currentTarget, event.clientX);
+            }
           }
-        }
-        onKeyDown={
-          /** Keeps arrow and paging movement in percentage units. @param event - Native slider key. @returns Nothing. */
-          (event) => {
-            const offsets: Record<string, number> = {
-              ArrowLeft: -1,
-              ArrowDown: -1,
-              ArrowRight: 1,
-              ArrowUp: 1,
-              PageDown: -10,
-              PageUp: 10,
-              Home: min - current,
-              End: max - current,
-            };
-            const offset = offsets[event.key];
-            if (offset === undefined) return;
-            event.preventDefault();
-            apply(current + offset);
+          onPointerMove={
+            /** Tracks the pressed pointer while it remains within the slider. @param event - Device movement. @returns Nothing. */
+            (event) => {
+              if (
+                event.buttons === 1 &&
+                slider.enabled &&
+                event.currentTarget.hasPointerCapture(event.pointerId)
+              )
+                seek(event.currentTarget, event.clientX);
+            }
           }
-        }
-      />
+          onChange={
+            /** Handles direct range input from accessibility devices. @param event - Range input event. @returns Nothing. */
+            (event) => {
+              const position = event.currentTarget.valueAsNumber;
+              if (position === sliderEnd) apply(max);
+              else applyOffset(Math.round((position * trackWidth) / sliderEnd));
+            }
+          }
+          onKeyDown={
+            /** Keeps arrow and paging movement in percentage units. @param event - Native slider key. @returns Nothing. */
+            (event) => {
+              const offsets: Record<string, number> = {
+                ArrowLeft: -1,
+                ArrowDown: -1,
+                ArrowRight: 1,
+                ArrowUp: 1,
+                PageDown: -10,
+                PageUp: 10,
+                Home: min - current,
+                End: max - current,
+              };
+              const offset = offsets[event.key];
+              if (offset === undefined) return;
+              event.preventDefault();
+              apply(current + offset);
+            }
+          }
+        />
+      </div>
       <button
         type="button"
-        className={button}
+        className={stepButton}
+        title="Zoom In"
         aria-label="Zoom in"
         disabled={!slider.enabled || current >= max}
         onClick={
           /** Applies the original step up. @returns Nothing. */ () => apply(zoomIn(current))
         }
       >
-        +
+        <img src={increase} width="10" height="10" alt="" draggable={false} />
       </button>
       <button
         type="button"
-        className={`${button} min-w-11 text-right tabular-nums`}
+        className="w-[35px] rounded py-0.5 text-center tabular-nums hover:bg-slate-800 disabled:hover:bg-transparent"
         aria-label={`Zoom: ${zoomItem.GetValue()}%`}
         aria-haspopup="menu"
         disabled={!zoom.enabled}

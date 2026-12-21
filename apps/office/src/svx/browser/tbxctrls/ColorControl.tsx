@@ -1,6 +1,7 @@
 /** @fileoverview Shared browser palette for suite color commands. */
 import { Baseline, Highlighter } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { ToolboxDropdownArrow } from "../../../vcl/browser/ToolboxDropdownArrow";
 import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
 import PALETTES from "./color-palettes.json" with { type: "json" };
 /** Native StyleSettings default consumed by PaletteManager::mnMaxRecentColors; browser style preference editing remains unported. */
@@ -103,7 +104,7 @@ export function ColorControl({
           }
           className="flex h-7 w-5 cursor-pointer list-none items-center justify-center rounded-r border border-l-0 border-slate-300 bg-white text-xs"
         >
-          ▾
+          <ToolboxDropdownArrow />
         </summary>
         {open && (
           <div

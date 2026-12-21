@@ -53,7 +53,10 @@ it("uses the shared toolbar preset control with original twelve entries and real
     );
     fireEvent.click(button);
     expect(box(s, 2, 2).GetBottom()?.GetWidth()).toBe(15);
-    fireEvent.click(screen.getByText("▾", { selector: `summary[aria-label="${label} presets"]` }));
+    const presets = screen.getByLabelText(`${label} presets`);
+    expect(presets.textContent).toBe("");
+    expect(presets.querySelector("svg")).not.toBeNull();
+    fireEvent.click(presets);
     fireEvent.click(screen.getByRole("button", { name: "Criss-Cross Border" }));
     expect(document.querySelectorAll("[data-calc-diagonal]")).toHaveLength(2);
     for (const which of [141, 142])

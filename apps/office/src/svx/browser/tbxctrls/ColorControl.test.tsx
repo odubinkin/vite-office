@@ -19,6 +19,9 @@ it("retains the native twelve-entry recent bound and RGB equality in the actual 
       onColor,
     },
     mounted = render(<ColorControl {...props} />);
+  const trigger = screen.getByLabelText("Font Color palette");
+  expect(trigger.textContent).toBe("");
+  expect(trigger.querySelector("svg")).not.toBeNull();
   for (const color of [
     ...Array.from(
       { length: 12 },
