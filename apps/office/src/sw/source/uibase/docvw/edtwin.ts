@@ -557,27 +557,26 @@ export class SwEditWin {
 
   /** Handles represented paragraph Tab with native numbering, cell and ordinary text priority. @param shift - Promote, previous-cell or consumed body no-op direction. @returns Whether Writer owns the key, including supported boundary no-ops. */
   public HandleTab(shift = false): boolean {
-    const point = this.m_rView.GetWrtShell().getShellCursor().GetPoint(),
-      node = point.GetNode() as SwTextNode;
-    if (node.GetNumRule() !== undefined && point.GetContentIndex() === 0) {
+    const shell = this.m_rView.GetWrtShell(),
+      point = shell.getShellCursor().GetPoint(),
+      node = point.GetNode() as SwTextNode,
+      writable = !shell.HasReadonlySel();
+    if (writable && node.GetNumRule() !== undefined && point.GetContentIndex() === 0) {
       this.Complete(
-        shift || numfunc.NumDownChangesIndent(this.m_rView.GetWrtShell())
-          ? this.m_rView.GetWrtShell().NumUpDown(!shift)
-          : this.m_rView.GetWrtShell().Insert("\t"),
+        shift || numfunc.NumDownChangesIndent(shell) ? shell.NumUpDown(!shift) : shell.Insert("\t"),
       );
     } else if (node.StartOfSectionNode() instanceof SwTableBoxStartNode) {
-      this.Complete(
-        shift ? this.m_rView.GetWrtShell().GoPrevCell() : this.m_rView.GetWrtShell().GoNextCell(),
-      );
-    } else {
+      // SwEditWin::KeyInput allows traversal through protected cells but disallows row insertion.
+      this.Complete(shift ? shell.GoPrevCell() : shell.GoNextCell(writable));
+    } else if (writable) {
       const coll = node.GetTextFormatColl();
       if (
         point.GetContentIndex() === 0 &&
         coll.IsAssignedToListLevelOfOutlineStyle() &&
         (shift ? coll.GetAssignedOutlineStyleLevel() > 0 : coll.GetAssignedOutlineStyleLevel() < 9)
       )
-        this.Complete(this.m_rView.GetWrtShell().OutlineUpDown(shift ? -1 : 1));
-      else if (!shift) this.Complete(this.m_rView.GetWrtShell().Insert("\t"));
+        this.Complete(shell.OutlineUpDown(shift ? -1 : 1));
+      else if (!shift) this.Complete(shell.Insert("\t"));
     }
     return true;
   }

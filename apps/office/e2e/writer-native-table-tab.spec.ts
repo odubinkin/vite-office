@@ -1,8 +1,7 @@
 /** @fileoverview Checks native table Tab traversal,append and UndoRedo in real Chromium. */
-import { expect, test } from "@playwright/test";
-test("Writer Tab traverses native cell sections and appends one row with history", /** Checks actual browser keyboard,DOM caret and subsequent typing. @param root0 - Browser fixture. @param root0.page - Chromium page. @returns Completion. */ async ({
-  page,
-}) => {
+import { expect, test, type Page } from "@playwright/test";
+/** Creates a default table using the connected picker. @param page - Writer page. @returns Completion. */
+async function insertTable(page: Page): Promise<void> {
   await page.goto("/writer");
   await page.getByRole("button", { name: "Insert Table" }).click();
   await page
@@ -14,6 +13,12 @@ test("Writer Tab traverses native cell sections and appends one row with history
     .getByRole("dialog", { name: "Insert Table" })
     .getByRole("button", { name: "Insert" })
     .click();
+}
+
+test("Writer Tab traverses native cell sections and appends one row with history", /** Checks actual browser keyboard,DOM caret and subsequent typing. @param root0 - Browser fixture. @param root0.page - Chromium page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
   const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true }),
     second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true }),
     third = page.getByLabel("Row 2 column 1 paragraph 1", { exact: true }),
@@ -63,4 +68,47 @@ test("Writer Tab traverses native cell sections and appends one row with history
   await expect(last).toHaveText("ZJKL");
   await expect(fresh).toHaveText("New");
   await expect(page.getByRole("textbox", { name: "Writer document text" })).toHaveText("");
+});
+
+test("Tab promotes a text selection to boxes and preserves its anchor on reversal", /** Crosses a cell boundary with a marked range. @param fixtures - Fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.insertText("First");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Tab");
+  const boxes = page.locator("[data-writer-editor-selected]");
+  await expect(boxes).toHaveCount(2, { timeout: 2000 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(boxes).toHaveCount(1, { timeout: 2000 });
+  await page.keyboard.press("Tab");
+  await expect(boxes).toHaveCount(2, { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(boxes).toHaveCount(0);
+  await expect(first).toHaveText("First");
+});
+
+test("Tab cannot append a row from a protected final cell", /** Verifies protection and reverse travel. @param fixtures - Fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+  await last.click();
+  await page.keyboard.insertText("Locked");
+  await page.getByRole("button", { name: "Protect Cells", exact: true }).click();
+  await last.click();
+  await expect(last).toHaveAttribute("aria-readonly", "true", { timeout: 2000 });
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Row 3 column 1 paragraph 1", { exact: true })).toHaveCount(0, {
+    timeout: 1500,
+  });
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.insertText("Previous");
+  await expect(page.getByLabel("Row 2 column 1 paragraph 1", { exact: true })).toHaveText(
+    "Previous",
+    { timeout: 2000 },
+  );
+  await expect(last).toHaveText("Locked");
 });

@@ -241,6 +241,34 @@ describe("native ordinary paragraph Tab", /** Registers native ownership and his
       f.shell.Close();
     },
   );
+  it("traverses protected numbered cells without changing the list or appending rows", /** Exercises both directions and the final boundary. @returns Nothing. */ () => {
+    const f = fixture();
+    try {
+      for (const cell of [f.cell, f.neighbor]) {
+        place(f, cell);
+        f.shell.SetParagraphListKind("numbered");
+        cell.SetAttrListLevel(2);
+        expect(f.shell.ProtectCells()).toBe(true);
+      }
+      f.doc.GetUndoManager().Clear();
+      place(f, f.cell);
+      expect(f.shell.HasReadonlySel()).toBe(true);
+      f.edit.HandleTab();
+      expect(f.shell.GetActiveParagraph().GetIndex()).toBe(f.neighbor.GetIndex());
+      expect(f.cell.GetActualListLevel()).toBe(2);
+      f.edit.HandleTab(true);
+      expect(f.shell.GetActiveParagraph().GetIndex()).toBe(f.cell.GetIndex());
+      expect(f.neighbor.GetActualListLevel()).toBe(2);
+      place(f, f.neighbor, 3);
+      f.edit.HandleTab();
+      expect(f.table.GetTabLines()).toHaveLength(1);
+      expect(f.shell.GetActiveParagraph().GetIndex()).toBe(f.neighbor.GetIndex());
+      expect(f.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(3);
+      expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    } finally {
+      f.shell.Close();
+    }
+  });
   it("uses cell traversal away from the start of an outline paragraph", /** Checks table navigation with an inherited outline rule and a mid-paragraph caret. @returns Nothing. */ () => {
     const f = fixture();
     place(f, f.cell);
