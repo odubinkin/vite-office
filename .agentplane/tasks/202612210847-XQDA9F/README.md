@@ -1,10 +1,11 @@
 ---
 id: "202612210847-XQDA9F"
 title: "Keep Writer viewport and caret aligned while editing long documents"
-status: "DOING"
+result_summary: "Aligned Writer caret visibility on later pages for editing, formatting and history."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -38,11 +39,16 @@ quality_review:
     - "apps/office/e2e/writer-viewport.spec.ts"
   findings:
     - "Actual selection rect, document scroll offsets and strong formatting after undo and redo were verified in Chrome."
-commit: null
+commit:
+  hash: "8511d4925571055ffe5d61e7fdc00fad7336f9e3"
+  message: "🐛 XQDA9F code: reveal the Writer caret after editing and repagination"
 comments:
   -
     author: "CODER"
     body: "Start: Compare cursor visibility after connected edits and history commands on later Writer pages with native source behavior."
+  -
+    author: "CODER"
+    body: "Verified: Focused edits keep the insertion line visible after Writer repagination without disturbing the scroll position of an already visible line."
 events:
   -
     type: "status"
@@ -57,8 +63,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8511d4925 in 11 focused Chrome scenarios, 34 Writer unit checks, scoped ESLint, office types and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T08:57:04.951Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Focused edits keep the insertion line visible after Writer repagination without disturbing the scroll position of an already visible line."
 doc_version: 3
-doc_updated_at: "2026-12-21T08:55:40.880Z"
+doc_updated_at: "2026-12-21T08:57:04.952Z"
 doc_updated_by: "CODER"
 description: "Audit already connected Writer edit, formatting and history operations on later pages against Writer cursor behavior, correcting reproduced scrolling and selection defects. Exclude dialog and file workflows."
 sections:
