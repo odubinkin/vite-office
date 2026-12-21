@@ -1,10 +1,11 @@
 ---
 id: "202612212007-1ZKP35"
 title: "Audit Writer table row and column selection gestures"
-status: "DOING"
+result_summary: "Aligned Writer nested border gestures and outer row selection."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/frmedt/native-table-mouse.test.ts"
   findings:
     - "Chrome verified both dimensions and undo in a nested ODT. Unit tests cover direct text after a child table and no direct text."
-commit: null
+commit:
+  hash: "50cf8305397656734369d71907acde7c81ff1534"
+  message: "🐛 1ZKP35 code: separate Writer outer selection from nested table border tracking"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table row and column selection gestures, modifiers and focus."
+  -
+    author: "CODER"
+    body: "Verified: Verified 126 focused Writer tests and 9 Chrome cases including nested column and row dragging with undo."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 50cf83053 with 126 focused Writer tests, 9 Chrome cases, typecheck, build, scoped lint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T20:16:12.405Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 126 focused Writer tests and 9 Chrome cases including nested column and row dragging with undo."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:15:03.481Z"
+doc_updated_at: "2026-12-21T20:16:12.405Z"
 doc_updated_by: "CODER"
 description: "Check how connected Writer table edge, cell selection and modified pointer gestures interact with merged cells, keyboard and caret focus. Compare with upstream and fix confirmed differences with targeted checks."
 sections:
