@@ -515,7 +515,7 @@ export class SwWrtShell extends SwFEShell {
             this.MoveStartText();
             this.cursor.SetMark();
             this.cursor.MoveSection(false);
-          }
+          } else this.TrySelectOuterTable();
         } else {
           const cursor = this.getShellCursor();
           if (cursor.HasMark() && cursor.GetPoint() === cursor.End()) cursor.Exchange();

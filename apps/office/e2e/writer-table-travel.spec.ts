@@ -605,3 +605,48 @@ test("Shift travel preserves the single box after horizontal reversal and releas
   await page.keyboard.type("X");
   await expect(page.getByText("XAlpha01", { exact: true })).toBeVisible({ timeout: 2000 });
 });
+
+test("Ctrl+A expands a nested table through its enclosing table to the body", /** Checks successive table owners in an imported document. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("Body");
+  const outer = doc.nodes.MakeTableNode("Outer", { width: 6000 }, doc.paragraphs[0]);
+  for (let i = 0; i < 3; i++) outer.AddColumnWidth(2000);
+  const [left, box, right] = doc.nodes.AppendTableRow(outer, 3).GetTabBoxes();
+  if (!left || !box || !right) throw new Error("Missing outer boxes");
+  left.GetParagraphs()[0]?.SetText("Left");
+  right.GetParagraphs()[0]?.SetText("Right");
+  const placeholder = box.GetParagraphs()[0];
+  const inner = doc.nodes.MakeTableNodeBefore(box.GetStartNode().EndOfSectionNode(), "Inner", {
+    width: 1800,
+  });
+  inner.AddColumnWidth(900);
+  inner.AddColumnWidth(900);
+  const cells = doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
+  cells[0]?.GetParagraphs()[0]?.SetText("Inside1");
+  cells[1]?.GetParagraphs()[0]?.SetText("Inside2");
+  placeholder?.SetText("Before");
+  doc.nodes.AppendTableCellParagraph(box).SetText("After");
+  await openTables(page, doc);
+  await page.getByText("Inside1", { exact: true }).click();
+  const selected = '[data-writer-editor-selected="true"]',
+    inside = page.getByRole("table", { name: "Inner", exact: true }).locator(selected);
+  await page.keyboard.press("Control+a");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("Inside1");
+  await page.keyboard.press("Control+a");
+  await expect(inside).toHaveCount(2);
+  await page.keyboard.press("Control+a");
+  await expect(page.locator(selected)).toHaveCount(0);
+  const cellText = await page.evaluate(() => getSelection()?.toString());
+  expect(cellText).toContain("Before");
+  expect(cellText).toContain("Inside2");
+  expect(cellText).toContain("After");
+  expect(cellText).not.toContain("Right");
+  await page.keyboard.press("Control+a");
+  await expect(page.locator(selected)).toHaveCount(3);
+  await expect(inside).toHaveCount(0);
+  await page.keyboard.press("Control+a");
+  await expect(page.locator(selected)).toHaveCount(0);
+  expect(await page.evaluate(() => getSelection()?.toString())).toContain("Body");
+});

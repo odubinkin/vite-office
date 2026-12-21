@@ -399,3 +399,44 @@ it("deletes leading and consecutive trailing tables in one extended selection", 
     f.shell.Close();
   }
 });
+
+it.each([0, 2, 3])(
+  "expands a nested table occupying outer box %i to its enclosing table",
+  /** Verifies ownership when selection endpoints belong to child boxes. @param index - Outer box index. @returns Nothing. */ (
+    index,
+  ) => {
+    const f = fixture(),
+      boxes = f.table
+        .GetTabLines()
+        .flatMap(
+          /** Reads physical boxes. @param line - Table row. @returns Row boxes. */ (line) =>
+            line.GetTabBoxes(),
+        ),
+      box = required(boxes[index]);
+    const inner = f.doc.nodes.MakeTableNodeBefore(
+      box.GetStartNode().EndOfSectionNode(),
+      "Inner",
+      {},
+    );
+    inner.AddColumnWidth(1000);
+    inner.AddColumnWidth(1000);
+    const cells = f.doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
+    const first = required(required(cells[0]).GetParagraphs()[0]);
+    first.SetText("Inside");
+    required(required(cells[1]).GetParagraphs()[0]).SetText("End");
+    for (const text of [required(f.cells[index]), ...(index === 3 ? [f.lastTail] : [])])
+      f.doc.nodes.RemoveNode(text.GetIndex(), 1, true);
+    place(f, first, 1);
+    f.edit.SelectAll();
+    f.edit.SelectAll();
+    expect(f.shell.GetTableSel()).toHaveLength(2);
+    f.edit.SelectAll();
+    expect(f.shell.GetTableSel()).toHaveLength(4);
+    expect(f.shell.HasWholeTabSelection()).toBe(true);
+    expect(f.shell.IsCursorInTable() === f.table.GetTableNode()).toBe(true);
+    f.edit.SelectAll();
+    expect(f.shell.HasBoxSelection()).toBe(false);
+    point(f, f.after, 5);
+    expect(f.shell.getShellCursor().GetMark().GetNode()).toBe(f.body);
+  },
+);

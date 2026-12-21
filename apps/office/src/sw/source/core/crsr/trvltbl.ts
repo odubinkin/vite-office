@@ -533,7 +533,7 @@ export abstract class SwCursorShell extends SwViewShell {
     const cursor = this.getShellCursor();
     for (const direction of [-1, 1]) {
       const bound = direction < 0 ? cursor.Start() : cursor.End();
-      const table = bound.GetNode().FindTableNode();
+      const table = this.tableCursor ? this.IsCursorInTable() : bound.GetNode().FindTableNode();
       if (!table) continue;
       const parent = FindTextStart(table);
       const nodes = parent.GetNodes();
@@ -681,7 +681,16 @@ export abstract class SwCursorShell extends SwViewShell {
   /** Selects all native table contents from first to last content node. @returns Whether selected. */
   public SelTable(): boolean {
     const table = this.IsCursorInTable()?.GetTable();
-    if (table === undefined) return false;
+    return table !== undefined && this.SelectTableContents(table, false);
+  }
+  /** Selects the containing table when the enclosing cell has no paragraph of its own. @returns Whether a parent table exists. */
+  protected TrySelectOuterTable(): boolean {
+    const outer = this.IsCursorInTable()?.GetTableBox()?.GetStartNode().FindTableNode();
+    if (!outer) return false;
+    return this.SelectTableContents(outer.GetTable(), true);
+  }
+  /** Keeps the selected boxes independent of nested content at either edge. @param table - Selection owner. @param outer - Use the enclosing table cursor from SwCursorShell::TrySelectOuterTable. @returns Whether boxes were selected. */
+  private SelectTableContents(table: SwTable, outer: boolean): boolean {
     const boxes = table
       .GetTabLines()
       .flatMap(
@@ -694,10 +703,11 @@ export abstract class SwCursorShell extends SwViewShell {
       first = (boxes[0] as SwTableBox).GetParagraphs()[0] as SwTextNode,
       last = (boxes.at(-1) as SwTableBox).GetParagraphs().at(-1) as SwTextNode;
     cursor.DeleteMark();
-    cursor.GetPoint().Assign(first, 0);
+    cursor.GetPoint().Assign(outer ? last : first, 0);
     cursor.SetMark();
-    cursor.GetPoint().Assign(last, last.Len());
+    cursor.GetPoint().Assign(outer ? first : last, outer ? 0 : last.Len());
     cursor.ActualizeSelection(boxes);
+    cursor.IsCursorMovedUpdate();
     this.UpdateTableCursor();
     return true;
   }

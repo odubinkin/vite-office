@@ -1004,6 +1004,10 @@ export abstract class SwFEShell extends SwEditShell {
 
   /** Resolves original boxes from native selected-cell rings. @param table - Connected table. @returns Actual boxes. */
   private GetTableBoxes(table: SwTable): readonly SwTableBox[] {
+    if (this.tableCursor) {
+      this.GetCursor();
+      return [...this.tableCursor.GetSelectedBoxes()];
+    }
     const boxes = table
       .GetTabLines()
       .flatMap(

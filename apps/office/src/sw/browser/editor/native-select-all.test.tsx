@@ -17,8 +17,8 @@ function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("Missing navigation owner");
   return value;
 }
-/** Builds actual mounted multi-paragraph cells. @returns Native view owners. */
-function fixture() {
+/** Builds actual mounted multi-paragraph cells. @param nested - Replace the first paragraph with an inner table. @returns Native view owners. */
+function fixture(nested = false) {
   const session = createWriterDocumentSession();
   sessions.push(session);
   const doc = session.docShell.GetDoc(),
@@ -35,6 +35,16 @@ function fixture() {
   const tail = doc.nodes.AppendTableCellParagraph(required(row.GetTabBoxes()[1]));
   tail.SetText("Tail");
   const after = doc.nodes.MakeTextNode("After");
+  if (nested) {
+    const box = required(row.GetTabBoxes()[0]);
+    const inner = doc.nodes.MakeTableNodeBefore(box.GetStartNode().EndOfSectionNode(), "Inner", {});
+    inner.AddColumnWidth(1500);
+    inner.AddColumnWidth(1500);
+    const cells = doc.nodes.AppendTableRow(inner, 2).GetTabBoxes();
+    required(required(cells[0]).GetParagraphs()[0]).SetText("Inside");
+    required(required(cells[1]).GetParagraphs()[0]).SetText("End");
+    doc.nodes.RemoveNode(first.GetIndex(), 1, true);
+  }
   render(
     <WriterWorkbench
       isActive
@@ -145,4 +155,30 @@ describe("native contextual Select All UI", /** Registers actual DOM and shell s
     expect(f.shell.getShellCursor().GetPoint().GetNode()).toBe(f.after);
     expect(f.shell.getShellCursor().GetMark().GetNode()).toBe(f.body);
   });
+});
+
+it("keeps the outer boxes selected when a nested table owns the first endpoint", /** Replays key events through rendered table sections. @returns Nothing. */ () => {
+  const f = fixture(true),
+    inside = screen.getByText("Inside"),
+    event = { key: "a", ctrlKey: true };
+  select(inside, 1);
+  fireEvent.keyDown(inside, event);
+  fireEvent.keyDown(inside, event);
+  expect(f.shell.IsCursorInTable()?.GetTable() === f.table).toBe(false);
+  expect(f.shell.GetTableSel()).toHaveLength(2);
+  fireEvent.keyDown(inside, event);
+  expect(f.shell.IsCursorInTable()?.GetTable() === f.table).toBe(true);
+  expect(f.shell.GetTableSel()).toHaveLength(2);
+  expect(
+    screen
+      .getByText("Tail")
+      .closest("[data-writer-table-box]")
+      ?.getAttribute("data-writer-editor-selected"),
+  ).toBe("true");
+  expect(
+    inside.closest("[data-writer-table-box]")?.hasAttribute("data-writer-editor-selected"),
+  ).toBe(false);
+  fireEvent.keyDown(inside, event);
+  expect(f.shell.HasBoxSelection()).toBe(false);
+  expect(window.getSelection()?.toString()).toContain("After");
 });
