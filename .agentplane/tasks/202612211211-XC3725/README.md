@@ -1,10 +1,11 @@
 ---
 id: "202612211211-XC3725"
 title: "Align Escape cancellation of active Writer text and table selections"
-status: "DOING"
+result_summary: "Aligned Escape cancellation for Writer table and text selections."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
   findings:
     - "Table mode and multiple cursor ranges remain shell-owned. The next insertion preserves cell content and Escape creates no undo action."
-commit: null
+commit:
+  hash: "97276a65a13598fe395910f7a2ee737578d2e18e"
+  message: "🐛 XC3725 code: collapse Writer cell and text selections at the active endpoint on Escape"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer selection ownership and Escape."
+  -
+    author: "CODER"
+    body: "Verified: Writer Escape behavior passed targeted keyboard, pointer and selection history checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 97276a65a against Writer selection behavior with 62 unit checks and targeted Chrome tests, typecheck and lint."
+  -
+    type: "status"
+    at: "2026-12-21T12:16:42.273Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer Escape behavior passed targeted keyboard, pointer and selection history checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:15:25.068Z"
+doc_updated_at: "2026-12-21T12:16:42.284Z"
 doc_updated_by: "CODER"
 description: "Verify and correct Escape behavior for existing Writer text and cell selections against native EnterStdMode. Preserve menus, drag ownership and file workflows."
 sections:
