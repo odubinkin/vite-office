@@ -445,6 +445,8 @@ export class CalcViewport {
     this.current = {
       ...this.current,
       pixelsPerTwip: factor,
+      bodyWidth,
+      bodyHeight,
       firstColumn,
       firstRow,
       columns: columnAtPixel(table, x + bodyWidth, document.MaxCol(), factor) - firstColumn + 2,

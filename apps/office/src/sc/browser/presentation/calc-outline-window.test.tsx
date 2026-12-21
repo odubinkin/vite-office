@@ -80,6 +80,15 @@ it("places group controls in both fixed and movable panes and reserves header sp
   const first = within(row).getByRole("button", { name: "Collapse rows 1–2" });
   const trailing = within(row).getByRole("button", { name: "Collapse rows 6–8" });
   expect(first.parentElement).not.toBe(trailing.parentElement);
+  const header = within(row).getByRole("button", { name: "Row outline level 1" });
+  first.focus();
+  fireEvent.keyDown(first, { key: "ArrowDown" });
+  expect(header).toHaveFocus();
+  trailing.focus();
+  fireEvent.keyDown(trailing, { key: "Tab" });
+  expect(trailing).toHaveFocus();
+  fireEvent.keyDown(trailing, { key: "ArrowUp" });
+  expect(trailing).toHaveFocus();
   expect((first.parentElement as HTMLElement).style.height).toBe(
     `${controller.viewport.frozenRows?.pixels}px`,
   );
@@ -115,4 +124,49 @@ it("uses the view's outline option and leaves filtered rows hidden on expansion"
   controller.viewData.GetOptions().SetOption(ViewOption.OUTLINER, false);
   expect(calcGridInsets(controller.viewData, 22).rowGutter).toBe(0);
   session.Close();
+});
+
+it("mirrors horizontal outline movement without reversing logical Tab order", /** Exercises actual nested RTL column and row groups. @returns Nothing. */ () => {
+  const session = createCalcSession();
+  const { controller, frame, fileWorkflows, sheetWorkflows } = session;
+  try {
+    const sheet = controller.shell.GetDocument().FetchTable(0);
+    assert(sheet);
+    sheet.SetLayoutRTL(true);
+    const outline = sheet.StartOutlineTable();
+    for (const axis of [outline.GetColArray(), outline.GetRowArray()]) {
+      axis.Insert(0, 3);
+      axis.Insert(1, 2);
+      axis.Insert(5, 6);
+    }
+    controller.MeasureViewport(0, 0, 1000, 690);
+    render(<CalcWorkbench {...{ controller, frame, fileWorkflows, sheetWorkflows }} />);
+    const parent = screen.getByRole("button", { name: "Collapse columns A–D" });
+    const child = screen.getByRole("button", { name: "Collapse columns B–C" });
+    const other = screen.getByRole("button", { name: "Collapse columns F–G" });
+    parent.focus();
+    fireEvent.keyDown(parent, { key: "ArrowLeft" });
+    expect(other).toHaveFocus();
+    fireEvent.keyDown(other, { key: "ArrowDown" });
+    expect(other).toHaveFocus();
+    fireEvent.keyDown(other, { key: "ArrowRight" });
+    expect(parent).toHaveFocus();
+    fireEvent.keyDown(parent, { key: "Tab" });
+    expect(other).toHaveFocus();
+    fireEvent.keyDown(other, { key: "Tab", shiftKey: true });
+    expect(parent).toHaveFocus();
+    fireEvent.keyDown(parent, { key: "ArrowDown" });
+    expect(child).toHaveFocus();
+    fireEvent.keyDown(child, { key: "ArrowUp" });
+    expect(parent).toHaveFocus();
+    const rows = screen.getByRole("button", { name: "Collapse rows 1–4" });
+    rows.focus();
+    fireEvent.keyDown(rows, { key: "ArrowLeft" });
+    const nested = screen.getByRole("button", { name: "Collapse rows 2–3" });
+    expect(nested).toHaveFocus();
+    fireEvent.keyDown(nested, { key: "ArrowRight" });
+    expect(rows).toHaveFocus();
+  } finally {
+    session.Close();
+  }
 });

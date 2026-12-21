@@ -27,6 +27,9 @@ export interface CalcSplitBand {
 export const CALC_SPLIT_HANDLE_SIZE = 5;
 /** Logical visible rectangle and measured browser dimensions; this contains no cell data. */
 export interface CalcGridViewport {
+  /** Measured scrolling pane dimensions before adding paint overscan. */
+  readonly bodyWidth?: number;
+  readonly bodyHeight?: number;
   readonly pixelsPerTwip?: number;
   readonly firstColumn: number;
   readonly firstRow: number;
@@ -94,6 +97,7 @@ export interface CalcPaintBand {
 /** Converts one worksheet axis between the clipped browser grid and document coordinates. */
 export class CalcGridAxis {
   readonly bands: readonly CalcPaintBand[];
+  readonly movingSize: number | undefined;
   private readonly pixels: typeof columnPixels;
   private readonly atPixel: typeof columnAtPixel;
   private readonly first: number;
@@ -108,6 +112,7 @@ export class CalcGridAxis {
     private readonly maximum: number,
     private readonly factor = viewport.pixelsPerTwip ?? 1 / 15,
   ) {
+    this.movingSize = horizontal ? viewport.bodyWidth : viewport.bodyHeight;
     this.pixels = horizontal ? columnPixels : rowPixels;
     this.atPixel = horizontal ? columnAtPixel : rowAtPixel;
     const visible = horizontal ? visibleColumns : visibleRows;

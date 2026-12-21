@@ -918,6 +918,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       {captions}
       {rowGutter > 0 && rowOutline && props.onOutline && (
         <ScOutlineWindow
+          grid={grid}
           columns={false}
           table={table}
           tree={rowOutline}
@@ -935,6 +936,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
       )}
       {columnGutter > 0 && columnOutline && props.onOutline && (
         <ScOutlineWindow
+          grid={grid}
           columns
           table={table}
           tree={columnOutline}
