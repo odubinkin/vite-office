@@ -1,10 +1,11 @@
 ---
 id: "202612212055-52YTT0"
 title: "Audit deletion of pending Writer table insertions"
-status: "DOING"
+result_summary: "Aligned Writer tracked deletion of pending same-author row and cell insertions."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
   findings:
     - "The tdf#150666 browser sequence passes after restoring Delete Rows admission. Mixed text and column cancellation pass focused checks."
-commit: null
+commit:
+  hash: "f23053a5eae96bdd9cdff428714ac4cea1e776ab"
+  message: "🐛 52YTT0 code: allow deletion of the author's pending Writer table insertions"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer deletion of pending table insertions by the original author."
+  -
+    author: "CODER"
+    body: "Verified: Writer cancellation of pending table insertions passed 56 focused tests, five Chrome scenarios, typecheck, build and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f23053a5e with 56 focused Writer tests, five Chrome scenarios, build, typecheck, ESLint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T21:02:00.497Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer cancellation of pending table insertions passed 56 focused tests, five Chrome scenarios, typecheck, build and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:00:53.256Z"
+doc_updated_at: "2026-12-21T21:02:00.498Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer Delete Rows and Delete Columns with upstream for pending insertions made by the same author. Align confirmed command state, change tracking and history behavior with focused regressions."
 sections:
