@@ -1,10 +1,11 @@
 ---
 id: "202612211259-RAFCAR"
 title: "Audit connected Calc row and column header gestures"
-status: "DOING"
+result_summary: "Aligned Calc header selection and resize feedback across panes"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/calc/xlsx-frozen-grid.spec.ts"
   findings:
     - "Both split and frozen headers now use the active orthogonal origin. RTL width and live drag measurements share one geometry calculation."
-commit: null
+commit:
+  hash: "9504e03a3ab1b64cca1bf8df158e65282d3509ec"
+  message: "🐛 RAFCAR code: align Calc header selection and resize tracking with native panes"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc row and column header gesture behavior."
+  -
+    author: "CODER"
+    body: "Verified: targeted Calc pointer and pane tests, browser checks, typecheck and lint passed."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9504e03a3 with 28 focused Calc unit and 22 targeted Chrome checks plus build, typecheck, scoped ESLint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T13:18:00.762Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: targeted Calc pointer and pane tests, browser checks, typecheck and lint passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:15:42.485Z"
+doc_updated_at: "2026-12-21T13:18:00.764Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc header selection and resizing gestures with native header handling. Check modifiers, dragging, focus and selection state. Correct verified differences within connected interactions."
 sections:
