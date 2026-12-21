@@ -139,7 +139,14 @@ it("tracks the actual table over its enclosing heading only in the matching root
     )?.contents[0]?.id;
     assert(tableId);
     assert(headingId);
+    expect(tree.GotoContent(headingId)).toBe(true);
+    expect(tree.SelectToContent(tableId)).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetNode() === heading).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetContentIndex()).toBe(heading.Len());
+    expect(shell.GetCursor().GetMark().GetContentIndex()).toBe(0);
     expect(tree.GotoContent(tableId)).toBe(true);
+    expect(tree.SelectToContent(headingId)).toBe(true);
+    expect(shell.GetCursor().HasMark()).toBe(false);
     expect(tree.UpdateTracking()).toBe(tableId);
     expect(tree.UpdateTracking("outline")).toBe(headingId);
     expect(tree.UpdateTracking("bookmark")).toBeUndefined();
@@ -212,6 +219,17 @@ it("edits and deletes native bookmarks through the Navigator toolbar and restore
     expect(restored?.GetMarkEnd().GetContentIndex()).toBe(10);
     expect(restored?.GetHideCondition()).toBe("condition");
     expect(restored?.IsHidden()).toBe(true);
+    const target = navigator.getByRole("treeitem", { name: "Last" });
+    fireEvent.click(target);
+    fireEvent.keyDown(target, { key: "Delete", shiftKey: true });
+    expect(marks.GetBookmarkNames()).toEqual(["Earlier", "Last"]);
+    fireEvent.keyDown(target, { key: "Delete" });
+    expect(marks.GetBookmarkNames()).not.toContain("Last");
+    act(
+      /** Restores keyboard removal before exercising the category button. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+      },
+    );
     fireEvent.click(navigator.getByRole("treeitem", { name: "Bookmarks" }));
     fireEvent.click(navigator.getByRole("button", { name: "Delete All Bookmarks" }));
     expect(marks.GetBookmarkNames()).toEqual([]);
@@ -897,6 +915,92 @@ it("sorts only the chosen category, flattening headings without changing their d
   } finally {
     cleanup();
     tree.SetAlphabeticSort("outline", false);
+    session.Close();
+  }
+});
+
+it("uses the active heading for root, subtree and chapter keyboard commands", /** Exercises the same native operations as the heading tools. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell(),
+    doc = shell.GetDoc();
+  const first = doc.paragraphs[0],
+    child = doc.nodes.MakeTextNode(),
+    second = doc.nodes.MakeTextNode();
+  assert(first);
+  first.SetText("First");
+  first.SetAttrOutlineLevel(1);
+  child.SetText("Child");
+  child.SetAttrOutlineLevel(2);
+  second.SetText("Second");
+  second.SetAttrOutlineLevel(1);
+  try {
+    session.view.ToggleNavigator();
+    render(<WriterWorkbench view={session.view} isActive />);
+    const nav = within(screen.getByRole("dialog", { name: "Navigator" }));
+    const row = nav.getByRole("treeitem", { name: "First" });
+    act(/** Gives the row native focus. @returns Nothing. */ () => row.focus());
+    fireEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(row, { key: "Enter", ctrlKey: true });
+    expect(row).toHaveAttribute("aria-selected", "true");
+    expect(row).toHaveAttribute("tabindex", "0");
+    expect(nav.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
+    fireEvent.keyDown(row, { key: "*", code: "NumpadMultiply", ctrlKey: true });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    expect(row).toBeVisible();
+    expect(nav.queryByRole("treeitem", { name: "Child" })).toBeNull();
+    fireEvent.keyDown(row, { key: "*", code: "NumpadMultiply", ctrlKey: true });
+    expect(nav.getByRole("treeitem", { name: "Child" })).toBeVisible();
+    fireEvent.keyDown(row, { key: "ArrowRight", ctrlKey: true, shiftKey: true });
+    expect(first.GetAttrOutlineLevel()).toBe(2);
+    expect(child.GetAttrOutlineLevel()).toBe(2);
+    fireEvent.keyDown(row, { key: "ArrowLeft", ctrlKey: true, shiftKey: true });
+    expect(first.GetAttrOutlineLevel()).toBe(1);
+    fireEvent.keyDown(row, { key: "ArrowDown", ctrlKey: true });
+    expect(
+      doc.paragraphs.map(
+        /** Reads live order. @param node - Heading. @returns Text. */ (node) => node.GetText(),
+      ),
+    ).toEqual(["Second", "First", "Child"]);
+    fireEvent.keyDown(row, { key: "ArrowUp", ctrlKey: true });
+    expect(doc.paragraphs[0]).toBe(first);
+    fireEvent.keyDown(row, { key: "Enter", ctrlKey: true });
+    expect(nav.getByRole("tree")).not.toHaveAttribute("aria-multiselectable");
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
+
+it("keeps heading and bookmark actions read-only when the document is locked", /** Checks keyboard, toolbar and popup admission. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  const shell = session.view.GetWrtShell(),
+    doc = shell.GetDoc(),
+    heading = doc.paragraphs[0];
+  assert(heading);
+  heading.SetText("Read only");
+  heading.SetAttrOutlineLevel(1);
+  const marks = doc.GetIDocumentMarkAccess();
+  marks.MakeMark(heading, 1, "Kept");
+  try {
+    shell.GetViewOptions().SetReadonly(true);
+    session.view.ToggleNavigator();
+    render(<WriterWorkbench view={session.view} isActive />);
+    const nav = within(screen.getByRole("dialog", { name: "Navigator" }));
+    const row = nav.getByRole("treeitem", { name: "Read only" });
+    fireEvent.click(row);
+    fireEvent.keyDown(row, { key: "ArrowRight", ctrlKey: true });
+    expect(heading.GetAttrOutlineLevel()).toBe(1);
+    expect(nav.getByRole("button", { name: "Demote Outline Level" })).toBeDisabled();
+    const mark = nav.getByRole("treeitem", { name: "Kept" });
+    fireEvent.click(mark);
+    fireEvent.keyDown(mark, { key: "Delete" });
+    expect(marks.GetBookmarkNames()).toEqual(["Kept"]);
+    expect(nav.queryByRole("button", { name: "Delete Bookmark" })).toBeNull();
+    fireEvent.contextMenu(mark);
+    expect(screen.queryByRole("menuitem", { name: "Delete Bookmark" })).toBeNull();
+  } finally {
+    cleanup();
     session.Close();
   }
 });

@@ -6,7 +6,7 @@ import {
   type SwNavigatorFlyType,
 } from "../../core/doc/docfly";
 import { RES_TXTATR_ANNOTATION, RES_TXTATR_INETFMT } from "../../../inc/hintids";
-import { SwPaM, SwPosition } from "../../core/crsr/pam";
+import { SwPaM, SwPosition, fnMoveBackward } from "../../core/crsr/pam";
 import { GetTableCursorStart } from "../../core/crsr/trvltbl";
 import { SwTableNode, type SwNode } from "../../core/docnode/node";
 import { GetCurTOX, GotoNextSameTOXMark } from "../../core/doc/doctxm";
@@ -165,6 +165,41 @@ export class SwContentTree {
       }
     }
     return this.SetCursor(target.node, target.offset, oldBookmark !== this.selectedBookmarkName);
+  }
+
+  /** Selects from the original body cursor to a Navigator target as in SwContentTree::GotoContent. @param id - Tree identity. @returns Whether to restore document focus. */
+  public SelectToContent(id: string): boolean {
+    const nodes = this.shell.GetDoc().GetNodes();
+    const origin = this.shell.GetCursor().GetPoint();
+    if (this.shell.IsCursorInTable() || origin.GetNodeIndex() <= nodes.GetEndOfExtras().GetIndex())
+      return true;
+    const anchor = new SwPosition(origin);
+    try {
+      return this.shell.RunNotificationTransaction(
+        /** Publishes only the extended selection. @returns Whether the entry was reached. */ () => {
+          if (!this.GotoContent(id)) return false;
+          const range = new SwPaM(this.shell.GetCursor().GetPoint());
+          try {
+            const point = range.GetPoint();
+            // Follow the native table-start and one-character-left loop.
+            let table = point.GetNode().FindTableNode();
+            while (table) {
+              const start = GetTableCursorStart(table, true);
+              if (!start || start.GetIndex() > point.GetNodeIndex()) break;
+              point.Assign(start, 0);
+              if (!range.Move(fnMoveBackward)) break;
+              table = point.GetNode().FindTableNode();
+            }
+            this.shell.SetPaM(point, anchor);
+            return true;
+          } finally {
+            range.Dispose();
+          }
+        },
+      );
+    } finally {
+      anchor.Dispose();
+    }
   }
 
   /** Applies source inline rename through the matching document name owner. @param id - Navigator content identity. @param name - New name. @returns Whether renamed. */
@@ -746,6 +781,7 @@ export class SwContentTree {
 
   /** Removes a selected ordinary bookmark or the entire Bookmark category in one native edit. @param id - Selected bookmark, or absent for the category. @returns Whether any bookmarks were removed. */
   public DeleteBookmarks(id?: string): boolean {
+    if (this.shell.GetViewOptions().IsReadonly()) return false;
     const document = this.shell.GetDoc();
     const marks = document.GetIDocumentMarkAccess().GetBookmarks();
     const text = this.shell.GetTextShell();
@@ -787,6 +823,7 @@ export class SwContentTree {
     command: SwNavigatorHeadingCommand,
     withChildren = true,
   ): string[] {
+    if (this.shell.GetViewOptions().IsReadonly()) return [];
     const document = this.shell.GetDoc();
     const outlineIndex = document.GetNodes().GetOutLineNds();
     const outlines = outlineIndex.entries();

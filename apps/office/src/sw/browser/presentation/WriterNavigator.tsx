@@ -1,21 +1,18 @@
 /** @fileoverview Renders the native Writer Navigator toolbar and content tree as a retained modeless window. */
+import {
+  categoryIcons,
+  RootIcon,
+  RemoveIcon,
+  PromoteIcon,
+  DemoteIcon,
+  MoveUpIcon,
+  MoveDownIcon,
+} from "./writer-navigator-icons";
 import { SfxStringItem } from "../../../svl/source/items/stritem";
 import { getWriterSlotId } from "../../sdi/swriter";
+import { ChevronDown, ChevronRight, EyeOff, LockKeyhole, Pencil, X } from "lucide-react";
 import {
-  ArrowDown,
-  ArrowUp,
-  ChevronDown,
-  ChevronRight,
-  EyeOff,
-  LockKeyhole,
-  IndentDecrease,
-  IndentIncrease,
-  ListTree,
-  Pencil,
-  Trash2,
-  X,
-} from "lucide-react";
-import {
+  createElement,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -43,12 +40,19 @@ import { WriterNavigatorRename } from "./WriterNavigatorRename";
 import { queueWriterCursorReveal } from "./writer-cursor-reveal";
 import { getWriterNavigatorMenuItems, navigatorOutlineLevels } from "./writer-navigator-menu";
 
+const headingKeys = new Map<string, SwNavigatorHeadingCommand>([
+  ["ArrowLeft", "promote"],
+  ["ArrowRight", "demote"],
+  ["ArrowUp", "chapterup"],
+  ["ArrowDown", "chapterdown"],
+]);
+
 const headingTools = [
-  ["promote", "Promote Outline Level", IndentDecrease],
-  ["demote", "Demote Outline Level", IndentIncrease],
-  ["chapterup", "Move Heading Up", ArrowUp],
-  ["chapterdown", "Move Heading Down", ArrowDown],
-] as const satisfies readonly (readonly [SwNavigatorHeadingCommand, string, typeof ArrowUp])[];
+  ["promote", "Promote Outline Level", PromoteIcon],
+  ["demote", "Demote Outline Level", DemoteIcon],
+  ["chapterup", "Move Heading Up", MoveUpIcon],
+  ["chapterdown", "Move Heading Down", MoveDownIcon],
+] as const satisfies readonly (readonly [SwNavigatorHeadingCommand, string, typeof MoveUpIcon])[];
 
 /** Presents the original page toolbar and navigable content hierarchy for the active Writer view. @param props - Native tree owner and document focus callbacks. @returns Retained Navigator child window. */
 export function WriterNavigator({
@@ -124,7 +128,8 @@ export function WriterNavigator({
   );
   const bookmarkRow =
     selectedRow?.type === "bookmark" && selectedIds.has(selectedRow.id) ? selectedRow : undefined;
-  const deleteBookmark = bookmarkRow && (!bookmarkRow.group || bookmarkRow.children);
+  const readOnly = view.GetWrtShell().GetViewOptions().IsReadonly();
+  const deleteBookmark = !readOnly && bookmarkRow && (!bookmarkRow.group || bookmarkRow.children);
   const editBookmark =
     bookmarkRow && !bookmarkRow.group && tree.IsSelectedBookmarkAtCursor(bookmarkRow.id);
 
@@ -290,10 +295,10 @@ export function WriterNavigator({
     );
   }
 
-  /** Activates a content row through the actual Writer cursor. @param row - Existing tree entry. @returns Nothing. */
-  function activate(row: NavigatorRow): void {
+  /** Activates a content row through the actual Writer cursor. @param row - Existing tree entry. @param selectTo - Extend from the Writer cursor. @returns Nothing. */
+  function activate(row: NavigatorRow, selectTo = false): void {
     if (row.group) toggle(row);
-    else if (tree.GotoContent(row.id)) reveal();
+    else if (selectTo ? tree.SelectToContent(row.id) : tree.GotoContent(row.id)) reveal();
   }
 
   /** Updates the shared outline level from either native control. @param level - Selected visible depth. @returns Nothing. */
@@ -329,6 +334,23 @@ export function WriterNavigator({
     else if (row.type === "comment") tree.EditComment(row.id);
   }
 
+  /** Checks row-level guards shared by keyboard and popup removal. @param row - Selected content. @returns Whether removal is offered. */
+  function canDeleteEntry(row: NavigatorRow): boolean {
+    if (readOnly || row.group || row.invisible || row.protected) return false;
+    switch (row.type) {
+      case "table":
+        return tree.CanDeleteTable(row.id);
+      case "frame":
+      case "graphic":
+        return tree.CanDeleteFlyContent(row.type, row.id);
+      case "reference":
+        return tree.CanDeleteReferences(row.id);
+      case "section":
+        return tree.CanDeleteRegions(row.id);
+      default:
+        return row.type === "hyperlink" || row.type === "bookmark" || row.type === "comment";
+    }
+  }
   /** Removes a represented Navigator entry through its native owner. @param row - Target content or group. @returns Nothing. */
   function deleteContent(row: NavigatorRow): void {
     if (row.type === "table") {
@@ -443,6 +465,21 @@ export function WriterNavigator({
     }
     if (!selectedRow) return;
     const primary = event.ctrlKey || event.metaKey;
+    if (primary && (event.code === "NumpadMultiply" || event.key === "*")) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleBranch(expandableBranch(selectedRow));
+      return;
+    }
+    if (primary && !selectedRow.group && selectedRow.type === "outline") {
+      const command = headingKeys.get(event.key);
+      if (command) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!readOnly) runHeadingCommand(command, !event.shiftKey);
+        return;
+      }
+    }
     if (
       multiple &&
       primary &&
@@ -492,27 +529,27 @@ export function WriterNavigator({
           select(selectedRow, event.shiftKey, primary);
           break;
         }
-        activate(selectedRow);
+        // Space is reserved for drawing-object selection, not opening a text target.
         break;
       case "Enter":
-        activate(selectedRow);
+        if (!event.altKey) {
+          if (primary && !event.shiftKey) toggleRoot();
+          else if (!primary && (!selectedRow.group || !event.shiftKey))
+            activate(selectedRow, event.shiftKey);
+        }
         break;
       case "Delete":
-        if (selectedRow.type === "reference") {
-          if (!tree.CanDeleteReferences(selectedRow.group ? undefined : selectedRow.id)) return;
-        } else if (selectedRow.type === "section") {
-          if (!tree.CanDeleteRegions(selectedRow.group ? undefined : selectedRow.id)) return;
-        } else if (
-          selectedRow.group ||
-          (selectedRow.type !== "frame" && selectedRow.type !== "graphic")
-        )
-          return;
-        deleteContent(selectedRow);
+        // SwContentTree::KeyInputHdl never routes these category rows to Delete All.
+        if (!primary && !event.shiftKey && !event.altKey && canDeleteEntry(selectedRow)) {
+          if (selectedRow.type === "bookmark") removeBookmarks(selectedRow);
+          else deleteContent(selectedRow);
+        }
         break;
       default:
         return;
     }
     event.preventDefault();
+    event.stopPropagation();
     if (!next) return;
     if (multiple && primary && !event.shiftKey) setSelected(next.id);
     else select(next, event.shiftKey, primary);
@@ -532,9 +569,23 @@ export function WriterNavigator({
     });
   }
 
-  /** Finds every expandable heading in the requested branch. @param row - Current outline entry. @returns Original expandable branch identities. */
-  function outlineBranch(row: NavigatorRow): string[] {
-    if (row.type !== "outline" || !row.children) return [];
+  /** Expands the whole branch unless every parent is already open. @param branch - Expandable identities in document order. @returns Nothing. */
+  function toggleBranch(branch: readonly string[]): void {
+    if (!branch.length) return;
+    const next = new Set(collapsed);
+    const collapse = branch.every(
+      /** Checks existing state. @param id - Row. @returns Whether expanded. */ (id) =>
+        !collapsed.has(id),
+    );
+    for (const id of branch)
+      if (collapse) next.add(id);
+      else next.delete(id);
+    setCollapsed(next);
+  }
+
+  /** Finds every expandable row in the requested branch. @param row - Current outline entry. @returns Original expandable branch identities. */
+  function expandableBranch(row: NavigatorRow): string[] {
+    if (!row.children) return [];
     const entries = getRows(tree.GetContents(), new Set(), root, label);
     const index = entries.findIndex(
       /** Locates the subtree start in the full depth-limited tree. @param entry - Complete tree row. @returns Whether it is the root. */
@@ -563,7 +614,7 @@ export function WriterNavigator({
     row: NavigatorRow,
     selection: readonly string[],
   ): ReturnType<typeof getWriterNavigatorMenuItems> {
-    const branch = outlineBranch(row);
+    const branch = row.type === "outline" ? expandableBranch(row) : [];
     const allExpanded = branch.length
       ? branch.every(
           /** Tests whether the native branch contains any closed parent. @param id - Expandable row. @returns Whether it is open. */
@@ -592,7 +643,7 @@ export function WriterNavigator({
         (flag) => {
           if (tree.ToggleRegionFlag(row.id, flag)) reveal();
         },
-      readOnly: view.GetWrtShell().GetViewOptions().IsReadonly(),
+      readOnly,
       canDeleteFly:
         (row.type === "frame" || row.type === "graphic") &&
         tree.CanDeleteFlyContent(row.type, row.group ? undefined : row.id),
@@ -607,11 +658,7 @@ export function WriterNavigator({
       label,
       toggleOutlineBranch:
         /** Applies the native expand or collapse operation to the whole outline branch. @returns Nothing. */ () => {
-          const next = new Set(collapsed);
-          for (const id of branch)
-            if (allExpanded) next.add(id);
-            else next.delete(id);
-          setCollapsed(next);
+          toggleBranch(branch);
         },
       goTo: /** Moves the Writer cursor to the content entry. @returns Nothing. */ () =>
         activate(row),
@@ -715,7 +762,7 @@ export function WriterNavigator({
           className="ml-auto rounded p-1 hover:bg-slate-100 aria-pressed:bg-slate-200"
           onClick={toggleRoot}
         >
-          <ListTree size={16} />
+          <RootIcon />
         </button>
         <select
           value={outlineLevel}
@@ -760,6 +807,7 @@ export function WriterNavigator({
               return (
                 <button
                   key={command}
+                  disabled={readOnly}
                   type="button"
                   aria-label={title}
                   title={title}
@@ -813,7 +861,7 @@ export function WriterNavigator({
               () => removeBookmarks(bookmarkRow)
             }
           >
-            <Trash2 size={16} />
+            <RemoveIcon />
           </button>
         )}
       </div>
@@ -865,8 +913,10 @@ export function WriterNavigator({
                 }
               }
               onDoubleClick={
-                /** Activates a content entry. @returns Nothing. */ () => {
-                  if (!row.group) activate(row);
+                /** Activates a content entry. @param event - Mouse action. @returns Nothing. */ (
+                  event,
+                ) => {
+                  if (!row.group) activate(row, event.shiftKey);
                 }
               }
             >
@@ -888,6 +938,7 @@ export function WriterNavigator({
               ) : (
                 <span aria-hidden="true" className="w-4 shrink-0" />
               )}
+              {row.group && createElement(categoryIcons[row.type])}
               {row.hidden && <EyeOff aria-hidden="true" size={13} />}
               {row.protected && <LockKeyhole aria-hidden="true" size={13} />}
               {renaming === row.id ? (

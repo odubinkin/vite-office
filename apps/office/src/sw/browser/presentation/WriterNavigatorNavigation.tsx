@@ -1,5 +1,5 @@
 /** @fileoverview Connects the Writer Navigator movement controls to the native view slots. */
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { NextIcon, PreviousIcon } from "./writer-navigator-icons";
 import { useState, type RefObject } from "react";
 import { SfxUInt32Item } from "../../../svl/source/items/intitem";
 import { getWriterSlotId } from "../../sdi/swriter";
@@ -86,7 +86,7 @@ export function WriterNavigatorNavigation({
         className="rounded p-1 hover:bg-slate-100"
         onClick={/** Runs the previous navigation slot. @returns Nothing. */ () => move(false)}
       >
-        <ArrowUp size={16} />
+        <PreviousIcon />
       </button>
       {type === SwNavigationElement.Page && (
         <input
@@ -123,7 +123,7 @@ export function WriterNavigatorNavigation({
         className="rounded p-1 hover:bg-slate-100"
         onClick={/** Runs the next navigation slot. @returns Nothing. */ () => move(true)}
       >
-        <ArrowDown size={16} />
+        <NextIcon />
       </button>
     </>
   );

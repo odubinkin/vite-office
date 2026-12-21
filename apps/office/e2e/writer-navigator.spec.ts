@@ -1,4 +1,5 @@
 /** @fileoverview Verifies the modeless Writer Navigator menu, shortcut and native cursor activation. */
+import { expectCommandImages } from "./shared/command-images";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { openBrowserMenu } from "../test-support/menu-pointer-e2e";
@@ -36,6 +37,41 @@ test("Writer Navigator tracks one heading while the cursor moves in the heading 
   await expect(selected).toHaveText("HEADING 1");
   await navigator.getByRole("button", { name: "Content Navigation View" }).click();
   await expect(navigator.getByRole("tree")).not.toHaveAttribute("aria-multiselectable");
+  await paragraphs.first().click();
+  await page.keyboard.press("Home");
+  const heading = navigator.getByRole("treeitem", { name: "HEADING 3", exact: true });
+  await heading.click();
+  await expectCommandImages(
+    navigator.getByRole("toolbar", { name: "Heading Tools" }).getByRole("button"),
+  );
+  await expectCommandImages(
+    navigator.getByRole("toolbar", { name: "Navigation", exact: true }).getByRole("button"),
+  );
+  await expect(
+    navigator.locator('[role="treeitem"][aria-level="1"] svg.office-colibre image'),
+  ).toHaveCount(10);
+  await page.keyboard.press("Control+Enter");
+  await expect(navigator.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
+  await page.keyboard.press("Control+ArrowDown");
+  await expect(paragraphs).toHaveText(["HEADING 1", "HEADING 2", "HEADING 4", "HEADING 3"]);
+  await page.keyboard.press("Control+ArrowUp");
+  await expect(paragraphs).toHaveText(["HEADING 1", "HEADING 2", "HEADING 3", "HEADING 4"]);
+  await page.keyboard.press("Control+Enter");
+  await paragraphs.first().click();
+  await page.keyboard.press("Home");
+  await heading.click();
+  await page.keyboard.press("Space");
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Shift+Enter");
+  await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
+  await expect
+    .poll(
+      /** Reads the real multi-paragraph selection. @returns Text. */ () =>
+        page.evaluate(
+          /** Reads the native selection. @returns Text. */ () => getSelection()?.toString().trim(),
+        ),
+    )
+    .toMatch(/^HEADING 1\s*HEADING 2$/);
 });
 
 test("Writer Navigator opens the selected bookmark and deletes all marks in one undo step", /** Verifies real bookmark slot dispatch and grouped deletion in Chromium. @param fixtures - Browser test inputs. @param fixtures.page - Writer page. @returns Completion. */ async ({
@@ -566,6 +602,17 @@ test("Writer Navigator selects, edits, renames and deletes a table", /** Uses th
   await context.getByRole("menuitem", { name: "Delete Table", exact: true }).click();
   await expect(renamed).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Totals", exact: true })).toHaveCount(0);
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
+  await expect(renamed).toBeVisible();
+  await expect(cell).toHaveText("Retained cell");
+  await renamed.click();
+  await page.keyboard.press("Shift+Delete");
+  await expect(renamed).toBeVisible();
+  await page.keyboard.press("Delete");
+  await expect(renamed).toHaveCount(0, { timeout: 2500 });
   await page
     .getByRole("toolbar", { name: "Writer standard toolbar" })
     .getByRole("button", { name: "Undo", exact: true })

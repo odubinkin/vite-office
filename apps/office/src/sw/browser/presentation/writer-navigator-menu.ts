@@ -206,7 +206,7 @@ export function getWriterNavigatorMenuItems(
       activate: deleteContent,
     });
 
-  if (type === "bookmark" && hasContents)
+  if (type === "bookmark" && hasContents && !readOnly)
     items.push({
       kind: "local",
       id: group ? "deleteallbookmarks" : "deletebookmark",

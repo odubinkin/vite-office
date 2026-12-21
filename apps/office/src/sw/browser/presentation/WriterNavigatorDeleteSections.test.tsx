@@ -112,6 +112,11 @@ it("removes all sections together and restores nested visibility and protection 
     if (group.getAttribute("aria-expanded") === "false") fireEvent.click(group);
     fireEvent.contextMenu(navigator.getByRole("treeitem", { name: "Hidden section" }));
     expect(screen.queryByRole("menuitem", { name: "Delete Section" })).toBeNull();
+    fireEvent.focus(group);
+    fireEvent.keyDown(group, { key: "Delete" });
+    expect(first.FindSectionNode()).not.toBeNull();
+    expect(innerText.FindSectionNode()).not.toBeNull();
+    expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
     fireEvent.contextMenu(group);
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Display Alphabetically" }));
     fireEvent.contextMenu(group);
