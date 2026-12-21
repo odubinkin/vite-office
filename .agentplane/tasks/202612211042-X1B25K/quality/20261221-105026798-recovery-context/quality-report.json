@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211042-X1B25K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:50:26.798Z",
+  "verdict": "pass",
+  "summary": "Shared dropdown arrows and the Calc status slider render without text fallbacks.",
+  "evaluated_sha": "e1b89a51b351a8eca5ea1b95c6e96597001812f1",
+  "blueprint_digest": "907bb14f7bf99b7b5c8ef526674f05c84d08a16c8f55886f47a7f212040d10fa",
+  "findings": [
+    "Chrome validated slider stability, hit testing, zoom bounds and palette controls."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211042-X1B25K/README.md",
+    "apps/office/e2e/calc/zoom-status.spec.ts",
+    "apps/office/src/svx/browser/tbxctrls/ColorControl.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Mounted Chrome scenarios cover selected toolbars, decks and zoom controls."
+  ]
+}
