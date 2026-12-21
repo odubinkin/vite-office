@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211955-YPM5GT",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:00:25.879Z",
+  "verdict": "pass",
+  "summary": "Delayed replies leave the clipboard intact after Escape and travel.",
+  "evaluated_sha": "38598835f613e0797d08ca24a0720321b8d882aa",
+  "blueprint_digest": "5648d62a8363e461c8d1c2e98befddc7e32cac0d23650f242462fa706c092e48",
+  "findings": [
+    "External paste retires the old range at the browser transfer boundary. Repeated paste after cancellation stays available."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211955-YPM5GT/README.md",
+    "apps/office/e2e/calc/copy-source.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-paste-options.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "A text-only browser transfer with identical content cannot identify a change of owner. No background clipboard reads."
+  ]
+}
