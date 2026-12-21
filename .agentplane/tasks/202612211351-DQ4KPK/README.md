@@ -1,10 +1,11 @@
 ---
 id: "202612211351-DQ4KPK"
 title: "Align Writer table edge resizing with upstream"
-status: "DOING"
+result_summary: "Aligned Writer table guide bounds and reversible ruler cancellation with native tracking."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/docvw/native-ruler-ownership.test.ts"
   findings:
     - "The model remains unchanged on outside release, including Ctrl+Shift row gestures."
-commit: null
+commit:
+  hash: "22fd2918de41bf0baae7c0861dcb5c298e6e547b"
+  message: "🐛 DQ4KPK code: clip Writer table guides and cancel beyond the ruler edge"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table border tracking."
+  -
+    author: "CODER"
+    body: "Verified: Writer table ruler clipping, cancellation and reentry passed targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 22fd2918d with 147 targeted unit and 7 Chrome checks including cancellation, reentry, resizing, selection, history and viewport clipping."
+  -
+    type: "status"
+    at: "2026-12-21T13:58:38.231Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table ruler clipping, cancellation and reentry passed targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:57:22.495Z"
+doc_updated_at: "2026-12-21T13:58:38.232Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer table border pointer tracking, modifier keys, cancellation and resizing against native Writer without changing dialogs or file behavior."
 sections:
