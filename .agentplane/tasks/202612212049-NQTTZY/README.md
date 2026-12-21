@@ -1,10 +1,11 @@
 ---
 id: "202612212049-NQTTZY"
 title: "Audit Writer tracked row and column insertion"
-status: "DOING"
+result_summary: "Recorded Writer row and column insertion for structural review and history."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
   findings:
     - "Reject All now removes the inserted area and undo restores it. History preserves recording state and original change identities."
-commit: null
+commit:
+  hash: "293d74b5bc3c8d8d4e8ac77bf64b9de25601e3f8"
+  message: "🐛 NQTTZY code: track Writer row and column insertion across review and history"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer row and column insertion when recording changes and undo or redo."
+  -
+    author: "CODER"
+    body: "Verified: Writer tracked row and column insertion passed 52 focused tests, four Chrome scenarios, typecheck, Vite build and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 293d74b5b with 52 focused Writer tests, four Chrome scenarios, build, typecheck, ESLint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T20:55:32.225Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer tracked row and column insertion passed 52 focused tests, four Chrome scenarios, typecheck, Vite build and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:54:22.575Z"
+doc_updated_at: "2026-12-21T20:55:32.226Z"
 doc_updated_by: "CODER"
 description: "Trace existing table insertion and record changes controls against upstream, align confirmed redline and history behavior and verify through focused Writer checks."
 sections:
