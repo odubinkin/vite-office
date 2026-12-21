@@ -1,10 +1,11 @@
 ---
 id: "202612210948-DFDTPD"
 title: "Align Writer Find toolbar controls with native search controllers"
-status: "DOING"
+result_summary: "Aligned Writer Find bar controls and visible selection with input focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/WriterSearchPreferences.test.tsx"
   findings:
     - "Field focus now retains the visible Writer result through CSS highlights and keeps the repeat accelerator."
-commit: null
+commit:
+  hash: "f658b4ee4e414efb0d01371c8bf7948d1baed5a8"
+  message: "🐛 DFDTPD code: restore Writer Find bar icons and highlight matches while typing"
 comments:
   -
     author: "CODER"
     body: "Start: trace Writer Find toolbar controls and isolate toolbar changes from dialog behavior."
+  -
+    author: "CODER"
+    body: "Verified: native Find toolbar presentation and keyboard selection pass focused Writer and Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f658b4ee4 with 32 focused Writer unit checks, three Chrome scenarios, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T09:57:35.569Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Find toolbar presentation and keyboard selection pass focused Writer and Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T09:56:24.855Z"
+doc_updated_at: "2026-12-21T09:57:35.570Z"
 doc_updated_by: "CODER"
 description: "Audit connected Find toolbar command icons, labels, focus and keyboard behavior against vendored Writer resources. Preserve the separate dialog."
 sections:
