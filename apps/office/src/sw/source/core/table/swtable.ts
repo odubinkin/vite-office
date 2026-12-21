@@ -1,4 +1,5 @@
 /** @fileoverview Implements the bounded SwTable, SwTableLine and SwTableBox graph from pinned swtable.cxx. */
+import { SwTableInsertionRedlines } from "../undo/unredln-table-insert";
 import { SwTableSortBoxes, DelBoxNode, GetTableBoxByStartIndex } from "./swtable-content-boxes";
 export { SwTableSortBoxes } from "./swtable-content-boxes";
 import type { SwHTMLTableLayout } from "../doc/htmltbl";
@@ -642,15 +643,15 @@ export class SwTable extends SwClient {
     this.lines.splice(index, 0, line);
   }
 
-  /** Inserts counted flat rows from the selected native edge, as in swnewtable.cxx. @param document - Owning document. @param boxes - Actual selected boxes. @param count - Native unsigned row count. @param behind - Select the trailing edge. @param insertDummy - Native tracked-change policy, unrepresented locally. @returns Whether inserted. */
+  /** Inserts counted flat rows from the selected native edge, as in swnewtable.cxx. @param document - Owning document. @param boxes - Actual selected boxes. @param count - Native unsigned row count. @param behind - Select the trailing edge. @param tracking - Original recording state for redo. @param insertDummy - Native tracked-change policy. @returns Whether inserted. */
   public InsertRow(
     document: SwDoc,
     boxes: readonly SwTableBox[],
     count = 1,
     behind = true,
     insertDummy = true,
+    tracking = SwTableInsertionRedlines.Create(document),
   ): boolean {
-    void insertDummy;
     if (
       !Number.isInteger(count) ||
       count < 1 ||
@@ -693,6 +694,7 @@ export class SwTable extends SwClient {
         },
       );
       document.GetNodes().InsertTableRow(this, section, index + i);
+      tracking?.Record(section.line.GetTabBoxes()[0] as SwTableBox, false, insertDummy);
       SetInsertedRowSpans(document, source, section.line, behind, count - 1 - i);
     }
     if (index > 0) ExtendRowSpans(this.lines, index - 1, count, true);
@@ -760,25 +762,26 @@ export class SwTable extends SwClient {
       }
     }
   }
-  /** Enters native new-model column insertion. @param document - Owner. @param boxes - Expanded actual column boxes. @param count - Native unsigned count. @param behind - Trailing edge. @param insertDummy - Native redline policy. @returns Whether inserted. */
+  /** Enters native new-model column insertion. @param document - Owner. @param boxes - Expanded actual column boxes. @param count - Native unsigned count. @param behind - Trailing edge. @param tracking - Original recording state for redo. @param insertDummy - Native redline policy. @returns Whether inserted. */
   public InsertCol(
     document: SwDoc,
     boxes: readonly SwTableBox[],
     count = 1,
     behind = true,
     insertDummy = true,
+    tracking = SwTableInsertionRedlines.Create(document),
   ): boolean {
-    return this.NewInsertCol(document, boxes, count, behind, insertDummy);
+    return this.NewInsertCol(document, boxes, count, behind, insertDummy, tracking);
   }
-  /** Inserts flat columns while conserving the existing native reference width. @param document - Owner. @param boxes - Actual boxes covering every row. @param count - Native count. @param behind - Trailing edge. @param insertDummy - Redline policy, unrepresented locally. @returns Whether inserted. */
+  /** Inserts flat columns while conserving the existing native reference width. @param document - Owner. @param boxes - Actual boxes covering every row. @param count - Native count. @param behind - Trailing edge. @param tracking - Original recording state for redo. @param insertDummy - Redline policy. @returns Whether inserted. */
   private NewInsertCol(
     document: SwDoc,
     boxes: readonly SwTableBox[],
     count: number,
     behind: boolean,
     insertDummy: boolean,
+    tracking: SwTableInsertionRedlines | null,
   ): boolean {
-    void insertDummy;
     if (
       !Number.isInteger(count) ||
       count < 1 ||
@@ -864,6 +867,7 @@ export class SwTable extends SwClient {
               formats[i] = section.box.GetFrameFormat();
             } else section.box.ChgFrameFormat(formats[i] as SwNativeTableBoxFormat);
             document.GetNodes().InsertTableBox(this, line, section, index + i);
+            tracking?.Record(section.box, true, insertDummy);
           }
           if (behind && hasRightBorder) source.ClaimFrameFormat().SetFormatAttr(noRightBorder);
         } finally {

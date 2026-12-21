@@ -48,3 +48,45 @@ for (const command of ["Insert Columns Before", "Insert Rows Above"]) {
     expect(await page.pageErrors()).toEqual([]);
   });
 }
+
+for (const command of ["Insert Columns After", "Insert Rows Below"]) {
+  test(`Writer records and rejects ${command}`, /** Uses live recording, history and the structural review command. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    await page.keyboard.type("Original");
+    const table = page.getByRole("table", { name: "Table1" });
+    const cells = table.locator("[data-writer-table-box]");
+    /** Opens the existing changes submenu. @returns Completion. */
+    async function changes() {
+      await openBrowserMenu(page, "Edit");
+      await hoverBrowserMenuItem(
+        page,
+        page
+          .getByRole("menu", { name: "Edit menu" })
+          .getByRole("menuitem", { name: "Track Changes", exact: true }),
+      );
+    }
+    await changes();
+    await page
+      .getByRole("menuitemcheckbox", { name: "Record", exact: true })
+      .click({ timeout: 3000 });
+    await page
+      .getByRole("toolbar", { name: "Writer table toolbar" })
+      .getByRole("button", { name: command, exact: true })
+      .click({ timeout: 3000 });
+    await expect(cells).toHaveCount(6);
+    await page.keyboard.press("Control+z");
+    await expect(cells).toHaveCount(4);
+    await page.keyboard.press("Control+y");
+    await expect(cells).toHaveCount(6);
+    await changes();
+    await page.getByRole("menuitem", { name: /^Reject All( Changes)?$/ }).click({ timeout: 3000 });
+    await expect(cells).toHaveCount(4, { timeout: 3000 });
+    await expect(cells.first()).toHaveText("Original");
+    await page.keyboard.press("Control+z");
+    await expect(cells).toHaveCount(6, { timeout: 3000 });
+  });
+}

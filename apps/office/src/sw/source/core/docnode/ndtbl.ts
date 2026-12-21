@@ -1,4 +1,5 @@
 /** @fileoverview Owns native Writer row-boundary collection and row-height deltas from ndtbl.cxx. */
+import { SwTableInsertionRedlines } from "../undo/unredln-table-insert";
 import { SfxItemState } from "../../../../svl/source/items/itemset";
 import type { SwAttrSet } from "../attr/swatrset";
 import type { SwTextFormatColl } from "../doc/fmtcol";
@@ -346,17 +347,19 @@ export type SwInsertRowsColsArgs = [
   insertDummy?: boolean,
   cursorState?: SwUndoCursorState,
   afterCursor?: SwUndoCursorState,
+  tracking?: SwTableInsertionRedlines | null,
 ];
 
-/** Inserts columns with source-owned history gating. @param doc - Actual owner. @param boxes - Original selection. @param count - Native count. @param behind - Trailing edge. @param insertDummy - Native redline flag. @param cursorState - Optional shell cursor. @param afterCursor - Optional preserved selection. @returns Whether inserted. */
+/** Inserts columns with source-owned history gating. @param doc - Actual owner. @param boxes - Original selection. @param count - Native count. @param behind - Trailing edge. @param insertDummy - Native redline flag. @param cursorState - Optional shell cursor. @param tracking - Original recording state for redo. @param afterCursor - Optional preserved selection. @returns Whether inserted. */
 export function InsertSwTableColumns(
   doc: SwDoc,
   boxes: readonly SwTableBox[],
-  count: number,
-  behind: boolean,
-  insertDummy: boolean,
+  count = 1,
+  behind = true,
+  insertDummy = true,
   cursorState?: SwUndoCursorState,
   afterCursor?: SwUndoCursorState,
+  tracking = SwTableInsertionRedlines.Create(doc),
 ): boolean {
   if (boxes.length === 0) return false;
   const tableNode = (boxes[0] as SwTableBox).GetStartNode().StartOfSectionNode();
@@ -377,7 +380,17 @@ export function InsertSwTableColumns(
               last.Len(),
               last.GetCharacterItemsAt(last.Len()),
             );
-        action = new SwUndoTableNdsChg(table, boxes, before, count, behind, true);
+        action = new SwUndoTableNdsChg(
+          table,
+          boxes,
+          before,
+          count,
+          behind,
+          true,
+          undefined,
+          tracking,
+          insertDummy,
+        );
         originalBoxes = table.GetTabLines().flatMap(
           /** Captures temporary original identities. @param line - Native row. @returns Actual boxes. */
           (line) => line.GetTabBoxes(),
@@ -387,7 +400,7 @@ export function InsertSwTableColumns(
       let inserted: boolean;
       manager.DoUndo(false);
       try {
-        inserted = table.InsertCol(doc, boxes, count, behind, insertDummy);
+        inserted = table.InsertCol(doc, boxes, count, behind, insertDummy, tracking);
       } finally {
         manager.DoUndo(undoEnabled);
       }
@@ -401,15 +414,16 @@ export function InsertSwTableColumns(
   );
 }
 
-/** Inserts rows with source-owned history gating. @param doc - Actual owner. @param boxes - Original selection. @param count - Native count. @param behind - Trailing edge. @param insertDummy - Native redline flag. @param cursorState - Optional shell cursor. @param afterCursor - Optional preserved selection. @returns Whether inserted. */
+/** Inserts rows with source-owned history gating. @param doc - Actual owner. @param boxes - Original selection. @param count - Native count. @param behind - Trailing edge. @param insertDummy - Native redline flag. @param cursorState - Optional shell cursor. @param tracking - Original recording state for redo. @param afterCursor - Optional preserved selection. @returns Whether inserted. */
 export function InsertSwTableRows(
   doc: SwDoc,
   boxes: readonly SwTableBox[],
-  count: number,
-  behind: boolean,
-  insertDummy: boolean,
+  count = 1,
+  behind = true,
+  insertDummy = true,
   cursorState?: SwUndoCursorState,
   afterCursor?: SwUndoCursorState,
+  tracking = SwTableInsertionRedlines.Create(doc),
 ): boolean {
   if (boxes.length === 0) return false;
   const tableNode = (boxes[0] as SwTableBox).GetStartNode().StartOfSectionNode();
@@ -430,7 +444,17 @@ export function InsertSwTableRows(
               last.Len(),
               last.GetCharacterItemsAt(last.Len()),
             );
-        action = new SwUndoTableNdsChg(table, boxes, before, count, behind);
+        action = new SwUndoTableNdsChg(
+          table,
+          boxes,
+          before,
+          count,
+          behind,
+          false,
+          undefined,
+          tracking,
+          insertDummy,
+        );
         originalBoxes = table.GetTabLines().flatMap(
           /** Captures temporary original identities. @param line - Native row. @returns Actual boxes. */
           (line) => line.GetTabBoxes(),
@@ -440,7 +464,7 @@ export function InsertSwTableRows(
       let inserted: boolean;
       manager.DoUndo(false);
       try {
-        inserted = table.InsertRow(doc, boxes, count, behind, insertDummy);
+        inserted = table.InsertRow(doc, boxes, count, behind, insertDummy, tracking);
       } finally {
         manager.DoUndo(undoEnabled);
       }

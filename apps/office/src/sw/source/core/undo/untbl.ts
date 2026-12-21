@@ -1,4 +1,5 @@
 /** @fileoverview Owns numeric native table insertion history through Writer's SwUndoTableNdsChg from untbl.cxx. */
+import type { SwTableInsertionRedlines } from "./unredln-table-insert";
 import { assert } from "../../../../sal/inc/cassert";
 import { RES_PAGEDESC, RES_BREAK } from "../../../inc/hintids";
 import { RuntimeException } from "../../../../cppu/inc/com/sun/star/uno/RuntimeException";
@@ -393,7 +394,7 @@ export class SwUndoTableNdsChg extends SwUndo {
   private readonly beforeAttributes: SaveTable;
   private insertedNodes: { index: number; nodeCount: number }[] = [];
   private customAfter = false;
-  /** Captures numeric selection and original formats before mutation. @param table - Actual table. @param selection - Original selected boxes. @param before - Original cursor. @param count - Native count. @param behind - Trailing edge. @param columnMode - Native column insertion or split axis. @param split - Optional split mode and original proportional heights. @returns Nothing. */
+  /** Captures numeric selection and original formats before mutation. @param table - Actual table. @param selection - Original selected boxes. @param before - Original cursor. @param count - Native count. @param behind - Trailing edge. @param columnMode - Native column insertion or split axis. @param tracking - Original structural changes. @param insertDummy - Whether to create dummy ranges. @param split - Optional split mode and original proportional heights. @returns Nothing. */
   public constructor(
     table: SwTable,
     selection: readonly SwTableBox[],
@@ -402,6 +403,8 @@ export class SwUndoTableNdsChg extends SwUndo {
     private readonly behind: boolean,
     private readonly columnMode = false,
     private readonly split?: { readonly sameHeight: boolean; readonly heights?: readonly number[] },
+    private readonly tracking: SwTableInsertionRedlines | null = null,
+    private readonly insertDummy = true,
   ) {
     super(split ? "Split Cells" : columnMode ? "Insert Column" : "Insert Row", before, before);
     this.m_nSttNode = table.GetTableNode().GetIndex();
@@ -415,6 +418,7 @@ export class SwUndoTableNdsChg extends SwUndo {
   }
   /** Releases the saved native table formats. @returns Nothing. */
   public override Dispose(): void {
+    this.tracking?.Dispose();
     this.beforeAttributes.Dispose();
     super.Dispose();
   }
@@ -430,6 +434,7 @@ export class SwUndoTableNdsChg extends SwUndo {
   protected override UndoImpl(context: SwUndoRedoContext): void {
     const nodes = context.GetDoc().GetNodes(),
       table = (nodes.at(this.m_nSttNode) as SwTableNode).GetTable();
+    this.tracking?.Remove(context.GetDoc());
     let targetIndex = this.beforeNode;
     for (const saved of this.insertedNodes)
       if (saved.index <= targetIndex) targetIndex += saved.nodeCount;
@@ -505,8 +510,21 @@ export class SwUndoTableNdsChg extends SwUndo {
         undefined,
         this.split.heights,
       );
-    else if (this.columnMode) doc.InsertCol(selected, this.count, this.behind);
-    else doc.InsertRow(selected, this.count, this.behind);
+    else {
+      // Replay the original recording mode even if the user has toggled it.
+      const insert = this.columnMode ? "InsertCol" : "InsertRow";
+      if (this.tracking || doc.GetIDocumentRedlineAccess().IsRedlineOn())
+        doc[insert](
+          selected,
+          this.count,
+          this.behind,
+          this.insertDummy,
+          undefined,
+          undefined,
+          this.tracking,
+        );
+      else doc[insert](selected, this.count, this.behind);
+    }
     this.SaveNewBoxes(table, originalBoxes);
   }
   /** Records numeric new-box extents by original identity difference. @param table - Current table. @param originalBoxes - Temporary original box list. @param after - Optional preserved shell selection. @returns Nothing. */

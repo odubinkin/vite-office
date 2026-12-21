@@ -1,4 +1,4 @@
-/** @fileoverview Ports native Writer structural deletion recording and ODT review scenarios. */
+/** @fileoverview Ports native Writer structural change recording and ODT review scenarios. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, expect, it } from "vitest";
 import { RedlineType } from "../../../svx/inc/ctredlin";
@@ -298,3 +298,114 @@ it("records and reviews a whole cell across two native paragraphs", /** Checks c
     f.session.Close();
   }
 });
+
+it.each([Commands.insertRowsBefore, Commands.insertColumnsBefore])(
+  "retains the structural ranges for %s when recording is turned off before redo",
+  /** Exercises native review and the original insertion history. @param command - Table insertion slot. @returns Nothing. */ (
+    command,
+  ) => {
+    const f = fixture(2, 2);
+    try {
+      const original = f.cells[0]?.[0];
+      assert(original);
+      original.SetText("Keep");
+      f.shell.FocusNode(original);
+      expect(f.view.Execute(command).status).toBe("executed");
+      const columns = command === Commands.insertColumnsBefore;
+      const changes = [...f.access.GetRedlineTable().entries()];
+      expect(changes).toHaveLength(columns ? 2 : 1);
+      for (const [i, change] of changes.entries()) {
+        expect(change.GetRedlineData().GetType()).toBe(RedlineType.Insert);
+        const row = f.table.GetTabLines()[i],
+          box = row?.GetTabBoxes()[0];
+        assert(row && box);
+        expect(change.Start().GetNode()).toBe(box.GetParagraphs()[0]);
+        expect(box.GetParagraphs()[0]?.GetText()).toBe(CH_TXT_TRACKED_DUMMY_CHAR);
+        expect(GetTextChangesOnly((columns ? box : row).GetFrameFormat())).toBe(false);
+      }
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+      expect(f.table.GetTabSortBoxes().size()).toBe(4);
+      f.access.SetRedlineFlags(RedlineFlags.ShowMask);
+      expect(f.shell.Redo()).toBe(true);
+      for (const [i, change] of changes.entries())
+        expect(f.access.GetRedlineTable().entries()[i]).toBe(change);
+      expect(f.view.Execute(Commands.rejectAllTrackedChanges).status).toBe("executed");
+      expect(f.table.GetTabSortBoxes().size()).toBe(4);
+      expect(original.GetText()).toBe("Keep");
+      expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.table.GetTabSortBoxes().size()).toBe(6);
+      expect(f.access.GetRedlineTable().entries()).toHaveLength(changes.length);
+      expect(f.shell.Undo()).toBe(true);
+      expect(f.table.GetTabSortBoxes().size()).toBe(4);
+      expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+    } finally {
+      f.session.Close();
+    }
+  },
+);
+
+it("keeps unrecorded insertions unrecorded on replay and honors dummy suppression", /** Covers non-recording history and source-owned text. @returns Nothing. */ () => {
+  const f = fixture(1, 2);
+  try {
+    const box = f.cells[0]?.[0]?.GetTableBox();
+    assert(box);
+    f.access.SetRedlineFlags(RedlineFlags.ShowMask);
+    expect(f.doc.InsertRow([box])).toBe(true);
+    expect(f.shell.Undo()).toBe(true);
+    record(f.doc);
+    expect(f.shell.Redo()).toBe(true);
+    expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+    expect(f.doc.InsertRow([box], 1, false, false)).toBe(true);
+    const row = f.table.GetTabLines()[0];
+    assert(row);
+    expect(GetTextChangesOnly(row.GetFrameFormat())).toBe(false);
+    expect(row.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText()).toBe("");
+    expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+  } finally {
+    f.session.Close();
+  }
+});
+
+it.each([Commands.insertRowsAfter, Commands.insertColumnsAfter])(
+  "accepts %s and restores the inserted range on undo",
+  /** Checks review after multiple history passes. @param command - Table slot. @returns Nothing. */ (
+    command,
+  ) => {
+    const f = fixture(2, 2);
+    try {
+      const start = f.cells[0]?.[0];
+      assert(start);
+      f.shell.FocusNode(start);
+      expect(f.view.Execute(command).status).toBe("executed");
+      const columns = command === Commands.insertColumnsAfter;
+      const ids = f.access
+        .GetRedlineTable()
+        .entries()
+        .map((entry) => entry.GetId());
+      expect(ids).toHaveLength(columns ? 2 : 1);
+      for (let cycle = 0; cycle < 2; cycle++) {
+        expect(f.view.Execute(Commands.acceptAllTrackedChanges).status).toBe("executed");
+        expect(f.access.GetRedlineTable().entries()).toHaveLength(0);
+        expect(f.table.GetTabSortBoxes().size()).toBe(6);
+        const row = f.table.GetTabLines()[columns ? 0 : 1],
+          cell = row?.GetTabBoxes()[1];
+        assert(row && cell);
+        expect(GetTextChangesOnly((columns ? cell : row).GetFrameFormat())).not.toBe(false);
+        expect(f.shell.Undo()).toBe(true);
+        expect(
+          f.access
+            .GetRedlineTable()
+            .entries()
+            .map((entry) => entry.GetId()),
+        ).toEqual(ids);
+        expect(f.shell.Undo()).toBe(true);
+        expect(f.table.GetTabSortBoxes().size()).toBe(4);
+        expect(f.shell.Redo()).toBe(true);
+      }
+    } finally {
+      f.session.Close();
+    }
+  },
+);

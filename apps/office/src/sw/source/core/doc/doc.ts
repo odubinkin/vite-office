@@ -883,13 +883,11 @@ export class SwDoc {
   }
   /** Forwards original row insertion arguments/defaults unchanged to their native owner. @param args - Native operation arguments without the document. @returns Whether inserted. */
   public InsertRow(...args: SwInsertRowsColsArgs): boolean {
-    const [boxes, count = 1, behind = true, insertDummy = true, cursorState, afterCursor] = args;
-    return InsertSwTableRows(this, boxes, count, behind, insertDummy, cursorState, afterCursor);
+    return InsertSwTableRows(this, ...args);
   }
   /** Forwards original column insertion arguments/defaults unchanged to their native owner. @param args - Native operation arguments without the document. @returns Whether inserted. */
   public InsertCol(...args: SwInsertRowsColsArgs): boolean {
-    const [boxes, count = 1, behind = true, insertDummy = true, cursorState, afterCursor] = args;
-    return InsertSwTableColumns(this, boxes, count, behind, insertDummy, cursorState, afterCursor);
+    return InsertSwTableColumns(this, ...args);
   }
   /** Reads original document mail-merge state. @returns Native state. */
   public IsInMailMerge(): boolean {
