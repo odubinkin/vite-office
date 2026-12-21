@@ -1,10 +1,11 @@
 ---
 id: "202612211825-BXTMKG"
 title: "Audit Writer table cursor travel across inner and outer cells"
-status: "DOING"
+result_summary: "Aligned Writer Select All with enclosing table ownership for nested content."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts"
   findings:
     - "All three formerly stuck child selections now reach the outer table and document."
-commit: null
+commit:
+  hash: "8e574f4edf6da0a97b1bd0bec3dd8f22cfb3d1ea"
+  message: "🐛 BXTMKG code: expand Writer Select All through enclosing table boxes"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer cursor travel and selection across inner and outer table cells."
+  -
+    author: "CODER"
+    body: "Verified: Writer nested table travel and selection passed 111 targeted Vitest and 30 Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8e574f4ed with focused Writer selection and travel checks, 111 Vitest and 30 Chrome scenarios, build, typecheck, scoped lint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T18:35:57.899Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer nested table travel and selection passed 111 targeted Vitest and 30 Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:34:49.644Z"
+doc_updated_at: "2026-12-21T18:35:57.900Z"
 doc_updated_by: "CODER"
 description: "Check how existing Writer UI routes imported nested table content, keyboard navigation and selection. Align connected table cursor and document boundary behavior with upstream without adding new commands."
 sections:
