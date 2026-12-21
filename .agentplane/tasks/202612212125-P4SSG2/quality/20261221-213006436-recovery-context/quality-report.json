@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212125-P4SSG2",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:30:06.436Z",
+  "verdict": "pass",
+  "summary": "Writer horizontal travel and selection now resume the logical row across vertical merges.",
+  "evaluated_sha": "603dc6306742b5b947f5c0f4a75d139e67f95e1b",
+  "blueprint_digest": "003081d1a954a097d1e4ec9d1475a1ba0fe916c88460acdbb7e729e7ac89b4c0",
+  "findings": [
+    "Visible adjacent paragraphs skipped covered cells. The model tracks signed spans for arrows and Tab."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212125-P4SSG2/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-traversal.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used Chrome with horizontal text. Other browser engines and merged cells in vertical text were not exercised."
+  ]
+}
