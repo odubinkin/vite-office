@@ -1,10 +1,11 @@
 ---
 id: "202612211428-KXDGAY"
 title: "Review Calc page and edge keyboard navigation"
-status: "DOING"
+result_summary: "Aligned page and edge navigation for Calc grid and typed references with native selection routing."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Observed unit failures for formula Home and retained range PageDown before implementation. Chrome confirms typed entry and F2 separation."
-commit: null
+commit:
+  hash: "769e6b8a9ca1481b9f386dae900372136c45e823"
+  message: "🐛 KXDGAY code: route Calc page and edge keys through reference and selection motion"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc keyboard navigation and viewport alignment."
+  -
+    author: "CODER"
+    body: "Verified: Calc cursor movement, formula reference and retained selection scenarios passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 769e6b8a9 using 51 targeted unit and 14 browser tests plus production build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T14:38:54.301Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc cursor movement, formula reference and retained selection scenarios passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T14:37:43.583Z"
+doc_updated_at: "2026-12-21T14:38:54.301Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc Home, End and page key movement, selection and view alignment with upstream Calc. Correct observed differences without extending UI."
 sections:
