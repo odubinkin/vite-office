@@ -2,6 +2,7 @@
 import { expect, it } from "vitest";
 import { createCalcSession } from "../../../browser/composition/calc-module";
 import { ScCellShell } from "./cellsh3";
+import { ScTableProtection } from "../../core/data/tabprotection";
 import { ScViewFunc } from "./viewfunc";
 import {
   ScSizeMode,
@@ -176,6 +177,47 @@ it("hides without losing widths,skips hidden cursor columns,reverses at boundari
     expect(view.SkipCursorHorizontal(0, 1, -1)).toBe(1);
     doc.SetColHidden(doc.MaxCol(), doc.MaxCol(), 0, false);
     expect(view.SkipCursorHorizontal(doc.MaxCol(), 0, 1)).toBe(doc.MaxCol());
+  } finally {
+    session.Close();
+  }
+});
+
+it("sizes only cursor axes inside marks, clamps both steps and rejects protected axes", /** Uses native cursor, marks and undo. @returns Nothing. */ () => {
+  const session = createCalcSession(),
+    c = session.controller,
+    doc = c.shell.GetDocument();
+  try {
+    c.Select(1, 2);
+    const marks = c.viewData.GetMarkData();
+    marks.SetMarkArea(new ScRange(1, 2, 0, 3, 4, 0));
+    const step = Math.trunc(STD_COL_WIDTH / 5),
+      height = doc.GetSheetOptimalMinRowHeight(0);
+    c.ModifyCellSize(true, true, false);
+    expect(doc.GetColWidth(1, 0)).toBe(STD_COL_WIDTH + step);
+    expect(doc.GetColWidth(2, 0)).toBe(STD_COL_WIDTH);
+    expect(marks.GetMarkArea().aEnd.Col()).toBe(3);
+    expect(c.Undo()).toBe(true);
+    expect(doc.GetColWidth(1, 0)).toBe(STD_COL_WIDTH);
+    expect(c.Redo()).toBe(true);
+    expect(doc.GetColWidth(1, 0)).toBe(STD_COL_WIDTH + step);
+    doc.SetColWidth(1, 0, step + 10);
+    c.ModifyCellSize(true, false, false);
+    expect(doc.GetColWidth(1, 0)).toBe(step);
+    doc.SetRowHeightRange(2, 2, 0, height + 10);
+    c.ModifyCellSize(false, false, false);
+    expect(doc.GetRowHeight(2, 0)).toBe(height);
+    c.ModifyCellSize(false, true, false);
+    expect(doc.GetRowHeight(2, 0)).toBe(2 * height);
+    expect(doc.GetRowHeight(3, 0)).toBe(height);
+    const protection = new ScTableProtection();
+    protection.setProtected(true);
+    doc.SetTabProtection(0, protection);
+    const history = c.shell.GetUndoManager().GetUndoAction();
+    c.ModifyCellSize(true, true, false);
+    c.ModifyCellSize(false, false, true);
+    expect(doc.GetColWidth(1, 0)).toBe(step);
+    expect(doc.GetRowHeight(2, 0)).toBe(2 * height);
+    expect(c.shell.GetUndoManager().GetUndoAction()).toBe(history);
   } finally {
     session.Close();
   }

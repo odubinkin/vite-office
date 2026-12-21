@@ -7,9 +7,15 @@ import type { ScRotateValueItem } from "../../../inc/attrib";
 import type { SvxMarginItem } from "../../../../svx/source/items/algitem";
 import { Font } from "../../../../vcl/source/font/font";
 import type { ScDocument } from "../../../inc/document";
-import { ScAddress } from "../../../inc/address";
-import { MAX_ROW_HEIGHT, STD_COL_WIDTH, STD_EXTRA_WIDTH } from "../../../inc/global";
-import type { ScMarkData } from "../../../inc/markdata";
+import { ScAddress, ScRange } from "../../../inc/address";
+import {
+  ScSizeMode,
+  MAX_COL_WIDTH,
+  MAX_ROW_HEIGHT,
+  STD_COL_WIDTH,
+  STD_EXTRA_WIDTH,
+} from "../../../inc/global";
+import { ScMarkData } from "../../../inc/markdata";
 import { RowHeightContext } from "../../../inc/rowheightcontext";
 import {
   ATTR_HOR_JUSTIFY,
@@ -31,14 +37,108 @@ import { ScHorizontalCellIterator } from "../../core/data/dociter";
 import { ScCellFormat } from "../../core/tool/cellform";
 import type { XlsxReferenceDevice } from "../../filter/oox/unitconverter";
 import type { ScDocShell } from "../docshell/docsh";
+import { ViewOption } from "../../core/tool/viewopti";
+import { ColRowSpan } from "../../../inc/columnspanset";
+import type { ScViewFunc } from "./viewfunc";
 
-/** Gets the width of the marked cells in one column using the current font device. @param shell - Workbook owner. @param marks - Native marks. @param col - Column. @param tab - Sheet. @param showFormulas - Measure formula expressions when visible. @returns Width before the additional padding, in twips. */
+/** Measures the live edit buffer without accepting it. @param shell - Workbook. @param address - Edited cell. @param input - Live text. @returns Padded width in twips. */
+function editWidth(shell: ScDocShell, address: ScAddress, input: string): number {
+  const doc = shell.GetDocument(),
+    device = shell.GetSizeDevice(),
+    pattern = doc.GetPattern(address);
+  if (!device || !pattern) return STD_COL_WIDTH;
+  const font = new Font();
+  pattern.fillFontOnly(
+    font,
+    null,
+    null,
+    doc.GetCondResult(address) ?? null,
+    null,
+    doc.GetScriptType(address),
+  );
+  const margin = pattern.GetItem(ATTR_MARGIN) as SvxMarginItem;
+  const indent =
+    (pattern.GetItem(ATTR_HOR_JUSTIFY) as SvxHorJustifyItem).GetValue() === SvxCellHorJustify.Left
+      ? (pattern.GetItem(ATTR_INDENT) as ScIndentItem).GetValue()
+      : 0;
+  let width = 0;
+  for (const line of input.split("\n"))
+    width = Math.max(width, device.measureTextWidth(font, line));
+  return (
+    Math.round(width) + margin.GetLeftMargin() + margin.GetRightMargin() + indent + STD_EXTRA_WIDTH
+  );
+}
+
+/** ScViewFunc::ModifyCellSize targets the cursor even inside a larger mark. @param view - Active view. @param shell - Workbook. @param width - Column axis. @param grow - Right or down. @param optimal - Shift modifier. @param input - Live editor text when editing. @returns Whether sizing was allowed. */
+export function ModifyCellSize(
+  view: ScViewFunc,
+  shell: ScDocShell,
+  width: boolean,
+  grow: boolean,
+  optimal: boolean,
+  input?: string,
+): boolean {
+  const data = view.GetViewData(),
+    doc = shell.GetDocument(),
+    col = data.GetCurX(),
+    row = data.GetCurY(),
+    tab = data.CurrentTabForData();
+  const onlyMatrix: [boolean] = [false];
+  const allowed = width
+    ? doc.IsBlockEditable(tab, col, 0, col, doc.MaxRow(), onlyMatrix)
+    : doc.IsBlockEditable(tab, 0, row, doc.MaxCol(), row, onlyMatrix);
+  if (!allowed && !onlyMatrix[0]) return false;
+  const index = width ? col : row,
+    span = [new ColRowSpan(index, index)];
+  const step = width ? Math.trunc(STD_COL_WIDTH / 5) : doc.GetSheetOptimalMinRowHeight(tab);
+  const size = width ? doc.GetColWidth(col, tab) : doc.GetRowHeight(row, tab);
+  const limit = width ? MAX_COL_WIDTH : MAX_ROW_HEIGHT;
+  let twips = Math.max(step, Math.min(limit, size + (grow ? step : -step)));
+  const address = new ScAddress(col, row, tab);
+  if (optimal && width) {
+    if (input !== undefined) twips = editWidth(shell, address, input);
+    else {
+      const marks = new ScMarkData(doc.GetSheetLimits());
+      marks.SetMultiMarkArea(new ScRange(address));
+      twips =
+        GetOptimalColWidth(
+          shell,
+          marks,
+          col,
+          tab,
+          data.GetOptions().GetOption(ViewOption.FORMULAS),
+          false,
+        ) + STD_EXTRA_WIDTH;
+    }
+  }
+  const autoHeight = optimal && !width;
+  view.SetWidthOrHeight(
+    width,
+    span,
+    autoHeight ? ScSizeMode.SC_SIZE_OPTIMAL : ScSizeMode.SC_SIZE_DIRECT,
+    autoHeight ? 0 : Math.min(limit, twips),
+  );
+  if (width && input === undefined) {
+    const pattern = doc.GetPattern(address);
+    if (
+      pattern &&
+      ((pattern.GetItem(ATTR_LINEBREAK) as ScLineBreakCell).GetValue() ||
+        (pattern.GetItem(ATTR_HOR_JUSTIFY) as SvxHorJustifyItem).GetValue() ===
+          SvxCellHorJustify.Block)
+    )
+      shell.GetDocFunc().AdjustRowHeight(new ScRange(address), true, true);
+  }
+  return true;
+}
+
+/** Gets the width of the marked cells in one column using the current font device. @param shell - Workbook owner. @param marks - Native marks. @param col - Column. @param tab - Sheet. @param showFormulas - Measure formula expressions when visible. @param columnPadding - Add the two pixels used only by full column fitting. @returns Width before the additional padding, in twips. */
 export function GetOptimalColWidth(
   shell: ScDocShell,
   marks: ScMarkData,
   col: number,
   tab: number,
   showFormulas: boolean,
+  columnPadding = true,
 ): number {
   const fallback = STD_COL_WIDTH - STD_EXTRA_WIDTH;
   const device = shell.GetSizeDevice();
@@ -104,7 +204,7 @@ export function GetOptimalColWidth(
     }
   }
   return largest > 0
-    ? Math.floor(Math.min(32767, largest + 2 * device.screenPixelTwips))
+    ? Math.floor(Math.min(32767, largest + (columnPadding ? 2 * device.screenPixelTwips : 0)))
     : fallback;
 }
 

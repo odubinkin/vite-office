@@ -302,11 +302,24 @@ export function CalcWorkbench({
       setCellInputSelection(event.currentTarget, controller.inputSelection);
     }
   }
+  /** Handles the grid and input branches of ScTabViewShell::KeyInput. @param event - Key event. @returns Whether consumed. */
+  function sizeKey(event: KeyboardEvent<HTMLElement>): boolean {
+    if (!event.altKey || event.ctrlKey || event.metaKey || !event.key.startsWith("Arrow"))
+      return false;
+    event.preventDefault();
+    controller.ModifyCellSize(
+      event.key === "ArrowRight" || event.key === "ArrowLeft",
+      event.key === "ArrowRight" || event.key === "ArrowDown",
+      event.shiftKey,
+    );
+    return true;
+  }
   /** Routes one input key while retaining IME ownership until composition completes. @param event - Input key. @returns Nothing. */
   function inputKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing) return;
     // A browser sends a separate keydown for Shift before the range extension key.
     if (["Shift", "Control", "Alt", "Meta", "AltGraph"].includes(event.key)) return;
+    if (sizeKey(event)) return;
     if (HandleAutoInputKey(controller, event) || InsertCalcInputParagraph(controller, event))
       return;
     const shortcut = FindCalcEditShortcut(event, frame);
@@ -382,6 +395,7 @@ export function CalcWorkbench({
     if (referenceOpen) return;
     if (event.defaultPrevented || event.nativeEvent.isComposing) return;
     if (HandleCalcGridEscape(event, controller, sheetWorkflows.clipboard)) return;
+    if (sizeKey(event)) return;
     if (HandleKeepSelectionKey(event, frame)) return;
     if (event.key === "Enter" && sheetWorkflows.clipboard.TryPasteOnEnter()) {
       event.preventDefault();

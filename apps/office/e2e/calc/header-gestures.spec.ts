@@ -157,3 +157,73 @@ test("Calc drags a header range and sizes the whole selection together", /** Che
   await page.keyboard.press("Control+z");
   for (const column of columns) expect((await column.boundingBox())?.width).toBe(rect.width);
 });
+
+test("Calc Alt arrows size the cursor axes and measure pending input without committing it", /** Checks actual headers and editor lifetime. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await grid.getByRole("gridcell", { name: "A1", exact: true }).click();
+  const col = grid.getByRole("columnheader", { name: "Column A", exact: true });
+  const row = grid.getByRole("rowheader", { name: "Row 1", exact: true });
+  const initial = await col.boundingBox(),
+    base = await row.boundingBox();
+  if (!initial || !base) throw Error("Missing headers");
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect
+    .poll(
+      /** Reads actual width. @returns Pixels. */ async () => (await col.boundingBox())?.width,
+      { timeout: 2500 },
+    )
+    .toBeGreaterThan(initial.width);
+  await page.keyboard.press("Control+z");
+  await expect
+    .poll(
+      /** Reads restored width. @returns Pixels. */ async () => (await col.boundingBox())?.width,
+    )
+    .toBe(initial.width);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect
+    .poll(
+      /** Reads actual height. @returns Pixels. */ async () => (await row.boundingBox())?.height,
+    )
+    .toBeGreaterThan(base.height);
+  await page.keyboard.press("Alt+Shift+ArrowUp");
+  await expect
+    .poll(
+      /** Reads natural height. @returns Pixels. */ async () => (await row.boundingBox())?.height,
+    )
+    .toBe(base.height);
+  await page.keyboard.type("Uncommitted wide input");
+  await page.keyboard.press("Alt+Shift+ArrowLeft");
+  await expect
+    .poll(/** Reads input width. @returns Pixels. */ async () => (await col.boundingBox())?.width)
+    .toBeGreaterThan(initial.width);
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole("gridcell", { name: "A1", exact: true })).toHaveText("");
+  await page.keyboard.press("Alt+Shift+ArrowRight");
+  await expect
+    .poll(/** Reads default width. @returns Pixels. */ async () => (await col.boundingBox())?.width)
+    .toBe(initial.width);
+  await page.keyboard.type("Hi");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("A longer line on the second row");
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("A1");
+  await page.keyboard.press("Alt+Shift+ArrowLeft");
+  await expect
+    .poll(
+      /** Measures only the short first row. @returns Pixels. */ async () =>
+        (await col.boundingBox())?.width,
+    )
+    .toBeLessThan(initial.width);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Alt+Shift+ArrowRight");
+  await expect
+    .poll(
+      /** Measures the longer second row. @returns Pixels. */ async () =>
+        (await col.boundingBox())?.width,
+    )
+    .toBeGreaterThan(initial.width);
+});

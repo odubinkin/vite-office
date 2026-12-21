@@ -47,6 +47,7 @@ import {
 import { ScFormatShell, type CalcAlignmentAxis } from "../../source/ui/view/formatsh";
 import { OpCode } from "../../../formula/inc/opcode";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
+import { ModifyCellSize } from "../../source/ui/view/viewfunc.optimal";
 import { ScInputMode, CellType } from "../../inc/global";
 import { ScInputHandler } from "../../source/ui/inc/inputhdl";
 import { ScDocShell } from "../../source/ui/docshell/docsh";
@@ -233,6 +234,20 @@ export class CalcViewController {
     this.addressText = PositionText.call(this);
     this.Changed();
     return request;
+  }
+  /** Routes Alt arrows without changing the cursor or closing an input session. @param width - Column axis. @param grow - Increase size. @param optimal - Fit content. @returns Nothing. */
+  ModifyCellSize(width: boolean, grow: boolean, optimal: boolean): void {
+    if (
+      ModifyCellSize(
+        this.viewShell,
+        this.shell,
+        width,
+        grow,
+        optimal,
+        this.mode === ScInputMode.SC_INPUT_NONE ? undefined : this.inputText,
+      )
+    )
+      this.Changed();
   }
   /** Borrows native header operations at the active worksheet scale. @param width - Column or row axis. @returns Native header geometry. */
   private HeaderBar(width: boolean): ScColBar | ScRowBar {
