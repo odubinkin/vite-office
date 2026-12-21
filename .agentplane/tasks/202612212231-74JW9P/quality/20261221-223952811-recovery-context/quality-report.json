@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212231-74JW9P",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:39:52.811Z",
+  "verdict": "pass",
+  "summary": "Keyboard context menus follow Writer and Calc cursor placement and formula bar ownership.",
+  "evaluated_sha": "d9c6ceb9a1f5fd2670d3a32270d6a3458557d458",
+  "blueprint_digest": "32e7074495dae9f173236703f03fa8394861a84fc4d03af2f1befd5b086c0365",
+  "findings": [
+    "Chrome reproductions now pass with aligned empty lines and directional in-cell ranges."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212231-74JW9P/README.md",
+    "apps/office/e2e/shared/context-menu-position.spec.ts",
+    "apps/office/src/sc/browser/presentation/CalcCellContextMenu.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome checks do not cover every bidi script or browser."
+  ]
+}
