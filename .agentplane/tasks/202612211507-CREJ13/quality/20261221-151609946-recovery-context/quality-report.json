@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211507-CREJ13",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T15:16:09.946Z",
+  "verdict": "pass",
+  "summary": "Calc editing follows the native selection and cursor paths for block entry and partial AutoInput.",
+  "evaluated_sha": "5f1f03d3fab9a5963444c6be97058c542e6d87a4",
+  "blueprint_digest": "787c1f7d6d22b6d5585de3e5f9f724c3c3550940d8bffddbdd73998935a2b9ac",
+  "findings": [
+    "Failing C2 and Right scenarios now pass alongside selection, formula pointing and undo checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211507-CREJ13/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/source/ui/view/paste-block.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser-reserved Ctrl+Tab sheet routing is covered with mounted keyboard events. Platform shortcut interception remains browser dependent."
+  ]
+}
