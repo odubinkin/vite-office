@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212154-EXQX37",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:00:11.074Z",
+  "verdict": "pass",
+  "summary": "Blocked Shift moves now reveal the active selection edge and correct partial clipping.",
+  "evaluated_sha": "775496f9f9ed7c716dea116ee9ec98c90e9de158",
+  "blueprint_digest": "38e53505287962aca606960b2858b23860ec5abeda9d35b8b142f49a1335d43c",
+  "findings": [
+    "The controller treated an unchanged range as a reason to skip AlignToCursor. A partial wheel displacement also left the target under the headers."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212154-EXQX37/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome exercised hidden leading axes on an ordinary sheet. Split and frozen pane follow was tested with mounted fixtures."
+  ]
+}
