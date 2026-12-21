@@ -1,10 +1,11 @@
 ---
 id: "202612211059-3R84YD"
 title: "Audit shared menu travel, dismissal and editor focus"
-status: "DOING"
+result_summary: "Aligned popup scrolling, highlight and keyboard movement across Writer and Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/CommandMenuBar-keyboard-ownership.test.tsx"
   findings:
     - "Short menu wrapping and visibility of disabled rows in clipped menus are covered."
-commit: null
+commit:
+  hash: "d098da1c62223e3f765fdcc0dd635b7c4100e43d"
+  message: "🐛 3R84YD code: keep Writer and Calc keyboard highlights visible within scrollable menus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect shared menu navigation and restoration of focus after dismissal."
+  -
+    author: "CODER"
+    body: "Verified: scrollable and short menu navigation passed focused unit and browser scenarios in both suites."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d098da1c6 with 157 targeted unit checks and 16 Chrome tests, typecheck, build, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T11:07:46.678Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: scrollable and short menu navigation passed focused unit and browser scenarios in both suites."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:06:34.411Z"
+doc_updated_at: "2026-12-21T11:07:46.678Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer and Calc menu bar and popup interactions with VCL. Fix reproduced navigation, submenu or dismissal mismatches without adding commands or changing dialogs and file flows."
 sections:
