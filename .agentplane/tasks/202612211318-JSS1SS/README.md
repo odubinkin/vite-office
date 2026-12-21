@@ -1,10 +1,11 @@
 ---
 id: "202612211318-JSS1SS"
 title: "Audit Calc fill handle gestures and previews"
-status: "DOING"
+result_summary: "Aligned Calc fill preview and keyboard tracking with VCL"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-auto-fill.test.tsx"
   findings:
     - "Retaining the last tracked coordinates aligns native modifier replay and keyboard completion without changing the fill algorithms."
-commit: null
+commit:
+  hash: "8894ff1db79f8177d35e3e4fa93498ebb5c4afea"
+  message: "🐛 JSS1SS code: honor Calc fill modifiers, Return and screen bounds during tracking"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc fill handle behavior."
+  -
+    author: "CODER"
+    body: "Verified: focused Calc autofill and tracking checks passed alongside build and static validation."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8894ff1db with 30 focused unit and 7 Chrome tests, build, typecheck, scoped lint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T13:28:12.376Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: focused Calc autofill and tracking checks passed alongside build and static validation."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:26:57.212Z"
+doc_updated_at: "2026-12-21T13:28:12.378Z"
 doc_updated_by: "CODER"
 description: "Compare the connected Calc autofill handle with native Calc. Check direction, preview, modifier tracking, cancellation and release. Fix verified discrepancies without adding UI commands."
 sections:
