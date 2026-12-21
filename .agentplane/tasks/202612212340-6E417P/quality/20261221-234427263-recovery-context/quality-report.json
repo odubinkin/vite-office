@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212340-6E417P",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:44:27.263Z",
+  "verdict": "pass",
+  "summary": "Calc search timing and date list navigation match inspected upstream cases.",
+  "evaluated_sha": "00e688328f5ee5bce5d7b9043a2c7c41a63a8bbb",
+  "blueprint_digest": "8338645b9cecdb10843bb256d85d642f2463d2c85f2116af9dd470de7e1fe5b3",
+  "findings": [
+    "Restartable search preserves displayed checks until expiry and date arrow travel preserves checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212340-6E417P/README.md",
+    "apps/office/e2e/calc/autofilter-button.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Timers checked deterministically in unit tests. Browser coverage uses Chrome and Gregorian dates."
+  ]
+}
