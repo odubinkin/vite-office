@@ -2,10 +2,11 @@
 import type { SwDocShell } from "../../source/uibase/app/docsh";
 import { useWriterStylePreviews } from "./use-writer-style-previews";
 import { TableEditPanel } from "../sidebar/TableEditPanel";
-import { Ellipsis, Paintbrush, RefreshCw, FilePlus } from "lucide-react";
+import { Paintbrush, RefreshCw, FilePlus } from "lucide-react";
 import { StylesPropertyPanel } from "../../../svx/browser/sidebar/styles/StylesPropertyPanel";
 import { TextPropertyPanel } from "../../../svx/browser/sidebar/text/TextPropertyPanel";
 import { ParaPropertyPanel } from "../../../svx/browser/sidebar/paragraph/ParaPropertyPanel";
+import { SidebarMoreOptions } from "../../../sfx2/browser/presentation/SidebarMoreOptions";
 import { CommandButton } from "../../../framework/browser/presentation/CommandToolbar";
 import {
   useBrowserCommandPresentation,
@@ -46,18 +47,10 @@ export function WriterParagraphProperties(
         />
       }
       moreOptions={
-        <CommandButton
+        <SidebarMoreOptions
           {...props}
           commandId={WRITER_COMMAND_IDS.paragraphDialog}
-          icon={Ellipsis}
-          getCommandResource={
-            /** Applies the native panel toolbar label. @param url - Actual paragraph dialog slot. @returns Localized resource. */ (
-              url,
-            ) => ({
-              ...resource(url),
-              label: localization.GetText("sidebar.panel.more-options", "More Options"),
-            })
-          }
+          getCommandResource={resource}
         />
       }
     />

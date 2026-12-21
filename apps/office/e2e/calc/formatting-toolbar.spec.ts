@@ -144,3 +144,29 @@ for (const viewport of [
     expect(errors).toEqual([]);
   });
 }
+
+test("Calc Number Format panel uses an image button without overflowing the title", /** Verifies the actual keyboard path and the cell formatting command. @param fixtures - Browser fixture. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const sidebar = page.getByRole("complementary", { name: "Calc properties sidebar" });
+  await sidebar.getByRole("button", { name: "Properties", exact: true }).click();
+  const title = sidebar.getByRole("button", { name: "Number Format", exact: true });
+  const options = sidebar
+    .getByRole("toolbar", { name: "Number Format options" })
+    .getByRole("button", { name: "More Options" });
+  await expect(options.locator("svg")).toBeVisible();
+  await expect(options).toHaveText("");
+  expect(
+    await options.evaluate(
+      /** Measures the title control. @param button - Options button. @returns Whether the image fits. */ (
+        button,
+      ) => button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
+    ),
+  ).toBe(true);
+  await title.focus();
+  await page.keyboard.press("Tab");
+  await expect(options).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Format Cells" })).toBeVisible();
+});

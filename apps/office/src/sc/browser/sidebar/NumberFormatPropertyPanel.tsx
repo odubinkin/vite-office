@@ -5,6 +5,7 @@ import {
   type BrowserCommandSource,
   useBrowserCommandState,
 } from "../../../framework/browser/presentation/command-surface";
+import { SidebarMoreOptions } from "../../../sfx2/browser/presentation/SidebarMoreOptions";
 import { CommandButton } from "../../../framework/browser/presentation/CommandToolbar";
 import { officeCommandIcons } from "../../../framework/browser/presentation/office-command-icons";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
@@ -109,12 +110,11 @@ export function NumberFormatPropertyPanel({
       {...{ focusDocument }}
       focusContent={focusCategory}
       moreOptions={
-        <CommandButton
+        <SidebarMoreOptions
           commandId={FORMAT_CELL_DIALOG}
           commandSource={commandSource}
           getCommandResource={getCalcCommandResource}
           resolveArguments={noArguments}
-          {...shortcutIcon(FORMAT_CELL_DIALOG)}
         />
       }
     >

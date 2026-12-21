@@ -222,3 +222,23 @@ it("ports testDocumentModelAccessor_getDocumentCurrencies and deduplicates the a
     code.dispose();
   }
 });
+
+it("uses the native More Options image command for the Number Format panel", /** Verifies keyboard traversal and dispatch through the original panel command. @returns Nothing. */ () => {
+  mount();
+  const sidebar = properties();
+  const title = sidebar.getByRole("button", { name: "Number Format" });
+  const options = within(sidebar.getByRole("toolbar", { name: "Number Format options" })).getByRole(
+    "button",
+    { name: "More Options" },
+  );
+  expect(options).toHaveAttribute("data-office-tooltip", "More Options");
+  expect(options.textContent).toBe("");
+  expect(options.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+  title.focus();
+  fireEvent.keyDown(title, { key: "Tab" });
+  expect(options).toHaveFocus();
+  fireEvent.keyDown(options, { key: "Tab" });
+  expect(sidebar.getByRole("combobox", { name: "Category" })).toHaveFocus();
+  fireEvent.click(options);
+  expect(screen.getByRole("dialog", { name: "Format Cells" })).toBeVisible();
+});
