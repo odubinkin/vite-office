@@ -1,10 +1,11 @@
 ---
 id: "202612211336-JY89H8"
 title: "Align Writer table editing cursor and selection with upstream"
-status: "DOING"
+result_summary: "Aligned Writer row and column deletion cursor lifetime and diagonal selection bounds with native Writer."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx"
   findings:
     - "Both drag directions and real browser row and column deletions preserve the expected surviving cell and undo selection."
-commit: null
+commit:
+  hash: "b0ecadadfdd58e75fc7f66d44f3595487d6d503f"
+  message: "🐛 JY89H8 code: park Writer cursors before deleting selected rows and columns"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table editing cursor and selection."
+  -
+    author: "CODER"
+    body: "Verified: Writer table cursor parking, selection and history passed targeted unit and browser checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b0ecadadf with 45 targeted Writer tests and 8 browser checks including selection recovery, history replay and caret placement. Build, lint, typecheck and diff checks passed."
+  -
+    type: "status"
+    at: "2026-12-21T13:44:16.980Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table cursor parking, selection and history passed targeted unit and browser checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T13:42:58.703Z"
+doc_updated_at: "2026-12-21T13:44:16.983Z"
 doc_updated_by: "CODER"
 description: "Audit connected Writer table editing and history gestures against native cursor and selection behavior, preserving dialogs and file workflows."
 sections:
