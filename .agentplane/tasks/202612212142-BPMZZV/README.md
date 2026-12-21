@@ -1,10 +1,11 @@
 ---
 id: "202612212142-BPMZZV"
 title: "Audit Writer page boundary edits and viewport recovery"
-status: "DOING"
+result_summary: "Aligned Writer character travel across page splits."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "DOM frame transitions consumed a key without changing the paragraph offset."
-commit: null
+commit:
+  hash: "d67a069e23674cdeceb467892cfe02f61c646958"
+  message: "🐛 BPMZZV code: move Writer caret by one grapheme across split paragraph pages"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer cursor and scroll recovery during multi-page edits and history."
+  -
+    author: "CODER"
+    body: "Verified: Six targeted Chrome viewport cases and four geometry tests passed including shared page offsets, replacement and undo."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified d67a069e2 with 6 focused Chrome viewport and 4 geometry tests including replacement, restored text and visible page bounds."
+  -
+    type: "status"
+    at: "2026-12-21T21:48:29.118Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Six targeted Chrome viewport cases and four geometry tests passed including shared page offsets, replacement and undo."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:47:20.669Z"
+doc_updated_at: "2026-12-21T21:48:29.119Z"
 doc_updated_by: "CODER"
 description: "Exercise editing, keyboard movement and history in paragraphs spanning multiple pages. Align the connected caret and scroll behavior with Writer and check for jumps to the document start."
 sections:
