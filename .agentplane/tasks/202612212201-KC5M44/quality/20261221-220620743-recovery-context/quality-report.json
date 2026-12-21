@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212201-KC5M44",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:06:20.743Z",
+  "verdict": "pass",
+  "summary": "Calc follows visible pane edges after wheel scrolling.",
+  "evaluated_sha": "d539778d2109710ea4348226f39fdcd12bcb70c2",
+  "blueprint_digest": "fd13e3307c5225fa6ef3d45163578e3188e0d43af1f6df59bd23233f7ba0ec8e",
+  "findings": [
+    "Current displacement counts only for visible endpoint checks and screen end, preserving real page steps."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212201-KC5M44/README.md",
+    "apps/office/e2e/calc/grid-wheel.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome tests cover selected worksheet layouts."
+  ]
+}
