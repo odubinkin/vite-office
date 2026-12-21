@@ -84,7 +84,12 @@ describe("browser Writer geometry" /** Groups injected geometry behavior. @retur
     activeRange = second;
     expect(controller.Move(0, 0)).toBe(true);
     expect(selection.toString()).toContain("rst");
+    activeRange = first;
+    expect(controller.Move(0, 0)).toBe(true);
+    expect(selection.isCollapsed).toBe(true);
     expect(controller.End()).toBe(true);
+    expect(selection.focusNode).toBe(first.startContainer);
+    expect(selection.focusOffset).toBe(2);
     expect(controller.End()).toBe(false);
     expect(controller.Place(0, 0)).toBe(true);
     expect(selection.isCollapsed).toBe(true);

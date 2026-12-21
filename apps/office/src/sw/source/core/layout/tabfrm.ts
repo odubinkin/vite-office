@@ -291,6 +291,10 @@ export interface SwTableMouseCell {
 }
 /** One master or follow frame's physical device geometry. */
 export interface SwTableMouseGeometry {
+  /** Swaps the physical axes used for row and column selection. */
+  readonly vertical?: boolean;
+  /** The side edge is on the right in horizontal RTL and vertical RL tables. */
+  readonly selectionOnRight?: boolean;
   /** Actual device page-frame origin for native relative row coordinates. */
   readonly pageTop?: number;
   /** Native split-last-row flag; represented whole rows have no follow flow line. */

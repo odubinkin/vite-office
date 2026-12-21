@@ -95,13 +95,10 @@ export class BrowserWriterPointerSelectionController {
 
   /** Extends a range across paragraph projections. @param x - Viewport x. @param y - Viewport y. @returns Whether native selection was stabilized. */
   public Move(x: number, y: number): boolean {
+    if (!this.anchor) return false;
     const focus = getBrowserWriterCaretFromPoint(this.geometry, x, y);
-    if (
-      this.anchor === undefined ||
-      focus === undefined ||
-      this.anchor.paragraph === focus.paragraph
-    )
-      return false;
+    // After crossing a frame, keep tracking on return so End cannot replay a stale cell.
+    if (!focus || (!this.focus && this.anchor.paragraph === focus.paragraph)) return false;
     this.focus = focus;
     return this.setBaseAndExtent(this.anchor.node, this.anchor.offset, focus.node, focus.offset);
   }
@@ -130,6 +127,17 @@ export class BrowserWriterPointerSelectionController {
     this.focus = undefined;
     return restored;
   }
+}
+
+/** Resolves inherited table axes once for hit testing and captured drag projection. @param table - Mounted table. @returns Physical row and column edge orientation. */
+export function tableSelectionAxes(table: HTMLTableElement) {
+  const style = table.ownerDocument.defaultView?.getComputedStyle(table);
+  const mode = style?.writingMode || "horizontal-tb";
+  const vertical = mode !== "horizontal-tb";
+  return {
+    vertical,
+    selectionOnRight: vertical ? mode.endsWith("-rl") : style?.direction === "rtl",
+  };
 }
 
 /** Reads the rendered writing mode, including inherited table and box directions. @param frame - Mounted text or table. @returns Effective writing mode. */

@@ -17,10 +17,10 @@ import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
   tableArrowTarget,
+  tableSelectionAxes,
 } from "./writer-geometry";
 import { BrowserWriterSelectionMapper, getWriterDomPosition } from "./writer-selection";
 import type { WriterCursorSelection } from "./writer-selection-types";
-import { SwTab } from "../../inc/fesh";
 import { SwTableNode } from "../../source/core/docnode/node";
 import { browserPointerStyle } from "../../../vcl/browser/pointer";
 import {
@@ -657,9 +657,7 @@ export class BrowserWriterEditWindow {
             (event.metaKey ? KEY_MOD3 : 0),
         )
       ) {
-        this.tableCapture =
-          this.editWindow.WhichMouseTabCol({ x: event.clientX, y: event.clientY }) !==
-          SwTab.SEL_HORI;
+        this.tableCapture = this.editWindow.HasTableCapture();
         if (this.editWindow.GetTableBorderDragPosition() !== undefined) {
           this.suppressBorderClick = true;
           this.FocusHost(event.currentTarget);
@@ -813,6 +811,7 @@ export class BrowserWriterEditWindow {
           };
           const previous = element.parentElement?.previousElementSibling;
           const geometry: SwTableMouseGeometry = {
+            ...tableSelectionAxes(element),
             rect: printArea,
             cells,
             pageTop: element.closest("[data-writer-page]")?.getBoundingClientRect().top ?? 0,

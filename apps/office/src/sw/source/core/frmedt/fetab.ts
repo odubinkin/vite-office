@@ -12,7 +12,7 @@ import { isInProtectedTable } from "../crsr/trvltbl";
 import { SwUndoAttrTable } from "../undo/untbl";
 import type { SwUndoCursorState } from "../undo/undobj";
 import { TableMergeErr } from "../../../inc/tblenum";
-import { SwTab, type SwTableMousePoint } from "../../../inc/fesh";
+import { SwTab, tableSelectionKind, type SwTableMousePoint } from "../../../inc/fesh";
 import {
   SwTabFrame,
   type SwRowFrame,
@@ -429,19 +429,25 @@ export abstract class SwFEShell extends SwEditShell {
         column = false,
         target = point;
       if (selection) {
-        const dx = rect.left - point.x,
+        const right = geometry.selectionOnRight;
+        const dx = right ? point.x - rect.right : rect.left - point.x,
           dy = rect.top - point.y;
-        row = dx >= 0 && dx < 10;
-        column = dy >= 0 && dy < 10;
+        const horizontal = dx >= 0 && dx < 10,
+          top = dy >= 0 && dy < 10;
+        row = geometry.vertical ? top : horizontal;
+        column = geometry.vertical ? horizontal : top;
         if (
           column &&
-          2 * dy > 10 &&
-          geometry.previous !== undefined &&
+          2 * (geometry.vertical ? dx : dy) > 10 &&
+          geometry.previous &&
           contains(geometry.previous, point)
         )
           column = false;
         if (!row && !column) continue;
-        target = { x: row ? rect.left : point.x, y: column ? rect.top : point.y };
+        target = {
+          x: (geometry.vertical ? column : row) ? (right ? rect.right : rect.left) : point.x,
+          y: (geometry.vertical ? row : column) ? rect.top : point.y,
+        };
       }
       for (const cell of geometry.cells) {
         if (
@@ -471,18 +477,14 @@ export abstract class SwFEShell extends SwEditShell {
     return undefined;
   }
 
-  /** Classifies represented horizontal LTR table mouse geometry. @param point - Physical position. @returns Native mouse kind. */
+  /** Classifies the table hit using its measured writing direction. @param point - Physical position. @returns Native mouse kind. */
   public WhichMouseTabCol(point: SwTableMousePoint): SwTab {
     const move = this.GetBox(point, false);
     if (move !== undefined) return move.row ? SwTab.ROW_HORI : SwTab.COL_HORI;
     const hit = this.GetBox(point, true);
-    return hit === undefined
-      ? SwTab.COL_NONE
-      : hit.row && hit.column
-        ? SwTab.SEL_HORI
-        : hit.row
-          ? SwTab.ROWSEL_HORI
-          : SwTab.COLSEL_HORI;
+    if (!hit) return SwTab.COL_NONE;
+    const geometry = hit.frame.mouseGeometry;
+    return tableSelectionKind(hit.row, hit.column, geometry?.vertical, geometry?.selectionOnRight);
   }
 
   /** Selects actual boxes from native edge geometry, projecting drag onto the closest original master/follow. @param start - Captured initial point. @param end - Current drag point. @param rowDrag - Project onto the row edge. @returns Whether admitted. */
@@ -500,9 +502,12 @@ export abstract class SwFEShell extends SwEditShell {
       for (const frame of this.tableMouseFrames) {
         if (frame.GetTable() !== hit.frame.GetTable() || frame.mouseGeometry === undefined)
           continue;
-        const rect = frame.mouseGeometry.rect;
+        const { rect, selectionOnRight: right } = frame.mouseGeometry;
         const point = rowDrag
-          ? { x: rect.left, y: Math.max(rect.top, Math.min(rect.bottom, end.y)) }
+          ? {
+              x: right ? rect.right : rect.left,
+              y: Math.max(rect.top, Math.min(rect.bottom, end.y)),
+            }
           : { x: Math.max(rect.left, Math.min(rect.right, end.x)), y: rect.top };
         const d = (point.x - end.x) ** 2 + (point.y - end.y) ** 2;
         if (d < distance) {

@@ -1,4 +1,4 @@
-/** @fileoverview Checks keyboard motion across Writer table frames using real ODT nodes. */
+/** @fileoverview Checks keyboard and pointer motion across Writer table frames using real ODT nodes. */
 import { expect, test, type Page } from "@playwright/test";
 import { SvxFrameDirectionItem } from "../src/editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
@@ -218,4 +218,100 @@ test("RTL table text uses visual left to advance and preserves the column on ver
   await travel(page, "ArrowUp", "שתים");
   await page.keyboard.press("Home");
   await travel(page, "ArrowRight", "אחד");
+});
+
+for (const [label, direction] of [
+  ["RTL", SvxFrameDirection.Horizontal_RL_TB],
+  ["vertical-rl", SvxFrameDirection.Vertical_RL_TB],
+  ["vertical-lr", SvxFrameDirection.Vertical_LR_TB],
+] as const)
+  test(`selects ${label} Writer rows and columns from the physical table edges`, /** Checks actual frame hits, pointer direction and captured drag. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc(),
+      table = doc.nodes.MakeTableNode("Edges", { width: 4500, marginTop: 600 });
+    const item = new SvxFrameDirectionItem(direction, RES_FRAMEDIR);
+    table.GetFrameFormat().SetFormatAttr(item);
+    item.Dispose();
+    for (let i = 0; i < 3; i++) table.AddColumnWidth(1500);
+    for (let r = 0; r < 3; r++)
+      for (const [c, box] of doc.nodes.AppendTableRow(table, 3).GetTabBoxes().entries())
+        box.GetParagraphs()[0]?.SetText(`R${r}C${c}`);
+    await openTables(page, doc);
+    const grid = page.getByRole("table", { name: "Edges" }),
+      selected = grid.locator('[data-writer-editor-selected="true"]');
+    const body = page.getByLabel("Writer document body", { exact: true });
+    const first = await grid.locator("td,th").first().boundingBox(),
+      last = await grid.locator("td,th").last().boundingBox();
+    if (!first || !last) throw Error("Missing table geometry");
+    const edge = label === "vertical-lr" ? first.x - 7 : first.x + first.width + 7,
+      top = first.y - 7,
+      x = first.x + first.width / 2,
+      y = first.y + first.height / 2;
+    const vertical = label !== "RTL";
+    await page.mouse.move(edge, y);
+    await expect(body).toHaveCSS("cursor", /url\(.+\) 1 8, default/);
+    await page.mouse.down();
+    await expect(selected).toHaveText(
+      vertical ? ["R0C0", "R1C0", "R2C0"] : ["R0C0", "R0C1", "R0C2"],
+    );
+    await page.mouse.move(x, last.y + last.height / 2);
+    await expect(selected).toHaveCount(9);
+    await page.mouse.move(x, y);
+    await expect(selected).toHaveCount(3);
+    await page.mouse.up();
+    await page
+      .getByRole("toolbar", { name: "Writer formatting toolbar" })
+      .getByRole("button", { name: "Bold", exact: true })
+      .click();
+    await expect(grid.locator("strong")).toHaveText(
+      vertical ? ["R0C0", "R1C0", "R2C0"] : ["R0C0", "R0C1", "R0C2"],
+    );
+    await page.keyboard.press("Control+z");
+    await expect(grid.locator("strong")).toHaveCount(0);
+    await page.mouse.move(x, top);
+    await expect(body).toHaveCSS("cursor", /url\(.+\) 7 14, default/);
+    await page.mouse.down();
+    await expect(selected).toHaveText(
+      vertical ? ["R0C0", "R0C1", "R0C2"] : ["R0C0", "R1C0", "R2C0"],
+    );
+    await page.mouse.move(last.x + last.width / 2, y);
+    await page.mouse.up();
+    await expect(selected).toHaveCount(9);
+    await page.mouse.click(x, y);
+    await expect(selected).toHaveCount(0);
+    await page.mouse.move(edge, top);
+    await expect(body).toHaveCSS("cursor", /url\(.+\) 1 14, default/);
+    await page.mouse.click(edge, top);
+    await expect(selected).toHaveCount(9);
+  });
+
+test("a mouse drag back to its starting cell releases the other selected boxes", /** Checks mouse release and subsequent editing after reversing a selection. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc(),
+    table = doc.nodes.MakeTableNode("Drag", { width: 6000 });
+  for (let i = 0; i < 3; i++) table.AddColumnWidth(2000);
+  for (const [index, box] of doc.nodes.AppendTableRow(table, 3).GetTabBoxes().entries())
+    box.GetParagraphs()[0]?.SetText(["Original", "Neighbor", "Final"][index] ?? "");
+  await openTables(page, doc);
+  const grid = page.getByRole("table", { name: "Drag" }),
+    cells = grid.locator("[data-writer-table-cell]"),
+    selected = grid.locator('[data-writer-editor-selected="true"]');
+  const first = await cells.first().boundingBox(),
+    last = await cells.last().boundingBox();
+  if (!first || !last) throw Error("Missing table text");
+  const x = first.x + 20,
+    y = first.y + first.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(last.x + 20, y, { steps: 5 });
+  await expect(selected).toHaveCount(3, { timeout: 3000 });
+  await page.mouse.move(x, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(selected).toHaveCount(0, { timeout: 3000 });
+  await page.keyboard.insertText("!");
+  await expect(cells.first()).toHaveText(/!/);
+  await expect(cells.nth(1)).toHaveText("Neighbor");
+  await expect(cells.last()).toHaveText("Final");
 });

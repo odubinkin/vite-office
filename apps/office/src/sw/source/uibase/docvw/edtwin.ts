@@ -205,6 +205,11 @@ export class SwEditWin {
     return this.m_rView.GetWrtShell().WhichMouseTabCol(point);
   }
 
+  /** Reports actual ruler or selection tracking to the device. @returns Whether mouse events should remain captured. */
+  public HasTableCapture(): boolean {
+    return this.tableMouseStart !== undefined || this.tableBorderDrag !== undefined;
+  }
+
   /** Starts native single-left-click table edge selection and optional capture. @param point - Device position. @param button - Platform button. @param clicks - Native click count. @param modifier - Native key mask captured at drag admission. @returns Whether handled. */
   public MouseButtonDown(point: SwTableMousePoint, button = 0, clicks = 1, modifier = 0): boolean {
     this.tableMouseStart = undefined;
@@ -216,13 +221,18 @@ export class SwEditWin {
       if (kind === SwTab.COL_HORI) return this.RulerColumnDrag(point, modifier);
       if (kind === SwTab.ROW_HORI) return this.RulerRowDrag(point, modifier);
     }
-    if (kind !== SwTab.SEL_HORI && kind !== SwTab.ROWSEL_HORI && kind !== SwTab.COLSEL_HORI)
-      return false;
+    if (kind < SwTab.SEL_HORI || kind > SwTab.COLSEL_VERT) return false;
     this.m_rView.GetWrtShell().EnterStdMode();
     const selected = this.m_rView.GetWrtShell().SelectTableRowCol(point);
-    if (selected && kind !== SwTab.SEL_HORI) {
+    if (
+      selected &&
+      kind !== SwTab.SEL_HORI &&
+      kind !== SwTab.SEL_HORI_RTL &&
+      kind !== SwTab.SEL_VERT
+    ) {
       this.tableMouseStart = point;
-      this.tableRowDrag = kind === SwTab.ROWSEL_HORI;
+      this.tableRowDrag =
+        kind === SwTab.ROWSEL_HORI || kind === SwTab.ROWSEL_HORI_RTL || kind === SwTab.COLSEL_VERT;
     }
     return this.Complete(selected);
   }
