@@ -38,4 +38,31 @@ test("colors the actual formula and paints one hint marker at the merged cell ed
   await expect(cell).toHaveAttribute("title", "=1+2");
   await expect(marker).toHaveCSS("bottom", "2px");
   await expect(marker).toHaveCSS("left", "0px");
+  await expect(marker).toHaveCSS("width", "11px");
+  for (const [before, after, size] of [
+    [100, 150, 14],
+    [150, 50, 8],
+  ] as const) {
+    await page.getByRole("button", { name: `Zoom: ${before}%` }).click({ button: "right" });
+    await page
+      .getByRole("menu", { name: "Zoom presets" })
+      .getByRole("menuitem", { name: `${after}%`, exact: true })
+      .click();
+    await expect(marker).toHaveCSS("width", `${size}px`, { timeout: 2000 });
+    await expect(marker).toHaveCSS("height", `${size}px`);
+    await cell.hover();
+    await expect(cell).toHaveAttribute("title", "=1+2");
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  const fill = marker.locator("span");
+  await expect
+    .poll(() =>
+      fill.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return (
+          el.parentElement && style.backgroundColor === getComputedStyle(el.parentElement).color
+        );
+      }),
+    )
+    .toBe(true);
 });

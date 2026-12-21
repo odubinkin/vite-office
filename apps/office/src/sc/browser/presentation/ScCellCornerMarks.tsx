@@ -33,13 +33,17 @@ export function ScNoteMark({ rtl, zoom }: { rtl: boolean; zoom: number }): React
 }
 
 /** Paints the independent formula indicator at the lower leading corner. @param props - Sheet direction. @returns Marker. */
-export function ScFormulaMark({ rtl }: { rtl: boolean }): React.JSX.Element {
+export function ScFormulaMark({ rtl, zoom }: { rtl: boolean; zoom: number }): React.JSX.Element {
+  // DrawFormulaMarks draws both endpoints of the white outline.
+  const size = Math.trunc(zoom * 6 + 4) + 1;
   return (
     <span
       aria-hidden="true"
       data-calc-formula-mark=""
-      className="pointer-events-none absolute bottom-[2px] z-[1] size-[11px] bg-white"
+      className="pointer-events-none absolute bottom-[2px] z-[1] bg-white"
       style={{
+        width: size,
+        height: size,
         left: rtl ? undefined : 0,
         right: rtl ? 0 : undefined,
         transform: rtl ? "scaleX(-1)" : undefined,
@@ -47,10 +51,10 @@ export function ScFormulaMark({ rtl }: { rtl: boolean }): React.JSX.Element {
       }}
     >
       <span
-        className="absolute inset-0"
+        className="absolute inset-0 bg-current forced-colors:forced-color-adjust-none forced-colors:text-[CanvasText]!"
         style={{
-          backgroundColor: browserColor(COL_LIGHTBLUE),
-          clipPath: "polygon(1px 2px, 1px 10px, 9px 10px)",
+          color: browserColor(COL_LIGHTBLUE),
+          clipPath: `polygon(1px 2px, 1px ${size - 1}px, ${size - 2}px ${size - 1}px)`,
         }}
       />
     </span>
@@ -80,7 +84,7 @@ export function ScCellCornerMarks({
     <>
       {workflow && autoFilter && <ScAutoFilterButton {...filter} workflow={workflow} />}
       {note && <ScNoteMark rtl={filter.rtl} zoom={filter.zoom} />}
-      {formula && <ScFormulaMark rtl={filter.rtl} />}
+      {formula && <ScFormulaMark rtl={filter.rtl} zoom={filter.zoom} />}
     </>
   );
 }

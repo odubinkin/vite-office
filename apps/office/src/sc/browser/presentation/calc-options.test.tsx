@@ -249,7 +249,7 @@ it("applies the View display item and restores persisted formula markers and col
     /** Closes the options dialog and waits for its response. @returns Completion. */ async () =>
       fireEvent.click(dialog.getByRole("button", { name: "OK" })),
   );
-  expect(mark()).toBeInTheDocument();
+  expect(mark()).toHaveStyle({ width: "11px", height: "11px" });
   expect(formula).toHaveAttribute("title", "=1+2");
   expect(formula).toHaveTextContent(/^3$/u);
   expect(formula.style.color).toBe("rgb(0, 128, 0)");
