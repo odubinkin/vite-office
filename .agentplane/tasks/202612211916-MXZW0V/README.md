@@ -1,10 +1,11 @@
 ---
 id: "202612211916-MXZW0V"
 title: "Audit keyboard travel in Writer and Calc formatting palettes"
-status: "DOING"
+result_summary: "Aligned Writer and Calc color and border keyboard paging with native controls."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/browser/tbxctrls/border-popup.test.tsx"
   findings:
     - "Chrome reproduced missing page travel before the change and passed for both editors afterward."
-commit: null
+commit:
+  hash: "05cf88b179b58ee5b2bbbd0c7b1a15935cac9d89"
+  message: "🐛 MXZW0V code: distinguish IconView and ValueSet paging in formatting popups"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc color and border popup keyboard travel."
+  -
+    author: "CODER"
+    body: "Verified: Shared palette checks passed in 13 unit tests and 28 Chrome scenarios including both new regressions."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 05cf88b17 with 13 component and 28 targeted Chrome cases, build, typecheck and scoped lint."
+  -
+    type: "status"
+    at: "2026-12-21T19:22:31.621Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Shared palette checks passed in 13 unit tests and 28 Chrome scenarios including both new regressions."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:21:17.456Z"
+doc_updated_at: "2026-12-21T19:22:31.622Z"
 doc_updated_by: "CODER"
 description: "Compare existing palette and border selection grids against upstream ValueSet navigation, activation and focus. Fix mismatches in connected controls and run only targeted checks."
 sections:
