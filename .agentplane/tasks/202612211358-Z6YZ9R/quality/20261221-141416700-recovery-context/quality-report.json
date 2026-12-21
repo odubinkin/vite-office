@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211358-Z6YZ9R",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T14:14:16.700Z",
+  "verdict": "pass",
+  "summary": "Writer tracks ruler tick spacing and keeps the resize viewport stable.",
+  "evaluated_sha": "4b07de72f95777fdf7936d9f3df59bb67face05c",
+  "blueprint_digest": "99ad42876e843de774d2b19e6189b2baf65dbbb3fdd4c2e403161224ca7bb4ba",
+  "findings": [
+    "Chrome confirms ordinary, free, coarse, linear and proportional drags at both widths. Model tests include physical scale and inch units."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211358-Z6YZ9R/README.md",
+    "apps/office/e2e/writer-native-table-column-drag.spec.ts",
+    "apps/office/src/svx/source/dialog/native-table-ruler.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome checks used the metric scale. Nonmetric and scaled maps have focused unit coverage."
+  ]
+}
