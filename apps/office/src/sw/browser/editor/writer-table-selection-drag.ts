@@ -1,4 +1,5 @@
 /** @fileoverview Projects Writer row and column capture onto scrolling master and follow frames. */
+import { writerRevealDelta } from "../presentation/writer-cursor-reveal";
 import type { SwTableMousePoint } from "../../inc/fesh";
 import type { SwTabFrame, SwTableMouseCell } from "../../source/core/layout/tabfrm";
 import type { SwEditWin } from "../../source/uibase/docvw/edtwin";
@@ -34,6 +35,8 @@ export class WriterTableSelectionDrag {
   move(point: SwTableMousePoint): void {
     this.pointer = point;
     if (this.outside() !== 0) {
+      // LeaveArea resets acceleration without restarting an active timer.
+      this.calls = 0;
       if (this.timer === undefined) this.schedule(800);
       return;
     }
@@ -69,6 +72,54 @@ export class WriterTableSelectionDrag {
     return false;
   }
 
+  /** Projects the pointer onto the next real box and follows its frame as SwCursorShell::UpdateCursor does. @param distance - Signed overrun on the captured axis. @returns Pixels per twip if another timer tick can move the view. */
+  private scroll(distance: number): number | undefined {
+    const frames = Array.from(this.refresh());
+    const table = this.cell.box.GetSttNd()?.FindTableNode()?.GetTable();
+    if (!table) return;
+    const direction = Math.sign(distance);
+    const near = this.vertical ? "top" : "left";
+    const far = this.vertical ? "bottom" : "right";
+    const coordinate = this.vertical ? this.pointer.y : this.pointer.x;
+    const size = this.vertical ? this.canvas.clientHeight : this.canvas.clientWidth;
+    const start = coordinate - distance - (direction > 0 ? size : 0);
+    let best: number | undefined;
+    let target = coordinate;
+    let delta = 0;
+    let scale = 1 / 15;
+    for (const frame of frames) {
+      if (frame.GetTable() !== table || !frame.mouseGeometry) continue;
+      const geometry = frame.mouseGeometry;
+      const edge = this.vertical ? (geometry.selectionOnRight ? "right" : "left") : "top";
+      for (const candidate of geometry.cells) {
+        if (candidate.repeatedHeadline) continue;
+        const rect = candidate.rect;
+        // Project onto the same physical table edge as SelTableRowCol.
+        if (rect[edge] !== geometry.rect[edge]) continue;
+        const end = direction > 0 ? rect[far] : rect[near];
+        const gap = (end - coordinate) * direction;
+        // Beyond the last frame, clamp to the last real cell even when the
+        // pointer has already travelled past its trailing edge.
+        if (best !== undefined && (best >= 0 ? gap < 0 || gap >= best : gap < 0 && gap <= best))
+          continue;
+        const step = writerRevealDelta(rect[near] - start, rect[far] - rect[near], size);
+        // TimerHandler falls through to Up/Down when the same box cannot
+        // scroll any farther. Avoid bouncing back to the head of a tall row.
+        if (step * direction < 0.5) continue;
+        best = gap;
+        target = end - direction * Math.min(1, (rect[far] - rect[near]) / 2);
+        delta = step;
+        scale = geometry.pixelsPerTwip ?? scale;
+      }
+    }
+    const point = this.vertical ? { ...this.pointer, y: target } : { ...this.pointer, x: target };
+    if (!this.extend(point, frames) || !delta) return;
+    const axis = this.vertical ? "scrollTop" : "scrollLeft";
+    const origin = this.canvas[axis];
+    this.canvas[axis] += delta;
+    return this.canvas[axis] === origin ? undefined : scale;
+  }
+
   /** Schedules one native selection tick. @param delay - Delay in milliseconds. @returns Nothing. */
   private schedule(delay: number): void {
     this.timer = this.canvas.ownerDocument.defaultView?.setTimeout(
@@ -77,41 +128,8 @@ export class WriterTableSelectionDrag {
         this.timer = undefined;
         const distance = this.outside();
         if (!distance || !this.edit.HasTableCapture() || !this.canvas.isConnected) return;
-        const axis = this.vertical ? "scrollTop" : "scrollLeft";
-        const frames = Array.from(this.refresh());
-        const table = this.cell.box.GetSttNd()?.FindTableNode()?.GetTable();
-        const direction = Math.sign(distance);
-        const near = this.vertical ? "top" : "left";
-        const far = this.vertical ? "bottom" : "right";
-        const coordinate = this.vertical ? this.pointer.y : this.pointer.x;
-        let advance = Infinity;
-        let scale = 1 / 15;
-        // GetNextPrevContentPos skips repeated headings and gaps between
-        // page frames. Seek the first real cell reaching the pointer.
-        for (const frame of frames) {
-          if (frame.GetTable() !== table || !frame.mouseGeometry) continue;
-          const geometry = frame.mouseGeometry;
-          scale = geometry.pixelsPerTwip ?? scale;
-          for (const candidate of geometry.cells) {
-            if (candidate.repeatedHeadline) continue;
-            const rect = candidate.rect;
-            const edge = direction > 0 ? rect[far] : rect[near];
-            const delta = (edge - coordinate) * direction;
-            if (delta >= 0) advance = Math.min(advance, delta);
-          }
-        }
-        if (!Number.isFinite(advance)) {
-          this.extend(this.pointer, frames);
-          return;
-        }
-        const target = coordinate + direction * Math.max(0, advance - 1);
-        const point = this.vertical
-          ? { ...this.pointer, y: target }
-          : { ...this.pointer, x: target };
-        if (!this.extend(point, frames)) return;
-        const origin = this.canvas[axis];
-        this.canvas[axis] += direction * Math.ceil(Math.abs(distance) + advance);
-        if (this.canvas[axis] === origin) return;
+        const scale = this.scroll(distance);
+        if (!scale) return;
         // SwEditWin::JustifyAreaTimer accelerates after five calls using the logical overrun.
         const min = /Win/.test(this.canvas.ownerDocument.defaultView?.navigator.platform ?? "")
           ? 20

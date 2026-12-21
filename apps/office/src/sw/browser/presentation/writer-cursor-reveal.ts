@@ -111,7 +111,7 @@ export function useWriterSearchCursorReveal(
 }
 
 /** Mirrors SwView::CalcPt for default cursor movement in a clipped browser canvas. @param start - Cursor start relative to the viewport. @param extent - Cursor size. @param size - Visible axis length. @returns Delta on this axis. */
-function revealDelta(start: number, extent: number, size: number): number {
+export function writerRevealDelta(start: number, extent: number, size: number): number {
   if (size <= 0 || (start >= 0 && start + extent <= size)) return 0;
   // sw/inc/view.hxx specifies 30 percent for nScrollX and nScrollY.
   const margin = size * 0.3;
@@ -171,12 +171,12 @@ export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRe
  */
 function revealWriterRect(canvas: HTMLElement, caret: DOMRect): void {
   const clip = canvas.getBoundingClientRect();
-  const dy = revealDelta(
+  const dy = writerRevealDelta(
     caret.top - clip.top - canvas.clientTop,
     caret.height,
     canvas.clientHeight,
   );
-  const dx = revealDelta(
+  const dx = writerRevealDelta(
     caret.left - clip.left - canvas.clientLeft,
     caret.width,
     canvas.clientWidth,

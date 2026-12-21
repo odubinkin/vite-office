@@ -1268,3 +1268,51 @@ test("a stationary row drag outside the canvas scrolls until reentry or release"
   await page.waitForTimeout(900);
   expect(await scroll()).toBe(after);
 });
+
+test("Writer aligns an oversized row at its top during a captured edge drag", /** Measures the first timer step and extension past a tall row. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 560 });
+  const doc = new SwDoc();
+  doc.GetPageDesc().SetValue({
+    ...doc.GetPageDesc().GetValue(),
+    height: 26000,
+    topMargin: 500,
+    bottomMargin: 500,
+  });
+  const table = doc.nodes.MakeTableNode("Oversized", { width: 6000 }, doc.paragraphs[0]);
+  table.SetRowsToRepeat(0);
+  table.AddColumnWidth(3000);
+  table.AddColumnWidth(3000);
+  for (const label of ["Start", "Tall", "End"]) {
+    const row = doc.nodes.AppendTableRow(table, 2);
+    for (const [index, box] of row.GetTabBoxes().entries()) {
+      box.GetParagraphs()[0]?.SetText(label + index);
+      if (label === "Tall" && !index)
+        for (let line = 0; line < 48; line++)
+          doc.nodes.AppendTableCellParagraph(box).SetText("Line" + line);
+    }
+  }
+  await openTables(page, doc);
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const rows = canvas.getByRole("table", { name: "Oversized", exact: true }).locator("tr");
+  const start = await rows.first().boundingBox();
+  const clip = await canvas.boundingBox();
+  const tall = await rows.nth(1).boundingBox();
+  if (!start || !clip || !tall) throw Error("Missing table geometry");
+  expect(tall.height).toBeGreaterThan(2 * clip.height);
+  const selected = canvas.locator('[data-writer-editor-selected="true"]');
+  await page.mouse.move(start.x - 7, start.y + start.height / 2);
+  await page.mouse.down();
+  await expect(selected).toHaveCount(2, { timeout: 2000 });
+  await page.mouse.move(start.x + 15, clip.y + clip.height + 10);
+  await expect(selected).toHaveCount(4, { timeout: 2500 });
+  const projected = await rows.nth(1).boundingBox();
+  expect(Math.abs((projected?.y ?? 0) - clip.y)).toBeLessThan(3);
+  await expect(selected).toHaveCount(6, { timeout: 2500 });
+  await expect(rows.last()).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(start.x + 15, clip.y - 10);
+  await expect(selected).toHaveCount(4, { timeout: 2500 });
+  await page.mouse.up();
+  await expect(selected.first()).toHaveText("Start0");
+});

@@ -30,7 +30,10 @@ function measure(): void {
         r = Number(row?.getAttribute("data-writer-table-row") ?? 0),
         c = this.matches("td,th") ? [...required(row).children].indexOf(this) : 0;
       const x = 100 + c * 100,
-        y = 100 + r * 50,
+        y =
+          100 +
+          r * 50 -
+          (this.parentElement?.closest('[data-layout-mode="paged"]')?.scrollTop ?? 0),
         width = this.matches("td,th") ? 100 : this.matches("table,tr") ? 300 : 0,
         height = this.matches("table") ? 150 : this.matches("td,th,tr") ? 50 : 0;
       return {
@@ -49,14 +52,14 @@ function measure(): void {
     },
   );
 }
-/** Mounts a real3x3 native Writer grid. @returns Actual model and DOM owners. */
-function fixture() {
+/** Mounts a three-column native Writer grid. @param rows - Table height in rows. @returns Actual model and DOM owners. */
+function fixture(rows = 3) {
   const session = createWriterDocumentSession();
   sessions.push(session);
   const doc = session.docShell.GetDoc(),
     table = doc.nodes.MakeTableNode("Mouse", { width: 4500 }, doc.paragraphs[0]);
   for (let c = 0; c < 3; c++) table.AddColumnWidth(1500);
-  for (let r = 0; r < 3; r++) doc.nodes.AppendTableRow(table, 3);
+  for (let r = 0; r < rows; r++) doc.nodes.AppendTableRow(table, 3);
   const boxes = table.GetTabLines().flatMap(
     /** Reads actual canonical boxes. @param row - Native row. @returns Original cells. */
     (row) => row.GetTabBoxes(),
@@ -287,4 +290,73 @@ it("retains native pointer during capture and suppresses resize changes in table
   fireEvent.mouseMove(f.host, { clientX: 250, clientY: 125 });
   expect(f.host.style.cursor).toBe("");
   expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+});
+
+it("delays the first five row scrolls and resets acceleration on a fresh outside move", /** Checks JustifyAreaTimer against a measured table and fake device time. @returns Nothing. */ () => {
+  const f = fixture(22);
+  const canvas = required(f.host.closest<HTMLElement>('[data-layout-mode="paged"]'));
+  Object.defineProperty(canvas, "clientHeight", { value: 100, configurable: true });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  /** Delivers pending document timers. @param ms - Elapsed milliseconds. @returns Nothing. */
+  function advance(ms: number): void {
+    act(
+      /** Publishes the new row selection. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(ms);
+      },
+    );
+  }
+  try {
+    fireEvent.mouseDown(f.host, { button: 0, detail: 1, clientX: 93, clientY: 125 });
+    fireEvent.mouseMove(document, { clientX: 140, clientY: 220 });
+    advance(799);
+    expect(canvas.scrollTop).toBe(0);
+    advance(1);
+    expect(canvas.scrollTop).toBe(80);
+    expect(selected(f)).toHaveLength(9);
+    for (let tick = 2; tick <= 5; tick++) {
+      const before = canvas.scrollTop;
+      advance(799);
+      expect(canvas.scrollTop).toBe(before);
+      advance(1);
+      expect(canvas.scrollTop).toBeGreaterThan(before);
+    }
+    const fifth = canvas.scrollTop;
+    advance(499);
+    expect(canvas.scrollTop).toBe(fifth);
+    advance(1);
+    const sixth = canvas.scrollTop;
+    expect(sixth).toBeGreaterThan(fifth);
+    fireEvent.mouseMove(document, { clientX: 140, clientY: 80 });
+    advance(500);
+    const reversed = canvas.scrollTop;
+    expect(reversed).toBeLessThan(sixth);
+    advance(799);
+    expect(canvas.scrollTop).toBe(reversed);
+    advance(1);
+    expect(canvas.scrollTop).toBeLessThan(reversed);
+  } finally {
+    fireEvent.mouseUp(document);
+    vi.useRealTimers();
+  }
+});
+
+it("reveals the final selected cell even when the pointer overshoots the table", /** Checks projection past the last clipped row. @returns Nothing. */ () => {
+  const f = fixture();
+  const canvas = required(f.host.closest<HTMLElement>('[data-layout-mode="paged"]'));
+  Object.defineProperty(canvas, "clientHeight", { value: 100, configurable: true });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    fireEvent.mouseDown(f.host, { button: 0, detail: 1, clientX: 93, clientY: 125 });
+    fireEvent.mouseMove(document, { clientX: 140, clientY: 300 });
+    act(
+      /** Fires one delayed scroll. @returns Nothing. */ () => {
+        vi.advanceTimersByTime(800);
+      },
+    );
+    expect(selected(f)).toHaveLength(9);
+    expect(canvas.scrollTop).toBe(80);
+  } finally {
+    fireEvent.mouseUp(document);
+    vi.useRealTimers();
+  }
 });
