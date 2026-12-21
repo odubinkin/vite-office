@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211544-AHV1HV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T15:52:20.819Z",
+  "verdict": "pass",
+  "summary": "Writer word deletion follows active point, punctuation and cell boundaries.",
+  "evaluated_sha": "09fe499a98b47051a324905de83d53aeeb6c3e90",
+  "blueprint_digest": "5dc89c1f6e5a84626c6cf42b94c434e1a01f2716c259becb292c6c1acf2a02c7",
+  "findings": [
+    "Both browser failures resolved. Confirmed undo and stable last-page viewport."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211544-AHV1HV/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-editing.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser Intl.Segmenter shares the word travel implementation. Script-specific ICU differences and virtual keyboard platforms not exhaustively covered."
+  ]
+}
