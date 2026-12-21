@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211344-F3PRJP",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T13:50:08.379Z",
+  "verdict": "pass",
+  "summary": "Writer drops table cursor rings before replay and preserves selection on unavailable history.",
+  "evaluated_sha": "6658f43eb5df7a87c7e90d80d8457f5ab39d3612",
+  "blueprint_digest": "f02e205453ba8dc5b07fc8070f9e9c0aab1b53d7e4d8588c7bbf18ba2c746860",
+  "findings": [
+    "The synchronous cell protection query no longer reads detached cells and both insertion axes restore their original selection in Chrome."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211344-F3PRJP/README.md",
+    "apps/office/e2e/writer-table-insertion-history.spec.ts",
+    "apps/office/src/sw/source/core/undo/native-table-insertion-history.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The synchronous assertion is covered at model level. Chrome checks visible outcomes."
+  ]
+}
