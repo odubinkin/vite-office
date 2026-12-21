@@ -26,18 +26,34 @@ import { SvxBrushItem } from "../../../../editeng/source/items/frmitems.brush";
 import { RES_BACKGROUND, RES_BOX } from "../../../inc/hintids";
 import { SID_ATTR_BORDER_INNER } from "../../../../svx/inc/svxids";
 
+/** Maps text inside a nested table back to the selected enclosing cell when the displayed cursor belongs to the outer table. @param cursor - Displayed selection. @param endpoint - Point or mark. @returns Cell section for this command. */
+function GetFormatSection(cursor: SwCursor, endpoint = cursor.GetPoint()) {
+  const section = endpoint.GetNode().StartOfSectionNode();
+  if (!(cursor instanceof SwTableCursor) || !(section instanceof SwTableBoxStartNode))
+    return section;
+  const owner = cursor.GetSelectedBoxes()[0]?.GetStartNode().FindTableNode();
+  if (!owner) return section;
+  let cell = section;
+  while (cell.StartOfSectionNode() !== owner) {
+    const parent = cell.StartOfSectionNode().StartOfSectionNode();
+    if (!(parent instanceof SwTableBoxStartNode)) return section;
+    cell = parent;
+  }
+  return cell;
+}
+
 /** Resolves original owners and coordinates for native border read/write point/mark unions. @param doc - Owning document. @param cursor - Actual endpoint cursor. @returns Admitted flat union or absent. */
 function GetBorderSelection(doc: SwDoc, cursor: SwCursor) {
   const node = cursor.GetPoint().GetNode(),
-    start = node.StartOfSectionNode(),
-    end = cursor.GetMark().GetNode().StartOfSectionNode();
+    start = GetFormatSection(cursor),
+    end = GetFormatSection(cursor, cursor.GetMark());
   if (!(node instanceof SwTextNode) || node.GetNodes() !== doc.nodes) return undefined;
   if (!(start instanceof SwTableBoxStartNode) || !(end instanceof SwTableBoxStartNode))
     return undefined;
   const tableNode = start.StartOfSectionNode();
   if (tableNode !== end.StartOfSectionNode()) return undefined;
   const table = (tableNode as SwTableNode).GetTable();
-  if (!doc.GetTables().includes(table)) return undefined;
+  if (!doc.HasBodyTable(table)) return undefined;
   const owners = table.GetTabLines().flatMap(
     /** Reads connected original cell owners. @param row - Native row. @returns Actual boxes. */
     (row) => row.GetTabBoxes(),
@@ -305,7 +321,7 @@ export function SetSwBoxAttr(
 ): boolean {
   const node = cursor.GetPoint().GetNode() as SwTextNode;
   if (node.GetNodes() !== doc.nodes) return false;
-  const section = node.StartOfSectionNode();
+  const section = GetFormatSection(cursor);
   if (!(section instanceof SwTableBoxStartNode)) return false;
   const table = (section.StartOfSectionNode() as SwTableNode).GetTable();
   if (doc.nodes.indexOfOrUndefined(table.GetTableNode()) === undefined) return false;
@@ -358,7 +374,7 @@ function CollectLines(table: SwTable, boxes?: readonly SwTableBox[]): readonly S
 
 /** Collects native current or table-selected lines; ordinary marks and rings are not expanded. @param cursor - Actual cursor. @returns Original selected lines. */
 export function CollectSwRowSplitLines(cursor: SwCursor): readonly SwTableLine[] {
-  const section = cursor.GetPoint().GetNode().StartOfSectionNode();
+  const section = GetFormatSection(cursor);
   if (!(section instanceof SwTableBoxStartNode)) return [];
   const parent = section.StartOfSectionNode() as SwTableNode;
   const table = parent.GetTable();
@@ -507,7 +523,7 @@ function SetRowAttr(
   if (node.GetNodes() !== doc.nodes) return false;
   const rows = CollectSwRowSplitLines(cursor);
   if (rows.length === 0) return false;
-  const table = (node.StartOfSectionNode().StartOfSectionNode() as SwTableNode).GetTable();
+  const table = (GetFormatSection(cursor).StartOfSectionNode() as SwTableNode).GetTable();
   if (!doc.HasBodyTable(table)) return false;
   return doc.RunModelTransaction(
     /** Records original attributes before changing actual rows, including same-value requests. @returns Whether admitted. */

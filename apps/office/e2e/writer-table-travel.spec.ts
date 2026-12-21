@@ -1,4 +1,5 @@
 /** @fileoverview Checks keyboard and pointer motion across Writer table frames using real ODT nodes. */
+import { nativeBoxFormat } from "../src/test/table-box-test-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { SvxFrameDirectionItem } from "../src/editeng/inc/frmdiritem";
 import { SvxFrameDirection } from "../src/editeng/inc/frmdir";
@@ -692,4 +693,59 @@ test("Ctrl+A expands a nested table through its enclosing table to the body", /*
   await page.keyboard.press("Control+a");
   await expect(page.locator(selected)).toHaveCount(0);
   expect(await page.evaluate(() => getSelection()?.toString())).toContain("Body");
+});
+
+test("Writer changes borders in the nested table only and restores them on undo", /** Checks the existing table formatting command on imported inner cells. @param fixtures - Writer fixtures. @param fixtures.page - Document. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("Parent", { width: 6000 }, doc.paragraphs[0]);
+  table.AddColumnWidth(6000);
+  const format = nativeBoxFormat({ border: "1pt solid #112233", padding: 80 });
+  const parent = doc.nodes.AppendTableRow(table, 1, {}, [format]).GetTabBoxes()[0];
+  if (!parent) throw new Error("Missing parent");
+  parent.GetParagraphs()[0]?.SetText("Outer text");
+  const child = doc.nodes.MakeTableNodeBefore(parent.GetStartNode().EndOfSectionNode(), "Child", {
+    width: 3000,
+  });
+  child.AddColumnWidth(1500);
+  child.AddColumnWidth(1500);
+  const boxes = doc.nodes.AppendTableRow(child, 2, {}, [format, format]).GetTabBoxes();
+  boxes[0]?.GetParagraphs()[0]?.SetText("Child text");
+  boxes[1]?.GetParagraphs()[0]?.SetText("Neighbor");
+  await openTables(page, doc);
+  const outer = page
+    .getByRole("table", { name: "Parent", exact: true })
+    .locator("[data-writer-table-box]")
+    .first();
+  const cells = page
+    .getByRole("table", { name: "Child", exact: true })
+    .locator("[data-writer-table-box]");
+  await expect(outer).toHaveCSS("border-top-style", "solid");
+  await expect(cells.first()).toHaveCSS("border-top-style", "solid");
+  await page.getByText("Child text", { exact: true }).click();
+  /** Applies the existing border preset to the active table. @returns Completion. */
+  async function clearBorders(): Promise<void> {
+    await page
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
+      .click();
+    await page.getByRole("tab", { name: "Borders", exact: true }).click();
+    await page.getByRole("button", { name: "No Borders", exact: true }).click();
+    await page.getByRole("button", { name: "OK", exact: true }).click();
+  }
+  await clearBorders();
+  await expect(cells.first()).toHaveCSS("border-top-style", "none", { timeout: 2500 });
+  await expect(cells.last()).toHaveCSS("border-top-style", "none");
+  await expect(outer).toHaveCSS("border-top-style", "solid");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(cells.first()).toHaveCSS("border-top-style", "solid");
+  await expect(cells.last()).toHaveCSS("border-top-style", "solid");
+  await page.getByText("Outer text", { exact: true }).click();
+  await clearBorders();
+  await expect(outer).toHaveCSS("border-top-style", "none", { timeout: 3000 });
+  await expect(cells.first()).toHaveCSS("border-top-style", "solid");
+  await expect(cells.last()).toHaveCSS("border-top-style", "solid");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(outer).toHaveCSS("border-top-style", "solid");
 });

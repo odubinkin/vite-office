@@ -33,7 +33,7 @@ export function GetTableBackgroundItems(
   if (!table) return;
   items.MergeRange(SID_BACKGRND_DESTINATION, SID_BACKGRND_DESTINATION);
   items.Put(new SfxUInt16Item(SID_BACKGRND_DESTINATION, destination));
-  const cursor = shell.GetCursor();
+  const cursor = shell.getShellCursor();
   const cell = GetSwBoxBackground(cursor);
   const row = GetSwRowBackground(cursor);
   const tableBrush = table.GetFrameFormat().GetAttrSet().Get(RES_BACKGROUND) as SvxBrushItem;
@@ -72,7 +72,7 @@ export function SetTableBackgroundItems(
   )
     return;
   const doc = shell.GetDoc();
-  const cursor = shell.GetCursor();
+  const cursor = shell.getShellCursor();
   for (const which of tableBackgroundItems) {
     const input = items.GetItemIfSet(which, false);
     if (!(input instanceof SvxBrushItem)) continue;

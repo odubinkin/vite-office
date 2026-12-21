@@ -361,7 +361,7 @@ export function createWriterTableCellBackgroundSlot(shell: SwWrtShell): WriterSl
       !shell.HasReadonlyTableSelection(),
     /** Publishes the first selected native brush, including mixed cell colors. @returns Native slot color item. */
     getStateValue: () => {
-      const { item } = GetSwBoxBackground(shell.GetCursor());
+      const { item } = GetSwBoxBackground(shell.getShellCursor());
       try {
         return new SvxColorItem(
           item.GetColor(),
@@ -395,7 +395,7 @@ export function createWriterTableCellBackgroundSlot(shell: SwWrtShell): WriterSl
       if (native) brush.setComplexColor(native.getComplexColor());
       const before = shell.CaptureCursorState();
       try {
-        return shell.GetDoc().SetBoxAttr(shell.GetCursor(), brush, before);
+        return shell.GetDoc().SetBoxAttr(shell.getShellCursor(), brush, before);
       } finally {
         before.pendingCharacterItems.Dispose();
         brush.Dispose();

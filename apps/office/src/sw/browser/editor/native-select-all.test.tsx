@@ -182,3 +182,34 @@ it("keeps the outer boxes selected when a nested table owns the first endpoint",
   expect(f.shell.HasBoxSelection()).toBe(false);
   expect(window.getSelection()?.toString()).toContain("After");
 });
+
+it("applies table toolbar background to the selected outer boxes and restores them on undo", /** Makes the first outer box contain only a nested table. @returns Nothing. */ () => {
+  const f = fixture(true),
+    inside = screen.getByText("Inside");
+  select(inside, 1);
+  for (let i = 0; i < 3; i++) fireEvent.keyDown(inside, { key: "a", ctrlKey: true });
+  expect(f.shell.IsCursorInTable()?.GetTable() === f.table).toBe(true);
+  const inner = inside.closest<HTMLElement>("[data-writer-table-box]");
+  const outer = inner?.parentElement?.closest<HTMLElement>("[data-writer-table-box]");
+  const tail = screen.getByText("Tail").closest<HTMLElement>("[data-writer-table-box]");
+  if (!inner || !outer || !tail) throw new Error("Missing nested cell");
+  const before = [
+    outer.style.backgroundColor,
+    tail.style.backgroundColor,
+    inner.style.backgroundColor,
+  ];
+  fireEvent.click(screen.getByRole("button", { name: "Table Cell Background Color" }));
+  expect(outer.style.backgroundColor).not.toBe(before[0]);
+  expect(tail.style.backgroundColor).toBe(outer.style.backgroundColor);
+  expect(inner.style.backgroundColor).toBe(before[2]);
+  act(
+    /** Undoes the single toolbar action. @returns Nothing. */ () => {
+      f.shell.Undo();
+    },
+  );
+  expect([
+    outer.style.backgroundColor,
+    tail.style.backgroundColor,
+    inner.style.backgroundColor,
+  ]).toEqual(before);
+});
