@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211328-4TZFVB",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T13:35:10.213Z",
+  "verdict": "pass",
+  "summary": "Calc activates the reference pane without stealing focus.",
+  "evaluated_sha": "26a2bb3be3540f25fe9c6e1bf73f2840fc7261f0",
+  "blueprint_digest": "0dc0b3ec9dbedbea7b5741dada6fa2fcafb6b5d1ce96d9eab43b0464e52b91c3",
+  "findings": [
+    "Moving the frame and crossing endpoints now pass in the four-pane fixture."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211328-4TZFVB/README.md",
+    "apps/office/e2e/calc/xlsx-split-grid.spec.ts",
+    "apps/office/src/sc/browser/presentation/use-sc-range-finder.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks targeted Chrome only."
+  ]
+}
