@@ -141,7 +141,7 @@ function PastePackedClip(
     );
     doc.CopyToDocument(range, undoFlags, false, undo, marks);
     mix = CreateMixDocument(doc, flags, operation, [range], marks);
-    this.MarkRange(range, false);
+    if (move === InsCellCmd.INS_NONE) this.MarkRange(range, true);
     const copyFlags = asLink && transpose ? flags | F.FORMULA : flags;
     doc.CopyMultiRangeFromClip(
       position,

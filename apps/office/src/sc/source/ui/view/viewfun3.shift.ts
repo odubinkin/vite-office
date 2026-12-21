@@ -20,7 +20,7 @@ export function PasteWithCellShift(
   const undo = shell.GetUndoManager();
   undo.EnterListAction("Insert");
   try {
-    view.MarkRange(range, false);
+    view.MarkRange(range, true);
     const parameter = clip.GetClipParam();
     const cut = parameter.mbCutMode;
     if (!shell.GetDocFunc().ShiftCells(range, marks, move)) return false;

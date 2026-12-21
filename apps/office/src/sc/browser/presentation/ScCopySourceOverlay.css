@@ -1,0 +1,33 @@
+/* Drawinglayer defaults in Common.xcs and ScOverlayDashedBorder::Trigger. */
+[data-calc-copy-source] {
+  fill: none;
+  stroke: white;
+  shape-rendering: crispEdges;
+}
+
+[data-calc-copy-source] [stroke-dasharray] {
+  stroke: black;
+}
+
+@media (forced-colors: active) {
+  [data-calc-copy-source] {
+    forced-color-adjust: none;
+    stroke: HighlightText;
+  }
+
+  [data-calc-copy-source] [stroke-dasharray] {
+    stroke: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-calc-copy-source] [stroke-dasharray] {
+    animation: calc-copy-stripes 1s steps(2, end) infinite;
+  }
+}
+
+@keyframes calc-copy-stripes {
+  to {
+    stroke-dashoffset: 8px;
+  }
+}

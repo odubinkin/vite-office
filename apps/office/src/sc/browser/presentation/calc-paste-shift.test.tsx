@@ -254,3 +254,24 @@ it("keeps the original edge sensitivity when the paste is transposed (CALC-1018)
   fireEvent.click(dialog.getByRole("checkbox", { name: "Transpose" }));
   expect(right).toBeEnabled();
 });
+
+it("moves the cursor back to the marked origin when inserting copied cells", /** Checks the native MarkRange cursor flag for a shifted paste. @returns Completion. */ async () => {
+  const controller = mount();
+  const doc = controller.shell.GetDocument();
+  doc.SetValue(new ScAddress(0, 0, 0), 17);
+  doc.SetValue(new ScAddress(0, 1, 0), 29);
+  select("A1:A2");
+  copy();
+  select("C2:C3");
+  act(
+    /** Moves inside the destination without losing its mark. @returns Nothing. */ () =>
+      controller.GetViewShell().MoveCursorKeepingSelection(2, 2),
+  );
+  expect(controller.Address()).toBe("C3");
+  const dialog = await openPasteSpecial();
+  fireEvent.click(dialog.getByRole("radio", { name: "Down" }));
+  await apply(dialog);
+  expect(doc.GetValue(new ScAddress(2, 1, 0))).toBe(17);
+  expect(doc.GetValue(new ScAddress(2, 2, 0))).toBe(29);
+  expect(controller.Address()).toBe("C2");
+});

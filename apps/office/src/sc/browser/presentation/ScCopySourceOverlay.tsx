@@ -1,4 +1,5 @@
 /** @fileoverview Dashed copy-source border from the original Calc grid window. */
+import "./ScCopySourceOverlay.css";
 import type { ScRange } from "../../inc/address";
 import { calcGridPaneClip, firstVisible, type CalcGridAxis } from "./calc-grid-axis";
 
@@ -46,18 +47,27 @@ export function ScCopySourceOverlay({
                     firstVisible(y, top, bottom) === undefined
                   )
                     return [];
+                  const width = horizontal.Extent(left, right);
+                  const height = vertical.Extent(top, bottom);
+                  if (width <= 0 || height <= 0) return [];
+                  // ScGridWindow::UpdateCopySourceOverlay includes the leading
+                  // grid line and runs to the edge of the following cell.
+                  const rect = { x: 0.5, y: 0.5, width, height };
                   return (
-                    <div
+                    <svg
                       key={index}
                       data-calc-copy-source=""
-                      className="absolute border-2 border-dashed border-sky-600"
+                      className="absolute"
+                      width={width + 1}
+                      height={height + 1}
                       style={{
-                        [rtl ? "right" : "left"]: inset[0] + horizontal.Position(x, left),
-                        top: inset[1] + vertical.Position(y, top),
-                        width: horizontal.Extent(left, right),
-                        height: vertical.Extent(top, bottom),
+                        [rtl ? "right" : "left"]: inset[0] + horizontal.Position(x, left) - 1,
+                        top: inset[1] + vertical.Position(y, top) - 1,
                       }}
-                    />
+                    >
+                      <rect {...rect} />
+                      <rect {...rect} strokeDasharray="4 4" />
+                    </svg>
                   );
                 },
               );

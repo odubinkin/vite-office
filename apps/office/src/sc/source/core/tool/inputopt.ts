@@ -99,7 +99,9 @@ export class ScInputCfg {
 
   /** Reads the host profile and retains native defaults for absent or invalid entries. @param port - Browser profile transport. @returns Configuration. */
   constructor(private readonly port?: ScInputConfigPort) {
-    const values: ScInputValues = { ...defaults };
+    // ScInputCfg::ReadCfg reads the Calc.xcs value even on a fresh profile.
+    // The standalone ScInputOptions constructor starts with paste mode off.
+    const values: ScInputValues = { ...defaults, EnterPasteMode: true };
     for (const name of Object.keys(defaults) as (keyof ScInputValues)[]) {
       const value = port?.GetProperty(name);
       if (name === "MoveSelectionDirection") {

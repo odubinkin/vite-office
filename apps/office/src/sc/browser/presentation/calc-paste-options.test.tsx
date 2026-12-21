@@ -11,8 +11,10 @@ const { mount, transfer, grid, select, browserClipboard } = createCalcClipboardF
 const prefix = "org.openoffice.Office.Calc/Input/";
 
 afterEach(
-  /** Clears the shared profile between clipboard flows. @returns Nothing. */ () =>
-    localStorage.removeItem("settings"),
+  /** Clears the shared profile between clipboard flows. @returns Nothing. */ () => {
+    localStorage.removeItem("settings");
+    localStorage.removeItem(prefix + "SwitchToEditMode");
+  },
 );
 
 /** Opens the actual General input options page. @returns Scoped queries. */
@@ -37,8 +39,7 @@ it("pastes the native copy range on Enter and clears the copy border in both fro
   const c = mount();
   const dialog = options();
   const enter = dialog.getByRole("checkbox", { name: "Press Enter to paste and clear clipboard" });
-  expect(enter).not.toBeChecked();
-  fireEvent.click(enter);
+  expect(enter).toBeChecked();
   fireEvent.click(dialog.getByRole("checkbox", { name: "Press Enter to switch to edit mode" }));
   await act(
     /** Accepts the native General settings. @returns Completion. */ async () => {
@@ -157,4 +158,19 @@ it("does not clear a different clipboard payload that arrives during an Enter pa
   expect(c.shell.GetDocument().GetValue(new ScAddress(3, 3, 0))).toBe(17);
   expect(clipboard.writeText).not.toHaveBeenCalled();
   expect(c.viewData.IsPasteMode()).toBe(false);
+});
+
+it("keeps Enter as grid movement when the saved profile disables clipboard paste", /** Checks a saved override against the fresh Calc schema. @returns Nothing. */ () => {
+  localStorage.setItem(prefix + "EnterPasteMode", "false");
+  const native = transfer();
+  const clipboard = browserClipboard(native);
+  const c = mount();
+  seed(c);
+  select("A1");
+  fireEvent.copy(grid(), { clipboardData: native });
+  expect(document.querySelector("[data-calc-copy-source]")).toBeNull();
+  select("D4");
+  fireEvent.keyDown(grid(), { key: "Enter" });
+  expect(c.Address()).toBe("D5");
+  expect(clipboard.read).not.toHaveBeenCalled();
 });
