@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211259-RAFCAR",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T13:15:43.441Z",
+  "verdict": "pass",
+  "summary": "Calc header sizing, gesture admission and active pane coordinates match native results in tested scenarios.",
+  "evaluated_sha": "9504e03a3ab1b64cca1bf8df158e65282d3509ec",
+  "blueprint_digest": "01c6630afa14828dc123a2e32fcd40446e5f02e233c79b74a209c0d4b39e85de",
+  "findings": [
+    "Both split and frozen headers now use the active orthogonal origin. RTL width and live drag measurements share one geometry calculation."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211259-RAFCAR/README.md",
+    "apps/office/e2e/calc/header-gestures.spec.ts",
+    "apps/office/e2e/calc/xlsx-split-grid.spec.ts",
+    "apps/office/e2e/calc/xlsx-frozen-grid.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome coverage with en-US and de-DE units. Browser uses VCL default 500 ms double-click interval."
+  ]
+}
