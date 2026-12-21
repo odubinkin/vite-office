@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212055-52YTT0",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:00:53.695Z",
+  "verdict": "pass",
+  "summary": "Writer handles deletion of pending same-author table insertions with undo and redo.",
+  "evaluated_sha": "f23053a5eae96bdd9cdff428714ac4cea1e776ab",
+  "blueprint_digest": "cc683108874611d59f22df601d2ceea6707643ef35608d6f9d42578079c937fb",
+  "findings": [
+    "The tdf#150666 browser sequence passes after restoring Delete Rows admission. Mixed text and column cancellation pass focused checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212055-52YTT0/README.md",
+    "apps/office/e2e/writer-table-insertion-history.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-record-table-deletion.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The separate handling of pending insertions by other authors is still unverified."
+  ]
+}
