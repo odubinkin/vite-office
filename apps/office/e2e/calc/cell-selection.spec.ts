@@ -307,3 +307,25 @@ test("Right accepts the common AutoInput prefix before grid travel", /** Checks 
   await expect(grid.getByRole("gridcell", { name: /^A3 / })).toHaveText("Size");
   await expect(grid).toHaveAttribute("aria-activedescendant", /-0-1-2$/);
 });
+
+test("Calc hiding the current column or row enters a merge along the incoming axis", /** Exercises both hide commands and the next physical arrow. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C3:D4");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  for (const [cell, axis, key, next] of [
+    ["B4", "Columns", "ArrowRight", "E4"],
+    ["D2", "Rows", "ArrowDown", "D5"],
+  ] as const) {
+    await grid.getByRole("gridcell", { name: new RegExp("^" + cell + "(?:\\s|$)") }).click();
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+    await expect(name).toHaveValue("C3:D4", { timeout: 2000 });
+    await page.keyboard.press(key);
+    await expect(name).toHaveValue(next, { timeout: 2000 });
+  }
+});

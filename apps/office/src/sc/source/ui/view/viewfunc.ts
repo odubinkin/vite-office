@@ -960,14 +960,17 @@ export class ScViewFunc extends ScTabView {
           ),
         );
     if (hiddenCursor) {
-      if (width) {
-        const old = this.data.GetCurX();
-        this.data.SetCurX(this.SkipCursorHorizontal(Math.min(old + 1, doc.MaxCol()), old, 1));
-      } else {
-        const old = this.data.GetCurY();
-        this.data.SetCurY(this.SkipCursorVertical(Math.min(old + 1, doc.MaxRow()), old, 1));
+      // SetWidthOrHeight uses MoveCursorRel, including the incoming axis of a merge.
+      const target = this.GetRelativeCursor(
+        this.data.GetCurX(),
+        this.data.GetCurY(),
+        width ? 1 : 0,
+        width ? 0 : 1,
+      );
+      if (target) {
+        this.SetCursor(...target);
+        this.Unmark(true);
       }
-      this.Unmark();
     }
     this.shell.SetDocumentModified();
   }

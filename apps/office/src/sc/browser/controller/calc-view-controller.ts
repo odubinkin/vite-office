@@ -198,41 +198,53 @@ export class CalcViewController {
   }
   /** Native row-height request routing. @param request - Source request. @returns Typed height present. */
   ExecuteRowHeight(request: SfxRequest): boolean {
+    const old = this.Position();
     const consumed = new ScCellShell(this.viewShell).ExecuteRowHeight(request, this.viewData);
-    if (consumed) {
-      this.addressText = PositionText.call(this);
-      this.Changed();
-    }
+    if (consumed) this.SyncAfterResize(old);
     return consumed;
   }
   /** Native accepted row-height result. @param twips - Height. @returns Recorded request. */
   CompleteRowHeight(twips: number): SfxRequest {
+    const old = this.Position();
     const request = new ScCellShell(this.viewShell).CompleteRowHeight(twips);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
     return request;
+  }
+  /** Follows the relative cursor move performed by SetWidthOrHeight when hiding the active axis. @param old - Position before resizing. @returns Nothing. */
+  private SyncAfterResize(old: ScAddress): void {
+    const current = this.Position();
+    const moved = old.Col() !== current.Col() || old.Row() !== current.Row();
+    if (moved) this.anchor = current;
+    this.addressText = PositionText.call(this);
+    this.Changed(
+      moved &&
+        this.gridViewport.FollowCursor(
+          this.viewData,
+          [old.Col(), old.Row()],
+          [current.Col(), current.Row()],
+          "line",
+        ),
+    );
   }
   /** Native row visibility. @param show - Visible. @returns Nothing. */
   ShowRows(show: boolean): void {
     if (!this.Commit()) return;
+    const old = this.Position();
     new ScCellShell(this.viewShell).ShowRows(show);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
   }
   /** Routes typed source width arguments through the actual cell shell. @param request - Native request. @returns Typed width consumed. */
   ExecuteColumnWidth(request: SfxRequest): boolean {
+    const old = this.Position();
     const consumed = new ScCellShell(this.viewShell).ExecuteColumnWidth(request, this.viewData);
-    if (consumed) {
-      this.addressText = PositionText.call(this);
-      this.Changed();
-    }
+    if (consumed) this.SyncAfterResize(old);
     return consumed;
   }
   /** Applies accepted native dialog twips and returns its separate completed recording request. @param twips - Input twips. @returns Recording request. */
   CompleteColumnWidth(twips: number): SfxRequest {
+    const old = this.Position();
     const request = new ScCellShell(this.viewShell).CompleteColumnWidth(twips);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
     return request;
   }
   /** Routes Alt arrows without changing the cursor or closing an input session. @param width - Column axis. @param grow - Increase size. @param optimal - Fit content. @returns Nothing. */
@@ -261,23 +273,23 @@ export class CalcViewController {
   /** Completes header tracking through native size/history owners;active edit views prohibit resizing. @param width - Axis. @param index - Entry. @param pixels - Native UInt16 pixel size. @returns Nothing. */
   SetHeaderEntrySize(width: boolean, index: number, pixels: number): void {
     if (this.mode !== ScInputMode.SC_INPUT_NONE) return;
+    const old = this.Position();
     this.HeaderBar(width).SetEntrySize(index, pixels);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
   }
   /** Completes a negative header drag through the original hide-range operation. @param width - Axis. @param first - First entry. @param last - Last entry. @returns Nothing. */
   HideHeaderEntries(width: boolean, first: number, last: number): void {
     if (this.mode !== ScInputMode.SC_INPUT_NONE) return;
+    const old = this.Position();
     this.HeaderBar(width).HideEntries(first, last);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
   }
   /** Native column visibility command over current marks. @param show - Requested visibility. @returns Nothing. */
   ShowColumns(show: boolean): void {
     if (!this.Commit()) return;
+    const old = this.Position();
     new ScCellShell(this.viewShell).ShowColumns(show);
-    this.addressText = PositionText.call(this);
-    this.Changed();
+    this.SyncAfterResize(old);
   }
   /** Delegates native Clear to the active edit or worksheet shell. @returns Whether admitted. */
   ResetAttributes(): boolean {

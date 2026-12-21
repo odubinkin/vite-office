@@ -222,3 +222,33 @@ it("sizes only cursor axes inside marks, clamps both steps and rejects protected
     session.Close();
   }
 });
+
+it("follows the displaced cursor after hiding axes and updates the selection anchor", /** Exercises relative hide movement outside a manually scrolled viewport. @returns Nothing. */ () => {
+  const session = createCalcSession(),
+    c = session.controller;
+  try {
+    c.Select(1, 3);
+    c.Scroll(1600, 1000, 500, 300);
+    expect(c.viewport.firstColumn).toBeGreaterThan(2);
+    expect(c.viewport.firstRow).toBeGreaterThan(3);
+    c.ShowColumns(false);
+    expect(c.viewport.firstColumn).toBe(2);
+    expect(c.viewport.firstRow).toBe(3);
+    c.Select(4, 5, true);
+    expect(c.viewData.GetMarkData().GetMarkArea().aStart.Col()).toBe(2);
+    c.Select(3, 1);
+    c.Scroll(1600, 1000, 500, 300);
+    c.ShowRows(false);
+    expect(c.viewport.firstColumn).toBe(3);
+    expect(c.viewport.firstRow).toBe(2);
+    c.Select(4, 5, true);
+    expect(c.viewData.GetMarkData().GetMarkArea().aStart.Row()).toBe(2);
+    c.Select(5, 6);
+    c.Scroll(1600, 1000, 500, 300);
+    c.HideHeaderEntries(true, 5, 7);
+    expect(c.viewport.firstColumn).toBe(8);
+    expect(c.viewport.firstRow).toBe(6);
+  } finally {
+    session.Close();
+  }
+});
