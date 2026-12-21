@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212131-XQ3A36",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:35:43.360Z",
+  "verdict": "pass",
+  "summary": "The first arrow after Shift uses the table axes and advances from the active selection point.",
+  "evaluated_sha": "7a19bb9916c001af7e51e7a2e20dbcee3674e01f",
+  "blueprint_digest": "19808156a0780615f9d447f5627268cc9999b1c5756918042fcbe6911336e28b",
+  "findings": [
+    "Mapping was based on Shift state instead of the table cursor existing before movement."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212131-XQ3A36/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests cover single-direction paragraphs. Mixed bidi runs were not checked."
+  ]
+}
