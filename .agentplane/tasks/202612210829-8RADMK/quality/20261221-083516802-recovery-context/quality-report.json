@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612210829-8RADMK",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T08:35:16.802Z",
+  "verdict": "pass",
+  "summary": "Existing dropdowns respond to toolbar arrows and grid movement preserves command state until activation.",
+  "evaluated_sha": "02172c5a96d8a888a7b3af7fdaee2601042cd4c4",
+  "blueprint_digest": "9cc374d1e50329e33deb77bff36b9b99d5809b5127e7eeb794e6c5ae795c73ae",
+  "findings": [
+    "Reproduced missing popup focus, verified owner return and real color application after the fix."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612210829-8RADMK/README.md",
+    "apps/office/e2e/calc/colors.spec.ts",
+    "apps/office/e2e/writer-line-spacing.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Only focused Chrome and component coverage for these controls."
+  ]
+}
