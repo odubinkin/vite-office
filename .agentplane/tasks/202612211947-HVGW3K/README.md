@@ -1,10 +1,11 @@
 ---
 id: "202612211947-HVGW3K"
 title: "Audit Calc clipboard selection and cursor feedback"
-status: "DOING"
+result_summary: "Aligned Calc Enter paste, source stripe feedback and shifted paste cursor placement."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx"
   findings:
     - "Reproduced missing copy border and C3 cursor before the fix. Verified border geometry, Escape, isolated clipboard clearing and marked-cell Enter traversal."
-commit: null
+commit:
+  hash: "48204a0ee94efdae7eb0c5da35ceb88d2500d306"
+  message: "🐛 HVGW3K code: restore Calc Enter paste defaults, source stripes and shifted cursor"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc clipboard selection and feedback during copy, paste and Escape."
+  -
+    author: "CODER"
+    body: "Verified: Calc source border and Enter paste passed 65 targeted unit checks and two isolated Chrome clipboard scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 48204a0ee with 65 focused Calc tests and two Chrome clipboard cases plus build, lint and typecheck."
+  -
+    type: "status"
+    at: "2026-12-21T19:54:56.910Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc source border and Enter paste passed 65 targeted unit checks and two isolated Chrome clipboard scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:53:49.709Z"
+doc_updated_at: "2026-12-21T19:54:56.913Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc copy, cut and paste selection, focus, Escape and clipboard overlays against upstream and fix discrepancies with targeted checks."
 sections:
