@@ -1,10 +1,11 @@
 ---
 id: "202612211615-AZBSD5"
 title: "Audit Calc travel across merged and hidden cells"
-status: "DOING"
+result_summary: "Aligned Calc cursor movement, scroll and selection after hiding rows and columns next to merged cells."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/column-width.test.ts"
   findings:
     - "Both axes restore the incoming line through C3:D4, and offscreen displacement updates scroll and selection anchor."
-commit: null
+commit:
+  hash: "dbe1226236233d7eebc746e51796b1780d289865"
+  message: "🐛 AZBSD5 code: follow Calc cursor through merges after hiding rows or columns"
 comments:
   -
     author: "CODER"
     body: "Start: inspect grid cursor movement in Calc."
+  -
+    author: "CODER"
+    body: "Verified: 39 focused Calc tests and 17 Chrome scenarios, build, typecheck, scoped lint and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified dbe122623 with 39 focused Calc unit tests and 17 Chrome scenarios plus build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T16:23:35.219Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 39 focused Calc tests and 17 Chrome scenarios, build, typecheck, scoped lint and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:22:25.110Z"
+doc_updated_at: "2026-12-21T16:23:35.219Z"
 doc_updated_by: "CODER"
 description: "Compare existing grid arrows, selection, Enter and Tab with native Calc cursor motion through merged cells and hidden axes. Correct connected paths only, excluding dialogs and file workflows."
 sections:
