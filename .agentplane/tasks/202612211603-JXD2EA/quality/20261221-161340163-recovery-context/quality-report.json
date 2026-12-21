@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211603-JXD2EA",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T16:13:40.163Z",
+  "verdict": "pass",
+  "summary": "Writer Navigator keyboard actions, selection and images match the checked native paths.",
+  "evaluated_sha": "613772c0b44b8489a732dda247db30072d8485be",
+  "blueprint_digest": "b1efdcf06c38c37eacde1b45606176069aec370511006c6e9b3d8b11691cc793",
+  "findings": [
+    "Confirmed unintended category removal before repair. Verified retained explicit group operations and single-item history."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211603-JXD2EA/README.md",
+    "apps/office/e2e/writer-navigator.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterNavigatorDeleteSections.test.tsx",
+    "apps/office/src/sw/browser/presentation/WriterNavigator.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome. Nested tables and special stories not exhaustive. The existing Edit Bookmark glyph remains since the pinned theme has no dedicated sc_editbookmark asset."
+  ]
+}
