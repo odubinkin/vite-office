@@ -1,10 +1,11 @@
 ---
 id: "202612211439-EFJA9S"
 title: "Review Writer viewport keyboard travel"
-status: "DOING"
+result_summary: "Aligned reversible Writer screen travel, selection and split paragraph focus with native behavior."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-viewport.spec.ts"
   findings:
     - "The active fragment now follows native right-margin affinity. Chrome retained the second column through repeated screen moves and returned to the original caret."
-commit: null
+commit:
+  hash: "c67c66e7ea34f9b0a216c6734dba4cc98504c0fe"
+  message: "🐛 EFJA9S code: follow Writer screen travel and physical page cursor boundaries"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer keyboard travel and viewport alignment."
+  -
+    author: "CODER"
+    body: "Verified: Writer screen and physical page navigation passed targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified c67c66e7e with 70 targeted unit and 18 browser checks plus production build, scoped lint, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T14:52:08.859Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer screen and physical page navigation passed targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T14:50:58.249Z"
+doc_updated_at: "2026-12-21T14:52:08.859Z"
 doc_updated_by: "CODER"
 description: "Compare already connected Writer keyboard travel across screens in body text and tables with native behavior and correct mismatches, preserving dialog and file behavior."
 sections:
