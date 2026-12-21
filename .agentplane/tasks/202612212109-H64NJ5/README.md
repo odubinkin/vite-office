@@ -1,10 +1,11 @@
 ---
 id: "202612212109-H64NJ5"
 title: "Audit Calc cell comment indicators and hover behavior"
-status: "DOING"
+result_summary: "Aligned Calc note indicator zoom, transient display timing and dismissal."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
   findings:
     - "Explicit clock boundaries passed alongside Chrome pointer, keyboard, wheel and zoom scenarios."
-commit: null
+commit:
+  hash: "ba9bbe0fc8fd769a6dc00338b801aeeb4bfd7afb"
+  message: "🐛 H64NJ5 code: match Calc comment overlay timing, dismissal and zoom"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc cell comment indicators and transient hover behavior."
+  -
+    author: "CODER"
+    body: "Verified: Calc comment overlay checks passed six targeted unit tests, three Chrome scenarios, typecheck, Vite build and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified ba9bbe0fc with six targeted Calc checks, three Chrome scenarios, build, typecheck, ESLint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T21:14:47.453Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc comment overlay checks passed six targeted unit tests, three Chrome scenarios, typecheck, Vite build and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:13:38.869Z"
+doc_updated_at: "2026-12-21T21:14:47.454Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc grid comment indicators and transient note interaction with pinned upstream, align confirmed discrepancies and verify with focused unit and browser checks."
 sections:
