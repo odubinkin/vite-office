@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211734-FQD930",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:40:12.287Z",
+  "verdict": "pass",
+  "summary": "Connected Navigator and deck controls use bundled Colibre images and retain contents state.",
+  "evaluated_sha": "0e740096353a9c30f86e70bad99cedf8d21e619d",
+  "blueprint_digest": "71f5adb6a401422bd586ab09b21e8a4032d3c11eee466e762e585deedecbee93",
+  "findings": [
+    "Three failing browser checks now verify rendered images in both suites and the Scenarios toggle."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211734-FQD930/README.md",
+    "apps/office/e2e/shared/sidebar-images.spec.ts",
+    "apps/office/src/sc/browser/presentation/navipi/ScNavigatorDlg.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks cover the connected Navigator and deck buttons, not unimplemented decks."
+  ]
+}
