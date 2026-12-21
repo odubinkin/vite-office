@@ -1,10 +1,11 @@
 ---
 id: "202612211141-R3H3F6"
 title: "Audit Writer and Calc main toolbar keyboard navigation"
-status: "DOING"
+result_summary: "Aligned docked toolbar keyboard travel with native controls."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/OfficeToolbar.tsx"
   findings:
     - "Arrow travel, dropdown ownership and return to the editing client now work in narrow and wide layouts."
-commit: null
+commit:
+  hash: "a1390530c79e063411c8c0b044343fbb8cede3f8"
+  message: "🐛 R3H3F6 code: align docked toolbar keyboard travel and document focus with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect shared toolbar navigation and restoration of focus after dismissal."
+  -
+    author: "CODER"
+    body: "Verified: Writer and Calc toolbox navigation and focus pass the targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a1390530c against VCL with 13 focused unit and 22 Chrome tests, typecheck, scoped lint and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T11:52:31.155Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer and Calc toolbox navigation and focus pass the targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:51:18.731Z"
+doc_updated_at: "2026-12-21T11:52:31.155Z"
 doc_updated_by: "CODER"
 description: "Compare existing toolbar keyboard focus, arrow navigation, disabled controls and document return with upstream ToolBox. Correct mismatches on mounted surfaces, retaining existing commands and file and dialog behavior."
 sections:
