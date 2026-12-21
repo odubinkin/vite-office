@@ -1,10 +1,11 @@
 ---
 id: "202612212207-1RM1MB"
 title: "Review Writer table selection transitions"
-status: "DOING"
+result_summary: "Aligned Writer edge selection, cut and insertion of table rows and columns, including undo and redo."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/frmedt/native-table-mouse.test.ts"
   findings:
     - "Tests distinguish matching menu and edge selections and check history, wide targets and ordinary copy reset."
-commit: null
+commit:
+  hash: "a361a3b1a2ec54f670277840c2a451487238bdd7"
+  message: "🐛 1RM1MB code: preserve Writer table edge selection for structural cut and paste"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table selection transitions for keyboard and mouse gestures."
+  -
+    author: "CODER"
+    body: "Verified: Fifteen focused Writer checks and eleven Chrome scenarios passed, with build, typecheck, scoped lint and whitespace validation."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a361a3b1a with 15 Writer unit checks and 11 Chrome scenarios covering mouse, menus, clipboard shortcuts and history. Build, typecheck, scoped lint and whitespace validation passed."
+  -
+    type: "status"
+    at: "2026-12-21T22:18:38.386Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Fifteen focused Writer checks and eleven Chrome scenarios passed, with build, typecheck, scoped lint and whitespace validation."
 doc_version: 3
-doc_updated_at: "2026-12-21T22:17:29.521Z"
+doc_updated_at: "2026-12-21T22:18:38.387Z"
 doc_updated_by: "CODER"
 description: "Compare connected row, column and cell selection transitions through mouse and keyboard against upstream Writer, correct observed mismatches and verify selection and cursor state."
 sections:
