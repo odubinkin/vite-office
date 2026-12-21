@@ -93,47 +93,55 @@ it.each([
   },
 );
 
-it("collapses the native row range and restores it after promoted span history", /** Deletes the master row of a vertical span and verifies the physical continuation and focus. @returns Nothing. */ () => {
-  const { session, view, shell, table, cells, mounted } = mountTable(3, 2);
-  try {
-    const master = cells[0]?.[0],
-      cover = cells[1]?.[0],
-      other = cells[0]?.[1],
-      target = cells[1]?.[1];
-    assert(master && cover && other && target);
-    act(
-      /** Authors the original merged span and selects the complete first physical row. @returns Nothing. */ () => {
-        master.GetTableBox()?.setRowSpan(2);
-        cover.GetTableBox()?.setRowSpan(-1);
-        const start = new SwPosition(master),
-          end = new SwPosition(other);
-        try {
-          shell.UpdateCursor(end, start);
-        } finally {
-          end.Dispose();
-          start.Dispose();
-        }
-        expect(view.Execute(Commands.deleteRows).status).toBe("executed");
-      },
-    );
-    expect(table.GetTabLines()).toHaveLength(2);
-    expect(cover.GetTableBox()?.getRowSpan()).toBe(1);
-    expect(shell.GetCursor().GetPoint().GetNode()).toBe(cover);
-    expect(shell.IsTableMode()).toBe(false);
-    act(
-      /** Restores the actual table selection and the signed span. @returns Nothing. */ () => {
-        expect(shell.Undo()).toBe(true);
-      },
-    );
-    expect(table.GetTabLines()).toHaveLength(3);
-    expect(master.GetTableBox()?.getRowSpan()).toBe(2);
-    expect(cover.GetTableBox()?.getRowSpan()).toBe(-1);
-    expect(shell.IsTableMode()).toBe(true);
-  } finally {
-    mounted.unmount();
-    session.Close();
-  }
-});
+it.each([false, true])(
+  "deletes the master row and restores its span with a multi-cell selection of %s",
+  /** SwTable::CreateSelection extends distinct endpoints through the master span. @param range - Include the neighboring cell. @returns Nothing. */ (
+    range,
+  ) => {
+    const { session, view, shell, table, cells, mounted } = mountTable(3, 2);
+    try {
+      const master = cells[0]?.[0],
+        cover = cells[1]?.[0],
+        other = cells[0]?.[1],
+        target = cells[2]?.[0];
+      assert(master && cover && other && target);
+      act(
+        /** Authors the original merged span and places one or two endpoints in the first row. @returns Nothing. */ () => {
+          master.GetTableBox()?.setRowSpan(2);
+          cover.GetTableBox()?.setRowSpan(-1);
+          if (!range) shell.FocusNode(master);
+          else {
+            const start = new SwPosition(master),
+              end = new SwPosition(other);
+            try {
+              shell.UpdateCursor(end, start);
+            } finally {
+              end.Dispose();
+              start.Dispose();
+            }
+          }
+          expect(view.Execute(Commands.deleteRows).status).toBe("executed");
+        },
+      );
+      expect(table.GetTabLines()).toHaveLength(range ? 1 : 2);
+      if (!range) expect(cover.GetTableBox()?.getRowSpan()).toBe(1);
+      expect(shell.GetCursor().GetPoint().GetNode()).toBe(range ? target : cover);
+      expect(shell.IsTableMode()).toBe(false);
+      act(
+        /** Restores the actual table selection and the signed span. @returns Nothing. */ () => {
+          expect(shell.Undo()).toBe(true);
+        },
+      );
+      expect(table.GetTabLines()).toHaveLength(3);
+      expect(master.GetTableBox()?.getRowSpan()).toBe(2);
+      expect(cover.GetTableBox()?.getRowSpan()).toBe(-1);
+      expect(shell.IsTableMode()).toBe(range);
+    } finally {
+      mounted.unmount();
+      session.Close();
+    }
+  },
+);
 
 it("removes the table when deleting its only column and restores its original cells", /** Reuses whole-table deletion from the physical column slot. @returns Nothing. */ () => {
   const { session, view, shell, doc, table, cells, mounted } = mountTable(2, 1);
@@ -311,3 +319,43 @@ it.each([false, true])(
     }
   },
 );
+
+it("skips a surviving covered box after deleting through a vertical span", /** Checks the shell target over repeated deletion and restoration. @returns Nothing. */ () => {
+  const { session, view, shell, cells, mounted } = mountTable(3, 2);
+  try {
+    const master = cells[0]?.[0]?.GetTableBox(),
+      middle = cells[1]?.[0]?.GetTableBox(),
+      cover = cells[2]?.[0]?.GetTableBox(),
+      removed = cells[1]?.[1],
+      target = cells[2]?.[1];
+    assert(master && middle && cover && removed && target);
+    act(
+      /** Sets up the original signed span and deletes the middle row. @returns Nothing. */ () => {
+        master.setRowSpan(3);
+        middle.setRowSpan(-2);
+        cover.setRowSpan(-1);
+        shell.FocusNode(removed);
+        expect(view.Execute(Commands.deleteRows).status).toBe("executed");
+      },
+    );
+    expect(master.getRowSpan()).toBe(2);
+    expect(cover.getRowSpan()).toBe(-1);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(target);
+    act(
+      /** Restores all three rows. @returns Nothing. */ () => {
+        expect(shell.Undo()).toBe(true);
+      },
+    );
+    expect(master.getRowSpan()).toBe(3);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(removed);
+    act(
+      /** Replays cursor parking. @returns Nothing. */ () => {
+        expect(shell.Redo()).toBe(true);
+      },
+    );
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(target);
+  } finally {
+    mounted.unmount();
+    session.Close();
+  }
+});

@@ -5,7 +5,8 @@ import {
 } from "../doc/DocumentRedlineManager-table-delete";
 import { isContentProtected } from "../crsr/trvltbl";
 import type { SwTableNode } from "../docnode/node";
-import { SwTable, type SwTableBox } from "../table/swtable";
+import { SplitBoxMasters } from "../table/swnewtable";
+import { SwTable, type SwTableBox, type SwTableLine } from "../table/swtable";
 import {
   ExpandColumnSelection,
   FindSuperfluousRows,
@@ -90,6 +91,7 @@ export function DeleteTableSelection(
     if (selection.boxes.size === model.GetTabSortBoxes().size())
       return shell.ApplyAction(new SwUndoDeleteTable(table, before));
     let preferPrevious = false;
+    let lastDeletedRow: SwTableLine | null = null;
     let first = Infinity,
       last = -Infinity;
     if (columns) {
@@ -110,22 +112,33 @@ export function DeleteTableSelection(
     } else {
       for (const box of selection.boxes) {
         first = Math.min(first, box.GetSttIdx());
-        last = Math.max(last, box.GetSttIdx());
+        if (box.GetSttIdx() > last) {
+          last = box.GetSttIdx();
+          lastDeletedRow = box.GetUpper();
+        }
       }
     }
     let next: SwTextNode | undefined, previous: SwTextNode | undefined;
-    for (const line of model.GetTabLines()) {
+    const lines = model.GetTabLines();
+    for (const [row, line] of lines.entries()) {
       for (const box of line.GetTabBoxes()) {
-        if (
-          selection.boxes.has(box) ||
-          (columns && box.getRowSpan() < 1) ||
-          isContentProtected(box.GetFrameFormat())
-        )
-          continue;
-        const paragraph = box.GetParagraphs()[0];
-        if (box.GetSttIdx() < first) previous = paragraph;
-        if (box.GetSttIdx() > last) next ??= paragraph;
+        if (selection.boxes.has(box) || isContentProtected(box.GetFrameFormat())) continue;
+        const index = box.GetSttIdx();
+
+        if (box.getRowSpan() < 1) {
+          // PrepareDelBoxes promotes only the first surviving continuation
+          // of a deleted master. Other covers have no editable frame.
+          if (columns || index <= last || lines[row - 1] !== lastDeletedRow) continue;
+          const master = SplitBoxMasters(model, [box])[0];
+          if (!master || !selection.boxes.has(master)) continue;
+        }
+        if (index < first) previous = box.GetParagraphs()[0];
+        if (index > last) {
+          next = box.GetParagraphs()[0];
+          if (next) break;
+        }
       }
+      if (next) break;
     }
     let target = preferPrevious ? (previous ?? next) : (next ?? previous);
     if (!target) {
