@@ -844,6 +844,26 @@ export class CalcViewController {
     this.SelectTab(tab);
     return true;
   }
+  /** Applies TabBar multi/range selection while keeping the current page as anchor. @param tab - Visible sheet. @param toggle - Toggle one non-current sheet. @param range - Replace marks on the clicked side. @returns Nothing. */
+  ClickSheetTab(tab: number, toggle: boolean, range: boolean): void {
+    if (!toggle && !range) {
+      this.SelectTab(tab);
+      return;
+    }
+    const current = this.viewData.GetTabNumber(),
+      doc = this.shell.GetDocument();
+    if ((toggle && current === tab) || !doc.IsVisible(tab) || !this.Commit()) return;
+    const marks = this.viewData.GetMarkData();
+    if (toggle) marks.SelectTable(tab, !marks.GetTableSelect(tab));
+    else {
+      for (let index = 0; index < doc.GetTableCount(); index++) {
+        if (!doc.IsVisible(index)) continue;
+        if (index < current && tab <= current) marks.SelectTable(index, index >= tab);
+        if (index > current && tab >= current) marks.SelectTable(index, index <= tab);
+      }
+    }
+    this.Changed();
+  }
   /** Switches actual tab/cursor/mark ownership. @param tab - Existing tab. @param extend - Toggle selected sheets. @returns Nothing. */
   SelectTab(tab: number, extend = false): void {
     if (!this.shell.GetDocument().FetchTable(tab) || !this.Commit()) return;

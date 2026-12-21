@@ -1,5 +1,12 @@
 /** @fileoverview Browser ScTabControl presenter over actual document sheet names and view-owned active/selected sheets. */
-import { useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Lock, Plus } from "lucide-react";
 import { officeToolbarButtonClassName } from "../../../framework/browser/presentation/office-control-styles";
 import type { ScViewData } from "../../source/ui/inc/viewdata";
@@ -17,27 +24,83 @@ export interface ScTabControlProps {
     owner: HTMLButtonElement,
   ) => void;
   readonly onSelect: (tab: number, event: MouseEvent<HTMLButtonElement>) => void;
+  readonly onDeselect?: () => void;
   readonly onInsert: () => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
   readonly onRename?: (tab: number) => void;
   readonly onScroll?: (direction: "first" | "previous" | "next" | "last") => void;
 }
+/** Scrolls only the sheet strip. @param list - Visible strip. @param rtl - Mirrored layout. @param direction - Button action or tab to reveal. @returns Nothing. */
+function moveStrip(
+  list: HTMLDivElement,
+  rtl: boolean,
+  direction: "first" | "previous" | "next" | "last" | HTMLElement,
+): void {
+  const sign = rtl ? -1 : 1;
+  const viewport = list.getBoundingClientRect();
+  /** Logical leading distance from the viewport. @param tab - Sheet tab. @returns Signed distance in CSS pixels. */
+  function start(tab: Element): number {
+    const rect = tab.getBoundingClientRect();
+    return rtl ? viewport.right - rect.right : rect.left - viewport.left;
+  }
+  if (direction === "first") list.scrollLeft = 0;
+  else if (direction === "last") list.scrollLeft = sign * list.scrollWidth;
+  else if (typeof direction === "string") {
+    const items = Array.from(list.children);
+    if (direction === "previous") items.reverse();
+    for (const item of items) {
+      const distance = start(item);
+      if (direction === "previous" ? distance < -0.5 : distance > 0.5) {
+        list.scrollLeft += sign * distance;
+        break;
+      }
+    }
+  } else {
+    const left = start(direction),
+      right = left + direction.getBoundingClientRect().width;
+    if (left < 0 || right > list.clientWidth) {
+      let first: Element = direction;
+      while (
+        left >= 0 &&
+        first.previousElementSibling &&
+        right - start(first.previousElementSibling) <= list.clientWidth
+      )
+        first = first.previousElementSibling;
+      list.scrollLeft += sign * start(first);
+    }
+  }
+}
 /** Renders the native tab strip, navigation and insert-sheet control. @param props - Canonical sheet/view owner and action bindings. @returns Sheet tab bar. */
 export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
   const rtl = props.viewData.GetDocument().IsLayoutRTL(props.viewData.GetTabNumber());
-  const directionScale = rtl ? -1 : 1;
-  /** Scrolls the tab bar independently of the workbook cursor. @param direction - Native left or right scroll control. @returns Nothing. */
-  function scroll(direction: "first" | "previous" | "next" | "last"): void {
-    props.onScroll?.(direction);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const repeat = useRef<number | undefined>(undefined);
+  /** Stops pointer repetition on release or teardown. @returns Nothing. */
+  function stop(): void {
+    window.clearTimeout(repeat.current);
+    repeat.current = undefined;
+  }
+  /** Updates button sensitivity after wheel movement or layout changes. @returns Nothing. */
+  function update(): void {
     const list = strip.current;
     if (!list) return;
-    list.scrollLeft =
-      direction === "first"
-        ? 0
-        : direction === "last"
-          ? directionScale * list.scrollWidth
-          : list.scrollLeft + directionScale * (direction === "next" ? 120 : -120);
+    const offset = Math.abs(list.scrollLeft);
+    const start = offset < 0.5,
+      end = offset >= list.scrollWidth - list.clientWidth - 0.5;
+    setEdges(
+      /** Avoids rendering for intermediate pixel changes. @param old - Prior limits. @returns Current limits. */ (
+        old,
+      ) => (old.start === start && old.end === end ? old : { start, end }),
+    );
+  }
+  /** Moves by measured tab boundaries without scrolling a parent. @param direction - Button or tab to reveal. @returns Nothing. */
+  function scroll(direction: "first" | "previous" | "next" | "last" | HTMLElement): void {
+    if (typeof direction === "string") props.onScroll?.(direction);
+    const list = strip.current;
+    if (!list) return;
+    moveStrip(list, rtl, direction);
+    update();
   }
   const document = props.viewData.GetDocument(),
     name = new OUString();
@@ -84,6 +147,34 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
       });
     }
   name.dispose();
+  const active = props.viewData.GetTabNumber();
+  useLayoutEffect(
+    /** Keeps scroll limits synchronized with resized and renamed tabs. @returns Listener cleanup. */ () => {
+      const list = strip.current;
+      if (!list) return;
+      update();
+      const observer =
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(update);
+      observer?.observe(list);
+      for (const item of list.children) observer?.observe(item);
+      return /** Disconnects the old strip. @returns Nothing. */ () => {
+        observer?.disconnect();
+        stop();
+      };
+    },
+    [tabs.length, rtl],
+  );
+  useLayoutEffect(
+    /** Mirrors SetCurPageId only on page changes. @returns Nothing. */ () => {
+      const current = strip.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (current && strip.current) {
+        moveStrip(strip.current, rtl, current);
+        update();
+      }
+    },
+    [active, rtl, props.viewData],
+  );
+
   return (
     <div
       role="group"
@@ -120,9 +211,44 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
             key={direction}
             type="button"
             aria-label={label}
+            disabled={direction === "first" || direction === "previous" ? edges.start : edges.end}
+            onPointerDown={
+              /** Starts the native previous/next repeater. @param event - Press. @returns Nothing. */ (
+                event,
+              ) => {
+                if (event.button !== 0) return;
+                // Suppress focus transfer before a synchronous scroll can disable the button.
+                event.preventDefault();
+                if (direction !== "previous" && direction !== "next") return;
+                const button = event.currentTarget;
+                button.setPointerCapture(event.pointerId);
+                const action =
+                  event.ctrlKey || event.metaKey
+                    ? direction === "previous"
+                      ? "first"
+                      : "last"
+                    : direction;
+                stop();
+                scroll(action);
+                /** Repeats until release or the strip limit. @returns Nothing. */
+                function tick(): void {
+                  if (button.disabled || !button.hasPointerCapture(event.pointerId)) return;
+                  scroll(action);
+                  repeat.current = window.setTimeout(tick, 90);
+                }
+                repeat.current = window.setTimeout(tick, 370);
+              }
+            }
+            onLostPointerCapture={stop}
+            onPointerCancel={stop}
+            onPointerUp={stop}
             onClick={
-              /** Scrolls tab visibility through the tab-strip owner. @returns Nothing. */ () =>
-                scroll(direction)
+              /** Handles endpoint buttons and keyboard activation. @param event - Activation. @returns Nothing. */ (
+                event,
+              ) => {
+                if (event.detail === 0 || direction === "first" || direction === "last")
+                  scroll(direction);
+              }
             }
             className={officeToolbarButtonClassName}
           >
@@ -141,6 +267,14 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
       </button>
       <div
         ref={strip}
+        onScroll={update}
+        onClick={
+          /** Mirrors empty-space deselection. @param event - Click. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.target === event.currentTarget) props.onDeselect?.();
+          }
+        }
         role="tablist"
         onKeyDown={props.onKeyDown}
         aria-label="Sheets"
@@ -207,7 +341,10 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
               onClick={
                 /** Forwards sheet selection with source modifier intent intact. @param event - Platform click. @returns Nothing. */ (
                   event,
-                ) => props.onSelect(tab, event)
+                ) => {
+                  scroll(event.currentTarget);
+                  props.onSelect(tab, event);
+                }
               }
               onDoubleClick={
                 /** Opens the rename dialog for an ordinary left double-click. @param event - Tab double-click. @returns Nothing. */ (
@@ -223,7 +360,7 @@ export function ScTabControl(props: ScTabControlProps): React.JSX.Element {
                     props.onRename?.(tab);
                 }
               }
-              className={`shrink-0 rounded-md border px-4 ${appearance}`}
+              className={`shrink-0 whitespace-nowrap rounded-md border px-4 ${appearance}`}
             >
               {locked && (
                 <Lock className="mr-1 inline align-text-bottom" size={12} aria-hidden="true" />

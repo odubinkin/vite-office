@@ -108,3 +108,34 @@ it("executes native menu actions and document accelerators from grid and formula
   cleanup();
   s.Close();
 });
+it("anchors Ctrl and Shift tab selection on the active sheet", /** Exercises mark toggles, range contraction and background deselection. @returns Nothing. */ () => {
+  const s = createCalcSession(),
+    c = s.controller;
+  for (let i = 0; i < 4; i++) c.InsertSheet();
+  c.SelectTab(2);
+  render(
+    <CalcWorkbench
+      controller={c}
+      frame={s.frame}
+      fileWorkflows={s.fileWorkflows}
+      sheetWorkflows={s.sheetWorkflows}
+    />,
+  );
+
+  const marks = c.viewData.GetMarkData();
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet1" }), { ctrlKey: true });
+  expect([...marks.GetSelectedTabs()]).toEqual([0, 2]);
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet1" }), { metaKey: true });
+  expect([...marks.GetSelectedTabs()]).toEqual([2]);
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet5" }), { shiftKey: true });
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet1" }), { shiftKey: true });
+  expect([...marks.GetSelectedTabs()]).toEqual([0, 1, 2, 3, 4]);
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet2" }), { shiftKey: true });
+  expect([...marks.GetSelectedTabs()]).toEqual([1, 2, 3, 4]);
+  fireEvent.click(screen.getByRole("tab", { name: "Sheet3" }), { ctrlKey: true });
+  expect([...marks.GetSelectedTabs()]).toEqual([1, 2, 3, 4]);
+  expect(c.viewData.GetTabNumber()).toBe(2);
+  fireEvent.click(screen.getByRole("tablist", { name: "Sheets" }));
+  expect([...marks.GetSelectedTabs()]).toEqual([2]);
+  s.Close();
+});

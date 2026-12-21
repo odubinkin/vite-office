@@ -277,8 +277,8 @@ it("projects actual sheet names and separate selected/active tabs without retain
   fireEvent.click(screen.getByRole("button", { name: "Insert Sheet" }));
   expect(onInsert).toHaveBeenCalledOnce();
   for (const label of ["First sheet", "Previous sheet", "Next sheet", "Last sheet"])
-    fireEvent.click(screen.getByRole("button", { name: label }));
-  expect(onScroll.mock.calls.flat()).toEqual(["first", "previous", "next", "last"]);
+    expect(screen.getByRole("button", { name: label })).toBeDisabled();
+  expect(onScroll).not.toHaveBeenCalled();
   view.SetTabNo(1);
   view.GetMarkData().SelectTable(1, true);
   document.InsertTab(2, unicode("Third"));

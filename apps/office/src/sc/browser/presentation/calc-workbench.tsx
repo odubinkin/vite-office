@@ -817,13 +817,20 @@ export function CalcWorkbench({
                   tab,
                   event,
                 ) => {
-                  controller.SelectTab(tab, event.ctrlKey || event.metaKey);
+                  controller.ClickSheetTab(tab, event.ctrlKey || event.metaKey, event.shiftKey);
                   focusGrid();
                 }
               }
+              onDeselect={
+                /** Clears the group when clicking unused strip space. @returns Nothing. */ () =>
+                  controller.DeselectAllTables()
+              }
               onInsert={
-                /** Inserts a real undoable sheet. @returns Nothing. */ () =>
-                  controller.InsertSheet()
+                /** Returns input to the document after successful insertion. @returns Nothing. */ () => {
+                  const before = doc.GetTableCount();
+                  controller.InsertSheet();
+                  if (doc.GetTableCount() > before) focusGrid();
+                }
               }
               onRename={
                 /** Routes the tab double-click through the native menu slot. @param tab - Target tab. @returns Nothing. */ (
