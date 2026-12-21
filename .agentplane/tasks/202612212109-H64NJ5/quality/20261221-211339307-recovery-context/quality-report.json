@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212109-H64NJ5",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T21:13:39.307Z",
+  "verdict": "pass",
+  "summary": "Calc matches native transient comment delays, keyboard priority and indicator sizing.",
+  "evaluated_sha": "ba9bbe0fc8fd769a6dc00338b801aeeb4bfd7afb",
+  "blueprint_digest": "1ea6575552974222451c2a7fb83d5b0588d15939eb80a3d1d06697da0cc7ac60",
+  "findings": [
+    "Explicit clock boundaries passed alongside Chrome pointer, keyboard, wheel and zoom scenarios."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212109-H64NJ5/README.md",
+    "apps/office/e2e/calc/comment-overlay.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-options.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome wheel moved the sheet to row 48 for a 45 px delta at 150 percent zoom. Grid wheel mapping needs separate comparison."
+  ]
+}
