@@ -247,13 +247,29 @@ export class SwEditWin {
       !this.m_rView.GetWrtShell().GetMouseTabCols(original, point)
     )
       return false;
-    const rect = (hit.frame.mouseGeometry as NonNullable<SwTabFrame["mouseGeometry"]>).rect,
+    const { rect, pixelsPerTwip } = hit.frame.mouseGeometry as NonNullable<
+        SwTabFrame["mouseGeometry"]
+      >,
       scale = (original.GetRight() - original.GetLeft()) / (rect.right - rect.left),
       ruler = this.m_rView.GetHRuler();
-    ruler.Update(this.m_rView.GetTableRulerColumnItem(original), {
+    // GetCurMouseTabColNum matches the hit cell's left frame edge against
+    // separators with the same five-pixel tolerance as the document ruler.
+    const offset = hit.cell.rect.left - rect.left;
+    let active = 0;
+    if (Math.abs(offset) > 5) {
+      for (let index = 0; index < original.Count(); index++) {
+        const edge = (original.GetEntry(index).nPos - original.GetLeft()) / scale;
+        if (Math.abs(edge - offset) <= 5) {
+          active = index + 1;
+          break;
+        }
+      }
+    }
+    ruler.Update(this.m_rView.GetTableRulerColumnItem(original, active), {
       left: original.GetLeft(),
       right: original.GetRight(),
       rightMax: original.GetRightMax(),
+      pixelsPerTwip,
       origin: rect.left - original.GetLeft() / scale,
       scale,
       margin1: true,
@@ -279,12 +295,15 @@ export class SwEditWin {
       !this.m_rView.GetWrtShell().GetMouseTabRows(original, point)
     )
       return false;
-    const rect = (hit.frame.mouseGeometry as NonNullable<SwTabFrame["mouseGeometry"]>).rect,
+    const { rect, pixelsPerTwip } = hit.frame.mouseGeometry as NonNullable<
+        SwTabFrame["mouseGeometry"]
+      >,
       ruler = this.m_rView.GetVRuler();
     ruler.Update(this.m_rView.GetTableRulerRowItem(original), {
       left: original.GetLeft(),
       right: original.GetRight(),
       rightMax: original.GetRightMax(),
+      pixelsPerTwip,
       origin: rect.top,
       scale: original.GetRight() / (rect.bottom - rect.top),
       margin1: false,

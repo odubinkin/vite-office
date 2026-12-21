@@ -6,6 +6,7 @@ import {
   type RulerPoint,
   type RulerSelection,
 } from "../../../svtools/source/control/ruler";
+import { FieldUnit } from "../../../tools/inc/fldunit";
 import { SvxRuler, SvxRulerDragFlags } from "./svxruler";
 import { SvxColumnDescription, SvxColumnItem } from "./rulritem";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2, KEY_MOD3 } from "../../../vcl/keycodes";
@@ -23,8 +24,8 @@ function item(ends: readonly number[] = [750, 1500], rows = false): SvxColumnIte
   if (rows) value.SetWhich(SID_RULER_ROWS_VERTICAL);
   return value;
 }
-/** Supplies native frame/device values independently of Writer. @param rows - Physical row ruler. @param ends - Logical separators. @returns Native ruler and borrowed item. */
-function fixture(rows = false, ends?: readonly number[]) {
+/** Supplies native frame/device values independently of Writer. @param rows - Physical row ruler. @param ends - Logical separators. @param pixelsPerTwip - Physical page scale when mounted. @returns Native ruler and borrowed item. */
+function fixture(rows = false, ends?: readonly number[], pixelsPerTwip?: number) {
   const value = item(ends, rows),
     ruler = new SvxRuler(!rows);
   ruler.Update(value, {
@@ -33,6 +34,7 @@ function fixture(rows = false, ends?: readonly number[]) {
     rightMax: 9000,
     origin: 100,
     scale: 15,
+    pixelsPerTwip,
     margin1: !rows,
     margin2: true,
   });
@@ -356,4 +358,40 @@ it("native unequal row shares survive fractional backtracking and distinct botto
   bottom.EndTracking();
   expect(ends(bottom)).toEqual([345, 1695]);
   expect(bottom.GetColumnItem().GetRight()).toBe(2550);
+});
+
+it.each([
+  [FieldUnit.CM, 0, 1 / 15, 83],
+  [FieldUnit.CM, KEY_MOD2, 1 / 15, 80],
+  [FieldUnit.CM, KEY_MOD2 | KEY_SHIFT, 1 / 15, 94],
+  [FieldUnit.INCH, 0, 1 / 15, 84],
+  [FieldUnit.CM, 0, 1 / 10, 85],
+] as const)(
+  "applies ruler unit %s and modifier %s at scale %s to both table axes",
+  /** Verifies physical ticks independently of the fitted separator scale. @param unit - Native ruler unit. @param mask - Press modifiers. @param scale - Page pixels per twip. @param expected - Snapped distance from the frame origin. @returns Nothing. */ (
+    unit,
+    mask,
+    scale,
+    expected,
+  ) => {
+    for (const rows of [false, true]) {
+      const { ruler } = fixture(rows, undefined, scale);
+      ruler.SetUnit(unit);
+      expect(ruler.StartDocDrag({ x: 150, y: 150 }, RulerType.Border, 5, mask)).toBe(true);
+      ruler.Tracking({ x: 180, y: 180 });
+      expect(ruler.GetDragPosition()).toBe(100 + expected);
+      ruler.EndTracking();
+      expect(ends(ruler)[0]).toBe(expected * 15);
+    }
+  },
+);
+it("retains the frame magnet with Alt and keeps a click off the tick grid unchanged", /** Checks margin precedence and no-motion capture. @returns Nothing. */ () => {
+  const { ruler } = fixture(false, undefined, 1 / 15);
+  for (const mask of [0, KEY_MOD2]) {
+    expect(ruler.StartDocDrag({ x: 150, y: 0 }, RulerType.Border, 5, mask)).toBe(true);
+    ruler.Tracking({ x: 151, y: 0 });
+    expect(ruler.GetDragPosition()).toBe(150);
+    ruler.EndTracking();
+    expect(ruler.HasChanged()).toBe(false);
+  }
 });

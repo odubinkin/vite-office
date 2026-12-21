@@ -381,13 +381,15 @@ export class BrowserWriterEditWindow {
             if (this.editWindow.ExtendTableSelection(target === "next")) this.RevealTravel();
             return;
           }
-          if (
-            target &&
-            this.ApplySelection({
+          if (target) {
+            const destination = {
               point: target.point,
               ...(event.shiftKey ? { mark: selection.mark ?? point } : {}),
-            })
-          ) {
+            };
+            if (!this.ApplySelection(destination)) return;
+            // Native character arrows may still have a pending selectionchange.
+            // Returning to the last model position need not trigger a render.
+            if (!shell.IsTableMode()) this.RestoreSelection(destination);
             if (target.x !== undefined) this.verticalTravel = { ...target.point, x: target.x };
             this.RevealTravel();
           }
@@ -901,11 +903,17 @@ export class BrowserWriterEditWindow {
             ),
           };
           const previous = element.parentElement?.previousElementSibling;
+          const page = element.closest<HTMLElement>("[data-writer-page]");
+          const pageRect = page?.getBoundingClientRect();
+          const pageTwips = page ? Number.parseFloat(page.style.width) * 15 : 0;
           const geometry: SwTableMouseGeometry = {
             ...tableSelectionAxes(element),
             rect: printArea,
             cells,
-            pageTop: element.closest("[data-writer-page]")?.getBoundingClientRect().top ?? 0,
+            pageTop: pageRect?.top ?? 0,
+            ...(pageRect && pageRect.width > 0 && pageTwips > 0
+              ? { pixelsPerTwip: pageRect.width / pageTwips }
+              : {}),
             ...(previous === null || previous === undefined
               ? {}
               : { previous: previous.getBoundingClientRect() }),

@@ -77,11 +77,12 @@ for (const width of [1280, 390])
         c = initial[2];
       if (a === undefined || b === undefined || c === undefined)
         throw Error("Missing measured columns");
+      // At 96 dpi the 32 mm tick advances the first border by 21 pixels.
       const edges = {
-        first: a.right + 20,
-        second: b.right + 20,
+        first: a.right + 21,
+        second: b.right + 21,
         middleWidth: b.width,
-        lastWidth: c.width - 20,
+        lastWidth: c.width - 21,
         right: c.right,
       };
       const y = (a.top + a.bottom) / 2,
@@ -113,7 +114,7 @@ for (const width of [1280, 390])
         await page.keyboard.press("Control+y");
         await accepted();
       }
-      await page.mouse.move(a.right + 20, y);
+      await page.mouse.move(a.right + 21, y);
       await page.keyboard.down("Shift");
       await page.mouse.down();
       await page.mouse.move(a.right + 30, y);

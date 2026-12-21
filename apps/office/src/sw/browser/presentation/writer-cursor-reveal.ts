@@ -1,6 +1,7 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
+import type { WriterCursorPosition } from "../editor/writer-selection-types";
 import type { SwDoc } from "../../source/core/doc/doc";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
 
@@ -175,20 +176,26 @@ export function queueWriterCaretReveal(
     browser.cancelAnimationFrame(frame);
 }
 
-/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @returns Nothing. */
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @param point - Projected editing position. @param text - Current paragraph content. @returns Nothing. */
 export function useWriterEditReveal(
   host: RefObject<HTMLElement | null>,
   document: SwDoc,
   revision: number,
+  point: WriterCursorPosition,
+  text: string,
 ): void {
-  const previous = useRef({ document, revision });
+  const { paragraphId, offset } = point;
+  const previous = useRef({ document, revision, paragraphId, offset, text });
   useLayoutEffect(
     /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
       const last = previous.current;
-      previous.current = { document, revision };
+      previous.current = { document, revision, paragraphId, offset, text };
       if (last.document !== document || last.revision === revision) return;
+      // A table resize changes layout while the insertion point may be off
+      // screen. Only follow the caret when the point or its content changed.
+      if (last.paragraphId === paragraphId && last.offset === offset && last.text === text) return;
       if (host.current) return queueWriterCaretReveal(host.current);
     },
-    [host, document, revision],
+    [host, document, revision, paragraphId, offset, text],
   );
 }

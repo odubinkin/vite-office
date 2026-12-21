@@ -63,6 +63,9 @@ for (const viewport of [1280, 390])
     const canvas = await page.getByRole("region", { name: "Writer document canvas" }).boundingBox();
     const line = await guide.boundingBox();
     if (!canvas || !line) throw new Error("Missing row guide or document canvas");
+    // The first border falls on the 13 mm tick.
+    const height = Math.round((13 * 96) / 25.4);
+    expect(line.y).toBeCloseTo(before.y + height, 0);
     expect(line.x).toBeCloseTo(canvas.x, 0);
     expect(line.width).toBeCloseTo(canvas.width, 0);
     await expect
@@ -78,19 +81,19 @@ for (const viewport of [1280, 390])
         /** Reads committed first row height. @returns Actual height. */ async () =>
           (await first.boundingBox())?.height,
       )
-      .toBeCloseTo(before.height + 30, 0);
+      .toBeCloseTo(height, 0);
     await expect
       .poll(
         /** Reads translated following row. @returns Actual top. */ async () =>
           (await second.boundingBox())?.y,
       )
-      .toBeCloseTo(later.y + 30, 0);
+      .toBeCloseTo(later.y + height - before.height, 0);
     await expect
       .poll(
         /** Reads translated lower table edge. @returns Actual table height. */ async () =>
           (await rendered.boundingBox())?.height,
       )
-      .toBeCloseTo(bottom.height + 30, 0);
+      .toBeCloseTo(bottom.height + height - before.height, 0);
     for (let cycle = 0; cycle < 3; cycle++) {
       await page.getByRole("button", { name: "Undo", exact: true }).click();
       await expect
@@ -105,9 +108,9 @@ for (const viewport of [1280, 390])
           /** Reads accepted row after native redo. @returns Height. */ async () =>
             (await first.boundingBox())?.height,
         )
-        .toBeCloseTo(before.height + 30, 0);
+        .toBeCloseTo(height, 0);
     }
-    await page.mouse.move(x, y + 30);
+    await page.mouse.move(x, before.y + height);
     await page.mouse.down();
     await page.mouse.move(x, y + 60);
     await page.keyboard.press("Escape");
@@ -117,13 +120,15 @@ for (const viewport of [1280, 390])
         /** Reads cancelled row geometry. @returns Height. */ async () =>
           (await first.boundingBox())?.height,
       )
-      .toBeCloseTo(before.height + 30, 0);
+      .toBeCloseTo(height, 0);
     const lastBefore = await last.boundingBox();
     if (lastBefore === null) throw new Error("Missing native bottom row");
+    await page.keyboard.down("Alt");
     await page.mouse.move(x, lastBefore.y + lastBefore.height);
     await page.mouse.down();
     await page.mouse.move(x, lastBefore.y + lastBefore.height + 20);
     await page.keyboard.press("Enter");
+    await page.keyboard.up("Alt");
     await page.mouse.up();
     await expect
       .poll(
@@ -142,7 +147,7 @@ for (const viewport of [1280, 390])
           (await last.boundingBox())?.height,
       )
       .toBeCloseTo(lastBefore.height, 0);
-    await page.mouse.move(x, y + 30);
+    await page.mouse.move(x, before.y + height);
     await page.mouse.down();
     await page.mouse.move(x, before.y - 100);
     await page.mouse.up();
@@ -151,7 +156,7 @@ for (const viewport of [1280, 390])
         /** Reads minimum content-constrained row. @returns Height. */ async () =>
           (await first.boundingBox())?.height,
       )
-      .toBeLessThan(before.height + 30);
+      .toBeLessThan(height);
     const shrunk = await first.boundingBox();
     if (shrunk === null) throw new Error("Missing content minimum");
     expect(shrunk.height).toBeGreaterThan(5);

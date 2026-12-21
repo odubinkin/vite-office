@@ -271,7 +271,13 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
-  useWriterEditReveal(rootElement, document, modelRevision);
+  useWriterEditReveal(
+    rootElement,
+    document,
+    modelRevision,
+    props.cursorSelection.point,
+    props.editWindow.GetView().GetWrtShell().GetActiveParagraph().GetText(),
+  );
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(
       /** Resolves measured fly tables within their actual print borders. @param fly - Bound fly and table. @returns Device width by original table. */

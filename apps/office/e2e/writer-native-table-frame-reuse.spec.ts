@@ -53,16 +53,20 @@ for (const width of [1280, 390])
           y = rect.y + rect.height / 2;
         for (let sample = 0; sample < 6; sample++) await page.mouse.move(x, y);
         await expect(table).toHaveCSS("cursor", "col-resize");
+        await page.keyboard.down("Alt");
         await page.mouse.down();
         await page.mouse.move(x + delta, y, { steps: 6 });
         await expect(page.locator("[data-writer-table-column-guide]")).toBeVisible();
         await page.mouse.up();
+        await page.keyboard.up("Alt");
         expected += delta;
+        expect((await geometry()).x).toBeCloseTo(initial.x, 0);
         expect((await geometry()).width).toBeCloseTo(expected, 0);
         await expect(paragraph).toHaveText("Alive");
         await page.keyboard.press("Control+z");
         expect((await geometry()).width).toBeCloseTo(expected - delta, 0);
         await page.keyboard.press("Control+y");
+        expect((await geometry()).x).toBeCloseTo(initial.x, 0);
         expect((await geometry()).width).toBeCloseTo(expected, 0);
       }
       await paragraph.click();

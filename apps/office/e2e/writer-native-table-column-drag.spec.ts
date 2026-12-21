@@ -72,6 +72,8 @@ for (const viewport of [1280, 390])
     await page.mouse.move(x + 20, y);
     const line = await guide.boundingBox();
     if (!line) throw new Error("Missing column guide");
+    // 120 CSS pixels maps to the 32 mm tick at 96 dpi.
+    expect(line.x).toBeCloseTo(x + 21, 0);
     expect(line.y).toBeCloseTo(canvas.y, 0);
     expect(line.height).toBeCloseTo(canvas.height, 0);
     await page.mouse.move(x + 20, ruler.y - 2);
@@ -79,6 +81,38 @@ for (const viewport of [1280, 390])
     await page.mouse.up();
     await expect(guide).toHaveCount(0);
     expect((await first.boundingBox())?.width).toBeCloseTo(bounds.width, 0);
+    // Alt leaves the 120 px position untouched. Shift+Alt uses 35 mm.
+    for (const [coarse, delta] of [
+      [false, 20],
+      [true, 32],
+    ] as const) {
+      await page.mouse.move(x, y);
+      await page.keyboard.down("Alt");
+      if (coarse) await page.keyboard.down("Shift");
+      await page.mouse.down();
+      await page.mouse.move(x + 20, y);
+      expect((await guide.boundingBox())?.x).toBeCloseTo(x + delta, 0);
+      await page.mouse.up();
+      if (coarse) await page.keyboard.up("Shift");
+      await page.keyboard.up("Alt");
+      expect((await first.boundingBox())?.width).toBeCloseTo(bounds.width + delta, 0);
+      await page.keyboard.press("Control+z");
+      expect((await first.boundingBox())?.width).toBeCloseTo(bounds.width, 0);
+    }
+    if (viewport === 1280) {
+      // Measure the second column relative to its own start. 110 px
+      // snaps to 30 mm (113 px), not to a tick from the table origin.
+      const second = rendered.locator("tr").first().locator("td,th").nth(1);
+      const cell = await second.boundingBox();
+      if (!cell) throw new Error("Missing second column");
+      await page.mouse.move(cell.x + cell.width, y);
+      await page.mouse.down();
+      await page.mouse.move(cell.x + cell.width + 10, y);
+      expect((await guide.boundingBox())?.x).toBeCloseTo(cell.x + 113, 0);
+      await page.mouse.up();
+      expect((await second.boundingBox())?.width).toBeCloseTo(113, 0);
+      await page.keyboard.press("Control+z");
+    }
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 20, ruler.y - 2);
@@ -97,7 +131,7 @@ for (const viewport of [1280, 390])
         /** Waits for model-driven physical resize. @returns Current width. */ async () =>
           (await first.boundingBox())?.width,
       )
-      .toBeCloseTo(bounds.width + 20, 0);
+      .toBeCloseTo(bounds.width + 21, 0);
     await expect(page.locator("body")).toHaveAttribute("data-column-drag-starts", "0");
     for (let cycle = 0; cycle < 3; cycle++) {
       await page.getByRole("button", { name: "Undo", exact: true }).click();
@@ -113,7 +147,7 @@ for (const viewport of [1280, 390])
           /** Reads native redo layout. @returns Width. */ async () =>
             (await first.boundingBox())?.width,
         )
-        .toBeCloseTo(bounds.width + 20, 0);
+        .toBeCloseTo(bounds.width + 21, 0);
     }
     let next = await first.boundingBox();
     if (next === null) throw new Error("Missing resized cell");
@@ -127,7 +161,7 @@ for (const viewport of [1280, 390])
         /** Reads unchanged geometry after Escape. @returns Width. */ async () =>
           (await first.boundingBox())?.width,
       )
-      .toBeCloseTo(bounds.width + 20, 0);
+      .toBeCloseTo(bounds.width + 21, 0);
     const last = rendered.locator("tr").first().locator("td,th").last();
     await last.scrollIntoViewIfNeeded();
     next = await last.boundingBox();
@@ -141,7 +175,7 @@ for (const viewport of [1280, 390])
         /** Reads accepted outer table edge movement. @returns Width. */ async () =>
           (await last.boundingBox())?.width,
       )
-      .toBeCloseTo(next.width - 15, 0);
+      .toBeCloseTo(next.width - 13, 0);
     await expect(rendered.locator("tr")).toHaveCount(2);
     await expect(
       page.getByRole("textbox", { name: "Row 1 column 1 paragraph 1", exact: true }),
@@ -184,7 +218,7 @@ test("native outer-left tracking accepts Enter and preserves the editing cursor"
       /** Waits for accepted native margin/box geometry. @returns First box width. */ async () =>
         (await cell.boundingBox())?.width,
     )
-    .toBeCloseTo(before.width - 15, 0);
+    .toBeCloseTo(before.width - 17, 0);
   await expect(page.locator("[data-writer-table-column-guide]")).toHaveCount(0);
   await page.keyboard.type("X");
   await expect(editor).toHaveText("CellX");

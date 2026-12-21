@@ -297,6 +297,8 @@ export interface SwTableMouseGeometry {
   readonly selectionOnRight?: boolean;
   /** Actual device page-frame origin for native relative row coordinates. */
   readonly pageTop?: number;
+  /** Physical page scale for ruler units, independent of the table's fitted width. */
+  readonly pixelsPerTwip?: number;
   /** Native split-last-row flag; represented whole rows have no follow flow line. */
   readonly hasFollowFlowLine?: boolean;
   readonly rect: SwTableMouseRect;

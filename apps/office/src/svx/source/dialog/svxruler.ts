@@ -7,6 +7,8 @@ import {
   type RulerSelection,
   type RulerBorder,
 } from "../../../svtools/source/control/ruler";
+import { convert, Length } from "../../../o3tl/inc/unit_conversion";
+import { MapToO3tlLength } from "../../../tools/inc/mapunit";
 import { KEY_SHIFT, KEY_MOD1, KEY_MOD2 } from "../../../vcl/keycodes";
 import { SID_RULER_ROWS, SID_RULER_ROWS_VERTICAL } from "../../inc/svxids";
 import type { SvxColumnItem } from "./rulritem";
@@ -30,6 +32,8 @@ export interface SvxRulerFrame {
   readonly rightMax: number;
   readonly origin: number;
   readonly scale: number;
+  /** Physical map of the edit window. Logical-only frames have no device ticks. */
+  readonly pixelsPerTwip?: number | undefined;
   readonly margin1: boolean;
   readonly margin2: boolean;
 }
@@ -308,11 +312,48 @@ export class SvxRuler extends Ruler {
     }
   }
 
+  /** Converts the constrained twip position through the device map used by SvxRuler::MakePositionSticky. @param position - Absolute ruler coordinate in twips. @returns Snapped coordinate in twips. */
+  private MakePositionSticky(position: number): number {
+    const frame = this.frame as SvxRulerFrame;
+    if (!frame.pixelsPerTwip) return position;
+    const item = this.mxColumnItem as SvxColumnItem;
+    const active = item.IsConsistent() ? item.GetActiveColumnDescription() : undefined;
+    const left = frame.left + (active?.nStart ?? 0);
+    let index = item.GetActColumn();
+    while (index < item.Count() - 1 && !item.At(index).bVisible) index++;
+    const right = index < item.Count() - 1 ? frame.left + item.At(index).nEnd : frame.right;
+    const unit = this.GetCurrentRulerUnit();
+    const tick = this.mbCoarseSnapping ? unit.nTick2 : unit.nTick1;
+    const pixelsPerUnit =
+      convert(1, MapToO3tlLength(unit.eMapUnit), Length.twip) * frame.pixelsPerTwip;
+    const pixel = Math.round((position - frame.left) / this.scale);
+    const start = Math.round((left - frame.left) / this.scale);
+    const end = Math.round((right - frame.left) / this.scale);
+    if (this.GetDragType() === RulerType.Border) {
+      const half = Math.round(Math.trunc(tick) * pixelsPerUnit) / 2;
+      if (Math.abs(pixel - start) < half) return left;
+      if (Math.abs(pixel - end) < half) return right;
+    }
+    if (!this.mbSnapping) return position;
+    const origin = this.GetDragType() === RulerType.Margin1 ? end : start;
+    const relative = pixel - origin;
+    const logical = Math.sign(relative) * Math.round(Math.abs(relative) / pixelsPerUnit);
+    const ticks = (logical + tick / 2) / tick;
+    const snapped = Math.trunc(Math.sign(ticks) * Math.round(Math.abs(ticks)) * tick);
+    const distance = Math.sign(snapped) * Math.round(Math.abs(snapped) * pixelsPerUnit);
+    return frame.left + Math.round((origin + distance) * this.scale);
+  }
+
   /** Updates captured transient borders without mutating the application item. @returns Nothing. */
   protected override Drag(): void {
+    if (this.IsDragCanceled()) return;
     let position = Math.round(
       Math.max(this.m_nMaxLeft, Math.min(this.m_nMaxRight, this.GetDragPos())),
     );
+    if (position !== this.initialPosition)
+      position = Math.round(
+        Math.max(this.m_nMaxLeft, Math.min(this.m_nMaxRight, this.MakePositionSticky(position))),
+      );
     const proportional = !!(this.m_nDragType & SvxRulerDragFlags.OBJECT_SIZE_PROPORTIONAL);
     if (proportional && (this.mxRulerImpl.bIsTableRows || this.GetDragType() === RulerType.Border))
       position = Math.round(Math.round(position / this.scale) * this.scale);
