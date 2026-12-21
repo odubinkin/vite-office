@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211849-RMN369",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:01:04.463Z",
+  "verdict": "pass",
+  "summary": "Writer keeps the editor focused on pointer commands and reveals restored text and table selections.",
+  "evaluated_sha": "737a5b9e7f9d7d844bcd3c3056eb31febd5721b0",
+  "blueprint_digest": "7dce59d9516008d0e7bfa8ccf6468e60b829214c24923a5f604a2343d4992a39",
+  "findings": [
+    "Offscreen formatting undo and redo passed via keyboard and toolbar, with stable table drag geometry on both tested widths."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211849-RMN369/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/source/core/undo/native-cursor-range-history.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focus retention is limited to the main Writer body and docked command buttons. Keyboard focus travel remains independent."
+  ]
+}
