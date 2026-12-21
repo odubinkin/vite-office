@@ -1,10 +1,11 @@
 ---
 id: "202612211803-SH6Y5F"
 title: "Align Calc multiline formula bar interactions"
-status: "DOING"
+result_summary: "Aligned Calc input window drag, scrolling, focus and text wrapping."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
   findings:
     - "Chrome retained the backward selection through keyboard expansion and confirmed the 15 px threshold and one-line step."
-commit: null
+commit:
+  hash: "2ce3998e641ac6dc681d2993161955a31f1459d1"
+  message: "🐛 SH6Y5F code: align Calc formula bar resize, focus and text wrapping"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc multiline formula bar sizing, focus and keyboard behavior."
+  -
+    author: "CODER"
+    body: "Verified: Calc formula bar sizing, focus and wrapping passed targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2ce3998e6 with 16 unit tests, 16 Chrome tests, typecheck, build, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T18:11:04.261Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc formula bar sizing, focus and wrapping passed targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T18:09:55.458Z"
+doc_updated_at: "2026-12-21T18:11:04.262Z"
 doc_updated_by: "CODER"
 description: "Review connected Calc input line expansion, resize, keyboard, and focus behavior against upstream. Correct verified differences without adding commands."
 sections:
