@@ -1,10 +1,11 @@
 ---
 id: "202612210957-VBXWMZ"
 title: "Reveal the active Writer Find match on distant pages"
-status: "DOING"
+result_summary: "Revealed active Writer search matches across pages while retaining query focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "The browser canvas now follows the painted match and remains stationary after a miss."
-commit: null
+commit:
+  hash: "b75a73cea6ff8211120fb92cbf1bae55a66c60fb"
+  message: "🐛 VBXWMZ code: scroll the Writer canvas to the active Find result"
 comments:
   -
     author: "CODER"
     body: "Start: trace native search scrolling and verify visibility across Writer pages."
+  -
+    author: "CODER"
+    body: "Verified: distant Writer Find results become visible with toolbar focus across the tested keyboard and button gestures."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified b75a73cea with eight focused Chrome checks, scoped ESLint, office types and diff checks."
+  -
+    type: "status"
+    at: "2026-12-21T10:02:18.154Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: distant Writer Find results become visible with toolbar focus across the tested keyboard and button gestures."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:01:08.604Z"
+doc_updated_at: "2026-12-21T10:02:18.155Z"
 doc_updated_by: "CODER"
 description: "Test existing Find toolbar keyboard and button navigation across page boundaries, correct result visibility while preserving focus, and verify scrolling and cleanup."
 sections:
