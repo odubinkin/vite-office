@@ -1,10 +1,11 @@
 ---
 id: "202612211117-21ARWV"
 title: "Audit Writer vertical caret travel across visual lines"
-status: "DOING"
+result_summary: "Aligned Writer vertical cursor travel with native preferred column handling."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.ts"
   findings:
     - "Reproduced offset 1 instead of 5 and verified the corrected result in both directions."
-commit: null
+commit:
+  hash: "deb8761b3cc94869fd334c9772dbb49631d3011c"
+  message: "🐛 21ARWV code: retain Writer vertical caret position across body and table lines"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer line navigation and preferred horizontal position."
+  -
+    author: "CODER"
+    body: "Verified: Writer line travel across body and table boundaries passes focused tests and static checks."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified deb8761b3 with 43 focused unit tests, 22 Chrome cases plus 4 overlapping checks, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T11:23:12.472Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer line travel across body and table boundaries passes focused tests and static checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:21:57.916Z"
+doc_updated_at: "2026-12-21T11:23:12.473Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer Up and Down keys and selection with native line and paragraph travel, including tables. Fix discrepancies without changing dialogs or file workflows."
 sections:
