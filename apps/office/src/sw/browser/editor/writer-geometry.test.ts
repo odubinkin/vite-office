@@ -1,11 +1,11 @@
 /** @fileoverview Verifies injected pointer geometry stays outside React and Writer core. */
 
+import { writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { describe, expect, it } from "vitest";
 
 import {
   BrowserWriterPointerSelectionController,
   writerClickRange,
-  writerWordStop,
   writerArrowTarget,
   extendWriterClickSelection,
   getBrowserWriterCaretFromPoint,

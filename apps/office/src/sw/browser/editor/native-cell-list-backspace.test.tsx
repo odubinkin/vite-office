@@ -110,11 +110,12 @@ describe("native cell Backspace UI", /** Registers native platform intent eviden
     expect(f.boxes[0]?.GetParagraphs()).toEqual([f.node]);
     expect(screen.queryByLabelText("Row 1 column 1 paragraph 2")).toBeNull();
   });
-  it("translates only unmodified or ShiftBackspace and suppresses stale selections", /** Checks adapter key contracts without implementing model decisions. @returns Nothing. */ () => {
+  it("distinguishes list Backspace from word deletion and suppresses stale selections", /** Checks adapter key contracts without implementing model decisions. @returns Nothing. */ () => {
     const session = createWriterDocumentSession();
     sessions.push(session);
     const win = session.view.GetEditWin(),
       deleteLeft = vi.spyOn(win, "DeleteLeft"),
+      deleteWord = vi.spyOn(win, "DeleteWord"),
       adapter = new BrowserWriterEditWindow(
         win,
         {
@@ -144,10 +145,17 @@ describe("native cell Backspace UI", /** Registers native platform intent eviden
             event.preventDefault(),
         } as Parameters<typeof adapter.HandleKeyDown>[0]),
     );
+    for (const init of [{ ctrlKey: true }, { metaKey: true }]) {
+      for (const key of ["Backspace", "Delete"]) {
+        const event = new KeyboardEvent("keydown", { key, cancelable: true, ...init });
+        element.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+        expect(deleteWord).toHaveBeenLastCalledWith(key === "Delete");
+      }
+    }
     for (const init of [
-      { ctrlKey: true },
-      { metaKey: true },
       { altKey: true },
+      { ctrlKey: true, isComposing: true },
       { isComposing: true },
     ]) {
       const event = new KeyboardEvent("keydown", { key: "Backspace", cancelable: true, ...init });
@@ -166,5 +174,13 @@ describe("native cell Backspace UI", /** Registers native platform intent eviden
     element.dispatchEvent(stale);
     expect(stale.defaultPrevented).toBe(true);
     expect(deleteLeft).toHaveBeenCalledTimes(2);
+    const staleWord = new KeyboardEvent("keydown", {
+      key: "Backspace",
+      cancelable: true,
+      ctrlKey: true,
+    });
+    element.dispatchEvent(staleWord);
+    expect(staleWord.defaultPrevented).toBe(true);
+    expect(deleteWord).toHaveBeenCalledTimes(4);
   });
 });

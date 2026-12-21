@@ -459,3 +459,26 @@ test("Writer screen travel starts from the viewport centre after manual scrollin
   expect(result.inline).toBeLessThan(2);
   expect(Math.abs(result.y - expected)).toBeLessThan(result.line / 2);
 });
+
+test("Writer word deletion retains the visible caret on the final page", /** Verifies word removal and undo in a split paragraph. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Long paragraph\n".repeat(105) + "last word");
+  const scroll = /** Reads the viewport. @returns Offset. */ () =>
+    canvas.evaluate(
+      /** Returns scroll. @param el - Canvas. @returns Offset. */ (el) => el.scrollTop,
+    );
+  await expect.poll(scroll).toBeGreaterThan(1000);
+  const before = await scroll();
+  await page.keyboard.press("Control+Backspace");
+  await expect(body).not.toContainText("last w", { timeout: 2500 });
+  await expect(body).toContainText("last");
+  expect(await scroll()).toBe(before);
+  await page.keyboard.press("Control+z");
+  await expect(body).toContainText("last word");
+  expect(await scroll()).toBe(before);
+});

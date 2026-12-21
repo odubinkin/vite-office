@@ -1,6 +1,8 @@
 /** @fileoverview Verifies real table text sections use Writer cursor, input, history and presentation owners without upstream execution. */
 import { describe, expect, it, vi } from "vitest";
 import { SwDoc } from "../../core/doc/doc";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { GetRedlineMerge } from "../../core/text/redlnitr";
 import { SwTextNode } from "../../core/txtnode/ndtxt";
 import { SwDocShell } from "../app/docsh";
 
@@ -273,4 +275,106 @@ describe("native table cell editing owners", /** Registers real-owner table edit
     owner.shell.Close();
     foreign.shell.Close();
   });
+});
+
+it.each([
+  ["one two three", 0, true, "two three", 0],
+  ["one two three", 3, true, "onethree", 3],
+  ["one two three", 5, true, "one t three", 5],
+  ["one  two three", 4, true, "one  three", 4],
+  ["one two three", 8, false, "one three", 4],
+  ["one two three", 6, false, "one o three", 4],
+  ["один,\u00a0два", 6, false, "одиндва", 4],
+  ["a😀 b", 3, false, "a b", 1],
+] as const)(
+  "deletes words at %s offset %i forward=%s",
+  /** Checks exact text, cursor and history. @param source - Paragraph. @param offset - Caret. @param forward - Direction. @param result - Remaining text. @param caret - Expected point. @returns Nothing. */ (
+    source,
+    offset,
+    forward,
+    result,
+    caret,
+  ) => {
+    const owner = fixture();
+    try {
+      owner.node.SetText(source);
+      select(owner, offset);
+      expect(owner.edit.DeleteWord(forward)).toBe(true);
+      expect(owner.node.GetText()).toBe(result);
+      expect(owner.shell.getShellCursor().GetPoint().GetContentIndex()).toBe(caret);
+      expect(owner.shell.getShellCursor().HasMark()).toBe(false);
+      expect(owner.edit.Undo()).toBe(true);
+      expect(owner.node.GetText()).toBe(source);
+      expect(owner.edit.Redo()).toBe(true);
+      expect(owner.node.GetText()).toBe(result);
+      expect(owner.neighbor.GetText()).toBe("neighbor");
+    } finally {
+      owner.shell.Close();
+    }
+  },
+);
+
+it("starts word deletion at the active point and stops at cell boundaries", /** Checks selection release and boundary guards. @returns Nothing. */ () => {
+  const owner = fixture();
+  try {
+    owner.node.SetText("one two three");
+    select(owner, 4, 0);
+    expect(owner.edit.DeleteWord(true)).toBe(true);
+    expect(owner.node.GetText()).toBe("one three");
+    select(owner, 0);
+    expect(owner.edit.DeleteWord(false)).toBe(false);
+    select(owner, owner.node.Len());
+    expect(owner.edit.DeleteWord(true)).toBe(false);
+    expect(owner.neighbor.GetText()).toBe("neighbor");
+    expect(owner.shell.IsTableMode()).toBe(false);
+  } finally {
+    owner.shell.Close();
+  }
+});
+
+it("continues forward word deletion after crossing a paragraph break in one box", /** Checks that the second paragraph contributes one word and the join is reversible. @returns Nothing. */ () => {
+  const owner = fixture();
+  try {
+    select(owner, 4);
+    expect(owner.edit.InsertParagraph()).toBe(true);
+    expect(owner.edit.InsertText("two three")).toBe(true);
+    select(owner, 4);
+    expect(owner.edit.DeleteWord(true)).toBe(true);
+    expect(owner.node.GetText()).toBe("abcdthree");
+    expect(owner.box.GetParagraphs()).toHaveLength(1);
+    expect(owner.edit.Undo()).toBe(true);
+    expect(
+      owner.box
+        .GetParagraphs()
+        .map(
+          /** Reads restored text. @param node - Paragraph. @returns Content. */ (node) =>
+            node.GetText(),
+        ),
+    ).toEqual(["abcd", "two three"]);
+  } finally {
+    owner.shell.Close();
+  }
+});
+
+it("deletes the next visible word across a hidden change and undoes each recorded range", /** Uses the original unmodified text and its visible projection. @returns Nothing. */ () => {
+  const owner = fixture();
+  try {
+    owner.node.SetText("one hidden two three");
+    const access = owner.doc.GetIDocumentRedlineAccess();
+    access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+    access.SetHideRedlines(true);
+    select(owner, 11, 4);
+    expect(owner.edit.DeleteSelection()).toBe(true);
+    expect(GetRedlineMerge(owner.node)?.text).toBe("one two three");
+    select(owner, 3);
+    expect(owner.edit.DeleteWord(true)).toBe(true);
+    expect(GetRedlineMerge(owner.node)?.text).toBe("onethree");
+    expect(owner.node.GetText()).toBe("one hidden two three");
+    expect(owner.edit.Undo()).toBe(true);
+    expect(GetRedlineMerge(owner.node)?.text).toBe("one two three");
+    expect(owner.edit.Undo()).toBe(true);
+    expect(GetRedlineMerge(owner.node)).toBeUndefined();
+  } finally {
+    owner.shell.Close();
+  }
 });

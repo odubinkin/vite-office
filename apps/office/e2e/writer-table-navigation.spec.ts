@@ -359,3 +359,64 @@ test("Writer keyboard resizing respects natural row height and platform paragrap
   await page.keyboard.press("Control+z");
   await expect.poll(height, { timeout: 2500 }).toBeGreaterThan(before + 17);
 });
+
+test("Writer word deletion observes punctuation and cell edges", /** Exercises native keys through the editing host. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("left");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("one, two three");
+  await page.keyboard.press("Control+Backspace");
+  await expect(second).toHaveText("one, two ", { timeout: 2500, useInnerText: false });
+  await page.keyboard.press("Control+z");
+  await expect(second).toHaveText("one, two three");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Control+Backspace");
+  await expect(first).toHaveText("left");
+  await expect(second).toHaveText("one, two three");
+  await page.keyboard.press("Control+Delete");
+  await expect(second).toHaveText(", two three");
+  await page.keyboard.press("Control+Delete");
+  await expect(second).toHaveText("two three");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Control+Delete");
+  await expect(second).toHaveText("t three");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Control+Delete");
+  await expect(first).toHaveText("left");
+  await expect(second).toHaveText("t three");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(0);
+});
+
+test("Writer word deletion joins paragraphs within a cell and handles virtual input", /** Uses beforeinput and checks the resulting cursor. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("first");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("second third");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Control+Backspace");
+  await expect(first).toHaveText("firstsecond third", { timeout: 2500 });
+  await page.getByLabel("Writer document body", { exact: true }).evaluate(
+    /** Sends virtual deletion. @param body - Host. @returns Nothing. */ (body) => {
+      body.dispatchEvent(
+        new InputEvent("beforeinput", {
+          inputType: "deleteWordForward",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    },
+  );
+  await expect(first).toHaveText("first third");
+  await page.keyboard.type("!");
+  await expect(first).toHaveText("first! third");
+});

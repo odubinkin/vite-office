@@ -1,4 +1,5 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
+import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
 import { getWriterDomPosition, getWriterTextCaretPoint } from "./writer-selection";
@@ -322,26 +323,9 @@ function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forw
 }
 
 const textSegmenters = {
-  word: new Intl.Segmenter(undefined, { granularity: "word" }),
+  word: wordSegments,
   sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
 };
-
-const wordSpace = /[\p{White_Space}\u200b]/u;
-
-/** Uses Writer's ANYWORD_IGNOREWHITESPACES stops, including punctuation. @param text - Visible paragraph. @param offset - UTF16 caret. @param forward - Logical direction. @returns Word boundary, or undefined when moving out of this paragraph. */
-export function writerWordStop(text: string, offset: number, forward: boolean): number | undefined {
-  const segments = textSegmenters.word.segment(text);
-  if (forward) {
-    const part = segments.containing(offset);
-    if (!part) return;
-    let next = part.index + part.segment.length;
-    while (next < text.length && wordSpace.test(text.charAt(next))) next++;
-    return next;
-  }
-  if (!offset) return;
-  while (offset > 0 && wordSpace.test(text.charAt(offset - 1))) offset--;
-  return segments.containing(offset - 1)?.index ?? 0;
-}
 
 /** Selection and visible-text context for a word or paragraph command. */
 interface ModifiedTravel {

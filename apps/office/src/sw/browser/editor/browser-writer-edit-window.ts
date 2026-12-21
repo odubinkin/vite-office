@@ -397,6 +397,23 @@ export class BrowserWriterEditWindow {
         }
         return;
       }
+      if (
+        (event.key === "Delete" || event.key === "Backspace") &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !event.defaultPrevented &&
+        !event.nativeEvent.isComposing
+      ) {
+        event.preventDefault();
+        if (
+          shell.IsTableMode() ||
+          shell.getShellCursor().IsMultiSelection() ||
+          this.SynchronizeSelection()
+        )
+          this.editWindow.DeleteWord(event.key === "Delete");
+        return;
+      }
       const verticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
       const macParagraph =
         verticalArrow &&
@@ -1058,6 +1075,10 @@ export class BrowserWriterEditWindow {
         break;
       case "insertParagraph":
         this.editWindow.InsertParagraph();
+        break;
+      case "deleteWordForward":
+      case "deleteWordBackward":
+        this.editWindow.DeleteWord(input.inputType === "deleteWordForward");
         break;
       case "deleteContentBackward":
         this.editWindow.DeleteLeft();

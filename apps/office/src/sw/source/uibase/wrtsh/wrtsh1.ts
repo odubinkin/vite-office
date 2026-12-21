@@ -70,6 +70,7 @@ import {
   AdjustParagraphRulerIndent,
   type WriterParagraphIndentValue,
 } from "./wrtsh-editing";
+import { deleteWriterWord } from "./wrtsh-word";
 import { isMoveLeftMargin, moveLeftMarginAtShell } from "../../core/edit/edattr";
 import { pasteWriterTransfer, type WriterPasteDocument } from "../dochdl/swdtflvr";
 import type { WriterPageDescriptorValue } from "../../core/layout/pagedesc";
@@ -614,6 +615,13 @@ export class SwWrtShell extends SwFEShell {
     return this.GetSelectedFlyFrame()
       ? DeleteSelectedFly(this)
       : !this.HasReadonlySel() && DeleteAtCursor(this, "delete");
+  }
+  /** Deletes to the native word boundary while publishing only the final cursor. @param forward - Logical direction. @returns Whether content changed. */
+  public DeleteWord(forward: boolean): boolean {
+    return this.RunNotificationTransaction(
+      /** Keeps the temporary mark internal. @returns Whether deleted. */ () =>
+        deleteWriterWord(this, forward),
+    );
   }
   /** Begins browser extended text input while retaining the exact Writer selection it may replace. @returns Nothing. */
   public StartComposition(): void {
