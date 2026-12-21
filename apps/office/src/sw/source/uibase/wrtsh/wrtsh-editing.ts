@@ -249,7 +249,11 @@ export function InsertAtCursor(shell: SwWrtShell, text: string, allowGrouping: b
       /** Brackets native deletion and forced insertion as one shell action. @returns Whether inserted. */ () => {
         const manager = shell.GetDoc().GetUndoManager(),
           recording = shell.GetDoc().GetIDocumentRedlineAccess().IsRedlineOn(),
-          replacementEnd = recording ? cursor.End().clone() : undefined;
+          // SwCursorShell::Push saves the displayed table cursor, not the
+          // first full-cell editing range produced by MakeBoxSels.
+          replacementEnd = recording
+            ? (shell.GetTableCrs()?.GetPoint() ?? cursor.End()).clone()
+            : undefined;
         manager.StartUndo("Replace");
         try {
           const deleted = DeleteAtCursor(shell, "delete");

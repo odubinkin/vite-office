@@ -121,3 +121,27 @@ test("Writer deletes its own pending row insertion before accepting changes", /*
   await expect(cells).toHaveCount(4);
   expect(await page.pageErrors()).toEqual([]);
 });
+
+for (const key of ["Delete", "Backspace", "type"]) {
+  test(`Writer keeps the moving cell on tracked ${key}`, /** Checks the displayed endpoint rather than document order. @param fixtures - Browser fixtures. @param fixtures.page - Writer window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await recordedTable(page);
+    const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+    const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+    await first.click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Control+Shift+End");
+    const selected = page.locator('[data-writer-editor-selected="true"]');
+    await expect(selected).toHaveCount(4, { timeout: 2000 });
+    if (key !== "type") await page.keyboard.press(key);
+    await page.keyboard.type("X");
+    await expect(last).toHaveText("X", { timeout: 2000 });
+    await expect(selected).toHaveCount(0);
+    await page.keyboard.press("Control+z");
+    if (key !== "type") await page.keyboard.press("Control+z");
+    await expect(first).toHaveText("Original");
+    await expect(last).toHaveText("");
+    await expect(selected).toHaveCount(4, { timeout: 2000 });
+  });
+}

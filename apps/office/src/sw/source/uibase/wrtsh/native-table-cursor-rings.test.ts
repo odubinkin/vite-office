@@ -380,3 +380,49 @@ it("Escape releases all editing ranges at the displayed table point without hist
     f.shell.Close();
   }
 });
+
+for (const backward of [false, true]) {
+  for (const key of ["Delete", "Backspace", "type"]) {
+    it(`preserves the moving cell for tracked ${key} backward=${backward}`, /** Exercises a multi-paragraph selection with a trailing empty paragraph. @returns Nothing. */ () => {
+      const f = fixture();
+      try {
+        const access = f.doc.GetIDocumentRedlineAccess();
+        access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+        const display = column(f);
+        if (!backward) display.Exchange();
+        const active = display.GetPoint().GetNode();
+        expect(
+          key === "type"
+            ? f.shell.Insert("X")
+            : key === "Delete"
+              ? f.edit.DeleteRight()
+              : f.edit.DeleteLeft(),
+        ).toBe(true);
+        expect(f.shell.IsTableMode()).toBe(false);
+        expect(f.shell.GetCursor().GetPoint().GetNode().GetIndex()).toBe(active.GetIndex());
+        expect(f.shell.Undo()).toBe(true);
+        expect(f.shell.GetTableCrs()?.GetSelectedBoxesCount()).toBe(3);
+        expect(f.shell.Redo()).toBe(true);
+        expect(f.shell.GetCursor().GetPoint().GetNode().GetIndex()).toBe(active.GetIndex());
+      } finally {
+        f.shell.Close();
+      }
+    });
+  }
+}
+
+it("exits tracked selection of empty cells without creating history", /** Checks the empty range path of SwWrtShell::DelRight. @returns Nothing. */ () => {
+  const f = fixture();
+  try {
+    const access = f.doc.GetIDocumentRedlineAccess();
+    access.SetRedlineFlags(access.GetRedlineFlags() | RedlineFlags.On);
+    for (const node of f.nodes.slice(0, 3)) node.SetText("");
+    selectTableRow(f.edit, required(f.nodes[0]).GetIndex());
+    expect(f.shell.IsTableMode()).toBe(true);
+    expect(f.edit.DeleteRight()).toBe(true);
+    expect(f.shell.IsTableMode()).toBe(false);
+    expect(f.shell.Undo()).toBe(false);
+  } finally {
+    f.shell.Close();
+  }
+});

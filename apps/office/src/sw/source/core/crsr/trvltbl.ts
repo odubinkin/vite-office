@@ -677,8 +677,8 @@ export abstract class SwCursorShell extends SwViewShell {
     cursor.ActualizeSelection(boxes);
     // Preserve the edge gesture's SEARCH_ROW / SEARCH_COL result until the
     // endpoints actually move. SEARCH_NONE would reintroduce covered cells.
-    cursor.enhancedSelection = simple ? search : undefined;
     if (simple) cursor.IsCursorMovedUpdate();
+    cursor.enhancedSelection = simple ? search : undefined;
     this.UpdateTableCursor();
     return true;
   }

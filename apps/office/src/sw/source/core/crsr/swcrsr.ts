@@ -520,6 +520,9 @@ export class SwTableCursor extends SwCursor {
       mark.GetContentIndex() === this.tableMarkContent
     )
       return false;
+    // NewTableSelection uses SEARCH_NONE once either endpoint moves off
+    // the range originally selected by a row or column edge gesture.
+    this.enhancedSelection = undefined;
     this.tablePointNode = point.GetNodeIndex();
     this.tableMarkNode = mark.GetNodeIndex();
     this.tablePointContent = point.GetContentIndex();

@@ -1028,6 +1028,7 @@ export class SwWrtShell extends SwFEShell {
     if (state.tableSelection === true) {
       this.tableCursor = new SwTableCursor(point);
       this.tableCursor.Assign(point, mark);
+      this.tableCursor.IsCursorMovedUpdate();
       this.tableCursor.enhancedSelection = state.enhancedSelection;
       this.tableCursor.NewTableSelection();
       this.cursor.DeleteMark();

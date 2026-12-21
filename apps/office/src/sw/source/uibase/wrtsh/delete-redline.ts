@@ -26,11 +26,20 @@ export function RecordDeletionAtCursor(
   }
   try {
     const access = shell.GetDoc().GetIDocumentRedlineAccess();
-    const caret = table
-      ? direction === "backspace" && !access.IsHideRedlines()
-        ? cursor.Start()
-        : cursor.End()
-      : undefined;
+    // SwCursorShell::ClearMark keeps the displayed point, independently of
+    // the order in which the per-cell editing ranges are deleted.
+    const display = shell.GetTableCrs();
+    if (display && !ranges.length) {
+      shell.EnterStdMode();
+      return true;
+    }
+    const caret =
+      display?.GetPoint() ??
+      (table
+        ? direction === "backspace" && !access.IsHideRedlines()
+          ? cursor.Start()
+          : cursor.End()
+        : undefined);
     const plan = CollectRecordDeletion(ranges, caret);
     if (!plan) return false;
     const before = shell.CaptureCursorState();
