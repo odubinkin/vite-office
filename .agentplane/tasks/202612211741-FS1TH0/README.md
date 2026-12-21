@@ -1,10 +1,11 @@
 ---
 id: "202612211741-FS1TH0"
 title: "Align Calc Navigator contents keyboard travel and activation"
-status: "DOING"
+result_summary: "Aligned Calc contents tree selection, expansion and activation with upstream."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-sheet-rename.test.tsx"
   findings:
     - "Single Tab stop and separate activation survived panel reopen in Chrome."
-commit: null
+commit:
+  hash: "eca3c2896718c59bb0ccc72bd0a00949415a8ed3"
+  message: "🐛 FS1TH0 code: align Calc Navigator contents selection and activation with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc Navigator contents keyboard, category expansion and activation."
+  -
+    author: "CODER"
+    body: "Verified: Calc Navigator tree activation and travel checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified eca3c2896 with 31 focused unit tests, 8 Chrome tests and extended pointer replay, build, types and scoped lint."
+  -
+    type: "status"
+    at: "2026-12-21T17:48:54.025Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc Navigator tree activation and travel checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:47:44.428Z"
+doc_updated_at: "2026-12-21T17:48:54.025Z"
 doc_updated_by: "CODER"
 description: "Trace upstream Calc Navigator tree selection and activation for the four connected contents categories. Correct keyboard and pointer discrepancies without exposing new categories or commands."
 sections:
