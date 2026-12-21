@@ -1,10 +1,11 @@
 ---
 id: "202612210857-51JT8Q"
 title: "Align Writer table pointer selection with native table interaction"
-status: "DOING"
+result_summary: "Aligned Writer table selection edges and captured drag handling."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-geometry.test.ts"
   findings:
     - "Frame direction and the final drag position now determine selected boxes."
-commit: null
+commit:
+  hash: "26dbc0a9228eac8b2161220d0f5c0353e3b80082"
+  message: "🐛 51JT8Q code: align Writer table mouse selection with frame direction and drag endpoints"
 comments:
   -
     author: "CODER"
     body: "Start: Trace Writer pointer gestures and reproduce selection differences on the existing table surface before implementing fixes."
+  -
+    author: "CODER"
+    body: "Verified: Writer table mouse selection now follows the rendered frame axes and tracks the actual drag endpoint in the focused checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 26dbc0a92 with 64 focused unit tests, 19 Chrome checks and four final targeted gesture checks, office types, scoped lint and diff whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T09:21:43.095Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table mouse selection now follows the rendered frame axes and tracks the actual drag endpoint in the focused checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T09:19:59.548Z"
+doc_updated_at: "2026-12-21T09:21:43.098Z"
 doc_updated_by: "CODER"
 description: "Trace and correct mouse selection gestures for the existing Writer table grid and its selection commands, including drag behavior and row and column boundaries. No new commands, dialogs or file workflow changes."
 sections:
