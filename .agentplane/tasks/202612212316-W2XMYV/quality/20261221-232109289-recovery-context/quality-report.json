@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212316-W2XMYV",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T23:21:09.289Z",
+  "verdict": "pass",
+  "summary": "Writer cell targeting matches native vertical motion in tested ODT layouts.",
+  "evaluated_sha": "a29145536a4354be2b1acb3eb49b48441ae30864",
+  "blueprint_digest": "1e7a850c5d7958dae72b8f2d928a1049dfa813a84d8684163da54bca35921bdc",
+  "findings": [
+    "Actual caret determines the destination column separately from the retained line coordinate."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212316-W2XMYV/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/editor/writer-geometry.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome tests cover specific text and table layouts."
+  ]
+}
