@@ -1,6 +1,8 @@
 /** @fileoverview Horizontal VCL ToolBox travel for docked document toolbars. */
 import type { KeyboardEvent, ReactNode } from "react";
 
+import { clipped, toolbarPlacement } from "./toolbar-clipping";
+import { ToolbarOverflow } from "./ToolbarOverflow";
 const controls = 'button, input[role="combobox"], summary';
 
 /** Excludes popup contents and nested toolbars. @param item - Candidate control. @param bar - Owning toolbar. @returns Whether this toolbar owns the item. */
@@ -71,7 +73,7 @@ export function OfficeToolbar({
     const items = Array.from(bar.querySelectorAll<HTMLElement>(controls)).filter(
       /** Uses the current enabled state, including updates after dispatch. @param node - Toolbar element. @returns Eligible control. */ (
         node,
-      ) => valid(node, bar),
+      ) => valid(node, bar) && (node === item || !clipped(node)),
     );
     const primary = item.hasAttribute("data-office-split-arrow")
       ? item.closest("details")?.previousElementSibling
@@ -94,11 +96,11 @@ export function OfficeToolbar({
     if (!next) return;
     event.preventDefault();
     next.focus({ preventScroll: true });
-    next.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    toolbarPlacement(next).scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
   return (
     <div role="toolbar" aria-label={label} className={className} onKeyDown={keyDown}>
-      {children}
+      <ToolbarOverflow key={label}>{children}</ToolbarOverflow>
     </div>
   );
 }

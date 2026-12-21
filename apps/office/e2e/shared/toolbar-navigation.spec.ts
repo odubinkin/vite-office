@@ -111,3 +111,116 @@ test("Escape on a Calc toolbar cancels the persistent paintbrush and restores gr
   await expect(brush).toHaveAttribute("aria-pressed", "false", { timeout: 2000 });
   await expect(page.getByRole("grid")).toBeFocused();
 });
+
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " routes clipped commands through the docked toolbar menu",
+    /** Checks disabled commands, focus, icons and original popup anchors. @param fixtures - Browser. @param fixtures.page - Mounted document. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: suite === "Writer" ? 320 : 390, height: 620 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " standard toolbar" });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      await bar.getByRole("button", { name: "Open", exact: true }).press("End");
+      await expect(more).toBeFocused();
+      await more.press("Space");
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      await expect(menu).toBeFocused();
+      await expect(menu.getByText("Open", { exact: true })).toHaveCount(0);
+      const partial = await bar.locator("[data-toolbar-strip]").evaluate(
+        /** Rejects half-painted button faces at the overflow boundary. @param strip - Actual scroll port. @returns Count. */
+        (strip) => {
+          const bounds = strip.getBoundingClientRect();
+          return [...strip.querySelectorAll("button")].filter((button) => {
+            const rect = button.getBoundingClientRect();
+            return rect.left < bounds.right && rect.right > bounds.right;
+          }).length;
+        },
+      );
+      expect(partial).toBe(0);
+      const hidden = await bar.locator("[data-toolbar-strip]").evaluate(
+        /** Captures the actual clipped suffix before dispatch. @param strip - Toolbar viewport. @returns Resource order. */
+        (strip) =>
+          [...strip.querySelectorAll("button")]
+            .filter(
+              (button) =>
+                button.getBoundingClientRect().right > strip.getBoundingClientRect().right,
+            )
+            .map((button) => button.getAttribute("aria-label")),
+      );
+      await expect(menu.locator("[role^=menuitem]")).toHaveText(hidden as string[]);
+      if (suite === "Writer") await expect(menu.getByText("Redo", { exact: true })).toBeDisabled();
+      else
+        await expect(
+          menu.getByRole("menuitemcheckbox", { name: "Freeze Panes" }),
+        ).not.toBeChecked();
+      await page.keyboard.press("End");
+      await expect(menu.locator("[role^=menuitem]").last()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(more).toBeFocused();
+      await more.click();
+      const label = suite === "Writer" ? "Field" : "Symbol";
+      const entry = menu.getByText(label, { exact: true });
+      await expect(entry.locator("img")).toBeVisible();
+      await entry.click();
+      await expect(menu).toHaveCount(0);
+      await expect(
+        page.getByRole(suite === "Writer" ? "menu" : "dialog", { name: label, exact: true }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(bar.getByRole("button", { name: label, exact: true })).toBeFocused();
+      await more.click();
+      await expect(menu).toBeVisible();
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await expect(menu).toHaveCount(0);
+      await expect(more).toHaveCount(0);
+    },
+  );
+}
+test("Writer keeps the insertion point when invoking a clipped Page Break", /** Exercises the live dispatcher and editor focus. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 790 });
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text" });
+  await editor.fill("FirstSecond");
+  await editor.press("Home");
+  for (let i = 0; i < 5; i++) await editor.press("ArrowRight");
+  const bar = page.getByRole("toolbar", { name: "Writer standard toolbar" });
+  await bar.getByRole("button", { name: "More Commands" }).click();
+  await bar.getByRole("menu").getByText("Page Break", { exact: true }).click();
+  await expect(page.locator("[data-writer-editing-host]").first()).toBeFocused();
+  await page.keyboard.type("!");
+  await expect(page.locator("[data-writer-paragraph-id]")).toHaveText(["First", "!Second"]);
+});
+for (const suite of ["Writer", "Calc"]) {
+  test(
+    suite + " keeps a single formatting row and reveals the selected font size",
+    /** Exercises real list placement after toolbar travel. @param fixtures - Browser. @param fixtures.page - Office. @returns Completion. */ async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 600 });
+      await page.goto("/" + suite.toLowerCase());
+      const bar = page.getByRole("toolbar", { name: suite + " formatting toolbar" });
+      const more = bar.getByRole("button", { name: "More Commands" });
+      await more.click();
+      expect((await bar.boundingBox())?.height).toBeLessThan(46);
+      const menu = bar.getByRole("menu", { name: "More Commands" });
+      await expect(menu.getByText("Bold", { exact: true })).toBeVisible();
+      if (suite === "Writer") await menu.getByText("Show Font size", { exact: true }).click();
+      else {
+        await expect(menu.getByText("Merge Cells", { exact: true })).toBeDisabled();
+        await page.keyboard.press("Escape");
+        await bar.getByRole("button", { name: "Show Font Size", exact: true }).click();
+      }
+      const list = bar.getByRole("listbox", { name: /font size/i });
+      await expect(list).toBeInViewport({ ratio: 0.99 });
+      for (let i = 0; i < 14; i++) await page.keyboard.press("ArrowDown");
+      const option = list.getByRole("option", { selected: true });
+      await expect(option).toBeInViewport({ ratio: 0.99 });
+      await page.keyboard.press("Escape");
+      await expect(list).toBeHidden();
+    },
+  );
+}

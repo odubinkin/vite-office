@@ -1,5 +1,6 @@
 /** @fileoverview Editable browser combo for original absolute FontSizeBox and SvxFontSizeBox_Base controllers. */
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { positionToolboxPanel } from "./use-toolbox-popup";
 import { ChevronDown } from "lucide-react";
 import { FontSizeBinding, type FontSizeSelectProps } from "./font-size-binding";
 /** Shared actual frame contract. */
@@ -21,6 +22,45 @@ export function FontSizeSelect(props: FontSizeSelectProps): React.JSX.Element {
       binding.Update(props);
     },
     [binding, props],
+  );
+  useLayoutEffect(
+    /** Keeps the size list attached to the full combo outside the toolbar scroll port. @returns Listener cleanup. */
+    () => {
+      const anchor = input.current?.parentElement,
+        panel = document.getElementById(listId);
+      if (!open || !anchor || !panel || !anchor.closest("[data-toolbar-strip]")) return;
+      /** Recomputes the port after horizontal travel and frame changes. @returns Nothing. */
+      function position(): void {
+        if (!anchor || !panel) return;
+        panel.style.minWidth = anchor.offsetWidth + "px";
+        positionToolboxPanel(anchor, panel);
+        panel.style.maxHeight = "min(15rem, " + panel.style.maxHeight + ")";
+      }
+      position();
+      window.addEventListener("scroll", position, true);
+      window.addEventListener("resize", position);
+      return () => {
+        window.removeEventListener("scroll", position, true);
+        window.removeEventListener("resize", position);
+      };
+    },
+    [open, listId],
+  );
+  useLayoutEffect(
+    /** Reveals keyboard travel without scrolling the sheet or moving entry focus. @returns Nothing. */
+    () => {
+      if (!open || active < 0) return;
+      const option = document.getElementById(listId + "-" + active),
+        list = option?.parentElement;
+      if (!list || !option) return;
+      const bounds = list.getBoundingClientRect(),
+        row = option.getBoundingClientRect();
+      if (row.bottom > bounds.bottom)
+        list.scrollTop += Math.ceil(row.bottom - bounds.bottom) + list.clientTop;
+      else if (row.top < bounds.top)
+        list.scrollTop -= Math.ceil(bounds.top - row.top) + list.clientTop;
+    },
+    [active, open, listId],
   );
   /** Picks a real numerical source row and executes the original direct-pick path. @param index - Source row. @returns Nothing. */
   function pick(index: number): void {

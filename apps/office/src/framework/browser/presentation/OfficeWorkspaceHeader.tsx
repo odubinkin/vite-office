@@ -98,7 +98,7 @@ export function OfficeWorkspaceHeader({
       <OfficeToolbar
         focusDocument={focusDocument}
         label={standardToolbarLabel}
-        className="flex min-h-9 min-w-0 items-center gap-0.5 overflow-x-auto border-b border-slate-200 px-2 py-0.5"
+        className="flex min-h-9 min-w-0 items-center gap-0.5 border-b border-slate-200 px-2 py-0.5"
       >
         {toolbar}
       </OfficeToolbar>
@@ -107,7 +107,7 @@ export function OfficeWorkspaceHeader({
         <OfficeToolbar
           focusDocument={focusDocument}
           label={formattingToolbarLabel}
-          className="flex min-h-9 min-w-0 flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5"
+          className="flex min-h-9 min-w-0 items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5"
         >
           {formattingToolbar}
         </OfficeToolbar>

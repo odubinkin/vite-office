@@ -202,7 +202,7 @@ export function WriterWorkspaceChrome({
         <OfficeToolbar
           focusDocument={focusDocument}
           label={tableToolbar !== undefined ? "Writer table toolbar" : "Writer numbering toolbar"}
-          className="flex shrink-0 items-center gap-1 overflow-x-auto border-t border-slate-300 bg-white px-3 py-1"
+          className="flex shrink-0 items-center gap-1 border-t border-slate-300 bg-white px-3 py-1"
         >
           {tableToolbar ?? numberingToolbar}
         </OfficeToolbar>

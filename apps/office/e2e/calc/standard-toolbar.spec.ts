@@ -41,7 +41,11 @@ for (const viewport of [
     );
     await page.goto("/calc");
     const toolbar = page.getByRole("toolbar", { name: "Calc standard toolbar" });
-    const buttons = toolbar.getByRole("button");
+    const strip = toolbar.locator("[data-toolbar-strip]");
+    const buttons = strip.getByRole("button");
+    await expect(toolbar.getByRole("button", { name: "More Commands" })).toHaveCount(
+      viewport.width === 390 ? 1 : 0,
+    );
     await expect(buttons).toHaveCount(labels.length);
     expect(
       await buttons.evaluateAll(
@@ -60,7 +64,7 @@ for (const viewport of [
       if (labels[index] === "Undo" || labels[index] === "Redo") await expect(button).toBeDisabled();
       else await expect(button).toBeEnabled();
     }
-    const geometry = await toolbar.evaluate(
+    const geometry = await strip.evaluate(
       /** Reads actual layout without overriding browser measurements. @param node - Toolbar. @returns Width evidence. */ (
         node,
       ) => ({

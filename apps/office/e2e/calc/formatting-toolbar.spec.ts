@@ -53,11 +53,12 @@ for (const viewport of [
     await page.goto("/calc");
     const bar = page.getByRole("toolbar", { name: "Calc formatting toolbar" });
     await expect(bar.getByRole("combobox")).toHaveCount(2);
-    const buttons = bar.locator("button:not([data-office-combobox-toggle])");
+    const strip = bar.locator("[data-toolbar-strip]");
+    const buttons = strip.locator("button:not([data-office-combobox-toggle])");
     await expectCommandImages(buttons);
     await expect(buttons).toHaveCount(26);
     expect(
-      await bar
+      await strip
         .locator(
           'button:not([data-office-combobox-toggle]),input[role="combobox"],select,summary[aria-label="Border Style"]',
         )
