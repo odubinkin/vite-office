@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212218-GWDV4D",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:29:44.479Z",
+  "verdict": "pass",
+  "summary": "Corrected generated shortcut resolution and menu key names in Writer and Calc.",
+  "evaluated_sha": "09d79edaf897c6666220ab758b8d2f60cbe50913",
+  "blueprint_digest": "7dba9e38bdb6fd680fbfe27ab7443f9ad257a06ccde303ce5222d58e33f42a9e",
+  "findings": [
+    "Checks compare initial active slot registrations, verify Shift+digit formatting and Repeat effects, and exercise real keyboard input, clipboard and menu text."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212218-GWDV4D/README.md",
+    "apps/office/e2e/shared/menu-shortcuts.spec.ts",
+    "apps/office/src/sw/browser/presentation/shortcut-audit.test.ts",
+    "apps/office/src/sc/browser/presentation/shortcut-audit.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Initial command stacks exclude contextual slots. Browser checks cover a subset of shortcuts on macOS Chrome."
+  ]
+}
