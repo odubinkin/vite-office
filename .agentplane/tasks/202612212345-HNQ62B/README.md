@@ -1,10 +1,11 @@
 ---
 id: "202612212345-HNQ62B"
 title: "Audit Writer cross-page table selection and repeated headings"
-status: "DOING"
+result_summary: "Preserved Writer row selection origins across page scrolling and repeated headers."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/editor/writer-table-selection-drag.ts"
   findings:
     - "Cross-page and stationary pointer reproductions passed along with existing RTL and vertical writing cases."
-commit: null
+commit:
+  hash: "818c1e7a92a56fb245521d77e779f24563349cfe"
+  message: "🐛 HNQ62B code: retain Writer table selection origins across scroll and follow frames"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer table mouse selection across pages with repeated headings."
+  -
+    author: "CODER"
+    body: "Verified: Verified cross-page Writer row dragging, autoscroll and cancellation with 111 focused tests, six Chrome scenarios, typecheck and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 818c1e7a9 with 111 targeted Writer checks and 6 Chrome cases including original row, repeated headings, stationary pointer, reentry and release, build, scoped lint, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T23:53:18.616Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified cross-page Writer row dragging, autoscroll and cancellation with 111 focused tests, six Chrome scenarios, typecheck and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:52:07.926Z"
+doc_updated_at: "2026-12-21T23:53:18.616Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer table drag selection and viewport tracking across rendered pages and repeated headers with upstream. Repair mismatches and verify focused regressions."
 sections:
