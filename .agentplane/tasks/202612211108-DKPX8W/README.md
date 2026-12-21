@@ -1,10 +1,11 @@
 ---
 id: "202612211108-DKPX8W"
 title: "Audit Calc sheet tab selection and scrolling"
-status: "DOING"
+result_summary: "Aligned Calc sheet tab navigation and viewport tracking."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/ScTabControl.tsx"
   findings:
     - "Measured tab steps, edge sensitivity, active reveal and multiple sheet selection covered."
-commit: null
+commit:
+  hash: "754c4a52a5f3f85fe8dc6969a13cd0543f800d66"
+  message: "🐛 DKPX8W code: align Calc sheet tab navigation and scrolling with upstream"
 comments:
   -
     author: "CODER"
     body: "Start: compare Calc sheet navigation, selection and tab viewport behavior with upstream."
+  -
+    author: "CODER"
+    body: "Verified: Calc sheet movement and selection passed the focused checks with no drift."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 754c4a52a with 25 focused tests, 3 Chrome tests, build, types, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T11:17:11.067Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc sheet movement and selection passed the focused checks with no drift."
 doc_version: 3
-doc_updated_at: "2026-12-21T11:15:59.941Z"
+doc_updated_at: "2026-12-21T11:17:11.068Z"
 doc_updated_by: "CODER"
 description: "Compare connected sheet tabs and their navigation buttons with upstream. Correct selection, focus and scrolling mismatches, leaving dialogs and file workflows intact."
 sections:
