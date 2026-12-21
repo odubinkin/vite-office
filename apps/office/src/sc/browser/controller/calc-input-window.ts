@@ -1,6 +1,7 @@
 /** @fileoverview Browser frame child and edit-view switching for the native Calc input window. */
 import { ScInputMode } from "../../inc/global";
 import { FORMULA_BAR_MIN_LINES } from "../../source/ui/view/viewdata.formula-bar";
+import { calcGridInsets, CALC_SPLIT_HANDLE_SIZE } from "../presentation/calc-grid-axis";
 import type { CalcViewController } from "./calc-view-controller";
 
 const INPUTWIN_MULTILINES = 6;
@@ -45,6 +46,18 @@ export class CalcInputWindow {
     view.SetInputSelection(end, end);
     this.focusRevision++;
     view.Changed();
+  }
+
+  /** Returns the combined grid pane height excluding headers, outline and the split seam. @param clientHeight - Grid client excluding scrollbars. @returns Height available to ScInputWindow. */
+  GetGridHeight(clientHeight: number): number {
+    const { viewData, viewport } = this.controller;
+    const header = calcGridInsets(viewData, viewport.rowHeight).top;
+    return Math.max(0, clientHeight - header - (viewport.splitRows ? CALC_SPLIT_HANDLE_SIZE : 0));
+  }
+
+  /** Reports whether NumLinesChanged should restore the active input. @returns Whether the top editor owns the draft. */
+  IsInputActive(): boolean {
+    return this.controller.inputHandler.IsTopMode();
   }
 
   /** Applies the native view height after a pointer resize or a toggle. @param lines - Requested height in lines. @returns Nothing. */

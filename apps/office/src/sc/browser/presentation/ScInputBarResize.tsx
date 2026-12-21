@@ -9,6 +9,10 @@ import type { CalcInputWindow } from "../controller/calc-input-window";
 /** Vertical extent of one extra line in the browser input view. */
 export const FORMULA_BAR_LINE_HEIGHT = 20;
 
+// ScInputWindow::MouseMove uses the toolbox height, independently of the editor font.
+const toolboxHeight = 22;
+const threshold = Math.trunc(toolboxHeight * 0.7);
+
 /** Provides ScInputWindow's bottom resize edge. @param props - Active view height and its owner. @returns Focusable splitter. */
 export function ScInputBarResize({
   lines,
@@ -17,19 +21,22 @@ export function ScInputBarResize({
   readonly lines: number;
   readonly inputWindow: CalcInputWindow;
 }): React.JSX.Element {
-  const drag = useRef<{ id: number; y: number; lines: number; maximum: number } | null>(null);
+  const drag = useRef<{ id: number; y: number; maxY: number } | null>(null);
+
+  /** Reserves the native toolbox allowance beneath the resized input. @param target - Splitter. @returns Remaining pixels before the worksheet limit. */
+  function available(target: HTMLElement): number {
+    const grid = target.closest('[aria-label="Calc workspace"]')?.querySelector('[role="grid"]');
+    return grid?.clientHeight
+      ? inputWindow.GetGridHeight(grid.clientHeight) - toolboxHeight
+      : Infinity;
+  }
 
   /** Starts a pointer resize, reserving at least one worksheet row. @param event - Native pointer. @returns Nothing. */
   function start(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0 || drag.current) return;
     const target = event.currentTarget;
-    const grid = target.closest('[aria-label="Calc workspace"]')?.querySelector('[role="grid"]');
-    const available = grid?.getBoundingClientRect().height ?? 0;
-    const maximum = available
-      ? lines +
-        Math.floor(Math.max(0, available - FORMULA_BAR_LINE_HEIGHT) / FORMULA_BAR_LINE_HEIGHT)
-      : FORMULA_BAR_MAX_LINES;
-    drag.current = { id: event.pointerId, y: event.clientY, lines, maximum };
+    const y = target.getBoundingClientRect().bottom;
+    drag.current = { id: event.pointerId, y, maxY: y + available(target) };
     event.preventDefault();
     target.setPointerCapture(event.pointerId);
   }
@@ -38,9 +45,16 @@ export function ScInputBarResize({
   function move(event: PointerEvent<HTMLDivElement>): void {
     const start = drag.current;
     if (!start || event.pointerId !== start.id) return;
-    const delta = (event.clientY - start.y) / FORMULA_BAR_LINE_HEIGHT;
-    const offset = Math.sign(delta) * Math.floor(Math.abs(delta) + 0.3);
-    inputWindow.SetLines(Math.min(start.lines + offset, start.maximum));
+    // Native VCL warps the pointer to the new edge. Keep that origin virtually
+    // so a single event never skips rows and reversing a drag has the same threshold.
+    const delta = event.clientY - start.y;
+    if (Math.abs(delta) <= threshold) return;
+    if (delta > 0 && event.currentTarget.getBoundingClientRect().bottom + delta >= start.maxY) {
+      start.y = event.clientY;
+      return;
+    }
+    start.y = event.clientY;
+    inputWindow.SetLines(lines + Math.sign(delta));
   }
 
   /** Clears the resize after capture ends. @param event - Native pointer. @returns Nothing. */
@@ -52,6 +66,7 @@ export function ScInputBarResize({
   function key(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
+    if (event.key === "ArrowDown" && available(event.currentTarget) <= threshold + 1) return;
     inputWindow.SetLines(lines + (event.key === "ArrowUp" ? -1 : 1));
   }
 

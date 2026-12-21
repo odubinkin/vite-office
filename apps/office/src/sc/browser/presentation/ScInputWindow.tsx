@@ -3,7 +3,7 @@ import type { ScInputTip } from "../../source/ui/app/inputhdl.formula";
 import { ScInputTips } from "./ScInputTips";
 import type { ScInputTyping } from "../../source/ui/app/inputhdl";
 import { GetInputTyping, readSelection } from "./cell-input-selection";
-import { useRef, type SyntheticEvent, type FocusEvent } from "react";
+import { useLayoutEffect, useRef, type SyntheticEvent, type FocusEvent } from "react";
 import { browserColor } from "../../../vcl/browser/color";
 import type { ScCellTextRun } from "../editor/cell-text-runs";
 import type { KeyboardEvent } from "react";
@@ -14,7 +14,6 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import { calcFunctionDialogCommand } from "../workflows/calc-formula-workflow";
 import { ScAutoSumMenu } from "./ScAutoSumMenu";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   openFormulaDropdown,
   FormulaFunctions,
@@ -62,9 +61,22 @@ const FormulaEqual = glyph(equalImage);
 /** Renders source input-window controls, replacing sum/equals with cancel/accept in native editing mode. @param props - Controlled input-line bindings. @returns Calc formula bar. */
 export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | null {
   const { inputWindow, lines = FORMULA_BAR_MIN_LINES } = props;
+  const input = useRef<HTMLTextAreaElement>(null);
+  const previousLines = useRef(lines);
+  useLayoutEffect(
+    /** Restores the top edit view after resizing without changing the native selection. @returns Nothing. */ () => {
+      if (previousLines.current !== lines && inputWindow?.IsInputActive())
+        input.current?.focus({ preventScroll: true });
+      previousLines.current = lines;
+    },
+    [inputWindow, lines],
+  );
   const rangeOverlay = useRef<HTMLDivElement>(null);
   if (inputWindow && !inputWindow.IsVisible()) return null;
   const expanded = lines > FORMULA_BAR_MIN_LINES;
+  // ScTextWnd sets the active EditEngine paper width to the output area even at one line.
+  const wrap = expanded || inputWindow?.IsInputActive();
+  const overflowY = lines > 2 ? "scroll" : "hidden";
   const colored = Boolean(props.rangeFinderRuns?.length);
   const inputHeight = 32 + (lines - FORMULA_BAR_MIN_LINES) * FORMULA_BAR_LINE_HEIGHT;
   const controls: readonly (readonly [CalcInputAction, string, string, CommandIcon])[] =
@@ -81,7 +93,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
     <div
       role="group"
       aria-label="Formula bar"
-      className="relative flex min-h-9 shrink-0 items-start gap-1 border-b border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-700"
+      className="relative flex min-h-9 shrink-0 items-start gap-1 border-b border-slate-200 bg-slate-50 px-2 pt-0.5 pb-1 text-sm text-slate-700"
     >
       {props.positionBox}
       {props.commandSource?.QueryCommand(calcFunctionDialogCommand) && (
@@ -133,12 +145,15 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
       )}
       <div className="relative min-w-0 flex-1">
         <textarea
+          ref={input}
           aria-label="Input line"
           value={props.inputText}
           rows={lines}
-          wrap={expanded ? "soft" : "off"}
+          wrap={wrap ? "soft" : "off"}
           style={{
             height: inputHeight,
+            overflowX: "hidden",
+            overflowY,
             ...(colored ? { color: "transparent", caretColor: "#334155" } : {}),
           }}
           onScroll={
@@ -177,8 +192,8 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
           <div
             ref={rangeOverlay}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-2 py-[5px] text-sm leading-5 text-slate-700 ${expanded ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
-            style={{ height: inputHeight }}
+            className={`pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-2 py-[5px] text-sm leading-5 text-slate-700 ${wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
+            style={{ height: inputHeight, overflowY, scrollbarColor: "transparent transparent" }}
           >
             <RangeFinderInputPaint value={props.inputText} runs={props.rangeFinderRuns ?? []} />
           </div>
@@ -192,6 +207,7 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
           <button
             type="button"
             aria-label={expanded ? "Collapse formula bar" : "Expand formula bar"}
+            title={expanded ? "Collapse Formula Bar" : "Expand Formula Bar"}
             aria-expanded={expanded}
             className={officeToolbarButtonClassName}
             onMouseDown={
@@ -203,11 +219,10 @@ export function ScInputWindow(props: ScInputWindowProps): React.JSX.Element | nu
               () => inputWindow.ToggleLines()
             }
           >
-            {expanded ? (
-              <ChevronUp aria-hidden="true" size={16} />
-            ) : (
-              <ChevronDown aria-hidden="true" size={16} />
-            )}
+            {/* inputbar.ui pan-up/down-symbolic map to VCL SPIN_UP/DOWN. */}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="currentColor" d={expanded ? "M8 4L0 12H16Z" : "M8 12L0 4H16Z"} />
+            </svg>
           </button>
           <ScInputBarResize {...{ lines, inputWindow }} />
         </>
