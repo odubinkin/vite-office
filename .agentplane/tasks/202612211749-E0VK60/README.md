@@ -1,10 +1,11 @@
 ---
 id: "202612211749-E0VK60"
 title: "Review Calc name box keyboard and focus behavior"
-status: "DOING"
+result_summary: "Aligned closed name box travel and input focus with Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-name-box.test.tsx"
   findings:
     - "Named range preview preserved the cursor at B2 until activation. Formula draft accepted text after Escape."
-commit: null
+commit:
+  hash: "903f39715e62c0ed2a80210c7cea611b60cfd355"
+  message: "🐛 E0VK60 code: separate Calc name box travel from activation and restore input focus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc name box keyboard, dropdown and focus behavior."
+  -
+    author: "CODER"
+    body: "Verified: Calc name box keyboard travel and focus checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 903f39715 with nine unit tests and nine distinct Chrome checks, typecheck, build, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T17:53:40.017Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc name box keyboard travel and focus checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:52:31.782Z"
+doc_updated_at: "2026-12-21T17:53:40.017Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc address and range selection interactions with upstream ScPosWnd. Correct verified focus, dropdown and keyboard differences without adding new commands."
 sections:
