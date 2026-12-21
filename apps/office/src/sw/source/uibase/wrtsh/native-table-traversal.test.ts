@@ -154,6 +154,42 @@ describe("native table traversal", /** Registers actual cursor/row/history contr
       f.shell.Close();
     },
   );
+  it("replays horizontal travel from the covered row only when leaving its master", /** Checks the model before and after moving inside text. @returns Nothing. */ () => {
+    const f = fixture();
+    required(f.boxes[0]).setRowSpan(2);
+    required(f.boxes[2]).setRowSpan(-1);
+    required(f.cells[2]).SetText("");
+    const master = required(f.cells[0]);
+    const right = required(f.cells[3]);
+    const cursor = f.shell.GetCursor();
+    place(f, f.extra, f.extra.Len());
+    expect(cursor.HorizontalSpanTarget(f.extra.GetIndex(), true)).toEqual({
+      nodeIndex: master.GetIndex(),
+      rowSpanOffset: -1,
+    });
+    point(f, f.extra, f.extra.Len());
+    expect(f.shell.GoNextCell(false)).toBe(true);
+    point(f, master);
+    place(f, master, 2);
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), true)).toEqual({
+      nodeIndex: right.GetIndex(),
+      rowSpanOffset: 0,
+    });
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), false)).toEqual({
+      nodeIndex: f.extra.GetIndex(),
+      rowSpanOffset: 0,
+    });
+    point(f, master, 2);
+    place(f, right);
+    expect(cursor.HorizontalSpanTarget(right.GetIndex(), false)).toEqual({
+      nodeIndex: master.GetIndex(),
+      rowSpanOffset: -1,
+    });
+    place(f, master);
+    expect(cursor.HorizontalSpanTarget(master.GetIndex(), true)).toBeUndefined();
+    expect(f.doc.GetUndoManager().GetUndoActionCount()).toBe(0);
+    f.shell.Close();
+  });
   it("honors cell count and returns the same cell's first content for zero", /** Checks native count contract over actual sections. @returns Nothing. */ () => {
     const f = fixture(),
       cursor = f.shell.GetCursor();

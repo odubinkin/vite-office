@@ -478,6 +478,7 @@ export class BrowserWriterEditWindow {
             event.ctrlKey || event.metaKey || macParagraph
               ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) }
               : undefined,
+            shell.getShellCursor(),
           );
           if (target !== undefined) event.preventDefault();
           if (typeof target === "string") {
@@ -492,6 +493,8 @@ export class BrowserWriterEditWindow {
             if (!end) return;
             const destination = { point: end, ...(mark ? { mark } : {}) };
             if (!this.ApplySelection(destination)) return;
+            if ("rowSpanOffset" in target && typeof target.rowSpanOffset === "number")
+              shell.getShellCursor().SetRowSpanOffset(target.rowSpanOffset);
             // Native character arrows may still have a pending selectionchange.
             // Returning to the last model position need not trigger a render.
             if (!shell.IsTableMode()) this.RestoreSelection(destination);

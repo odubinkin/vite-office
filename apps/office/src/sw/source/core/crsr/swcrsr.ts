@@ -387,10 +387,14 @@ export class SwCursor extends SwPaM {
   }
   private rowSpanOffset = 0;
 
-  /** Clears covered-row affinity when a new position is explicitly assigned. @param point - Moving endpoint. @param mark - Fixed endpoint. @returns This cursor. */
+  /** Retains covered-row affinity while moving through text within its master. @param point - Moving endpoint. @param mark - Fixed endpoint. @returns This cursor. */
   public override Assign(point: SwPosition, mark?: SwPosition): this {
+    if (
+      this.rowSpanOffset &&
+      this.GetPoint().GetNode().FindTableBoxStartNode() !== point.GetNode().FindTableBoxStartNode()
+    )
+      this.rowSpanOffset = 0;
     super.Assign(point, mark);
-    this.rowSpanOffset = 0;
     return this;
   }
 
@@ -404,6 +408,53 @@ export class SwCursor extends SwPaM {
     if (!box || !table || box.getRowSpan() <= 1) return start;
     const covered = GetAllMergedBoxes(table, box)[box.getRowSpan() + this.rowSpanOffset];
     return covered?.getRowSpan() === this.rowSpanOffset ? covered.GetStartNode() : start;
+  }
+
+  /** Replays SwCursor::LeftRight from the logical row when a move crosses a box boundary.
+   * @param index - Current text node from the visible caret.
+   * @param forward - Logical text direction.
+   * @returns Corrected visible endpoint and logical row, or undefined for ordinary layout travel.
+   */
+  public HorizontalSpanTarget(
+    index: number,
+    forward: boolean,
+  ): { nodeIndex: number; rowSpanOffset: number } | null | undefined {
+    const node = this.GetPoint().GetNode().GetNodes().at(index)?.GetTextNode();
+    const source = node?.FindTableBoxStartNode();
+    if (!node || !source) return;
+    const step = forward ? GoNextPos : GoPreviousPos;
+    const probe = new SwPosition(node, 0);
+    try {
+      let next = step(probe, true);
+      if (next?.FindTableBoxStartNode() === source) return;
+      const logical =
+        this.GetPoint().GetNode().FindTableBoxStartNode() === source
+          ? this.GetTraversalCell()
+          : source;
+      if (logical && logical !== source) {
+        probe.Assign(forward ? logical.EndOfSectionNode() : logical, 0);
+        next = step(probe, true);
+        if (!next) return null;
+      }
+      const box = next?.FindTableBoxStartNode()?.GetTableBox();
+      if (box && box.getRowSpan() < 1) {
+        const table = next?.FindTableNode()?.GetTable();
+        const master = table && SplitBoxMasters(table, [box])[0];
+        if (!master) return null;
+        probe.Assign(master.GetStartNode(), 0);
+        const first = GoNextPos(probe);
+        return first ? { nodeIndex: first.GetIndex(), rowSpanOffset: box.getRowSpan() } : null;
+      }
+      if (logical && logical !== source && next)
+        return { nodeIndex: next.GetIndex(), rowSpanOffset: 0 };
+    } finally {
+      probe.Dispose();
+    }
+  }
+
+  /** Commits a resolved row only after the view accepts the new caret. @param offset - Signed covered span or zero. @returns Nothing. */
+  public SetRowSpanOffset(offset: number): void {
+    this.rowSpanOffset = offset;
   }
 
   /** Moves through logical boxes while exposing only the visible master as an editing endpoint. @param next - Forward direction. @param count - Unsigned native cell count. @returns Whether a destination exists in the same table. */

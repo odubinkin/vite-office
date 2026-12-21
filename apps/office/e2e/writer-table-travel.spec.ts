@@ -103,6 +103,46 @@ test("vertical travel enters and exits the nested table in text order", /** Chec
   await travel(page, "ArrowUp", "Before");
 });
 
+test("horizontal arrows resume the covered row after character travel and Tab", /** Checks logical rows on both sides of a vertical merge. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  const table = doc.nodes.MakeTableNode("SpanArrows", { width: 6000 });
+  for (let col = 0; col < 3; col++) table.AddColumnWidth(2000);
+  for (const [row, span] of [3, -2, -1].entries()) {
+    const boxes = doc.nodes.AppendTableRow(table, 3).GetTabBoxes();
+    boxes[0]?.GetParagraphs()[0]?.SetText("Left" + row);
+    boxes[1]?.setRowSpan(span);
+    if (span > 0) boxes[1]?.GetParagraphs()[0]?.SetText("AB");
+    boxes[2]?.GetParagraphs()[0]?.SetText("Right" + row);
+  }
+  await openTables(page, doc);
+  await page.getByText("Left1", { exact: true }).click();
+  await page.keyboard.press("End");
+  for (const direction of ["ArrowRight", "ArrowLeft"]) {
+    await travel(page, direction, "AB");
+    await travel(page, direction, "AB");
+    await travel(page, direction, "AB");
+    await travel(page, direction, direction === "ArrowRight" ? "Right1" : "Left1");
+  }
+  await page.getByText("Right2", { exact: true }).click();
+  await page.keyboard.press("Home");
+  await travel(page, "ArrowLeft", "AB");
+  await travel(page, "Shift+Tab", "Left2");
+  await travel(page, "Tab", "AB");
+  await travel(page, "ArrowLeft", "Left2");
+  await page.keyboard.type("!");
+  await expect(page.getByText("Left2!", { exact: true })).toBeVisible();
+  await travel(page, "Shift+ArrowRight", "AB");
+  const selected = page.locator('[data-writer-editor-selected="true"]');
+  await expect(selected).toContainText(["AB", "Left2!"]);
+  await travel(page, "Shift+ArrowRight", "Right2");
+  await expect(selected).toContainText(["Left2!", "Right2"]);
+  await travel(page, "Shift+ArrowLeft", "AB");
+  await travel(page, "Shift+ArrowLeft", "Left2!");
+  await expect(selected).toHaveCount(1);
+});
+
 test("Tab traverses the covered position through its visible master and preserves the logical row", /** Exercises span offsets, reverse movement and protected editing. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
   page,
 }) => {

@@ -1,4 +1,5 @@
 /** @fileoverview Resolves Writer pointer and table cursor positions using mounted text frames. */
+import type { SwCursor } from "../../source/core/crsr/swcrsr";
 import { wordSpace, wordSegments, writerWordStop } from "../../source/uibase/wrtsh/wrtsh-word";
 import { getWriterParagraphTextNodes } from "./writer-paragraph-text";
 import { measureWriterCursorTextLines } from "./writer-line-measurement";
@@ -419,7 +420,7 @@ export function writerTextArrow(source: HTMLElement, key: string, selecting: boo
   return key;
 }
 
-/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @returns A destination, null at a consumed edge, or undefined for browser movement. */
+/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @param cursor - Native cursor for covered cells. @returns A destination, null at a consumed edge, or undefined for browser movement. */
 export function writerArrowTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
@@ -427,6 +428,7 @@ export function writerArrowTarget(
   retainedX: number | undefined,
   selecting: boolean,
   modified?: ModifiedTravel,
+  cursor?: SwCursor,
 ) {
   const mode = writingMode(source);
   key = writerTextArrow(source, key, selecting);
@@ -444,7 +446,29 @@ export function writerArrowTarget(
     return;
   }
   const frame = adjacentFrame(source, forward, undefined);
-  if (!frame || frame.dataset.writerParagraphId === point.paragraphId) return;
+  if (frame?.dataset.writerParagraphId === point.paragraphId) return;
+  if (cursor && point.nodeIndex !== undefined && source.closest("[data-writer-table-box]")) {
+    const span = cursor.HorizontalSpanTarget(point.nodeIndex, forward);
+    if (span === null) return null;
+    if (span) {
+      const frames = source
+        .closest("[data-writer-editing-host]")
+        ?.querySelectorAll<HTMLElement>(
+          `[data-writer-paragraph-id][data-writer-node-index="${span.nodeIndex}"]`,
+        );
+      const visible = Array.from(frames ?? []).filter(
+        /** Skip repeated headline copies. @param item - Mounted frame. @returns Whether original. */ (
+          item,
+        ) => !item.closest('[data-writer-repeated-headline="true"]'),
+      );
+      const dest = forward ? visible[0] : visible.at(-1);
+      if (!dest) return null;
+      const edgeCaret = getWriterTextCaretPoint(dest, forward ? 0 : Number.MAX_SAFE_INTEGER);
+      const end = getWriterDomPosition(edgeCaret.node, edgeCaret.offset);
+      return end ? { point: end, x: undefined, rowSpanOffset: span.rowSpanOffset } : null;
+    }
+  }
+  if (!frame) return;
   const caret = getWriterTextCaretPoint(frame, forward ? 0 : Number.MAX_SAFE_INTEGER);
   const position = getWriterDomPosition(caret.node, caret.offset);
   if (position) return { point: position, x: undefined };
