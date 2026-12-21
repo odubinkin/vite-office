@@ -225,3 +225,93 @@ test("document shortcuts reveal the moving end across physical pages", /** Check
   await page.keyboard.press("Control+End");
   await expect.poll(position).toBe(last);
 });
+
+test("Navigator reveals the bookmarked line inside a large paragraph after manual scrolling", /** Checks the exact focus line and native downward scroll allowance. @param fixtures - Browser fixture. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 475 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const editor = page.getByRole("textbox", { name: "Writer document text" });
+  await editor.fill("ordinary words ".repeat(144) + "Bookmark");
+  await page.keyboard.press("Control+End");
+  await page
+    .getByRole("toolbar", { name: "Writer standard toolbar" })
+    .getByRole("button", { name: /Bookmark/ })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Bookmark", exact: true });
+  await dialog.getByLabel("Name", { exact: true }).fill("Destination");
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("Control+Home");
+  await canvas.evaluate(
+    /** Scrolls independently of the document point. @param el - Canvas. @returns Nothing. */ (
+      el,
+    ) => {
+      el.scrollTop = 0;
+    },
+  );
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: "Destination", exact: true }).dblclick();
+  await expect
+    .poll(
+      /** Measures the actual line rather than its enclosing paragraph. @returns Relative caret bottom. */ () =>
+        canvas.evaluate(
+          /** Reads the on-screen insertion location. @param el - Canvas. @returns Fraction of viewport height. */ (
+            el,
+          ) => {
+            const selection = el.ownerDocument.getSelection();
+            if (!selection?.focusNode || !el.contains(selection.focusNode)) return -1;
+            const line = selection.getRangeAt(0).getBoundingClientRect();
+            return (line.bottom - el.getBoundingClientRect().top) / el.clientHeight;
+          },
+        ),
+      { timeout: 3000 },
+    )
+    .toBeCloseTo(0.7, 1);
+});
+
+test("Navigator returns to the start of a tall table from a later cell", /** Keeps the beginning of the target cell visible on upward navigation. @param fixtures - Browser fixture. @param fixtures.page - Writer workspace. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 480 });
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await page.getByRole("button", { name: "Insert Table" }).click();
+  await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.insertText("Tall cell ".repeat(145));
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText("Later row");
+  await expect
+    .poll(
+      /** Reads the actual canvas. @returns Offset. */ () =>
+        canvas.evaluate(
+          /** Reads vertical scroll. @param el - Canvas. @returns Pixels. */ (el) => el.scrollTop,
+        ),
+    )
+    .toBeGreaterThan(250);
+  await page.keyboard.press("F5");
+  const navigator = page.getByRole("dialog", { name: "Navigator", exact: true });
+  await navigator.getByRole("treeitem", { name: "Table1", exact: true }).dblclick();
+  await expect
+    .poll(
+      /** Verifies the active line is visible. @returns Caret visibility. */ () =>
+        canvas.evaluate(
+          /** Checks focus against the actual canvas bounds. @param el - Scrollport. @returns Visibility. */ (
+            el,
+          ) => {
+            const selection = el.ownerDocument.getSelection();
+            if (!selection?.focusNode || !el.contains(selection.focusNode)) return false;
+            const line = selection.getRangeAt(0).getBoundingClientRect();
+            const clip = el.getBoundingClientRect();
+            return line.height > 0 && line.top >= clip.top && line.bottom <= clip.bottom;
+          },
+        ),
+      { timeout: 3000 },
+    )
+    .toBe(true);
+});

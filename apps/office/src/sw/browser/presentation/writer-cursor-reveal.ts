@@ -44,9 +44,7 @@ export function queueWriterCursorReveal(
         return;
       }
       if (revealFindMatch(content)) return;
-      const point = content.ownerDocument.getSelection()?.focusNode;
-      if (point && content.contains(point))
-        point.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      revealWriterCaret(content, false);
     },
   );
   return /** Cancels an obsolete revealed position. @returns Nothing. */ () =>
@@ -110,9 +108,16 @@ function revealDelta(start: number, extent: number, size: number): number {
 /** Makes just the selection focus visible in the document canvas. @param host - Painted Writer body. @param downstream - Follow the next line at a soft wrap. @returns Nothing. */
 function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+  if (!canvas) return;
+  const caret = getWriterCaretRect(host, downstream);
+  if (caret) revealWriterRect(canvas, caret);
+}
+
+/** Measures the active line in the projected document. @param host - Writer body. @param downstream - Prefer the next line at a soft wrap. @returns Painted caret when available. */
+export function getWriterCaretRect(host: HTMLElement, downstream = false): DOMRect | undefined {
   const selection = host.ownerDocument.getSelection();
   const point = selection?.focusNode;
-  if (!canvas || !point || !selection || !host.contains(point)) return;
+  if (!point || !selection || !host.contains(point)) return undefined;
   const range = host.ownerDocument.createRange();
   range.setStart(point, selection.focusOffset);
   range.collapse(true);
@@ -126,8 +131,7 @@ function revealWriterCaret(host: HTMLElement, downstream: boolean): void {
     !point.textContent
   )
     caret = point.getBoundingClientRect();
-  if (!caret?.height) return;
-  revealWriterRect(canvas, caret);
+  return caret?.height ? caret : undefined;
 }
 
 /** Scrolls only the Writer canvas by the distance needed to show a selection or caret.

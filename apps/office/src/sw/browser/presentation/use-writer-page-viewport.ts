@@ -2,7 +2,7 @@
 import { useEffect, type RefObject } from "react";
 import type { SwView } from "../../source/uibase/uiview/view";
 import type { SwVisiblePageNumbers } from "../../source/uibase/uiview/viewmdi";
-import { queueWriterCursorReveal } from "./writer-cursor-reveal";
+import { getWriterCaretRect, queueWriterCursorReveal } from "./writer-cursor-reveal";
 
 /** Resolves the actual vertical clipping bounds for the editing surface. @param host - Mounted Writer editing host. @param window - Owner window. @returns Visible vertical interval. */
 function getVerticalClip(host: HTMLElement, window: Window): { top: number; bottom: number } {
@@ -63,14 +63,8 @@ export function useWriterPageViewport(
         GetVisiblePageNumbers: read,
         IsCursorVisible:
           /** Distinguishes a visible page from a caret scrolled outside that page's visible portion. @returns Whether the browser can see the projected caret. */ () => {
-            const selection = host.ownerDocument.getSelection();
-            const point = selection?.focusNode;
-            if (!selection || !point || !host.contains(point)) return undefined;
-            const range = host.ownerDocument.createRange();
-            range.setStart(point, selection.focusOffset);
-            range.collapse(true);
-            const caret = range.getBoundingClientRect?.();
-            if (!caret?.height) return undefined;
+            const caret = getWriterCaretRect(host);
+            if (!caret) return undefined;
             const { top, bottom } = getVerticalClip(host, browser);
             return caret.bottom > top && caret.top < bottom;
           },
