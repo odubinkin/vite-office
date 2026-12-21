@@ -10,7 +10,8 @@ import { GetFlyDeletionSource, GetUndoFlySection, SwUndoDelLayFormat } from "./u
 import { SwInsertFlags } from "../../../inc/IDocumentContentOperations";
 import { RES_CHRATR_BEGIN, RES_CHRATR_END, RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
 import { SwNodeRange } from "../../../inc/ndindex";
-import type { SwNode } from "../docnode/node";
+import type { SwNode, SwTableNode } from "../docnode/node";
+import type { SfxPoolItem } from "../../../../svl/source/items/poolitem";
 import { SwDeleteNodeRangeHistory } from "./undel-section-edge";
 import { SwPaM, SwPosition } from "../crsr/pam";
 import { SwHistory } from "./rolbck";
@@ -525,6 +526,63 @@ export class SwUndoDelete extends SwUndo {
     this.m_pFlyHistory?.Rollback(context.GetDoc());
     this.m_pFlyHistory = undefined;
     this.m_pHistory?.TmpRollback(context.GetDoc(), 0, false);
+  }
+}
+
+/** Whole empty paragraph immediately before a table, as in DelFullPara. */
+export class SwUndoDeleteBeforeTable extends SwUndo {
+  private readonly history = new SwDeleteNodeRangeHistory();
+  private readonly previous = new Map<number, SfxPoolItem | undefined>();
+
+  /** Saves the table attributes that the paragraph will replace. @param paragraph - Removed empty node. @param table - Following table. @param before - Original caret. @param destination - First editable table paragraph. */
+  public constructor(
+    private readonly paragraph: SwTextNode,
+    private readonly table: SwTableNode,
+    before: SwUndoCursorState,
+    private readonly destination: SwTextNode,
+  ) {
+    super("Delete", before, before);
+    const attrs = table.GetTable().GetFrameFormat().GetAttrSet();
+    for (const which of [RES_PAGEDESC, RES_BREAK]) {
+      if (paragraph.GetpSwAttrSet()?.GetItemIfSet(which, false))
+        this.previous.set(
+          which,
+          attrs.GetItemIfSet(which, false)?.Clone() as SfxPoolItem | undefined,
+        );
+    }
+  }
+
+  /** Transfers direct pagination and moves only the empty node into history. @returns Nothing. */
+  protected override RedoImpl(): void {
+    const frame = this.table.GetTable().GetFrameFormat();
+    for (const which of this.previous.keys()) {
+      const item = this.paragraph.GetpSwAttrSet()?.GetItemIfSet(which, false);
+      if (item) frame.SetFormatAttr(item);
+    }
+    this.history.Move(this.paragraph, this.table, { node: this.destination, offset: 0 });
+    const position = new SwPosition(this.destination, 0);
+    try {
+      this.SetAfterCursorPosition(position);
+    } finally {
+      position.Dispose();
+    }
+  }
+
+  /** Restores the original node and any overridden table attributes. @param context - Active document. @returns Nothing. */
+  protected override UndoImpl(context: SwUndoRedoContext): void {
+    this.history.Restore(context.GetDoc());
+    const frame = this.table.GetTable().GetFrameFormat();
+    for (const [which, item] of this.previous) {
+      if (item) frame.SetFormatAttr(item);
+      else frame.ResetFormatAttr(which);
+    }
+  }
+
+  /** Releases retained nodes and native item copies. @returns Nothing. */
+  public override Dispose(): void {
+    this.history.Dispose(this.table.GetDoc());
+    for (const item of this.previous.values()) item?.Dispose();
+    super.Dispose();
   }
 }
 

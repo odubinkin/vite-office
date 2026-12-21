@@ -64,3 +64,46 @@ test.describe("Writer native table deletion", /** Verifies native selected text 
     );
   }
 });
+
+test("Delete removes only an empty paragraph before a table and preserves cell boundaries", /** Exercises the keyboard and history across a real table boundary. @param fixtures - Browser fixture. @param fixtures.page - Writer client. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.locator("[data-writer-paragraph-id]:not([data-writer-table-cell])");
+  await body.first().click();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Insert Table" }).click();
+  await page
+    .getByLabel("Table size")
+    .locator("..")
+    .getByRole("button", { name: "More Options" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Insert Table" })
+    .getByRole("button", { name: "Insert" })
+    .click();
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const second = page.getByLabel("Row 1 column 2 paragraph 1", { exact: true });
+  await first.click();
+  await page.keyboard.type("First");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Second");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Backspace");
+  await expect(second).toHaveText("Second");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Delete");
+  await expect(first).toHaveText("First");
+  await expect(second).toHaveText("Second");
+  await expect(body).toHaveCount(2);
+  await body.first().click();
+  await page.keyboard.press("Delete");
+  await expect(body).toHaveCount(1, { timeout: 3000 });
+  await expect(first).toHaveText("First");
+  await page.keyboard.press("Control+z");
+  await expect(body).toHaveCount(2);
+  await page.keyboard.press("Control+y");
+  await expect(body).toHaveCount(1);
+  await page.keyboard.type("X");
+  await expect(first).toHaveText("XFirst");
+});

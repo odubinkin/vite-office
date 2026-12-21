@@ -1,4 +1,9 @@
 /** @fileoverview Checks actual native table editing cursor rings and formatting history. */
+import { SwFormatPageDesc } from "../../core/attr/fmtpdsc";
+import { RedlineFlags } from "../../../inc/IDocumentRedlineAccess";
+import { RES_BREAK, RES_PAGEDESC } from "../../../inc/hintids";
+import { SfxInt16Item } from "../../../../svl/source/items/intitem";
+import { SvxBreak } from "../../../../editeng/inc/svxenum";
 import { selectTableRow } from "../../../../../test-support/table-mouse";
 import { it, expect, describe } from "vitest";
 import { SwDoc } from "../../core/doc/doc";
@@ -287,4 +292,70 @@ describe("native table character ring history", /** Checks actual table selectio
       f.shell.Close();
     },
   );
+});
+
+it("Delete before a table removes only an empty paragraph and transfers a direct break reversibly", /** Checks actual section nodes, cursor and history. @returns Nothing. */ () => {
+  const { shell, body, table, nodes, doc } = fixture();
+  try {
+    const frame = table.GetFrameFormat();
+    const position = new SwPosition(body, body.Len());
+    shell.SetCursor(position);
+    position.Dispose();
+    expect(shell.DelRight()).toBe(false);
+    expect(body.GetText()).toBe("Body");
+    body.SetText("");
+    body.SetAttr(new SwFormatPageDesc("Standard", 3));
+    body.SetAttr(new SfxInt16Item(RES_BREAK, SvxBreak.PageBefore));
+    frame.SetFormatAttr(new SfxInt16Item(RES_BREAK, SvxBreak.PageAfter));
+    const start = new SwPosition(body, 0);
+    shell.SetCursor(start);
+    start.Dispose();
+    expect(shell.DelRight()).toBe(true);
+    expect(doc.nodes.entries()).not.toContain(body);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(nodes[0]);
+    expect((frame.GetAttrSet().GetItemIfSet(RES_BREAK, false) as SfxInt16Item).GetValue()).toBe(
+      SvxBreak.PageBefore,
+    );
+    expect(
+      (frame.GetAttrSet().GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc).GetNumOffset(),
+    ).toBe(3);
+    expect(shell.Undo()).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(body);
+    expect((frame.GetAttrSet().GetItemIfSet(RES_BREAK, false) as SfxInt16Item).GetValue()).toBe(
+      SvxBreak.PageAfter,
+    );
+    expect(frame.GetAttrSet().GetItemIfSet(RES_PAGEDESC, false)).toBeUndefined();
+    expect(
+      (body.GetpSwAttrSet()?.GetItemIfSet(RES_PAGEDESC, false) as SwFormatPageDesc).GetNumOffset(),
+    ).toBe(3);
+    expect(shell.Redo()).toBe(true);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(nodes[0]);
+    expect(shell.DelLeft()).toBe(false);
+    expect(nodes[0]?.GetText()).toBe("Cell0");
+  } finally {
+    shell.Close();
+  }
+});
+
+it("keeps a tracked empty paragraph before the table and supports deletion without retaining undo", /** Verifies the full paragraph guard and disabled history path. @returns Nothing. */ () => {
+  const { shell, body, doc, nodes } = fixture();
+  try {
+    body.SetText("");
+    const start = new SwPosition(body, 0);
+    shell.SetCursor(start);
+    start.Dispose();
+    const access = doc.GetIDocumentRedlineAccess();
+    const original = access.GetRedlineFlags();
+    access.SetRedlineFlags(original | RedlineFlags.On);
+    expect(shell.DelRight()).toBe(false);
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(body);
+    access.SetRedlineFlags(original);
+    doc.GetUndoManager().DoUndo(false);
+    expect(shell.DelRight()).toBe(true);
+    expect(doc.nodes.indexOfOrUndefined(body)).toBeUndefined();
+    expect(shell.GetCursor().GetPoint().GetNode()).toBe(nodes[0]);
+    expect(shell.Undo()).toBe(false);
+  } finally {
+    shell.Close();
+  }
 });

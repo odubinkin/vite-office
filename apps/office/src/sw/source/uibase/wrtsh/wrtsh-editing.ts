@@ -15,6 +15,7 @@ import {
 import {
   SwUndoDelete,
   SwUndoDeleteFly,
+  SwUndoDeleteBeforeTable,
   SwUndoJoinParagraphs,
   type SwUndoDeleteDirection,
 } from "../../core/undo/undel";
@@ -24,7 +25,7 @@ import {
   createWriterDeleteFromStructuralStart,
   createWriterDeleteSelectionOperation,
 } from "../../core/edit/eddel";
-import type { SwTableNode } from "../../core/docnode/node";
+import { SwTableNode } from "../../core/docnode/node";
 import {
   createWriterReadFragmentAction,
   createWriterReadTextOperation,
@@ -358,11 +359,31 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
       direction === "backspace" ? getWriterPreviousGraphemeBoundary : getWriterNextGraphemeBoundary,
       leadingTable,
     );
-  const before = shell.CaptureCursorState();
   const point = cursor.GetPoint();
   const paragraph = point.GetNode() as WriterParagraph;
   const mark = cursor.HasMark() ? cursor.GetMark() : undefined;
-  if (mark !== undefined || cursor.IsMultiSelection()) {
+  const selected = mark !== undefined || cursor.IsMultiSelection();
+  const offset = point.GetContentIndex();
+  if (!selected) {
+    if (direction === "backspace" && offset === 0)
+      return MergeParagraphWithPrevious(shell, paragraph);
+    if (direction === "delete" && offset === paragraph.Len()) {
+      const next = paragraph.GetNodes().at(paragraph.GetIndex() + 1);
+      if (offset === 0 && next instanceof SwTableNode && !shell.IsTableMode()) {
+        const target = GetTableCursorStart(next, false);
+        if (!target) return false;
+        const before = shell.CaptureCursorState();
+        try {
+          return shell.ApplyAction(new SwUndoDeleteBeforeTable(paragraph, next, before, target));
+        } finally {
+          before.pendingCharacterItems.Dispose();
+        }
+      }
+      return MergeParagraphWithNext(shell, paragraph);
+    }
+  }
+  const before = shell.CaptureCursorState();
+  if (selected) {
     if (leadingTable || first?.GetSectionNode()) {
       try {
         if (!first || !GetStructuralDeleteNodes(first, cursor.End().GetNode())) return false;
@@ -426,11 +447,6 @@ export function DeleteAtCursor(shell: SwWrtShell, direction: SwUndoDeleteDirecti
       position.Dispose();
     }
   }
-  const offset = point.GetContentIndex();
-  if (direction === "backspace" && offset === 0)
-    return MergeParagraphWithPrevious(shell, paragraph);
-  if (direction === "delete" && offset === paragraph.Len())
-    return MergeParagraphWithNext(shell, paragraph);
   const start =
     direction === "backspace"
       ? getWriterPreviousGraphemeBoundary(paragraph.GetText(), offset)
