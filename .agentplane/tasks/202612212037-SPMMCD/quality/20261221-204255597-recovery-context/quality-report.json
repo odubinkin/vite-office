@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212037-SPMMCD",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:42:55.597Z",
+  "verdict": "pass",
+  "summary": "Writer parks on an editable box after row deletion and redo.",
+  "evaluated_sha": "bf06f4902255917219e7fc353db03a74eaf36d00",
+  "blueprint_digest": "fdcdc2bc357a53618c3260b3c7e0508b4af6019419e4d27c606f46c28c25937f",
+  "findings": [
+    "Single and multiple selection endpoints match the pinned row span rules. Typing now lands in the following visible cell."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212037-SPMMCD/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/presentation/native-delete-table-area.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Writer checks in Chrome only."
+  ]
+}
