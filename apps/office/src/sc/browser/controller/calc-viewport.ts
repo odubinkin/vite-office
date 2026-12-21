@@ -248,6 +248,11 @@ export class CalcViewport {
               target[1] + Math.max(1, merge?.GetRowMerge() ?? 1) - 1,
               axes.factor,
             );
+      const displacement = leading
+        ? leading.displacement
+        : horizontal
+          ? this.current.columnOffset
+          : this.current.rowOffset;
       const origin = GetFollowOrigin(
         view,
         first,
@@ -258,14 +263,10 @@ export class CalcViewport {
         mode,
         cellSize,
         corner,
+        displacement,
       );
       // Pixel wheel travel can leave the first cell clipped under a heading
       // even when AlignToCursor resolves to the same worksheet index.
-      const displacement = leading
-        ? leading.displacement
-        : horizontal
-          ? this.current.columnOffset
-          : this.current.rowOffset;
       if (origin === first && (target[axis] !== first || !displacement)) continue;
       const pixels = horizontal
         ? columnPixels(table, 0, origin - 1, axes.factor)

@@ -38,7 +38,7 @@ export function MoveCursorScreen(
 /** Follow policies used by the native cell shell. */
 export type ScFollowMode = "line" | "fix" | "jump" | "jump-end";
 
-/** Resolves one axis of ScTabView::AlignToCursor. @param mode - Command follow policy. @param cellSize - Full destination cell size. @param bottomCorner - Place the file end at the trailing corner. @param view - Native view. @param origin - Previous first index. @param old - Active cell before movement. @param target - Cursor or selected block endpoint. @param size - Grid window size. @param horizontal - Align columns. @returns Requested new first index. */
+/** Resolves one axis of ScTabView::AlignToCursor. @param mode - Command follow policy. @param cellSize - Full destination cell size. @param bottomCorner - Place the file end at the trailing corner. @param view - Native view. @param origin - Previous first index. @param displacement - Pixels clipped from the leading cell before movement. @param old - Active cell before movement. @param target - Cursor or selected block endpoint. @param size - Grid window size. @param horizontal - Align columns. @returns Requested new first index. */
 export function GetFollowOrigin(
   view: ScViewData,
   origin: number,
@@ -49,8 +49,10 @@ export function GetFollowOrigin(
   mode: ScFollowMode,
   cellSize: number,
   bottomCorner: boolean,
+  displacement: number,
 ): number {
-  const count = CellsAt(view, origin, 1, size, horizontal);
+  // Only the current pane starts partway through a cell. New origins align to cell edges.
+  const count = CellsAt(view, origin, 1, size + displacement, horizontal);
   if (target >= origin && target < origin + count) return origin;
   let first = origin,
     visible = count;

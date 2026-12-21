@@ -483,3 +483,75 @@ it("aligns a blocked Shift edge after scrolling away from the first visible row 
     session.Close();
   }
 });
+
+it("keeps the trailing row and column stationary when wheel travel makes them fit", /** Checks both edges before and after entering a larger cell. @returns Nothing. */ () => {
+  const { session, c, table, dispatch } = fixture(300, 134);
+  table.SetRowHeightOnly(6, 6, 2400);
+  table.SetColWidth(5, 4800);
+  c.Select(3, 4);
+  render(<CalcWorkbench {...session} />);
+  const grid = screen.getByRole("grid");
+  try {
+    fireEvent.wheel(grid, { deltaX: 54, deltaY: 14 });
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(c.Address()).toBe("E6");
+    expect([c.viewport.columnOffset, c.viewport.rowOffset]).toEqual([54, 14]);
+    act(() => {
+      dispatch.Execute(".uno:CursorEndOfScreen");
+    });
+    expect(c.Address()).toBe("E6");
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(c.Address()).toBe("F7");
+    expect([c.viewport.firstColumn, c.viewport.firstRow]).toEqual([5, 6]);
+    expect([c.viewport.columnOffset, c.viewport.rowOffset]).toEqual([0, 0]);
+  } finally {
+    cleanup();
+    session.Close();
+  }
+});
+
+it("uses only the active split or frozen pane offset at the trailing row", /** Checks variable row sizes and separate top and bottom origins. @returns Nothing. */ () => {
+  for (const frozen of [false, true]) {
+    const { session, c, table, dispatch } = fixture(300, frozen ? 162 : 222);
+    if (frozen) {
+      dispatch.ExecuteRequest(new SfxRequest(26184, [new SfxInt32Item(21160, 2)]));
+      c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_BOTTOMLEFT);
+      c.Select(0, 5);
+    } else {
+      c.Select(0, 5);
+      dispatch.Execute(".uno:SplitWindow");
+      c.viewData.SetActivePart(ScSplitPos.SC_SPLIT_TOPLEFT);
+      table.SetRowHeightOnly(5, 5, 150);
+      c.Select(0, 4);
+    }
+    render(<CalcWorkbench {...session} />);
+    try {
+      const grid = screen.getByRole("grid");
+      act(() => {
+        c.ScrollPaneWheel(
+          grid.scrollLeft,
+          grid.scrollTop,
+          grid.clientWidth,
+          grid.clientHeight,
+          0,
+          12,
+          false,
+          !frozen,
+        );
+      });
+      fireEvent.keyDown(grid, { key: "ArrowDown" });
+      expect(c.Address()).toBe(frozen ? "A7" : "A6");
+      expect(frozen ? c.viewport.rowOffset : c.viewport.splitRows?.displacement).toBe(12);
+      expect(c.viewport.firstRow).toBe(frozen ? 2 : 5);
+      act(() => {
+        dispatch.Execute(".uno:CursorEndOfScreen");
+      });
+      expect(c.Address()).toBe(frozen ? "A7" : "A6");
+    } finally {
+      cleanup();
+      session.Close();
+    }
+  }
+});

@@ -25,6 +25,7 @@ export interface CalcCursorCommandTarget {
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
   GetCursorPaneSize(): ScGridWindowSize;
+  GetCursorScreenHeight(): number;
   Navigate(
     columns: number,
     rows: number,
@@ -125,7 +126,7 @@ export function ExecuteCursorScreen(
 ): boolean {
   if (!target.Commit()) return false;
   const view = target.GetViewShell().GetViewData();
-  const [dx, dy] = MoveCursorScreen(view, bottom, target.GetCursorPaneSize()[1]);
+  const [dx, dy] = MoveCursorScreen(view, bottom, target.GetCursorScreenHeight());
   const accepted = target.Navigate(dx, dy, false, false);
   request.Done();
   return accepted;

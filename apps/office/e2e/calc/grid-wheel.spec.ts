@@ -37,3 +37,41 @@ for (const zoom of [100, 150]) {
     await expect(name).toHaveValue("C7");
   });
 }
+
+test("Calc grid wheel exposes a full trailing cell without a second scroll on arrow travel", /** Checks both axes against the measured worksheet bounds. @param fixtures - Chromium fixtures. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid", { name: "Spreadsheet" });
+  const first = grid.getByRole("gridcell", { name: "A1", exact: true });
+  const origin = await first.boundingBox();
+  if (!origin) throw new Error("Missing A1");
+  const bounds = await grid.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      right: box.left + element.clientLeft + element.clientWidth,
+      bottom: box.top + element.clientTop + element.clientHeight,
+    };
+  });
+  const columns = Math.floor((bounds.right - origin.x) / origin.width);
+  const rows = Math.floor((bounds.bottom - origin.y) / origin.height);
+  const current = grid.getByRole("gridcell", {
+    name: String.fromCharCode(64 + columns) + rows,
+    exact: true,
+  });
+  await current.click();
+  const targetName = String.fromCharCode(65 + columns) + (rows + 1);
+  const target = grid.getByRole("gridcell", { name: targetName, exact: true });
+  await page.mouse.wheel(origin.width - 1, origin.height - 1);
+  await expect
+    .poll(() => first.boundingBox())
+    .toEqual({ ...origin, x: origin.x - origin.width + 1, y: origin.y - origin.height + 1 });
+  const before = await target.boundingBox();
+  if (!before) throw new Error("Missing " + targetName);
+  expect(before.x + before.width).toBeLessThanOrEqual(bounds.right);
+  expect(before.y + before.height).toBeLessThanOrEqual(bounds.bottom);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue(targetName);
+  expect(await target.boundingBox()).toEqual(before);
+});

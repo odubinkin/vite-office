@@ -585,6 +585,17 @@ export class CalcViewController {
   GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
     return this.gridViewport.GetCursorPaneSize(this.viewData);
   }
+  /** Measures from the first row's leading edge for CursorEndOfScreen. @returns Height including the clipped part of that row. */
+  GetCursorScreenHeight(): number {
+    const top = !(this.viewData.GetActivePart() & 2);
+    const offset =
+      top && this.viewport.frozenRows
+        ? 0
+        : top && this.viewport.splitRows
+          ? this.viewport.splitRows.displacement
+          : this.viewport.rowOffset;
+    return this.GetCursorPaneSize()[1] + offset;
+  }
   /** Takes the physical scroll position requested by native cursor movement. @returns Pending scroll offsets. */
   TakePageScrollPosition(): ReturnType<CalcViewport["TakePageScrollPosition"]> {
     return this.gridViewport.TakePageScrollPosition();
