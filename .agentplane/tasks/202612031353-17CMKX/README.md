@@ -4,7 +4,7 @@ title: "Reopen the last edited browser document on reload"
 status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 6
+revision: 8
 origin:
   system: "manual"
 depends_on: []
@@ -25,6 +25,24 @@ verification:
   updated_by: "CODER"
   note: "Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed."
   attempts: 0
+quality_review:
+  state: "pass"
+  updated_at: "2026-12-03T14:00:26.610Z"
+  updated_by: "EVALUATOR"
+  note: "The approved startup behavior is covered for Writer and Calc."
+  evaluated_sha: "498ca02165f9a99d4eae043d5ccadb1f40e1ed94"
+  blueprint_digest: "240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1"
+  evidence_refs:
+    - ".agentplane/tasks/202612031353-17CMKX/README.md"
+    - ".agentplane/tasks/202612031353-17CMKX/quality/20261203-140026610-recovery-context/quality-report.json"
+    - ".agentplane/tasks/202612031353-17CMKX/quality/20261203-140026610-recovery-context/evaluator-prompt.md"
+    - ".agentplane/tasks/202612031353-17CMKX/quality/20261203-140026610-recovery-context/evaluator-opinion.md"
+    - ".agentplane/tasks/202612031353-17CMKX/blueprint/resolved-snapshot.json"
+    - "apps/office/src/framework/browser/app/desktop.test.tsx: 13 passing cases"
+    - "Writer composition, Calc workbench and Calc file dialog: 25 passing cases"
+    - "Office typecheck, source module boundaries, focused ESLint and git show --check passed"
+  findings:
+    - "Browser workspace remount opens the last edited saved identity. Opening a different saved record without editing keeps the previous identity. Missing records leave a blank workspace."
 commit: null
 comments:
   -
@@ -45,7 +63,7 @@ events:
     state: "ok"
     note: "Verified: all 13 Desktop integration cases passed, including Writer and Calc startup restoration, last-edited identity and missing-record fallback. Office typecheck, focused ESLint, git diff --check, ap doctor and routing validation passed."
 doc_version: 3
-doc_updated_at: "2026-12-03T13:59:25.562Z"
+doc_updated_at: "2026-12-03T14:01:18.373Z"
 doc_updated_by: "CODER"
 description: "Restore the most recently edited Writer or Calc document already stored in the current browser, with a blank workspace when restoration is unavailable and the existing autosave policy preserved."
 sections:
@@ -98,7 +116,10 @@ sections:
   Rollback Plan: |-
     - Revert task-related commit(s).
     - Re-run required checks to confirm rollback safety.
-  Findings: ""
+  Findings: |-
+    - Observation: The implementation commit passes the 13 Desktop cases, 25 related integration cases, typecheck, module-boundary checks and focused ESLint. The required Graphify finish command exits before AgentPlane because the checkout Python 3.14 symlink no longer resolves.
+      Impact: The feature is implemented and verified; only Graphify refresh and AgentPlane closeout are pending.
+      Resolution: Restore a Python 3.14 runtime inside .graphify and rerun the canonical finish command after approval for the download.
 id_source: "generated"
 ---
 ## Summary
@@ -164,3 +185,7 @@ DecisionContextRef:
 - Re-run required checks to confirm rollback safety.
 
 ## Findings
+
+- Observation: The implementation commit passes the 13 Desktop cases, 25 related integration cases, typecheck, module-boundary checks and focused ESLint. The required Graphify finish command exits before AgentPlane because the checkout Python 3.14 symlink no longer resolves.
+  Impact: The feature is implemented and verified; only Graphify refresh and AgentPlane closeout are pending.
+  Resolution: Restore a Python 3.14 runtime inside .graphify and rerun the canonical finish command after approval for the download.

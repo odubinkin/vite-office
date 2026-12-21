@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "202612031353-17CMKX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-03T14:00:26.610Z",
+  "verdict": "pass",
+  "summary": "The approved startup behavior is covered for Writer and Calc.",
+  "evaluated_sha": "498ca02165f9a99d4eae043d5ccadb1f40e1ed94",
+  "blueprint_digest": "240e2f44823e46d30a6d069f248886efd3b0c0bf89129f59702cf12773d20be1",
+  "findings": [
+    "Browser workspace remount opens the last edited saved identity. Opening a different saved record without editing keeps the previous identity. Missing records leave a blank workspace."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612031353-17CMKX/README.md",
+    "apps/office/src/framework/browser/app/desktop.test.tsx: 13 passing cases",
+    "Writer composition, Calc workbench and Calc file dialog: 25 passing cases",
+    "Office typecheck, source module boundaries, focused ESLint and git show --check passed"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": []
+}
