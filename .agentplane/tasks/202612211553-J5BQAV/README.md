@@ -1,10 +1,11 @@
 ---
 id: "202612211553-J5BQAV"
 title: "Audit connected Writer and Calc toolbar button projections"
-status: "DOING"
+result_summary: "Aligned formula toolbar images and function menu behavior across Writer and Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/e2e/shared/toolbar-navigation.spec.ts"
   findings:
     - "Validated draft retention, selection replacement, focus, stable layout, small toolbar command images and input modes."
-commit: null
+commit:
+  hash: "9949b9cd8a66dcfb9da5c5592521040bc9e46dfb"
+  message: "🐛 J5BQAV code: use native formula toolbar images and preserve draft on menu dismissal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect connected toolbar image coverage and button presentation."
+  -
+    author: "CODER"
+    body: "Verified: 24 focused unit tests and 20 Chrome checks passed with lint, build and types."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9949b9cd8 with 24 focused unit tests and 20 Chrome cases across Writer and Calc, lint, build, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T16:03:05.306Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 24 focused unit tests and 20 Chrome checks passed with lint, build and types."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:02:00.175Z"
+doc_updated_at: "2026-12-21T16:03:05.307Z"
 doc_updated_by: "CODER"
 description: "Compare mounted command images, labels and button presentation to the pinned upstream toolbars including contextual controls. Repair proven discrepancies on existing commands only. Preserve dialogs and file workflows."
 sections:
