@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211527-WDAH6B",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T15:36:31.685Z",
+  "verdict": "pass",
+  "summary": "Writer table sizing follows native key direction and preserves undo.",
+  "evaluated_sha": "9473e73b4e6c3fb93ac901a98b20bd9eacd7ea95",
+  "blueprint_digest": "1552b34bc73da34bf23a9d6a040772b0187bebafe3d00a15c996e84c66790043",
+  "findings": [
+    "Keyboard and mouse regression checks passed."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211527-WDAH6B/README.md",
+    "apps/office/e2e/writer-table-navigation.spec.ts",
+    "apps/office/src/sw/source/core/docnode/native-column-frame-normalization.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome, Caps Lock simulated by KeyboardEvent. Default metric step and flat table model, nested structural lines not exhaustively tested."
+  ]
+}
