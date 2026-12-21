@@ -450,3 +450,70 @@ it("retains native box sections and enforces actual connection boundaries", /** 
     other.session.Close();
   }
 });
+
+it.each([false, true])(
+  "copies each inserted column's vertical span and format through history, behind=%s",
+  /** Checks counted insertion beside a master. @param behind - Trailing edge. @returns Nothing. */ (
+    behind,
+  ) => {
+    const { session, shell, rows } = fixture();
+    try {
+      const top = required(rows[0]),
+        bottom = required(rows[1]),
+        master = required(top.GetTabBoxes()[1]),
+        cover = required(bottom.GetTabBoxes()[1]);
+      master.setRowSpan(2);
+      cover.setRowSpan(-1);
+      const paragraph = required(master.GetParagraphs()[0]);
+      shell.FocusNode(paragraph);
+      expect(shell.InsertCol(2, behind)).toBe(true);
+      for (let cycle = 0; cycle < 2; cycle++) {
+        if (cycle) {
+          expect(shell.Undo()).toBe(true);
+          expect(top.GetTabBoxes()).toHaveLength(3);
+          expect(bottom.GetTabBoxes()[1]).toBe(cover);
+          expect(shell.Redo()).toBe(true);
+        }
+        expect(shell.GetActiveParagraph()).toBe(paragraph);
+        const index = behind ? 2 : 1;
+        for (let i = index; i < index + 2; i++) {
+          const inserted = required(top.GetTabBoxes()[i]),
+            follow = required(bottom.GetTabBoxes()[i]);
+          expect(inserted.getRowSpan()).toBe(2);
+          expect(follow.getRowSpan()).toBe(-1);
+          expect(follow.GetFrameFormat()).toBe(inserted.GetFrameFormat());
+          expect(inserted.GetFrameFormat()).not.toBe(master.GetFrameFormat());
+        }
+      }
+    } finally {
+      session.Close();
+    }
+  },
+);
+
+it("ends a copied vertical merge where the insertion edge changes columns", /** Checks the two partial spans on either side of a wider selection. @returns Nothing. */ () => {
+  const doc = new SwDoc();
+  try {
+    const table = doc.nodes.MakeTableNode("Partial");
+    table.AddColumnWidth(2400);
+    table.AddColumnWidth(2400);
+    const selected: SwTableBox[] = [];
+    for (const [row, span] of [5, -4, -3, -2, -1].entries()) {
+      const boxes = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+      const source = required(boxes[0]);
+      source.setRowSpan(span);
+      selected.push(source);
+      if (row === 2) selected.push(required(boxes[1]));
+    }
+    expect(table.InsertCol(doc, selected, 1, true)).toBe(true);
+    const spans: number[] = [];
+    for (const [row, line] of table.GetTabLines().entries()) {
+      const boxes = line.GetTabBoxes();
+      spans.push(required(boxes[row === 2 ? 2 : 1]).getRowSpan());
+      expect(required(boxes[0]).getRowSpan()).toBe(row === 0 ? 5 : row - 5);
+    }
+    expect(spans).toEqual([2, -1, 1, 2, -1]);
+  } finally {
+    doc.Dispose();
+  }
+});

@@ -827,6 +827,8 @@ export class SwTable extends SwClient {
     addWidth = newBoxWidth * count;
     if (addWidth === 0 || addWidth >= tableWidth) return false;
     this.AdjustWidths(tableWidth, tableWidth - addWidth);
+    const formats: SwNativeTableBoxFormat[] = [];
+    let spanEnd = 0;
     this.lines.forEach(
       /** Inserts native boxes using each row's source attributes. @param line - Original row. @param row - Coordinate. @returns Nothing. */
       (line, row) => {
@@ -834,18 +836,39 @@ export class SwTable extends SwClient {
           source = line.GetTabBoxes()[sourceColumn] as SwTableBox,
           index = sourceColumn + (behind ? 1 : 0),
           noRightBorder = source.GetBox();
-        const hasRightBorder = noRightBorder.GetRight() !== undefined;
-        if (hasRightBorder) noRightBorder.SetLine(undefined, 3);
-        for (let i = 0; i < count; i++) {
-          const section = document.GetNodes().PrepareTableBox(this, source),
-            size = section.box.GetFrameSize();
-          size.SetWidth(newBoxWidth);
-          section.box.SetFrameSize(size);
-          if (hasRightBorder && (!behind || i + 1 < count))
-            section.box.ClaimFrameFormat().SetFormatAttr(noRightBorder);
-          document.GetNodes().InsertTableBox(this, line, section, index + i);
+        // NewInsertCol follows the selected edge. When that edge switches
+        // columns inside a merge, only consecutive continuations belong to it.
+        const master = row === spanEnd;
+        if (master) {
+          const end = row + Math.abs(source.getRowSpan());
+          spanEnd = row + 1;
+          while (
+            spanEnd < end &&
+            this.lines[spanEnd]?.GetTabBoxes()[positions[spanEnd] as number]?.getRowSpan() ===
+              spanEnd - end
+          )
+            ++spanEnd;
         }
-        if (behind && hasRightBorder) source.ClaimFrameFormat().SetFormatAttr(noRightBorder);
+        const hasRightBorder = noRightBorder.GetRight() !== undefined;
+        try {
+          if (hasRightBorder) noRightBorder.SetLine(undefined, 3);
+          for (let i = 0; i < count; i++) {
+            const section = document.GetNodes().PrepareTableBox(this, source);
+            section.box.setRowSpan(master ? spanEnd - row : row - spanEnd);
+            if (master) {
+              const size = section.box.GetFrameSize();
+              size.SetWidth(newBoxWidth);
+              section.box.SetFrameSize(size);
+              if (hasRightBorder && (!behind || i + 1 < count))
+                section.box.ClaimFrameFormat().SetFormatAttr(noRightBorder);
+              formats[i] = section.box.GetFrameFormat();
+            } else section.box.ChgFrameFormat(formats[i] as SwNativeTableBoxFormat);
+            document.GetNodes().InsertTableBox(this, line, section, index + i);
+          }
+          if (behind && hasRightBorder) source.ClaimFrameFormat().SetFormatAttr(noRightBorder);
+        } finally {
+          noRightBorder.Dispose();
+        }
       },
     );
     return true;

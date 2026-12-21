@@ -850,3 +850,36 @@ for (const behind of [false, true]) {
     await expect(page.getByText("Side1X", { exact: true })).toBeVisible({ timeout: 2500 });
   });
 }
+
+for (const behind of [false, true]) {
+  test(`Writer inserts a column ${behind ? "after" : "before"} a vertical merge`, /** Checks rendered row spans, caret and history. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const { rows } = await openVerticalMerge(page);
+    const top = rows.first().locator("[data-writer-table-box]");
+    await page.getByText("Merged", { exact: true }).click();
+    await page.keyboard.press("End");
+    await page
+      .getByRole("toolbar", { name: "Writer table toolbar" })
+      .getByRole("button", {
+        name: behind ? "Insert Columns After" : "Insert Columns Before",
+        exact: true,
+      })
+      .click({ timeout: 2500 });
+    await expect(top).toHaveCount(3, { timeout: 2500 });
+    const inserted = top.nth(behind ? 1 : 0);
+    await expect(inserted).toHaveAttribute("rowspan", "3", { timeout: 2500 });
+    await expect(rows.nth(1).locator("[data-writer-table-box]")).toHaveCount(1);
+    await page.keyboard.press("Control+z");
+    await expect(top).toHaveCount(2);
+    await expect(top.first()).toHaveAttribute("rowspan", "3");
+    await page.keyboard.press("Control+y");
+    await expect(top).toHaveCount(3);
+    await expect(inserted).toHaveAttribute("rowspan", "3");
+    await page.keyboard.type("X");
+    await expect(top.nth(behind ? 0 : 1)).toHaveText("MergedX", { timeout: 2500 });
+    await page.keyboard.press(behind ? "Tab" : "Shift+Tab");
+    await page.keyboard.type("Z");
+    await expect(inserted).toHaveText("Z", { timeout: 2500 });
+  });
+}
