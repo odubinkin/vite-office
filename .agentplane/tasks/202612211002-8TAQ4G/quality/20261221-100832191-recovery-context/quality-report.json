@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211002-8TAQ4G",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T10:08:32.191Z",
+  "verdict": "pass",
+  "summary": "Calc Number Format now shows the native panel options glyph and opens cell formatting from the keyboard.",
+  "evaluated_sha": "a342b345c290d4a4286e60266e054b980a7e4535",
+  "blueprint_digest": "395f97a78c804f1cf350384d413a3f513f1d9d9ee47414443323d4363c91bb92",
+  "findings": [
+    "A missing registry image caused a 49 pixel text label inside a 28 pixel button. A shared title control now supplies its own image."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211002-8TAQ4G/README.md",
+    "apps/office/e2e/calc/formatting-toolbar.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Context-dependent command surfaces beyond the inspected states remain to be audited."
+  ]
+}
