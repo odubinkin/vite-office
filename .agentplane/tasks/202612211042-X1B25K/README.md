@@ -1,10 +1,11 @@
 ---
 id: "202612211042-X1B25K"
 title: "Audit icon rendering on connected Writer and Calc controls"
-status: "DOING"
+result_summary: "Aligned toolbox arrow rendering and Calc status slider images and interaction."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/browser/tbxctrls/ColorControl.test.tsx"
   findings:
     - "Chrome validated slider stability, hit testing, zoom bounds and palette controls."
-commit: null
+commit:
+  hash: "e1b89a51b351a8eca5ea1b95c6e96597001812f1"
+  message: "🐛 X1B25K code: draw toolbox arrows and use native Calc zoom slider images and geometry"
 comments:
   -
     author: "CODER"
     body: "Start: inventory mounted controls and verify icon presentation against upstream resources."
+  -
+    author: "CODER"
+    body: "Verified: the shared toolbox arrows and native zoom status control passed targeted Chrome and unit checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e1b89a51b with 20 unit checks, 11 Chrome scenarios, asset comparisons, typecheck, lint, build and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T10:51:33.637Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: the shared toolbox arrows and native zoom status control passed targeted Chrome and unit checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:50:26.367Z"
+doc_updated_at: "2026-12-21T10:51:33.637Z"
 doc_updated_by: "CODER"
 description: "Inspect mounted toolbar and sidebar controls for text and glyph fallbacks. Compare connected controls with pinned native definitions and fix verified mismatches, excluding dialogs and document workflows."
 sections:
