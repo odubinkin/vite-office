@@ -1,10 +1,11 @@
 ---
 id: "202612212326-EW0XB1"
 title: "Audit Writer Find and Replace viewport and selection retention"
-status: "DOING"
+result_summary: "Restored Writer viewport travel to offscreen results while search fields own focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Tested actual geometry and insertion at the restored point after Replace All."
-commit: null
+commit:
+  hash: "fab21111a48ec2b582c727b20081e94eaefb6675"
+  message: "🐛 EW0XB1 code: reveal Writer search matches while text fields own focus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer Find and Replace selection and viewport retention when editing long documents."
+  -
+    author: "CODER"
+    body: "Verified: Verified six focused Chrome scenarios and 71 unit checks, typecheck, build and scoped lint for Writer search commands."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified fab21111a with 71 unit checks and 6 Chrome scenarios covering multipage search and replacement, build, scoped lint, whitespace and typecheck."
+  -
+    type: "status"
+    at: "2026-12-21T23:31:43.251Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified six focused Chrome scenarios and 71 unit checks, typecheck, build and scoped lint for Writer search commands."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:30:33.321Z"
+doc_updated_at: "2026-12-21T23:31:43.252Z"
 doc_updated_by: "CODER"
 description: "Compare connected Writer search replacement commands with upstream text, selection and viewport behavior on long documents. Preserve dialog design and file workflows."
 sections:
