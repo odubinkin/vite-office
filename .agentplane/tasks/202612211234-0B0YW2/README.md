@@ -1,10 +1,11 @@
 ---
 id: "202612211234-0B0YW2"
 title: "Audit Writer viewport ownership during edits and manual scrolling"
-status: "DOING"
+result_summary: "Aligned Writer navigation with native active line scrolling"
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-cursor-reveal.ts"
   findings:
     - "Navigation and page visibility now use the same caret rectangle including empty paragraphs."
-commit: null
+commit:
+  hash: "04758e342809a88800235db944f0b179130cc680"
+  message: "🐛 0B0YW2 code: reveal Writer navigation targets at the active line"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer viewport ownership during editing and manual scroll."
+  -
+    author: "CODER"
+    body: "Verified: Writer caret, table and Navigator targeted regression checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 04758e342 with 21 unit and 17 browser checks plus build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T12:41:46.926Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer caret, table and Navigator targeted regression checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:40:34.167Z"
+doc_updated_at: "2026-12-21T12:41:46.927Z"
 doc_updated_by: "CODER"
 description: "Revisit connected Writer body and table viewport behavior after manual scrolling, formatting and selection changes. Compare native scrolling decisions and fix verified mismatches without changing file or dialog behavior."
 sections:
