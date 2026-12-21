@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212022-N58DNC",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:28:59.414Z",
+  "verdict": "pass",
+  "summary": "Tab preserves the correct insertion color and stays within the active nested table.",
+  "evaluated_sha": "f26df5fcb395afa2b338dd7ffcc4a86b8a2816c0",
+  "blueprint_digest": "68b37f3c5dca1724683387017cc64e5b9d59add0863c51250d5473916aa1e4e4",
+  "findings": [
+    "Confirmed negative number formatting remains on the source cell and fresh text uses the user or default color."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212022-N58DNC/README.md",
+    "apps/office/e2e/writer-native-table-tab.spec.ts",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterTableNumberFormatDialog.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser checks used Chrome with one nested level. Only targeted Writer tests ran."
+  ]
+}
