@@ -457,3 +457,52 @@ test("Writer formula toolbar dismisses its function popup without losing the dra
   await expect(bar).toHaveCount(0);
   await expect(page.getByLabel("Writer document body", { exact: true })).toBeFocused();
 });
+
+test("Writer Ctrl Shift End boundary sequence keeps cells selected until Shift is released", /** Exercises the live selection after cell selection materialization. @param fixtures - Fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = page.getByLabel("Row 1 column 1 paragraph 1", { exact: true });
+  const last = page.getByLabel("Row 2 column 2 paragraph 1", { exact: true });
+  await last.click();
+  await page.keyboard.insertText("Last");
+  await first.click();
+  await page.keyboard.insertText("First");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Control+Shift+End");
+  await expect
+    .poll(
+      /** Reads selected cell text. @returns Text. */ () =>
+        page.evaluate(/** Reads selection. @returns Text. */ () => getSelection()?.toString()),
+    )
+    .toBe("First");
+  await page.keyboard.press("Control+Shift+End");
+  const boxes = page.locator("[data-writer-editor-selected]");
+  await expect(boxes).toHaveCount(4, { timeout: 2000 });
+  await expect
+    .poll(/** Reads moving end. @returns Label. */ () => caret(page))
+    .toBe("Row 2 column 2 paragraph 1");
+  await page.keyboard.press("Control+Shift+End");
+  await expect(boxes).toHaveCount(4, { timeout: 2000 });
+  await expect
+    .poll(/** Reads the retained table point. @returns Label. */ () => caret(page), {
+      timeout: 2000,
+    })
+    .toBe("Row 2 column 2 paragraph 1");
+  await page.keyboard.press("Control+End");
+  await expect(boxes).toHaveCount(0, { timeout: 2000 });
+  await expect
+    .poll(/** Reads document end. @returns Label. */ () => caret(page), { timeout: 2000 })
+    .toBe("Writer document text");
+  await expect
+    .poll(
+      /** Checks the ordinary cursor. @returns Collapsed state. */ () =>
+        page.evaluate(/** Reads selection. @returns State. */ () => getSelection()?.isCollapsed),
+      { timeout: 2000 },
+    )
+    .toBe(true);
+  await page.keyboard.insertText("After");
+  await expect(first).toHaveText("First");
+  await expect(last).toHaveText("Last");
+  await expect(page.getByLabel("Writer document text", { exact: true }).last()).toHaveText("After");
+});

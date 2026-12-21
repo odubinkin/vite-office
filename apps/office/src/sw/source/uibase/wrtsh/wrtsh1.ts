@@ -260,9 +260,10 @@ export class SwWrtShell extends SwFEShell {
           else moved = this.MoveCurrentTable(start);
         }
         if (!moved) {
-          // Native SttEndDoc operates on the ordinary cursor; table mode owns independent endpoints.
-          this.ClearTableCursor();
-          moved = this.cursor.SttEndDoc(start);
+          // SttEndDoc addresses the ordinary cursor, but UpdateCursor still displays
+          // the marked table cursor. Keep its materialized cell ranges intact until
+          // the user leaves selection mode instead of extending a cell into the body.
+          moved = this.IsTableMode() || this.cursor.SttEndDoc(start);
         }
         const point = this.getShellCursor().GetPoint();
         this.pendingCharacterItems = this.GetActiveParagraph().GetCharacterItemsAt(

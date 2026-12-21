@@ -141,8 +141,17 @@ describe("native section navigation", /** Registers actual cursor contracts. @re
       const snapshot = f.shell.CaptureCursorState();
       expect(snapshot.point.node).toBe(start ? f.cells[0] : f.lastTail);
       expect(snapshot.mark?.node).toBe(start ? cell : f.tail);
-      // Native document fallback uses the ordinary cursor, whose mark was deleted during conversion.
+      // Status and command queries materialize full-box ranges in the ordinary cursor ring.
+      const ring = f.shell.GetCursor();
+      expect(ring.IsMultiSelection()).toBe(true);
+      const boxes = [...required(f.shell.GetTableCrs()).GetSelectedBoxes()];
       f.edit.MoveSectionBoundary(start, true);
+      expect(f.shell.getShellCursor()).toBe(table);
+      point(f, start ? required(f.cells[0]) : f.lastTail, start ? 0 : 8);
+      expect(required(f.shell.GetTableCrs()).GetSelectedBoxes()).toEqual(boxes);
+      expect(f.shell.GetCursor().IsMultiSelection()).toBe(true);
+      f.edit.MoveSectionBoundary(start);
+      expect(f.shell.GetCursor().IsMultiSelection()).toBe(false);
       point(f, start ? f.body : f.after, start ? 0 : 5);
       expect(f.shell.getShellCursor()).toBe(ordinary);
       expect(ordinary.HasMark()).toBe(false);
