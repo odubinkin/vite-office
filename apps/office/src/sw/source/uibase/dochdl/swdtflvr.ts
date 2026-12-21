@@ -6,7 +6,12 @@ import { RTL_TEXTENCODING_UTF8 } from "../../../../sal/inc/rtl/textenc";
 import { SvParserState } from "../../../../svtools/inc/svparser";
 import { SvStream } from "../../../../tools/source/stream/stream";
 import { SwStartNodeType } from "../../../inc/ndtyp";
-import { captureClipboardTable, pasteClipboardTable } from "./table-transfer";
+import {
+  captureClipboardTable,
+  pasteClipboardTable,
+  releaseClipboardTable,
+  type ClipboardTable,
+} from "./table-transfer";
 import { SwUndoCpyDoc } from "../../core/undo/untblk";
 import { SwHTMLParser } from "../../filter/html/swhtml";
 import { getWriterNumFormatBullet } from "../../core/doc/number";
@@ -235,18 +240,40 @@ function InsertStructuralFragment(shell: SwWrtShell, html: string): boolean {
   const doc = shell.GetDoc();
   const nodes = doc.GetNodes();
   const undo = doc.GetUndoManager();
-  const stage = nodes.MakeTextSection(
-    nodes.GetEndOfExtras(),
-    SwStartNodeType.SwNormalStartNode,
-    doc.GetDfltTextFormatColl(),
-  );
-  let imported: readonly SwNode[] | { cells: WriterPasteDocument[][] };
-  try {
-    imported = ReadStructuralFragment(shell, stage, html);
-  } finally {
-    doc.GetDocumentContentOperationsManager().DeleteSection(stage);
+  const cursor = shell.getShellCursor();
+  const first = cursor.Start().GetNode();
+  const box = first.FindTableBoxStartNode();
+  const relative = shell.HasBoxSelection() || (!!box && first.GetIndex() === box.GetIndex() + 1);
+  /** Reads a fresh copy for each repeated tile without sharing native node ownership. @param structural - Keep complete interiors on repeat. @returns Staged import. */
+  function read(structural = false) {
+    const stage = nodes.MakeTextSection(
+      nodes.GetEndOfExtras(),
+      SwStartNodeType.SwNormalStartNode,
+      doc.GetDfltTextFormatColl(),
+    );
+    try {
+      return { stage, imported: ReadStructuralFragment(shell, stage, html, relative, structural) };
+    } finally {
+      doc.GetDocumentContentOperationsManager().DeleteSection(stage);
+    }
   }
-  if ("cells" in imported) return pasteClipboardTable(shell, imported.cells);
+  const { stage, imported } = read();
+  if ("cells" in imported) {
+    try {
+      return pasteClipboardTable(
+        shell,
+        imported.cells,
+        /** Stages the next repeated native table. @returns Independent cell owners. */ () => {
+          const copy = read(true).imported;
+          if ("cells" in copy) return copy.cells;
+          nodes.DestroyDetachedSection(copy);
+          return [];
+        },
+      );
+    } finally {
+      releaseClipboardTable(imported.cells);
+    }
+  }
   if (imported.length === 0) return false;
 
   let adopted = false;
@@ -273,12 +300,14 @@ function InsertStructuralFragment(shell: SwWrtShell, html: string): boolean {
   }
 }
 
-/** Reads HTML into an isolated text section and retains its complete structural range. @param shell - Owning document. @param stage - Temporary transfer section. @param html - Sanitized rich source. @returns Original detached parsed nodes. */
+/** Reads HTML into an isolated text section and retains its complete structural range. @param shell - Owning document. @param stage - Temporary transfer section. @param html - Sanitized rich source. @param relative - Whether to paste into existing cells. @param structural - Retain full cells on repeat. @returns Original detached parsed nodes. */
 function ReadStructuralFragment(
   shell: SwWrtShell,
   stage: SwStartNode,
   html: string,
-): readonly SwNode[] | { cells: WriterPasteDocument[][] } {
+  relative: boolean,
+  structural: boolean,
+): readonly SwNode[] | { cells: ClipboardTable } {
   const doc = shell.GetDoc();
   const nodes = doc.GetNodes();
   const point = new SwPosition(nodes.at(stage.GetIndex() + 1));
@@ -305,16 +334,8 @@ function ReadStructuralFragment(
     const last = blocks.at(-1)?.GetTextNode();
     const limit = last?.Len() === 0 ? last.GetIndex() : stage.EndOfSectionIndex();
     const table = blocks[0];
-    // Temporary parser nodes shift document indices. Resolving the editing
-    // ring here would rebuild an unchanged table selection from its endpoints.
-    const cursor = shell.getShellCursor();
-    if (
-      table instanceof SwTableNode &&
-      table.EndOfSectionIndex() + 1 === limit &&
-      shell.IsCursorInTable() &&
-      (shell.HasBoxSelection() || !cursor.HasMark())
-    ) {
-      const cells = captureClipboardTable(table.GetTable());
+    if (relative && table instanceof SwTableNode && table.EndOfSectionIndex() + 1 === limit) {
+      const cells = captureClipboardTable(table.GetTable(), structural);
       if (cells) return { cells };
     }
     return nodes.DetachNodeRange(stage.GetIndex() + 1, limit);

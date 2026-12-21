@@ -439,3 +439,132 @@ it("keeps a covered position between the visible ends of a selected row", /** Ch
   expect(shell.Undo()).toBe(true);
   expect(boxes[5]?.GetParagraphs()[0]?.GetText()).toBe("Cell5");
 });
+
+it("inserts a nested table in a later paragraph without overwriting its cell", /** Checks the first-paragraph heuristic in SwFEShell::Paste. @returns Nothing. */ () => {
+  const { shell, tails, boxes, doc } = fixture(false, false);
+  const point = new SwPosition(required(tails[0]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  const structuralHtml = "<table><tr><td>Nested</td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  const start = required(boxes[1]).GetStartNode();
+  expect(doc.nodes.GetSectionBlocks(start)).toHaveLength(3);
+  expect(doc.nodes.GetSectionBlocks(start)[1]?.FindTableNode()?.StartOfSectionNode()).toBe(start);
+  expect(boxes[1]?.GetParagraphs()[0]?.GetText()).toBe("Cell1");
+  expect(boxes[1]?.GetParagraphs().at(-1)?.GetText()).toBe("Tail1");
+  expect(shell.Undo()).toBe(true);
+  expect(doc.nodes.GetSectionBlocks(start)).toHaveLength(2);
+  expect(shell.Redo()).toBe(true);
+  expect(doc.nodes.GetSectionBlocks(start)).toHaveLength(3);
+});
+
+it("repeats nested contents without copying the source wrapper or sharing its nodes", /** Checks table-in-table copy and retained structural cell history. @returns Nothing. */ () => {
+  const { shell, boxes, doc } = fixture(false, false);
+  const structuralHtml =
+    "<table><tr><td><p>Before</p><table><tr><td>Inner</td></tr></table><p>After</p></td></tr></table>";
+  expect(
+    shell
+      .CreateTransferable()
+      .Paste({ structuralHtml, source: "html", isBlock: true, paragraphs: [] }),
+  ).toBe(true);
+  const owners = [1, 4, 7].map(
+    /** Reads the section. @param index - Selected cell. @returns Section. */ (index) =>
+      required(boxes[index]).GetStartNode(),
+  );
+  const nested = owners.map(
+    /** Inspects direct blocks only. @param owner - Outer cell. @returns Nested table. */ (
+      owner,
+    ) => {
+      const blocks = doc.nodes.GetSectionBlocks(owner);
+      expect(blocks[0]?.GetTextNode()?.GetText()).toBe("Before");
+      expect(blocks.at(-1)?.GetTextNode()?.GetText()).toBe("After");
+      const table = required(blocks[1]?.FindTableNode() ?? undefined);
+      expect(table.StartOfSectionNode()).toBe(owner);
+      expect(
+        table.GetTable().GetTabLines()[0]?.GetTabBoxes()[0]?.GetParagraphs()[0]?.GetText(),
+      ).toBe("Inner");
+      return table;
+    },
+  );
+  expect(new Set(nested).size).toBe(3);
+  expect(boxes[0]?.GetParagraphs()[0]?.GetText()).toBe("Cell0");
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(1);
+  for (let cycle = 0; cycle < 2; cycle++) {
+    expect(shell.Undo()).toBe(true);
+    expect(boxes[4]?.GetParagraphs()[1]?.GetText()).toBe("Tail4");
+    for (const table of nested) expect(doc.nodes.indexOfOrUndefined(table)).toBeUndefined();
+    expect(shell.Redo()).toBe(true);
+    for (const [index, owner] of owners.entries())
+      expect(doc.nodes.GetSectionBlocks(owner)[1]).toBe(nested[index]);
+  }
+  const point = new SwPosition(required(boxes[1]?.GetParagraphs()[0]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  expect(
+    shell.CreateTransferable().Paste({
+      structuralHtml: "<table><tr><td>New</td></tr></table>",
+      source: "html",
+      isBlock: true,
+      paragraphs: [],
+    }),
+  ).toBe(true);
+  const owner = required(owners[0]);
+  expect(doc.nodes.GetSectionBlocks(owner)).toHaveLength(1);
+  expect(boxes[1]?.GetParagraphs()[0]?.GetText()).toBe("New");
+  expect(shell.Undo()).toBe(true);
+  expect(doc.nodes.GetSectionBlocks(owner)[1]).toBe(nested[0]);
+  expect(shell.Redo()).toBe(true);
+  expect(boxes[1]?.GetParagraphs()[0]?.GetText()).toBe("New");
+  doc.GetUndoManager().Clear();
+  expect(doc.GetUndoManager().GetUndoNodes().Count()).toBe(0);
+  expect(doc.nodes.GetSectionBlocks(required(owners[1]))[1]).toBe(nested[1]);
+});
+
+it("leaves a protected inner box intact when replacing its enclosing cell", /** Checks that structural transfer cannot bypass inner protection. @returns Nothing. */ () => {
+  const { shell, boxes, doc, nodes } = fixture(false, false);
+  const point = new SwPosition(required(nodes[0]), 0);
+  shell.SetCursor(point);
+  point.Dispose();
+  const transfer = shell.CreateTransferable();
+  expect(
+    transfer.Paste({
+      structuralHtml:
+        "<table><tr><td><p>Outer</p><table><tr><td>Protected</td></tr></table></td></tr></table>",
+      source: "html",
+      isBlock: true,
+      paragraphs: [],
+    }),
+  ).toBe(true);
+  const box = required(boxes[0]);
+  const inner = required(
+    box
+      .GetParagraphs()
+      .find(
+        /** Looks up the imported inner paragraph. @param node - Cell text. @returns Whether inner. */ (
+          node,
+        ) => node.GetText() === "Protected",
+      ),
+  );
+  const atInner = new SwPosition(inner, 0);
+  shell.SetCursor(atInner);
+  atInner.Dispose();
+  expect(shell.ProtectCells()).toBe(true);
+  const atOuter = new SwPosition(required(box.GetParagraphs()[0]), 0);
+  shell.SetCursor(atOuter);
+  atOuter.Dispose();
+  const count = doc.GetUndoManager().GetUndoActionCount();
+  expect(
+    transfer.Paste({
+      structuralHtml: "<table><tr><td>Overwrite</td></tr></table>",
+      source: "html",
+      isBlock: true,
+      paragraphs: [],
+    }),
+  ).toBe(false);
+  expect(box.GetParagraphs()).toContain(inner);
+  expect(doc.GetUndoManager().GetUndoActionCount()).toBe(count);
+});

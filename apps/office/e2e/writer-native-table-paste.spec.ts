@@ -229,3 +229,49 @@ test("Writer row paste leaves a vertical merge untouched and retains the third s
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(bottom.last()).toHaveText("Gamma");
 });
+
+for (const later of [false, true]) {
+  test(`Writer nested table paste at later paragraph=${later} preserves outer owners`, /** Checks actual rendered table depth, neighbors and history. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.goto("/writer");
+    await page.getByRole("button", { name: "Insert Table", exact: true }).click();
+    await page.getByRole("button", { name: "2 columns, 2 rows", exact: true }).click();
+    const table = page.getByRole("table", { name: "Table1", exact: true }).first();
+    const left = table.locator("tr").first().locator("td, th").first();
+    const right = table.locator("tr").first().locator(":scope > td, :scope > th").last();
+    await right.click();
+    await page.keyboard.type("Keep");
+    await left.click();
+    await page.keyboard.type("Original");
+    if (later) await page.keyboard.press("Enter");
+    const html = later
+      ? "<table><tr><td>Inner</td></tr></table>"
+      : "<table><tr><td><p>Before</p><table><tr><td>Inner</td></tr></table><p>After</p></td></tr></table>";
+    await left.evaluate(
+      /** Sends native HTML to the active cell. @param cell - Existing box. @param markup - Source fragment. @returns Nothing. */ (
+        cell,
+        markup,
+      ) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/html", markup);
+        cell.dispatchEvent(
+          new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+        );
+      },
+      html,
+    );
+    const nested = left.locator("table");
+    await expect(nested).toHaveCount(1, { timeout: 2500 });
+    await expect(nested).toHaveText("Inner");
+    await expect(left).toHaveText(later ? "OriginalInner" : "BeforeInnerAfter");
+    await expect(right).toHaveText("Keep");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(nested).toHaveCount(0);
+    await expect(left).toHaveText("Original");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    await expect(nested).toHaveCount(1);
+    await expect(left).toHaveText(later ? "OriginalInner" : "BeforeInnerAfter");
+    await expect(right).toHaveText("Keep");
+  });
+}

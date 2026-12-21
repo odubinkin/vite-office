@@ -202,3 +202,66 @@ export class SwUndoCpyDoc extends SwUndo {
     super.Dispose();
   }
 }
+
+/** Retains one complete cell interior during a table-in-table paste. */
+export class SwUndoTableCpyTable extends SwUndo {
+  private detached: number;
+  /** Takes ownership of the imported blocks. @param owner - Destination cell. @param content - Independent cell interior. @param before - Original cursor. */
+  public constructor(
+    private readonly owner: SwNode,
+    content: readonly SwNode[],
+    before: SwUndoCursorState,
+  ) {
+    super("Paste", before, before);
+    this.detached = owner.GetDoc().GetUndoManager().GetUndoNodes().RetainSection(content);
+  }
+
+  /** Inserts the incoming blocks before removing the old ones, as in lcl_CpyBox. @returns First restored paragraph. */
+  private exchange(): SwTextNode {
+    const nodes = this.owner.GetNodes();
+    const undo = this.owner.GetDoc().GetUndoManager().GetUndoNodes();
+    const content = undo.TakeSection(this.detached);
+    const index = this.owner.GetIndex() + 1;
+    const target = content.find(
+      /** Locates a valid caret even for a leading nested table. @param node - Incoming node. @returns Whether text. */ (
+        node,
+      ) => node instanceof SwTextNode,
+    ) as SwTextNode;
+    nodes.RestoreSection(index, content);
+    ReparentSectionFormats(nodes, index, index + content.length);
+    const start = new SwPosition(nodes.at(index + content.length));
+    const end = new SwPosition(this.owner.EndOfSectionNode());
+    const range = new SwPaM(end, start);
+    const point = new SwPosition(target);
+    try {
+      PaMCorrAbs(range, point);
+      this.detached = undo.RetainSection(
+        nodes.DetachNodeRange(index + content.length, this.owner.EndOfSectionIndex(), target),
+      );
+    } finally {
+      point.Dispose();
+      range.Dispose();
+      end.Dispose();
+      start.Dispose();
+    }
+    return target;
+  }
+  /** Restores the previous complete cell. @returns Nothing. */
+  protected override UndoImpl(): void {
+    this.exchange();
+  }
+  /** Restores the pasted cell and its caret. @returns Nothing. */
+  protected override RedoImpl(): void {
+    const position = new SwPosition(this.exchange());
+    try {
+      this.SetAfterCursorPosition(position);
+    } finally {
+      position.Dispose();
+    }
+  }
+  /** Releases the inactive cell interior. @returns Nothing. */
+  public override Dispose(): void {
+    this.owner.GetDoc().GetUndoManager().GetUndoNodes().Release(this.detached);
+    super.Dispose();
+  }
+}
