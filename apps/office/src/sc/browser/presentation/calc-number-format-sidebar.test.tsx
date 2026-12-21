@@ -242,3 +242,23 @@ it("uses the native More Options image command for the Number Format panel", /**
   fireEvent.click(options);
   expect(screen.getByRole("dialog", { name: "Format Cells" })).toBeVisible();
 });
+
+it("applies the six shifted digit shortcuts from browser key values", /** Checks actual grid number format state after shifted punctuation. @returns Nothing. */ () => {
+  const { controller, frame } = mount();
+  const doc = controller.shell.GetDocument();
+  const grid = screen.getByRole("grid");
+  for (const [index, key] of Array.from("!@#$%^").entries()) {
+    const code = "Digit" + (index + 1);
+    const command =
+      ".uno:NumberFormat" +
+      ["Decimal", "Scientific", "Date", "Currency", "Percent", "Standard"][index];
+    expect(
+      frame.GetDispatcher().FindCommandByShortcut("Ctrl+Shift+" + (index + 1))?.command.id,
+    ).toBe(command);
+    fireEvent.keyDown(grid, { key, code, ctrlKey: true, shiftKey: true });
+    expect(doc.GetFormatTable().GetType(doc.GetNumberFormat(0, 0, 0)), code).toBe(
+      [T.NUMBER, T.SCIENTIFIC, T.DATE, T.CURRENCY, T.PERCENT, T.NUMBER][index],
+    );
+    if (index === 0) expect(doc.GetNumberFormat(0, 0, 0)).not.toBe(0);
+  }
+});

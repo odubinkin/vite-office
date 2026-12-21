@@ -307,6 +307,7 @@ export function createWriterDocStyleInterface(): SfxInterface<SwDocShell> {
       commandUrl: WRITER_COMMAND_IDS.editStyle,
       slotId: SID_STYLE_EDIT,
       label: getWriterCommandResource(WRITER_COMMAND_IDS.editStyle).label,
+      shortcuts: getWriterCommandResource(WRITER_COMMAND_IDS.editStyle).shortcuts,
       /** Executes the original named template request at the document shell. @param owner - Document shell. @param request - Original request. @returns Completion. */
       execute: (owner: SwDocShell, request: SfxRequest) => execEditStyle(owner, request),
       /** Admits the native edit slot only in writable documents. @param owner - Document shell. @returns Command state. */

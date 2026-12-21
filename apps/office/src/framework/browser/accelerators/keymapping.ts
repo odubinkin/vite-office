@@ -2,6 +2,9 @@
  * @fileoverview Adapts browser keyboard events to canonical command-registry shortcut strings.
  */
 
+import { keyAliases, normalizeCommandShortcut } from "../../source/accelerators/keymapping";
+export { normalizeCommandShortcut };
+
 /** Describes the browser keyboard fields needed for platform-neutral shortcut adaptation. */
 export interface BrowserShortcutEvent {
   /** Whether the Alt modifier is pressed. */
@@ -10,70 +13,32 @@ export interface BrowserShortcutEvent {
   readonly ctrlKey: boolean;
   /** Browser key name for the non-modifier key. */
   readonly key: string;
+  /** Physical key for shifted number-row symbols. */
+  readonly code?: string;
   /** Whether the Meta modifier is pressed. */
   readonly metaKey: boolean;
   /** Whether the Shift modifier is pressed. */
   readonly shiftKey: boolean;
 }
 
-const modifierAliases = new Map<string, string>([
-  ["alt", "Alt"],
-  ["cmd", "Meta"],
-  ["command", "Meta"],
-  ["control", "Ctrl"],
-  ["ctrl", "Ctrl"],
-  ["meta", "Meta"],
-  ["option", "Alt"],
-  ["shift", "Shift"],
+const names = new Map<string, string>([
+  ["DOWN", "Down"],
+  ["SPACE", "Space"],
+  ["TAB", "Tab"],
+  ["BACKSPACE", "Backspace"],
+  ["DELETE", "Delete"],
+  ["INSERT", "Insert"],
+  ["ESCAPE", "Escape"],
+  ["PAGEUP", "Page Up"],
+  ["PAGEDOWN", "Page Down"],
 ]);
-const modifierOrder = ["Ctrl", "Alt", "Meta", "Shift"] as const;
-// Original VCL keycode names correspond to these actual browser logical keys.
-const keyAliases = new Map([
-  ["ArrowDown", "DOWN"],
-  [" ", "SPACE"],
-  ["+", "ADD"],
-  ["*", "MULTIPLY"],
-  ["/", "DIVIDE"],
-  ["`", "QUOTELEFT"],
-  ["[", "BRACKETLEFT"],
-  ["]", "BRACKETRIGHT"],
-  [";", "SEMICOLON"],
-]);
+for (const [key, alias] of keyAliases) if (!names.has(alias)) names.set(alias, key);
 
-/** Normalizes accelerator text at the framework accelerator boundary. @param shortcut - Raw shortcut. @returns Canonical shortcut. */
-export function normalizeCommandShortcut(shortcut: string): string {
-  const parts = shortcut
-    .split("+")
-    .map(
-      /** Trims one segment. @param part - Raw segment. @returns Trimmed segment. */ (part) =>
-        part.trim(),
-    );
-  if (
-    parts.some(
-      /** Detects an empty segment. @param part - Segment. @returns Whether empty. */ (part) =>
-        part.length === 0,
-    )
-  )
-    throw new Error("Command shortcut must not contain empty parts.");
-  const modifiers = new Set<string>();
-  const keys: string[] = [];
-  for (const part of parts) {
-    const modifier = modifierAliases.get(part.toLowerCase());
-    if (modifier === undefined) keys.push(keyAliases.get(part) ?? part.toUpperCase());
-    else if (modifiers.has(modifier))
-      throw new Error(`Command shortcut repeats modifier: ${modifier}`);
-    else modifiers.add(modifier);
-  }
-  if (keys.length !== 1)
-    throw new Error("Command shortcut must contain exactly one non-modifier key.");
-  return [
-    ...modifierOrder.filter(
-      /** Keeps present modifiers. @param modifier - Canonical modifier. @returns Whether present. */ (
-        modifier,
-      ) => modifiers.has(modifier),
-    ),
-    keys[0],
-  ].join("+");
+/** Displays source accelerators with VCL key names and punctuation from WinSalFrame::GetKeyName. @param shortcut - Original command accelerator. @returns Menu label. */
+export function shortcutLabel(shortcut: string): string {
+  const parts = shortcut.split("+");
+  const key = parts.pop() as string;
+  return [...parts, names.get(key) ?? key].join("+");
 }
 
 /**
@@ -84,8 +49,13 @@ export function normalizeCommandShortcut(shortcut: string): string {
  */
 export function getBrowserShortcut(event: BrowserShortcutEvent): string | undefined {
   if (["Alt", "Control", "Meta", "Shift"].includes(event.key)) return undefined;
+  const digit =
+    event.shiftKey && (event.ctrlKey || event.metaKey)
+      ? event.code?.match(/^Digit([0-9])$/)?.[1]
+      : undefined;
   const key =
-    event.shiftKey && event.key === ":" ? "SEMICOLON" : (keyAliases.get(event.key) ?? event.key);
+    digit ??
+    (event.shiftKey && event.key === ":" ? "SEMICOLON" : (keyAliases.get(event.key) ?? event.key));
   if (!key.trim()) return undefined;
   return normalizeCommandShortcut(
     [

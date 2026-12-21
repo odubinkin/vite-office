@@ -223,9 +223,9 @@ it("fills source attributes and repeats the last direction over the next live se
   act(
     /** Repeats the direction against the new adjacent cell. @returns Nothing. */ () => {
       controller.Select(0, 2);
-      dispatcher.Execute(".uno:Repeat");
     },
   );
+  fireEvent.keyDown(screen.getByRole("grid"), { key: "Y", ctrlKey: true, shiftKey: true });
   expect(cellPresentation(doc, a3).text).toBe("styled");
   expect(doc.GetPattern(a3)?.GetItem(ATTR_FONT_WEIGHT)).toBe(sourceWeight);
 });

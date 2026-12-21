@@ -42,6 +42,9 @@ export function HandleWorkspaceShortcut(
       event.metaKey ||
       event.key === "F9" ||
       shortcut === "F4" ||
+      shortcut === "F12" ||
+      shortcut === "Alt+F12" ||
+      shortcut === "Shift+INSERT" ||
       shortcut === "Shift+F3" ||
       shortcut === "F8" ||
       shortcut === "Shift+F8" ||
@@ -55,11 +58,20 @@ export function HandleWorkspaceShortcut(
     return;
   const command = shortcut === undefined ? undefined : dispatcher.FindCommandByShortcut(shortcut);
   if (!command || command.command.id === unicodeNotationCommand) return;
-  if (
-    nativeClipboardKeys.has(command.command.id) &&
-    (event.target as HTMLElement).closest(editControls)
-  )
-    return;
+  if (nativeClipboardKeys.has(command.command.id)) {
+    // Keep synchronous ClipboardEvents for the platform's own copy, cut and
+    // paste keys. The other registered modifier and Insert aliases need Sfx.
+    const target = event.target as HTMLElement;
+    const platformModifier = /Mac/.test(navigator.platform) ? event.metaKey : event.ctrlKey;
+    if (
+      (platformModifier && event.key !== "Insert") ||
+      !target.closest('[role="grid"]') ||
+      target.closest(
+        'input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]',
+      )
+    )
+      return;
+  }
   if (
     (command.command.id === ".uno:SelectAll" || IsCalcCursorSlot(command.slot.slotId)) &&
     (event.target as HTMLElement).closest(
@@ -205,6 +217,7 @@ const editSelectionShortcuts = new Set([
   ".uno:ResetAttributes",
   ".uno:PasteSpecial",
   ".uno:PasteUnformatted",
+  ".uno:FontDialog",
   ".uno:HyperlinkDialog",
   ".uno:InsertCurrentDate",
   ".uno:InsertCurrentTime",

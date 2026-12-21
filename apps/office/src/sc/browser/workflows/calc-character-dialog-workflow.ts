@@ -1,4 +1,5 @@
 /** @fileoverview Browser request bridge for the native Calc Character and Font Effects slots. */
+import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
 import { SID_CHAR_DLG, SID_CHAR_DLG_EFFECT } from "../../../svx/inc/svxids";
 import { SfxDialogController } from "../../../sfx2/source/dialog/basedlgs";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
@@ -23,6 +24,7 @@ export function createCharacterDialogSlots(): SfxSlotDefinition<{
     ([commandUrl, slotId, effects]) => ({
       commandUrl,
       slotId,
+      shortcuts: getCalcCommandResource(commandUrl).shortcuts.map(normalizeCommandShortcut),
       label: getCalcCommandResource(commandUrl).label,
       /** Selects the edit shell or the worksheet Format Cells effects entry. @param target - Active Calc workflow. @returns Source command state. */
       getState: (target) => ({

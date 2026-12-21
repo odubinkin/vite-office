@@ -1,4 +1,6 @@
 /** @fileoverview Browser projection of Calc Cut, Copy, Paste and Paste Unformatted slots. */
+import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
+import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import { SfxListUndoAction, type SfxUndoAction } from "../../../svl/source/undo/undo";
 import { ScUndoPaste } from "../../source/ui/undo/undoblk";
 import type { ScDocShell } from "../../source/ui/docshell/docsh";
@@ -193,6 +195,7 @@ export class CalcClipboardWorkflow {
     new SfxInterface<CalcClipboardWorkflow>([
       {
         commandUrl: ".uno:Cut",
+        shortcuts: getCalcCommandResource(".uno:Cut").shortcuts.map(normalizeCommandShortcut),
         slotId: 5710,
         label: "Cut",
         /** Checks native source selection and protection. @param workflow - Active transfer owner. @returns Slot state. */
@@ -205,6 +208,7 @@ export class CalcClipboardWorkflow {
       },
       {
         commandUrl: ".uno:Copy",
+        shortcuts: getCalcCommandResource(".uno:Copy").shortcuts.map(normalizeCommandShortcut),
         slotId: 5711,
         label: "Copy",
         getState:
@@ -221,6 +225,7 @@ export class CalcClipboardWorkflow {
       },
       {
         commandUrl: ".uno:Paste",
+        shortcuts: getCalcCommandResource(".uno:Paste").shortcuts.map(normalizeCommandShortcut),
         slotId: 5712,
         label: "Paste",
         getState:
@@ -239,7 +244,8 @@ export class CalcClipboardWorkflow {
         commandUrl: ".uno:PasteUnformatted",
         slotId: 5314,
         label: "Paste Unformatted Text",
-        shortcuts: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"],
+        shortcuts:
+          getCalcCommandResource(".uno:PasteUnformatted").shortcuts.map(normalizeCommandShortcut),
         getState:
           /** Queries whether unformatted paste can read the system clipboard. @param workflow - Active Calc clipboard workflow. @returns Command state. */ (
             workflow,

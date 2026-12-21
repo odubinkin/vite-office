@@ -1,4 +1,6 @@
 /** @fileoverview Coordinates Calc sheet commands, confirmation dialogs and document-sheet operations. */
+import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
+import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import * as subtotal from "./calc-subtotals-workflow";
 import { CalcQuickSortWorkflow, createCalcQuickSortSlots } from "./calc-quick-sort-workflow";
 import {
@@ -484,6 +486,7 @@ export class CalcSheetWorkflows {
           (source) => ({
             commandUrl: source.id,
             slotId: source.slotId,
+            shortcuts: getCalcCommandResource(source.id).shortcuts.map(normalizeCommandShortcut),
             label: source.label,
             getState:
               /** Queries actual outline availability. @param target - Browser workflow. @returns State. */

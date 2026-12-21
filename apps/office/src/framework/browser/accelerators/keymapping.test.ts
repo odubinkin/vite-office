@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   getBrowserShortcut,
   normalizeCommandShortcut,
+  shortcutLabel,
   type BrowserShortcutEvent,
 } from "./keymapping";
 
@@ -68,5 +69,25 @@ it.each([
     expect(normalizeCommandShortcut(`Ctrl+${key}`)).toBe(
       normalizeCommandShortcut(`Ctrl+${native}`),
     );
+  },
+);
+
+it.each([
+  ["Ctrl+BRACKETRIGHT", "Ctrl+]"],
+  ["Ctrl+NUMBERSIGN", "Ctrl+#"],
+  ["Ctrl+Shift+SEMICOLON", "Ctrl+Shift+;"],
+  ["Ctrl+ADD", "Ctrl++"],
+  ["Ctrl+SUBTRACT", "Ctrl+-"],
+  ["Alt+PAGEDOWN", "Alt+Page Down"],
+  ["Ctrl+Shift+SPACE", "Ctrl+Shift+Space"],
+  ["Ctrl+TAB", "Ctrl+Tab"],
+  ["Shift+F12", "Shift+F12"],
+])(
+  "formats registry key %s as %s",
+  /** Checks native shortcut notation independently of slot identity. @param raw - XCU shortcut. @param expected - Native name. @returns Nothing. */ (
+    raw,
+    expected,
+  ) => {
+    expect(shortcutLabel(raw)).toBe(expected);
   },
 );

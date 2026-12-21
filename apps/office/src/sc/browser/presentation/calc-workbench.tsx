@@ -414,16 +414,6 @@ export function CalcWorkbench({
       return;
     }
     if (
-      (event.ctrlKey || event.metaKey) &&
-      (event.key.toLowerCase() === "z" || event.key.toLowerCase() === "y")
-    ) {
-      event.preventDefault();
-      frame
-        .GetDispatcher()
-        .Execute(event.key.toLowerCase() === "y" || event.shiftKey ? ".uno:Redo" : ".uno:Undo");
-      return;
-    }
-    if (
       ["Backspace", "Delete", "Home", "End", "PageUp", "PageDown", "Tab", "Enter"].includes(
         event.key,
       ) ||

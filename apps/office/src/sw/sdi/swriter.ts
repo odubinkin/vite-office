@@ -1,5 +1,6 @@
 /** @fileoverview Exposes bounded Writer slot identities generated from pinned SDI/HRC sources. */
 
+import { normalizeCommandShortcut } from "../../framework/source/accelerators/keymapping";
 import { SfxInterface } from "../../sfx2/source/control/objface";
 import type { SfxRequest } from "../../sfx2/source/control/request";
 import type { SfxSlotDefinition } from "../../sfx2/source/control/msg";
@@ -57,7 +58,7 @@ export function createWriterInterface<Context>(
                 : { value: handler.getStateValue(context) }),
             }),
           label: resource.label,
-          shortcuts: resource.shortcuts,
+          shortcuts: resource.shortcuts.map(normalizeCommandShortcut),
           slotId: getWriterSlotId(handler.id),
         };
       },

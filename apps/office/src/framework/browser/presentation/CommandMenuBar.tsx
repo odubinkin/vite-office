@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { shortcutLabel } from "../accelerators/keymapping";
 import { popupKeyTarget, popupDestination, focusPopupEntry } from "./menu-popup-navigation";
 import { flushSync } from "react-dom";
 import {
@@ -852,7 +853,7 @@ export function BindingsMenuCommand({
       <span>{label}</span>
       {resource.shortcuts[0] === undefined ? null : (
         <span aria-hidden="true" className="ml-auto pl-4 text-xs text-slate-500">
-          {resource.shortcuts[0]}
+          {shortcutLabel(resource.shortcuts[0])}
         </span>
       )}
     </button>

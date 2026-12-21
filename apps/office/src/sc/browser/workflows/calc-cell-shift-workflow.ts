@@ -1,4 +1,6 @@
 /** @fileoverview Browser Sfx dispatch and original Insert Cell and Delete Cell dialog lifecycle. */
+import { normalizeCommandShortcut } from "../../../framework/browser/accelerators/keymapping";
+import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
 import { SfxStringItem } from "../../../svl/source/items/stritem";
 import type { SfxSlotDefinition } from "../../../sfx2/source/control/msg";
 import { SfxRequest } from "../../../sfx2/source/control/request";
@@ -168,6 +170,10 @@ export function createCalcCellShiftSlots(): SfxSlotDefinition<CellShiftTarget>[]
     ([commandUrl, slotId, label, insert, mode]) => ({
       commandUrl,
       slotId,
+      shortcuts:
+        mode === undefined
+          ? getCalcCommandResource(commandUrl).shortcuts.map(normalizeCommandShortcut)
+          : [],
       label,
       /** Reads the source command state. @param target - Active shell. @returns Availability. */
       getState: (target) => ({ enabled: target.cellShift.CanExecute(insert, mode) }),
