@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212255-5SRX5Y",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:59:36.304Z",
+  "verdict": "pass",
+  "summary": "Existing Writer wheel scrolling now respects native page and line steps.",
+  "evaluated_sha": "9af59e4dac851b5b9aae73260c84515bd874a8aa",
+  "blueprint_digest": "fa2bba51626fa4c339440a60d2af6e2b044a8ceb8833e5213891698db93c37e1",
+  "findings": [
+    "Chrome checks cover discrete wheel modes including two visible pages, blank page skipping and retained text selection."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212255-5SRX5Y/README.md",
+    "apps/office/e2e/writer-viewport.spec.ts",
+    "apps/office/src/sw/browser/presentation/use-writer-page-viewport.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Discrete wheel events were dispatched in Chrome. No physical device matrix was exercised."
+  ]
+}
