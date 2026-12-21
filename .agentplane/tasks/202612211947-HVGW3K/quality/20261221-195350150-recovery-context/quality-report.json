@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211947-HVGW3K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T19:53:50.150Z",
+  "verdict": "pass",
+  "summary": "Fresh Calc profiles use schema defaults with saved overrides, native stripe feedback and shifted paste cursor placement.",
+  "evaluated_sha": "48204a0ee94efdae7eb0c5da35ceb88d2500d306",
+  "blueprint_digest": "ffc531b6fd7cffc9601d3a147a2c8e29d0d927c8a3f92ed6dfd59a96b733d2ec",
+  "findings": [
+    "Reproduced missing copy border and C3 cursor before the fix. Verified border geometry, Escape, isolated clipboard clearing and marked-cell Enter traversal."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211947-HVGW3K/README.md",
+    "apps/office/e2e/calc/copy-source.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-paste-shift.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome tests use isolated clipboard payloads and do not verify platform permission prompts. Forced color mode uses browser Highlight and HighlightText."
+  ]
+}
