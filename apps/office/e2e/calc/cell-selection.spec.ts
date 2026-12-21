@@ -396,3 +396,57 @@ test("Calc Shift arrows reveal the unchanged selection edge behind hidden rows a
   await expect.poll(() => first.boundingBox(), { timeout: 2500 }).toEqual(original);
   await expect(name).toHaveValue("D4");
 });
+
+test("Calc marked travel wraps over merged cells and hidden rows and columns", /** Moves in both directions without losing the range. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("C2:D3");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Merge Cells", exact: true }).click();
+  await grid.getByRole("gridcell", { name: "E4", exact: true }).click();
+  for (const axis of ["Columns", "Rows"]) {
+    if (axis === "Rows") await grid.getByRole("gridcell", { name: "B4", exact: true }).click();
+    for (const command of ["Format", axis, "Hide " + axis])
+      await page.getByRole("menuitem", { name: command, exact: true }).click();
+  }
+  await name.fill("B2:F5");
+  await name.press("Enter");
+  for (const [key, col, row] of [
+    ["Tab", 2, 1],
+    ["Tab", 5, 1],
+    ["Tab", 1, 2],
+    ["Tab", 5, 2],
+    ["Tab", 1, 4],
+    ["Shift+Tab", 5, 2],
+    ["Enter", 5, 4],
+    ["Enter", 1, 1],
+    ["Shift+Tab", 5, 4],
+    ["Shift+Enter", 5, 2],
+    ["Shift+Enter", 5, 1],
+    ["Shift+Enter", 3, 4],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(grid).toHaveAttribute("aria-activedescendant", new RegExp(`-0-${col}-${row}$`), {
+      timeout: 2000,
+    });
+    await expect(name).toHaveValue("B2:F5", { timeout: 2000 });
+  }
+});
+
+test("Calc traversal keeps the Tab origin when a right arrow cannot move", /** ScTabView::SetCursor skips CursorPosChanged at the same address. @param fixtures - Browser fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("XFC2");
+  await name.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(name).toHaveValue("XFD2", { timeout: 2000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(name).toHaveValue("XFD2", { timeout: 2000 });
+  await page.keyboard.press("Enter");
+  await expect(name).toHaveValue("XFC3", { timeout: 2000 });
+});

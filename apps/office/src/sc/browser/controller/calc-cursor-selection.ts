@@ -90,7 +90,7 @@ export function TraverseCursor(
           return;
         }
         moved = this.Navigate(...traversal.delta, false, false, "line", traversal.keep);
-        if (moved) this.viewData.SetTabStartCol(traversal.tabStart);
+        if (moved && horizontal) this.viewData.SetTabStartCol(traversal.tabStart);
       },
     ) && moved
   );

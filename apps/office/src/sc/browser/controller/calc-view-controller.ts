@@ -560,13 +560,13 @@ export class CalcViewController {
     row = Math.max(0, Math.min(doc.MaxRow(), row));
     if (!this.Commit()) return false;
     if (!this.viewShell.CanSelectCell(col, row)) return false;
-    this.viewShell.dataSelect.Close();
     if (!keepOld) this.viewData.ResetOldCursor();
     this.viewShell.DoneBlockMode();
     this.viewShell.GetFunctionSet().SetAnchorFlag(false);
     this.viewShell.GetHeaderFunctionSet().SetAnchorFlag(false);
-    this.viewData.SetCurX(col);
-    this.viewData.SetCurY(row);
+    // A clamped MoveCursorRel leaves the Tab origin intact. SetCursor
+    // publishes CursorPosChanged only for an actual move or forced refresh.
+    this.viewShell.SetCursor(col, row, !keepOld);
     const pos = this.Position(),
       marks = this.viewData.GetMarkData();
     marks.ResetMark();

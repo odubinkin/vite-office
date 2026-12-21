@@ -1,7 +1,7 @@
 /** @fileoverview Source protected cursor and range admission through the normal Calc views. */
 import { expect, it, vi } from "vitest";
 import { CalcViewController } from "../../../browser/controller/calc-view-controller";
-import { ScAddress } from "../../../inc/address";
+import { ScAddress, ScRange } from "../../../inc/address";
 import { ScProtectionAttr } from "../../../inc/attrib";
 import { ScInputMode } from "../../../inc/global";
 import { ScTableProtectionOption as Option } from "../../../inc/tabprotection";
@@ -310,6 +310,73 @@ it("moves Enter across long protected form gaps in both directions by attribute 
     probes.mockRestore();
     hidden.Dispose();
     unlocked.Dispose();
+    controller.Close();
+  }
+});
+
+for (const horizontal of [true, false]) {
+  it(`skips a wide hidden column run during marked ${horizontal ? "Tab" : "Enter"} in either direction`, /** Counts visibility lookups independently of hardware. @returns Nothing. */ () => {
+    const controller = new CalcViewController();
+    const doc = controller.shell.GetDocument();
+    const table = doc.FetchTable(0);
+    if (!table) throw Error("Missing sheet");
+    const marks = controller.viewData.GetMarkData();
+    const probes = vi.spyOn(table, "ColHidden");
+    try {
+      doc.SetColHidden(2, 4095, 0, true);
+      marks.SetMarkArea(new ScRange(1, 2, 0, 4096, 2, 0));
+      for (const step of [1, -1]) {
+        const x: [number] = [step > 0 ? 1 : 4096],
+          y: [number] = [2];
+        probes.mockClear();
+        doc.GetNextPos(
+          x,
+          y,
+          0,
+          horizontal ? step : 0,
+          horizontal ? 0 : step,
+          true,
+          horizontal,
+          marks,
+        );
+        expect([x[0], y[0]]).toEqual([step > 0 ? 4096 : 1, 2]);
+        expect(probes.mock.calls.length).toBeLessThan(12);
+      }
+    } finally {
+      probes.mockRestore();
+      controller.Close();
+    }
+  });
+}
+
+it("uses directional tie order across disjoint marks, hidden rows and merged cells", /** Traverses both ways from every reachable address. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const marks = controller.viewData.GetMarkData();
+  try {
+    marks.SetMultiMarkArea(new ScRange(1, 1, 0, 3, 2, 0));
+    marks.SetMultiMarkArea(new ScRange(6, 1, 0, 7, 1, 0));
+    marks.SetMultiMarkArea(new ScRange(2, 4, 0, 3, 6, 0));
+    doc.SetRowHidden(4, 5, 0, true);
+    doc.SetColHidden(6, 6, 0, true);
+    doc.FetchTable(0)?.SetMergedCells(2, 1, 3, 2);
+    const order = [
+      [1, 1],
+      [2, 1],
+      [7, 1],
+      [1, 2],
+      [2, 6],
+      [3, 6],
+    ] as const;
+    for (const [index, [col, row]] of order.entries()) {
+      for (const step of [1, -1]) {
+        const x: [number] = [col],
+          y: [number] = [row];
+        doc.GetNextPos(x, y, 0, step, 0, true, true, marks);
+        expect([x[0], y[0]]).toEqual(order[(index + step + order.length) % order.length]);
+      }
+    }
+  } finally {
     controller.Close();
   }
 });

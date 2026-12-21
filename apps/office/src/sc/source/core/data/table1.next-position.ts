@@ -121,7 +121,8 @@ function findVertical(
 
     if (row >= bounds.top && row <= bounds.bottom) return [col, row];
     col += step;
-    while (col >= bounds.left && col <= bounds.right && table.ColHidden(col)) col += step;
+    if (col >= bounds.left && col <= bounds.right && table.ColHidden(col, first, last))
+      col = (step < 0 ? first[0] : last[0]) + step;
     if (col < bounds.left || col > bounds.right) {
       if (++wraps >= 2) return undefined;
       col = col < bounds.left ? bounds.right : bounds.left;
@@ -185,38 +186,49 @@ function findHorizontal(
     col = left;
     row = row >= bottom ? top : row + 1;
   }
-  if (validNextPosition(table, col, row, marked, unlocked, marks)) return [col, row];
-  const candidates = new Int32Array(right - left + 1);
-  for (let i = 0; i < candidates.length; ++i)
-    candidates[i] = (col - (i + left)) * step > 0 ? row + step : row;
-  let wraps = 0;
-  do {
-    const index = col - left;
-    let next = (candidates[index] as number) + step;
-    if (marked) next = marks.GetNextMarked(col, next, step < 0);
-    if (unlocked) next = nextUnprotected(table, col, next, step);
-    // Hidden spans cannot supply a usable candidate anywhere in this direction.
-    if (table.ColHidden(col)) next = step < 0 ? top - 1 : bottom + 1;
-    else if (table.GetDoc().ValidRow(next)) {
-      const start: [number] = [0],
-        end: [number] = [0];
-      if (table.RowHidden(next, start, end)) next = step < 0 ? start[0] : end[0];
-    }
-    candidates[index] = next;
-    row = step < 0 ? top - 1 : bottom + 1;
-    for (let i = 0; i < candidates.length; ++i) {
-      const candidate = candidates[i] as number;
-      if (step < 0 ? candidate >= row : candidate < row) {
-        row = candidate;
-        col = i + left;
+  const first: [number] = [0],
+    last: [number] = [0];
+  const backwards = step < 0;
+  const start = backwards ? right : left;
+  const limit = backwards ? top : bottom;
+
+  // Finish the current row before querying other rows. A hidden segment
+  // cannot supply a target in any row of the selection.
+  for (let x = col; x >= left && x <= right; x += step) {
+    if (table.ColHidden(x, first, last)) x = backwards ? first[0] : last[0];
+    else if (validNextPosition(table, x, row, marked, unlocked, marks)) return [x, row];
+  }
+
+  // ScTable::GetNextPos chooses the nearest candidate row, preferring the
+  // first column in travel order on ties. Reduce once per visible column
+  // instead of re-scanning all columns after each rejected candidate.
+  for (const from of [row + step, backwards ? bottom : top]) {
+    if ((from - limit) * step > 0) continue;
+    let best: [number, number] | undefined;
+    for (let x = start; x >= left && x <= right; x += step) {
+      if (table.ColHidden(x, first, last)) {
+        x = backwards ? first[0] : last[0];
+        continue;
+      }
+      const end = best ? best[1] - step : limit;
+      let y = from;
+      while ((y - end) * step <= 0) {
+        if (marked) y = marks.GetNextMarked(x, y, backwards);
+        if (unlocked) y = nextUnprotected(table, x, y, step);
+        if ((y - end) * step > 0) break;
+        if (table.RowHidden(y, first, last)) {
+          y = (backwards ? first[0] : last[0]) + step;
+          continue;
+        }
+        if (validNextPosition(table, x, y, marked, unlocked, marks)) {
+          if (y === from) return [x, y];
+          best = [x, y];
+          break;
+        }
+        y += step;
       }
     }
-    if (step < 0 ? row < top : row > bottom) {
-      if (++wraps >= 2) return undefined;
-      col = step < 0 ? right : left;
-      row = step < 0 ? bottom : top;
-      candidates.fill(row);
-    }
-  } while (!validNextPosition(table, col, row, marked, unlocked, marks));
-  return [col, row];
+    if (best) return best;
+  }
+  return undefined;
 }
