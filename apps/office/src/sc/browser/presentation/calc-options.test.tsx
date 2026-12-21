@@ -295,7 +295,7 @@ it("independently controls Calc comment markers, temporary author labels and sho
   fireEvent.pointerLeave(a1);
   expect(screen.queryByRole("tooltip")).toBeNull();
   fireEvent.keyDown(grid, { key: "F1", ctrlKey: true });
-  expect(screen.getByRole("tooltip")).toHaveTextContent("Comment author");
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Comment author");
   expect(screen.getByRole("tooltip")).toHaveTextContent("Focusable comment");
   fireEvent.keyDown(grid, { key: "Escape" });
   expect(screen.queryByRole("tooltip")).toBeNull();
@@ -311,7 +311,7 @@ it("independently controls Calc comment markers, temporary author labels and sho
   expect(a1.querySelector("[data-calc-note-mark]")).toBeNull();
   expect(screen.getByRole("note")).toHaveTextContent("Shown caption");
   fireEvent.keyDown(grid, { key: "F1", ctrlKey: true });
-  expect(screen.getByRole("tooltip")).toHaveTextContent(/^Focusable comment$/u);
+  expect(await screen.findByRole("tooltip")).toHaveTextContent(/^Focusable comment$/u);
 });
 
 it("shows mixed comment captions through the native View command and groups their undo", /** Drives the actual Sfx menu, history and ODS round trip. @returns Completion. */ async () => {
@@ -562,5 +562,59 @@ it("uses the native Window and Visual Aids groups to modify the actual sheet", /
     }
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+it("uses the short comment timer only for adjacent notes and keyboard requests", /** Verifies both native timeout boundaries and cancellation before display. @returns Nothing. */ () => {
+  const controller = mount();
+  act(() => {
+    const doc = controller.shell.GetDocument();
+    doc.SetNote(new ScAddress(0, 0, 0), new ScPostIt(false, "First note"));
+    doc.SetNote(new ScAddress(1, 0, 0), new ScPostIt(false, "Second note"));
+    controller.SyncSheetView();
+  });
+  const grid = screen.getByRole("grid");
+  const a = screen.getByRole("gridcell", { name: "A1" });
+  const b = screen.getByRole("gridcell", { name: "B1" });
+  const tip = () => screen.queryByRole("tooltip");
+  const tick = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerEnter(a);
+    tick(799);
+    expect(tip()).toBeNull();
+    tick(1);
+    expect(tip()).toHaveTextContent("First note");
+    fireEvent.pointerOut(a, { relatedTarget: b });
+    tick(69);
+    expect(tip()).toBeNull();
+    tick(1);
+    expect(tip()).toHaveTextContent("Second note");
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    expect(tip()).toBeNull();
+    fireEvent.pointerMove(a, { buttons: 1 });
+    tick(800);
+    expect(tip()).toBeNull();
+    fireEvent.pointerMove(a, { buttons: 0 });
+    tick(600);
+    fireEvent.scroll(grid);
+    tick(800);
+    expect(tip()).toBeNull();
+    fireEvent.keyDown(grid, { key: "F1", ctrlKey: true });
+    tick(69);
+    expect(tip()).toBeNull();
+    tick(1);
+    expect(tip()).toHaveTextContent("Second note");
+    fireEvent.pointerEnter(a);
+    tick(800);
+    expect(tip()).toHaveTextContent("Second note");
+    fireEvent.keyDown(grid, { key: "Escape" });
+    tick(800);
+    expect(tip()).toBeNull();
+  } finally {
+    vi.useRealTimers();
   }
 });

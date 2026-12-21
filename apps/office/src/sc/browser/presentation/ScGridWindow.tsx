@@ -89,7 +89,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
     row = viewData.GetCurY(),
     tab = viewData.GetTabNumber();
   const document = viewData.GetDocument();
-  const noteOverlay = useScNoteOverlay(editing, props.noteEditor);
+  const noteOverlay = useScNoteOverlay(tab, editing, props.noteEditor);
   const table = document.FetchTable(tab) as ScTable;
   const factor = viewData.GetZoomedPixelsPerTwip();
   const zoom = viewData.GetZoomPercent() / 100;
@@ -425,7 +425,11 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
         }
         tabIndex={0}
         {...(props.rangeFinder ? rangeFinder.handlers : pageBreakDrag.handlers)}
-        onScroll={props.onScroll}
+        onPointerDownCapture={noteOverlay.hide}
+        onScroll={(event) => {
+          noteOverlay.hide();
+          props.onScroll(event);
+        }}
         onKeyDown={
           /** Leaves nested editor and header keys with their owners. @param event - Platform key. @returns Nothing. */ (
             event,

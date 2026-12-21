@@ -1,5 +1,13 @@
 /** @fileoverview DOM comment captions and formula help for Calc's native grid help. */
-import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import type { ScAddress } from "../../inc/address";
 import type { ScDocument } from "../../inc/document";
 import { text } from "../../../i18nlangtag/source/isolang/isolang.tables";
@@ -28,29 +36,34 @@ export function readFormulaHint(document: ScDocument, position: ScAddress): stri
   }
 }
 
-/** Owns transient browser help for native comments. @param editing - Whether the cell editor is open. @param editor - Native caption owner. @returns Cell and keyboard bindings. */
-export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
+/** Owns transient browser help for native comments. @param tab - Visible sheet. @param editing - Whether the cell editor is open. @param editor - Native caption owner. @returns Cell and keyboard bindings. */
+export function useScNoteOverlay(tab: number, editing: boolean, editor?: ScNoteEditor) {
   const session = useSyncExternalStore(
     editor?.Subscribe ?? noEditorSubscription,
     editor?.GetSnapshot ?? noEditor,
   );
   const suppressHelp = editing || session !== null;
-  const [hoveredNote, setHoveredNote] = useState<string>();
-  const [hoverHelp, setHoverHelp] = useState<string>();
-  const [keyboardHelp, setKeyboardHelp] = useState<string>();
-  useEffect(
-    /** Schedules the native mouse note delay. @returns Timer cleanup. */ () => {
-      if (!hoveredNote || keyboardHelp || suppressHelp) return;
-      const timer = window.setTimeout(
-        /** Shows help for the cell currently under the pointer. @returns Nothing. */ () =>
-          setHoverHelp(hoveredNote),
-        800,
-      );
-      return /** Cancels help after leaving the cell. @returns Nothing. */ () =>
-        window.clearTimeout(timer);
-    },
-    [hoveredNote, keyboardHelp, suppressHelp],
+  // ScGridWindow owns one ScNoteOverlay, including while its timer is pending.
+  const marker = useRef<{ cellId: string; keyboard: boolean; timer: number } | undefined>(
+    undefined,
   );
+  const [visible, setVisible] = useState<string>();
+  const hide = useCallback(() => {
+    if (!marker.current) return;
+    window.clearTimeout(marker.current.timer);
+    marker.current = undefined;
+    setVisible(undefined);
+  }, []);
+  useEffect(() => hide, [hide, tab, suppressHelp, editor]);
+
+  /** Starts the native 800 ms delay or the 70 ms keyboard and adjacent-note delay. @param cellId - Requested cell. @param keyboard - Whether invoked by Ctrl+F1. @returns Nothing. */
+  function request(cellId: string, keyboard: boolean): void {
+    const current = marker.current;
+    if (suppressHelp || (!keyboard && (current?.keyboard || current?.cellId === cellId))) return;
+    hide();
+    const timer = window.setTimeout(() => setVisible(cellId), keyboard || current ? 70 : 800);
+    marker.current = { cellId, keyboard, timer };
+  }
 
   /** Routes native comment keys before ordinary grid handling. @param event - Platform key. @param activeId - Cursor cell identity. @param note - Cursor note. @returns Whether consumed. */
   function handleKey(
@@ -58,15 +71,18 @@ export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
     activeId: string | undefined,
     note: ScPostIt | null,
   ): boolean {
+    if (["Control", "Meta", "Alt", "Shift"].includes(event.key)) return false;
+    const keyboardHelp = marker.current?.keyboard;
     const mod1 = event.ctrlKey || event.metaKey;
     if (!suppressHelp && event.key === "F1" && mod1 && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      setKeyboardHelp(keyboardHelp || !note || note.IsCaptionShown() ? undefined : activeId);
+      if (keyboardHelp || !activeId || !note || note.IsCaptionShown()) hide();
+      else request(activeId, true);
       return true;
     }
     const escape =
       keyboardHelp && event.key === "Escape" && !mod1 && !event.shiftKey && !event.altKey;
-    setKeyboardHelp(undefined);
+    hide();
     if (escape) event.preventDefault();
     return !!escape;
   }
@@ -100,26 +116,34 @@ export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
       };
     if (!note) return undefined;
     const shown = note.IsCaptionShown();
-    const help =
-      !shown &&
-      !suppressHelp &&
-      (keyboardHelp === cellId ||
-        (!keyboardHelp && hoveredNote === cellId && hoverHelp === cellId));
+    const help = !shown && !suppressHelp && visible === cellId;
+    /** Requests help after a move with no drag button held. @param event - Cell pointer. @returns Nothing. */
+    function hover(event: PointerEvent<HTMLDivElement>): void {
+      if (!event.buttons && event.pointerType !== "touch") request(cellId, false);
+    }
     const id = `${cellId}-comment`;
     const author = note.GetAuthor();
     const date = note.GetDate();
     return {
       attributes: {
         "aria-describedby": shown || help ? id : undefined,
-        onPointerEnter: shown
-          ? undefined
-          : /** Arms help when the pointer enters a cell with a hidden caption. @returns Nothing. */ () =>
-              setHoveredNote(cellId),
+        "data-calc-note-help": shown ? undefined : "",
+        onPointerEnter: shown ? undefined : hover,
+        onPointerMove: shown ? undefined : hover,
         onPointerLeave: shown
           ? undefined
-          : /** Clears mouse help while leaving keyboard help in place. @returns Nothing. */ () => {
-              setHoveredNote(undefined);
-              setHoverHelp(undefined);
+          : (event: PointerEvent<HTMLDivElement>) => {
+              if (marker.current?.keyboard || marker.current?.cellId !== cellId) return;
+              const next = event.relatedTarget;
+              // Entering the next note directly reuses the native short timeout.
+              if (
+                !event.buttons &&
+                next instanceof Element &&
+                next.closest("[data-calc-note-help]") &&
+                next.closest('[role="grid"]') === event.currentTarget.closest('[role="grid"]')
+              )
+                return;
+              hide();
             },
       },
       caption: (shown || help) && (
@@ -146,5 +170,5 @@ export function useScNoteOverlay(editing: boolean, editor?: ScNoteEditor) {
     if (session) editor?.Close(session);
   }
 
-  return { cell, handleKey, finish };
+  return { cell, handleKey, finish, hide };
 }

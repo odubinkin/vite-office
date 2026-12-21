@@ -7,13 +7,17 @@ import { COL_LIGHTBLUE } from "../../../tools/inc/color";
 import { browserColor } from "../../../vcl/browser/color";
 
 /** Paints the comment indicator at the upper trailing corner. @param props - Sheet direction. @returns Marker. */
-export function ScNoteMark({ rtl }: { rtl: boolean }): React.JSX.Element {
+export function ScNoteMark({ rtl, zoom }: { rtl: boolean; zoom: number }): React.JSX.Element {
+  // DrawNoteMarks includes both endpoints of the device-pixel triangle.
+  const size = Math.trunc(zoom * 3 + 3) + 1;
   return (
     <span
       aria-hidden="true"
       data-calc-note-mark=""
-      className="pointer-events-none absolute top-0 z-[1] size-[7px] bg-[#ccc]"
+      className="pointer-events-none absolute top-0 z-[1] bg-[var(--calc-grid-color)]"
       style={{
+        width: size,
+        height: size,
         insetInlineEnd: 0,
         direction: rtl ? "rtl" : "ltr",
         transform: rtl ? "scaleX(-1)" : undefined,
@@ -22,7 +26,7 @@ export function ScNoteMark({ rtl }: { rtl: boolean }): React.JSX.Element {
     >
       <span
         className="absolute inset-0 bg-[#bf819e]"
-        style={{ clipPath: "polygon(2px 1px, 6px 1px, 6px 5px)" }}
+        style={{ clipPath: `polygon(2px 1px, ${size - 1}px 1px, ${size - 1}px ${size - 2}px)` }}
       />
     </span>
   );
@@ -75,7 +79,7 @@ export function ScCellCornerMarks({
   return (
     <>
       {workflow && autoFilter && <ScAutoFilterButton {...filter} workflow={workflow} />}
-      {note && <ScNoteMark rtl={filter.rtl} />}
+      {note && <ScNoteMark rtl={filter.rtl} zoom={filter.zoom} />}
       {formula && <ScFormulaMark rtl={filter.rtl} />}
     </>
   );
