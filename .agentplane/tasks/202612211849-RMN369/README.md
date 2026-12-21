@@ -1,10 +1,11 @@
 ---
 id: "202612211849-RMN369"
 title: "Audit Writer viewport and cursor after undo and redo"
-status: "DOING"
+result_summary: "Aligned Writer restored selection visibility and document focus on toolbar presses."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/undo/native-cursor-range-history.test.ts"
   findings:
     - "Offscreen formatting undo and redo passed via keyboard and toolbar, with stable table drag geometry on both tested widths."
-commit: null
+commit:
+  hash: "737a5b9e7f9d7d844bcd3c3056eb31febd5721b0"
+  message: "🐛 RMN369 code: retain Writer focus and reveal restored history selections"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer cursor position and viewport on undo and redo in long documents."
+  -
+    author: "CODER"
+    body: "Verified: Writer history viewport and focus passed 85 targeted unit tests and 29 Chrome scenarios."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 737a5b9e7 with 85 targeted Vitest and 29 Chrome checks, typecheck, build, lint and whitespace validation."
+  -
+    type: "status"
+    at: "2026-12-21T19:02:12.865Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer history viewport and focus passed 85 targeted unit tests and 29 Chrome scenarios."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:01:04.028Z"
+doc_updated_at: "2026-12-21T19:02:12.866Z"
 doc_updated_by: "CODER"
 description: "Compare existing Writer undo and redo in long documents and tables with upstream cursor restoration and viewport behavior. Correct confirmed differences and add focused regressions."
 sections:
