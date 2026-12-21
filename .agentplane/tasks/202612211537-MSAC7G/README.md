@@ -1,10 +1,11 @@
 ---
 id: "202612211537-MSAC7G"
 title: "Review connected Calc keyboard column and row sizing"
-status: "DOING"
+result_summary: "Aligned Calc keyboard sizing with cursor geometry and input state."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/column-width.test.ts"
   findings:
     - "Verified narrow and long values in one column and existing mouse gestures."
-commit: null
+commit:
+  hash: "28e28c2be456457aafe34dde45345a03760ec982"
+  message: "🐛 MSAC7G code: align Calc Alt arrow sizing with cursor and input geometry"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc grid sizing, selection and undo behavior."
+  -
+    author: "CODER"
+    body: "Verified: 38 Calc unit and 7 targeted browser checks passed with typecheck, build and lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 28e28c2be with 38 focused Calc unit tests, 7 Chrome checks, lint, build, types and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T15:44:23.259Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 38 Calc unit and 7 targeted browser checks passed with typecheck, build and lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T15:43:18.090Z"
+doc_updated_at: "2026-12-21T15:44:23.259Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc header sizing and optimal size behavior with native keyboard handling, correct discrepancies in sizing, selection and history without adding commands or changing dialog and file workflows."
 sections:
