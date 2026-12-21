@@ -583,8 +583,8 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
     [],
   );
   useLayoutEffect(
-    /** Restores the shell-owned selection after canonical paragraph projection. @returns Nothing. */
-    function restoreCanonicalSelection(): void {
+    /** Restores the shell-owned selection after canonical paragraph projection. @returns Optional Find highlight cleanup. */
+    function restoreCanonicalSelection(): undefined | (() => void) {
       const root = rootElement.current as HTMLElement;
       const focused = root.ownerDocument.activeElement;
       const outside =
@@ -596,12 +596,16 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
         (focused.closest("[data-writer-editing-host]") !== null ||
           props.editWindow.GetView().GetPostItMgr().GetActiveField() !== undefined)
       ) {
-        return;
+        return undefined;
       }
       controller.RestoreSelection(props.cursorSelection);
       // Selection APIs may focus the contenteditable host. Keep toolbar navigation
       // intact while still projecting commands such as Select All into the DOM.
       if (outside) focused.focus({ preventScroll: true });
+      // Chrome moves the native selection to the Find input when it regains focus.
+      if (outside && focused.hasAttribute("data-writer-find-entry") && props.cursorSelection.mark)
+        return controller.HighlightSelections([props.cursorSelection]);
+      return undefined;
     },
     [
       controller,

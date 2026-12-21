@@ -74,7 +74,7 @@ it("retains separate application histories and applies the configured dialog lim
       fireEvent.keyDown(find, { key: "Enter" });
     }
     expect(Array.from(find.list?.options ?? [], optionValue)).toEqual(["delta", "gamma", "beta"]);
-    fireEvent.click(bar.getByRole("button", { name: "Close" }));
+    fireEvent.click(bar.getByRole("button", { name: "Close Find Bar" }));
 
     fireEvent.keyDown(window, { key: "h", ctrlKey: true });
     const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
@@ -154,7 +154,7 @@ it("does not reuse Find Previous or the persisted direction as a new dialog's Re
     });
     fireEvent.click(toolbar.getByRole("button", { name: "Find Previous" }));
     expect(session.view.GetSearch().StateSearch().backward).toBe(true);
-    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Close Find Bar" }));
 
     fireEvent.keyDown(window, { key: "h", ctrlKey: true });
     const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
@@ -182,7 +182,7 @@ it("selects the document seed in the Find Bar when reopening it", /** Ports the 
       target: { value: "Hello" },
     });
     fireEvent.click(toolbar.getByRole("button", { name: "Find Next" }));
-    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Close Find Bar" }));
     expect(screen.queryByRole("toolbar", { name: "Find" })).toBeNull();
     expect(shell.GetSelText()).toBe("Hello");
 
@@ -193,7 +193,7 @@ it("selects the document seed in the Find Bar when reopening it", /** Ports the 
     expect(find.value.slice(find.selectionStart ?? 0, find.selectionEnd ?? 0)).toBe("Hello");
     fireEvent.change(find, { target: { value: "World" } });
     fireEvent.click(reopened.getByRole("button", { name: "Find Next" }));
-    fireEvent.click(reopened.getByRole("button", { name: "Close" }));
+    fireEvent.click(reopened.getByRole("button", { name: "Close Find Bar" }));
     expect(shell.GetSelText()).toBe("World");
   } finally {
     workbench.unmount();
@@ -259,7 +259,7 @@ it("seeds from the displayed field and finds surrounding text through the native
     fireEvent.keyDown(window, { key: "f", ctrlKey: true });
     const toolbar = within(screen.getByRole("toolbar", { name: "Find" }));
     expect(toolbar.getByRole("combobox", { name: "Find" })).toHaveValue("Before reviewed after");
-    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Close Find Bar" }));
     fireEvent.keyDown(window, { key: "h", ctrlKey: true });
     const dialog = within(screen.getByRole("dialog", { name: "Find and Replace" }));
     expect(dialog.getByRole("combobox", { name: "Find" })).toHaveValue("Before reviewed after");
@@ -550,3 +550,31 @@ it.each(["Replace", "Replace All"])(
     }
   },
 );
+
+it("renders the Find Bar image commands and retains the native Find All text", /** Verifies command labels and activation in the mounted toolbar. @returns Nothing. */ () => {
+  const session = createWriterDocumentSession();
+  session.view.GetWrtShell().Insert("needle needle");
+  const workbench = render(<WriterWorkbench isActive view={session.view} />);
+  try {
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    const bar = within(screen.getByRole("toolbar", { name: "Find" }));
+    const field = bar.getByRole<HTMLInputElement>("combobox", { name: "Find" });
+    fireEvent.change(field, { target: { value: "needle" } });
+    for (const name of ["Close Find Bar", "Find Previous", "Find Next", "Find and Replace"]) {
+      const button = bar.getByRole("button", { name });
+      expect(button).toHaveAttribute("title", name);
+      expect(button.textContent).toBe("");
+      expect(button.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+    }
+    expect(bar.getByRole("button", { name: "Find All" })).toHaveTextContent("Find All");
+    field.setSelectionRange(2, 2);
+    fireEvent.keyDown(field, { key: "F", ctrlKey: true, shiftKey: true });
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 6]);
+    fireEvent.keyDown(field, { key: "F3" });
+    expect(field).toHaveFocus();
+    expect(session.view.GetWrtShell().GetCursor().HasMark()).toBe(true);
+  } finally {
+    workbench.unmount();
+    session.Close();
+  }
+});

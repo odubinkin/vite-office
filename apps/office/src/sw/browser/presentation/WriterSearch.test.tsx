@@ -483,7 +483,7 @@ it("keeps recent Find Bar entries separately from the keyboard search used on re
   fireEvent.click(toolbar.getByRole("button", { name: "Find Next" }));
   fireEvent.change(search, { target: { value: "new" } });
   fireEvent.click(toolbar.getByRole("button", { name: "Find All" }));
-  fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+  fireEvent.click(toolbar.getByRole("button", { name: "Close Find Bar" }));
   fireEvent.keyDown(window, { key: "f", ctrlKey: true });
   expect(screen.getByRole("combobox", { name: "Find" })).toHaveValue("Z");
   expect(

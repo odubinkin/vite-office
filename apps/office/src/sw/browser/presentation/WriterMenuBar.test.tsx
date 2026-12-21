@@ -623,7 +623,7 @@ describe("WriterMenuBar" /** Groups Writer menu and clipboard integration tests.
     fireEvent.change(query, { target: { value: "libre" } });
     fireEvent.keyDown(query, { key: "h", ctrlKey: true });
     expect(reopened.getByLabelText("Find")).toHaveValue("libre");
-    fireEvent.click(toolbar.getByRole("button", { name: "Close" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Close Find Bar" }));
     expect(reopened.getByLabelText("Find")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "f", ctrlKey: true });
     const newToolbar = within(screen.getByRole("toolbar", { name: "Find" }));

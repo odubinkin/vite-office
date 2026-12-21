@@ -1,6 +1,6 @@
 /** @fileoverview Browser Find toolbar and modeless Find and Replace dialog. */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Info } from "lucide-react";
+import { CircleX, Info, Search, Triangle } from "lucide-react";
 import {
   useBrowserCommandState,
   type BrowserCommandSource,
@@ -39,6 +39,8 @@ import {
   saveFindBarSearch,
 } from "../storage/writer-search-options-store";
 
+const iconStyle =
+  "inline-flex size-7 shrink-0 items-center justify-center rounded hover:bg-slate-100 disabled:opacity-50";
 const buttonStyle =
   "rounded border border-slate-300 bg-white px-2 py-1 text-sm hover:bg-slate-100 disabled:opacity-50";
 const fieldStyle = "min-w-0 rounded border border-slate-400 bg-white px-2 py-1 text-sm";
@@ -315,6 +317,7 @@ export function WriterSearch({
           "SearchItem.SearchFormatted": false,
           UseAttrItemList: false,
         });
+        if (activateEntry) searchField.current?.focus();
         return;
       }
       const request: WriterExecuteSearchArguments = {
@@ -362,14 +365,16 @@ export function WriterSearch({
       !dialog &&
       event.target === searchField.current &&
       (event.ctrlKey || event.metaKey) &&
-      !event.shiftKey &&
-      !event.altKey &&
-      ["f", "h"].includes(event.key.toLowerCase())
+      (event.key.toLowerCase() === "f" ||
+        (!event.shiftKey && !event.altKey && event.key.toLowerCase() === "h"))
     ) {
+      if (event.key.toLowerCase() === "f") {
+        searchField.current?.select();
+        // Modified F can still dispatch RepeatSearch through the frame accelerator.
+        if (event.shiftKey || event.altKey) return;
+      } else openSearch("searchDialog", item.search);
       event.preventDefault();
       event.stopPropagation();
-      if (event.key.toLowerCase() === "f") searchField.current?.select();
-      else openSearch("searchDialog", item.search);
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -383,6 +388,7 @@ export function WriterSearch({
           ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "g")))
     ) {
       event.preventDefault();
+      if (!dialog) event.stopPropagation();
       if (!cannotSearch && hasOption(SearchOptionFlags.SEARCH))
         execute(SvxSearchCmd.FIND, !dialog && event.shiftKey, !dialog);
     }
@@ -393,6 +399,7 @@ export function WriterSearch({
   const previousLabel = text("previous", "Find Previous");
   const nextLabel = text("next", "Find Next");
   const dialogLabel = text("dialog", "Find and Replace");
+  const exitLabel = text("close-find-bar", "Close Find Bar");
   const closeLabel = text("close", "Close");
   const cannotSearch =
     styleOptions === undefined ? item.search.length === 0 && !hasSearchAttributes : !searchStyle;
@@ -406,6 +413,7 @@ export function WriterSearch({
   const field = (
     <input
       aria-label={findLabel}
+      data-writer-find-entry={dialog ? undefined : ""}
       aria-describedby={message ? statusId : undefined}
       aria-invalid={invalid || undefined}
       className={`${fieldStyle} aria-invalid:border-rose-500 aria-invalid:bg-rose-50`}
@@ -462,21 +470,25 @@ export function WriterSearch({
   const previous = (
     <button
       type="button"
-      className={buttonStyle}
+      className={dialog ? buttonStyle : iconStyle}
+      title={dialog ? undefined : previousLabel}
+      aria-label={dialog ? undefined : previousLabel}
       disabled={cannotSearch || !hasOption(SearchOptionFlags.BACKWARDS)}
       onClick={/** Searches backward. @returns Nothing. */ () => execute(SvxSearchCmd.FIND, true)}
     >
-      {previousLabel}
+      {dialog ? previousLabel : <Triangle aria-hidden="true" size={16} />}
     </button>
   );
   const next = (
     <button
       type="button"
-      className={buttonStyle}
+      className={dialog ? buttonStyle : iconStyle}
+      title={dialog ? undefined : nextLabel}
+      aria-label={dialog ? undefined : nextLabel}
       disabled={cannotSearch || !hasOption(SearchOptionFlags.SEARCH)}
       onClick={/** Searches forward. @returns Nothing. */ () => execute(SvxSearchCmd.FIND)}
     >
-      {nextLabel}
+      {dialog ? nextLabel : <Triangle aria-hidden="true" size={16} className="rotate-180" />}
     </button>
   );
   const all = (
@@ -514,8 +526,14 @@ export function WriterSearch({
         className="flex flex-wrap items-center gap-2 border-t border-slate-300 bg-white px-3 py-1"
         onKeyDown={onKeyDown}
       >
-        <button type="button" className={buttonStyle} onClick={closeSearch}>
-          {closeLabel}
+        <button
+          type="button"
+          className={iconStyle}
+          title={exitLabel}
+          aria-label={exitLabel}
+          onClick={closeSearch}
+        >
+          <CircleX aria-hidden="true" size={16} className="text-red-700" />
         </button>
         {field}
         {searchHistory}
@@ -537,13 +555,15 @@ export function WriterSearch({
         </label>
         <button
           type="button"
-          className={buttonStyle}
+          className={iconStyle}
+          aria-label={dialogLabel}
+          title={dialogLabel}
           onClick={
             /** Passes the live toolbar entry to the modeless dialog. @returns Nothing. */ () =>
               openSearch("searchDialog", item.search)
           }
         >
-          {dialogLabel}
+          <Search aria-hidden="true" size={16} />
         </button>
         {feedback}
       </section>
