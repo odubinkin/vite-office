@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211204-6W7515",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T12:10:26.164Z",
+  "verdict": "pass",
+  "summary": "Empty Writer paragraphs directly before tables can now be deleted reversibly.",
+  "evaluated_sha": "cea2597d24878c64077f6489eaebe6d49b65e8da",
+  "blueprint_digest": "fd312de8200d3699e322e2e52ff3d75c350849ac62d13ced5eb7d92fdd071f77",
+  "findings": [
+    "After structural removal the post-action position uses the updated index. Nonempty and tracked paragraph boundaries remain intact."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211204-6W7515/README.md",
+    "apps/office/e2e/writer-native-table-delete.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "The new path handles an immediately adjacent table and an editable destination. Browser coverage is Chrome only."
+  ]
+}
