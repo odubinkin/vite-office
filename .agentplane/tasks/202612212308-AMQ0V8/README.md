@@ -1,10 +1,11 @@
 ---
 id: "202612212308-AMQ0V8"
 title: "Audit Writer toolbar style selection behavior"
-status: "DOING"
+result_summary: "Restored Writer style selector navigation to the existing Styles deck while preserving style identity."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/browser/tbxctrls/StyleToolboxSelect.test.tsx"
   findings:
     - "The selected row is retained separately from its text so identical captions dispatch correctly."
-commit: null
+commit:
+  hash: "9fa282d48ef9876da9c1537cd3a6bb96eca3486b"
+  message: "🐛 AMQ0V8 code: restore Writer style list navigation to the existing Styles deck"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer style toolbar travel, cancellation and application."
+  -
+    author: "CODER"
+    body: "Verified: Passed 45 targeted tests and 12 Chrome style scenarios plus build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9fa282d48 with 45 targeted tests and 12 Chrome scenarios covering mouse, keyboard, same-name styles, focus and history. Typecheck, lint and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T23:16:06.205Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 45 targeted tests and 12 Chrome style scenarios plus build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:14:56.813Z"
+doc_updated_at: "2026-12-21T23:16:06.206Z"
 doc_updated_by: "CODER"
 description: "Compare connected style selector in the Writer formatting bar with SvxStyleBox, including entry, dismissal and application to selected paragraphs. Correct confirmed discrepancies and run focused tests."
 sections:
