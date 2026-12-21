@@ -1,10 +1,11 @@
 ---
 id: "202612211635-JJ77PM"
 title: "Audit Calc outline controls and group traversal"
-status: "DOING"
+result_summary: "Aligned Calc outline controls with native icons, group traversal, pointer hits and visible focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-outline-window.test.tsx"
   findings:
     - "Verified visible related groups, clipped controls, preserved grid focus after mouse clicks, Ctrl+F6, Tab, collapse and expansion, RTL and frozen panes."
-commit: null
+commit:
+  hash: "5829971214d720d07bcce816547c70404b3253dc"
+  message: "🐛 JJ77PM code: align Calc outline buttons, focus and group traversal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect connected Calc outline controls."
+  -
+    author: "CODER"
+    body: "Verified: 17 focused Calc tests and four Chrome scenarios, build, typecheck, scoped ESLint, asset and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 582997121 with 17 focused Calc tests, 4 Chrome scenarios, build, typecheck, scoped lint and asset and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T16:44:13.548Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 17 focused Calc tests and four Chrome scenarios, build, typecheck, scoped ESLint, asset and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:42:59.539Z"
+doc_updated_at: "2026-12-21T16:44:13.548Z"
 doc_updated_by: "CODER"
 description: "Compare existing row and column grouping controls, pointer and keyboard navigation and focus with native Calc. Correct connected behavior without adding commands or changing file or dialog flows."
 sections:
