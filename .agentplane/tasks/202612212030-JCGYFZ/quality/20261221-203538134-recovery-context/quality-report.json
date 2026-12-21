@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212030-JCGYFZ",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T20:35:38.134Z",
+  "verdict": "pass",
+  "summary": "Inserting rows preserves signed merged spans and neighboring cell input.",
+  "evaluated_sha": "8e45bc7977a5df49d3a5d4bfc0047e5257da0b09",
+  "blueprint_digest": "93b1787e01a74a3129f153511d7f85582a91b66a6b0608721a3ebbb6fc2723a7",
+  "findings": [
+    "The new row remains covered inside vertical merges and independent outside them. Hidden copies do not advance numbered lists."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212030-JCGYFZ/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/core/table/native-numeric-row-insertion.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused Chrome cases used imported Writer tables and one inserted row. Counted insertion covered by unit tests."
+  ]
+}
