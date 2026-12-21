@@ -35,21 +35,35 @@ export function MoveCursorScreen(
   return [0, row - view.GetCurY()];
 }
 
-/** Computes the origin requested by the source SC_FOLLOW_FIX and line adjustment. @param view - Native view. @param origin - Previous first index. @param old - Active cell before movement. @param target - Cursor or selected block endpoint. @param size - Grid window size. @param horizontal - Align columns. @returns Requested new first index. */
-export function GetFixedFollowOrigin(
+/** Follow policies used by the native cell shell. */
+export type ScFollowMode = "line" | "fix" | "jump" | "jump-end";
+
+/** Resolves one axis of ScTabView::AlignToCursor. @param mode - Command follow policy. @param cellSize - Full destination cell size. @param bottomCorner - Place the file end at the trailing corner. @param view - Native view. @param origin - Previous first index. @param old - Active cell before movement. @param target - Cursor or selected block endpoint. @param size - Grid window size. @param horizontal - Align columns. @returns Requested new first index. */
+export function GetFollowOrigin(
   view: ScViewData,
   origin: number,
   old: number,
   target: number,
   size: number,
   horizontal: boolean,
+  mode: ScFollowMode,
+  cellSize: number,
+  bottomCorner: boolean,
 ): number {
   const count = CellsAt(view, origin, 1, size, horizontal);
   if (target >= origin && target < origin + count) return origin;
-  let first = Math.max(0, origin + target - old);
-  let visible = CellsAt(view, first, 1, size, horizontal);
-  if (target < first || target >= first + visible) {
-    first = Math.max(0, target - Math.floor(visible / 2));
+  let first = origin,
+    visible = count;
+  if (mode === "fix") {
+    first = Math.max(0, origin + target - old);
+    visible = CellsAt(view, first, 1, size, horizontal);
+    if (target < first || target >= first + visible) {
+      first = Math.max(0, target - Math.floor(visible / 2));
+      visible = CellsAt(view, first, 1, size, horizontal);
+    }
+  } else if (mode === "jump" || mode === "jump-end") {
+    const space = Math.max(0, Math.floor((size - cellSize) / (bottomCorner ? 1 : 2)));
+    first = Math.max(0, target - CellsAt(view, target, -1, space, horizontal));
     visible = CellsAt(view, first, 1, size, horizontal);
   }
   while (first < target && target >= first + visible) {

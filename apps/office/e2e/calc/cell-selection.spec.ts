@@ -72,3 +72,42 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([]);
   });
 }
+test("Calc keeps the moving Shift endpoint visible and reveals the anchor again on normal movement", /** Checks actual viewport positions at data and sheet edges. @param fixtures - Browser fixture. @param fixtures.page - Sheet view. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 620 });
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const name = page.getByRole("textbox", { name: "Name Box", exact: true });
+  await name.fill("B80");
+  await name.press("Enter");
+  const input = page.getByRole("textbox", { name: "Input line", exact: true });
+  await input.fill("Target");
+  await page.getByRole("button", { name: "Accept input", exact: true }).click();
+  await name.fill("B2");
+  await name.press("Enter");
+  const anchor = grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  await anchor.click();
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  const end = grid.getByRole("gridcell", { name: /^B80(?:\s|$)/ });
+  await expect(end).toHaveAttribute("aria-selected", "true");
+  await expect(end).toBeInViewport({ ratio: 1 });
+  const body = await grid.boundingBox(),
+    edge = await end.boundingBox();
+  if (!body || !edge) throw Error("Missing visible Calc rows");
+  expect(Math.abs(edge.y + edge.height / 2 - body.y - body.height / 2)).toBeLessThan(
+    edge.height * 2,
+  );
+  await page.keyboard.press("Shift+ArrowDown");
+  const next = grid.getByRole("gridcell", { name: /^B81(?:\s|$)/ });
+  await expect(next).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  const last = grid.getByRole("gridcell", { name: /^B1048576(?:\s|$)/ });
+  await expect(last).toHaveAttribute("aria-selected", "true");
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("ArrowRight");
+  const current = grid.getByRole("gridcell", { name: /^C2(?:\s|$)/ });
+  await expect(current).toBeInViewport({ ratio: 1 });
+  await expect(name).toHaveValue("C2");
+  await expect(anchor).toHaveAttribute("aria-selected", "false");
+});

@@ -29,7 +29,6 @@
       "knownViolations": [],
       "localSymbols": [
         "Navigate",
-        "NavigatePage",
         "TraverseCursor"
       ],
       "sourceResponsibility": "browser-owned",

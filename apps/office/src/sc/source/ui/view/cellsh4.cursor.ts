@@ -5,8 +5,8 @@ import type { SfxRequest } from "../../../../sfx2/source/control/request";
 import { KEY_SHIFT } from "../../../../vcl/keycodes";
 import type { ScModule } from "../app/scmod";
 import type { ScTabViewShell } from "./tabvwsh4";
-import { GetAreaMoveEndPosition, MoveCursorEnd } from "./tabview.cursor";
-import { GetPageMoveEndPosition, MoveCursorScreen } from "./tabview.page";
+import { GetBlockEnd, GetAreaMoveEndPosition, MoveCursorEnd } from "./tabview.cursor";
+import { GetPageMoveEndPosition, MoveCursorScreen, type ScFollowMode } from "./tabview.page";
 import type { ScGridWindowSize } from "./viewdata.page";
 
 /** Input and view operations used by the native cell shell. */
@@ -17,8 +17,13 @@ export interface CalcCursorCommandTarget {
   TraverseCursor(horizontal: boolean, reverse: boolean, api: boolean): boolean;
   GetViewShell(): ScTabViewShell;
   GetCursorPaneSize(): ScGridWindowSize;
-  NavigatePage(columns: number, rows: number, extend: boolean, lock: boolean): boolean;
-  Navigate(columns: number, rows: number, extend?: boolean, applyLock?: boolean): boolean;
+  Navigate(
+    columns: number,
+    rows: number,
+    extend?: boolean,
+    applyLock?: boolean,
+    mode?: ScFollowMode,
+  ): boolean;
 }
 
 /** Direction and operation shared by a cursor command and its selected variant. */
@@ -64,7 +69,7 @@ export function ExecuteCursorBoundary(
       motion.dy * count,
       target.GetCursorPaneSize(),
     );
-    accepted = target.NavigatePage(dx, dy, extend, lock);
+    accepted = target.Navigate(dx, dy, extend, lock, "fix");
   } else if (motion.kind === "area") {
     const [dx, dy] = GetAreaMoveEndPosition.call(
       view,
@@ -72,14 +77,25 @@ export function ExecuteCursorBoundary(
       motion.dy * count,
       target.scModule.GetInputOptions().GetLegacyCellSelection(),
     );
-    accepted = target.Navigate(dx, dy, extend, lock);
+    const doc = data.GetDocument();
+    const [col, row] = GetBlockEnd.call(view);
+    const edge =
+      (motion.dx && col + dx === doc.MaxCol()) || (motion.dy && row + dy === doc.MaxRow());
+    accepted = target.Navigate(dx, dy, extend, lock, edge ? "line" : "jump");
   } else if (motion.kind === "relative") {
-    accepted = target.Navigate(motion.dx * count * (rtl ? -1 : 1), motion.dy * count, extend, lock);
+    accepted = target.Navigate(
+      motion.dx * count * (rtl ? -1 : 1),
+      motion.dy * count,
+      extend,
+      lock,
+      "line",
+    );
   } else {
     accepted = target.Navigate(
       ...MoveCursorEnd.call(view, motion.dx, motion.dy, extend),
       extend,
       lock,
+      motion.dx < 0 ? "line" : motion.dy ? "jump-end" : "jump",
     );
     request.AppendItem(new SfxBoolItem(21161, extend));
   }

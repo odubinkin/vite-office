@@ -16,7 +16,7 @@
         },
         {
           "path": "apps/office/src/sc/source/ui/view/tabview.page.ts",
-          "marker": "GetFixedFollowOrigin"
+          "marker": "GetFollowOrigin"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",
@@ -34,7 +34,7 @@
         },
         {
           "path": "vendor/libreoffice-reference/sc/source/ui/view/tabview3.cxx",
-          "marker": "case SC_FOLLOW_FIX:"
+          "marker": "ScTabView::AlignToCursor"
         }
       ]
     },
@@ -43,18 +43,18 @@
     "upstreamSymbols": [
       "ScTabView::MoveCursorPage",
       "ScTabView::MoveCursorScreen",
-      "case SC_FOLLOW_FIX:"
+      "ScTabView::AlignToCursor"
     ],
     "localSymbols": [
       "GetPageMoveEndPosition",
       "MoveCursorScreen",
-      "GetFixedFollowOrigin"
+      "GetFollowOrigin"
     ],
     "preservedResponsibilities": [
-      "Resolves page or screen cursor targets and the native fixed-follow pane origin."
+      "Resolves page and screen targets and follows the cursor or block edge using the native line, page and jump policies."
     ],
     "omittedResponsibilities": [
-      "This source partition covers represented desktop worksheet page and screen navigation."
+      "Dialog occlusion adjustments are outside the worksheet navigation path."
     ],
     "filenameDivergence": {
       "localPath": "apps/office/src/sc/source/ui/view/tabview.page.ts",

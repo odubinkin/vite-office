@@ -29,7 +29,7 @@
       "localSymbols": [
         "CalcViewport",
         "GetCursorPaneSize",
-        "FollowPageCursor",
+        "FollowCursor",
         "GetZoomFitSize"
       ],
       "sourceResponsibility": "browser-owned",

@@ -77,7 +77,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
-          "marker": "NavigatePage"
+          "marker": "Navigate"
         },
         {
           "path": "apps/office/src/sc/browser/controller/calc-view-controller.ts",

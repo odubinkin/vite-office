@@ -4,7 +4,7 @@ import { CalcInputWindow } from "./calc-input-window";
 import type { ScPaneCommand } from "../../source/ui/view/tabview";
 import { ScMarkData } from "../../inc/markdata";
 import { ScViewUtil } from "../../source/ui/view/viewutil";
-import { Navigate, NavigatePage, TraverseCursor } from "./calc-cursor-selection";
+import { Navigate, TraverseCursor } from "./calc-cursor-selection";
 import { ExecFormatPaintbrush } from "../../source/ui/view/formatsh.paintbrush";
 import * as pointerInput from "./calc-pointer-selection";
 import type { CalcPointerKind } from "./calc-pointer-selection";
@@ -542,17 +542,13 @@ export class CalcViewController {
     this.Changed();
     return true;
   }
-  /** Routes cursor requests to native selection and relative motion. @param columns - Horizontal delta. @param rows - Vertical delta. @param extend - Physical Shift extension. @param applyLock - Apply the view's selection lock. @returns Whether accepted. */
-  Navigate(columns: number, rows: number, extend = false, applyLock = true): boolean {
-    return Navigate.call(this, columns, rows, extend, applyLock);
-  }
-  NavigatePage = NavigatePage;
+  Navigate = Navigate;
   TraverseCursor = TraverseCursor;
   /** Measures the active native grid window. @returns Width and height in pixels. */
   GetCursorPaneSize(): ReturnType<CalcViewport["GetCursorPaneSize"]> {
     return this.gridViewport.GetCursorPaneSize(this.viewData);
   }
-  /** Takes the physical scroll position requested by a native page move. @returns Pending scroll offsets. */
+  /** Takes the physical scroll position requested by native cursor movement. @returns Pending scroll offsets. */
   TakePageScrollPosition(): ReturnType<CalcViewport["TakePageScrollPosition"]> {
     return this.gridViewport.TakePageScrollPosition();
   }

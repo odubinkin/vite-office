@@ -16,7 +16,7 @@
         },
         {
           "path": "apps/office/src/sc/browser/controller/calc-cursor-selection.ts",
-          "marker": "NavigatePage"
+          "marker": "FollowCursor"
         },
         {
           "path": "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx",

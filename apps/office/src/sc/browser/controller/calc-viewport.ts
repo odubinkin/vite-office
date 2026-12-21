@@ -1,7 +1,10 @@
 /** @fileoverview Bounded browser scroll track for the active Calc grid window. */
+import { ScAddress } from "../../inc/address";
+import type { ScMergeAttr } from "../../inc/attrib";
+import { ATTR_MERGE } from "../../inc/scitems";
 import { SheetSplitMode } from "../../source/core/data/document.sheet-visibility";
 import type { ScSplitAxisDevice, ScSplitDevice } from "../../source/ui/view/tabview";
-import { GetFixedFollowOrigin } from "../../source/ui/view/tabview.page";
+import { GetFollowOrigin, type ScFollowMode } from "../../source/ui/view/tabview.page";
 import type { ScGridWindowSize } from "../../source/ui/view/viewdata.page";
 import type { ScTable } from "../../inc/table";
 import {
@@ -191,11 +194,12 @@ export class CalcViewport {
     return position;
   }
 
-  /** Aligns the viewport using the native page follow policy and the existing scroll tracks. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */
-  FollowPageCursor(
+  /** Aligns the viewport using the native cursor follow policy. @param mode - Command follow mode. @param view - Native view. @param old - Cursor before moving. @param target - New cursor or selection endpoint. @returns Whether scroll or pane state changed. */
+  FollowCursor(
     view: ScViewData,
     old: readonly [number, number],
     target: readonly [number, number],
+    mode: ScFollowMode,
   ): boolean {
     if (!this.client) return false;
     const { width, height, left, top } = this.client;
@@ -207,6 +211,15 @@ export class CalcViewport {
     const active = (right | bottom) as ScSplitPos;
     if (active !== part) view.SetActivePart(active);
     const size = this.GetCursorPaneSize(view);
+    const corner =
+      mode === "jump-end" && target[0] > view.GetRefStartX() && target[1] > view.GetRefStartY();
+    const jump = mode === "jump" || mode === "jump-end";
+    const merge = jump
+      ? (view
+          .GetDocument()
+          .GetPattern(new ScAddress(...target, view.CurrentTabForData()))
+          ?.GetItem(ATTR_MERGE) as ScMergeAttr | undefined)
+      : undefined;
     let x = left,
       y = top,
       changed = active !== part;
@@ -220,13 +233,31 @@ export class CalcViewport {
       const first =
         (leading ? leading.first : undefined) ??
         (horizontal ? this.current.firstColumn : this.current.firstRow);
-      const origin = GetFixedFollowOrigin(
+      const cellSize = !jump
+        ? 0
+        : horizontal
+          ? columnPixels(
+              table,
+              target[0],
+              target[0] + Math.max(1, merge?.GetColMerge() ?? 1) - 1,
+              axes.factor,
+            )
+          : rowPixels(
+              table,
+              target[1],
+              target[1] + Math.max(1, merge?.GetRowMerge() ?? 1) - 1,
+              axes.factor,
+            );
+      const origin = GetFollowOrigin(
         view,
         first,
         old[axis],
         target[axis],
         size[axis],
         horizontal,
+        mode,
+        cellSize,
+        corner,
       );
       if (origin === first) continue;
       const pixels = horizontal
