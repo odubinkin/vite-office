@@ -142,6 +142,26 @@ describe("popup keyboard ownership", /** Groups event ownership regressions. @re
     expect(fixture.execute).not.toHaveBeenCalled();
   });
 
+  it("wraps short child menus and continues from the pointer highlight before its timer fires", /** Uses a real nested popup with disabled entries and independent focus. @returns Nothing. */ () => {
+    const fixture = renderOwnedMenu();
+    openNestedMenu();
+    const beta = screen.getByRole("menuitem", { name: "Beta" });
+    const bravo = screen.getByRole("menuitem", { name: "Bravo" });
+    const disabled = screen.getByRole("menuitem", { name: "disabled" });
+    expect(beta).toHaveFocus();
+    fireEvent.keyDown(beta, { key: "ArrowUp" });
+    expect(bravo).toHaveFocus();
+    fireEvent.keyDown(bravo, { key: "ArrowDown" });
+    expect(beta).toHaveFocus();
+    fireEvent.mouseMove(disabled);
+    fireEvent.mouseMove(disabled);
+    expect(disabled).toHaveAttribute("data-popup-highlighted", "true");
+    expect(beta).toHaveFocus();
+    fireEvent.keyDown(beta, { key: "ArrowDown" });
+    expect(bravo).toHaveFocus();
+    expect(fixture.execute).not.toHaveBeenCalled();
+  });
+
   it("appends each nested typeahead key once", /** Verifies that bubbling does not duplicate the prefix. @returns Nothing. */ function consumesNestedPrefixOnce(): void {
     vi.useFakeTimers();
     const fixture = renderOwnedMenu();

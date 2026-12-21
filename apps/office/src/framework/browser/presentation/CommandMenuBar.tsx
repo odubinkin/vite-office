@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { popupKeyTarget, popupDestination, focusPopupEntry } from "./menu-popup-navigation";
 import { flushSync } from "react-dom";
 import {
   MenuPopupPointer,
@@ -228,7 +229,7 @@ function CommandMenuBarContent({
         `${idPrefix}-${menus[openMenuIndex]?.id}-menu`,
       );
       if (menu != null) {
-        if (pendingMenuPreselection.current) focusMenuItem(menu, "first");
+        if (pendingMenuPreselection.current) focusMenuItem(menu, "Home");
         else menu.focus();
       }
       pendingMenuPreselection.current = undefined;
@@ -253,7 +254,7 @@ function CommandMenuBarContent({
       pendingSubmenuFocus.current = undefined;
       const submenu = findOwnedPopup(rootRef.current as HTMLElement, "data-submenu", request.id);
       if (submenu != null) {
-        if (request.preSelectFirst) focusMenuItem(submenu, "first");
+        if (request.preSelectFirst) focusMenuItem(submenu, "Home");
         else submenu.focus();
       }
     },
@@ -354,7 +355,7 @@ function CommandMenuBarContent({
     /* istanbul ignore next -- This handler is installed only on elements inside a rendered menu. */
     if (menu === null) return;
     if (menu !== event.currentTarget) return;
-    const target = eventTarget === menu ? (selectedMenuItem(menu) ?? menu) : eventTarget;
+    const target = popupKeyTarget(menu, eventTarget, selectedMenuItem(menu)) ?? menu;
     const child = items.find(
       /** Resolves only this popup's original child resource. @param item - Actual placement. @returns Whether it is the selected native child. */
       (item): item is Extract<CommandMenuItemPlacement, { kind: "submenu" }> =>
@@ -374,17 +375,7 @@ function CommandMenuBarContent({
       event.key === "End"
     ) {
       event.preventDefault();
-      focusMenuItem(
-        menu,
-        event.key === "ArrowDown"
-          ? "next"
-          : event.key === "ArrowUp"
-            ? "previous"
-            : event.key === "Home"
-              ? "first"
-              : "last",
-        target,
-      );
+      focusMenuItem(menu, event.key, target);
     } else if (event.key === "Escape" || (event.key === "F6" && event.ctrlKey)) {
       event.preventDefault();
       closePopup(menu);
@@ -417,7 +408,7 @@ function CommandMenuBarContent({
           item,
         ) => item.textContent?.trim().toLocaleLowerCase().startsWith(typeahead.current),
       );
-      match?.focus();
+      if (match) focusPopupEntry(menu, match);
     }
   }
 
@@ -869,30 +860,9 @@ export function BindingsMenuCommand({
 }
 
 /** Selects direct children with native SkipDisabledInMenus=false. @param container - Active menu. @param direction - Requested move. @param current - Current item. @returns Nothing. */
-function focusMenuItem(
-  container: HTMLElement,
-  direction: "first" | "last" | "next" | "previous",
-  current?: HTMLElement,
-): void {
-  const items = [...container.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter(
-    /** Retains direct menu children, including disabled native commands. @param item - Menu item candidate. @returns Whether it belongs to this menu. */ (
-      item,
-    ) => item.closest('[role="menu"]') === container,
-  );
-  /* istanbul ignore next -- Every declared Writer menu contains an enabled or focusable item. */
-  if (items.length === 0) return;
-  const selected = current === container ? selectedMenuItem(container) : current;
-  const currentIndex = selected === undefined ? -1 : items.indexOf(selected);
-  const index =
-    direction === "first"
-      ? 0
-      : direction === "last"
-        ? items.length - 1
-        : direction === "next"
-          ? (currentIndex + 1 + items.length) % items.length
-          : ((currentIndex < 0 ? 0 : currentIndex) - 1 + items.length) % items.length;
-  const item = items[index] as HTMLElement;
+function focusMenuItem(container: HTMLElement, direction: string, current?: HTMLElement): void {
+  const item = popupDestination(container, direction, current);
+  if (!item) return;
   markMenuItem(container, item);
-  if (item.hasAttribute("disabled")) container.focus();
-  else item.focus();
+  focusPopupEntry(container, item);
 }

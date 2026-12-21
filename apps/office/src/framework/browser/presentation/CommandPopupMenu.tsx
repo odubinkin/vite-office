@@ -1,5 +1,11 @@
 /** @fileoverview Presents generated popup resources through the same original bindings clients as the menubar. */
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  popupKeyTarget,
+  popupDestination,
+  focusPopupEntry,
+  popupEntries,
+} from "./menu-popup-navigation";
 import { flushSync } from "react-dom";
 import {
   BindingsMenuCommand,
@@ -83,7 +89,7 @@ export function CommandPopupMenu({
         highlighted.current.get(owner)?.removeAttribute("data-popup-highlighted");
         highlighted.current.set(owner, entry);
         entry.dataset.popupHighlighted = "true";
-        if (entry.id === "") entry.id = `${owner.id}-item-${entries(owner).indexOf(entry)}`;
+        if (entry.id === "") entry.id = `${owner.id}-item-${popupEntries(owner).indexOf(entry)}`;
         owner.setAttribute("aria-activedescendant", entry.id);
       }
       stopTimer(closeTimers.current, Number(menu.dataset.popupDepth));
@@ -100,12 +106,12 @@ export function CommandPopupMenu({
       item: HTMLElement,
     ): void => {
       mark(menu, item);
-      if (item.hasAttribute("disabled")) menu.focus();
-      else item.focus();
+      focusPopupEntry(menu, item);
     },
     [mark],
   );
   const pendingChildFocus = useRef(false);
+  const preselect = useRef(false);
   const closeMenu = useCallback(
     /** Dismisses before restoring the connected previous owner; outside focus retains its new owner. @param restore - Whether to restore menu-owned focus. @returns Nothing. */ (
       restore = true,
@@ -155,14 +161,13 @@ export function CommandPopupMenu({
           `[data-popup-depth="${openPath.length}"]`,
         );
         menu?.focus();
-        const first = entries(menu).at(0);
+        const first = menu ? popupEntries(menu)[0] : undefined;
         if (preselect.current && menu !== null && first !== undefined) highlight(menu, first);
         preselect.current = false;
       }
     },
     [openPath, highlight],
   );
-  const preselect = useRef(false);
   /** Applies native HighlightChanged admission before creating a child window. @param item - Actual child resource. @param depth - Parent depth. @param trigger - Original parent entry. @param keyboard - Whether to select first child. @returns Nothing. */ function open(
     item: Extract<PopupMenuItemPlacement, { kind: "submenu" }>,
     depth: number,
@@ -246,17 +251,6 @@ export function CommandPopupMenu({
       menu.removeAttribute("aria-activedescendant");
     }
   }
-  /** Returns direct selectable entries in original resource order, including disabled commands by native default. @param menu - Actual menu owner. @returns Direct entries. */ function entries(
-    menu: HTMLElement | null,
-  ): HTMLElement[] {
-    return menu === null
-      ? []
-      : [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter(
-          /** Retains native selectable entries at this level. @param item - Entry. @returns Whether admitted. */ (
-            item,
-          ) => item.closest('[role="menu"]') === menu,
-        );
-  }
   /** Returns focus to the actual parent trigger while closing descendants. @param depth - Child depth. @param trigger - Actual owning parent button. @returns Nothing. */ function closeChild(
     depth: number,
     trigger: HTMLElement,
@@ -273,9 +267,7 @@ export function CommandPopupMenu({
     event.stopPropagation();
     const target = event.target as HTMLElement,
       menu = event.currentTarget,
-      list = entries(menu),
-      selected = list.includes(target) ? target : highlighted.current.get(menu),
-      index = list.indexOf(selected as HTMLElement);
+      selected = popupKeyTarget(menu, target, highlighted.current.get(menu));
     if (event.key === "Escape" || (event.key === "F6" && event.ctrlKey)) {
       event.preventDefault();
       if (depth === 0) closeMenu();
@@ -303,15 +295,7 @@ export function CommandPopupMenu({
       event.preventDefault();
     } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      const next =
-        event.key === "Home"
-          ? 0
-          : event.key === "End"
-            ? list.length - 1
-            : event.key === "ArrowDown"
-              ? (index + 1) % list.length
-              : (index < 0 ? list.length : index) - 1;
-      const item = list[(next + list.length) % list.length];
+      const item = popupDestination(menu, event.key, selected);
       if (item !== undefined) highlight(menu, item);
     }
   }

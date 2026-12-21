@@ -1,0 +1,74 @@
+/** @fileoverview Verifies the native scroll menu boundary policy using real keyboard focus and clipped popup geometry. */
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** Traverses a scrollable popup, checking the active entry after every step. @param page - Office page. @param menu - Mounted popup. @returns Completion. */
+async function travel(page: Page, menu: Locator) {
+  await expect(menu).toBeFocused();
+  const items = menu.locator('[role^="menuitem"]');
+  const count = await items.count();
+  expect(
+    await menu.evaluate(
+      /** Tests the physical scroll extent. @param el - Popup. @returns Whether clipped. */ (el) =>
+        el.scrollHeight > el.clientHeight,
+    ),
+  ).toBe(true);
+  const check =
+    /** Checks native highlight and full visibility. @param index - Expected resource position. @returns Completion. */ async (
+      index: number,
+    ) => {
+      const item = items.nth(index);
+      await expect(item).toHaveAttribute("data-popup-highlighted", "true", { timeout: 1200 });
+      await expect(item).toBeInViewport({ ratio: 0.99, timeout: 1200 });
+      if (await item.isDisabled()) await expect(menu).toBeFocused();
+      else await expect(item).toBeFocused();
+    };
+  await page.keyboard.press("ArrowUp");
+  await check(count - 1);
+  await page.keyboard.press("ArrowDown");
+  await check(count - 1);
+  await page.keyboard.press("Home");
+  await check(0);
+  await page.keyboard.press("ArrowUp");
+  await check(0);
+  for (let index = 1; index < count; ++index) {
+    await page.keyboard.press("ArrowDown");
+    await check(index);
+  }
+  await page.keyboard.press("Home");
+  await check(0);
+  await page.keyboard.press("End");
+  await check(count - 1);
+  for (let index = count - 2; index >= 0; --index) {
+    await page.keyboard.press("ArrowUp");
+    await check(index);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+}
+
+for (const suite of ["writer", "calc"]) {
+  test(`${suite} keeps keyboard travel within scroll menu boundaries`, /** Checks native menus at reduced height. @param fixtures - Browser fixture. @param fixtures.page - Office window. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 340 });
+    await page.goto("/" + suite);
+    const editor =
+      suite === "writer"
+        ? page.getByLabel("Writer document body", { exact: true })
+        : page.getByRole("grid");
+    await editor.focus();
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await travel(page, page.getByRole("menu", { name: "Edit menu", exact: true }));
+    await expect(editor).toBeFocused();
+  });
+}
+
+test("Calc sheet context menu scrolls disabled items into view", /** Checks a standalone popup. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 340 });
+  await page.goto("/calc");
+  const tab = page.getByRole("tab", { name: "Sheet1" });
+  await tab.click({ button: "right" });
+  await travel(page, page.getByRole("menu", { name: "Calc sheet context menu" }));
+});
