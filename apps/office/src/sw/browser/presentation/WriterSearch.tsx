@@ -424,7 +424,7 @@ export function WriterSearch({
   const field = (
     <input
       aria-label={findLabel}
-      data-writer-find-entry={dialog ? undefined : ""}
+      data-writer-find-entry=""
       aria-describedby={message ? statusId : undefined}
       aria-invalid={invalid || undefined}
       className={`${fieldStyle} aria-invalid:border-rose-500 aria-invalid:bg-rose-50`}
@@ -653,6 +653,7 @@ export function WriterSearch({
             <>
               <input
                 aria-label={text("replace-with", "Replace with")}
+                data-writer-find-entry=""
                 ref={replaceField}
                 list={replacementList}
                 className={fieldStyle}

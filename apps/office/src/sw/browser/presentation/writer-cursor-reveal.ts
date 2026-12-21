@@ -72,7 +72,7 @@ export function queueWriterCursorReveal(
 function revealFindMatch(host: HTMLElement): boolean {
   const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
   const active = host.ownerDocument.activeElement;
-  if (!canvas || !active?.closest("[data-writer-find-bar]")) return false;
+  if (!canvas || !active?.closest("[data-writer-find-bar], [data-writer-find-entry]")) return false;
   const selection = host.ownerDocument.getSelection();
   if (selection?.rangeCount && !selection.isCollapsed && host.contains(selection.focusNode)) {
     revealWriterRect(canvas, selection.getRangeAt(0).getBoundingClientRect());

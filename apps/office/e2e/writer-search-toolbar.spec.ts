@@ -1,6 +1,6 @@
 /** @fileoverview Verifies the Writer Find bar while its query owns browser focus. */
 import { expectCommandImages } from "./shared/command-images";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("Writer Find toolbar keeps icon commands and keyboard search focus", /** Drives the native repeat accelerator and Find All entry lifetime. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
@@ -59,6 +59,40 @@ test("Writer Find toolbar keeps icon commands and keyboard search focus", /** Dr
 test("Writer brings distant Find matches into the canvas without taking the query caret", /** Checks the first and last matches in a multipage document. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
   page,
 }) => {
+  const { canvas, visible } = await distantMatches(page);
+  const first = () => visible("needle first");
+  const last = () => visible("needle last");
+  await expect.poll(last).toBe(true);
+  await expect.poll(first).toBe(false);
+  await page.keyboard.press("Control+f");
+  const bar = page.getByRole("toolbar", { name: "Find", exact: true });
+  const query = bar.getByRole("combobox", { name: "Find", exact: true });
+  await query.fill("needle");
+  await query.press("Enter");
+  await expect(query).toBeFocused();
+  await expect.poll(first).toBe(true);
+  await query.press("F3");
+  await expect(query).toBeFocused();
+  await expect.poll(last).toBe(true);
+  await query.press("Shift+F3");
+  await expect.poll(first).toBe(true);
+  await bar.getByRole("button", { name: "Find Next", exact: true }).click();
+  await expect.poll(last).toBe(true);
+  const scroll = () =>
+    canvas.evaluate(
+      /** Reads the actual canvas scroll offset. @param node - Canvas. @returns Vertical position. */ (
+        node,
+      ) => node.scrollTop,
+    );
+  const before = await scroll();
+  await query.fill("absent");
+  await query.press("Enter");
+  await expect(bar.getByRole("status")).toHaveText("Search key not found");
+  expect(await scroll()).toBe(before);
+});
+
+/** Inserts searchable text across three pages. @param page - Writer window. @returns Document and line visibility probe. */
+async function distantMatches(page: Page) {
   await page.goto("/writer");
   const canvas = page.getByRole("region", { name: "Writer document canvas" });
   const body = page.getByLabel("Writer document body", { exact: true });
@@ -91,33 +125,63 @@ test("Writer brings distant Find matches into the canvas without taking the quer
       },
       text,
     );
+  return { body, canvas, visible };
+}
+
+test("Writer reveals distant matches when Enter is pressed in the search and replacement fields", /** Exercises the command while a text input owns the browser selection. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  const { body, visible } = await distantMatches(page);
   const first = () => visible("needle first");
   const last = () => visible("needle last");
   await expect.poll(last).toBe(true);
-  await expect.poll(first).toBe(false);
-  await page.keyboard.press("Control+f");
-  const bar = page.getByRole("toolbar", { name: "Find", exact: true });
-  const query = bar.getByRole("combobox", { name: "Find", exact: true });
+  await page.keyboard.press("Control+h");
+  const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+  const query = dialog.getByLabel("Find", { exact: true });
+  const replacement = dialog.getByLabel("Replace with", { exact: true });
   await query.fill("needle");
   await query.press("Enter");
   await expect(query).toBeFocused();
-  await expect.poll(first).toBe(true);
-  await query.press("F3");
-  await expect(query).toBeFocused();
-  await expect.poll(last).toBe(true);
-  await query.press("Shift+F3");
-  await expect.poll(first).toBe(true);
-  await bar.getByRole("button", { name: "Find Next", exact: true }).click();
-  await expect.poll(last).toBe(true);
+  await expect.poll(first, { timeout: 2500 }).toBe(true);
+  await replacement.fill("changed");
+  await replacement.press("Enter");
+  await expect(replacement).toBeFocused();
+  await expect.poll(last, { timeout: 2500 }).toBe(true);
+  await dialog.getByRole("button", { name: "Replace", exact: true }).click();
+  await expect.poll(first, { timeout: 2500 }).toBe(true);
+  await expect(body).toContainText("changed last");
+});
+
+test("Writer Replace All keeps the distant insertion point and canvas origin", /** Checks the saved cursor when both preceding matches change length. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  const { body, canvas, visible } = await distantMatches(page);
+  await expect
+    .poll(
+      /** Checks the initial insertion line. @returns Visibility. */ () => visible("needle last"),
+    )
+    .toBe(true);
+  await page.keyboard.press("Control+h");
+  const dialog = page.getByRole("dialog", { name: "Find and Replace", exact: true });
+  await dialog.getByLabel("Find", { exact: true }).fill("needle");
+  await dialog.getByLabel("Replace with", { exact: true }).fill("substitution");
   const scroll = () =>
     canvas.evaluate(
-      /** Reads the actual canvas scroll offset. @param node - Canvas. @returns Vertical position. */ (
-        node,
-      ) => node.scrollTop,
+      /** Reads the canvas origin. @param node - Canvas. @returns Offset. */ (node) =>
+        node.scrollTop,
     );
   const before = await scroll();
-  await query.fill("absent");
-  await query.press("Enter");
-  await expect(bar.getByRole("status")).toHaveText("Search key not found");
+  await dialog.getByRole("button", { name: "Replace All", exact: true }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Search key replaced 2 times.");
+  await page.keyboard.press("Escape");
+  await expect(body).toBeFocused();
+  await expect
+    .poll(
+      /** Checks the restored insertion line. @returns Visibility. */ () =>
+        visible("substitution last"),
+    )
+    .toBe(true);
   expect(await scroll()).toBe(before);
+  await page.keyboard.type("!");
+  await expect(body).toContainText("substitution last!");
 });
