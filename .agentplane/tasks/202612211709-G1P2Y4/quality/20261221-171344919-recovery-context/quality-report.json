@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211709-G1P2Y4",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:13:44.919Z",
+  "verdict": "pass",
+  "summary": "Calc status controls follow native press and zoom hit handling.",
+  "evaluated_sha": "db04171ee772d5e059d744b8e24aafbcccc07b96",
+  "blueprint_digest": "731b9d273c64db05ee0a8937ce3b4472f2e05c2e3a8899100be8f772414025d6",
+  "findings": [
+    "Reproduced five failures before the change, now passing alongside Shift+F10 menu and conditional icon zoom checks."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211709-G1P2Y4/README.md",
+    "apps/office/e2e/calc/status-controls.spec.ts",
+    "apps/office/e2e/calc/zoom-status.spec.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Chrome coverage exercises desktop input at two viewport widths."
+  ]
+}
