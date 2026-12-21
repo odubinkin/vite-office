@@ -164,27 +164,12 @@ function inlineCaret(paragraph: HTMLElement, offset: number, vertical: boolean):
   );
 }
 
-/** Moves through paragraphs and then through boxes covering the same inline coordinate, including row spans and follow frames. @param source - Current text frame. @param down - Travel direction. @param x - Device coordinate within the viewport, omitted for logical order. @param selecting - Whether a box selection spans multiple cells. @returns Next text frame, if present. */
-function adjacentFrame(
-  source: HTMLElement,
-  down: boolean,
-  x: number | undefined,
-  selecting = false,
-): HTMLElement | undefined {
-  const cell = source.closest("[data-writer-table-box]");
-  const table = source.closest<HTMLElement>("[data-writer-table-node]");
+/** Walks visible frames of the current body, fly or page story without visiting repeated table headings. @param source - Current frame. @param down - Forward travel. @yields Adjacent text frames in reading order. */
+function* adjacentTextFrames(source: HTMLElement, down: boolean): Generator<HTMLElement> {
   const host = source.closest("[data-writer-editing-host]");
   if (!host) return;
   const story = "[data-writer-page-story], [data-writer-fly-frame], [data-writer-editing-host]";
   const scope = source.closest(story);
-  const tableVertical = table && writingMode(table) !== "horizontal-tb";
-  const start = tableVertical ? "top" : "left",
-    end = tableVertical ? "bottom" : "right";
-  const bounds = cell?.getBoundingClientRect();
-  const middle =
-    bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
-      ? (bounds[start] + bounds[end]) / 2 - table.getBoundingClientRect()[start]
-      : undefined;
   const walker = source.ownerDocument.createTreeWalker(host, NodeFilter.SHOW_ELEMENT, {
     /** Visits only text frames. @param node - Candidate element. @returns Traversal decision. */
     acceptNode(node) {
@@ -198,9 +183,30 @@ function adjacentFrame(
     const frame = down ? walker.nextNode() : walker.previousNode();
     if (!(frame instanceof HTMLElement)) return;
     if (frame.closest(story) !== scope) continue;
+    if (!frame.closest('[data-writer-repeated-headline="true"]')) yield frame;
+  }
+}
+
+/** Moves through paragraphs and then through boxes covering the same inline coordinate, including row spans and follow frames. @param source - Current text frame. @param down - Travel direction. @param x - Device coordinate within the viewport, omitted for logical order. @param selecting - Whether a box selection spans multiple cells. @returns Next text frame, if present. */
+function adjacentFrame(
+  source: HTMLElement,
+  down: boolean,
+  x: number | undefined,
+  selecting = false,
+): HTMLElement | undefined {
+  const cell = source.closest("[data-writer-table-box]");
+  const table = source.closest<HTMLElement>("[data-writer-table-node]");
+  const tableVertical = table && writingMode(table) !== "horizontal-tb";
+  const start = tableVertical ? "top" : "left",
+    end = tableVertical ? "bottom" : "right";
+  const bounds = cell?.getBoundingClientRect();
+  const middle =
+    bounds && table && !table.parentElement?.closest("[data-writer-table-box]")
+      ? (bounds[start] + bounds[end]) / 2 - table.getBoundingClientRect()[start]
+      : undefined;
+  for (const frame of adjacentTextFrames(source, down)) {
     const owner = frame.closest<HTMLElement>("[data-writer-table-node]");
     if (!owner) return cell || x !== undefined ? frame : undefined;
-    if (frame.closest('[data-writer-repeated-headline="true"]')) continue;
     if (x === undefined) return frame;
     // lcl_UpDown follows the content chain across table boundaries. A nested
     // frame uses the real inline coordinate rather than its parent box centre.
@@ -315,13 +321,85 @@ function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forw
   return { point: { ...point, offset }, x: undefined };
 }
 
-/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @returns A destination, null at a consumed edge, or undefined for browser movement. */
+const textSegmenters = {
+  word: new Intl.Segmenter(undefined, { granularity: "word" }),
+  sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
+};
+
+const wordSpace = /[\p{White_Space}\u200b]/u;
+
+/** Uses Writer's ANYWORD_IGNOREWHITESPACES stops, including punctuation. @param text - Visible paragraph. @param offset - UTF16 caret. @param forward - Logical direction. @returns Word boundary, or undefined when moving out of this paragraph. */
+export function writerWordStop(text: string, offset: number, forward: boolean): number | undefined {
+  const segments = textSegmenters.word.segment(text);
+  if (forward) {
+    const part = segments.containing(offset);
+    if (!part) return;
+    let next = part.index + part.segment.length;
+    while (next < text.length && wordSpace.test(text.charAt(next))) next++;
+    return next;
+  }
+  if (!offset) return;
+  while (offset > 0 && wordSpace.test(text.charAt(offset - 1))) offset--;
+  return segments.containing(offset - 1)?.index ?? 0;
+}
+
+/** Selection and visible-text context for a word or paragraph command. */
+interface ModifiedTravel {
+  readonly extend: boolean;
+  readonly text: (point: WriterCursorPosition) => string | undefined;
+}
+
+/** Follows SwWrtShell word and paragraph commands in text order across table boxes and page fragments. @param frame - Current text projection. @param point - Current view offset. @param key - Logical key. @param travel - Selection mode and visible paragraph reader. @returns Destination or a consumed document edge. */
+function modifiedTarget(
+  frame: HTMLElement,
+  point: WriterCursorPosition,
+  key: string,
+  travel: ModifiedTravel,
+) {
+  const text = travel.text(point);
+  if (text === undefined) return null;
+  const word = key === "ArrowRight" || key === "ArrowLeft";
+  const forward = word ? (key === "ArrowRight") !== (frame.dir === "rtl") : key === "ArrowDown";
+  const edge = forward ? text.length : 0;
+  const local = word
+    ? writerWordStop(text, point.offset, forward)
+    : (!forward || travel.extend) && point.offset !== edge
+      ? edge
+      : undefined;
+  if (local !== undefined)
+    return { point: { ...point, inFrontOfLabel: false, offset: local }, x: undefined };
+  // NxtWrd and PrvWrd skip empty text nodes, unlike GoCurrPara and GoNextPara.
+  let lastEmpty: WriterCursorPosition | undefined;
+  for (const adjacent of adjacentTextFrames(frame, forward)) {
+    if (adjacent.dataset.writerParagraphId === point.paragraphId) continue;
+    const caret = getWriterTextCaretPoint(adjacent, 0);
+    const target = getWriterDomPosition(caret.node, caret.offset);
+    if (!target) return null;
+    const value = travel.text(target);
+    if (value === undefined) return null;
+    if (word && !value.length) {
+      lastEmpty = target;
+      continue;
+    }
+    let offset = 0;
+    if (word) {
+      if (forward) while (offset < value.length && wordSpace.test(value.charAt(offset))) offset++;
+      else offset = value.length;
+    } else if (forward && travel.extend) offset = value.length;
+    return { point: { ...target, offset }, x: undefined };
+  }
+  // Right/Left has already reached the last empty node when the story ends.
+  return lastEmpty ? { point: lastEmpty, x: undefined } : null;
+}
+
+/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @param modified - Word and paragraph movement context. @returns A destination, null at a consumed edge, or undefined for browser movement. */
 export function writerArrowTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
   key: string,
   retainedX: number | undefined,
   selecting: boolean,
+  modified?: ModifiedTravel,
 ) {
   // SwEditWin::KeyInput rotates text arrows, but box selections follow the
   // table's writing mode even if individual cells use a different one.
@@ -344,6 +422,7 @@ export function writerArrowTarget(
         };
     key = rotation[key as keyof typeof rotation] ?? key;
   }
+  if (modified) return modifiedTarget(source, point, key, modified);
   if (key === "ArrowUp" || key === "ArrowDown") {
     return verticalTarget(source, point, key === "ArrowDown", retainedX, selecting) ?? null;
   }
@@ -363,11 +442,6 @@ export function writerArrowTarget(
   if (position) return { point: position, x: undefined };
 }
 
-const clickSegmenters = {
-  word: new Intl.Segmenter(undefined, { granularity: "word" }),
-  sentence: new Intl.Segmenter(undefined, { granularity: "sentence" }),
-};
-
 /** Resolves the four-click cycle from SwEditWin::MouseButtonDown against the entire visible paragraph.
  * @param text - Paragraph text across all fragments.
  * @param offset - Hit in UTF-16 view coordinates.
@@ -383,7 +457,7 @@ export function writerClickRange(
   if (count === 4) return [0, text.length];
   if (count === 1 || !text) return [offset, offset];
   const granularity = count === 2 ? "word" : "sentence";
-  const part = clickSegmenters[granularity]
+  const part = textSegmenters[granularity]
     .segment(text)
     .containing(Math.min(offset, text.length - 1));
   if (!part) return [offset, offset];

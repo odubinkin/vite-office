@@ -220,3 +220,75 @@ test("Writer screen travel retains the table column and reverses multiple steps"
   await page.keyboard.insertText("Here");
   await expect(first).toHaveText("StartHere");
 });
+
+test("Writer modified arrows distinguish word stops from empty paragraph stops", /** Checks logical travel across the end of a table row. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = "Row 1 column 1 paragraph 1",
+    empty = "Row 1 column 2 paragraph 1",
+    next = "Row 2 column 1 paragraph 1";
+  await page.getByLabel(next, { exact: true }).click();
+  await page.keyboard.type("  gamma delta");
+  await page.getByLabel(first, { exact: true }).click();
+  await page.keyboard.type("alpha beta");
+  for (const [key, label, offset] of [
+    ["Control+ArrowLeft", first, 6],
+    ["Control+ArrowRight", first, 10],
+    ["Control+ArrowRight", next, 2],
+    ["Control+ArrowUp", next, 0],
+    ["Control+ArrowUp", empty, 0],
+    ["Control+ArrowDown", next, 0],
+    ["Control+ArrowLeft", first, 10],
+    ["Control+ArrowDown", empty, 0],
+    ["Control+ArrowUp", first, 0],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect.poll(() => caret(page), { timeout: 2000 }).toBe(label);
+    expect(await page.evaluate(() => getSelection()?.focusOffset)).toBe(offset);
+  }
+  await page.keyboard.press("Control+Shift+ArrowRight");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("alpha ");
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("alpha beta");
+  await page.keyboard.press("Control+Shift+ArrowDown");
+  await expect(page.locator("[data-writer-editor-selected]")).toHaveCount(2, { timeout: 2000 });
+});
+
+test("Writer modified arrows cross the body boundary and preserve backward word selections", /** Verifies the shell position through subsequent replacement typing. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const last = "Row 2 column 2 paragraph 1";
+  const cell = page.getByLabel(last, { exact: true });
+  await cell.click();
+  await page.keyboard.type("one two");
+  await page.keyboard.press("Control+ArrowDown");
+  await expect.poll(() => caret(page), { timeout: 2000 }).toBe("Writer document text");
+  await page.keyboard.type("body text");
+  await page.keyboard.press("Control+ArrowUp");
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect.poll(() => caret(page), { timeout: 2000 }).toBe(last);
+  await page.keyboard.press("Control+Shift+ArrowLeft");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("two");
+  await page.keyboard.type("end");
+  await expect(cell).toHaveText("one end");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect.poll(() => caret(page), { timeout: 2000 }).toBe("Writer document text");
+  await page.keyboard.press("Control+Shift+ArrowRight");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("body ");
+});
+
+test("Writer word travel reaches the outermost empty paragraph at each document edge", /** Exercises a fully empty table and the final body paragraph. @param fixtures - Browser. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await insertTable(page);
+  const first = "Row 1 column 1 paragraph 1";
+  await page.getByLabel(first, { exact: true }).click();
+  await page.keyboard.press("Control+ArrowRight");
+  await expect.poll(() => caret(page), { timeout: 2000 }).toBe("Writer document text");
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect.poll(() => caret(page), { timeout: 2000 }).toBe(first);
+  await page.keyboard.type("begin");
+  await expect(page.getByLabel(first, { exact: true })).toHaveText("begin");
+});

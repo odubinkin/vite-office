@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   BrowserWriterPointerSelectionController,
   writerClickRange,
+  writerWordStop,
+  writerArrowTarget,
   extendWriterClickSelection,
   getBrowserWriterCaretFromPoint,
 } from "./writer-geometry";
@@ -149,4 +151,41 @@ it("preserves the entire original unit when a drag reverses across nodes", /** C
     mark: origin.mark,
     point: after.point,
   });
+});
+
+it("keeps punctuation stops and ignores Writer whitespace in both directions", /** Exercises UTF16 offsets with nonbreaking and zero width spaces. @returns Nothing. */ () => {
+  const value = "один,\u00a0\u200b два 😀";
+  for (const [before, after] of [
+    [0, 4],
+    [4, 8],
+    [8, 12],
+    [12, 14],
+  ] as const) {
+    expect(writerWordStop(value, before, true)).toBe(after);
+    expect(writerWordStop(value, after, false)).toBe(before);
+  }
+  expect(writerWordStop(value, 0, false)).toBeUndefined();
+  expect(writerWordStop(value, value.length, true)).toBeUndefined();
+});
+
+it("uses complete paragraph text across page fragments without entering another story", /** Checks paragraph stops, word travel, skipped repeated headings and story boundaries. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML =
+    '<p data-writer-paragraph-id="one" data-writer-fragment-start="0">first </p><aside data-writer-page-story><p data-writer-paragraph-id="header">header</p></aside><p data-writer-paragraph-id="one" data-writer-fragment-start="6">second</p><div data-writer-repeated-headline="true"><p data-writer-paragraph-id="repeat">repeat</p></div><p data-writer-paragraph-id="two">body</p>';
+  const source = host.firstElementChild as HTMLElement;
+  const point = { paragraphId: "one", offset: 2 };
+  const movement = {
+    extend: false,
+    text: (p: { paragraphId: string }) => (p.paragraphId === "one" ? "first second" : "body"),
+  };
+  expect(writerArrowTarget(source, point, "ArrowRight", undefined, false, movement)).toMatchObject({
+    point: { paragraphId: "one", offset: 6 },
+  });
+  expect(writerArrowTarget(source, point, "ArrowDown", undefined, false, movement)).toMatchObject({
+    point: { paragraphId: "two", offset: 0 },
+  });
+  expect(
+    writerArrowTarget(source, point, "ArrowDown", undefined, false, { ...movement, extend: true }),
+  ).toMatchObject({ point: { paragraphId: "one", offset: 12 } });
 });

@@ -396,11 +396,19 @@ export class BrowserWriterEditWindow {
         }
         return;
       }
-      if (
-        event.key.startsWith("Arrow") &&
+      const verticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+      const macParagraph =
+        verticalArrow &&
+        event.altKey &&
         !event.ctrlKey &&
         !event.metaKey &&
-        !event.altKey &&
+        /Mac/.test(this.environment.document.defaultView?.navigator.platform ?? "");
+      const documentArrow = verticalArrow && event.metaKey && !event.ctrlKey && !event.altKey;
+      if (
+        event.key.startsWith("Arrow") &&
+        !documentArrow &&
+        (!event.altKey || macParagraph) &&
+        !event.defaultPrevented &&
         !event.nativeEvent.isComposing
       ) {
         const selection = this.selectionMapper.Read();
@@ -416,6 +424,9 @@ export class BrowserWriterEditWindow {
               ? previous.x
               : undefined,
             event.shiftKey && shell.IsTableMode(),
+            event.ctrlKey || event.metaKey || macParagraph
+              ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) }
+              : undefined,
           );
           if (target !== undefined) event.preventDefault();
           if (typeof target === "string") {
@@ -442,13 +453,16 @@ export class BrowserWriterEditWindow {
         this.SynchronizeSelection();
         this.editWindow.SelectAll();
       } else if (
-        (event.key === "Home" || event.key === "End") &&
+        (documentArrow || event.key === "Home" || event.key === "End") &&
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
         !event.nativeEvent.isComposing
       ) {
         if (this.SynchronizeSelection()) {
-          this.editWindow.MoveSectionBoundary(event.key === "Home", event.shiftKey);
+          this.editWindow.MoveSectionBoundary(
+            event.key === "Home" || event.key === "ArrowUp",
+            event.shiftKey,
+          );
           this.RevealTravel();
           event.preventDefault();
         }
@@ -1096,6 +1110,15 @@ export class BrowserWriterEditWindow {
     return getWriterDomPosition(caret.node, caret.offset);
   }
 
+  /** Reads visible text across page breaks and hidden deletions. @param point - Projected endpoint. @returns Complete visible paragraph. */
+  private ParagraphText(point: WriterCursorSelection["point"]): string | undefined {
+    if (point.nodeIndex === undefined) return;
+    const node = this.editWindow.GetDoc().GetNodes().at(point.nodeIndex)?.GetTextNode();
+    if (!node) return;
+    const merge = GetRedlineMerge(node);
+    return merge?.first === node ? merge.text : node.GetText();
+  }
+
   /** Resolves a whole unit in paragraph coordinates even across split frames. @param event - Device hit. @param clicks - Initial click count. @returns Forward range when the hit belongs to text. */
   private ClickUnit(
     event: MouseEvent,
@@ -1103,10 +1126,8 @@ export class BrowserWriterEditWindow {
   ): Required<WriterCursorSelection> | undefined {
     const hit = this.GetViewPositionAtPoint(event.clientX, event.clientY);
     if (hit?.nodeIndex === undefined || hit.inFrontOfLabel) return undefined;
-    const node = this.editWindow.GetDoc().GetNodes().at(hit.nodeIndex)?.GetTextNode();
-    if (!node) return undefined;
-    const merge = GetRedlineMerge(node);
-    const text = merge?.first === node ? merge.text : node.GetText();
+    const text = this.ParagraphText(hit);
+    if (text === undefined) return;
     const [start, end] = writerClickRange(text, hit.offset, clicks);
     return { point: { ...hit, offset: end }, mark: { ...hit, offset: start } };
   }
