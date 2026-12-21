@@ -1,10 +1,10 @@
 ---
 id: "202612211655-TARPFS"
 title: "Audit Calc sheet tab selection and scrolling"
-status: "TODO"
+status: "DOING"
 priority: "med"
 owner: "CODER"
-revision: 4
+revision: 5
 origin:
   system: "manual"
 depends_on: []
@@ -23,11 +23,21 @@ verification:
   note: null
   attempts: 0
 commit: null
-comments: []
-events: []
+comments:
+  -
+    author: "CODER"
+    body: "Start: compare sheet tab controls and selection behavior against native Calc and VCL."
+events:
+  -
+    type: "status"
+    at: "2026-12-21T16:56:27.941Z"
+    author: "CODER"
+    from: "TODO"
+    to: "DOING"
+    note: "Start: compare sheet tab controls and selection behavior against native Calc and VCL."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:56:09.303Z"
-doc_updated_by: "PLANNER"
+doc_updated_at: "2026-12-21T16:56:27.941Z"
+doc_updated_by: "CODER"
 description: "Compare connected sheet tabs with Calc and VCL including modifiers, pointer selection, tab strip visibility and navigation. Correct existing behavior without adding controls, changing dialogs or touching file flows."
 sections:
   Summary: |-
