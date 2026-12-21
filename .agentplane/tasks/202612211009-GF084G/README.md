@@ -1,10 +1,11 @@
 ---
 id: "202612211009-GF084G"
 title: "Align Writer Table panel More Options command and distinguish the object toolbar"
-status: "DOING"
+result_summary: "Aligned Writer table panel button naming and verified existing command dispatch."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/writer-native-table-selection.spec.ts"
   findings:
     - "The title bar and the object toolbar have their own distinct accessible names and activation paths."
-commit: null
+commit:
+  hash: "a1ccdfa93dbb9f1bbf470e29225120eac6a2bac4"
+  message: "🐛 GF084G code: distinguish Writer table panel options from the table toolbar command"
 comments:
   -
     author: "CODER"
     body: "Start: use the shared panel title button for Writer table properties and update affected selectors."
+  -
+    author: "CODER"
+    body: "Verified: Writer Table panel More Options and contextual toolbar commands remain distinct and keyboard accessible."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a1ccdfa93 with 164 focused unit checks and 9 Chromium scenarios, scoped lint, typecheck and whitespace review."
+  -
+    type: "status"
+    at: "2026-12-21T10:14:26.972Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer Table panel More Options and contextual toolbar commands remain distinct and keyboard accessible."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:13:18.129Z"
+doc_updated_at: "2026-12-21T10:14:26.972Z"
 doc_updated_by: "CODER"
 description: "Use the native panel title control in TableEditPanel and migrate its direct consumers in approximately 46 focused Writer unit and browser test files to identify the panel toolbox. Keep object toolbar and dialog names unchanged."
 sections:
