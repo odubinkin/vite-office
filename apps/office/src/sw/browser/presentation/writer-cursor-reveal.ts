@@ -1,6 +1,7 @@
 /** @fileoverview Reveals Writer's projected native cursor after a browser paint. */
-import { useEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { SvxSearchCmd } from "../../../svl/inc/srchitem";
+import type { SwDoc } from "../../source/core/doc/doc";
 import type { WriterSearchFeedback } from "../../source/uibase/uiview/viewsrch";
 
 const flyNameAttributes = [
@@ -68,5 +69,76 @@ export function useWriterSearchCursorReveal(
       return queueWriterCursorReveal(host);
     },
     [feedback, host],
+  );
+}
+
+/** Mirrors SwView::CalcPt for default cursor movement in a clipped browser canvas. @param start - Cursor start relative to the viewport. @param extent - Cursor size. @param size - Visible axis length. @returns Delta on this axis. */
+function revealDelta(start: number, extent: number, size: number): number {
+  if (size <= 0 || (start >= 0 && start + extent <= size)) return 0;
+  // sw/inc/view.hxx specifies 30 percent for nScrollX and nScrollY.
+  const margin = size * 0.3;
+  if (extent + margin > size) return start - Math.max(0, (size - extent) / 2);
+  return start < 0 ? Math.floor(start - margin) : Math.ceil(start + extent - size + margin);
+}
+
+/** Makes just the selection focus visible in the document canvas. @param host - Painted Writer body. @returns Nothing. */
+function revealWriterCaret(host: HTMLElement): void {
+  const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+  const selection = host.ownerDocument.getSelection();
+  const point = selection?.focusNode;
+  if (!canvas || !point || !selection || !host.contains(point)) return;
+  const range = host.ownerDocument.createRange();
+  range.setStart(point, selection.focusOffset);
+  range.collapse(true);
+  let caret = range.getBoundingClientRect?.();
+  // A new empty paragraph has no text range, but its line box is already painted.
+  if (
+    !caret?.height &&
+    point instanceof HTMLElement &&
+    point.hasAttribute("data-writer-paragraph-id") &&
+    !point.textContent
+  )
+    caret = point.getBoundingClientRect();
+  if (!caret?.height) return;
+  const clip = canvas.getBoundingClientRect();
+  const dy = revealDelta(
+    caret.top - clip.top - canvas.clientTop,
+    caret.height,
+    canvas.clientHeight,
+  );
+  const dx = revealDelta(
+    caret.left - clip.left - canvas.clientLeft,
+    caret.width,
+    canvas.clientWidth,
+  );
+  if (dy) canvas.scrollTop += dy;
+  if (dx) canvas.scrollLeft += dx;
+}
+
+/** Follows focused body edits after the measurement pass has projected the new physical pages. @param host - Writer body. @param document - Current Writer document. @param revision - Native document revision. @returns Nothing. */
+export function useWriterEditReveal(
+  host: RefObject<HTMLElement | null>,
+  document: SwDoc,
+  revision: number,
+): void {
+  const previous = useRef({ document, revision });
+  useLayoutEffect(
+    /** Leaves initial mounting and passive viewport changes untouched. @returns Scheduled frame cleanup. */ () => {
+      const last = previous.current;
+      previous.current = { document, revision };
+      if (last.document !== document || last.revision === revision) return;
+      const body = host.current;
+      const browser = body?.ownerDocument.defaultView;
+      if (!body || !browser) return;
+      const frame = browser.requestAnimationFrame(
+        /** Checks focus after layout so other editing hosts keep their own viewport. @returns Nothing. */ () => {
+          if (host.current === body && body.ownerDocument.activeElement === body)
+            revealWriterCaret(body);
+        },
+      );
+      return /** Cancels a stale revision. @returns Nothing. */ () =>
+        browser.cancelAnimationFrame(frame);
+    },
+    [host, document, revision],
   );
 }

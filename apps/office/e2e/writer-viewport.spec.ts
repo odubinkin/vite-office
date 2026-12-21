@@ -25,3 +25,163 @@ test("adding a comment to a long paragraph retains the body viewport", /** Exerc
   await expect(body).toBeFocused();
   expect(await scroll()).toBe(before);
 });
+
+test("typing and redoing a multi-page insertion reveal the actual caret line", /** Checks caret bounds against the clipped document canvas after repagination. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  const visible =
+    /** Reads the projected insertion line in the actual scroll port. @returns Whether the insertion line is visible. */ () =>
+      canvas.evaluate(
+        /** Reads a collapsed range at the selection focus. @param element - Canvas. @returns Visible caret. */ (
+          element,
+        ) => {
+          const sel = element.ownerDocument.getSelection();
+          if (!sel?.focusNode || !element.contains(sel.focusNode)) return false;
+          const range = element.ownerDocument.createRange();
+          range.setStart(sel.focusNode, sel.focusOffset);
+          range.collapse(true);
+          const rect = range.getBoundingClientRect(),
+            clip = element.getBoundingClientRect();
+          return rect.height > 0 && rect.top >= clip.top && rect.bottom <= clip.bottom;
+        },
+      );
+  await page.keyboard.insertText("Printed line\n".repeat(112) + "Last line");
+  await expect(body.locator("[data-writer-page]").nth(2)).toBeVisible();
+  await expect.poll(visible, { timeout: 3000 }).toBe(true);
+  await page.keyboard.press("Control+z");
+  await expect(body).not.toContainText("Last line");
+  await page.keyboard.press("Control+y");
+  await expect(body).toContainText("Last line");
+  await expect.poll(visible, { timeout: 3000 }).toBe(true);
+  await page.keyboard.insertText("!");
+  await expect(body).toContainText("Last line!");
+  await expect.poll(visible).toBe(true);
+});
+test("editing and formatting on a later page leave the same visible line in place", /** Checks Writer selection and scroll after commands in a split paragraph. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Rendered line\n".repeat(110) + "Current line");
+  const last = body.locator("[data-writer-paragraph-id]").last();
+  await expect(last).toContainText("Current line");
+  await last.click({ position: { x: 15, y: 10 } });
+  await page.keyboard.press("End");
+  const top = /** Reads scroll position. @returns Canvas offset. */ () =>
+    canvas.evaluate(
+      /** Reads scroll. @param el - Canvas. @returns Scroll position. */ (el) => el.scrollTop,
+    );
+  await canvas.evaluate(
+    /** Positions the entire line inside the canvas. @param el - Document canvas. @returns Nothing. */ (
+      el,
+    ) => {
+      el.scrollTop -= 65;
+    },
+  );
+  const before = await top();
+  expect(before).toBeGreaterThan(1000);
+  await page.keyboard.insertText("!");
+  await expect(last).toContainText("!");
+  expect(await top()).toBe(before);
+  await page.keyboard.press("Shift+Home");
+  await page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("button", { name: "Bold", exact: true })
+    .click();
+  await expect(last.locator("strong")).toContainText("!");
+  expect(await top()).toBe(before);
+  for (const label of ["Undo", "Redo"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(last.locator("strong")).toHaveCount(label === "Undo" ? 0 : 1);
+    expect(await top()).toBe(before);
+  }
+});
+
+test("toolbar redo brings a restored insertion back into view", /** Checks undo and redo on the standard toolbar after the body shrinks. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Body line\n".repeat(110) + "Restored text");
+  const end = body.locator("[data-writer-paragraph-id]").last();
+  await expect(end).toContainText("Restored text");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(body).not.toContainText("Restored text");
+  const redo = page.getByRole("button", { name: "Redo", exact: true });
+  await redo.click();
+  await expect(end).toContainText("Restored text");
+  await expect(end).toBeInViewport({ timeout: 3000 });
+  await expect(body).toBeFocused();
+});
+test("a new empty paragraph scrolls into view on a narrow screen", /** Checks a body caret with no text rect. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  await body.click({ position: { x: 180, y: 130 } });
+  await page.keyboard.insertText("Paragraph\n".repeat(80) + "End");
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await expect
+    .poll(
+      /** Waits for the insertion to scroll. @returns Offset. */ () =>
+        canvas.evaluate(
+          /** Reads scroll. @param el - Document canvas. @returns Offset. */ (el) => el.scrollTop,
+        ),
+    )
+    .toBeGreaterThan(600);
+  await canvas.evaluate(
+    /** Scrolls away from the active caret. @param el - Document canvas. @returns Nothing. */ (
+      el,
+    ) => {
+      el.scrollTop = 0;
+    },
+  );
+  await page.keyboard.press("Enter");
+  const empty = body.locator("[data-writer-paragraph-id]").last();
+  await expect(empty).toHaveText("");
+  await expect(empty).toBeInViewport({ timeout: 3000 });
+  await page.keyboard.insertText("Next");
+  await expect(empty).toHaveText("Next");
+});
+
+test("editing a clipped caret leaves Writer's default thirty percent scroll margin", /** Checks the native CalcPt offset against a real split paragraph. @param fixtures - Browser fixture. @param fixtures.page - Writer page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const body = page.getByLabel("Writer document body", { exact: true });
+  const canvas = page.getByRole("region", { name: "Writer document canvas" });
+  await body.click({ position: { x: 220, y: 130 } });
+  await page.keyboard.insertText("Printed line\n".repeat(112) + "Last");
+  const end = body.locator("[data-writer-paragraph-id]").last();
+  await expect(end).toContainText("Last");
+  await end.click();
+  await page.keyboard.press("End");
+  const offset =
+    /** Reads the caret line as a fraction of canvas height. @returns Relative top. */ () =>
+      canvas.evaluate(
+        /** Measures the current caret. @param el - Canvas. @returns Distance to top. */ (el) => {
+          const rect = el.ownerDocument.getSelection()?.getRangeAt(0).getBoundingClientRect();
+          if (!rect?.height) throw Error("No painted insertion line");
+          return (rect.top - el.getBoundingClientRect().top) / el.clientHeight;
+        },
+      );
+  await canvas.evaluate(
+    /** Clips only the top of the caret. @param el - Document canvas. @returns Nothing. */ (el) => {
+      const rect = el.ownerDocument.getSelection()?.getRangeAt(0).getBoundingClientRect();
+      if (!rect?.height) throw Error("No painted insertion line");
+      el.scrollTop += rect.top - el.getBoundingClientRect().top + 3;
+    },
+  );
+  expect(await offset()).toBeLessThan(0);
+  await page.keyboard.insertText("!");
+  await expect(end).toContainText("!");
+  await expect.poll(offset).toBeCloseTo(0.3, 2);
+});

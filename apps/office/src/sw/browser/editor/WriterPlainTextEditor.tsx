@@ -56,7 +56,7 @@ import type {
   SwTextFrameMeasurement,
   SwTextFrameSettings,
 } from "../../source/core/text/txtfrm";
-import { findWriterFlyElement } from "../presentation/writer-cursor-reveal";
+import { findWriterFlyElement, useWriterEditReveal } from "../presentation/writer-cursor-reveal";
 import { useWriterFlyLineMeasurement } from "./writer-fly-line-measurement";
 import {
   createWriterLineMeasurements,
@@ -271,6 +271,7 @@ export function WriterPlainTextEditor(props: WriterPlainTextEditorProps): React.
   const graphics = CollectGraphicLayoutFlyFrames(document);
   const flyChildren = CollectFlyAtFlyFrames(document, true);
   const modelRevision = document.GetDocumentStateManager().GetModelRevision();
+  useWriterEditReveal(rootElement, document, modelRevision);
   const tableWidths = new Map(
     CollectSplitFlyTables(document, anchored).map(
       /** Resolves measured fly tables within their actual print borders. @param fly - Bound fly and table. @returns Device width by original table. */
