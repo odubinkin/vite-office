@@ -169,10 +169,9 @@ it("mounted workbench passes actual row versus whole-table selection to native c
   expect(session.view.GetWrtShell().IsTableMode()).toBe(true);
   expect(session.view.GetWrtShell().HasWholeTabSelection()).toBe(false);
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Columns" }));
   expect(screen.getByRole("checkbox", { name: "Adapt table width" })).toBeDisabled();
@@ -181,10 +180,9 @@ it("mounted workbench passes actual row versus whole-table selection to native c
   fireEvent.click(screen.getByRole("menuitem", { name: "Select" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Select Table" }));
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Columns" }));
   expect(screen.getByRole("checkbox", { name: "Adapt table width" })).toBeEnabled();

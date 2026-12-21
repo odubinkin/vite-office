@@ -71,9 +71,9 @@ it.each([false, true])(
         expect(element).toHaveStyle({ width: "200px", marginRight: "0px" });
         expect(Number.parseFloat(element.style.marginLeft)).toBeGreaterThan(0);
         fireEvent.click(
-          within(
-            screen.getByRole("complementary", { name: "Writer properties sidebar" }),
-          ).getByRole("button", { name: "Table Properties" }),
+          within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+            name: "More Options",
+          }),
         );
         expect(screen.getByRole("radio", { name: "Right" })).toBeChecked();
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -90,10 +90,9 @@ it.each([false, true])(
         projection.mockRestore();
       }
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.click(screen.getByRole("radio", { name: "Center" }));
       fireEvent.click(screen.getByRole("button", { name: "OK" }));

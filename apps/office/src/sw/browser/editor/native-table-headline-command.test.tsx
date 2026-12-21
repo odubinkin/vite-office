@@ -53,10 +53,9 @@ it("actual Table Properties changes physical repeated headers and ODT while pres
     );
     expect(screen.getAllByRole("textbox", { name: "Row 1 column 1 paragraph 1" })).toHaveLength(3);
     fireEvent.click(
-      within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-        "button",
-        { name: "Table Properties" },
-      ),
+      within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+        name: "More Options",
+      }),
     );
     fireEvent.click(screen.getByRole("tab", { name: "Text Flow" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Repeat header" }));

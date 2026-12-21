@@ -64,10 +64,9 @@ it.each([false, true])(
       doc.GetUndoManager().Clear();
       render(<WriterWorkbench isActive view={session.view} />);
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.click(screen.getByRole("tab", { name: "Columns" }));
       const first = screen.getByRole("spinbutton", { name: "Column 1 width (cm)" }),
@@ -82,10 +81,9 @@ it.each([false, true])(
       expect(doc.GetUndoManager().GetUndoActionCount()).toBe(0);
       const scalar = vi.spyOn(table, "SetFormat");
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.click(screen.getByRole("tab", { name: "Columns" }));
       fireEvent.change(screen.getByRole("spinbutton", { name: "Column 1 width (cm)" }), {

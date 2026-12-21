@@ -63,10 +63,9 @@ function fixture() {
 /** Opens actual properties and its native Borders page. @returns Nothing. */
 function openBorders(): void {
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Borders" }));
 }

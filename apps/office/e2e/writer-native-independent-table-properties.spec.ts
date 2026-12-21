@@ -79,8 +79,8 @@ for (const viewport of [1280, 390]) {
       ];
     await geometry(page, original);
     await page
-      .getByRole("complementary", { name: "Writer properties sidebar" })
-      .getByRole("button", { name: "Table Properties", exact: true })
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
       .click();
     await page.getByRole("tab", { name: "Columns", exact: true }).click();
     for (const [i, value] of ["1.76", "1.76", "7.06"].entries())
@@ -95,15 +95,15 @@ for (const viewport of [1280, 390]) {
     await geometry(page, original);
     await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
     await page
-      .getByRole("complementary", { name: "Writer properties sidebar" })
-      .getByRole("button", { name: "Table Properties", exact: true })
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
       .click();
     await page.getByRole("button", { name: "OK", exact: true }).click();
     await geometry(page, original);
     await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
     await page
-      .getByRole("complementary", { name: "Writer properties sidebar" })
-      .getByRole("button", { name: "Table Properties", exact: true })
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
       .click();
     await page.getByRole("tab", { name: "Columns", exact: true }).click();
     await page.getByRole("spinbutton", { name: "Column 1 width (cm)", exact: true }).fill("2.54");
@@ -117,8 +117,8 @@ for (const viewport of [1280, 390]) {
     }
     await page.getByRole("button", { name: "Undo", exact: true }).click();
     await page
-      .getByRole("complementary", { name: "Writer properties sidebar" })
-      .getByRole("button", { name: "Table Properties", exact: true })
+      .getByRole("toolbar", { name: "Table options" })
+      .getByRole("button", { name: "More Options", exact: true })
       .click();
     await page.getByRole("spinbutton", { name: "Table width (cm)", exact: true }).fill("2.54");
     await page.getByRole("button", { name: "OK", exact: true }).click();

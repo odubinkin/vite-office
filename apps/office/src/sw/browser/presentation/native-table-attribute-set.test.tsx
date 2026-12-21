@@ -67,10 +67,9 @@ it.each([false, true])(
       doc.GetUndoManager().Clear();
       render(<WriterWorkbench isActive view={session.view} />);
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       changeControls();
       fireEvent.click(screen.getByRole("button", { name: "Reset" }));
@@ -90,10 +89,9 @@ it.each([false, true])(
       const attrs = vi.spyOn(shell, "SetTableAttr"),
         scalar = vi.spyOn(table, "SetFormat");
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       changeControls();
       fireEvent.click(screen.getByRole("button", { name: "OK" }));

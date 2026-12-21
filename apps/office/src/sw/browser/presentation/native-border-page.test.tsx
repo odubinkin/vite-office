@@ -284,10 +284,9 @@ it("actual selected native border page applies inner/outer/padding items to orig
     render(<WriterWorkbench isActive view={session.view} />);
     selectMountedTableRow("NativePage", 2);
     fireEvent.click(
-      within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-        "button",
-        { name: "Table Properties" },
-      ),
+      within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+        name: "More Options",
+      }),
     );
     fireEvent.click(screen.getByRole("tab", { name: "Borders" }));
     fireEvent.click(screen.getByRole("button", { name: "Outer Border and All Inner Lines" }));

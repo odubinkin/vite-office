@@ -58,8 +58,8 @@ for (const width of [1280, 390])
       });
       await centered.click();
       await page
-        .getByRole("complementary", { name: "Writer properties sidebar" })
-        .getByRole("button", { name: "Table Properties", exact: true })
+        .getByRole("toolbar", { name: "Table options" })
+        .getByRole("button", { name: "More Options", exact: true })
         .click();
       await page.getByRole("tab", { name: "Text Flow", exact: true }).click();
       await expect(page.getByRole("combobox", { name: "Cell vertical alignment" })).toHaveValue(
@@ -72,8 +72,8 @@ for (const width of [1280, 390])
       await expect(fixed).toHaveCSS("justify-content", "safe flow-end");
       await selectBrowserTableRow(page, "NativeAlign", 2);
       await page
-        .getByRole("complementary", { name: "Writer properties sidebar" })
-        .getByRole("button", { name: "Table Properties", exact: true })
+        .getByRole("toolbar", { name: "Table options" })
+        .getByRole("button", { name: "More Options", exact: true })
         .click();
       await page.getByRole("tab", { name: "Text Flow", exact: true }).click();
       await expect(page.getByRole("combobox", { name: "Cell vertical alignment" })).toHaveValue(
@@ -154,8 +154,8 @@ test("native primitive cell orientation remains numeric across the browser open 
     await expect(cells.nth(index)).toHaveCSS("vertical-align", align);
   await page.getByRole("textbox", { name: "Row 1 column 2 paragraph 1", exact: true }).click();
   await page
-    .getByRole("complementary", { name: "Writer properties sidebar" })
-    .getByRole("button", { name: "Table Properties", exact: true })
+    .getByRole("toolbar", { name: "Table options" })
+    .getByRole("button", { name: "More Options", exact: true })
     .click();
   await page.getByRole("tab", { name: "Text Flow", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Cell vertical alignment" })).toHaveValue("2");

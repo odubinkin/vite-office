@@ -41,10 +41,9 @@ for (const [label, orient, width, left, right] of [
     render(<WriterWorkbench isActive view={session.view} />);
     selectMountedTableRow("Geometry", 1);
     fireEvent.click(
-      within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-        "button",
-        { name: "Table Properties" },
-      ),
+      within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+        name: "More Options",
+      }),
     );
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${label}$`) }));
     if (label === "From left" || label === "Manual")

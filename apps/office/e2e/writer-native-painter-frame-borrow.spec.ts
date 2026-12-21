@@ -52,8 +52,8 @@ for (const width of [1280, 390])
       await collapsed();
       await editor.click();
       await page
-        .getByRole("complementary", { name: "Writer properties sidebar" })
-        .getByRole("button", { name: "Table Properties", exact: true })
+        .getByRole("toolbar", { name: "Table options" })
+        .getByRole("button", { name: "More Options", exact: true })
         .click();
       await page.getByRole("tab", { name: "Borders", exact: true }).click();
       await page

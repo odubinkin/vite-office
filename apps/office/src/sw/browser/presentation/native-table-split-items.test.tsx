@@ -58,10 +58,9 @@ function fixture(selected = false) {
     acceptance = vi.spyOn(tableShell, "ItemSetToTableParam");
   render(<WriterWorkbench isActive view={session.view} />);
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Text Flow" }));
   return { doc, shell, table, rows, boxes, node, cursor, format, rowFormats, acceptance };

@@ -174,7 +174,7 @@ for (const width of [1280, 390]) {
     await sidebar
       .getByRole("spinbutton", { name: "Above Paragraph Spacing", exact: true })
       .fill("0.2 cm");
-    await panel.getByRole("button", { name: "Table Properties", exact: true }).click();
+    await panel.getByRole("button", { name: "More Options", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Table Properties", exact: true });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();

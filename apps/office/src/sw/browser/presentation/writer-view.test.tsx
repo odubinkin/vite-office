@@ -66,7 +66,7 @@ const getText =
 
 /** Reads the original sidebar command surface independently of the contextual toolbar. @returns Scoped queries. */
 function tableSidebar() {
-  return within(screen.getByRole("complementary", { name: "Writer properties sidebar" }));
+  return within(screen.getByRole("toolbar", { name: "Table options" }));
 }
 
 describe("Writer browser presentation", /** Groups presentation tests. @returns Nothing. */ () => {
@@ -131,7 +131,7 @@ describe("Writer browser presentation", /** Groups presentation tests. @returns 
         name: "Insert",
       }),
     );
-    fireEvent.click(tableSidebar().getByRole("button", { name: "Table Properties" }));
+    fireEvent.click(tableSidebar().getByRole("button", { name: "More Options" }));
     const replacement = createWriterDocument();
     act(
       /** Switches documents while the table dialog is open. @returns Nothing. */ () =>
@@ -180,7 +180,7 @@ describe("Writer browser presentation", /** Groups presentation tests. @returns 
     expect(table?.GetTabLines()[0]?.GetTabBoxes()).toHaveLength(3);
     expect(screen.getByRole("table", { name: "Table1" })).toBeInTheDocument();
     selectMountedTableRow("Table1", 2);
-    fireEvent.click(tableSidebar().getByRole("button", { name: "Table Properties" }));
+    fireEvent.click(tableSidebar().getByRole("button", { name: "More Options" }));
     dialog = screen.getByRole("dialog", { name: "Table Properties" });
     fireEvent.click(within(dialog).getByRole("tab", { name: "Columns" }));
     fireEvent.change(within(dialog).getByRole("spinbutton", { name: "Column 1 width (cm)" }), {

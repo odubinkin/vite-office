@@ -69,9 +69,9 @@ it.each([false, true])(
           marginBottom: "20px",
         });
         fireEvent.click(
-          within(
-            screen.getByRole("complementary", { name: "Writer properties sidebar" }),
-          ).getByRole("button", { name: "Table Properties" }),
+          within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+            name: "More Options",
+          }),
         );
         expect(screen.getByRole("spinbutton", { name: "Above (cm)" })).toHaveAttribute(
           "aria-valuenow",
@@ -86,10 +86,9 @@ it.each([false, true])(
         stale.mockRestore();
       }
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.change(screen.getByRole("spinbutton", { name: "Above (cm)" }), {
         target: { value: "1" },

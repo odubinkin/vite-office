@@ -49,10 +49,9 @@ it("accepts native properties as one history action and retains real selected ce
     setter = vi.spyOn(f.shell, "SetTableAttr");
   selectMountedTableRow("Grid", 1);
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.change(screen.getByRole("spinbutton", { name: "Table width (cm)" }), {
     target: { value: "8" },
@@ -117,10 +116,9 @@ it("cancels property drafts without native mutation or history", /** Checks canc
     setter = vi.spyOn(f.shell, "SetTableAttr");
   selectMountedTableRow("Grid", 1);
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.change(screen.getByRole("spinbutton", { name: "Table width (cm)" }), {
     target: { value: "8" },

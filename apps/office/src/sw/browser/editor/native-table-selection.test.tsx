@@ -90,6 +90,7 @@ it("row gesture paints actual selected boxes and body cursor removes stale row a
   );
   expect(painted("First")).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Table Properties" })).toBeNull();
+  expect(screen.queryByRole("toolbar", { name: "Table options" })).toBeNull();
   expect(f.shell.HasBoxSelection()).toBe(false);
 });
 it("caret alone sets table properties context without painting a selected row", /** Checks actual table selection behavior.  @returns Operation result. */ () => {
@@ -102,10 +103,9 @@ it("caret alone sets table properties context without painting a selected row", 
   );
   expect(painted("First")).toHaveLength(0);
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   expect(
     within(screen.getByRole("dialog", { name: "Table Properties" })).getByLabelText(
@@ -122,10 +122,9 @@ it("caret alone sets table properties context without painting a selected row", 
     },
   );
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   expect(
     within(screen.getByRole("dialog", { name: "Table Properties" })).getByLabelText(

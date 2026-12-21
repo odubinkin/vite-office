@@ -75,9 +75,9 @@ it.each([false, true])(
           marginRight: "16px",
         });
         fireEvent.click(
-          within(
-            screen.getByRole("complementary", { name: "Writer properties sidebar" }),
-          ).getByRole("button", { name: "Table Properties" }),
+          within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+            name: "More Options",
+          }),
         );
         expect(screen.getByRole("spinbutton", { name: "Left (cm)" })).toHaveAttribute(
           "aria-valuenow",
@@ -89,10 +89,9 @@ it.each([false, true])(
       }
       const saved = source.GetLRSpace().Clone();
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.change(screen.getByRole("spinbutton", { name: "Left (cm)" }), {
         target: { value: "0.35" },

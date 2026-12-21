@@ -83,10 +83,9 @@ function fixture(row = 1) {
 /** Opens the existing properties and Columns page. @returns Nothing. */
 function openColumns(): void {
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Columns" }));
 }
@@ -227,10 +226,9 @@ it("mounted native width-only acceptance scales every independent row through fr
     acceptance = vi.spyOn(tableShell, "ItemSetToTableParam"),
     setter = vi.spyOn(f.shell, "SetTabCols");
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.change(screen.getByRole("spinbutton", { name: "Table width (cm)" }), {
     target: { value: "2.54" },

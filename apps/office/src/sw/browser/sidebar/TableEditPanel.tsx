@@ -1,7 +1,6 @@
 /** @fileoverview Consumed native TableEditPanel toolbar composition from sidebartableedit.ui,using existing Writer table slots. */
 import { useRef } from "react";
 import {
-  Ellipsis,
   Minimize2,
   Rows2,
   Equal,
@@ -14,6 +13,7 @@ import {
   Columns3,
   Table2,
 } from "lucide-react";
+import { SidebarMoreOptions } from "../../../sfx2/browser/presentation/SidebarMoreOptions";
 import { SidebarPanel } from "../../../sfx2/browser/presentation/SidebarPanel";
 import { CommandButton } from "../../../framework/browser/presentation/CommandToolbar";
 import { useBrowserCommandState } from "../../../framework/browser/presentation/command-surface";
@@ -134,7 +134,7 @@ export function TableEditPanel(
         /** Enters the first eligible table command. @returns Nothing. */ () =>
           content.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus()
       }
-      moreOptions={<CommandButton {...props} commandId=".uno:TableDialog" icon={Ellipsis} />}
+      moreOptions={<SidebarMoreOptions {...props} commandId=".uno:TableDialog" />}
     >
       <div ref={content} className="space-y-2 py-2">
         <div className="grid grid-cols-2 gap-2">

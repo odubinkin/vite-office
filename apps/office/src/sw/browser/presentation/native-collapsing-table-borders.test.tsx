@@ -48,10 +48,9 @@ function fixture(model: "collapsing" | "separating" | undefined) {
 /** Opens native table border controls. @returns Native checkbox device. */
 function open() {
   fireEvent.click(
-    within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-      "button",
-      { name: "Table Properties" },
-    ),
+    within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+      name: "More Options",
+    }),
   );
   fireEvent.click(screen.getByRole("tab", { name: "Borders" }));
   return screen.getByRole("checkbox", { name: "Merge adjacent line styles" });

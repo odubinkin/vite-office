@@ -271,9 +271,7 @@ it("mounts the native Table context after Paragraph and dispatches its insertion
   expect(
     panel.getByRole("button", { name: getWriterCommandResource(".uno:InsertRowsBefore").label }),
   ).toHaveFocus();
-  fireEvent.click(
-    panel.getByRole("button", { name: getWriterCommandResource(".uno:TableDialog").label }),
-  );
+  fireEvent.click(panel.getByRole("button", { name: "More Options" }));
   expect(screen.getByRole("dialog", { name: "Table Properties" })).toBeVisible();
   fireEvent.click(
     within(screen.getByRole("dialog", { name: "Table Properties" })).getByRole("button", {

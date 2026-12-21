@@ -44,8 +44,8 @@ for (const viewport of [1280, 390]) {
     /** Opens the native headline page. @returns Completion. */
     async function properties() {
       await page
-        .getByRole("complementary", { name: "Writer properties sidebar" })
-        .getByRole("button", { name: "Table Properties", exact: true })
+        .getByRole("toolbar", { name: "Table options" })
+        .getByRole("button", { name: "More Options", exact: true })
         .click();
       await page.getByRole("tab", { name: "Text Flow", exact: true }).click();
     }

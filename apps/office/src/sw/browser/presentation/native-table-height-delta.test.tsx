@@ -73,10 +73,9 @@ it.each([false, true])(
     try {
       render(<WriterWorkbench isActive view={session.view} />);
       fireEvent.click(
-        within(screen.getByRole("complementary", { name: "Writer properties sidebar" })).getByRole(
-          "button",
-          { name: "Table Properties" },
-        ),
+        within(screen.getByRole("toolbar", { name: "Table options" })).getByRole("button", {
+          name: "More Options",
+        }),
       );
       fireEvent.click(screen.getByRole("tab", { name: "Borders" }));
       fireEvent.click(screen.getByRole("checkbox", { name: "Merge adjacent line styles" }));

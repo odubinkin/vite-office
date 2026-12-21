@@ -37,8 +37,8 @@ async function open(page: Page, count = 3) {
 /** Opens the actual source-owned Columns page. @param page - Actual browser. @returns Completion. */
 async function columns(page: Page) {
   await page
-    .getByRole("complementary", { name: "Writer properties sidebar" })
-    .getByRole("button", { name: "Table Properties", exact: true })
+    .getByRole("toolbar", { name: "Table options" })
+    .getByRole("button", { name: "More Options", exact: true })
     .click();
   await page.getByRole("tab", { name: "Columns", exact: true }).click();
 }
