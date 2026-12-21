@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211825-BXTMKG",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:34:50.083Z",
+  "verdict": "pass",
+  "summary": "Writer expands through containing table boxes and releases them on document selection.",
+  "evaluated_sha": "8e574f4edf6da0a97b1bd0bec3dd8f22cfb3d1ea",
+  "blueprint_digest": "7c15d99651a3b818496731f77b78150a4e6bbae9b0f5757384be4f49c187230d",
+  "findings": [
+    "All three formerly stuck child selections now reach the outer table and document."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211825-BXTMKG/README.md",
+    "apps/office/e2e/writer-table-travel.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-select-all.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Parent cells without standalone paragraphs were verified in mounted Writer and shell tests because the document codec rejects this ODT fixture."
+  ]
+}
