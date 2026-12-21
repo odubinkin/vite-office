@@ -1,10 +1,11 @@
 ---
 id: "202612211624-1XNY4N"
 title: "Audit Writer Styles panel behavior against upstream"
-status: "DOING"
+result_summary: "Aligned Writer Styles family icons, multi-selection and keyboard navigation."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/browser/presentation/writer-view-style-focus.test.tsx"
   findings:
     - "Confirmed active row, multiple marks, grouped Hide and Show, expanded tree travel, page scrolling, decoded images and focus after Enter and Tab."
-commit: null
+commit:
+  hash: "a8c91d16070f423d016ab0b1a0864e1894a657d4"
+  message: "🐛 1XNY4N code: align Writer Styles icons, selection and keyboard travel with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect connected Styles panel behavior in Writer."
+  -
+    author: "CODER"
+    body: "Verified: 24 Writer unit tests and 11 targeted Chrome scenarios, image comparison, build, typecheck, scoped lint and whitespace checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a8c91d160 with 24 targeted Writer unit tests, 11 Chrome tests, asset comparison, build, lint, typecheck and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T16:35:22.991Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: 24 Writer unit tests and 11 targeted Chrome scenarios, image comparison, build, typecheck, scoped lint and whitespace checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T16:34:08.610Z"
+doc_updated_at: "2026-12-21T16:35:22.992Z"
 doc_updated_by: "CODER"
 description: "Review the connected Writer Styles controls and list against native style selection and keyboard behavior, including existing icons, without adding commands or changing dialog or file flows."
 sections:
