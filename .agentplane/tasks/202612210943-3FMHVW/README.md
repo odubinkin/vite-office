@@ -1,10 +1,11 @@
 ---
 id: "202612210943-3FMHVW"
 title: "Match Calc drag hit testing to the worksheet body"
-status: "DOING"
+result_summary: "Aligned Calc drag scrolling at the worksheet edges including hidden headers and mirrored sheets."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-block-drag.test.tsx"
   findings:
     - "Confirmed failing return gestures and corrected body-relative selection, AutoFill and drop scroll boundaries."
-commit: null
+commit:
+  hash: "6f7a93baba4eaa518b76e0afb6d58cbb150f7660"
+  message: "🐛 3FMHVW code: align Calc drag scrolling with worksheet body edges"
 comments:
   -
     author: "CODER"
     body: "Start: trace native and browser grid coordinate handling and verify worksheet boundaries."
+  -
+    author: "CODER"
+    body: "Verified: Calc drag geometry follows the worksheet body in 32 focused tests with scoped static checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6f7a93bab with 32 targeted Calc drag and selection tests, office types, scoped lint and diff whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T09:48:37.110Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc drag geometry follows the worksheet body in 32 focused tests with scoped static checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T09:47:21.463Z"
+doc_updated_at: "2026-12-21T09:48:37.113Z"
 doc_updated_by: "CODER"
 description: "Audit cell selection, AutoFill and connected grid drag edge handling against native sheet coordinates including headers and RTL, fix proven differences and test existing paths."
 sections:
