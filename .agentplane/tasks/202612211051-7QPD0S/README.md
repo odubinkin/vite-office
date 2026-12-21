@@ -1,10 +1,11 @@
 ---
 id: "202612211051-7QPD0S"
 title: "Align Writer sidebar and line spacing spin controls with native behavior"
-status: "DOING"
+result_summary: "Aligned Writer sidebar and toolbar popup spin controls with native VCL."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svtools/browser/control/MetricSpinButton.test.tsx"
   findings:
     - "Confirmed focus, release, repeat, range endpoints, signed steps and table metric history."
-commit: null
+commit:
+  hash: "9fc459ae8ed7273741f3f174a1384746f1fbbff5"
+  message: "🐛 7QPD0S code: align Writer sidebar and line spacing spin fields with VCL"
 comments:
   -
     author: "CODER"
     body: "Start: inspect sidebar and line spacing spin control handling and verify focused interactions."
+  -
+    author: "CODER"
+    body: "Verified: native Writer spin timing, signed steps, wheel focus and table history passed focused checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 9fc459ae8 with 44 focused unit checks, 11 Chrome scenarios, build, scoped lint, typecheck and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T10:59:21.495Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: native Writer spin timing, signed steps, wheel focus and table history passed focused checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:58:15.661Z"
+doc_updated_at: "2026-12-21T10:59:21.496Z"
 doc_updated_by: "CODER"
 description: "Review connected non-dialog numeric controls for rendering, repeat, focus and boundaries. Correct confirmed differences against the pinned upstream and keep dialogs and file workflows unchanged."
 sections:
