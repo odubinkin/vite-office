@@ -16,19 +16,24 @@ it("binds the three native selection modes to actual status, cursor, and cell ma
   try {
     render(<CalcWorkbench {...session} />);
     const status = within(screen.getByRole("status", { name: "Calc status bar" }));
-    const mode = status.getByRole("combobox", { name: "Selection mode" });
+    const mode = status.getByRole("button", { name: "Selection mode" });
     const grid = screen.getByRole("grid");
     const marks = controller.viewData.GetMarkData();
-    expect(mode).toHaveDisplayValue("Standard selection");
+    expect(mode).toHaveAttribute("title", "Standard selection. Click to change selection mode.");
+    fireEvent.contextMenu(mode);
     expect(
-      Array.from((mode as HTMLSelectElement).options).map(
-        /** Reads the native option caption. @param option - Select entry. @returns Text. */
-        (option) => option.text,
+      screen.getAllByRole("menuitemradio").map(
+        /** Reads the source entry. @param option - Menu choice. @returns Visible name. */
+        (option) => option.lastElementChild?.textContent,
       ),
     ).toEqual(["Standard selection", "Extending selection", "Adding selection"]);
+    fireEvent.click(
+      screen.getByRole("menuitemradio", { name: "Standard selection", checked: true }),
+    );
+    expect(grid).toHaveFocus();
 
     fireEvent.keyDown(grid, { key: "F8" });
-    expect(mode).toHaveDisplayValue("Extending selection");
+    expect(mode).toHaveAttribute("title", "Extending selection. Click to change selection mode.");
     expect(controller.GetViewShell().GetLockedModifiers()).toBe(KEY_SHIFT);
     fireEvent.keyDown(grid, { key: "ArrowDown" });
     expect(marks.IsCellMarked(0, 0)).toBe(true);
@@ -36,7 +41,7 @@ it("binds the three native selection modes to actual status, cursor, and cell ma
     expect(controller.Position().Row()).toBe(0);
 
     fireEvent.keyDown(grid, { key: "F8", shiftKey: true });
-    expect(mode).toHaveDisplayValue("Adding selection");
+    expect(mode).toHaveAttribute("title", "Adding selection. Click to change selection mode.");
     expect(controller.GetViewShell().GetLockedModifiers()).toBe(KEY_MOD1);
     fireEvent.keyDown(grid, { key: "ArrowRight" });
     expect(controller.Position().Col()).toBe(1);
@@ -46,8 +51,12 @@ it("binds the three native selection modes to actual status, cursor, and cell ma
     expect(marks.IsCellMarked(0, 1)).toBe(true);
     expect(marks.IsCellMarked(1, 1)).toBe(true);
 
-    fireEvent.change(mode, { target: { value: "0" } });
-    expect(mode).toHaveDisplayValue("Standard selection");
+    fireEvent.click(mode);
+    expect(
+      screen.getByRole("menuitemradio", { name: "Adding selection", checked: true }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Standard selection" }));
+    expect(mode).toHaveAttribute("title", "Standard selection. Click to change selection mode.");
     expect(grid).toHaveFocus();
     fireEvent.keyDown(grid, { key: "ArrowRight" });
     expect(marks.IsMarked() || marks.IsMultiMarked()).toBe(false);

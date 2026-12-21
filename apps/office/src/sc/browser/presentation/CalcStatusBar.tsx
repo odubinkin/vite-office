@@ -1,5 +1,5 @@
 /** @fileoverview Native Calc status entry order projected onto the browser worksheet. */
-import { useRef, useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { CalcZoomStatus } from "./CalcZoomStatus";
 import {
   useBrowserCommandState,
@@ -7,8 +7,29 @@ import {
 } from "../../../framework/browser/presentation/command-surface";
 import { SID_STATUS_SELMODE, selectionModeOptions } from "../../sdi/selection-mode";
 import { SfxUInt16Item, SfxUInt32Item } from "../../../svl/source/items/intitem";
-import { statusFunctions } from "../../source/ui/view/tabvwsha.status";
+import { ScSubTotalFunc as Func } from "../../inc/global";
+import {
+  CommandPopupMenu,
+  type CommandPopupMenuProps,
+} from "../../../framework/browser/presentation/CommandPopupMenu";
+import { getCalcCommandResource } from "../../uiconfig/scalc/menubar/menubar";
+import standard from "../../../icon-themes/colibre_dark_svg/svx/res/standard-selection.svg";
+import extending from "../../../icon-themes/colibre_dark_svg/svx/res/extending-selection.svg";
+import adding from "../../../icon-themes/colibre_dark_svg/svx/res/adding-selection.svg";
 import { SID_PSZ_FUNCTION } from "../workflows/calc-status-bar";
+
+const selectionImages = [standard, extending, adding];
+// svx/ui/functionmenu.ui uses different labels and ordering from the result string.
+const functionMenu = [
+  [Func.AVE, "Average"],
+  [Func.CNT2, "CountA"],
+  [Func.CNT, "Count"],
+  [Func.MAX, "Maximum"],
+  [Func.MIN, "Minimum"],
+  [Func.SUM, "Sum"],
+  [Func.SELECTION_COUNT, "Selection count"],
+  [null, "None"],
+] as const;
 
 const buttonStyle =
   "rounded px-2 py-0.5 text-left hover:bg-slate-800 disabled:hover:bg-transparent";
@@ -38,11 +59,59 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
   const summaryText = typeof summary.value === "string" ? summary.value : "";
   const preference = useBrowserCommandState(source, ".uno:StatusBarFunc");
   const mask = typeof preference.value === "number" ? preference.value : 0;
-  const [showFunctions, setShowFunctions] = useState(false);
-  const summaryButton = useRef<HTMLButtonElement>(null);
-  /** Sets the native function bitset. @param value - Preferred set. @returns Nothing. */
-  function setFunctions(value: number): void {
-    source.Execute(".uno:StatusBarFunc", [new SfxUInt32Item(SID_PSZ_FUNCTION, value)]);
+  const mode = typeof selection.value === "number" ? selection.value : 0;
+  const [popup, setPopup] = useState<{
+    kind: "selection" | "functions";
+    position: CommandPopupMenuProps["position"];
+  }>();
+  /** Positions a status menu at the pointer or keyboard trigger. @param event - Activation. @param kind - Status field. @returns Nothing. */
+  function openMenu(event: MouseEvent<HTMLButtonElement>, kind: "selection" | "functions"): void {
+    event.preventDefault();
+    // The newly mounted menu listens for outside mouse presses on document.
+    if (event.type === "mousedown") event.stopPropagation();
+    const rect = event.currentTarget.getBoundingClientRect();
+    const position =
+      event.clientX || event.clientY
+        ? { x: event.clientX, y: event.clientY }
+        : { x: rect.left, y: rect.top };
+    setPopup({ kind, position });
+  }
+  /** Builds the checked choices for the active source control. @returns Popup entries. */
+  function choices(): CommandPopupMenuProps["items"] {
+    if (popup?.kind === "selection")
+      return selectionModeOptions.map(
+        /** Projects a Calc selection type. @param label - Source caption. @param index - Mode value. @returns Radio entry. */
+        (label, index) => ({
+          kind: "local",
+          id: String(index),
+          label,
+          semantics: "radio",
+          checked: mode === index,
+          activate: /** Changes the modifier lock only on a new choice. @returns Nothing. */ () => {
+            if (index !== mode)
+              source.Execute(".uno:StatusSelectionMode", [
+                new SfxUInt16Item(SID_STATUS_SELMODE, index),
+              ]);
+            focusDocument();
+          },
+        }),
+      );
+    return functionMenu.map(
+      /** Projects the native aggregate toggle. @param entry - Function and caption. @returns Checked menu entry. */
+      ([func, label]) => ({
+        kind: "local",
+        id: label,
+        label,
+        semantics: "check",
+        checked: func === null ? mask === 0 : Boolean(mask & (1 << func)),
+        activate:
+          /** None always clears the mask, including a repeat selection. @returns Nothing. */ () => {
+            const value = func === null ? 0 : mask ^ (1 << func);
+            source.Execute(".uno:StatusBarFunc", [new SfxUInt32Item(SID_PSZ_FUNCTION, value)]);
+            focusDocument();
+          },
+      }),
+    );
   }
   return (
     <div
@@ -91,30 +160,40 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
       >
         {typeof pageStyle.value === "string" ? pageStyle.value : ""}
       </button>
-      <select
+      <button
+        type="button"
         aria-label="Selection mode"
-        className="rounded bg-slate-950 px-2 py-0.5 text-slate-300"
-        value={typeof selection.value === "number" ? selection.value : 0}
+        aria-haspopup="menu"
+        aria-expanded={popup?.kind === "selection"}
+        title={
+          selection.enabled
+            ? `${selectionModeOptions[mode]}. Click to change selection mode.`
+            : undefined
+        }
         disabled={!selection.enabled}
-        onChange={
-          /** Sends the original UInt16 argument when a selection type is chosen. @param event - Selection change. @returns Nothing. */
-          (event) => {
-            source.Execute(".uno:StatusSelectionMode", [
-              new SfxUInt16Item(SID_STATUS_SELMODE, Number(event.currentTarget.value)),
-            ]);
-            focusDocument();
+        className="w-8 shrink-0 rounded py-0.5 enabled:hover:bg-slate-800"
+        onMouseDown={
+          /** Opens on press like SvxSelectionModeControl. @param event - Pointer press. @returns Nothing. */ (
+            event,
+          ) => {
+            if (event.button === 0) openMenu(event, "selection");
           }
         }
+        onClick={
+          /** Supports keyboard activation. @param event - Button activation. @returns Nothing. */ (
+            event,
+          ) => {
+            if (!event.detail) openMenu(event, "selection");
+          }
+        }
+        onContextMenu={
+          /** Handles a secondary press. @param event - Context request. @returns Nothing. */ (
+            event,
+          ) => openMenu(event, "selection")
+        }
       >
-        {selectionModeOptions.map(
-          /** Labels the source selection modes in their original order. @param mode - Visible label. @param index - Native selection mode value. @returns Option. */
-          (mode, index) => (
-            <option key={mode} value={index}>
-              {mode}
-            </option>
-          ),
-        )}
-      </select>
+        {selection.enabled && <img alt="" src={selectionImages[mode]} width={32} height={16} />}
+      </button>
       {automatic.enabled && !automatic.checked && (
         <button
           type="button"
@@ -127,80 +206,44 @@ function VisibleStatusBar({ source, inactive, focusDocument }: Props) {
           Enable automatic calculation
         </button>
       )}
-      <div
-        className="relative ml-auto"
-        onBlur={
-          /** Closes the functions popover when focus leaves it. @param event - Focus transition. @returns Nothing. */
-          (event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setShowFunctions(false);
+      <button
+        type="button"
+        className="ml-auto min-h-5 min-w-[200px] grow rounded px-2 py-0.5 text-center hover:bg-slate-800"
+        aria-label={summaryText ? `${summaryText} (Selection summary)` : "Selection summary"}
+        aria-haspopup="menu"
+        aria-expanded={popup?.kind === "functions"}
+        onContextMenu={
+          /** Shows the native function choices. @param event - Context request. @returns Nothing. */ (
+            event,
+          ) => openMenu(event, "functions")
+        }
+        onClick={
+          /** Allows keyboard activation of the context menu. @param event - Activation. @returns Nothing. */ (
+            event,
+          ) => {
+            if (!event.detail) openMenu(event, "functions");
           }
         }
       >
-        <button
-          type="button"
-          className={`${buttonStyle} min-w-32`}
-          ref={summaryButton}
-          aria-label={summaryText ? `${summaryText} (Selection summary)` : "Selection summary"}
-          aria-expanded={showFunctions}
-          onClick={
-            /** Shows the status function choices. @returns Nothing. */ () =>
-              setShowFunctions(!showFunctions)
+        {summaryText}
+      </button>
+      {popup && !inactive && (
+        <CommandPopupMenu
+          key={popup.kind}
+          ariaLabel={popup.kind === "selection" ? "Selection mode" : "Status bar functions"}
+          commandSource={source}
+          getCommandResource={getCalcCommandResource}
+          items={choices()}
+          position={popup.position}
+          resolveArguments={
+            /** Entries dispatch their typed arguments directly. @returns No generic arguments. */ () =>
+              undefined
           }
-          onContextMenu={
-            /** Opens the source status field's checkable menu. @param event - Browser context menu event. @returns Nothing. */
-            (event) => {
-              event.preventDefault();
-              setShowFunctions(true);
-            }
+          onClose={
+            /** Releases the current status popup. @returns Nothing. */ () => setPopup(undefined)
           }
-        >
-          {summaryText}
-        </button>
-        {showFunctions && (
-          <fieldset
-            className="absolute bottom-full right-0 z-20 w-36 rounded border border-slate-300 bg-white p-2 text-slate-900 shadow"
-            onKeyDown={
-              /** Dismisses the function choices with Escape. @param event - Browser key event. @returns Nothing. */
-              (event) => {
-                if (event.key === "Escape") {
-                  event.stopPropagation();
-                  setShowFunctions(false);
-                  summaryButton.current?.focus();
-                }
-              }
-            }
-          >
-            <legend className="sr-only">Status bar functions</legend>
-            <label className="flex gap-2">
-              <input
-                type="checkbox"
-                checked={mask === 0}
-                onChange={
-                  /** Clears or restores the status summary. @returns Nothing. */ () =>
-                    setFunctions(mask ? 0 : 514)
-                }
-              />
-              None
-            </label>
-            {statusFunctions.map(
-              /** Shows one original status bit. @param field - Function code and name. @returns Choice. */
-              ([func, label]) => (
-                <label key={func} className="flex gap-2">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(mask & (1 << func))}
-                    onChange={
-                      /** Toggles one actual source status bit. @returns Nothing. */ () =>
-                        setFunctions(mask ^ (1 << func))
-                    }
-                  />
-                  {label}
-                </label>
-              ),
-            )}
-          </fieldset>
-        )}
-      </div>
+        />
+      )}
       <CalcZoomStatus source={source} />
     </div>
   );

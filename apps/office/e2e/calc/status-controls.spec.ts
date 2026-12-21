@@ -1,0 +1,68 @@
+/** @fileoverview Calc selection and summary status popup interaction. */
+import { expect, test } from "@playwright/test";
+
+for (const width of [390, 1280]) {
+  test(`Calc selection and summary status menus at ${width}px`, /** Checks native status controls with the live grid. @param fixtures - Browser fixture. @param fixtures.page - Calc client. @returns Completion. */ async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/calc");
+    const status = page.getByRole("status", { name: "Calc status bar" });
+    const mode = status.getByRole("button", { name: "Selection mode" });
+    await expect(mode).toHaveCSS("width", "32px");
+    const image = mode.locator("img");
+    await expect(image).toHaveJSProperty("naturalWidth", 32);
+    const standard = await image.getAttribute("src");
+    if (!standard) throw new Error("Missing standard selection icon");
+    await mode.click();
+    const options = page.getByRole("menu", { name: "Selection mode" });
+    await expect(options).toBeInViewport({ ratio: 0.99 });
+    await expect(options.getByRole("menuitemradio")).toHaveCount(3);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(mode).toHaveAttribute("title", /Extending selection/);
+    await expect(image).not.toHaveAttribute("src", standard);
+    const grid = page.getByRole("grid");
+    await expect(grid).toBeFocused();
+    await page.keyboard.press("Shift+F8");
+    await expect(mode).toHaveAttribute("title", /Adding selection/);
+    await mode.click({ button: "right" });
+    await expect(
+      options.getByRole("menuitemradio", { name: "Adding selection", checked: true }),
+    ).toBeVisible();
+    await options.getByRole("menuitemradio", { name: "Standard selection" }).click();
+    await expect(image).toHaveAttribute("src", standard);
+    const summary = status.getByRole("button", { name: /Selection summary/ });
+    const menu = page.getByRole("menu", { name: "Status bar functions" });
+    await expect(summary).toHaveCSS("text-align", "center");
+    await summary.click();
+    await expect(menu).toBeHidden();
+    for (let i = 0; i < 2; i++) {
+      await summary.click({ button: "right" });
+      await expect(menu).toBeInViewport({ ratio: 0.99 });
+      const items = menu.getByRole("menuitemcheckbox");
+      await expect(items).toHaveCount(8);
+      await expect(items.locator("span:last-child")).toHaveText([
+        "Average",
+        "CountA",
+        "Count",
+        "Maximum",
+        "Minimum",
+        "Sum",
+        "Selection count",
+        "None",
+      ]);
+      const none = menu.getByRole("menuitemcheckbox", { name: "None" });
+      await expect(none).toHaveAttribute("aria-checked", String(i === 1));
+      await none.click();
+      await expect(menu).toBeHidden();
+      await expect(grid).toBeFocused();
+      await expect(summary).toHaveText("");
+    }
+    await summary.press("Enter");
+    await expect(menu.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(summary).toBeFocused();
+  });
+}

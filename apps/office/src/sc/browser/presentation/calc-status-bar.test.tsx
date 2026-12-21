@@ -57,7 +57,8 @@ it("projects live Calc status and dispatches native status actions and visibilit
   expect(document.GetAutoCalc()).toBe(true);
   expect(status.queryByRole("button", { name: "Enable automatic calculation" })).toBeNull();
   fireEvent.contextMenu(status.getByRole("button", { name: /Selection summary/u }));
-  fireEvent.click(status.getByRole("checkbox", { name: "CountA" }));
+  fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "CountA" }));
+  expect(screen.queryByRole("menu")).toBeNull();
   expect(status.getByRole("button", { name: /Selection summary/u })).toHaveTextContent("CountA: 2");
   const next = createCalcSession();
   try {
