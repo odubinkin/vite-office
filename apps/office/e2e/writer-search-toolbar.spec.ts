@@ -1,4 +1,5 @@
 /** @fileoverview Verifies the Writer Find bar while its query owns browser focus. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 
 test("Writer Find toolbar keeps icon commands and keyboard search focus", /** Drives the native repeat accelerator and Find All entry lifetime. @param fixtures - Browser fixtures. @param fixtures.page - Writer page. @returns Completion. */ async ({
@@ -12,8 +13,7 @@ test("Writer Find toolbar keeps icon commands and keyboard search focus", /** Dr
   const query = bar.getByRole("combobox", { name: "Find", exact: true });
   for (const name of ["Find Next", "Find Previous", "Close Find Bar", "Find and Replace"]) {
     const button = bar.getByRole("button", { name, exact: true });
-    await expect(button.locator("svg")).toBeVisible();
-    await expect(button).toHaveText("");
+    await expectCommandImages(button);
   }
   await query.fill("one");
   await query.press("Shift+Enter");

@@ -1,10 +1,13 @@
 /** @fileoverview Native panel.ui More Options button with a panel-specific command binding. */
-import { Ellipsis } from "lucide-react";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import moreImage from "../../../icon-themes/colibre_svg/sfx2/res/symphony/morebutton.svg";
 import { useBrowserLocalization } from "../../../framework/browser/localization/browser-localization-context";
 import {
   CommandButton,
   type CommandButtonProps,
 } from "../../../framework/browser/presentation/CommandToolbar";
+
+const MoreOptions = glyph(moreImage);
 
 /** Keeps the panel title toolbox independent of the command's menu label and image.
  * @param props - Existing panel slot, resources and dispatcher.
@@ -20,7 +23,7 @@ export function SidebarMoreOptions(
   return (
     <CommandButton
       {...props}
-      icon={Ellipsis}
+      content={<MoreOptions size={11} />}
       getCommandResource={
         /** Preserves the original command semantics. @param url - Panel command. @returns Title bar resource. */
         (url) => ({

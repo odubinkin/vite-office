@@ -1,6 +1,11 @@
 /** @fileoverview Browser Find toolbar and modeless Find and Replace dialog. */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { CircleX, Info, Search, Triangle } from "lucide-react";
+import { Info } from "lucide-react";
+import { glyph } from "../../../framework/browser/presentation/colibre-icon";
+import closeImage from "../../../icon-themes/colibre_svg/cmd/sc_closepreview.svg";
+import upImage from "../../../icon-themes/colibre_svg/cmd/sc_upsearch.svg";
+import downImage from "../../../icon-themes/colibre_svg/cmd/sc_downsearch.svg";
+import searchImage from "../../../icon-themes/colibre_svg/cmd/sc_searchdialog.svg";
 import {
   useBrowserCommandState,
   type BrowserCommandSource,
@@ -38,6 +43,12 @@ import {
   saveFindBarHistory,
   saveFindBarSearch,
 } from "../storage/writer-search-options-store";
+
+// Colibre links ExitSearch to ClosePreview. FindAll is a text command.
+const CloseFind = glyph(closeImage);
+const FindPrevious = glyph(upImage);
+const FindNext = glyph(downImage);
+const SearchDialog = glyph(searchImage);
 
 const iconStyle =
   "inline-flex size-7 shrink-0 items-center justify-center rounded hover:bg-slate-100 disabled:opacity-50";
@@ -476,7 +487,7 @@ export function WriterSearch({
       disabled={cannotSearch || !hasOption(SearchOptionFlags.BACKWARDS)}
       onClick={/** Searches backward. @returns Nothing. */ () => execute(SvxSearchCmd.FIND, true)}
     >
-      {dialog ? previousLabel : <Triangle aria-hidden="true" size={16} />}
+      {dialog ? previousLabel : <FindPrevious />}
     </button>
   );
   const next = (
@@ -488,7 +499,7 @@ export function WriterSearch({
       disabled={cannotSearch || !hasOption(SearchOptionFlags.SEARCH)}
       onClick={/** Searches forward. @returns Nothing. */ () => execute(SvxSearchCmd.FIND)}
     >
-      {dialog ? nextLabel : <Triangle aria-hidden="true" size={16} className="rotate-180" />}
+      {dialog ? nextLabel : <FindNext />}
     </button>
   );
   const all = (
@@ -534,7 +545,7 @@ export function WriterSearch({
           aria-label={exitLabel}
           onClick={closeSearch}
         >
-          <CircleX aria-hidden="true" size={16} className="text-red-700" />
+          <CloseFind />
         </button>
         {field}
         {searchHistory}
@@ -564,7 +575,7 @@ export function WriterSearch({
               openSearch("searchDialog", item.search)
           }
         >
-          <Search aria-hidden="true" size={16} />
+          <SearchDialog />
         </button>
         {feedback}
       </section>

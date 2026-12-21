@@ -1,4 +1,5 @@
 /** @fileoverview Checks existing Paragraph panel expander and source-owned More Options in Chromium. */
+import { expectCommandImages } from "./shared/command-images";
 import { expect, test } from "@playwright/test";
 
 for (const viewport of [
@@ -19,6 +20,7 @@ for (const viewport of [
     await expect(title).toHaveAttribute("aria-expanded", "false");
     await expect(start).not.toBeVisible();
     await expect(options).toBeVisible();
+    await expectCommandImages(options, 11);
     await options.click();
     const dialog = page.getByRole("dialog", { name: "Paragraph", exact: true });
     await expect(dialog).toBeVisible();

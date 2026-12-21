@@ -158,8 +158,7 @@ test("Calc Number Format panel uses an image button without overflowing the titl
   const options = sidebar
     .getByRole("toolbar", { name: "Number Format options" })
     .getByRole("button", { name: "More Options" });
-  await expect(options.locator("svg")).toBeVisible();
-  await expect(options).toHaveText("");
+  await expectCommandImages(options, 11);
   expect(
     await options.evaluate(
       /** Measures the title control. @param button - Options button. @returns Whether the image fits. */ (

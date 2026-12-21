@@ -1,4 +1,5 @@
 /** @fileoverview Exercises source-shaped Writer Properties panels,actual slot/history synchronization and genuine ODT output in Chromium. */
+import { expectCommandImages } from "./shared/command-images";
 import { pickComboBoxEntry } from "./shared/combo-box";
 import { pickWriterStyle } from "./writer-style-box";
 import { expect, test } from "@playwright/test";
@@ -174,7 +175,9 @@ for (const width of [1280, 390]) {
     await sidebar
       .getByRole("spinbutton", { name: "Above Paragraph Spacing", exact: true })
       .fill("0.2 cm");
-    await panel.getByRole("button", { name: "More Options", exact: true }).click();
+    const moreOptions = panel.getByRole("button", { name: "More Options", exact: true });
+    await expectCommandImages(moreOptions, 11);
+    await moreOptions.click();
     const dialog = page.getByRole("dialog", { name: "Table Properties", exact: true });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
