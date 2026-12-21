@@ -1,10 +1,11 @@
 ---
 id: "202612212331-H4H088"
 title: "Audit Calc search navigation and viewport alignment"
-status: "DOING"
+result_summary: "Aligned Calc AutoFilter search locks, checklist travel and return to grid."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-autofilter.test.tsx"
   findings:
     - "Checked applied worksheet state and immediate ArrowRight movement after submission."
-commit: null
+commit:
+  hash: "beb15b6458ba761224135f8e62228717cd581461"
+  message: "🐛 H4H088 code: preserve Calc AutoFilter search locks and restore keyboard travel"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc search result navigation and visible grid alignment."
+  -
+    author: "CODER"
+    body: "Verified: Verified 20 focused AutoFilter tests, two Chrome cases, typecheck, scoped lint and production build."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified beb15b645 with 20 AutoFilter tests and 2 Chrome scenarios including actual filtered rows, Escape and arrow movement after acceptance. Build, scoped lint, typecheck and whitespace passed."
+  -
+    type: "status"
+    at: "2026-12-21T23:40:03.289Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified 20 focused AutoFilter tests, two Chrome cases, typecheck, scoped lint and production build."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:38:52.445Z"
+doc_updated_at: "2026-12-21T23:40:03.290Z"
 doc_updated_by: "CODER"
 description: "Trace connected Calc search, repeat and selection behavior against upstream. Correct grid focus and viewport mismatches without changing dialog design or file commands."
 sections:
