@@ -1,10 +1,11 @@
 ---
 id: "202612211002-8TAQ4G"
 title: "Audit connected Writer and Calc toolbar and sidebar button presentation"
-status: "DOING"
+result_summary: "Corrected the Calc Number Format sidebar image button and verified keyboard interaction."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-number-format-sidebar.test.tsx"
   findings:
     - "A missing registry image caused a 49 pixel text label inside a 28 pixel button. A shared title control now supplies its own image."
-commit: null
+commit:
+  hash: "a342b345c290d4a4286e60266e054b980a7e4535"
+  message: "🐛 8TAQ4G code: use the native sidebar options icon for Calc number formatting"
 comments:
   -
     author: "CODER"
     body: "Start: compare rendered command buttons and native image and text designations on the connected office surfaces."
+  -
+    author: "CODER"
+    body: "Verified: shared options icon avoids overflow and retains panel dispatch in focused Writer and Calc checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified a342b345c with 22 targeted unit checks and 3 Chrome checks plus types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T10:09:42.815Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: shared options icon avoids overflow and retains panel dispatch in focused Writer and Calc checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T10:08:31.710Z"
+doc_updated_at: "2026-12-21T10:09:42.817Z"
 doc_updated_by: "CODER"
 description: "Inventory browser command buttons on the existing Writer and Calc surfaces, compare visible labels and icons to native resources, fix confirmed image command fallbacks and verify interactions without expanding command coverage."
 sections:
