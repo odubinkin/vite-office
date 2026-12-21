@@ -1,10 +1,11 @@
 ---
 id: "202612211728-AWCN0T"
 title: "Audit Calc protected sheet cursor travel"
-status: "DOING"
+result_summary: "Skipped protected and hidden spans in Calc form traversal while preserving target addresses."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
   findings:
     - "The long protected form regression passed for both directions and Chrome verified focus and addresses through row 4097."
-commit: null
+commit:
+  hash: "2e1d85672773783fd05656e1248b2cf82ca138c1"
+  message: "🐛 AWCN0T code: skip protected and hidden runs during Calc form traversal"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc protected grid cursor movement and selection rules."
+  -
+    author: "CODER"
+    body: "Verified: Calc protected cursor, selection and keyboard navigation checks passed."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 2e1d85672 with 21 targeted Calc unit tests and 11 Chrome scenarios plus build, types, lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T17:34:14.209Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc protected cursor, selection and keyboard navigation checks passed."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:33:07.023Z"
+doc_updated_at: "2026-12-21T17:34:14.210Z"
 doc_updated_by: "CODER"
 description: "Trace connected grid keyboard movement on protected sheets including selectable cells, Tab and Enter. Correct parity gaps against vendored Calc without changing dialogs or file flows."
 sections:
