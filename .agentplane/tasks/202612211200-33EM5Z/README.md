@@ -1,10 +1,11 @@
 ---
 id: "202612211200-33EM5Z"
 title: "Restore Calc status indicator images and feedback"
-status: "DOING"
+result_summary: "Restored native Calc status images and modified state feedback."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/status-controls.spec.ts"
   findings:
     - "AutoCalculate shows its red image only while disabled. Undo briefly shows clean feedback and editing cancels it."
-commit: null
+commit:
+  hash: "3049e503704698ece75e1ab6ca00acd618a2ff75"
+  message: "🐛 33EM5Z code: render native Calc calculation and document state indicators"
 comments:
   -
     author: "CODER"
     body: "Start: inspect native status icons and feedback."
+  -
+    author: "CODER"
+    body: "Verified: Calc calculation and document state indicators passed targeted unit and browser checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 3049e5037 with 9 targeted unit checks and 5 Chrome checks, including cancellation of idle feedback, restored focus and stable geometry."
+  -
+    type: "status"
+    at: "2026-12-21T12:03:57.589Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc calculation and document state indicators passed targeted unit and browser checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T12:02:48.624Z"
+doc_updated_at: "2026-12-21T12:03:57.590Z"
 doc_updated_by: "CODER"
 description: "Compare connected automatic calculation and modified indicators with native Calc and SVX images, feedback and help. Preserve existing file workflow and command scope."
 sections:
