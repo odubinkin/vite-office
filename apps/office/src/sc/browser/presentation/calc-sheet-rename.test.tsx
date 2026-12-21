@@ -98,11 +98,14 @@ it("ports the native Navigator rename assertions for sheets, local scopes and co
   render(<CalcWorkbench {...calc} />);
   fireEvent.keyDown(screen.getByRole("grid"), { key: "F5", code: "F5" });
   const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
-  expect(navigator.getByRole("button", { name: "Sheet1" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "S2" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "first (Sheet1)" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "second (Sheet1)" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "Test Comment" })).toBeVisible();
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Sheets" }), { key: "Enter" });
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Range names" }), { key: "Enter" });
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Comments" }), { key: "Enter" });
+  expect(navigator.getByRole("treeitem", { name: "Sheet1" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "S2" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "first (Sheet1)" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "second (Sheet1)" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "Test Comment" })).toBeVisible();
   act(
     /** Performs the same native dialog invocation as the original test. @returns Nothing. */ () => {
       calc.frame.GetDispatcher().Execute(".uno:RenameTable");
@@ -110,24 +113,24 @@ it("ports the native Navigator rename assertions for sheets, local scopes and co
   );
   fireEvent.change(renameInput(), { target: { value: "S1" } });
   await respond("OK");
-  expect(navigator.getByRole("button", { name: "S1" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "first (S1)" })).toBeVisible();
-  expect(navigator.getByRole("button", { name: "second (S1)" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "S1" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "first (S1)" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "second (S1)" })).toBeVisible();
   act(
     /** Restores the name and range labels while retaining the workbook. @returns Nothing. */ () => {
       expect(calc.controller.Undo()).toBe(true);
     },
   );
-  expect(navigator.getByRole("button", { name: "Sheet1" })).toBeVisible();
+  expect(navigator.getByRole("treeitem", { name: "Sheet1" })).toBeVisible();
   act(
     /** Replays the sheet name change. @returns Nothing. */ () => {
       expect(calc.controller.Redo()).toBe(true);
     },
   );
-  expect(navigator.getByRole("button", { name: "first (S1)" })).toBeVisible();
-  fireEvent.doubleClick(navigator.getByRole("button", { name: "first (S1)" }));
+  expect(navigator.getByRole("treeitem", { name: "first (S1)" })).toBeVisible();
+  fireEvent.doubleClick(navigator.getByRole("treeitem", { name: "first (S1)" }));
   expect(calc.controller.addressText).toBe("first (S1)");
-  fireEvent.doubleClick(navigator.getByRole("button", { name: "Test Comment" }));
+  fireEvent.doubleClick(navigator.getByRole("treeitem", { name: "Test Comment" }));
   const position = calc.controller.Position();
   expect(position.GetVars()).toEqual([5, 7, 0]);
   expect(doc.GetNote(position)?.GetText()).toBe("Test Comment");

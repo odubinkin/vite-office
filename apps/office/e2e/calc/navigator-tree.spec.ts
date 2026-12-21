@@ -1,0 +1,61 @@
+/** @fileoverview Calc Navigator contents tree through the real dock. */
+import { expect, test } from "@playwright/test";
+
+test("Navigator separates keyboard selection from activation and retains tree settings", /** Changes sheet through the contents tree. @param fixtures - Fixtures. @param fixtures.page - Calc page. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  await page.getByRole("button", { name: "Insert Sheet", exact: true }).click();
+  await grid.press("F5");
+  const panel = page.getByRole("complementary", { name: "Calc Navigator" });
+  const toggle = panel.getByRole("button", { name: "Scenarios" });
+  const tree = panel.getByRole("tree", { name: "Contents" });
+  const sheets = tree.getByRole("treeitem", { name: "Sheets" });
+  const first = tree.getByRole("treeitem", { name: "Sheet1" });
+  const second = tree.getByRole("treeitem", { name: "Sheet2" });
+  await expect(panel).toBeVisible();
+  await expect(sheets).toHaveAttribute("aria-expanded", "false", { timeout: 2000 });
+  await expect(sheets).toHaveAttribute("aria-selected", "true");
+  await expect(tree.getByRole("treeitem")).toHaveCount(4);
+  await expect(tree.getByRole("treeitem", { name: "Comments" })).toBeDisabled();
+  await sheets.click();
+  await expect(first).toBeHidden();
+  await sheets.locator("svg").click();
+  await expect(first).toBeVisible();
+  await sheets.dblclick();
+  await expect(first).toBeHidden();
+  await toggle.press("Tab");
+  await expect(sheets).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(sheets).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(sheets).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(first).toBeHidden();
+  await page.keyboard.press("Enter");
+  await first.click();
+  await page.keyboard.press("Space");
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Sheet2" })).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("tab", { name: "Sheet1" })).toHaveAttribute("aria-current", "page");
+  await expect(grid).toBeFocused();
+  await panel.getByRole("button", { name: "Close Navigator" }).click();
+  await grid.press("F5");
+  await toggle.press("Tab");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(tree.getByRole("treeitem", { name: "Comments" })).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(sheets).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("combobox", { name: "Navigator document" })).toBeFocused();
+  await second.dblclick();
+  await expect(page.getByRole("tab", { name: "Sheet2" })).toHaveAttribute("aria-current", "page");
+  await expect(grid).toBeFocused();
+});

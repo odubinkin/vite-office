@@ -46,11 +46,12 @@ test("Calc Navigator uses a Scenarios image and keeps collapsed categories acros
     .getByRole("button", { name: "Scenarios" });
   await expect(toggle).toHaveText("", { timeout: 1800 });
   await expectCommandImages(toggle);
-  const roots = panel.locator("summary");
+  const roots = panel.getByRole("treeitem", { level: 1 });
   await expect(roots).toHaveText(["Sheets", "Range names", "Linked areas", "Comments"]);
   for (const root of await roots.all()) await checkImage(root, 16);
-  await roots.first().click();
-  const sheet = panel.getByRole("button", { name: "Sheet1" });
+  await roots.first().press("Enter");
+  await roots.first().press("Enter");
+  const sheet = panel.getByRole("treeitem", { name: "Sheet1" });
   await expect(sheet).toBeHidden();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
@@ -58,7 +59,7 @@ test("Calc Navigator uses a Scenarios image and keeps collapsed categories acros
   await toggle.press("Space");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(sheet).toBeHidden();
-  await roots.first().click();
+  await roots.first().press("Enter");
   await expect(sheet).toBeVisible();
   await panel.getByRole("button", { name: "Close Navigator" }).click();
   await expect(page.getByRole("grid")).toBeFocused();

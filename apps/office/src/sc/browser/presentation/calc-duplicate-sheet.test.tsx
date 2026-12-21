@@ -83,21 +83,22 @@ it("ports tdf150307 and tdf150829 Navigator names through duplicate, delete, and
   );
   fireEvent.keyDown(screen.getByRole("grid"), { key: "F5", code: "F5" });
   const nav = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
-  expect(nav.getByRole("button", { name: /^Test$/ })).toBeVisible();
+  fireEvent.keyDown(nav.getByRole("treeitem", { name: "Range names" }), { key: "Enter" });
+  expect(nav.getByRole("treeitem", { name: /^Test$/ })).toBeVisible();
   fireEvent.click(screen.getByRole("menuitem", { name: "Sheet" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate Sheet" }));
   expect(sheetNames(doc)).toEqual(["Sheet1", "Sheet1_2"]);
-  expect(nav.getByRole("button", { name: "Test (Sheet1_2)" })).toBeVisible();
+  expect(nav.getByRole("treeitem", { name: "Test (Sheet1_2)" })).toBeVisible();
   await dispatch(".uno:Remove");
   expect(sheetNames(doc)).toEqual(["Sheet1"]);
-  expect(nav.queryByRole("button", { name: "Test (Sheet1_2)" })).toBeNull();
+  expect(nav.queryByRole("treeitem", { name: "Test (Sheet1_2)" })).toBeNull();
   await dispatch(".uno:DuplicateSheet");
-  expect(nav.getByRole("button", { name: "Test (Sheet1_2)" })).toBeVisible();
+  expect(nav.getByRole("treeitem", { name: "Test (Sheet1_2)" })).toBeVisible();
   await dispatch(".uno:Undo");
   expect(sheetNames(doc)).toEqual(["Sheet1"]);
-  expect(nav.queryByRole("button", { name: "Test (Sheet1_2)" })).toBeNull();
+  expect(nav.queryByRole("treeitem", { name: "Test (Sheet1_2)" })).toBeNull();
   await dispatch(".uno:Redo");
-  expect(nav.getByRole("button", { name: "Test (Sheet1_2)" })).toBeVisible();
+  expect(nav.getByRole("treeitem", { name: "Test (Sheet1_2)" })).toBeVisible();
 });
 
 it("copies marked sheets in order with independent names, formulas and sheet metadata", /** Checks the source copy gates and grouped browser history. @returns Completion. */ async () => {

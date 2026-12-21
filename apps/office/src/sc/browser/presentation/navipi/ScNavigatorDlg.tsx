@@ -23,6 +23,7 @@ import {
 } from "../../../../framework/browser/presentation/command-surface";
 import { UpdateEntries } from "../../../source/ui/navipi/scenwnd";
 import type { CalcViewController } from "../../controller/calc-view-controller";
+import { ScContentTree, type NavigatorSettings } from "./ScContentTree";
 import { ScScenarioWindow } from "./ScScenarioWindow";
 
 // navigatorpanel.ui uses sc/res/na07, mapped to sc_thesaurus by Colibre.
@@ -42,6 +43,7 @@ export function ScNavigatorDlg({
   readonly focusDocument: () => void;
   readonly confirmDelete: (name: string) => void;
 }): React.JSX.Element | null {
+  const [settings, setSettings] = useState<NavigatorSettings>({ expanded: [], root: "Sheets" });
   const [scenarios, setScenarios] = useState(false);
   const state = useBrowserCommandState(source, ".uno:SelectScenario");
   if (!visible) return null;
@@ -104,122 +106,67 @@ export function ScNavigatorDlg({
           confirmDelete={confirmDelete}
         />
       )}
-      <details open hidden={scenarios}>
-        <summary>
-          <img
-            className="me-1 inline align-text-bottom"
-            src={sheetsImage}
-            width={16}
-            height={16}
-            alt=""
-            draggable={false}
-          />
-          Sheets
-        </summary>
-        <ul className="pl-3">
-          {sheets.map(
-            /** Projects a sheet in the contents list. @param sheet - Native sheet. @returns Sheet row. */ (
-              sheet,
-            ) => (
-              <NavigatorEntry
-                key={sheet.tab}
-                current={view.CurrentTabForData() === sheet.tab}
-                label={sheet.name}
-                activate={
-                  /** Opens the original destination tab. @returns Nothing. */ () =>
-                    goToSheet(sheet.destination)
-                }
-              />
-            ),
-          )}
-        </ul>
-      </details>
-      <details open hidden={scenarios}>
-        <summary>
-          <img
-            className="me-1 inline align-text-bottom"
-            src={namesImage}
-            width={16}
-            height={16}
-            alt=""
-            draggable={false}
-          />
-          Range names
-        </summary>
-        <ul className="pl-3">
-          {GetAreaNames(doc, sheets).map(
-            /** Projects a scoped range name. @param name - Original label. @returns Scope row. */ (
-              name,
-            ) => (
-              <NavigatorEntry
-                key={name}
-                label={name}
-                activate={
-                  /** Visits the referenced cells. @returns Nothing. */ () => goToName(name)
-                }
-              />
-            ),
-          )}
-        </ul>
-      </details>
-      <details open hidden={scenarios}>
-        <summary>
-          <img
-            className="me-1 inline align-text-bottom"
-            src={linksImage}
-            width={16}
-            height={16}
-            alt=""
-            draggable={false}
-          />
-          Linked areas
-        </summary>
-        <ul className="pl-3">
-          {GetLinkNames(doc).map(
-            /** Projects each original source area and displays its file as the entry help. @param link - Area link. @param index - Manager position. @returns Navigator row. */
-            (link, index) => (
-              <NavigatorEntry
-                key={JSON.stringify([link.GetFile(), link.GetSource(), index])}
-                label={link.GetSource()}
-                title={link.GetFile()}
-                activate={
-                  /** Selects the native destination range through the existing address owner. @returns Nothing. */
-                  () =>
-                    goToName(FormatNameReference(doc, link.GetDestArea(), ScRefFlags.RANGE_ABS_3D))
-                }
-              />
-            ),
-          )}
-        </ul>
-      </details>
-      <details open hidden={scenarios}>
-        <summary>
-          <img
-            className="me-1 inline align-text-bottom"
-            src={notesImage}
-            width={16}
-            height={16}
-            alt=""
-            draggable={false}
-          />
-          Comments
-        </summary>
-        <ul className="pl-3">
-          {GetNoteStrings(doc).map(
-            /** Projects the original comment preview. @param note - Native note owner. @returns Comment row. */ (
-              note,
-            ) => (
-              <NavigatorEntry
-                key={note.maPos.GetVars().join(":")}
-                label={note.mpNote.GetText().replaceAll("\n", " ")}
-                activate={
-                  /** Opens the original comment cell. @returns Nothing. */ () => goToNote(note)
-                }
-              />
-            ),
-          )}
-        </ul>
-      </details>
+      {!scenarios && (
+        <ScContentTree
+          settings={settings}
+          change={setSettings}
+          categories={[
+            {
+              label: "Sheets",
+              image: sheetsImage,
+              entries: sheets.map(
+                /** Projects a sheet. @param sheet - Native sheet. @returns Contents entry. */ (
+                  sheet,
+                ) => ({
+                  label: sheet.name,
+                  current: view.CurrentTabForData() === sheet.tab,
+                  activate: /** Visits the destination tab. @returns Nothing. */ () =>
+                    goToSheet(sheet.destination),
+                }),
+              ),
+            },
+            {
+              label: "Range names",
+              image: namesImage,
+              entries: GetAreaNames(doc, sheets).map(
+                /** Projects a scoped name. @param name - Display name. @returns Contents entry. */ (
+                  name,
+                ) => ({
+                  label: name,
+                  activate: /** Visits the range. @returns Nothing. */ () => goToName(name),
+                }),
+              ),
+            },
+            {
+              label: "Linked areas",
+              image: linksImage,
+              entries: GetLinkNames(doc).map(
+                /** Projects a source area. @param link - Area link. @returns Contents entry. */ (
+                  link,
+                ) => ({
+                  label: link.GetSource(),
+                  title: link.GetFile(),
+                  activate: /** Visits the destination range. @returns Nothing. */ () =>
+                    goToName(FormatNameReference(doc, link.GetDestArea(), ScRefFlags.RANGE_ABS_3D)),
+                }),
+              ),
+            },
+            {
+              label: "Comments",
+              image: notesImage,
+              entries: GetNoteStrings(doc).map(
+                /** Projects a comment. @param note - Note owner. @returns Contents entry. */ (
+                  note,
+                ) => ({
+                  label: note.mpNote.GetText().replaceAll("\n", " "),
+                  activate: /** Opens the original comment. @returns Nothing. */ () =>
+                    goToNote(note),
+                }),
+              ),
+            },
+          ]}
+        />
+      )}
       <select
         aria-label="Navigator document"
         className="w-full rounded border border-slate-300 px-2 py-1"
@@ -227,41 +174,5 @@ export function ScNavigatorDlg({
         <option>{controller.shell.GetTitle()} (active)</option>
       </select>
     </div>
-  );
-}
-
-/** Activates a native contents row on double-click or Return. @param props - Native label and navigation callback. @returns Navigator list entry. */
-function NavigatorEntry({
-  label,
-  current,
-  title,
-  activate,
-}: {
-  readonly label: string;
-  readonly current?: boolean;
-  readonly title?: string;
-  readonly activate: () => void;
-}): React.JSX.Element {
-  return (
-    <li>
-      <button
-        type="button"
-        aria-current={current ? "location" : undefined}
-        title={title}
-        className="w-full rounded px-2 py-1 text-left hover:bg-slate-200"
-        onDoubleClick={activate}
-        onKeyDown={
-          /** Activates a contents entry on Return. @param event - Row key. @returns Nothing. */ (
-            event,
-          ) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            activate();
-          }
-        }
-      >
-        {label}
-      </button>
-    </li>
   );
 }

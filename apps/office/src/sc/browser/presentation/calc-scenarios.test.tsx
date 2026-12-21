@@ -389,11 +389,12 @@ it("uses the Navigator scenario list and comment to activate a saved scenario", 
   fireEvent.keyDown(grid, { key: "F5", code: "F5" });
   const navigator = within(screen.getByRole("complementary", { name: "Calc Navigator" }));
   expect(navigator.getByText("Sheets")).toBeVisible();
-  fireEvent.doubleClick(navigator.getByRole("button", { name: "B1" }));
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Sheets" }), { key: "Enter" });
+  fireEvent.doubleClick(navigator.getByRole("treeitem", { name: "B1" }));
   expect(session.controller.viewData.GetTabNumber()).toBe(0);
-  fireEvent.keyDown(navigator.getByRole("button", { name: "Other" }), { key: "Enter" });
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Other" }), { key: "Enter" });
   expect(session.controller.viewData.GetTabNumber()).toBe(4);
-  fireEvent.keyDown(navigator.getByRole("button", { name: "Base" }), { key: "Enter" });
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Base" }), { key: "Enter" });
   fireEvent.click(navigator.getByRole("button", { name: "Scenarios" }));
   const list = navigator.getByRole("listbox", { name: "Available scenarios" });
   expect(within(list).getAllByRole("option")).toHaveLength(3);

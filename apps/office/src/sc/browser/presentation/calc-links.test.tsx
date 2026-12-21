@@ -120,10 +120,9 @@ it("breaks and restores ODS area link registrations while retaining the destinat
       dispatcher.Execute(".uno:Navigator");
     },
   );
-  const linkedAreas = screen.getByText("Linked areas").closest("details");
-  assert(linkedAreas);
-  const navigator = within(linkedAreas);
-  const entry = navigator.getByRole("button", { name: "CSVlinked" });
+  const navigator = within(screen.getByRole("tree", { name: "Contents" }));
+  fireEvent.keyDown(navigator.getByRole("treeitem", { name: "Linked areas" }), { key: "Enter" });
+  const entry = navigator.getByRole("treeitem", { name: "CSVlinked" });
   expect(entry).toHaveAttribute("title", source);
   fireEvent.keyDown(entry, { key: "Enter" });
   const mark = new ScRange();
@@ -136,7 +135,7 @@ it("breaks and restores ODS area link registrations while retaining the destinat
   expect(links(doc)).toEqual(["CSVdirect"]);
   expect(first.GetLinkManager()).toBeUndefined();
   fireEvent.keyDown(dialog, { key: "Escape" });
-  expect(navigator.queryByRole("button", { name: "CSVlinked" })).toBeNull();
+  expect(navigator.queryByRole("treeitem", { name: "CSVlinked" })).toBeNull();
   expect(cellPresentation(doc, destination.aStart).text).toBe("First Name");
   expect(controller.shell.GetUndoManager().GetUndoActionCount()).toBe(1);
 
@@ -159,7 +158,7 @@ it("breaks and restores ODS area link registrations while retaining the destinat
   expect(links(doc)).toEqual(["CSVdirect", "CSVlinked"]);
   expect(restored?.GetDestArea().equals(destination)).toBe(true);
   expect(restored?.GetRefreshDelaySeconds()).toBe(1);
-  expect(navigator.getByRole("button", { name: "CSVlinked" })).toBeInTheDocument();
+  expect(navigator.getByRole("treeitem", { name: "CSVlinked" })).toBeInTheDocument();
   const reopened = await readOdsDocument(await writeOdsDocument(doc));
   try {
     expect(links(reopened).sort()).toEqual(["CSVdirect", "CSVlinked"]);
