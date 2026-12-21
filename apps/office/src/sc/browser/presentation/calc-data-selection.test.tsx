@@ -127,3 +127,21 @@ it("selects the active draft with Select All and validates input before selectin
     s.Close();
   }
 });
+
+it("honors SelectRangeBeforeAll when disabled in the profile", /** Selects the sheet even inside a populated range. @returns Nothing. */ () => {
+  const key = "org.openoffice.Office.Calc/Input/SelectRangeBeforeAll";
+  localStorage.setItem(key, "false");
+  const s = setup();
+  try {
+    s.frame.GetDispatcher().Execute(".uno:SelectAll");
+    const c = s.controller,
+      doc = c.shell.GetDocument();
+    expect(c.viewData.GetMarkData().GetMarkArea()).toEqual(
+      new ScRange(0, 0, 0, doc.MaxCol(), doc.MaxRow(), 0),
+    );
+    expect(c.Address()).toBe("B2");
+  } finally {
+    s.Close();
+    localStorage.removeItem(key);
+  }
+});

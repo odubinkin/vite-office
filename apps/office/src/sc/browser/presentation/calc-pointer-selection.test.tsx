@@ -76,7 +76,7 @@ it("preserves native reference endpoints through row,column,corner and keyboard 
   fireEvent.pointerUp(window, { pointerId: 1 });
   expect(input).toHaveValue("=A2:XFD2");
   fireEvent.click(screen.getByRole("button", { name: "Select all cells" }));
-  expect(input).toHaveValue("=A1:XFD1048576");
+  expect(input).toHaveValue("=A2:XFD2");
   fireEvent.focus(input);
   fireEvent.doubleClick(cell("B2"));
   input.setSelectionRange(1, 3);

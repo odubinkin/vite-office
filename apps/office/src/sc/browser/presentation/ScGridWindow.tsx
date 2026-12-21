@@ -466,10 +466,21 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                 <button
                   type="button"
                   aria-label="Select all cells"
+                  onPointerDown={
+                    /** ScCornerButton selects on press and never takes focus from a formula editor. @param event - Header press. @returns Nothing. */
+                    (event) => {
+                      event.preventDefault();
+                      if (!props.referenceMode) grid.current?.focus();
+                      props.onHeader("all", 0, event);
+                    }
+                  }
                   onClick={
-                    /** Routes the corner-header selection intent. @param event - Platform click. @returns Nothing. */ (
-                      event,
-                    ) => props.onHeader("all", 0, event)
+                    /** Handles keyboard activation without repeating pointer selection. @param event - Platform click. @returns Nothing. */
+                    (event) => {
+                      if (event.detail !== 0) return;
+                      if (!props.referenceMode) grid.current?.focus();
+                      props.onHeader("all", 0, event);
+                    }
                   }
                   className="block h-full w-full"
                 >

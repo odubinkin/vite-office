@@ -254,14 +254,14 @@ export class ScTabView {
       );
     }
   }
-  /** Original SelectAll normal-grid path,retaining cursor and selected sheets. Native block-window notifications are projected by the browser controller. @returns Nothing. */
-  SelectAll(): void {
+  /** Original SelectAll normal-grid path,retaining cursor and selected sheets. Native block-window notifications are projected by the browser controller. @param continued - Keep prior marks on a modified corner press. @returns Nothing. */
+  SelectAll(continued = false): void {
     const doc = this.aViewData.GetDocument(),
       marks = this.aViewData.GetMarkData(),
       tab = this.aViewData.GetTabNumber(),
       range = new ScRange(0, 0, tab, doc.MaxCol(), doc.MaxRow(), tab);
     if (marks.IsMarked() && marks.GetMarkArea().equals(range)) return;
-    this.DoneBlockMode();
+    this.DoneBlockMode(continued);
     this.InitBlockMode(0, 0, tab);
     this.MarkCursor(doc.MaxCol(), doc.MaxRow(), tab);
   }

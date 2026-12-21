@@ -739,12 +739,7 @@ export function CalcWorkbench({
                   return;
                 }
                 if (kind === "all") {
-                  if (controller.inputHandler.IsFormulaMode()) {
-                    controller.PointReference(new ScAddress(0, 0, view.GetTabNumber()));
-                    controller.DragReference(
-                      new ScAddress(doc.MaxCol(), doc.MaxRow(), view.GetTabNumber()),
-                    );
-                  } else controller.Header("all", 0);
+                  controller.Header("all", 0, event.ctrlKey || event.metaKey);
                 } else {
                   controller.StartPointer(
                     new ScAddress(

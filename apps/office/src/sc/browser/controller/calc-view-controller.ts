@@ -593,11 +593,11 @@ export class CalcViewController {
   SelectionChanged(): void {
     this.ChangeAddress(PositionText.call(this));
   }
-  /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @returns Nothing. */
-  Header(kind: "all" | "column" | "row", index: number): void {
+  /** Sends one row/column/all selection to the actual mark owner. @param kind - Header identity. @param index - Coordinate. @param continued - Preserve marks for Ctrl-click on the corner. @returns Nothing. */
+  Header(kind: "all" | "column" | "row", index: number, continued = false): void {
     if (kind === "all") {
-      if (!this.Commit()) return;
-      this.viewShell.SelectAll();
+      if (this.inputHandler.IsFormulaMode() || !this.Commit()) return;
+      this.viewShell.SelectAll(continued);
       this.anchor = new ScAddress(0, 0, this.viewData.GetTabNumber());
       this.SelectionChanged();
       return;
@@ -642,7 +642,12 @@ export class CalcViewController {
       return true;
     }
     if (!this.Commit()) return false;
-    if (request) new ScCellShell(this.viewShell).ExecuteSelectAll(request, this.viewData);
+    if (request)
+      new ScCellShell(this.viewShell).ExecuteSelectAll(
+        request,
+        this.viewData,
+        this.scModule.GetInputOptions().values.SelectRangeBeforeAll,
+      );
     else this.viewShell.MarkDataArea();
     const start = this.viewData.GetMarkData().GetMarkArea().aStart;
     this.anchor = new ScAddress(start.Col(), start.Row(), start.Tab());

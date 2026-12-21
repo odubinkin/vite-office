@@ -12,6 +12,7 @@ export interface ScInputValues {
   LegacyCellSelection: boolean;
   ReplaceCellsWarning: boolean;
   EnterPasteMode: boolean;
+  SelectRangeBeforeAll: boolean;
 }
 
 /** Native configuration property names and their constructor defaults. */
@@ -25,6 +26,7 @@ const defaults: Readonly<ScInputValues> = {
   LegacyCellSelection: false,
   ReplaceCellsWarning: true,
   EnterPasteMode: false,
+  SelectRangeBeforeAll: true,
 };
 
 /** Original Calc direction values, shared by source UI items and config. @param value - Value read from the input item or profile. @returns Whether this is a native movement direction. */

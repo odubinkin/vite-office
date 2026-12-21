@@ -227,3 +227,32 @@ test("Calc Alt arrows size the cursor axes and measure pending input without com
     )
     .toBeGreaterThan(initial.width);
 });
+
+test("Calc corner selects on press and leaves formula input alone", /** Checks mouse timing, focus and reference text. @param fixtures - Browser fixtures. @param fixtures.page - Sheet. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const grid = page.getByRole("grid");
+  const corner = grid.getByRole("button", { name: "Select all cells" });
+  const cell = grid.getByRole("gridcell", { name: /^B2(?:\s|$)/ });
+  await cell.click();
+  await corner.hover();
+  await page.mouse.down();
+  await expect(grid.getByRole("gridcell", { name: /^D4(?:\s|$)/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+    { timeout: 2000 },
+  );
+  await expect(grid).toBeFocused();
+  await page.mouse.up();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("textbox", { name: "Name Box" })).toHaveValue("C2");
+  await page.keyboard.press("=");
+  const editor = page.getByRole("textbox", { name: "Edit cell C2" });
+  await expect(editor).toBeFocused();
+  await corner.click();
+  await expect(editor).toHaveValue("=");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(editor).toHaveValue("=D2");
+});
