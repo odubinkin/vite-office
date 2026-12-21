@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211836-X22G6E",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:40:14.246Z",
+  "verdict": "pass",
+  "summary": "Calc now resolves shifted row and sheet endpoints from the native cursor.",
+  "evaluated_sha": "1519b8ad9555adfc5d6f8e8204b274c3e7a6e14c",
+  "blueprint_digest": "99de4d52e79e156e6a06547fd36f4bc916ceb95c5cf8a408047a73473d51a968",
+  "findings": [
+    "Chrome and mounted grid agree after merged selection reversals. Hidden first column and Ctrl variants covered."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211836-X22G6E/README.md",
+    "apps/office/e2e/calc/cell-selection.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted keyboard and selection surfaces only."
+  ]
+}
