@@ -467,7 +467,13 @@ export class BrowserWriterEditWindow {
         const source =
           point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
         if (selection && point && source) {
-          const tableTravel = shell.IsTableMode() && (event.shiftKey ? "extend" : "release");
+          const travel = shell.IsTableMode()
+            ? event.shiftKey
+              ? "extendBoxes"
+              : "releaseBoxes"
+            : !event.shiftKey && selection.mark
+              ? "releaseText"
+              : false;
           const target = writerArrowTarget(
             source,
             point,
@@ -475,18 +481,21 @@ export class BrowserWriterEditWindow {
             previous?.paragraphId === point.paragraphId && previous.offset === point.offset
               ? previous.x
               : undefined,
-            tableTravel,
+            travel,
             event.ctrlKey || event.metaKey || macParagraph
               ? { extend: event.shiftKey, text: this.ParagraphText.bind(this) }
               : undefined,
             shell.getShellCursor(),
           );
-          if (target !== undefined || tableTravel === "release") event.preventDefault();
-          if (!target && tableTravel === "release") {
-            // Even at a document edge the unmodified arrow clears the cell ring.
-            if (this.editWindow.CancelSelection()) this.RevealTravel();
+          if (!target && (travel === "releaseBoxes" || travel === "releaseText")) {
+            event.preventDefault();
+            // A blocked move still clears the selection at its active endpoint.
+            if (travel === "releaseBoxes") this.editWindow.CancelSelection();
+            else if (this.ApplySelection({ point })) this.RestoreSelection({ point });
+            this.RevealTravel();
             return;
           }
+          if (target !== undefined) event.preventDefault();
           if (typeof target === "string") {
             if (this.editWindow.ExtendTableSelection(target === "next")) this.RevealTravel();
             return;

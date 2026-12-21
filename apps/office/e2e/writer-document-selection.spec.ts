@@ -173,3 +173,24 @@ test("places the caret at the first clicked position in a different paragraph" /
   );
   expect(caretOffset).toBe(5);
 });
+
+test("Writer releases text at the moving endpoint before stepping across a paragraph break", /** Verifies a backward selection and a blocked move. @param fixtures - Browser fixture. @param fixtures.page - Writer. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const first = page.getByRole("textbox", { name: "Writer document text" });
+  await first.fill("אבCD");
+  await first.press("Enter");
+  const second = page.getByRole("textbox", { name: "Writer paragraph 2" });
+  await second.fill("XYZ");
+  await page.keyboard.press("Shift+Home");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("!");
+  await expect(first).toHaveText("אבCD!", { timeout: 2000 });
+  await expect(second).toHaveText("XYZ");
+  await expect(first).toHaveAttribute("dir", "rtl");
+  await page.keyboard.press("Shift+Home");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("?");
+  await expect(first).toHaveText("?אבCD!", { timeout: 2000 });
+});

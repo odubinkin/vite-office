@@ -292,6 +292,62 @@ test("Shift arrows extend a box selection by cells even when the next cell conta
   await expect(selected).toHaveCount(2);
 });
 
+for (const rtl of [false, true]) {
+  test(`Writer moves in logical order through mixed text in an ${rtl ? "RTL" : "LTR"} cell`, /** Tracks character boundaries, selection direction and insertion across bidi runs. @param fixtures - Browser fixtures. @param fixtures.page - Writer. @returns Completion. */ async ({
+    page,
+  }) => {
+    const doc = new SwDoc();
+    const table = doc.nodes.MakeTableNode("Mixed", { width: 6000 });
+    table.AddColumnWidth(3000);
+    table.AddColumnWidth(3000);
+    const [first, last] = doc.nodes.AppendTableRow(table, 2).GetTabBoxes();
+    const item = new SvxFrameDirectionItem(
+      rtl ? SvxFrameDirection.Horizontal_RL_TB : SvxFrameDirection.Horizontal_LR_TB,
+      RES_FRAMEDIR,
+    );
+    table.GetFrameFormat().SetFormatAttr(item);
+    item.Dispose();
+    const text = rtl ? "אבABגד" : "ABאבCD";
+    first?.GetParagraphs()[0]?.SetText(text);
+    last?.GetParagraphs()[0]?.SetText("Next");
+    await openTables(page, doc);
+    const forward = rtl ? "ArrowLeft" : "ArrowRight",
+      back = rtl ? "ArrowRight" : "ArrowLeft";
+    const cell = page.getByText(text, { exact: true });
+    await cell.click();
+    await page.keyboard.press("Home");
+    const caret =
+      /** Reads the insertion offset from the actual DOM selection. @returns Focus index. */ () =>
+        page.evaluate(() => window.getSelection()?.focusOffset);
+    expect(await caret()).toBe(0);
+    for (let i = 1; i <= text.length; i++) {
+      await page.keyboard.press(forward);
+      expect(await caret()).toBe(i);
+    }
+    await travel(page, forward, "Next");
+    await travel(page, back, text);
+    for (let i = text.length - 1; i >= 2; i--) {
+      await page.keyboard.press(back);
+      expect(await caret()).toBe(i);
+    }
+    await page.keyboard.press("Shift+" + forward);
+    await page.keyboard.press("Shift+" + forward);
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(text.slice(2, 4));
+    await page.keyboard.press(back);
+    expect(await caret()).toBe(3);
+    await page.keyboard.press(forward);
+    await page.keyboard.press("Shift+" + back);
+    await page.keyboard.press("Shift+" + back);
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(text.slice(2, 4));
+    await page.keyboard.press(forward);
+    expect(await caret()).toBe(3);
+    await page.keyboard.type("!");
+    await expect(
+      page.getByText(text.slice(0, 3) + "!" + text.slice(3), { exact: true }),
+    ).toBeVisible({ timeout: 2000 });
+  });
+}
+
 test("RTL table text uses visual left to advance and preserves the column on vertical travel", /** Checks right-to-left cell text with real Writer frame direction. @param root0 - Fixtures. @param root0.page - Browser. @returns Completion. */ async ({
   page,
 }) => {

@@ -203,17 +203,41 @@ it("maps the arrow on the table before releasing a selection and stepping inside
   document.body.append(host);
   try {
     const point = { paragraphId: "rotated", offset: 2 };
-    expect(writerArrowTarget(source, point, "ArrowLeft", undefined, "release")).toMatchObject({
+    expect(writerArrowTarget(source, point, "ArrowLeft", undefined, "releaseBoxes")).toMatchObject({
       point: { offset: 0 },
     });
-    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "release")).toMatchObject({
-      point: { offset: 4 },
-    });
-    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "extend")).toBe("next");
+    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "releaseBoxes")).toMatchObject(
+      {
+        point: { offset: 4 },
+      },
+    );
+    expect(writerArrowTarget(source, point, "ArrowRight", undefined, "extendBoxes")).toBe("next");
     expect(writerArrowTarget(source, point, "ArrowDown", undefined, false)).toMatchObject({
       point: { offset: 4 },
     });
   } finally {
     host.remove();
   }
+});
+
+it("steps from the active text endpoint across a page split and a paragraph boundary", /** Checks both directions without a browser range collapse. @returns Nothing. */ () => {
+  const host = document.createElement("div");
+  host.dataset.writerEditingHost = "";
+  host.innerHTML =
+    '<p data-writer-paragraph-id="a" data-writer-fragment-start="0" data-writer-fragment-end="2">אב</p><p data-writer-paragraph-id="a" data-writer-fragment-start="2" data-writer-fragment-end="4">😀</p><p data-writer-paragraph-id="b" data-writer-fragment-start="0" data-writer-fragment-end="1">Z</p>';
+  const [first, second, last] = host.querySelectorAll("p");
+  if (!first || !second || !last) throw Error("Missing frames");
+  const point = { paragraphId: "a", offset: 2 };
+  expect(writerArrowTarget(first, point, "ArrowRight", undefined, "releaseText")).toMatchObject({
+    point: { offset: 4 },
+  });
+  expect(writerArrowTarget(second, point, "ArrowLeft", undefined, "releaseText")).toMatchObject({
+    point: { offset: 1 },
+  });
+  expect(
+    writerArrowTarget(second, { ...point, offset: 4 }, "ArrowRight", undefined, "releaseText"),
+  ).toMatchObject({ point: { paragraphId: "b", offset: 0 } });
+  expect(
+    writerArrowTarget(last, { paragraphId: "b", offset: 0 }, "ArrowLeft", undefined, "releaseText"),
+  ).toMatchObject({ point: { paragraphId: "a", offset: 4 } });
 });
