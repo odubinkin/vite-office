@@ -1,10 +1,11 @@
 ---
 id: "202612210631-BZEV3N"
 title: "Align Writer cursor travel across table frames and cell selections"
-status: "DOING"
+result_summary: "Fixed Writer arrow and Tab navigation with focused browser and core regression coverage."
+status: "DONE"
 priority: "high"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sw/source/core/crsr/native-table-shell-owner.test.ts"
   findings:
     - "Actual caret positions, edits, protection and merged box destinations pass focused checks."
-commit: null
+commit:
+  hash: "6f069be6dbc50c7e8ce78be4b5d37ead576c2321"
+  message: "🐛 BZEV3N code: align Writer cursor travel across table frames and merged cells"
 comments:
   -
     author: "CODER"
     body: "Start: Verify native frame transitions and selection admission in existing Writer table interactions."
+  -
+    author: "CODER"
+    body: "Verified: Writer table traversal now follows layout frames, writing direction and logical merged rows across the focused regression cases."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6f069be6d with 16 focused Chrome scenarios, 46 Vitest checks, office types, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T08:29:53.159Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer table traversal now follows layout frames, writing direction and logical merged rows across the focused regression cases."
 doc_version: 3
-doc_updated_at: "2026-12-21T08:28:42.413Z"
+doc_updated_at: "2026-12-21T08:29:53.160Z"
 doc_updated_by: "CODER"
 description: "Check connected directional navigation across adjacent, nested, merged, protected and multi-paragraph Writer cells against native cursor handling. Correct verified discrepancies and exercise real editing paths."
 sections:
