@@ -1,10 +1,11 @@
 ---
 id: "202612212301-GF3EYW"
 title: "Audit connected font toolbar selection and keyboard handling"
-status: "DOING"
+result_summary: "Aligned font family and size keyboard handling and missing font warnings in Writer and Calc."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/browser/tbxctrls/FontNameBox.test.tsx"
   findings:
     - "Both editors accept typed replacements with an open dropdown, keep selected content and allow immediate Undo."
-commit: null
+commit:
+  hash: "4b2d7b460c6a227a948b0f6582c929e37eac37da"
+  message: "🐛 GF3EYW code: align font combo travel, typed size acceptance and missing font warnings"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer and Calc font toolbar selection, input and focus."
+  -
+    author: "CODER"
+    body: "Verified: Passed 26 targeted tests and 14 Chrome font scenarios plus build, lint and typecheck."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 4b2d7b460 with 26 targeted tests and 14 Chrome checks including selection retention, Undo, history and preview on two widths. Typecheck, lint and build passed."
+  -
+    type: "status"
+    at: "2026-12-21T23:08:37.467Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Passed 26 targeted tests and 14 Chrome font scenarios plus build, lint and typecheck."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:07:29.092Z"
+doc_updated_at: "2026-12-21T23:08:37.467Z"
 doc_updated_by: "CODER"
 description: "Compare Writer and Calc font family and size controls against native toolbar handlers. Repair confirmed input, selection and focus mismatches without expanding command coverage."
 sections:
