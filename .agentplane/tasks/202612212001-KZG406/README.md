@@ -1,10 +1,11 @@
 ---
 id: "202612212001-KZG406"
 title: "Audit existing Calc input and selection preferences in grid interaction"
-status: "DOING"
+result_summary: "Aligned Calc Select All preference, corner press timing and formula focus."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -40,11 +41,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-pointer-selection.test.tsx"
   findings:
     - "Formula text and editor focus persist on press. Sheet selection honors the configured first-range setting."
-commit: null
+commit:
+  hash: "6db47b64cd77e88dcf67bf18857db024b4dfe6eb"
+  message: "🐛 KZG406 code: match Calc corner presses and configured Select All behavior"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc input preferences and grid selection with keyboard and mouse."
+  -
+    author: "CODER"
+    body: "Verified: Verified selection preferences and corner gestures with 39 scoped tests and 19 Chrome cases."
 events:
   -
     type: "status"
@@ -59,8 +65,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 6db47b64c with 39 Calc tests and 19 Chrome scenarios, scoped lint, build, type and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T20:07:12.918Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified selection preferences and corner gestures with 39 scoped tests and 19 Chrome cases."
 doc_version: 3
-doc_updated_at: "2026-12-21T20:06:03.649Z"
+doc_updated_at: "2026-12-21T20:07:12.919Z"
 doc_updated_by: "CODER"
 description: "Compare active profile defaults and use of configured selection and edit options against Calc schema and upstream view handlers. Resolve observed discrepancies in existing grid UI with focused tests."
 sections:
