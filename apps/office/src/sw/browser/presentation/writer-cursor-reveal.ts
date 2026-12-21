@@ -43,6 +43,7 @@ export function queueWriterCursorReveal(
         object.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         return;
       }
+      if (revealFindMatch(content)) return;
       const point = content.ownerDocument.getSelection()?.focusNode;
       if (point && content.contains(point))
         point.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -50,6 +51,31 @@ export function queueWriterCursorReveal(
   );
   return /** Cancels an obsolete revealed position. @returns Nothing. */ () =>
     cancelAnimationFrame(frame);
+}
+
+/** Finds the painted result even when the Find entry owns the native browser selection.
+ * @param host - Current document.
+ * @returns Whether the match was found in this canvas.
+ */
+function revealFindMatch(host: HTMLElement): boolean {
+  const canvas = host.closest<HTMLElement>('[data-layout-mode="paged"]');
+  const active = host.ownerDocument.activeElement;
+  if (!canvas || !active?.closest("[data-writer-find-bar]")) return false;
+  const selection = host.ownerDocument.getSelection();
+  if (selection?.rangeCount && !selection.isCollapsed && host.contains(selection.focusNode)) {
+    revealWriterRect(canvas, selection.getRangeAt(0).getBoundingClientRect());
+    return true;
+  }
+  const highlights = globalThis.CSS?.highlights?.get("writer-additional-selection");
+  if (highlights) {
+    for (const range of highlights.values()) {
+      if (range instanceof Range && host.contains(range.startContainer)) {
+        revealWriterRect(canvas, range.getBoundingClientRect());
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** Reveals completed search results without moving focus out of the search controls. @param feedback - Current native search operation feedback. @param host - Editing surface. @returns Nothing. */
@@ -100,6 +126,15 @@ function revealWriterCaret(host: HTMLElement): void {
   )
     caret = point.getBoundingClientRect();
   if (!caret?.height) return;
+  revealWriterRect(canvas, caret);
+}
+
+/** Scrolls only the Writer canvas by the distance needed to show a selection or caret.
+ * @param canvas - Scroll port.
+ * @param caret - Painted rectangle in client coordinates.
+ * @returns Nothing.
+ */
+function revealWriterRect(canvas: HTMLElement, caret: DOMRect): void {
   const clip = canvas.getBoundingClientRect();
   const dy = revealDelta(
     caret.top - clip.top - canvas.clientTop,

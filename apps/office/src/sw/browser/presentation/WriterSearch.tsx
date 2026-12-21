@@ -523,6 +523,7 @@ export function WriterSearch({
       <section
         aria-label={findLabel}
         role="toolbar"
+        data-writer-find-bar=""
         className="flex flex-wrap items-center gap-2 border-t border-slate-300 bg-white px-3 py-1"
         onKeyDown={onKeyDown}
       >
