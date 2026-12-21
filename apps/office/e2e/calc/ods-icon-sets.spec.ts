@@ -34,6 +34,18 @@ test("paints original Calc ODS icon sets and updates a referenced threshold", /*
     "icon-set-colorarrows-up.png",
   );
   await expect(first.locator(glyph)).toHaveJSProperty("naturalWidth", 16);
+  const initial = await first.locator(glyph).boundingBox();
+  if (!initial) throw new Error("Missing initial arrow");
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "Zoom slider" })).toHaveAttribute(
+    "aria-valuetext",
+    "110%",
+  );
+  const enlarged = await first.locator(glyph).boundingBox();
+  if (!enlarged) throw new Error("Missing zoomed arrow");
+  expect(enlarged.height).toBeCloseTo(initial.height * 1.1, 1);
+  expect(enlarged.width).toBeCloseTo(initial.width * 1.1, 1);
+  await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   await page.getByRole("gridcell", { name: "B4 4", exact: true }).click();
   await page.getByRole("textbox", { name: "Input line" }).fill("2");
   await page.getByRole("button", { name: "Accept input", exact: true }).click();

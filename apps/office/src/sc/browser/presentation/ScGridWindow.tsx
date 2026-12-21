@@ -798,7 +798,7 @@ export function ScGridWindow(props: ScGridWindowProps): React.JSX.Element {
                         style={cellStyle}
                       >
                         {dataBar && <ScCellDataBar info={dataBar} width={width} height={height} />}
-                        {iconSet && <ScCellIconSet info={iconSet} />}
+                        {iconSet && <ScCellIconSet info={iconSet} pixelsPerTwip={factor} />}
                         <ScCellDiagonalBorders pattern={pattern} width={width} height={height} />
                         <ScCellCornerMarks
                           workflow={props.autoFilter}
