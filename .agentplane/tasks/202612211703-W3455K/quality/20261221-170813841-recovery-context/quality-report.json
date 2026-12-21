@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211703-W3455K",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:08:13.841Z",
+  "verdict": "pass",
+  "summary": "Writer status fields activate on press and retain keyboard navigation.",
+  "evaluated_sha": "072a30517666c344d3541c1e1ce9b72abb7e0ae8",
+  "blueprint_digest": "43c49003f03d567fd96446b17814beb0adb651d0a6f4eb172ab71d43b89d4146",
+  "findings": [
+    "The two press failures passed after changes. Bookmark navigation was verified by inserting text at the destination."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211703-W3455K/README.md",
+    "apps/office/e2e/writer-status-bar.spec.ts",
+    "apps/office/src/sw/browser/presentation/WriterGotoPage.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Targeted Chrome coverage does not exercise every operating system input method."
+  ]
+}
