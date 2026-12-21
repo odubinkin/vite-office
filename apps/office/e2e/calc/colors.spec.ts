@@ -66,3 +66,38 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([]);
   });
 }
+test("split toolbar keys enter the color grid, border presets and currency list", /** Checks the production keyboard route and actual applied color. @param fixtures - Browser fixture. @param fixtures.page - Calc window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/calc");
+  const bar = page.getByRole("toolbar", { name: "Calc formatting toolbar" });
+  const font = bar.getByRole("button", { name: "Font Color", exact: true });
+  const cell = page.getByRole("gridcell", { name: /^A1(?:\s|$)/ });
+  await font.press("ArrowDown");
+  const palette = bar.locator("[data-office-palette]");
+  await expect(palette).toBeVisible();
+  const black = palette.getByLabel("Font Color #000000", { exact: true });
+  await black.focus();
+  await page.keyboard.press("ArrowDown");
+  const yellow = palette.getByLabel("Font Color #ffff00", { exact: true });
+  await expect(yellow).toBeFocused();
+  expect((await yellow.boundingBox())?.x).toBe((await black.boundingBox())?.x);
+  await expect(cell).not.toHaveCSS("color", "rgb(255, 255, 0)");
+  await page.keyboard.press("Enter");
+  await expect(cell).toHaveCSS("color", "rgb(255, 255, 0)");
+  await font.press("ArrowUp");
+  await expect(yellow).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(font).toBeFocused();
+  const borders = bar.getByRole("button", { name: "Borders (Shift to overwrite)", exact: true });
+  await borders.press("ArrowDown");
+  await page.keyboard.press("ArrowLeft");
+  await expect(bar.getByRole("button", { name: "No Borders", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(borders).toBeFocused();
+  const currency = bar.getByRole("button", { name: "Currency", exact: true });
+  await currency.press("ArrowDown");
+  await expect(bar.getByRole("listbox", { name: "Currency formats" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(currency).toBeFocused();
+});

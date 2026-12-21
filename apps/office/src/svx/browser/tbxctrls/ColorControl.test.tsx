@@ -146,3 +146,28 @@ it("creates actual popup contents on demand and restores its connected summary o
   expect(screen.queryByLabelText("Font Color custom color")).toBeNull();
   mounted.unmount();
 });
+it("focuses the current color and travels by twelve swatches without applying on Escape", /** Checks split keyboard activation and cancellation. @returns Nothing. */ () => {
+  const onColor = vi.fn();
+  const mounted = render(
+    <ColorControl
+      label="Ink"
+      property="color"
+      value="#111111"
+      fallback="#000000"
+      disabled={false}
+      onColor={onColor}
+    />,
+  );
+  const main = screen.getByRole("button", { name: "Ink" });
+  main.focus();
+  fireEvent.keyDown(main, { key: "ArrowUp" });
+  const active = screen.getByLabelText("Ink #111111");
+  expect(active).toHaveFocus();
+  fireEvent.keyDown(active, { key: "ArrowDown" });
+  const next = screen.getByLabelText("Ink #ffbf00");
+  expect(next).toHaveFocus();
+  fireEvent.keyDown(next, { key: "Escape" });
+  expect(main).toHaveFocus();
+  expect(onColor).not.toHaveBeenCalled();
+  mounted.unmount();
+});

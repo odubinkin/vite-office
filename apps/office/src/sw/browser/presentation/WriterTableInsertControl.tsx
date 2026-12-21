@@ -1,5 +1,6 @@
 /** @fileoverview Writer standard-bar Insert Table grid and More Options popover. */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { openToolbarDropdown } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { createPortal } from "react-dom";
 import { Table2 } from "lucide-react";
 
@@ -73,6 +74,7 @@ export function WriterTableInsertControl({
     <div className="relative" ref={ref}>
       <button
         aria-expanded={open}
+        onKeyDown={openToolbarDropdown}
         aria-label="Insert Table"
         data-office-tooltip="Insert Table"
         className="grid size-7 cursor-pointer list-none place-items-center rounded-md hover:bg-indigo-50"

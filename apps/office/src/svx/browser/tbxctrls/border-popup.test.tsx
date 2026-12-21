@@ -158,3 +158,27 @@ function required<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("Missing actual fixture owner");
   return value;
 }
+it("opens from the split button and respects ValueSet boundaries", /** Checks navigation without dispatch. @returns Nothing. */ () => {
+  const dispatch = vi.fn();
+  render(<BorderSelect {...common} dispatch={dispatch} />);
+  const main = screen.getByRole("button", { name: "Borders" });
+  fireEvent.keyDown(main, { key: "ArrowUp", shiftKey: true });
+  expect(screen.queryByRole("group", { name: "Borders presets" })).toBeNull();
+  fireEvent.keyDown(main, { key: "ArrowDown" });
+  const first = screen.getByRole("button", { name: "No Borders" });
+  expect(first).toHaveFocus();
+  for (const key of ["ArrowLeft", "ArrowUp"]) {
+    fireEvent.keyDown(first, { key });
+    expect(first).toHaveFocus();
+  }
+  fireEvent.keyDown(first, { key: "ArrowDown" });
+  const left = screen.getByRole("button", { name: "Left Border" });
+  expect(left).toHaveFocus();
+  fireEvent.keyDown(left, { key: "End" });
+  const last = screen.getByRole("button", { name: "Left and Right Borders" });
+  fireEvent.keyDown(last, { key: "ArrowRight" });
+  expect(last).toHaveFocus();
+  fireEvent.keyDown(last, { key: "Escape" });
+  expect(main).toHaveFocus();
+  expect(dispatch).not.toHaveBeenCalled();
+});

@@ -1,11 +1,73 @@
 /** @fileoverview Shared Writer/SVX actual popup lifecycle:lazy content,viewport placement,outside-pointer dismissal and native owner focus on Escape. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+} from "react";
 /** Browser window ports for the real native toolbox popup lifecycle. */
 interface ToolboxPopup {
   readonly ref: RefObject<HTMLDetailsElement | null>;
   readonly open: boolean;
+  readonly openOnArrow: (event: ReactKeyboardEvent<HTMLElement>) => void;
   readonly toggle: () => void;
   readonly close: (restore?: boolean) => void;
+}
+/** Accepts only unmodified vertical arrows on a horizontal ToolBox. @param event - Toolbar key. @returns Whether the dropdown owns this event. */
+function consumeDropdownArrow(event: ReactKeyboardEvent<HTMLElement>): boolean {
+  if (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    (event.key !== "ArrowDown" && event.key !== "ArrowUp")
+  )
+    return false;
+  event.preventDefault();
+  event.stopPropagation();
+  return true;
+}
+/** Opens a standalone dropdown using its ordinary toolbar activation path. @param event - Toolbar key. @returns Nothing. */
+export function openToolbarDropdown(event: ReactKeyboardEvent<HTMLButtonElement>): void {
+  if (consumeDropdownArrow(event) && event.currentTarget.getAttribute("aria-expanded") === "false")
+    event.currentTarget.click();
+}
+/** Native ValueSet keyboard navigation across the configured column count. @param event - Platform key. @param columns - Popup column count. @returns Nothing. */
+export function movePopupFocus(event: ReactKeyboardEvent<HTMLDivElement>, columns: number): void {
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button")),
+    index = items.indexOf(event.target as HTMLButtonElement);
+  if (index < 0) return;
+  const next =
+    event.key === "ArrowRight"
+      ? index + 1
+      : event.key === "ArrowLeft"
+        ? index - 1
+        : event.key === "ArrowDown"
+          ? index + columns
+          : event.key === "ArrowUp"
+            ? index - columns
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? items.length - 1
+                : undefined;
+  if (next !== undefined) {
+    event.preventDefault();
+    event.stopPropagation();
+    const lastRow = Math.floor((items.length - 1) / columns);
+    const target =
+      event.key === "ArrowDown" && Math.floor(index / columns) < lastRow
+        ? items[Math.min(next, items.length - 1)]
+        : items[next];
+    if (!target) return;
+    (event.target as HTMLButtonElement).tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
 }
 /** Uses Writer's bounded viewport geometry and above/below space selection for the actual popup. @param details - Real popup element. @returns Nothing. */
 function position(details: HTMLDetailsElement | null): void {
@@ -28,10 +90,25 @@ function position(details: HTMLDetailsElement | null): void {
   panel.style.maxHeight = `${maxHeight}px`;
   panel.style.overflowY = "auto";
 }
-/** Owns the actual details window;React only projects its open state so native popup contents are created on demand. @returns Real popup ref and window actions. */
-export function useToolboxPopup(): ToolboxPopup {
+/** Owns the actual details window;React only projects its open state so native popup contents are created on demand. @param focusSelector - Initial choice in a keyboard grid. @returns Real popup ref and window actions. */
+export function useToolboxPopup(focusSelector?: string): ToolboxPopup {
   const ref = useRef<HTMLDetailsElement>(null),
     [open, setOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+  /** Opens the dropdown of a horizontal ToolBox item via either unmodified vertical arrow. @param event - Toolbar key. @returns Nothing. */
+  function openOnArrow(event: ReactKeyboardEvent<HTMLElement>): void {
+    const details = ref.current,
+      summary = details?.querySelector("summary");
+    if (
+      !details ||
+      !summary ||
+      summary.getAttribute("aria-disabled") === "true" ||
+      !consumeDropdownArrow(event)
+    )
+      return;
+    opener.current = event.currentTarget;
+    if (!details.open) summary.click();
+  }
   const close = useCallback(
     /** Ends the actual popup before restoring its connected toolbar owner. @param restore - Return native popup focus. @returns Nothing. */ (
       restore = false,
@@ -42,7 +119,8 @@ export function useToolboxPopup(): ToolboxPopup {
       details.open = false;
       setOpen(false);
       if (restore && wasOpen)
-        (details.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
+        (opener.current ?? details.querySelector("summary"))?.focus({ preventScroll: true });
+      opener.current = null;
     },
     [],
   );
@@ -50,6 +128,7 @@ export function useToolboxPopup(): ToolboxPopup {
     /** Toggles the actual window and publishes its resulting display state. @returns Nothing. */ () => {
       const details = ref.current;
       if (!details) return;
+      if (details.open) opener.current = null;
       details.open = !details.open;
       setOpen(details.open);
     },
@@ -59,6 +138,15 @@ export function useToolboxPopup(): ToolboxPopup {
     /** Places newly created or changed popup contents before browser paint. @returns Nothing. */ () => {
       position(ref.current);
     },
+  );
+  useLayoutEffect(
+    /** Enters the selected item after positioning the newly mounted popup. @returns Nothing. */ () => {
+      if (!open || !focusSelector) return;
+      const item = ref.current?.querySelector<HTMLElement>(focusSelector);
+      item?.focus({ preventScroll: true });
+      item?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    },
+    [open, focusSelector],
   );
   useEffect(
     /** Borrows actual native popup events and shared Writer dismissal rules. @returns Cleanup. */ () => {
@@ -95,5 +183,5 @@ export function useToolboxPopup(): ToolboxPopup {
     },
     [close],
   );
-  return { ref, open, toggle, close };
+  return { ref, open, toggle, close, openOnArrow };
 }

@@ -105,3 +105,25 @@ for (const [width, inch] of [
     expect(errors).toEqual([]);
   });
 }
+test("Writer toolbar arrows open line spacing and table size without changing text", /** Checks toolbar focus, command isolation and cancellation. @param fixtures - Browser fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  await page.goto("/writer");
+  const editor = page.getByRole("textbox", { name: "Writer document text", exact: true });
+  await editor.fill("Toolbar focus");
+  const spacing = page
+    .getByRole("toolbar", { name: "Writer formatting toolbar" })
+    .getByRole("button", { name: "Line Spacing", exact: true });
+  await spacing.press("ArrowDown");
+  await expect(page.getByRole("button", { name: "Spacing: 1", exact: true })).toBeFocused({
+    timeout: 3000,
+  });
+  await page.keyboard.press("Escape");
+  await expect(spacing).toBeFocused();
+  const table = page.getByRole("button", { name: "Insert Table", exact: true });
+  await table.press("ArrowUp");
+  await expect(page.getByLabel("Table size")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(table).toBeFocused();
+  await expect(editor).toHaveText("Toolbar focus");
+});

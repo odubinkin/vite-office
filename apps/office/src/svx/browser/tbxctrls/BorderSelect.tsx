@@ -1,6 +1,6 @@
 /** @fileoverview Shared SVX browser toolbox border popup and line-style list over actual native item dispatch,using the Writer popup lifecycle and caller-supplied common toolbar styling. */
-import { useMemo, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
-import { useToolboxPopup } from "./use-toolbox-popup";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
 import {
   DispatchBorderItem,
   SvxFrameToolBoxControl,
@@ -58,30 +58,6 @@ function BorderPresetIcon({ preset }: { readonly preset: number }): React.JSX.El
     </svg>
   );
 }
-/** Native ValueSet keyboard navigation across the configured column count. @param event - Platform key. @param columns - Popup column count. @returns Nothing. */
-function movePopupFocus(event: KeyboardEvent<HTMLDivElement>, columns: number): void {
-  const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button")),
-    index = items.indexOf(event.target as HTMLButtonElement);
-  if (index < 0) return;
-  const next =
-    event.key === "ArrowRight"
-      ? index + 1
-      : event.key === "ArrowLeft"
-        ? index - 1
-        : event.key === "ArrowDown"
-          ? index + columns
-          : event.key === "ArrowUp"
-            ? index - columns
-            : event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? items.length - 1
-                : undefined;
-  if (next !== undefined) {
-    event.preventDefault();
-    items[(next + items.length) % items.length]?.focus();
-  }
-}
 /** Actual Calc frame toolbox controller,split apply and four-column twelve-preset popup. @param props - Real dispatch and shared styling/icon ports. @returns Toolbox. */
 export function BorderSelect({
   dispatch,
@@ -96,7 +72,7 @@ export function BorderSelect({
   readonly className: string;
   readonly icon: ReactNode;
 }): React.JSX.Element {
-  const { ref: popup, open, toggle, close } = useToolboxPopup();
+  const { ref: popup, open, toggle, close, openOnArrow } = useToolboxPopup("button[tabindex='0']");
   const main = useRef<HTMLButtonElement>(null),
     control = useMemo(
       /** Owns original last-used preset state for this actual toolbox lifecycle. @returns Native controller. */ () =>
@@ -112,6 +88,7 @@ export function BorderSelect({
     <div className="flex shrink-0 items-center">
       <button
         ref={main}
+        onKeyDown={openOnArrow}
         type="button"
         aria-label={label}
         data-office-tooltip={label}
@@ -126,6 +103,7 @@ export function BorderSelect({
       </button>
       <details ref={popup} className="relative">
         <summary
+          onKeyDown={openOnArrow}
           aria-label={`${label} presets`}
           aria-disabled={!enabled}
           data-office-tooltip={`${label} presets`}
@@ -165,6 +143,7 @@ export function BorderSelect({
               ) => (
                 <button
                   key={name}
+                  tabIndex={index === 0 ? 0 : -1}
                   type="button"
                   aria-label={name}
                   data-office-tooltip={name}
@@ -252,11 +231,12 @@ export function BorderLineStyleSelect({
   readonly className: string;
   readonly icon: ReactNode;
 }): React.JSX.Element {
-  const { ref: popup, open, toggle, close } = useToolboxPopup();
+  const { ref: popup, open, toggle, close, openOnArrow } = useToolboxPopup("button[tabindex='0']");
   const current = value instanceof SvxLineItem ? value.GetLine()?.GetBorderLineStyle() : undefined;
   return (
     <details ref={popup} className="relative">
       <summary
+        onKeyDown={openOnArrow}
         aria-label={label}
         aria-disabled={!enabled}
         data-office-tooltip={label}
@@ -295,6 +275,7 @@ export function BorderLineStyleSelect({
                   type="button"
                   aria-label={name}
                   aria-pressed={style === current}
+                  tabIndex={style === current ? 0 : -1}
                   key={name}
                   disabled={!enabled}
                   className="mb-1 flex h-8 w-full items-center rounded border border-slate-300 px-2 text-left text-xs text-slate-700 hover:border-indigo-400"

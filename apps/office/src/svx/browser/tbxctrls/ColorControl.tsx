@@ -1,7 +1,7 @@
 /** @fileoverview Shared browser palette for suite color commands. */
 import { Baseline, Highlighter } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { useToolboxPopup } from "./use-toolbox-popup";
+import { movePopupFocus, useToolboxPopup } from "./use-toolbox-popup";
 import PALETTES from "./color-palettes.json" with { type: "json" };
 /** Native StyleSettings default consumed by PaletteManager::mnMaxRecentColors; browser style preference editing remains unported. */
 const DEFAULT_RECENT_COLOR_COUNT = 12;
@@ -28,10 +28,20 @@ export function ColorControl({
   applyColor?: string;
   onApply?: () => void;
 }>): React.JSX.Element {
-  const { ref: paletteRef, open, toggle, close } = useToolboxPopup();
+  const {
+    ref: paletteRef,
+    open,
+    toggle,
+    close,
+    openOnArrow,
+  } = useToolboxPopup("[data-initial-color=true]");
   const [recent, setRecent] = useState<readonly string[]>([]);
   const [palette, setPalette] = useState<keyof typeof PALETTES>("Standard");
   const currentColor = value === "auto" || value === "transparent" ? fallback : value;
+  const selectedIndex = PALETTES[palette].findIndex(
+    /** Matches the applied RGB independently of its spelling. @param color - Palette entry. @returns Whether selected. */
+    (color) => color.toLowerCase() === value.toLowerCase(),
+  );
   const Marker = property === "color" ? Baseline : Highlighter;
   const apply =
     /** Handles Writer formatting state. @param next - Input value. @returns Callback result. */ (
@@ -58,6 +68,7 @@ export function ColorControl({
     <div className="flex items-center" aria-label={label}>
       <button
         aria-label={label}
+        onKeyDown={openOnArrow}
         className="flex size-7 flex-col items-center justify-center rounded-l border border-slate-300 bg-white text-sm font-bold"
         data-office-tooltip={label}
         disabled={disabled}
@@ -77,6 +88,7 @@ export function ColorControl({
       </button>
       <details className="relative" ref={paletteRef}>
         <summary
+          onKeyDown={openOnArrow}
           aria-label={`${label} palette`}
           aria-disabled={disabled}
           data-office-tooltip={`${label} palette`}
@@ -96,10 +108,11 @@ export function ColorControl({
         {open && (
           <div
             data-office-palette="true"
-            className="absolute left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-56 overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
+            className="absolute left-0 top-full z-40 max-h-[min(24rem,70dvh)] w-[22rem] overflow-auto rounded border border-slate-300 bg-white p-2 shadow-lg"
           >
             <p className="mb-2 text-xs font-semibold">{label}</p>
             <button
+              data-initial-color={selectedIndex < 0}
               className="mb-2 w-full rounded border px-2 py-1 text-left text-xs"
               disabled={disabled}
               onClick={
@@ -128,7 +141,14 @@ export function ColorControl({
                 ),
               )}
             </select>
-            <div className="grid grid-cols-6 gap-1">
+            <div
+              className="grid grid-cols-12 gap-1"
+              onKeyDown={
+                /** Moves across the twelve columns in colorwindow.ui. @param event - Grid key. @returns Nothing. */ (
+                  event,
+                ) => movePopupFocus(event, 12)
+              }
+            >
               {PALETTES[palette].map(
                 /** Handles Writer formatting state. @param swatch - Input value. @param index - Palette position. @returns Callback result. */ (
                   swatch,
@@ -136,8 +156,10 @@ export function ColorControl({
                 ) => (
                   <button
                     aria-label={`${label} ${swatch}`}
-                    className="h-6 w-6 rounded border border-slate-400"
+                    className="aspect-square w-full rounded border border-slate-400"
                     disabled={disabled}
+                    data-initial-color={selectedIndex === index}
+                    tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1}
                     key={`${swatch}-${index}`}
                     onClick={
                       /** Handles Writer formatting state.  @returns Callback result. */ () =>
@@ -152,14 +174,22 @@ export function ColorControl({
             {recent.length > 0 ? (
               <>
                 <p className="my-2 border-b border-slate-200 pb-1 text-xs">Recent</p>
-                <div className="grid grid-cols-6 gap-1">
+                <div
+                  className="grid grid-cols-12 gap-1"
+                  onKeyDown={
+                    /** Moves across the twelve columns in colorwindow.ui. @param event - Grid key. @returns Nothing. */ (
+                      event,
+                    ) => movePopupFocus(event, 12)
+                  }
+                >
                   {recent.map(
                     /** Renders a recent color. @param color - Color value. @returns Color button. */ (
                       color,
                     ) => (
                       <button
                         aria-label={`${label} recent ${color}`}
-                        className="h-6 w-6 rounded border border-slate-400"
+                        className="aspect-square w-full rounded border border-slate-400"
+                        tabIndex={color === recent[0] ? 0 : -1}
                         key={color}
                         onClick={
                           /** Reapplies a recent color. @returns Nothing. */ () => apply(color)

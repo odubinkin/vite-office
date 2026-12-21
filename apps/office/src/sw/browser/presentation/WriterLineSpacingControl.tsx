@@ -1,5 +1,6 @@
 /** @fileoverview Writer frame binding and popup lifecycle for the original eight-mode native line-spacing control. */
 import { ListChevronsUpDown } from "lucide-react";
+import { openToolbarDropdown } from "../../../svx/browser/tbxctrls/use-toolbox-popup";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ParaLineSpacingControl } from "../../../svx/browser/sidebar/paragraph/ParaLineSpacingControl";
@@ -92,6 +93,7 @@ export function WriterLineSpacingControl({
     <div className="relative" ref={ref}>
       <button
         aria-expanded={open}
+        onKeyDown={openToolbarDropdown}
         aria-label={presentation.resource.label}
         disabled={!presentation.enabled}
         className="grid size-7 cursor-pointer list-none place-items-center rounded-md border border-slate-300 bg-white text-sm hover:border-indigo-400"

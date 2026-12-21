@@ -37,7 +37,7 @@ export function CurrencyToolBoxControl({
   getFormatter,
   getCurrencyRows,
 }: CurrencyToolBoxControlProps): React.JSX.Element {
-  const { ref: popup, open, toggle, close } = useToolboxPopup();
+  const { ref: popup, open, toggle, close, openOnArrow } = useToolboxPopup();
   const [rows, setRows] = useState<CurrencyListEntry[]>([]);
   const [last, setLast] = useState<{ choice: CurrencyListEntry; key: number }>();
   const list = useRef<HTMLSelectElement>(null);
@@ -83,12 +83,15 @@ export function CurrencyToolBoxControl({
         data-office-tooltip="Currency"
         disabled={!enabled}
         onClick={apply}
+        onKeyDown={openOnArrow}
         type="button"
       >
         <Coins aria-hidden size={16} />
       </button>
       <details ref={popup} className="relative">
         <summary
+          tabIndex={enabled ? 0 : -1}
+          onKeyDown={openOnArrow}
           aria-label="Currency formats"
           aria-haspopup="listbox"
           aria-expanded={open}
