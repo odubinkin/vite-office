@@ -1,10 +1,11 @@
 ---
 id: "202612212115-54X5VV"
 title: "Align Calc sheet wheel scrolling with upstream"
-status: "DOING"
+result_summary: "Aligned Calc wheel distances and protected frozen axes."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/sc/browser/presentation/calc-page-cursor.test.tsx"
   findings:
     - "Direct DOM scroll magnified small deltas on compressed sheet tracks."
-commit: null
+commit:
+  hash: "e5e026d50795adf48939f89fca82c7d07863b6dd"
+  message: "🐛 54X5VV code: scroll Calc panes in worksheet units and respect frozen axes"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc wheel scrolling and cursor stability in normal, frozen and split grids."
+  -
+    author: "CODER"
+    body: "Verified: Six focused unit checks and five Chrome cases passed across zoom levels, split and frozen panes."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified e5e026d50 with 6 focused Vitest and 5 Chrome cases including frozen and split sheets, typecheck and scoped lint."
+  -
+    type: "status"
+    at: "2026-12-21T21:22:28.920Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Six focused unit checks and five Chrome cases passed across zoom levels, split and frozen panes."
 doc_version: 3
-doc_updated_at: "2026-12-21T21:21:20.278Z"
+doc_updated_at: "2026-12-21T21:22:28.921Z"
 doc_updated_by: "CODER"
 description: "Trace wheel handling against native Calc for normal, frozen and split grids. Fix excessive travel and verify wheel direction, zoom, pane and cursor behavior with focused checks."
 sections:
