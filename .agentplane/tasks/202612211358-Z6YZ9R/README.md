@@ -1,10 +1,11 @@
 ---
 id: "202612211358-Z6YZ9R"
 title: "Apply native Writer ruler snapping to table borders"
-status: "DOING"
+result_summary: "Aligned physical table ruler snapping and stabilized Writer viewport and cursor projection."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/svx/source/dialog/native-table-ruler.test.ts"
   findings:
     - "Chrome confirms ordinary, free, coarse, linear and proportional drags at both widths. Model tests include physical scale and inch units."
-commit: null
+commit:
+  hash: "4b07de72f95777fdf7936d9f3df59bb67face05c"
+  message: "🐛 Z6YZ9R code: snap Writer table borders to ruler ticks and preserve viewport during resize"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Writer ruler snapping and table geometry."
+  -
+    author: "CODER"
+    body: "Verified: Writer ruler modifiers, viewport and cursor travel passed targeted checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 4b07de72f with 171 targeted unit and 37 Chrome tests, five isolated travel repeats, Vite build, typecheck, lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T14:15:31.554Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Writer ruler modifiers, viewport and cursor travel passed targeted checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T14:14:16.270Z"
+doc_updated_at: "2026-12-21T14:15:31.556Z"
 doc_updated_by: "CODER"
 description: "Audit and fix connected Writer table drag tick conversion, modifier policy and guide geometry against native Writer, preserving dialogs and file operations."
 sections:
