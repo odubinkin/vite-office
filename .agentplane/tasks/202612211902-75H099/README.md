@@ -1,10 +1,11 @@
 ---
 id: "202612211902-75H099"
 title: "Audit Calc toolbar focus and subsequent grid input"
-status: "DOING"
+result_summary: "Aligned Calc grid and edit selection focus on primary toolbar commands."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/src/framework/browser/presentation/CommandToolbar.test.tsx"
   findings:
     - "All three focus regressions now pass in Chrome, with Writer history selection and popup keyboard navigation preserved."
-commit: null
+commit:
+  hash: "f576eadd87718db438f1f189ca395173c03f1aa7"
+  message: "🐛 75H099 code: retain Calc grid and edit focus on primary toolbar presses"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc toolbar mouse activation, cell cursor and keyboard focus."
+  -
+    author: "CODER"
+    body: "Verified: Calc toolbar focus passed 21 targeted Vitest tests and 26 Chrome checks."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified f576eadd8 with 21 focused Vitest and 26 Chrome checks, build, typecheck, scoped lint and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T19:08:55.222Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc toolbar focus passed 21 targeted Vitest tests and 26 Chrome checks."
 doc_version: 3
-doc_updated_at: "2026-12-21T19:07:43.573Z"
+doc_updated_at: "2026-12-21T19:08:55.222Z"
 doc_updated_by: "CODER"
 description: "Compare existing Calc formatting and standard toolbar pointer activation with upstream grid and text editing focus. Verify arrows and typing, preserving keyboard toolbox navigation and popup behavior."
 sections:
