@@ -17,7 +17,7 @@ import { WriterTransferError } from "../../source/uibase/dochdl/swdtflvr";
 import {
   BrowserWriterPointerSelectionController,
   getBrowserWriterCaretFromPoint,
-  tableArrowTarget,
+  writerArrowTarget,
   tableSelectionAxes,
 } from "./writer-geometry";
 import { BrowserWriterSelectionMapper, getWriterDomPosition } from "./writer-selection";
@@ -54,7 +54,7 @@ export interface BrowserWriterEditWindowEnvironment {
  */
 export class BrowserWriterEditWindow {
   private cancelTravelReveal: (() => void) | undefined;
-  private tableTravel: { paragraphId: string; offset: number; x: number } | undefined;
+  private verticalTravel: { paragraphId: string; offset: number; x: number } | undefined;
   private readonly selectionMapper: BrowserWriterSelectionMapper;
   private readonly pointerSelection: BrowserWriterPointerSelectionController;
   private suppressNextCommittedInput = false;
@@ -296,7 +296,10 @@ export class BrowserWriterEditWindow {
   private RevealTravel(): void {
     this.cancelTravelReveal?.();
     if (this.root)
-      this.cancelTravelReveal = queueWriterCaretReveal(this.root, this.tableTravel !== undefined);
+      this.cancelTravelReveal = queueWriterCaretReveal(
+        this.root,
+        this.verticalTravel !== undefined,
+      );
   }
 
   public readonly HandleKeyDown =
@@ -321,8 +324,8 @@ export class BrowserWriterEditWindow {
       }
       // Pressing Shift between vertical moves leaves the preferred inline position intact.
       if (event.key === "Shift") return;
-      const previous = this.tableTravel;
-      this.tableTravel = undefined;
+      const previous = this.verticalTravel;
+      this.verticalTravel = undefined;
       if (
         event.key.startsWith("Arrow") &&
         !event.ctrlKey &&
@@ -335,7 +338,7 @@ export class BrowserWriterEditWindow {
         const source =
           point && this.resolveParagraph(point.paragraphId, point.offset, this.selectionPage);
         if (selection && point && source) {
-          const target = tableArrowTarget(
+          const target = writerArrowTarget(
             source,
             point,
             event.key,
@@ -356,7 +359,7 @@ export class BrowserWriterEditWindow {
               ...(event.shiftKey ? { mark: selection.mark ?? point } : {}),
             })
           ) {
-            if (target.x !== undefined) this.tableTravel = { ...target.point, x: target.x };
+            if (target.x !== undefined) this.verticalTravel = { ...target.point, x: target.x };
             this.RevealTravel();
           }
           return;
@@ -644,7 +647,7 @@ export class BrowserWriterEditWindow {
     /** Starts pointer selection stabilization. @param event - React mouse event. @returns Nothing. */ (
       event: React.MouseEvent<HTMLElement>,
     ): void => {
-      this.tableTravel = undefined;
+      this.verticalTravel = undefined;
       if (this.frameCreation?.MouseDown(event.nativeEvent)) {
         this.FocusHost(event.currentTarget);
         event.preventDefault();

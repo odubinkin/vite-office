@@ -421,3 +421,74 @@ test("Vertical arrows follow the insertion line inside a tall row", /** Checks t
   }
   expect(previous.top).toBeCloseTo(initial.top, 0);
 });
+
+/** Reads the real caret index in the current single-run fixture. @param page - Browser. @returns UTF-16 offset. */
+async function caretIndex(page: Page) {
+  return page.evaluate(
+    /** Reads the selection focus. @returns Text offset. */ () =>
+      window.getSelection()?.focusOffset,
+  );
+}
+
+test("vertical travel preserves the inline coordinate from body through short text into a cell", /** Tests crossing the editing boundary in both directions. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("MMMMMM first");
+  const before = doc.nodes.MakeTextNode("M");
+  const table = doc.nodes.MakeTableNode("BodyTravel", { width: 4500 }, before);
+  table.AddColumnWidth(4500);
+  doc.nodes.AppendTableRow(table, 1).GetTabBoxes()[0]?.GetParagraphs()[0]?.SetText("MMMMMM cell");
+  doc.nodes.MakeTextNode("N");
+  doc.nodes.MakeTextNode("MMMMMM last");
+  await openTables(page, doc);
+  await page.getByText("MMMMMM first", { exact: true }).click();
+  await page.keyboard.press("Home");
+  for (let index = 0; index < 5; index++) await page.keyboard.press("ArrowRight");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowDown", "M");
+  await travel(page, "ArrowDown", "MMMMMM cell");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowDown", "N");
+  await travel(page, "ArrowDown", "MMMMMM last");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowUp", "N");
+  await travel(page, "ArrowUp", "MMMMMM cell");
+  expect(await caretIndex(page)).toBe(5);
+  await travel(page, "ArrowUp", "M");
+  await travel(page, "ArrowUp", "MMMMMM first");
+  expect(await caretIndex(page)).toBe(5);
+});
+
+test("body line travel retains the column through Shift and resets it on a repeated boundary key", /** Checks the document edge and editing after a reversed selection. @param fixtures - Fixture. @param fixtures.page - Writer window. @returns Completion. */ async ({
+  page,
+}) => {
+  const doc = new SwDoc();
+  doc.paragraphs[0]?.SetText("MMMMMM top");
+  doc.nodes.MakeTextNode("M");
+  doc.nodes.MakeTextNode("MMMMMM bottom");
+  await openTables(page, doc);
+  await page.getByText("MMMMMM top", { exact: true }).click();
+  await page.keyboard.press("Home");
+  for (let index = 0; index < 4; index++) await page.keyboard.press("ArrowRight");
+  await travel(page, "ArrowUp", "MMMMMM top");
+  expect(await caretIndex(page)).toBe(0);
+  await travel(page, "Shift+ArrowDown", "M");
+  await travel(page, "Shift+ArrowDown", "MMMMMM bottom");
+  expect(await caretIndex(page)).toBe(4);
+  expect(
+    await page.evaluate(
+      /** Reads the fixed mark. @returns Anchor offset. */ () =>
+        window.getSelection()?.anchorOffset,
+    ),
+  ).toBe(0);
+  await travel(page, "Shift+ArrowUp", "M");
+  await travel(page, "Shift+ArrowUp", "MMMMMM top");
+  expect(await caretIndex(page)).toBe(4);
+  await travel(page, "ArrowUp", "MMMMMM top");
+  await travel(page, "ArrowUp", "MMMMMM top");
+  await travel(page, "ArrowDown", "M");
+  expect(await caretIndex(page)).toBe(0);
+  await page.keyboard.type("!");
+  await expect(page.getByText("!M", { exact: true })).toBeVisible();
+});

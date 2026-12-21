@@ -199,7 +199,7 @@ function adjacentFrame(
     if (!(frame instanceof HTMLElement)) return;
     if (frame.closest(story) !== scope) continue;
     const owner = frame.closest<HTMLElement>("[data-writer-table-node]");
-    if (!owner) return cell ? frame : undefined;
+    if (!owner) return cell || x !== undefined ? frame : undefined;
     if (frame.closest('[data-writer-repeated-headline="true"]')) continue;
     if (x === undefined) return frame;
     // lcl_UpDown follows the content chain across table boundaries. A nested
@@ -222,39 +222,34 @@ function adjacentFrame(
   }
 }
 
-/** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted table paragraph. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether a box selection spans multiple cells. @returns Device target and native endpoint, or no move at the document edge. */
-function verticalTableTarget(
+/** Resolves one vertical arrow through the measured lines of the current and adjacent frame. @param source - Mounted text frame. @param point - Current Writer endpoint. @param down - Travel direction. @param retainedX - Previous inline coordinate in the same run. @param selecting - Whether a box selection spans multiple cells. @returns Device target and native endpoint, or no move at the document edge. */
+function verticalTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
   down: boolean,
   retainedX?: number,
   selecting = false,
 ) {
-  const table = source.closest("[data-writer-table-node]");
-  const host = source.closest("[data-writer-editing-host]");
-  if (!host || (!table && !host.querySelector("[data-writer-table-node]"))) return;
   const vertical = writingMode(source) !== "horizontal-tb";
   const origin = source.getBoundingClientRect()[vertical ? "top" : "left"];
   const x =
     retainedX ??
     inlineCaret(source, point.offset - Number(source.dataset.writerFragmentStart ?? 0), vertical) -
       origin;
-  const adjacent = table ? undefined : adjacentFrame(source, down, origin + x);
-  if (!table && !adjacent) return;
   const lines = measureWriterCursorTextLines(source);
   let index = lines.length - 1;
   while (index > 0 && (lines[index]?.start ?? 0) > point.offset) index--;
   let line = selecting ? undefined : lines[index + (down ? 1 : -1)];
-  if (!table && line) return;
-  const frame = line ? source : (adjacent ?? adjacentFrame(source, down, origin + x, selecting));
+  const frame = line ? source : adjacentFrame(source, down, origin + x, selecting);
   // SwCursor::UpDown falls back to the paragraph boundary at document edges.
   if (!frame || selecting) {
     const destination = frame ?? source;
     const edge = frame ? !down : down;
     const caret = getWriterTextCaretPoint(destination, edge ? Number.MAX_SAFE_INTEGER : 0);
     const position = getWriterDomPosition(caret.node, caret.offset);
-    if (!position || (!frame && position.offset === point.offset)) return;
-    return { point: position, x: undefined };
+    if (!position || (!frame && position.offset === point.offset && !point.inFrontOfLabel)) return;
+    // SwCursorShell retains UpDownX on a successful boundary move and resets it on a second press.
+    return { point: position, x: selecting ? undefined : x };
   }
   line ??= measureWriterCursorTextLines(frame).at(down ? 0 : -1);
   const start = Number(frame.dataset.writerFragmentStart ?? 0);
@@ -311,43 +306,37 @@ function stepVerticalText(source: HTMLElement, point: WriterCursorPosition, forw
   return { point: { ...point, offset }, x: undefined };
 }
 
-/** Skips non-editable table wrappers at paragraph boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @returns A destination, null at a consumed edge, or undefined for browser movement. */
-export function tableArrowTarget(
+/** Resolves visual line travel and table boundaries, leaving ordinary character motion to the browser. @param source - Current paragraph. @param point - Native cursor. @param key - Physical arrow. @param retainedX - Inline coordinate from the preceding vertical move. @param selecting - Whether the shell has selected boxes. @returns A destination, null at a consumed edge, or undefined for browser movement. */
+export function writerArrowTarget(
   source: HTMLElement,
   point: WriterCursorPosition,
   key: string,
   retainedX: number | undefined,
   selecting: boolean,
 ) {
-  const inCell = source.dataset.writerTableCell !== undefined;
   // SwEditWin::KeyInput rotates text arrows, but box selections follow the
   // table's writing mode even if individual cells use a different one.
   const table = source.closest("[data-writer-table-node]");
-  const mode = table ? writingMode(source) : "horizontal-tb";
-  if (table) {
-    if ((selecting ? writingMode(table) : mode) !== "horizontal-tb") {
-      const clockwise = mode === "sideways-lr";
-      const rotation = clockwise
-        ? {
-            ArrowUp: "ArrowRight",
-            ArrowRight: "ArrowDown",
-            ArrowDown: "ArrowLeft",
-            ArrowLeft: "ArrowUp",
-          }
-        : {
-            ArrowUp: "ArrowLeft",
-            ArrowLeft: "ArrowDown",
-            ArrowDown: "ArrowRight",
-            ArrowRight: "ArrowUp",
-          };
-      key = rotation[key as keyof typeof rotation] ?? key;
-    }
+  const mode = writingMode(source);
+  if ((selecting && table ? writingMode(table) : mode) !== "horizontal-tb") {
+    const clockwise = mode === "sideways-lr";
+    const rotation = clockwise
+      ? {
+          ArrowUp: "ArrowRight",
+          ArrowRight: "ArrowDown",
+          ArrowDown: "ArrowLeft",
+          ArrowLeft: "ArrowUp",
+        }
+      : {
+          ArrowUp: "ArrowLeft",
+          ArrowLeft: "ArrowDown",
+          ArrowDown: "ArrowRight",
+          ArrowRight: "ArrowUp",
+        };
+    key = rotation[key as keyof typeof rotation] ?? key;
   }
   if (key === "ArrowUp" || key === "ArrowDown") {
-    return (
-      verticalTableTarget(source, point, key === "ArrowDown", retainedX, selecting) ??
-      (inCell ? null : undefined)
-    );
+    return verticalTarget(source, point, key === "ArrowDown", retainedX, selecting) ?? null;
   }
   if (key !== "ArrowLeft" && key !== "ArrowRight") return;
   const forward = (key === "ArrowRight") !== (source.dir === "rtl");

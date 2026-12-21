@@ -67,9 +67,30 @@ for (const viewport of [1280, 390])
           const selection = window.getSelection();
           selection?.setBaseAndExtent(first.node, first.index + 2, first.node, first.index + 2);
           document.dispatchEvent(new Event("selectionchange"));
-          return { end, start: 0 };
+          return { end, start: 0, second: next.offset };
         },
       );
+      await page.keyboard.press("Shift+ArrowDown");
+      const secondOffset = await editor.evaluate(
+        /** Measures the moving endpoint across projected runs. @param element - Mounted paragraph. @returns Source offset. */ (
+          element,
+        ) => {
+          const selection = window.getSelection();
+          if (!selection?.focusNode) throw Error("No focus after vertical travel");
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          range.setEnd(selection.focusNode, selection.focusOffset);
+          return range.toString().length;
+        },
+      );
+      expect(secondOffset).toBeGreaterThanOrEqual(geometry.second);
+      await page.keyboard.press("Shift+ArrowUp");
+      expect(
+        await page.evaluate(
+          /** Checks that the caret returned to the anchor. @returns Collapsed state. */ () =>
+            window.getSelection()?.isCollapsed,
+        ),
+      ).toBe(true);
       await page.keyboard.press("End");
       const point = await editor.evaluate(
         /** Reads the actual DOM point as UTF16 text length. @param element - Current paragraph. @returns Native-projected offset. */ (
