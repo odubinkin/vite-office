@@ -380,3 +380,49 @@ it("uses directional tie order across disjoint marks, hidden rows and merged cel
     controller.Close();
   }
 });
+
+it("extends long blocks by visibility runs and stops before the first disallowed visible row", /** Checks both directions and a hidden exception on a protected sheet. @returns Nothing. */ () => {
+  const controller = fixture(true, false);
+  const doc = controller.shell.GetDocument();
+  const view = new ScTabView(controller.viewData);
+  const unlocked = new ScProtectionAttr(false);
+  try {
+    for (const row of [3000, 4500, 6000]) doc.ApplyAttr(0, row, 0, unlocked);
+    doc.SetRowHidden(2990, 3010, 0, true);
+    doc.SetRowHidden(5990, 6010, 0, true);
+    const visibility = vi.spyOn(doc, "RowHidden");
+    expect(view.MoveCursorByProtection(0, 0, 0, 9000)).toEqual([0, 4499]);
+    expect(view.MoveCursorByProtection(0, 9000, 0, -9000)).toEqual([0, 4501]);
+    expect(view.MoveCursorByProtection(0, 0, 0, 3000)).toEqual([0, 3011]);
+    expect(view.MoveCursorByProtection(0, 9000, 0, -3000)).toEqual([0, 5989]);
+    expect(visibility.mock.calls.length).toBeLessThan(24);
+  } finally {
+    unlocked.Dispose();
+    controller.Close();
+  }
+});
+
+it("moves the unprotected selection edge across full axes and partial hidden spans", /** Checks hidden target and sheet limits without per-cell iteration. @returns Nothing. */ () => {
+  const controller = new CalcViewController();
+  const doc = controller.shell.GetDocument();
+  const view = new ScTabView(controller.viewData);
+  try {
+    doc.SetColHidden(10, 50, 0, true);
+    doc.SetRowHidden(100, 500, 0, true);
+    const rows = vi.spyOn(doc, "RowHidden");
+    const columns = vi.spyOn(doc, "ColHidden");
+    expect(view.MoveCursorByProtection(0, 0, 15, 150)).toEqual([51, 501]);
+    expect(view.MoveCursorByProtection(100, 1000, -60, -600)).toEqual([9, 99]);
+    expect(view.MoveCursorByProtection(0, 0, doc.MaxCol(), doc.MaxRow())).toEqual([
+      doc.MaxCol(),
+      doc.MaxRow(),
+    ]);
+    expect(
+      view.MoveCursorByProtection(doc.MaxCol(), doc.MaxRow(), -doc.MaxCol(), -doc.MaxRow()),
+    ).toEqual([0, 0]);
+    expect(rows.mock.calls.length).toBeLessThan(20);
+    expect(columns.mock.calls.length).toBeLessThan(20);
+  } finally {
+    controller.Close();
+  }
+});

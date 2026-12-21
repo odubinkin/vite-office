@@ -150,8 +150,12 @@ export function MoveCursorByProtection(
     const delta = horizontal ? dx : dy;
     const step = Math.sign(delta);
     const limit = horizontal ? doc.MaxCol() : doc.MaxRow();
+    if (!delta) continue;
+    const restricted = permissions.locked !== permissions.unlocked;
+    const patterns =
+      restricted && !horizontal ? doc.FetchTable(tab)?.GetColumnData(column) : undefined;
     let coordinate = horizontal ? column : row;
-    for (let units = 0; units < Math.abs(delta); ++units) {
+    for (let remaining = Math.abs(delta); remaining > 0;) {
       let next = coordinate + step;
       if (next < 0 || next > limit) break;
       const first: [number] = [next],
@@ -160,7 +164,9 @@ export function MoveCursorByProtection(
         horizontal ? doc.ColHidden(next, tab, first, last) : doc.RowHidden(next, tab, first, last)
       ) {
         const end = step > 0 ? last[0] : first[0];
-        units += Math.abs(end - next) + 1;
+        // A step into a hidden run always reaches the following visible cell,
+        // even if the requested endpoint falls inside the run.
+        remaining -= Math.abs(end - next) + 1;
         next = end + step;
         if (next < 0 || next > limit) return [column, row];
       }
@@ -168,7 +174,17 @@ export function MoveCursorByProtection(
         !isCellQualified(doc, horizontal ? next : column, horizontal ? row : next, tab, permissions)
       )
         break;
-      coordinate = next;
+      // Visibility spans cover both axes. Protection is constant within a
+      // column pattern run, but can change independently in every column.
+      let span = step > 0 ? last[0] - next : next - first[0];
+      if (restricted) {
+        if (patterns?.GetPatternRange(first, last, next))
+          span = Math.min(span, step > 0 ? last[0] - next : next - first[0]);
+        else span = 0;
+      }
+      const extra = Math.min(span, Math.max(0, remaining - 1));
+      coordinate = next + step * extra;
+      remaining -= extra + 1;
       if (horizontal) column = coordinate;
       else row = coordinate;
     }
