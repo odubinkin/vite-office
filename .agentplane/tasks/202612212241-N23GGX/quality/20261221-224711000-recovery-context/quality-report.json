@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612212241-N23GGX",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T22:47:11.000Z",
+  "verdict": "pass",
+  "summary": "Writer retains displayed table endpoints for tracked replacement and deletion, updates moved selections and exits empty ones.",
+  "evaluated_sha": "b4776fdf5de46707a20b0d0bb2776745dbd40fcf",
+  "blueprint_digest": "eeacfe35c63b14a6411f90b98d0558efe55797554c9acc328ef0b75fea76be99",
+  "findings": [
+    "Verified both selection directions and undo redo, including restoration of row and column edge gestures."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612212241-N23GGX/README.md",
+    "apps/office/e2e/writer-table-insertion-history.spec.ts",
+    "apps/office/src/sw/source/uibase/wrtsh/native-table-cursor-rings.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Focused checks do not cover every combination of nested tables and overlapping tracked changes."
+  ]
+}
