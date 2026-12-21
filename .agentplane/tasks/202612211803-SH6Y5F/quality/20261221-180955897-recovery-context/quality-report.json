@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211803-SH6Y5F",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T18:09:55.897Z",
+  "verdict": "pass",
+  "summary": "Calc input window sizing, activation and wrapping match traced native interactions.",
+  "evaluated_sha": "2ce3998e641ac6dc681d2993161955a31f1459d1",
+  "blueprint_digest": "de76bf7fd583468fc45befaf26984b955f130396f9da92da0fe756676c35568f",
+  "findings": [
+    "Chrome retained the backward selection through keyboard expansion and confirmed the 15 px threshold and one-line step."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211803-SH6Y5F/README.md",
+    "apps/office/e2e/calc/formula-bar-resize.spec.ts",
+    "apps/office/src/sc/browser/presentation/calc-input-mode.test.tsx"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Browser capture uses a virtual origin in place of OS pointer warping. Targeted Chrome coverage only."
+  ]
+}
