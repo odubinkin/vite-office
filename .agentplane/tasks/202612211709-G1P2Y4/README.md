@@ -1,10 +1,11 @@
 ---
 id: "202612211709-G1P2Y4"
 title: "Align Calc status press and zoom slider interactions"
-status: "DOING"
+result_summary: "Aligned Calc status press timing, slider hit regions and popup focus with upstream."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/zoom-status.spec.ts"
   findings:
     - "Reproduced five failures before the change, now passing alongside Shift+F10 menu and conditional icon zoom checks."
-commit: null
+commit:
+  hash: "db04171ee772d5e059d744b8e24aafbcccc07b96"
+  message: "🐛 G1P2Y4 code: match Calc status press timing, zoom hit regions and popup focus"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc status fields and zoom slider interaction timing and focus."
+  -
+    author: "CODER"
+    body: "Verified: Calc status and zoom checks passed including keyboard menu and pointer focus tests."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified db04171ee with six unit and eight Chrome cases plus Vite, typecheck, scoped lint and whitespace."
+  -
+    type: "status"
+    at: "2026-12-21T17:14:54.949Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Calc status and zoom checks passed including keyboard menu and pointer focus tests."
 doc_version: 3
-doc_updated_at: "2026-12-21T17:13:44.484Z"
+doc_updated_at: "2026-12-21T17:14:54.950Z"
 doc_updated_by: "CODER"
 description: "Review already connected Calc status fields and zoom handling against VCL and svx. Correct input timing, focus and slider discrepancies without dialog or file workflow changes."
 sections:
