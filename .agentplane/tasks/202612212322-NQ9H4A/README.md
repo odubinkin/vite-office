@@ -1,10 +1,11 @@
 ---
 id: "202612212322-NQ9H4A"
 title: "Audit Calc block traversal across hidden and populated cells"
-status: "DOING"
+result_summary: "Optimized Calc block extension across visible rows and hidden runs while preserving selection rules."
+status: "DONE"
 priority: "med"
 owner: "CODER"
-revision: 8
+revision: 9
 origin:
   system: "manual"
 depends_on: []
@@ -39,11 +40,16 @@ quality_review:
     - "apps/office/e2e/calc/cell-selection.spec.ts"
   findings:
     - "Preserves hidden run overshoot, protected visible stops and actual data endpoints in the covered cases."
-commit: null
+commit:
+  hash: "8e087bdd3044a97e04a8b11492897f46d9c2426d"
+  message: "⚡ NQ9H4A code: traverse Calc selection spans by visibility and protection runs"
 comments:
   -
     author: "CODER"
     body: "Start: inspect Calc modified arrow navigation and range extension across hidden and populated cells."
+  -
+    author: "CODER"
+    body: "Verified: Verified actual sheet endpoints and visibility lookup bounds in 24 unit checks, 3 Chrome cases, typecheck and scoped lint."
 events:
   -
     type: "status"
@@ -58,8 +64,15 @@ events:
     author: "CODER"
     state: "ok"
     note: "Verified 8e087bdd3 via 24 Calc unit checks, 3 targeted Chrome scenarios, scoped lint, typecheck, build and whitespace checks."
+  -
+    type: "status"
+    at: "2026-12-21T23:26:43.391Z"
+    author: "CODER"
+    from: "DOING"
+    to: "DONE"
+    note: "Verified: Verified actual sheet endpoints and visibility lookup bounds in 24 unit checks, 3 Chrome cases, typecheck and scoped lint."
 doc_version: 3
-doc_updated_at: "2026-12-21T23:25:48.570Z"
+doc_updated_at: "2026-12-21T23:26:43.391Z"
 doc_updated_by: "CODER"
 description: "Compare connected Calc modified arrow movement and extension with upstream data boundaries, repair mismatches and exercise focused regressions."
 sections:
