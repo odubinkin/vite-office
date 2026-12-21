@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "task_id": "202612211728-AWCN0T",
+  "evaluator_id": "recovery-context",
+  "evaluator_profile": "EVALUATOR",
+  "generated_at": "2026-12-21T17:33:07.508Z",
+  "verdict": "pass",
+  "summary": "Calc protected travel skips runs while retaining form order.",
+  "evaluated_sha": "2e1d85672773783fd05656e1248b2cf82ca138c1",
+  "blueprint_digest": "939bce06ee7591a99b7101d2f30b1b432eae81c61d2708cd0d08a7f10256f3c5",
+  "findings": [
+    "The long protected form regression passed for both directions and Chrome verified focus and addresses through row 4097."
+  ],
+  "evidence_refs": [
+    ".agentplane/tasks/202612211728-AWCN0T/README.md",
+    "apps/office/e2e/calc/protected-travel.spec.ts",
+    "apps/office/src/sc/source/ui/view/tabview2-protection.test.ts"
+  ],
+  "missing_tests": [],
+  "hidden_assumptions": [],
+  "residual_risks": [
+    "Probe counts bound traversal work for this fixture only. No elapsed-time guarantee."
+  ]
+}
